@@ -105,9 +105,7 @@ describe('Kilimo Enterprise ERP — Kenya Coffee Beachhead', () => {
 
     store.markDeliverySynced(newDelivery.id);
 
-    const updated = useEnterpriseStore
-      .getState()
-      .deliveries.find((d) => d.id === newDelivery.id);
+    const updated = useEnterpriseStore.getState().deliveries.find((d) => d.id === newDelivery.id);
     expect(updated?.syncStatus).toBe('synced');
   });
 
@@ -123,11 +121,80 @@ describe('Kilimo Enterprise ERP — Kenya Coffee Beachhead', () => {
       registeredFactoryId: 'org-mill-01',
     });
 
-    const found = useEnterpriseStore
-      .getState()
-      .members.find((m) => m.memberNumber === 'MBR-9999');
+    const found = useEnterpriseStore.getState().members.find((m) => m.memberNumber === 'MBR-9999');
     expect(found).toBeDefined();
     expect(found?.name).toBe('Grace Muthoni');
     expect(found?.primaryVariety).toBe('Batian');
+  });
+
+  test('initializes exporter sourced lots with verified EUDR deforestation-free polygons', () => {
+    const lots = useEnterpriseStore.getState().lots;
+    expect(lots.length).toBeGreaterThanOrEqual(3);
+
+    const lot1 = lots.find((l) => l.lotNumber === 'LOT-2026-NYERI-AA-01');
+    expect(lot1).toBeDefined();
+    expect(lot1?.grade).toBe('AA');
+    expect(lot1?.bagCount).toBe(30);
+    expect(lot1?.netParchmentWeightKg).toBe(1800);
+    expect(lot1?.cherryEquivalentKg).toBe(9900);
+    expect(lot1?.cuppingScore).toBe(89.25);
+    expect(lot1?.eudrLocation.verifiedDeforestationFree).toBe(true);
+    expect(lot1?.eudrLocation.polygonId).toBe('KE-NYE-GAT-092');
+  });
+
+  test('creates new export lot with accurate cherry equivalent and certificate hash', () => {
+    const store = useEnterpriseStore.getState();
+
+    const createdLot = store.createLot({
+      lotNumber: 'LOT-2026-EMBU-SL-04',
+      exporterOrgId: 'org-exp-01',
+      coopOrgId: 'org-coop-01',
+      wetMillId: 'org-mill-01',
+      coopName: 'Othaya Farmers Cooperative Society',
+      wetMillName: 'Gatugi Wet Mill Station',
+      commodity: 'coffee',
+      grade: 'AA',
+      variety: 'SL28',
+      bagCount: 20,
+      netParchmentWeightKg: 1200,
+      moisturePct: 10.9,
+      status: 'cupped',
+      cuppingScore: 89.5,
+      eudrLocation: {
+        polygonId: 'KE-EMB-KAV-012',
+        centroidLatitude: -0.45,
+        centroidLongitude: 37.45,
+        verifiedDeforestationFree: true,
+        assessmentDate: '2026-04-10',
+        assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
+      },
+    });
+
+    expect(createdLot.id).toMatch(/^lot-/);
+    expect(createdLot.cherryEquivalentKg).toBe(6600); // 1200 * 5.5
+    expect(createdLot.certificateOfOriginChecksum.length).toBeGreaterThanOrEqual(6);
+    expect(createdLot.status).toBe('cupped');
+
+    // Verify it exists in store
+    const inStore = useEnterpriseStore.getState().lots.find((l) => l.id === createdLot.id);
+    expect(inStore).toBeDefined();
+  });
+
+  test('updates lot status and aggregates exporter summary metrics', () => {
+    const store = useEnterpriseStore.getState();
+    const lots = store.lots;
+    const processingLot = lots.find((l) => l.status === 'processing');
+    expect(processingLot).toBeDefined();
+
+    store.updateLotStatus(processingLot!.id, 'ready_for_export');
+
+    const updated = useEnterpriseStore.getState().lots.find((l) => l.id === processingLot!.id);
+    expect(updated?.status).toBe('ready_for_export');
+
+    const summary = store.getExportLotsSummary('org-exp-01');
+    expect(summary.totalLots).toBeGreaterThanOrEqual(3);
+    expect(summary.totalBags).toBeGreaterThanOrEqual(90);
+    expect(summary.averageCuppingScore).toBeGreaterThan(85.0);
+    expect(summary.eudrCompliantPercentage).toBe(100);
   });
 });

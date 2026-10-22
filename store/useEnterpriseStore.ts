@@ -16,6 +16,39 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export type OrgType = 'exporter' | 'cooperative' | 'factory';
 export type StaffRole = 'clerk' | 'treasurer' | 'exporter_staff' | 'board_member' | 'admin';
 export type CoffeeGrade = 'grade_1_cherry' | 'grade_2_cherry' | 'buni';
+export type ExportCoffeeGrade = 'AA' | 'AB' | 'PB' | 'C' | 'E';
+export type LotStatus = 'registered' | 'processing' | 'cupped' | 'ready_for_export' | 'shipped';
+
+export interface EudrLocation {
+  polygonId: string;
+  centroidLatitude: number;
+  centroidLongitude: number;
+  verifiedDeforestationFree: boolean;
+  assessmentDate: string;
+  assessmentAuthority: string;
+}
+
+export interface SourcedLot {
+  id: string;
+  lotNumber: string; // e.g. "LOT-2026-NYERI-AA-01"
+  exporterOrgId: string;
+  coopOrgId: string;
+  wetMillId: string;
+  coopName: string;
+  wetMillName: string;
+  commodity: 'coffee';
+  grade: ExportCoffeeGrade;
+  variety: string; // e.g. "SL28 & SL34"
+  bagCount: number; // 60kg bags
+  netParchmentWeightKg: number;
+  cherryEquivalentKg: number; // 5.5x
+  cuppingScore?: number; // Specialty grade (e.g. 88.50 - 90.00)
+  moisturePct: number; // standard 10.5% - 11.5%
+  status: LotStatus;
+  eudrLocation: EudrLocation;
+  certificateOfOriginChecksum: string;
+  createdAt: string;
+}
 
 export interface EnterpriseOrg {
   id: string;
@@ -195,6 +228,93 @@ export const INITIAL_DELIVERIES: EnterpriseDelivery[] = [
   },
 ];
 
+export const INITIAL_LOTS: SourcedLot[] = [
+  {
+    id: 'lot-exp-01',
+    lotNumber: 'LOT-2026-NYERI-AA-01',
+    exporterOrgId: 'org-exp-01',
+    coopOrgId: 'org-coop-01',
+    wetMillId: 'org-mill-01',
+    coopName: 'Othaya Farmers Cooperative Society',
+    wetMillName: 'Gatugi Wet Mill Station',
+    commodity: 'coffee',
+    grade: 'AA',
+    variety: 'SL28 Single Origin',
+    bagCount: 30, // 30 60kg bags
+    netParchmentWeightKg: 1800,
+    cherryEquivalentKg: 9900, // 5.5x
+    cuppingScore: 89.25,
+    moisturePct: 10.8,
+    status: 'ready_for_export',
+    eudrLocation: {
+      polygonId: 'KE-NYE-GAT-092',
+      centroidLatitude: -0.5528,
+      centroidLongitude: 36.9453,
+      verifiedDeforestationFree: true,
+      assessmentDate: '2026-03-15',
+      assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
+    },
+    certificateOfOriginChecksum: 'E7B420C8A94F',
+    createdAt: '2026-10-20T10:00:00.000Z',
+  },
+  {
+    id: 'lot-exp-02',
+    lotNumber: 'LOT-2026-KIRIN-AB-02',
+    exporterOrgId: 'org-exp-01',
+    coopOrgId: 'org-coop-02',
+    wetMillId: 'org-mill-02',
+    coopName: 'Kagumoini Coffee Cooperative',
+    wetMillName: 'Kagumoini Wet Mill',
+    commodity: 'coffee',
+    grade: 'AB',
+    variety: 'Ruiru 11 & SL34',
+    bagCount: 45,
+    netParchmentWeightKg: 2700,
+    cherryEquivalentKg: 14850,
+    cuppingScore: 87.5,
+    moisturePct: 11.2,
+    status: 'cupped',
+    eudrLocation: {
+      polygonId: 'KE-KIR-KAG-041',
+      centroidLatitude: -0.4981,
+      centroidLongitude: 37.2144,
+      verifiedDeforestationFree: true,
+      assessmentDate: '2026-03-20',
+      assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
+    },
+    certificateOfOriginChecksum: '84D319EF61C2',
+    createdAt: '2026-10-21T11:30:00.000Z',
+  },
+  {
+    id: 'lot-exp-03',
+    lotNumber: 'LOT-2026-NYERI-PB-03',
+    exporterOrgId: 'org-exp-01',
+    coopOrgId: 'org-coop-01',
+    wetMillId: 'org-mill-01',
+    coopName: 'Othaya Farmers Cooperative Society',
+    wetMillName: 'Gatugi Wet Mill Station',
+    commodity: 'coffee',
+    grade: 'PB',
+    variety: 'Batian & SL28',
+    bagCount: 15,
+    netParchmentWeightKg: 900,
+    cherryEquivalentKg: 4950,
+    cuppingScore: 88.0,
+    moisturePct: 10.5,
+    status: 'processing',
+    eudrLocation: {
+      polygonId: 'KE-NYE-GAT-095',
+      centroidLatitude: -0.5541,
+      centroidLongitude: 36.948,
+      verifiedDeforestationFree: true,
+      assessmentDate: '2026-04-01',
+      assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
+    },
+    certificateOfOriginChecksum: '33C910B8D4AA',
+    createdAt: '2026-10-22T08:00:00.000Z',
+  },
+];
+
 function generateReceiptChecksum(data: string): string {
   let hash = 0;
   for (let i = 0; i < data.length; i++) {
@@ -209,6 +329,7 @@ interface EnterpriseState {
   organizations: EnterpriseOrg[];
   members: CoOpMember[];
   deliveries: EnterpriseDelivery[];
+  lots: SourcedLot[];
   activeOrgId: string;
   activeFactoryId: string;
   activeRole: StaffRole;
@@ -233,6 +354,14 @@ interface EnterpriseState {
   addMember: (member: CoOpMember) => void;
   markDeliverySynced: (deliveryId: string) => void;
 
+  createLot: (
+    data: Omit<
+      SourcedLot,
+      'id' | 'createdAt' | 'certificateOfOriginChecksum' | 'cherryEquivalentKg'
+    >
+  ) => SourcedLot;
+  updateLotStatus: (lotId: string, status: LotStatus) => void;
+
   // Aggregation Selectors
   getCoopSummary: (coopId?: string) => {
     totalCherryKg: number;
@@ -244,6 +373,15 @@ interface EnterpriseState {
     totalDeliveriesCount: number;
   };
 
+  getExportLotsSummary: (exporterOrgId?: string) => {
+    totalLots: number;
+    totalBags: number;
+    totalExportWeightKg: number;
+    averageCuppingScore: number;
+    eudrCompliantPercentage: number;
+    readyForExportBags: number;
+  };
+
   resetToDefaults: () => void;
 }
 
@@ -253,6 +391,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       organizations: INITIAL_ORGS,
       members: INITIAL_MEMBERS,
       deliveries: INITIAL_DELIVERIES,
+      lots: INITIAL_LOTS,
       activeOrgId: 'org-coop-01',
       activeFactoryId: 'org-mill-01',
       activeRole: 'clerk',
@@ -270,9 +409,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         const unitAdvance = data.unitPriceAdvanceKes || (data.grade === 'buni' ? 55.0 : 110.0);
         const totalAdvance = netWeight * unitAdvance;
 
-        const checksum = generateReceiptChecksum(
-          `${id}:${data.memberNumber}:${netWeight}:${now}`
-        );
+        const checksum = generateReceiptChecksum(`${id}:${data.memberNumber}:${netWeight}:${now}`);
 
         const newDelivery: EnterpriseDelivery = {
           id,
@@ -312,6 +449,32 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         }));
       },
 
+      createLot: (data) => {
+        const now = new Date().toISOString();
+        const id = `lot-${Date.now()}`;
+        const cherryEquiv = Math.round(data.netParchmentWeightKg * 5.5 * 10) / 10;
+        const certChecksum = generateReceiptChecksum(
+          `${id}:${data.lotNumber}:${data.netParchmentWeightKg}:${data.eudrLocation.polygonId}:${now}`
+        );
+
+        const newLot: SourcedLot = {
+          ...data,
+          id,
+          cherryEquivalentKg: cherryEquiv,
+          certificateOfOriginChecksum: certChecksum,
+          createdAt: now,
+        };
+
+        set((state) => ({ lots: [newLot, ...state.lots] }));
+        return newLot;
+      },
+
+      updateLotStatus: (lotId, status) => {
+        set((state) => ({
+          lots: state.lots.map((l) => (l.id === lotId ? { ...l, status } : l)),
+        }));
+      },
+
       getCoopSummary: (coopId) => {
         const targetOrg = coopId || get().activeOrgId;
         const list = get().deliveries.filter((d) => d.organizationId === targetOrg);
@@ -346,11 +509,53 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         };
       },
 
+      getExportLotsSummary: (exporterOrgId) => {
+        const targetOrg = exporterOrgId || 'org-exp-01';
+        const list = get().lots.filter((l) => l.exporterOrgId === targetOrg);
+
+        let totalBags = 0;
+        let totalExportWeightKg = 0;
+        let sumCupping = 0;
+        let cuppedCount = 0;
+        let eudrCompliantCount = 0;
+        let readyForExportBags = 0;
+
+        for (const lot of list) {
+          totalBags += lot.bagCount;
+          totalExportWeightKg += lot.netParchmentWeightKg;
+          if (lot.cuppingScore) {
+            sumCupping += lot.cuppingScore;
+            cuppedCount++;
+          }
+          if (lot.eudrLocation.verifiedDeforestationFree) {
+            eudrCompliantCount++;
+          }
+          if (lot.status === 'ready_for_export' || lot.status === 'shipped') {
+            readyForExportBags += lot.bagCount;
+          }
+        }
+
+        const averageCuppingScore =
+          cuppedCount > 0 ? Math.round((sumCupping / cuppedCount) * 100) / 100 : 0;
+        const eudrCompliantPercentage =
+          list.length > 0 ? Math.round((eudrCompliantCount / list.length) * 100) : 100;
+
+        return {
+          totalLots: list.length,
+          totalBags,
+          totalExportWeightKg,
+          averageCuppingScore,
+          eudrCompliantPercentage,
+          readyForExportBags,
+        };
+      },
+
       resetToDefaults: () => {
         set({
           organizations: INITIAL_ORGS,
           members: INITIAL_MEMBERS,
           deliveries: INITIAL_DELIVERIES,
+          lots: INITIAL_LOTS,
           activeOrgId: 'org-coop-01',
           activeFactoryId: 'org-mill-01',
           activeRole: 'clerk',

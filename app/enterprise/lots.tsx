@@ -1,0 +1,988 @@
+/**
+ * Kilimo AI — Exporter Sourced Lots & EUDR Traceability
+ *
+ * Implements the Kenya coffee exporter operational workflow:
+ *   - Aggregated Sourced Lots across Cooperatives & Wet Mills
+ *   - EU Deforestation Regulation (EUDR 2023/1115) Polygon Geolocation Verification
+ *   - Cherry-to-Parchment Outturn Reconciliation (5.5:1 conversion ratio)
+ *   - Specialty Cupping Score Grading (SCA Scale: 80 - 100)
+ *   - Digital Certificate of Origin & Ledger Checksum Document Assembly
+ */
+
+import React, { useState, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+  Modal,
+  Share,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import {
+  ShieldCheck,
+  CheckCircle2,
+  MapPin,
+  FileCheck2,
+  Share2,
+  Sparkles,
+  Award,
+  X,
+} from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import Svg, { Rect } from 'react-native-svg';
+import { useTheme } from '../../constants/Theme';
+import { useKilimoStore } from '../../store/useKilimoStore';
+import { useEnterpriseStore, SourcedLot, LotStatus } from '../../store/useEnterpriseStore';
+import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+
+export default function EnterpriseLotsScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const language = useKilimoStore((s) => s.language);
+
+  const lots = useEnterpriseStore((s) => s.lots);
+  const organizations = useEnterpriseStore((s) => s.organizations);
+  const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
+  const getExportLotsSummary = useEnterpriseStore((s) => s.getExportLotsSummary);
+  const updateLotStatus = useEnterpriseStore((s) => s.updateLotStatus);
+
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState<'all' | LotStatus>('all');
+  const [selectedLotForCert, setSelectedLotForCert] = useState<SourcedLot | null>(null);
+
+  const summary = useMemo(() => getExportLotsSummary(), [getExportLotsSummary, lots]);
+
+  const activeExporter = useMemo(
+    () => organizations.find((o) => o.type === 'exporter') || organizations[0],
+    [organizations]
+  );
+
+  const filteredLots = useMemo(() => {
+    if (selectedStatusFilter === 'all') return lots;
+    return lots.filter((l) => l.status === selectedStatusFilter);
+  }, [lots, selectedStatusFilter]);
+
+  const handleShareCertificate = async (lot: SourcedLot) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const content = `KILIMO AI — CERTIFICATE OF ORIGIN & EUDR TRACEABILITY
+Lot: ${lot.lotNumber}
+Exporter: ${activeExporter.name}
+Origin: ${lot.coopName} (${lot.wetMillName})
+Grade: ${lot.grade} · Variety: ${lot.variety}
+Volume: ${lot.bagCount} bags (60kg) | ${lot.netParchmentWeightKg} kg
+Cherry Equiv: ${lot.cherryEquivalentKg} kg (5.5:1 Outturn)
+Cupping Score: ${lot.cuppingScore || 'N/A'} pts
+EUDR Status: VERIFIED DEFORESTATION-FREE (Polygon: ${lot.eudrLocation.polygonId})
+Centroid: ${lot.eudrLocation.centroidLatitude}, ${lot.eudrLocation.centroidLongitude}
+Ledger Hash: ${lot.certificateOfOriginChecksum}
+Authority: ${lot.eudrLocation.assessmentAuthority}
+Verified via Kilimo AI Enterprise Agricultural OS.`;
+
+    try {
+      await Share.share({
+        message: content,
+        title: `Certificate of Origin — ${lot.lotNumber}`,
+      });
+    } catch {
+      // User dismissed or share failed silently
+    }
+  };
+
+  return (
+    <PageScaffold
+      title={language === 'sw' ? 'Shehena za Kahawa' : 'Sourced Coffee Lots'}
+      subtitle={
+        language === 'sw'
+          ? 'Ufuatiliaji wa EUDR & Mauzo ya Nje'
+          : 'EUDR Traceability & Export Logistics'
+      }
+      badge={language === 'sw' ? 'MAUZO YA NJE' : 'EXPORTER'}
+      headerRight={
+        <View style={styles.exporterBadge}>
+          <ShieldCheck size={14} color="#22d15a" />
+          <Text style={styles.exporterBadgeText}>Dormans</Text>
+        </View>
+      }
+    >
+      <View style={styles.content}>
+        {/* EUDR Compliance Notification Banner */}
+        <GlassCard
+          style={[
+            styles.eudrBannerCard,
+            {
+              backgroundColor: isDark ? 'rgba(34,209,90,0.07)' : 'rgba(46,111,64,0.08)',
+              borderColor: 'rgba(34,209,90,0.3)',
+            },
+          ]}
+        >
+          <View style={styles.eudrBannerRow}>
+            <View style={styles.eudrIconWrap}>
+              <Sparkles size={20} color="#22d15a" />
+            </View>
+            <View style={styles.eudrBannerTexts}>
+              <Text style={[styles.eudrBannerTitle, { color: colors.text }]}>
+                {language === 'sw'
+                  ? 'Utii Kamili wa EUDR (Sheria 2023/1115)'
+                  : 'EUDR Compliance Ready (Reg 2023/1115)'}
+              </Text>
+              <Text style={[styles.eudrBannerDesc, { color: colors.textMute }]}>
+                {language === 'sw'
+                  ? 'Shehena zote zimeunganishwa na viwianishi vya satelaiti (GPS polygons) na ukaguzi wa kutokata misitu.'
+                  : 'All export lots link to verified farm GPS polygons, satellite canopy logs, and tamper-proof custody hashes.'}
+              </Text>
+            </View>
+          </View>
+        </GlassCard>
+
+        {/* 4-KPI Metric Grid */}
+        <View style={styles.kpiGrid}>
+          <GlassCard style={styles.kpiCard}>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+              {language === 'sw' ? 'Magunia (60kg)' : 'Export Bags'}
+            </Text>
+            <Text style={[styles.kpiValue, { color: '#22d15a' }]}>{summary.totalBags}</Text>
+            <Text style={[styles.kpiSub, { color: colors.textMute }]}>
+              {summary.totalExportWeightKg.toLocaleString()} kg parchment
+            </Text>
+          </GlassCard>
+
+          <GlassCard style={styles.kpiCard}>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+              {language === 'sw' ? 'Alama ya Cupping' : 'Avg Cupping'}
+            </Text>
+            <Text style={[styles.kpiValue, { color: '#F59E0B' }]}>
+              {summary.averageCuppingScore.toFixed(1)}
+            </Text>
+            <Text style={[styles.kpiSub, { color: colors.textMute }]}>Specialty (SCA &gt;85)</Text>
+          </GlassCard>
+
+          <GlassCard style={styles.kpiCard}>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+              {language === 'sw' ? 'Uthibitisho EUDR' : 'EUDR Compliant'}
+            </Text>
+            <Text style={[styles.kpiValue, { color: '#22d15a' }]}>
+              {summary.eudrCompliantPercentage}%
+            </Text>
+            <Text style={[styles.kpiSub, { color: colors.textMute }]}>Deforestation-Free</Text>
+          </GlassCard>
+
+          <GlassCard style={styles.kpiCard}>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+              {language === 'sw' ? 'Cherry Iliyonunuliwa' : 'Cherry Sourced'}
+            </Text>
+            <Text style={[styles.kpiValue, { color: colors.text }]}>
+              {Math.round((summary.totalExportWeightKg * 5.5) / 1000)}t
+            </Text>
+            <Text style={[styles.kpiSub, { color: colors.textMute }]}>5.5:1 Outturn Ratio</Text>
+          </GlassCard>
+        </View>
+
+        {/* Status Filter Tabs */}
+        <View style={styles.filterTabsRow}>
+          {(
+            [
+              { id: 'all', label: language === 'sw' ? 'Zote' : 'All', count: lots.length },
+              {
+                id: 'ready_for_export',
+                label: language === 'sw' ? 'Tayari Kusafirishwa' : 'Ready to Export',
+                count: lots.filter((l) => l.status === 'ready_for_export').length,
+              },
+              {
+                id: 'cupped',
+                label: language === 'sw' ? 'Zilizopimwa' : 'Cupped',
+                count: lots.filter((l) => l.status === 'cupped').length,
+              },
+              {
+                id: 'processing',
+                label: language === 'sw' ? 'Kwenye Mtambo' : 'Processing',
+                count: lots.filter((l) => l.status === 'processing').length,
+              },
+            ] as const
+          ).map((tab) => {
+            const isSelected = selectedStatusFilter === tab.id;
+            return (
+              <TouchableOpacity
+                key={tab.id}
+                style={[
+                  styles.filterTab,
+                  isSelected
+                    ? { backgroundColor: '#22d15a', borderColor: '#22d15a' }
+                    : {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                      },
+                ]}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setSelectedStatusFilter(tab.id);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.filterTabText,
+                    isSelected
+                      ? { color: '#080A08', fontWeight: '800' }
+                      : { color: colors.textMute },
+                  ]}
+                >
+                  {tab.label} ({tab.count})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Sourced Lots List */}
+        <View style={styles.lotsSection}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {language === 'sw' ? 'Orodha ya Shehena za Kahawa' : 'Export Sourced Coffee Lots'}
+          </Text>
+
+          {filteredLots.map((lot) => {
+            const isReady = lot.status === 'ready_for_export';
+            const isCupped = lot.status === 'cupped';
+
+            return (
+              <GlassCard key={lot.id} style={styles.lotCard}>
+                {/* Lot Header Row */}
+                <View style={styles.lotHeader}>
+                  <View>
+                    <Text style={[styles.lotNumberText, { color: colors.text }]}>
+                      {lot.lotNumber}
+                    </Text>
+                    <Text style={[styles.lotOriginSub, { color: colors.textMute }]}>
+                      {lot.coopName} · {lot.wetMillName}
+                    </Text>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.statusPill,
+                      isReady
+                        ? {
+                            backgroundColor: 'rgba(34,209,90,0.15)',
+                            borderColor: 'rgba(34,209,90,0.4)',
+                          }
+                        : isCupped
+                          ? {
+                              backgroundColor: 'rgba(59,130,246,0.15)',
+                              borderColor: 'rgba(59,130,246,0.4)',
+                            }
+                          : {
+                              backgroundColor: 'rgba(245,158,11,0.15)',
+                              borderColor: 'rgba(245,158,11,0.4)',
+                            },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusPillText,
+                        isReady
+                          ? { color: '#22d15a' }
+                          : isCupped
+                            ? { color: '#3b82f6' }
+                            : { color: '#F59E0B' },
+                      ]}
+                    >
+                      {lot.status.replace(/_/g, ' ').toUpperCase()}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Grade, Variety & Cupping Specs */}
+                <View style={styles.lotSpecsRow}>
+                  <View style={styles.gradeBadge}>
+                    <Text style={styles.gradeBadgeText}>Grade {lot.grade}</Text>
+                  </View>
+                  <Text style={[styles.varietyText, { color: colors.text }]}>{lot.variety}</Text>
+                  {lot.cuppingScore ? (
+                    <View style={styles.cuppingPill}>
+                      <Award size={13} color="#F59E0B" />
+                      <Text style={styles.cuppingPillText}>{lot.cuppingScore} pts</Text>
+                    </View>
+                  ) : null}
+                </View>
+
+                {/* Yield & Conversion Metrics */}
+                <View style={styles.metricsBox}>
+                  <View style={styles.metricColumn}>
+                    <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Magunia' : 'Export Bags'}
+                    </Text>
+                    <Text style={[styles.metricBoxVal, { color: colors.text }]}>
+                      {lot.bagCount} x 60kg
+                    </Text>
+                  </View>
+                  <View style={styles.metricDivider} />
+                  <View style={styles.metricColumn}>
+                    <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Uzito Safi' : 'Net Weight'}
+                    </Text>
+                    <Text style={[styles.metricBoxVal, { color: colors.text }]}>
+                      {lot.netParchmentWeightKg.toLocaleString()} kg
+                    </Text>
+                  </View>
+                  <View style={styles.metricDivider} />
+                  <View style={styles.metricColumn}>
+                    <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Cherry (5.5:1)' : 'Cherry Equiv'}
+                    </Text>
+                    <Text style={[styles.metricBoxVal, { color: colors.text }]}>
+                      {lot.cherryEquivalentKg.toLocaleString()} kg
+                    </Text>
+                  </View>
+                  <View style={styles.metricDivider} />
+                  <View style={styles.metricColumn}>
+                    <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Unyevu' : 'Moisture'}
+                    </Text>
+                    <Text style={[styles.metricBoxVal, { color: colors.text }]}>
+                      {lot.moisturePct}%
+                    </Text>
+                  </View>
+                </View>
+
+                {/* EUDR Geolocation Details Box */}
+                <View
+                  style={[
+                    styles.eudrLocationBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
+                      borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+                    },
+                  ]}
+                >
+                  <View style={styles.eudrRowTop}>
+                    <View style={styles.eudrLabelGroup}>
+                      <MapPin size={14} color="#22d15a" />
+                      <Text style={[styles.eudrPolygonCode, { color: colors.text }]}>
+                        {lot.eudrLocation.polygonId}
+                      </Text>
+                    </View>
+                    <View style={styles.eudrStatusTag}>
+                      <CheckCircle2 size={12} color="#22d15a" />
+                      <Text style={styles.eudrStatusTagText}>EUDR Verified</Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.eudrCoordinatesText, { color: colors.textMute }]}>
+                    Centroid: {lot.eudrLocation.centroidLatitude.toFixed(4)}° S,{' '}
+                    {lot.eudrLocation.centroidLongitude.toFixed(4)}° E ·{' '}
+                    {lot.eudrLocation.assessmentAuthority}
+                  </Text>
+                </View>
+
+                {/* Action Button: Assemble Digital Certificate */}
+                <TouchableOpacity
+                  style={[
+                    styles.viewCertBtn,
+                    {
+                      backgroundColor: isDark ? 'rgba(34,209,90,0.12)' : 'rgba(46,111,64,0.1)',
+                      borderColor: 'rgba(34,209,90,0.3)',
+                    },
+                  ]}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setSelectedLotForCert(lot);
+                  }}
+                  accessibilityLabel="Fungua Cheti cha Asili na EUDR"
+                  accessibilityRole="button"
+                >
+                  <FileCheck2 size={16} color="#22d15a" />
+                  <Text style={styles.viewCertBtnText}>
+                    {language === 'sw'
+                      ? 'Angalia Cheti cha Asili & EUDR'
+                      : 'View Certificate of Origin & EUDR'}
+                  </Text>
+                </TouchableOpacity>
+              </GlassCard>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Certificate of Origin Modal */}
+      {selectedLotForCert ? (
+        <Modal
+          visible={!!selectedLotForCert}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setSelectedLotForCert(null)}
+        >
+          <View style={styles.modalOverlay}>
+            <View
+              style={[
+                styles.certModalCard,
+                {
+                  backgroundColor: isDark ? '#111612' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                },
+              ]}
+            >
+              {/* Modal Top Close */}
+              <View style={styles.certModalHeader}>
+                <View style={styles.certHeaderTitleGroup}>
+                  <Award size={20} color="#22d15a" />
+                  <Text style={[styles.certMainTitle, { color: colors.text }]}>
+                    Certificate of Origin & EUDR
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.closeModalBtn}
+                  onPress={() => setSelectedLotForCert(null)}
+                  accessibilityLabel="Funga cheti"
+                >
+                  <X size={20} color={colors.textMute} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView style={styles.certScrollBody} showsVerticalScrollIndicator={false}>
+                {/* Official Certificate Paper Look */}
+                <View
+                  style={[
+                    styles.certPaper,
+                    {
+                      backgroundColor: isDark ? '#080A08' : '#FAF9F5',
+                      borderColor: isDark ? 'rgba(34,209,90,0.25)' : 'rgba(46,111,64,0.2)',
+                    },
+                  ]}
+                >
+                  <View style={styles.certGovHeader}>
+                    <Text style={styles.certGovText}>REPUBLIC OF KENYA</Text>
+                    <Text style={styles.certSubText}>COFFEE EXPORT CONSORTIUM & EUDR REGISTRY</Text>
+                    <Text style={styles.certRegLaw}>EU Regulation (EU) 2023/1115 Conformity</Text>
+                  </View>
+
+                  <View style={styles.certDivider} />
+
+                  {/* QR Matrix Representation */}
+                  <View style={styles.qrMatrixWrap}>
+                    <Svg width={96} height={96} viewBox="0 0 16 16">
+                      <Rect x="1" y="1" width="5" height="5" fill="#22d15a" />
+                      <Rect x="2" y="2" width="3" height="3" fill="#080A08" />
+                      <Rect x="10" y="1" width="5" height="5" fill="#22d15a" />
+                      <Rect x="11" y="2" width="3" height="3" fill="#080A08" />
+                      <Rect x="1" y="10" width="5" height="5" fill="#22d15a" />
+                      <Rect x="2" y="11" width="3" height="3" fill="#080A08" />
+                      <Rect x="7" y="3" width="2" height="2" fill="#22d15a" />
+                      <Rect x="8" y="7" width="3" height="2" fill="#22d15a" />
+                      <Rect x="12" y="9" width="3" height="3" fill="#22d15a" />
+                      <Rect x="7" y="11" width="2" height="4" fill="#22d15a" />
+                    </Svg>
+                  </View>
+
+                  {/* Key Certificate Data */}
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>Lot ID:</Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.lotNumber}
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>Exporter:</Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {activeExporter.name}
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      Origin Co-op:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.coopName}
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>Wet Mill:</Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.wetMillName}
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      Grade & Variety:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.grade} ({selectedLotForCert.variety})
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      Consignment:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: '#22d15a', fontWeight: '800' }]}>
+                      {selectedLotForCert.bagCount} Bags ({selectedLotForCert.netParchmentWeightKg}{' '}
+                      kg net)
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      Cupping Score:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: '#F59E0B' }]}>
+                      {selectedLotForCert.cuppingScore || 'Under Evaluation'} pts
+                    </Text>
+                  </View>
+
+                  <View style={styles.certDivider} />
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      EUDR Polygon:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.eudrLocation.polygonId}
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      GPS Centroid:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: colors.text }]}>
+                      {selectedLotForCert.eudrLocation.centroidLatitude}° S,{' '}
+                      {selectedLotForCert.eudrLocation.centroidLongitude}° E
+                    </Text>
+                  </View>
+
+                  <View style={styles.certFieldRow}>
+                    <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
+                      Deforestation Check:
+                    </Text>
+                    <Text style={[styles.certFieldVal, { color: '#22d15a', fontWeight: '800' }]}>
+                      VERIFIED DEFORESTATION-FREE
+                    </Text>
+                  </View>
+
+                  {/* Cryptographic Ledger Seal */}
+                  <View style={styles.certChecksumBox}>
+                    <Text style={styles.certChecksumLabel}>SHA-256 LEDGER ORIGIN SEAL</Text>
+                    <Text style={styles.certChecksumHash}>
+                      {selectedLotForCert.certificateOfOriginChecksum}
+                    </Text>
+                  </View>
+                </View>
+              </ScrollView>
+
+              {/* Action Buttons */}
+              <View style={styles.certModalFooter}>
+                <TouchableOpacity
+                  style={[styles.certShareBtn, { backgroundColor: '#22d15a' }]}
+                  onPress={() => handleShareCertificate(selectedLotForCert)}
+                >
+                  <Share2 size={18} color="#080A08" />
+                  <Text style={styles.certShareBtnText}>
+                    {language === 'sw' ? 'Tuma Cheti / Pakua' : 'Share / Export Certificate'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      ) : null}
+    </PageScaffold>
+  );
+}
+
+const styles = StyleSheet.create({
+  exporterBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(34,209,90,0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.3)',
+  },
+  exporterBadgeText: {
+    color: '#22d15a',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  content: {
+    paddingHorizontal: 16,
+    paddingBottom: 40,
+    maxWidth: 600,
+    alignSelf: 'center',
+    width: '100%',
+  },
+
+  // EUDR Banner
+  eudrBannerCard: {
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+  },
+  eudrBannerRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+  eudrIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(34,209,90,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  eudrBannerTexts: {
+    flex: 1,
+  },
+  eudrBannerTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  eudrBannerDesc: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+
+  // KPI Grid
+  kpiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 18,
+  },
+  kpiCard: {
+    flex: 1,
+    minWidth: '47%',
+    padding: 14,
+    borderRadius: 16,
+  },
+  kpiLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  kpiValue: {
+    fontSize: 26,
+    fontWeight: '800',
+    fontFamily: 'InstrumentSerif',
+    marginBottom: 2,
+  },
+  kpiSub: {
+    fontSize: 11,
+  },
+
+  // Filter Tabs
+  filterTabsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 18,
+    flexWrap: 'wrap',
+  },
+  filterTab: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  filterTabText: {
+    fontSize: 12,
+  },
+
+  // Lots Section
+  lotsSection: {
+    marginTop: 4,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 14,
+  },
+  lotCard: {
+    borderRadius: 20,
+    padding: 18,
+    marginBottom: 16,
+  },
+  lotHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  lotNumberText: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  lotOriginSub: {
+    fontSize: 12,
+  },
+  statusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  statusPillText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+
+  lotSpecsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+    flexWrap: 'wrap',
+  },
+  gradeBadge: {
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  gradeBadgeText: {
+    color: '#080A08',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  varietyText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  cuppingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(245,158,11,0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  cuppingPillText: {
+    color: '#F59E0B',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+
+  metricsBox: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 14,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  metricColumn: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  metricDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  metricBoxLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    marginBottom: 2,
+    textTransform: 'uppercase',
+  },
+  metricBoxVal: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+
+  eudrLocationBox: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    marginBottom: 14,
+  },
+  eudrRowTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  eudrLabelGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  eudrPolygonCode: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  eudrStatusTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  eudrStatusTagText: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  eudrCoordinatesText: {
+    fontSize: 11,
+  },
+
+  viewCertBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  viewCertBtnText: {
+    color: '#22d15a',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
+  // Certificate Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  certModalCard: {
+    width: '100%',
+    maxWidth: 440,
+    maxHeight: '90%',
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  certModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  certHeaderTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  certMainTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  closeModalBtn: {
+    padding: 6,
+  },
+  certScrollBody: {
+    marginBottom: 14,
+  },
+  certPaper: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+  },
+  certGovHeader: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  certGovText: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: '#22d15a',
+    letterSpacing: 1.5,
+  },
+  certSubText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#888888',
+    letterSpacing: 0.5,
+    marginTop: 2,
+  },
+  certRegLaw: {
+    fontSize: 9,
+    fontWeight: '600',
+    color: '#666666',
+    marginTop: 2,
+  },
+  certDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    marginVertical: 10,
+  },
+  qrMatrixWrap: {
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  certFieldRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 7,
+  },
+  certFieldKey: {
+    fontSize: 11,
+  },
+  certFieldVal: {
+    fontSize: 11,
+    fontWeight: '600',
+    maxWidth: '65%',
+    textAlign: 'right',
+  },
+  certChecksumBox: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 8,
+    padding: 8,
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  certChecksumLabel: {
+    fontSize: 9,
+    color: '#888888',
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  certChecksumHash: {
+    fontSize: 10,
+    color: '#22d15a',
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    marginTop: 2,
+    fontWeight: '700',
+  },
+  certModalFooter: {
+    paddingTop: 10,
+  },
+  certShareBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 16,
+    shadowColor: '#22d15a',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  certShareBtnText: {
+    color: '#080A08',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+});

@@ -42,6 +42,9 @@ import {
   LayoutGrid,
   Activity,
   Wifi,
+  Scale,
+  Building2,
+  Layers,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -103,17 +106,19 @@ function ActivitySparkline({ isDark }: { isDark: boolean }) {
 // user regardless of their actual farm. Pest score now reuses the real
 // scorePestRisk() model (lib/analytics/predictions.ts, same one the
 // Analytics tab uses); water/soil read the real per-user farmVitals.
-function buildStatChips(
-  vitals: { moisture: number; soilPh: number },
-  pestScore: number
-) {
+function buildStatChips(vitals: { moisture: number; soilPh: number }, pestScore: number) {
   return [
     {
       key: 'pest',
       labelSw: 'WADUDU',
       labelEn: 'PEST',
       value: `${pestScore}%`,
-      subSw: pestScore < 25 ? 'Kiwango cha Kawaida' : pestScore < 50 ? 'Kiwango cha Kati' : 'Kiwango cha Juu',
+      subSw:
+        pestScore < 25
+          ? 'Kiwango cha Kawaida'
+          : pestScore < 50
+            ? 'Kiwango cha Kati'
+            : 'Kiwango cha Juu',
       subEn: pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
       bg: '#2E6F40',
       text: '#fff',
@@ -368,6 +373,31 @@ const ALL_FEATURES: FeatureEntry[] = [
     icon: null,
     color: '#F59E0B',
   },
+  {
+    feature: 'enterprise_intake',
+    label: 'Kupokea Kahawa',
+    sub: 'Clerk intake & stakabadhi',
+    route: '/enterprise/intake',
+    icon: null,
+    color: '#22d15a',
+    pinned: true,
+  },
+  {
+    feature: 'enterprise_reconciliation',
+    label: 'Upatanisho wa Malipo',
+    sub: 'Hesabu za ushirika & malimbikizo',
+    route: '/enterprise/reconciliation',
+    icon: null,
+    color: '#F59E0B',
+  },
+  {
+    feature: 'enterprise_lots',
+    label: 'Shehena za Mauzo & EUDR',
+    sub: 'Ufuatiliaji wa satelaiti & cheti',
+    route: '/enterprise/lots',
+    icon: null,
+    color: '#22d15a',
+  },
 ];
 
 const ICONS: Record<Feature, React.ReactNode> = {
@@ -397,9 +427,19 @@ const ICONS: Record<Feature, React.ReactNode> = {
   offline_mode: <Zap size={20} color="#64748b" />,
   iot_systems: <Cpu size={20} color="#0ea5e9" />,
   soil_analysis: <Leaf size={20} color="#a3e635" />,
+  enterprise_intake: <Scale size={20} color="#22d15a" />,
+  enterprise_reconciliation: <Building2 size={20} color="#F59E0B" />,
+  enterprise_lots: <Layers size={20} color="#22d15a" />,
 };
 
 const CATEGORIES = [
+  {
+    key: 'enterprise',
+    title: 'Biashara & Ushirika',
+    titleEn: 'Enterprise & Co-op',
+    color: '#22d15a',
+    features: ['enterprise_intake', 'enterprise_reconciliation', 'enterprise_lots'] as Feature[],
+  },
   {
     key: 'ai',
     title: 'Akili Bandia',
@@ -551,10 +591,7 @@ export default function FeaturesScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('ai');
 
-  const pestRisk = useMemo(
-    () => scorePestRisk(farmVitals, farmProfile),
-    [farmVitals, farmProfile]
-  );
+  const pestRisk = useMemo(() => scorePestRisk(farmVitals, farmProfile), [farmVitals, farmProfile]);
   const statChips = useMemo(
     () => buildStatChips(farmVitals, pestRisk.score),
     [farmVitals, pestRisk.score]
