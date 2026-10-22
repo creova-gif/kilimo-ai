@@ -94,6 +94,15 @@ The following skills are available in `.agents/skills/` (Qoder) and `.github/age
 | `ui-ux-pro-max` | UI/UX design tasks requiring professional-grade output |
 | `caveman` | Ultra-compressed communication mode to reduce token usage |
 | `n8n-architect` | Creating, editing, or troubleshooting n8n workflows |
+| `office-hours` / `gstack-office-hours` | YC Office Hours product strategy, demand reality checks, and design doc creation |
+| `plan-ceo-review` / `gstack-ceo` | Founder-mode scope review, 10-star product ideation, and selective scope expansion |
+| `plan-eng-review` / `gstack-eng-manager` | Staff+ engineering architecture lock, edge cases, failure recovery, data migrations |
+| `design-review` / `gstack-designer` | Polish review, anti-AI-slop visual audit, spacing rhythm, WCAG contrast |
+| `qa` / `gstack-qa` | Autonomous browser testing via `chrome-devtools-mcp` or gstack browse daemon |
+| `review` / `gstack-reviewer` | Pre-landing senior PR review against base branch diffs, regression detection |
+| `guard` / `gstack-security` | Full safety mode: destructive command guardrails and directory freeze boundaries |
+| `ship` / `gstack-ship` | Test suite verification, version bumping, changelog updates, and clean PR shipping |
+| `investigate` / `gstack-investigator` | 4-phase root-cause debugging (no shot-in-the-dark guessing) |
 
 ### External Resources
 

@@ -1,3 +1,4 @@
+/* global process */
 'use strict';
 // Block skill usage when gstack is not installed globally.
 //

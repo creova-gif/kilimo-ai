@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "setup": "npm install",
+    "run": "npx expo start --web --port 8081",
+    "test": "npm test"
+  }
+}

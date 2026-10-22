@@ -16,6 +16,7 @@ This project incorporates several external repositories as reference material, d
 | **Awesome Claude Subagents** | `awesome-claude-code-subagents/` | 131+ specialized subagents across 10 categories. |
 | **Antigravity Skills** | `antigravity-awesome-skills/` | 1,460+ installable agentic SKILL.md playbooks. |
 | **Magic MCP** | `magic-mcp/` | MCP server for AI-driven UI component generation. |
+| **gstack** | `vendor/gstack` | Garry Tan's virtual engineering team workflow (office-hours, CEO/eng review, headless QA, guard, ship). |
 
 ## 🛠 Usage for Agents
 
