@@ -1426,6 +1426,21 @@ export default function MarketScreen() {
                   )}
                 </View>
 
+                {/* Benchmark Index Anti-Fabrication Notice */}
+                <View style={styles.benchmarkNoticeCard}>
+                  <View style={styles.benchmarkNoticeRow}>
+                    <ShieldCheck size={16} color="#22d15a" />
+                    <Text style={styles.benchmarkNoticeTitle}>
+                      {language === 'sw' ? 'KIELELEZO CHA BEI (BENCHMARK SAMPLE)' : 'MARKET BENCHMARK SAMPLE'}
+                    </Text>
+                  </View>
+                  <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
+                    {language === 'sw'
+                      ? 'Bei hizi ni za marejeleo ya masoko makuu (Tandale, Kariakoo, Mbagala). Si miamala ya wakati huo huo.'
+                      : 'These prices reflect regional wholesale benchmarks for market analysis, not live streaming transactions.'}
+                  </Text>
+                </View>
+
                 <View style={styles.marketGrid}>
                 {filteredPrices.map((item) => {
                   const isExpanded = expandedId === item.id;
@@ -3237,6 +3252,32 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#000' },
+
+  // Benchmark Notice Styles
+  benchmarkNoticeCard: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(34,209,90,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.2)',
+    marginBottom: 4,
+  },
+  benchmarkNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  benchmarkNoticeTitle: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  benchmarkNoticeText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
 
   // Mode Switcher Styles
   modeSwitcherContainer: {
