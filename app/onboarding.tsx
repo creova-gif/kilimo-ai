@@ -62,6 +62,10 @@ import { useTheme } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
 
+// react-native-web sizes a bundled <Image> to its intrinsic pixel size unless the
+// style sets width/height, so absoluteFill alone leaves a 1024px box on wide screens.
+const BG_IMAGE_STYLE = { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' } as const;
+
 const LOGO = require('../assets/icon.png');
 // Was onboarding_auth.png, whose stock photo showed a phone branded "MAZAO APP"
 // (a competitor/placeholder name). Use a clean field image instead.
@@ -499,7 +503,7 @@ export default function OnboardingWizard() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Dynamic Background Image */}
-      <Image source={stepBgImage} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+      <Image source={stepBgImage} style={BG_IMAGE_STYLE} resizeMode="cover" />
 
       {/* Dark/Light overlay gradient for text and input readability */}
       <LinearGradient
@@ -512,6 +516,7 @@ export default function OnboardingWizard() {
       />
 
       <SafeAreaView style={{ flex: 1 }}>
+        <View style={s.column}>
         {/* ── Progress + nav bar ───────── */}
         <View style={s.topBar}>
           <TouchableOpacity
@@ -652,6 +657,7 @@ export default function OnboardingWizard() {
             </LinearGradient>
           </TouchableOpacity>
         </View>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -678,7 +684,7 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
   return (
     <View style={s.welcomeHeroRoot}>
       {/* Background Image */}
-      <Image source={WELCOME_BG} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+      <Image source={WELCOME_BG} style={BG_IMAGE_STYLE} resizeMode="cover" />
       {/* Dark overlay to make text highly readable */}
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.3)', 'rgba(0,0,0,0.85)']}
@@ -1759,7 +1765,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       height: '100%',
       justifyContent: 'flex-end',
     },
+    // Centered, width-capped column so content doesn't stretch across desktop browsers.
+    column: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
     welcomeHeroContent: {
+      width: '100%',
+      maxWidth: 560,
+      alignSelf: 'center',
       paddingHorizontal: 28,
       paddingBottom: Platform.OS === 'ios' ? 70 : 50,
       gap: 20,
