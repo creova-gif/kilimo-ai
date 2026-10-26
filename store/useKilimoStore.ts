@@ -13,6 +13,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  DEMO_AGRO_ID,
+  DEMO_FARM_PROFILE,
+  buildDemoVitals,
+} from '../lib/demo/demoData';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -105,6 +110,8 @@ interface KilimoState {
   agroId: AgroID | null;
   isAuthenticated: boolean;
   onboardingComplete: boolean;
+  /** True only inside the opt-in, clearly labelled demo (sample data, never synced). */
+  isDemoMode: boolean;
   language: AppLanguage;
   themePreference: ThemePreference;
   farmProfile: FarmProfile | null;
@@ -151,6 +158,8 @@ interface KilimoState {
   updateAgroId: (patch: Partial<AgroID>) => void;
   clearAgroId: () => void;
   setOnboardingComplete: (complete: boolean) => void;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
   setLanguage: (lang: AppLanguage) => void;
   setThemePreference: (pref: ThemePreference) => void;
   setFarmProfile: (profile: FarmProfile) => void;
@@ -212,6 +221,7 @@ export const useKilimoStore = create<KilimoState>()(
       agroId: null,
       isAuthenticated: false,
       onboardingComplete: false,
+      isDemoMode: false,
       language: 'sw',
       themePreference: 'system' as ThemePreference,
       farmProfile: null,
@@ -287,16 +297,45 @@ export const useKilimoStore = create<KilimoState>()(
       activeExcelData: null,
 
       // ── Auth Actions ───────────────────────────────────────────
-      setAgroId: (agroId) => set({ agroId, isAuthenticated: true, onboardingComplete: true }),
+      // A real sign-in always ends demo mode so sample data can't mix with a real account.
+      setAgroId: (agroId) =>
+        set({ agroId, isAuthenticated: true, onboardingComplete: true, isDemoMode: false }),
       updateAgroId: (patch) =>
         set((state) => ({ agroId: state.agroId ? { ...state.agroId, ...patch } : state.agroId })),
-      clearAgroId: () => set({ agroId: null, isAuthenticated: false }),
+      clearAgroId: () => set({ agroId: null, isAuthenticated: false, isDemoMode: false }),
       setOnboardingComplete: (complete) => set({ onboardingComplete: complete }),
+      // Demo mode: a throwaway identity + sample profile. The sync queue is emptied on
+      // entry and exit so nothing queued in demo is ever pushed to a real backend.
+      enterDemoMode: () =>
+        set({
+          isDemoMode: true,
+          isAuthenticated: true,
+          onboardingComplete: true,
+          agroId: DEMO_AGRO_ID,
+          farmProfile: DEMO_FARM_PROFILE,
+          farmVitals: buildDemoVitals(),
+          syncQueue: [],
+        }),
+      exitDemoMode: () =>
+        set({
+          isDemoMode: false,
+          isAuthenticated: false,
+          onboardingComplete: false,
+          agroId: null,
+          farmProfile: null,
+          syncQueue: [],
+        }),
       setLanguage: (language) => set({ language }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setFarmProfile: (farmProfile) => set({ farmProfile }),
       resetOnboarding: () =>
-        set({ onboardingComplete: false, agroId: null, farmProfile: null, isAuthenticated: false }),
+        set({
+          onboardingComplete: false,
+          agroId: null,
+          farmProfile: null,
+          isAuthenticated: false,
+          isDemoMode: false,
+        }),
       addRegisteredId: (id) => set((state) => ({ registeredIds: [...state.registeredIds, id] })),
 
       // ── Network Actions ────────────────────────────────────────
@@ -454,6 +493,7 @@ export const useKilimoStore = create<KilimoState>()(
         agroId: state.agroId,
         isAuthenticated: state.isAuthenticated,
         onboardingComplete: state.onboardingComplete,
+        isDemoMode: state.isDemoMode,
         language: state.language,
         themePreference: state.themePreference,
         farmProfile: state.farmProfile,

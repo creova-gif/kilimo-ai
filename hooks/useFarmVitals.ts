@@ -37,7 +37,8 @@ export function useFarmVitals() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const pollVitals = async () => {
-    if (isOffline) return;
+    // Demo keeps its fixed sample vitals instead of the random simulator.
+    if (isOffline || useKilimoStore.getState().isDemoMode) return;
     try {
       const data = await fetchSensorData();
       const prevMoisture = farmVitals.moisture;

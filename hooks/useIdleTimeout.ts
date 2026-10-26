@@ -51,6 +51,8 @@ export function useIdleTimeout() {
     });
 
     const tick = setInterval(() => {
+      // Demo mode holds no real session, so it must not be signed out mid-presentation.
+      if (useKilimoStore.getState().isDemoMode) return;
       const idle = Date.now() - lastActivity;
 
       if (idle >= IDLE_LOGOUT_MS) {

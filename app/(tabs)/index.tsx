@@ -89,6 +89,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
+import { DEMO_LABELS } from '../../lib/demo/demoData';
 import { chat, aiConfigured } from '../../lib/ai';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -1311,6 +1312,25 @@ function Step4GrowingSproutAnimation() {
 }
 
 // Get crop layout specifications and images based on their names
+/** Small "SAMPLE" tag shown above demo-only sections so they can't be mistaken for real data. */
+function SampleTag({ language }: { language: 'en' | 'sw' }) {
+  return (
+    <Text
+      style={{
+        color: '#B45309',
+        fontSize: 11,
+        fontWeight: '700',
+        letterSpacing: 0.6,
+        marginLeft: 4,
+        marginTop: 8,
+      }}
+      accessibilityLabel={DEMO_LABELS.banner[language]}
+    >
+      {DEMO_LABELS.sampleTag[language]} · {DEMO_LABELS.banner[language]}
+    </Text>
+  );
+}
+
 const getCropMetadata = (cropName: string, language: 'en' | 'sw') => {
   const nameLower = (cropName || '').toLowerCase();
   let image = require('../../assets/images/rice-field-bg.png');
@@ -1803,6 +1823,7 @@ export default function HomeScreen() {
   const unreadCount = useKilimoStore((s) => s.unreadCount);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const language = useKilimoStore((s) => s.language);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const addNotification = useKilimoStore((s) => s.addNotification);
   const { createTask } = useTasks();
 
@@ -2914,6 +2935,15 @@ export default function HomeScreen() {
             )}
           </Animated.View>
 
+          {/* Demo-only sections: hard-coded sample content removed from real builds in #75. */}
+          {isDemoMode && (
+            <>
+              <SampleTag language={language} />
+              <TrackRecords colors={colors} isDark={isDark} language={language} />
+              <CropValueCard colors={colors} isDark={isDark} language={language} />
+            </>
+          )}
+
           {/* Weather Widget */}
           <WeatherWidget
             weather={weather}
@@ -3007,6 +3037,13 @@ export default function HomeScreen() {
               </View>
             </TouchableOpacity>
           </Animated.View>
+
+          {isDemoMode && (
+            <>
+              <SampleTag language={language} />
+              <GrowthChart colors={colors} isDark={isDark} language={language} />
+            </>
+          )}
 
           {/* Wallet Card - Replaced with Olive Premium card */}
           <Animated.View entering={FadeInDown.delay(200).springify()}>
@@ -3745,8 +3782,8 @@ export default function HomeScreen() {
         </View>
       </Modal>
 
-      {/* Verification Gate Overlay */}
-      {agroId?.verificationStatus !== 'verified' && !dismissedActivation && (
+      {/* Verification Gate Overlay — never offered in demo mode (real Agro ID minting hits the backend). */}
+      {!isDemoMode && agroId?.verificationStatus !== 'verified' && !dismissedActivation && (
         <View
           style={[
             StyleSheet.absoluteFill,

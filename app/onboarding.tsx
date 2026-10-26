@@ -58,6 +58,7 @@ import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/ac
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
 import { invokeAuthedFunction } from '../lib/supabase';
+import { DEMO_LABELS } from '../lib/demo/demoData';
 import { useTheme } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
@@ -669,6 +670,8 @@ export default function OnboardingWizard() {
 // Step 0 — Welcome Redesigned
 // ─────────────────────────────────────────────────────────────
 function WelcomeStep({ lang, setLang, onNext }: any) {
+  const router = useRouter();
+  const enterDemoMode = useKilimoStore((st) => st.enterDemoMode);
   const { colors, isDark } = useTheme();
   const s = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
@@ -741,6 +744,22 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
               <ChevronRight size={20} color="#0a3d18" strokeWidth={2.5} />
             </View>
           </View>
+        </TouchableOpacity>
+
+        {/* Opt-in demo: sample data only, labelled on every screen, never synced. */}
+        <TouchableOpacity
+          onPress={() => {
+            Haptics.selectionAsync();
+            enterDemoMode();
+            router.replace('/');
+          }}
+          activeOpacity={0.8}
+          style={s.demoBypassBtn}
+          accessibilityRole="button"
+          accessibilityLabel={DEMO_LABELS.enter[lang as 'sw' | 'en']}
+          accessibilityHint={DEMO_LABELS.enterHint[lang as 'sw' | 'en']}
+        >
+          <Text style={s.demoBypassText}>{DEMO_LABELS.enter[lang as 'sw' | 'en']}</Text>
         </TouchableOpacity>
       </View>
     </View>

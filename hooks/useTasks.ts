@@ -118,6 +118,9 @@ export function useTasks() {
   const isOffline = useKilimoStore((s) => s.isOffline);
   const agroId = useKilimoStore((s) => s.agroId);
   const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
+  // Demo mode is local-only: never read or write the real backend.
+  const db = isDemoMode ? null : supabase;
 
   const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
   const [loading, setLoading] = useState(false);
@@ -131,10 +134,10 @@ export function useTasks() {
 
   // ── Fetch from Supabase ───────────────────────────────────────────────────
   const fetchTasks = useCallback(async () => {
-    if (isOffline || !supabase || !process.env.EXPO_PUBLIC_SUPABASE_URL) return;
+    if (isOffline || !db || !process.env.EXPO_PUBLIC_SUPABASE_URL) return;
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('tasks')
         .select('*')
         .order('due_date', { ascending: true });
@@ -171,8 +174,8 @@ export function useTasks() {
         return;
       }
 
-      if (supabase) {
-        const { error } = await supabase
+      if (db) {
+        const { error } = await db
           .from('tasks')
           .update({ status: 'done', completed_at: now })
           .eq('id', id);
@@ -200,8 +203,8 @@ export function useTasks() {
         return;
       }
 
-      if (supabase) {
-        const { error } = await supabase.from('tasks').insert({
+      if (db) {
+        const { error } = await db.from('tasks').insert({
           title: task.title,
           title_sw: task.titleSw,
           category: task.category,
@@ -224,8 +227,8 @@ export function useTasks() {
   const cancelTask = useCallback(
     async (id: string) => {
       setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t)));
-      if (!isOffline && supabase) {
-        await supabase.from('tasks').update({ status: 'cancelled' }).eq('id', id);
+      if (!isOffline && db) {
+        await db.from('tasks').update({ status: 'cancelled' }).eq('id', id);
       }
     },
     [isOffline]

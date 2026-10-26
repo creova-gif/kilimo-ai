@@ -39,6 +39,7 @@ import { useFarmVitals } from '../hooks/useFarmVitals';
 import { useIdleTimeout } from '../hooks/useIdleTimeout';
 import { initializeOfflineManager } from '../lib/offline';
 import { isIrrigationPilotSegments } from '../lib/irrigation-pilot/domain';
+import { DemoBanner } from '../components/DemoBanner';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -317,6 +318,7 @@ function RootLayout() {
           {hydrated && routeResolved && !isIrrigationPilot && <AppServices />}
           <OnboardingGate hydrated={hydrated} disabled={isIrrigationPilot} />
           <View style={{ flex: 1 }} onTouchStart={isIrrigationPilot ? undefined : pingActivity}>
+            {!isIrrigationPilot && <DemoBanner />}
             <Stack>
               <Stack.Screen name="irrigation-pilot" options={{ headerShown: false }} />
               <Stack.Screen name="onboarding" options={{ headerShown: false }} />
