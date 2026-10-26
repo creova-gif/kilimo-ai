@@ -13,10 +13,13 @@ import {
   isDemoId,
 } from '../lib/demo/demoData';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useFarmDataStore } from '../store/useFarmDataStore';
+import { pushLedgerEntry } from '../lib/credit/ledgerSync';
 
 const initial = () => useKilimoStore.getState();
 
 beforeEach(() => {
+  useFarmDataStore.setState(useFarmDataStore.getInitialState(), true);
   // Always start from a signed-out, non-demo state.
   useKilimoStore.setState({
     isDemoMode: false,
@@ -89,11 +92,82 @@ describe('demo mode store transitions', () => {
     expect(s.syncQueue).toEqual([]);
   });
 
+  it('temporarily seeds the feature stores and restores real local records on exit', () => {
+    const realLedger = {
+      id: 'l_real',
+      date: '2026-10-01T00:00:00.000Z',
+      category: 'Sale · Maize',
+      description: 'Real local record',
+      amountTZS: 125_000,
+    };
+    useFarmDataStore.setState({ ledger: [realLedger] });
+
+    initial().enterDemoMode();
+    const demo = useFarmDataStore.getState();
+    expect(demo.livestock.length).toBeGreaterThan(0);
+    expect(demo.inventory.length).toBeGreaterThan(0);
+    expect(demo.orders.length).toBeGreaterThan(0);
+    expect(demo.consultations.length).toBeGreaterThan(0);
+    expect(demo.ledger.length).toBeGreaterThan(1);
+    expect(demo.ledger.every((entry) => entry.id.startsWith('demo_'))).toBe(true);
+    expect(
+      demo.insurance.some((policy) => policy.status === 'active' && policy.id.startsWith('demo_'))
+    ).toBe(true);
+    expect(demo.groups.some((group) => group.joined && group.id.startsWith('demo_'))).toBe(true);
+
+    initial().exitDemoMode();
+    const restored = useFarmDataStore.getState();
+    expect(restored.ledger).toEqual([realLedger]);
+    expect(restored.livestock).toEqual([]);
+    expect(restored.inventory).toEqual([]);
+    expect(restored.orders).toEqual([]);
+    expect(restored.consultations).toEqual([]);
+    expect(restored.insurance.every((policy) => policy.status === 'browse')).toBe(true);
+    expect(restored.groups.some((group) => group.joined)).toBe(false);
+  });
+
+  it('does not replace the original snapshot when demo entry is repeated', () => {
+    useFarmDataStore.setState({
+      inventory: [
+        {
+          id: 'i_real',
+          name: 'Real stock',
+          category: 'other',
+          unit: 'piece',
+          qty: 2,
+          lowStockAt: 1,
+        },
+      ],
+    });
+
+    initial().enterDemoMode();
+    initial().enterDemoMode();
+    initial().exitDemoMode();
+
+    expect(useFarmDataStore.getState().inventory.map((item) => item.id)).toEqual(['i_real']);
+  });
+
+  it('blocks demo ledger records before any backend session lookup', async () => {
+    const result = await pushLedgerEntry(
+      {
+        id: 'demo_ledger_new',
+        date: '2026-10-26T00:00:00.000Z',
+        category: 'Sale · Maize',
+        description: 'Sample entry',
+        amountTZS: 50_000,
+      },
+      { demoMode: true }
+    );
+
+    expect(result).toEqual({ ok: false, reason: 'demo_mode' });
+  });
+
   it('a real sign-in ends demo mode so sample data cannot mix with a real account', () => {
     initial().enterDemoMode();
     initial().setAgroId({ ...DEMO_AGRO_ID, id: '12345678901234567890' });
     expect(initial().isDemoMode).toBe(false);
     expect(initial().isAuthenticated).toBe(true);
+    expect(useFarmDataStore.getState().ledger).toEqual([]);
   });
 
   it('clearAgroId and resetOnboarding both end demo mode', () => {

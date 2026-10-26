@@ -290,6 +290,7 @@ export default function FinanceScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const entries = useFarmDataStore((s) => s.ledger);
   const addLedgerEntry = useFarmDataStore((s) => s.addLedgerEntry);
   const contracts = useContractsStore((s) => s.contracts);
@@ -380,7 +381,8 @@ export default function FinanceScreen() {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const id = `l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const idPrefix = isDemoMode ? 'demo_ledger' : 'l';
+    const id = `${idPrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const entry: LedgerEntry = {
       id,
       date: new Date().toISOString(),
@@ -395,7 +397,7 @@ export default function FinanceScreen() {
     setShowAdd(false);
     setNewLabel('');
     setNewAmount('');
-    await pushLedgerEntry(entry);
+    await pushLedgerEntry(entry, { demoMode: isDemoMode });
   };
 
   const handleGenerateInvoice = () => {

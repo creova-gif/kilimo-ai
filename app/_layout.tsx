@@ -25,6 +25,7 @@ import { WifiOff, X } from 'lucide-react-native';
 import { pingActivity } from '../hooks/useIdleTimeout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useFarmDataStore } from '../store/useFarmDataStore';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
@@ -168,6 +169,9 @@ function AppServices() {
   return null;
 }
 
+const arePersistedStoresHydrated = () =>
+  useKilimoStore.persist.hasHydrated() && useFarmDataStore.persist.hasHydrated();
+
 /**
  * OnboardingGate — hydration-aware redirect.
  * Zustand-persist rehydrates asynchronously from AsyncStorage, so the initial
@@ -183,14 +187,21 @@ function AppServices() {
  * is re-validated before the Stack renders — preventing a blank-screen flicker.
  */
 function usePersistHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(() => useKilimoStore.persist.hasHydrated());
+  const [hydrated, setHydrated] = useState(arePersistedStoresHydrated);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
   useEffect(() => {
     if (hydrated) return;
-    const unsub = useKilimoStore.persist.onFinishHydration(() => setHydrated(true));
-    if (useKilimoStore.persist.hasHydrated()) setHydrated(true);
-    return unsub;
+    const finishIfReady = () => {
+      if (arePersistedStoresHydrated()) setHydrated(true);
+    };
+    const unsubKilimo = useKilimoStore.persist.onFinishHydration(finishIfReady);
+    const unsubFarmData = useFarmDataStore.persist.onFinishHydration(finishIfReady);
+    finishIfReady();
+    return () => {
+      unsubKilimo();
+      unsubFarmData();
+    };
   }, [hydrated]);
 
   useEffect(() => {
@@ -204,7 +215,7 @@ function usePersistHydrated(): boolean {
       if (
         (prev === 'background' || prev === 'inactive') &&
         nextState === 'active' &&
-        !useKilimoStore.persist.hasHydrated()
+        !arePersistedStoresHydrated()
       ) {
         setHydrated(false);
       }
@@ -253,6 +264,7 @@ function RootLayout() {
     isIrrigationPilotSegments(segments as readonly string[]);
   const colorScheme = useColorScheme();
   const themePreference = useKilimoStore((s) => s.themePreference);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const hydrated = usePersistHydrated();
   const showAuthOverlay = useAuthOverlay(isIrrigationPilot);
 
@@ -285,6 +297,16 @@ function RootLayout() {
     const unsubscribe = initializeOfflineManager();
     return () => unsubscribe();
   }, [isIrrigationPilot, routeResolved]);
+
+  // Reconcile the two persisted stores after reload/update. This prevents a
+  // demo snapshot from appearing without the global demo banner and restores
+  // the sample collections when an active demo session is rehydrated.
+  useEffect(() => {
+    if (!hydrated || isIrrigationPilot) return;
+    const farmData = useFarmDataStore.getState();
+    if (isDemoMode && !farmData.demoSnapshot) farmData.enterDemoSession();
+    if (!isDemoMode && farmData.demoSnapshot) farmData.exitDemoSession();
+  }, [hydrated, isDemoMode, isIrrigationPilot]);
 
   useEffect(() => {
     if (error) throw error;
