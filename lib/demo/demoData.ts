@@ -55,6 +55,13 @@ export const DEMO_FARM_PROFILE: FarmProfile = {
   hasIrrigation: true,
 };
 
+/** Sample IoT devices for the Features Hub preview. Never shown outside demo mode. */
+export const DEMO_IOT_DEVICES: ReadonlyArray<{ name: string; bat: number }> = [
+  { name: 'RIFT AD-40', bat: 84 },
+  { name: 'RIFT SA6', bat: 92 },
+  { name: 'VaultSense', bat: 68 },
+];
+
 export function buildDemoVitals(now: Date = new Date()): FarmVitals {
   return {
     soilHealth: 84,

@@ -49,6 +49,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { DEMO_IOT_DEVICES, DEMO_LABELS } from '../../lib/demo/demoData';
 import { useAccess, useCan, Feature, roleLabel } from '../../lib/access';
 import { scorePestRisk } from '../../lib/analytics/predictions';
 
@@ -547,6 +548,7 @@ export default function FeaturesScreen() {
   const agroId = useKilimoStore((s) => s.agroId);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const role = (agroId?.role ?? 'farmer') as any;
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('ai');
@@ -686,6 +688,22 @@ export default function FeaturesScreen() {
                   </Text>
                 </View>
               ))}
+              {isDemoMode && (
+                <View
+                  style={[
+                    s.statChip,
+                    { backgroundColor: isDark ? '#091a09' : '#e8f5e9', borderWidth: 1, borderColor: 'rgba(46, 111, 64,0.3)' },
+                  ]}
+                >
+                  <Text style={[s.statChipLabel, { color: '#2E6F40', opacity: 0.85 }]}>
+                    {lang === 'sw' ? 'VIFAA' : 'DEVICES'}
+                  </Text>
+                  <Text style={[s.statChipVal, { color: isDark ? '#fff' : colors.text }]}>
+                    {DEMO_IOT_DEVICES.length}
+                  </Text>
+                  <Text style={[s.statChipSub, { color: '#B45309' }]}>{DEMO_LABELS.sampleTag[lang]}</Text>
+                </View>
+              )}
             </ScrollView>
           </Animated.View>
 
@@ -761,6 +779,48 @@ export default function FeaturesScreen() {
                       : 'Register and manage your IoT devices and drones'}
                   </Text>
                 </View>
+
+                {/* Demo-only sample device list (removed from real builds in #56). */}
+                {isDemoMode && (
+                  <View style={{ marginTop: 12, gap: 8 }}>
+                    <Text style={{ color: '#B45309', fontSize: 10, fontWeight: '700' }}>
+                      {DEMO_LABELS.sampleTag[lang]} · {DEMO_LABELS.banner[lang]}
+                    </Text>
+                    {DEMO_IOT_DEVICES.map((dev) => (
+                      <View
+                        key={dev.name}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+                      >
+                        <Wifi size={12} color="#0ea5e9" />
+                        <Text
+                          style={{ flex: 1, fontSize: 12, color: isDark ? '#e0f2e9' : colors.text }}
+                        >
+                          {dev.name}
+                        </Text>
+                        <View
+                          style={{
+                            width: 56,
+                            height: 5,
+                            borderRadius: 3,
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: `${dev.bat}%`,
+                              height: 5,
+                              borderRadius: 3,
+                              backgroundColor: dev.bat > 60 ? '#2E6F40' : '#f59e0b',
+                            }}
+                          />
+                        </View>
+                        <Text style={{ width: 32, textAlign: 'right', fontSize: 10, fontWeight: '700', color: dev.bat > 60 ? '#2E6F40' : '#f59e0b' }}>
+                          {dev.bat}%
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
