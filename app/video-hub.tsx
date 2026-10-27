@@ -51,92 +51,10 @@ interface VideoItem {
   uploader: string;
 }
 
-const VIDEOS_CATALOG: VideoItem[] = [
-  {
-    id: 'v1',
-    videoId: 'q2KlyV45xZg', // Real/placeholder farming video ID
-    titleSw: 'Mbinu za Kisasa za Kupanda Mahindi',
-    titleEn: 'Modern Maize Planting Techniques',
-    descSw:
-      'Jifunze hatua kwa hatua jinsi ya kuandaa shamba, nafasi kati ya mistari, na matumizi sahihi ya mbolea ya kupandia kwa zao la mahindi.',
-    descEn:
-      'Learn step-by-step how to prepare your field, spacing guidelines, and proper fertilizer usage for maize planting.',
-    duration: '8:45',
-    category: 'maize',
-    language: 'sw',
-    uploader: 'TARI Tanzania',
-  },
-  {
-    id: 'v2',
-    videoId: 'jR73qWvW9sI',
-    titleSw: 'Ufungaji wa Mifumo ya Umwagiliaji wa Matone',
-    titleEn: 'Drip Irrigation Installation Guide',
-    descSw:
-      'Mwongozo rahisi wa jinsi ya kuweka mfumo wa umwagiliaji wa matone kwenye shamba ndogo ili kuokoa maji na kuongeza unyevu.',
-    descEn:
-      'A simple guide on how to set up a drip irrigation system on small farms to conserve water and maintain moisture.',
-    duration: '12:10',
-    category: 'irrigation',
-    language: 'sw',
-    uploader: 'Kilimo Kwanza',
-  },
-  {
-    id: 'v3',
-    videoId: 'dQw4w9WgXcQ',
-    titleSw: 'Jinsi ya Kupima pH ya Udongo Nyumbani',
-    titleEn: 'How to Test Soil pH at Home',
-    descSw:
-      'Njia rahisi ya kupima kiwango cha asidi na alkali ya udongo wako ukitumia vifaa vinavyopatikana kirahisi nyumbani.',
-    descEn:
-      'An easy method to test your soil pH level using simple tools available around the farm.',
-    duration: '6:15',
-    category: 'soil',
-    language: 'en',
-    uploader: 'AgriTech Global',
-  },
-  {
-    id: 'v4',
-    videoId: '8SgqKxM-6rM',
-    titleSw: 'Ufugaji wa Kuku wa Kienyeji kwa Faida',
-    titleEn: 'Commercial Free-Range Poultry Farming',
-    descSw:
-      'Jifunze mbinu bora za ujenzi wa mabanda, ulishaji, na kinga ya magonjwa ili kufanya ufugaji wa kuku kuwa na faida kubwa.',
-    descEn:
-      'Learn best practices for building coops, feeding, and disease prevention to make free-range poultry highly profitable.',
-    duration: '15:30',
-    category: 'livestock',
-    language: 'sw',
-    uploader: 'Mfugaji Bora',
-  },
-  {
-    id: 'v5',
-    videoId: 'eH6lI_g3FfI',
-    titleSw: 'Kudhibiti Magonjwa ya Nyanya Greenhousini',
-    titleEn: 'Greenhouse Tomato Disease Control',
-    descSw:
-      'Jinsi ya kutambua na kutibu magonjwa ya ukungu na virusi kwenye nyanya zinazozalishwa ndani ya greenhouse.',
-    descEn:
-      'How to identify and treat fungal and viral infections on tomatoes grown in greenhouse systems.',
-    duration: '10:20',
-    category: 'vegetables',
-    language: 'en',
-    uploader: 'HortiCulture Africa',
-  },
-  {
-    id: 'v6',
-    videoId: 'P_7lU1S8gJc',
-    titleSw: 'Utayarishaji wa Mbolea ya Mboji ya Kikaboni',
-    titleEn: 'Organic Compost Preparation Steps',
-    descSw:
-      'Jinsi ya kutumia mabaki ya mazao na kinyesi cha wanyama kutengeneza mboji yenye rutuba nyingi kwa ajili ya shamba lako.',
-    descEn:
-      'How to use crop residues and animal manure to create highly fertile compost for your farm fields.',
-    duration: '9:05',
-    category: 'soil',
-    language: 'sw',
-    uploader: 'Kilimo Hai',
-  },
-];
+// No verified catalog yet. The previous list pointed at YouTube IDs that do not exist
+// (and one that was an unrelated music video) with invented uploader names. Add
+// entries here only after confirming the video exists and who published it.
+const VIDEOS_CATALOG: VideoItem[] = [];
 
 export default function VideoHubScreen() {
   const { colors, isDark } = useTheme();
@@ -367,8 +285,8 @@ export default function VideoHubScreen() {
                   </Text>
                   <Text style={[styles.emptySub, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Jaribu kutafuta kwa kutumia neno lingine.'
-                      : 'Try searching for another keyword.'}
+                      ? 'Hakuna video zilizothibitishwa bado. Zitaongezwa hivi karibuni.'
+                      : 'No verified videos yet. They will be added soon.'}
                   </Text>
                 </View>
               ) : (

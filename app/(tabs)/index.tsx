@@ -91,6 +91,7 @@ import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { DEMO_LABELS } from '../../lib/demo/demoData';
 import { chat, aiConfigured } from '../../lib/ai';
+import { invokeAuthedFunction } from '../../lib/supabase';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -1906,7 +1907,7 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [ragFocused, setRagFocused] = useState(false);
   const [ragLoading, setRagLoading] = useState(false);
-  const [ragResult, setRagResult] = useState<{ summary: string; source: string } | null>(null);
+  const [ragResult, setRagResult] = useState<{ summary: string; source?: string } | null>(null);
 
   // Ask Kilimo AI Chat Widget State
   const [chatInput, setChatInput] = useState('');
@@ -2061,65 +2062,22 @@ export default function HomeScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     try {
-      if (aiConfigured()) {
-        const prompt = `Act as an agricultural search RAG system. Answer the following search query: "${query}" in ${language === 'sw' ? 'Kiswahili' : 'English'}.
-        Keep the answer very brief (max 3 sentences). 
-        You MUST output a clean JSON object ONLY, with no markdown styling:
-        {
-          "summary": "AI summary text here...",
-          "source": "realistic source citation, e.g. TARI (2024) or FAO guidelines"
-        }`;
-        const resText = await chat([{ role: 'user', content: prompt }]);
-        const parsed = JSON.parse(resText.replace(/```json\s*|\s*```/g, '').trim());
-        setRagResult(parsed);
+      // Real retrieval only: rag-chat reads the knowledge base server-side. No
+      // canned answers and no model-invented citations when it is unreachable.
+      if (!aiConfigured() || isDemoMode) {
+        setRagResult({
+          summary:
+            language === 'sw'
+              ? 'Utafutaji wa AI unahitaji akaunti na muunganisho. Haupatikani kwa sasa.'
+              : 'AI search needs an account and a connection. It is not available right now.',
+        });
       } else {
-        await new Promise((r) => setTimeout(r, 1200));
-        const queryLower = query.toLowerCase();
-        if (
-          queryLower.includes('mbeya') ||
-          queryLower.includes('maize') ||
-          queryLower.includes('mahindi')
-        ) {
-          if (language === 'sw') {
-            setRagResult({
-              summary:
-                'Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.',
-              source: 'Mwongozo wa Kilimo Tanzania (TARI Mbeya, 2024)',
-            });
-          } else {
-            setRagResult({
-              summary:
-                'Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.',
-              source: 'Tanzania Agriculture Research Institute (TARI, 2024)',
-            });
-          }
-        } else if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
-          if (language === 'sw') {
-            setRagResult({
-              summary:
-                'Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.',
-              source: 'Ripoti ya Udongo ya Kilimo AI (Zone 42 Soil Report)',
-            });
-          } else {
-            setRagResult({
-              summary:
-                'Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.',
-              source: 'Kilimo AI Sensor Analytics (Zone 42 Soil Report)',
-            });
-          }
-        } else {
-          if (language === 'sw') {
-            setRagResult({
-              summary: `Majibu ya utafutaji wa "${query}": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi.`,
-              source: 'Kitabu cha Kilimo cha Taifa',
-            });
-          } else {
-            setRagResult({
-              summary: `Search results for "${query}": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions.`,
-              source: 'National Agricultural Handbook',
-            });
-          }
-        }
+        const { data, error } = await invokeAuthedFunction<{ response?: string }>('rag-chat', {
+          body: { query },
+        });
+        const answer = typeof data?.response === 'string' ? data.response.trim() : '';
+        if (error || !answer) throw new Error(error?.message ?? 'empty_response');
+        setRagResult({ summary: answer });
       }
     } catch {
       setRagResult({
@@ -2127,7 +2085,6 @@ export default function HomeScreen() {
           language === 'sw'
             ? 'Imeshindwa kupata majibu kwa sasa.'
             : 'Unable to retrieve search context right now.',
-        source: 'System Error',
       });
     } finally {
       setRagLoading(false);
@@ -2143,36 +2100,16 @@ export default function HomeScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     try {
-      if (aiConfigured()) {
+      if (!aiConfigured() || isDemoMode) {
+        setChatReply(
+          language === 'sw'
+            ? 'Msaidizi wa AI unahitaji akaunti na muunganisho. Haupatikani kwa sasa.'
+            : 'The AI assistant needs an account and a connection. It is not available right now.'
+        );
+      } else {
         const promptText = `Wewe ni msaidizi wa Kilimo AI. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
-      } else {
-        await new Promise((r) => setTimeout(r, 1000));
-        const queryLower = query.toLowerCase();
-        if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
-          setChatReply(
-            language === 'sw'
-              ? 'Nitrojeni iko chini kwa sababu ya kilimo cha mfululizo. Kupanda maharage au kuweka mbolea ya Urea kutarudisha rutuba.'
-              : 'Low nitrogen is usually caused by repeated mono-cropping. Intercropping with beans or applying Urea fertilizer will restore soil nutrients.'
-          );
-        } else if (
-          queryLower.includes('bei') ||
-          queryLower.includes('market') ||
-          queryLower.includes('price')
-        ) {
-          setChatReply(
-            language === 'sw'
-              ? 'Bei ya Mahindi soko la Tandale imepanda hadi TZS 85,000 kwa gunia la kilo 100 leo. Hii ni ongezeko la 2.4%.'
-              : 'Maize prices at Tandale market increased to TZS 85,000 per 100kg bag today. That is a 2.4% increase.'
-          );
-        } else {
-          setChatReply(
-            language === 'sw'
-              ? 'Sankofa AI imepokea swali lako. Mwagilia mmea asubuhi kabla ya jua kali na uhakikishe mifereji iko wazi shambani.'
-              : 'Sankofa AI has received your query. Please irrigate your crops early in the morning and verify field drainage is optimal.'
-          );
-        }
       }
     } catch {
       setChatReply(
@@ -2932,7 +2869,8 @@ export default function HomeScreen() {
                   {ragResult.summary}
                 </Text>
 
-                {/* Cited Source Card */}
+                {/* Cited Source Card: only when a real source is returned */}
+                {ragResult.source ? (
                 <View
                   style={[
                     styles.citedCard,
@@ -2949,6 +2887,7 @@ export default function HomeScreen() {
                       : `Cited Source: ${ragResult.source}`}
                   </Text>
                 </View>
+                ) : null}
               </Animated.View>
             )}
           </Animated.View>
@@ -3036,7 +2975,9 @@ export default function HomeScreen() {
               <View style={styles.guideCardContent}>
                 <View style={[styles.guideBadge, { backgroundColor: colors.primary }]}>
                   <Sparkles size={10} color="#FCFBF7" />
-                  <Text style={styles.guideBadgeText}>TARI RECOMMENDED</Text>
+                  <Text style={styles.guideBadgeText}>
+                    {language === 'sw' ? 'MWONGOZO' : 'GUIDE'}
+                  </Text>
                 </View>
                 <Text style={styles.guideCardTitle}>
                   {language === 'sw' ? 'Jinsi ya Kupanda Mahindi' : 'How to Plant Maize'}
@@ -3077,7 +3018,13 @@ export default function HomeScreen() {
                   style={[styles.agroIdBadge, { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]}
                 >
                   <Fingerprint size={12} color="#FCFBF7" />
-                  <Text style={[styles.agroIdText, { color: '#FCFBF7' }]}>AGRO ID SECURED</Text>
+                  <Text style={[styles.agroIdText, { color: '#FCFBF7' }]}>
+                    {agroId?.verificationStatus === 'verified'
+                      ? 'AGRO ID SECURED'
+                      : language === 'sw'
+                        ? 'AGRO ID HAIJAWASHWA'
+                        : 'AGRO ID NOT ACTIVE'}
+                  </Text>
                 </View>
                 <View style={[styles.mobileMoneyTag, { backgroundColor: colors.primary }]}>
                   <Text style={styles.mobileMoneyText}>
@@ -3238,16 +3185,18 @@ export default function HomeScreen() {
 
             <Text style={[styles.chatWidgetDesc, { color: colors.textMute }]}>
               {language === 'sw'
-                ? 'Uliza lolote kuhusu nitrojeni, wadudu au masoko ya karibu.'
-                : 'Ask about Nitrogen levels, disease control, or localized markets.'}
+                ? 'Uliza kuhusu rutuba ya udongo, wadudu au magonjwa ya mazao.'
+                : 'Ask about soil fertility, pests, or crop disease.'}
             </Text>
 
             <View style={styles.suggestionsWrapper}>
               {[
                 language === 'sw'
-                  ? 'Mbona nitrogen iko chini Zone 42?'
-                  : 'Why is Nitrogen low in Zone 42?',
-                language === 'sw' ? 'Bei ya mahindi Mbeya?' : 'Maize market price in Mbeya?',
+                  ? 'Ninawezaje kuboresha udongo wenye nitrojeni kidogo?'
+                  : 'How can I improve low-nitrogen soil?',
+                language === 'sw'
+                  ? 'Nitambuaje viwavi jeshi mapema?'
+                  : 'How do I spot fall armyworm early?',
               ].map((query, index) => (
                 <TouchableOpacity
                   key={index}
@@ -3554,7 +3503,9 @@ export default function HomeScreen() {
                     {language === 'sw' ? 'Kupanda Mahindi' : 'Maize Planting Guide'}
                   </Text>
                   <Text style={[styles.guideModalSub, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Mwongozo wa Kilimo wa TARI' : 'TARI Agronomy Guideline'}
+                    {language === 'sw'
+                      ? 'Mwongozo wa jumla — thibitisha na afisa ugani'
+                      : 'General guidance — confirm with your extension officer'}
                   </Text>
                 </View>
               </View>
@@ -3736,7 +3687,7 @@ export default function HomeScreen() {
                     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                     // Add planting tasks to task list!
                     createTask({
-                      title: 'Maize Planting: Land Preparation (TARI Guide)',
+                      title: 'Maize Planting: Land Preparation',
                       titleSw: 'Upandaji Mahindi: Maandalizi ya Udongo',
                       category: 'planting',
                       priority: 'high',
@@ -3770,8 +3721,8 @@ export default function HomeScreen() {
                           : '📅 Maize Schedule Configured',
                       body:
                         language === 'sw'
-                          ? 'Kazi 3 za miongozo ya TARI zimeongezwa kwenye ratiba yako!'
-                          : '3 tasks from TARI planting guides have been added to your schedule!',
+                          ? 'Kazi 3 za kupanda mahindi zimeongezwa kwenye ratiba yako!'
+                          : '3 maize planting tasks have been added to your schedule!',
                       type: 'success',
                     });
 
@@ -3779,8 +3730,8 @@ export default function HomeScreen() {
                     Alert.alert(
                       language === 'sw' ? 'Kazi Zimeongezwa!' : 'Tasks Scheduled!',
                       language === 'sw'
-                        ? 'Ratiba ya kazi za kupanda mahindi kulingana na TARI imeongezwa kwenye ukurasa wako wa Kazi.'
-                        : 'A schedule of maize planting tasks matching TARI guidelines has been added to your Tasks tab.',
+                        ? 'Ratiba ya kazi za kupanda mahindi imeongezwa kwenye ukurasa wako wa Kazi.'
+                        : 'A schedule of maize planting tasks has been added to your Tasks tab.',
                       [{ text: 'Sawa' }]
                     );
                   }}

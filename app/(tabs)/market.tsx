@@ -500,8 +500,9 @@ export default function MarketScreen() {
   // Reviews Modal State
   const [reviewProduct, setReviewProduct] = useState<Product | null>(null);
 
-  // Mocks Order History
-  const [orders, setOrders] = useState([
+  // Sample orders appear in demo mode only; real order history has no backend yet.
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
+  const [orders, setOrders] = useState(isDemoMode ? [
     {
       id: 'KIL-9901',
       date: '28 Mei 2026',
@@ -516,7 +517,7 @@ export default function MarketScreen() {
       status: 'Delivered',
       items: 'Knapsack Sprayer 16L x1',
     },
-  ]);
+  ] : []);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
