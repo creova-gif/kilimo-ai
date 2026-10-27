@@ -276,3 +276,142 @@ export function visionRequestPrompt(payload: {
 }): string {
   return buildVisionPrompt({ crop: payload.cropHint, region: payload.regionHint });
 }
+
+export type VisionSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type VisionConfidence = 'low' | 'medium' | 'high';
+export type VisionImageQuality = 'good' | 'poor' | 'unusable';
+export type VisionGateReason =
+  | 'high_severity'
+  | 'low_confidence'
+  | 'poor_image_quality'
+  | 'unusable_image'
+  | 'model_requested_expert';
+
+export interface ValidatedVisionDiagnosis {
+  crop: string;
+  disease: string;
+  severity: VisionSeverity;
+  confidence: VisionConfidence;
+  imageQuality: VisionImageQuality;
+  consultExpert: boolean;
+  actions: string[];
+}
+
+export type VisionModelValidation =
+  | {
+      ok: true;
+      diagnosis: ValidatedVisionDiagnosis;
+      qualityGate: {
+        decision: 'allow' | 'escalate' | 'block';
+        reasons: VisionGateReason[];
+      };
+    }
+  | {
+      ok: false;
+      reason:
+        | 'invalid_json'
+        | 'invalid_crop'
+        | 'invalid_disease'
+        | 'invalid_severity'
+        | 'invalid_confidence'
+        | 'invalid_image_quality'
+        | 'invalid_actions';
+    };
+
+function modelText(value: unknown, max: number): string | null {
+  if (typeof value !== 'string') return null;
+  const cleaned = value
+    .replace(/[\u0000-\u001f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned || cleaned.length > max) return null;
+  return cleaned;
+}
+
+function modelEnum<T extends string>(value: unknown, allowed: readonly T[]): T | null {
+  if (typeof value !== 'string') return null;
+  const normalized = value.trim().toLowerCase();
+  return allowed.includes(normalized as T) ? (normalized as T) : null;
+}
+
+function parseModelObject(raw: unknown): Record<string, unknown> | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/```json\s*|\s*```/gi, '').trim();
+  const first = cleaned.indexOf('{');
+  const last = cleaned.lastIndexOf('}');
+  if (first < 0 || last <= first) return null;
+  try {
+    const parsed = JSON.parse(cleaned.slice(first, last + 1));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deterministic quality gate for the crop-diagnosis model response. Unknown
+ * fields are discarded, malformed output fails closed, and unsafe evidence
+ * states cannot return actionable treatment steps without expert escalation.
+ */
+export function validateVisionModelOutput(raw: unknown): VisionModelValidation {
+  const parsed = parseModelObject(raw);
+  if (!parsed) return { ok: false, reason: 'invalid_json' };
+
+  const crop = modelText(parsed.crop, 120);
+  if (!crop) return { ok: false, reason: 'invalid_crop' };
+  const disease = modelText(parsed.disease, 160);
+  if (!disease) return { ok: false, reason: 'invalid_disease' };
+
+  const severity = modelEnum(parsed.severity, ['low', 'medium', 'high', 'critical'] as const);
+  if (!severity) return { ok: false, reason: 'invalid_severity' };
+  const confidence = modelEnum(parsed.confidence, ['low', 'medium', 'high'] as const);
+  if (!confidence) return { ok: false, reason: 'invalid_confidence' };
+  const imageQuality = modelEnum(parsed.imageQuality, ['good', 'poor', 'unusable'] as const);
+  if (!imageQuality) return { ok: false, reason: 'invalid_image_quality' };
+
+  if (!Array.isArray(parsed.actions) || parsed.actions.length < 1 || parsed.actions.length > 5) {
+    return { ok: false, reason: 'invalid_actions' };
+  }
+  const actions = parsed.actions.map((action) => modelText(action, 240));
+  if (actions.some((action) => !action)) return { ok: false, reason: 'invalid_actions' };
+
+  if (imageQuality === 'unusable') {
+    return {
+      ok: true,
+      diagnosis: {
+        crop,
+        disease,
+        severity,
+        confidence,
+        imageQuality,
+        consultExpert: true,
+        actions: [],
+      },
+      qualityGate: { decision: 'block', reasons: ['unusable_image'] },
+    };
+  }
+
+  const reasons: VisionGateReason[] = [];
+  if (severity === 'high' || severity === 'critical') reasons.push('high_severity');
+  if (confidence === 'low') reasons.push('low_confidence');
+  if (imageQuality === 'poor') reasons.push('poor_image_quality');
+  if (parsed.consultExpert === true && reasons.length === 0) reasons.push('model_requested_expert');
+
+  return {
+    ok: true,
+    diagnosis: {
+      crop,
+      disease,
+      severity,
+      confidence,
+      imageQuality,
+      consultExpert: parsed.consultExpert === true || reasons.length > 0,
+      actions: actions as string[],
+    },
+    qualityGate: {
+      decision: reasons.length ? 'escalate' : 'allow',
+      reasons,
+    },
+  };
+}

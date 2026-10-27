@@ -21,6 +21,7 @@ import {
   mediaWithinLimit,
   resolveModel,
   transcribeLanguage,
+  validateVisionModelOutput,
   visionMime,
   visionRequestPrompt,
   withAITrace,
@@ -29,6 +30,12 @@ import { adminClient, userFromRequest } from '../_shared/user.ts';
 
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
 const OPENAI_BASE = 'https://api.openai.com/v1';
+
+class InvalidModelOutputError extends Error {
+  constructor(public reason: string) {
+    super('invalid_model_output');
+  }
+}
 
 const SANKOFA_SYSTEM = `Wewe ni Sankofa AI, msaidizi wa kilimo wa KILIMO AI. Jibu kwa Kiswahili kwa lugha rahisi inayoweza kueleweka na mkulima wa kawaida Tanzania. Toa ushauri wa vitendo kwa mahindi, mpunga, kahawa, mbogamboga na mifugo. Kuwa mfupi (sentensi 2-4) na thibitisha hatua zinazohitajika.`;
 
@@ -81,7 +88,13 @@ async function vision(payload: any, model: string) {
     ],
     max_tokens: 500,
   });
-  return { content: data.choices?.[0]?.message?.content ?? '' };
+  const validation = validateVisionModelOutput(data.choices?.[0]?.message?.content ?? '');
+  if (!validation.ok) throw new InvalidModelOutputError(validation.reason);
+  return {
+    content: JSON.stringify(validation.diagnosis),
+    diagnosis: validation.diagnosis,
+    qualityGate: validation.qualityGate,
+  };
 }
 
 async function transcribe(payload: any, model: string) {
@@ -163,6 +176,10 @@ serve(async (req) => {
     }
     return json(req, withAITrace(action, await transcribe(body, model), traceId, createdAt));
   } catch (err: any) {
+    if (err instanceof InvalidModelOutputError) {
+      console.error('[openai-proxy] invalid model output', err.reason);
+      return json(req, { error: 'invalid_model_output' }, 502);
+    }
     console.error('[openai-proxy]', err);
     return json(req, { error: 'internal_error' }, 500);
   }
