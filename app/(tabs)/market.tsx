@@ -1094,13 +1094,6 @@ export default function MarketScreen() {
                       : 'No market price feed is connected yet. Real prices will appear here once one is.'}
                   </Text>
                 )}
-                {filteredPrices.length === 0 && (
-                  <Text style={{ color: colors.textMute, fontSize: 13, lineHeight: 19 }}>
-                    {language === 'sw'
-                      ? 'Hakuna chanzo cha bei za soko kilichounganishwa bado. Bei halisi zitaonekana hapa.'
-                      : 'No market price feed is connected yet. Real prices will appear here once one is.'}
-                  </Text>
-                )}
                 {filteredPrices.map((item) => {
                   const isExpanded = expandedId === item.id;
                   const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>
