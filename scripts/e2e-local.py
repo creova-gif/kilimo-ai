@@ -27,6 +27,10 @@ def signup():
 s,a=signup(); check('signup user A', s==200 and a.get('access_token'), a); ta=a['access_token']; ua=a['user']['id']
 s,b=signup(); check('signup user B', s==200 and b.get('access_token'), b); tb=b['access_token']; ub=b['user']['id']
 FN='/functions/v1'
+# first-time user: profile lookup must be 200/[] (maybeSingle), not a 406
+s,d=call('GET','/rest/v1/agro_profiles?select=*&user_id=eq.'+ua,token=ta); check('new-user agro_profiles lookup is empty 200', s==200 and d==[], (s,d))
+# onboarding saves the farmer profile (rag-chat context)
+s,d=call('POST','/rest/v1/farmer_profiles?on_conflict=user_id',{'user_id':ua,'name':'QA','role':'farmer','region':'Arusha','primary_crops':['Maize'],'farm_size_acres':0,'main_activity':'mazao','has_livestock':False,'has_irrigation':False,'language':'sw'},token=ta,extra={'Prefer':'resolution=merge-duplicates'}); check('onboarding farmer_profiles upsert', s in (200,201,204), (s,d))
 # mint-agro-id
 s,d=call('POST',FN+'/mint-agro-id',{'docTag':'NIDA'},token=ta); check('mint-agro-id returns id', s==200 and d.get('agroId','').startswith('AGRO-2026-NIDA-'), (s,d)); aid=d.get('agroId')
 s,d2=call('POST',FN+'/mint-agro-id',{'docTag':'TIN'},token=ta); check('mint-agro-id idempotent', s==200 and d2.get('agroId')==aid, (s,d2))
@@ -43,6 +47,7 @@ s,d=call('POST','/rest/v1/agro_ledger',{'user_id':ua,'client_id':'x','entry_date
 s,d=call('GET','/rest/v1/agro_ledger?select=id',token=tb); check('user B cannot read A ledger', s==200 and d==[], (s,d))
 # submit-verification
 s,d=call('POST',FN+'/submit-verification',{'verificationType':'personal','nationalId':'1234'},token=ta); check('submit-verification ok', s==200 and d.get('ok') is True, (s,d))
+s,d=call('GET','/rest/v1/verification_requests?select=verification_type,status',token=ta); check('verification request recorded as pending', s==200 and d and d[0]['status']=='pending', (s,d))
 s,d=call('POST',FN+'/submit-verification',{'verificationType':'bogus'},token=ta); check('submit-verification rejects bad type', s==400, (s,d))
 s,d=call('GET','/rest/v1/agro_profiles?select=verification_status',token=ta); check('agro_profiles now pending', s==200 and d and d[0]['verification_status']=='pending', (s,d))
 s,d=call('GET','/rest/v1/verification_requests?select=id,status',token=ta); check('verification_requests readable (own)', s==200 and len(d)==1, (s,d))
