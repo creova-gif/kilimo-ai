@@ -105,17 +105,17 @@ function ActivitySparkline({ isDark }: { isDark: boolean }) {
 // scorePestRisk() model (lib/analytics/predictions.ts, same one the
 // Analytics tab uses); water/soil read the real per-user farmVitals.
 function buildStatChips(
-  vitals: { moisture: number; soilPh: number },
-  pestScore: number
+  vitals: { moisture: number; soilPh: number } | null,
+  pestScore: number | null
 ) {
   return [
     {
       key: 'pest',
       labelSw: 'WADUDU',
       labelEn: 'PEST',
-      value: `${pestScore}%`,
-      subSw: pestScore < 25 ? 'Kiwango cha Kawaida' : pestScore < 50 ? 'Kiwango cha Kati' : 'Kiwango cha Juu',
-      subEn: pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
+      value: pestScore == null ? '—' : `${pestScore}%`,
+      subSw: pestScore == null ? 'Hakuna data' : pestScore < 25 ? 'Kiwango cha Kawaida' : pestScore < 50 ? 'Kiwango cha Kati' : 'Kiwango cha Juu',
+      subEn: pestScore == null ? 'No data' : pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
       bg: '#2E6F40',
       text: '#fff',
     },
@@ -123,7 +123,7 @@ function buildStatChips(
       key: 'water',
       labelSw: 'MAJI',
       labelEn: 'WATER',
-      value: `${Math.round(vitals.moisture)}%`,
+      value: vitals ? `${Math.round(vitals.moisture)}%` : '—',
       subSw: 'Unyevu wa Udongo',
       subEn: 'Soil Moisture',
       bg: '#0a1d08',
@@ -133,7 +133,7 @@ function buildStatChips(
       key: 'soil',
       labelSw: 'UDONGO',
       labelEn: 'SOIL',
-      value: vitals.soilPh.toFixed(1),
+      value: vitals ? vitals.soilPh.toFixed(1) : '—',
       subSw: 'pH ya Udongo',
       subEn: 'Soil pH',
       bg: '#a3e635',
@@ -547,6 +547,7 @@ export default function FeaturesScreen() {
   const lang = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const role = (agroId?.role ?? 'farmer') as any;
@@ -558,8 +559,9 @@ export default function FeaturesScreen() {
     [farmVitals, farmProfile]
   );
   const statChips = useMemo(
-    () => buildStatChips(farmVitals, pestRisk.score),
-    [farmVitals, pestRisk.score]
+    () =>
+      buildStatChips(hasFarmVitals ? farmVitals : null, hasFarmVitals ? pestRisk.score : null),
+    [farmVitals, hasFarmVitals, pestRisk.score]
   );
 
   const featureMap = useMemo(() => {

@@ -465,6 +465,7 @@ const CropValueCard = ({ colors, isDark, language }: any) => {
   const routerInner = useRouter();
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const primaryCrops = farmProfile?.primaryCrops || [];
   const [idx, setIdx] = useState(0);
 
@@ -501,10 +502,13 @@ const CropValueCard = ({ colors, isDark, language }: any) => {
       : `Prepare clean storage bags. Harvest ${cropMeta.displayName} early morning to avoid heat stress.`;
   })();
 
-  const healthColor =
-    farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5 ? colors.primary : '#f59e0b';
-  const healthLabel =
-    farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
+  const phHealthy = hasFarmVitals && farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5;
+  const healthColor = !hasFarmVitals ? colors.textMute : phHealthy ? colors.primary : '#f59e0b';
+  const healthLabel = !hasFarmVitals
+    ? language === 'sw'
+      ? 'Hakuna data'
+      : 'No data'
+    : phHealthy
       ? language === 'sw'
         ? 'Nzuri'
         : 'Good'
@@ -1818,6 +1822,7 @@ export default function HomeScreen() {
   const isOffline = useKilimoStore((s) => s.isOffline);
   const syncQueue = useKilimoStore((s) => s.syncQueue);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const weather = useWeather();
   const wallet = useKilimoStore((s) => s.wallet);
   const unreadCount = useKilimoStore((s) => s.unreadCount);
@@ -1940,38 +1945,43 @@ export default function HomeScreen() {
     {
       id: 'soil',
       label: language === 'sw' ? 'Afya ya Udongo' : 'Soil Health',
-      value: `${farmVitals.soilHealth}%`,
+      value: hasFarmVitals ? `${farmVitals.soilHealth}%` : '—',
       chart: <SoilHealthChart color={colors.primary} />,
       icon: <Leaf size={18} color={colors.primary} />,
       color: colors.primary,
-      trend: language === 'sw' ? 'Nzuri' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Nzuri' : 'Optimal') : (language === 'sw' ? 'Hakuna data' : 'No data'),
     },
     {
       id: 'moisture',
       label: language === 'sw' ? 'Unyevu' : 'Moisture',
-      value: `${farmVitals.moisture}%`,
+      value: hasFarmVitals ? `${farmVitals.moisture}%` : '—',
       chart: <MoistureChart />,
       icon: <Droplets size={18} color="#2563EB" />,
       color: '#2563EB',
-      trend: language === 'sw' ? 'Kawaida' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : (language === 'sw' ? 'Hakuna data' : 'No data'),
     },
     {
       id: 'weather',
       label: language === 'sw' ? 'Joto' : 'Temperature',
-      value: `${Math.round(weather.current?.temp ?? farmVitals.temperature)}°C`,
+      value:
+        weather.current?.temp != null
+          ? `${Math.round(weather.current.temp)}°C`
+          : hasFarmVitals
+            ? `${Math.round(farmVitals.temperature)}°C`
+            : '—',
       chart: <TemperatureChart />,
       icon: <Sun size={18} color="#F59E0B" />,
       color: '#F59E0B',
-      trend: weather.current?.conditionLabel ?? (language === 'sw' ? 'Imara' : 'Optimal'),
+      trend: weather.current?.conditionLabel ?? (language === 'sw' ? 'Hakuna data' : 'No data'),
     },
     {
       id: 'yield',
       label: language === 'sw' ? 'Kadirio Mavuno' : 'Yield Est.',
-      value: `${farmVitals.yieldEstimate}t`,
+      value: hasFarmVitals ? `${farmVitals.yieldEstimate}t` : '—',
       chart: <YieldChart />,
       icon: <TrendingUp size={18} color="#8b5cf6" />,
       color: '#8b5cf6',
-      trend: language === 'sw' ? 'Kawaida' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : (language === 'sw' ? 'Hakuna data' : 'No data'),
     },
   ];
 
@@ -2024,8 +2034,12 @@ export default function HomeScreen() {
   );
 
   const recommendations = useMemo(
-    () => generateRecommendations({ profile: farmProfile, vitals: farmVitals, language }),
-    [farmProfile, farmVitals, language]
+    () => generateRecommendations({
+        profile: farmProfile,
+        vitals: hasFarmVitals ? farmVitals : null,
+        language,
+      }),
+    [farmProfile, farmVitals, hasFarmVitals, language]
   );
 
   const setLastSyncedAt = useKilimoStore((s) => s.setLastSyncedAt);
@@ -2524,7 +2538,11 @@ export default function HomeScreen() {
                         lineHeight: 24,
                       }}
                     >
-                      {Math.round(weather.current?.temp ?? farmVitals.temperature)}°
+                      {weather.current?.temp != null
+                        ? `${Math.round(weather.current.temp)}°`
+                        : hasFarmVitals
+                          ? `${Math.round(farmVitals.temperature)}°`
+                          : '—'}
                     </Text>
                   </View>
                   <Text

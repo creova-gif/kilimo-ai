@@ -45,6 +45,15 @@ export interface SyncQueueItem {
   retries: number;
 }
 
+export const emptyFarmVitals = (): FarmVitals => ({
+  soilHealth: 0,
+  moisture: 0,
+  temperature: 0,
+  yieldEstimate: 0,
+  soilPh: 0,
+  lastUpdated: new Date(0).toISOString(),
+});
+
 export interface FarmVitals {
   soilHealth: number; // 0–100
   moisture: number; // 0–100
@@ -123,6 +132,8 @@ interface KilimoState {
 
   // Farm Intelligence
   farmVitals: FarmVitals;
+  /** True only once vitals come from a real source or the labelled demo. */
+  hasFarmVitals: boolean;
 
   // Notifications
   notifications: Notification[];
@@ -229,14 +240,9 @@ export const useKilimoStore = create<KilimoState>()(
       syncQueue: [],
       lastSyncedAt: null,
 
-      farmVitals: {
-        soilHealth: 84,
-        moisture: 42,
-        temperature: 24,
-        yieldEstimate: 1.2,
-        soilPh: 6.8,
-        lastUpdated: new Date().toISOString(),
-      },
+      // Inert zeros: never shown while hasFarmVitals is false.
+      farmVitals: emptyFarmVitals(),
+      hasFarmVitals: false,
 
       notifications: [],
       unreadCount: 0,
@@ -292,6 +298,7 @@ export const useKilimoStore = create<KilimoState>()(
           agroId: DEMO_AGRO_ID,
           farmProfile: DEMO_FARM_PROFILE,
           farmVitals: buildDemoVitals(),
+          hasFarmVitals: true,
           syncQueue: [],
         });
       },
@@ -303,6 +310,8 @@ export const useKilimoStore = create<KilimoState>()(
           onboardingComplete: false,
           agroId: null,
           farmProfile: null,
+          farmVitals: emptyFarmVitals(),
+          hasFarmVitals: false,
           syncQueue: [],
         });
       },
@@ -317,6 +326,8 @@ export const useKilimoStore = create<KilimoState>()(
           farmProfile: null,
           isAuthenticated: false,
           isDemoMode: false,
+          farmVitals: emptyFarmVitals(),
+          hasFarmVitals: false,
         });
       },
       addRegisteredId: (id) => set((state) => ({ registeredIds: [...state.registeredIds, id] })),
@@ -366,6 +377,7 @@ export const useKilimoStore = create<KilimoState>()(
       // ── Farm Vitals Actions ────────────────────────────────────
       updateFarmVitals: (vitals) =>
         set((state) => ({
+          hasFarmVitals: true,
           farmVitals: {
             ...state.farmVitals,
             ...vitals,
@@ -483,6 +495,7 @@ export const useKilimoStore = create<KilimoState>()(
         syncQueue: state.syncQueue,
         lastSyncedAt: state.lastSyncedAt,
         farmVitals: state.farmVitals,
+        hasFarmVitals: state.hasFarmVitals,
         wallet: { ...state.wallet, mpesaPhone: undefined }, // Never persist phone
         notifications: state.notifications.slice(0, 50), // Cap at 50
         unreadCount: state.unreadCount,
