@@ -23,6 +23,7 @@ import {
   transcribeLanguage,
   visionMime,
   visionRequestPrompt,
+  withAITrace,
 } from '../_shared/aiPolicy.ts';
 import { adminClient, userFromRequest } from '../_shared/user.ts';
 
@@ -152,9 +153,15 @@ serve(async (req) => {
     }
     if (claimed !== true) return json(req, { error: 'budget_exceeded' }, 429);
 
-    if (action === 'chat') return json(req, await chat(messages, model));
-    if (action === 'vision') return json(req, await vision(body, model));
-    return json(req, await transcribe(body, model));
+    const traceId = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+    if (action === 'chat') {
+      return json(req, withAITrace(action, await chat(messages, model), traceId, createdAt));
+    }
+    if (action === 'vision') {
+      return json(req, withAITrace(action, await vision(body, model), traceId, createdAt));
+    }
+    return json(req, withAITrace(action, await transcribe(body, model), traceId, createdAt));
   } catch (err: any) {
     console.error('[openai-proxy]', err);
     return json(req, { error: 'internal_error' }, 500);
