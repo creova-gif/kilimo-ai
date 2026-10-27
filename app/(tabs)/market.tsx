@@ -272,6 +272,8 @@ interface Product {
   image: string;
 }
 
+// Invented brands, prices, ratings and reviews: demo mode only. There is no
+// supplier backend yet, so real users see an empty shop rather than made-up offers.
 const STORE_PRODUCTS: Product[] = [
   {
     id: 'p1',
@@ -534,7 +536,7 @@ export default function MarketScreen() {
     );
   });
 
-  const filteredProducts = STORE_PRODUCTS.filter((item) => {
+  const filteredProducts = (isDemoMode ? STORE_PRODUCTS : []).filter((item) => {
     const catMatch = activeStoreCat === 'all' || item.category === activeStoreCat;
     const itemName = language === 'sw' ? item.nameSw : item.name;
     const queryMatch =
@@ -616,7 +618,7 @@ export default function MarketScreen() {
   };
 
   const getComparedProducts = useMemo(() => {
-    return STORE_PRODUCTS.filter((p) => comparedIds.includes(p.id));
+    return (isDemoMode ? STORE_PRODUCTS : []).filter((p) => comparedIds.includes(p.id));
   }, [comparedIds]);
 
   return (
@@ -657,10 +659,14 @@ export default function MarketScreen() {
                 {language === 'sw' ? 'Soko la Pembejeo' : 'Pembejeo Marketplace'}
               </Text>
               <View style={styles.locationContainer}>
-                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.locationText, { color: colors.textMute }]}>
-                  EAST AFRICA FEED
-                </Text>
+                {isDemoMode && (
+                  <>
+                    <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+                    <Text style={[styles.locationText, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+                    </Text>
+                  </>
+                )}
               </View>
             </View>
 
@@ -827,6 +833,13 @@ export default function MarketScreen() {
 
                 {/* Product Catalog Grid */}
                 <View style={styles.storeGrid}>
+                  {filteredProducts.length === 0 && (
+                    <Text style={{ color: colors.textMute, fontSize: 14, padding: 16, lineHeight: 20 }}>
+                      {language === 'sw'
+                        ? 'Hakuna wauzaji wa pembejeo waliothibitishwa bado. Bidhaa halisi zitaonekana hapa zitakapoongezwa.'
+                        : 'No verified input suppliers yet. Real products will appear here once suppliers are added.'}
+                    </Text>
+                  )}
                   {filteredProducts.map((prod) => {
                     const isCompared = comparedIds.includes(prod.id);
                     return (
