@@ -238,33 +238,8 @@ export const useKilimoStore = create<KilimoState>()(
         lastUpdated: new Date().toISOString(),
       },
 
-      notifications: [
-        {
-          id: 'n1',
-          title: 'Unyevu wa Udongo Umeshuka',
-          body: 'Block B: Moisture dropped to 38%. Irrigate before 18:00.',
-          type: 'alert',
-          read: false,
-          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'n2',
-          title: 'Bei ya Mahindi Imepanda',
-          body: 'Maize price up 12% in Mbeya Market. Consider selling now.',
-          type: 'info',
-          read: false,
-          timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'n3',
-          title: 'Sankofa AI Imefanya Utambuzi',
-          body: 'Crop scan completed. Maize Streak Virus detected in Plot 3.',
-          type: 'warning',
-          read: true,
-          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        },
-      ],
-      unreadCount: 2,
+      notifications: [],
+      unreadCount: 0,
 
       wallet: {
         balanceTZS: 0,
