@@ -2769,8 +2769,8 @@ export default function IOTSystems() {
                   <CheckCircle2 size={16} color={colors.primary} />
                   <Text style={[styles.linkAlertText, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? 'Justin Mafie'}`
-                      : `This device will link automatically to your Agro ID: ${agroId?.name ?? 'Justin Mafie'}`}
+                      ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? '—'}`
+                      : `This device will link automatically to your Agro ID: ${agroId?.name ?? '—'}`}
                   </Text>
                 </View>
 

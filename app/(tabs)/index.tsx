@@ -90,6 +90,7 @@ import { Button } from '../../components/ui/Button';
 import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { DEMO_LABELS } from '../../lib/demo/demoData';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { chat, aiConfigured } from '../../lib/ai';
 import { invokeAuthedFunction } from '../../lib/supabase';
 
@@ -1830,6 +1831,7 @@ export default function HomeScreen() {
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const language = useKilimoStore((s) => s.language);
   const isDemoMode = useKilimoStore((s) => s.isDemoMode);
+  const isAuthenticated = useKilimoStore((s) => s.isAuthenticated);
   const addNotification = useKilimoStore((s) => s.addNotification);
   const { createTask } = useTasks();
 
@@ -2122,64 +2124,46 @@ export default function HomeScreen() {
     }
   };
 
-  // Fetch LLM weekly insight
+  // Weekly AI tip. Real AI only: no canned fallback, no model-invented source.
+  // Cached per ISO week so opening Home does not spend an AI call every time.
   useEffect(() => {
     let active = true;
+    if (isDemoMode || !aiConfigured() || !isAuthenticated) {
+      setWeeklyInsight(null);
+      setInsightLoading(false);
+      return;
+    }
+    const weekKey = (() => {
+      const d = new Date();
+      const start = new Date(d.getFullYear(), 0, 1);
+      const week = Math.ceil(((d.getTime() - start.getTime()) / 86400000 + start.getDay() + 1) / 7);
+      return `kilimo_weekly_insight:${d.getFullYear()}-${week}:${language}:${farmProfile?.region ?? ''}:${primaryCrops.join(',')}`;
+    })();
     const fetchWeeklyInsight = async () => {
       setInsightLoading(true);
       try {
-        const cropsList = primaryCrops.join(', ');
-        const prompt = `Generate a human-like, actionable weekly farming recommendation for a farmer in ${farmProfile?.region || 'Mbeya'}, Tanzania growing ${cropsList}. 
-        Write the response in ${language === 'sw' ? 'Kiswahili' : 'English'}.
-        Respond with a clean JSON format ONLY, with no markdown code blocks:
-        {
-          "title": "short catchy title",
-          "body": "actionable 2-sentence recommendation detail",
-          "source": "realistic source citation, e.g. TARI (2024)"
-        }`;
-
-        let insightText = '';
-        if (aiConfigured()) {
-          insightText = await chat([{ role: 'user', content: prompt }]);
-        } else {
-          await new Promise((r) => setTimeout(r, 1200));
-          if (language === 'sw') {
-            insightText = JSON.stringify({
-              title: 'Muda wa Kupalilia na Kuweka Urea',
-              body: `Kwa kuwa mahindi yako yana wiki 4 sasa mkoani ${farmProfile?.region || 'Mbeya'}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka.`,
-              source: 'Afisa Ugani (TARI, 2024)',
-            });
-          } else {
-            insightText = JSON.stringify({
-              title: 'Weeding and Urea Application',
-              body: `Since your maize is at week 4 in ${farmProfile?.region || 'Mbeya'}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth.`,
-              source: 'Extension Officer (TARI, 2024)',
-            });
-          }
+        const cached = await AsyncStorage.getItem(weekKey);
+        if (cached) {
+          if (active) setWeeklyInsight(JSON.parse(cached));
+          return;
         }
-
-        if (!active) return;
-        try {
-          const parsed = JSON.parse(insightText.replace(/```json\s*|\s*```/g, '').trim());
-          setWeeklyInsight(parsed);
-        } catch {
-          setWeeklyInsight({
-            title: language === 'sw' ? 'Ushauri wa Mbolea' : 'Fertilization Advice',
-            body: insightText.slice(0, 150),
-            source: 'Kilimo AI',
-          });
+        if (!farmProfile?.region || primaryCrops.length === 0) {
+          if (active) setWeeklyInsight(null);
+          return;
         }
-      } catch (err) {
-        if (active) {
-          setWeeklyInsight({
-            title: language === 'sw' ? 'Dhibiti Unyevu wa Udongo' : 'Manage Soil Moisture',
-            body:
-              language === 'sw'
-                ? 'Mwagilia asubuhi na jioni ili kulinda mimea dhidi ya ukame unaotarajiwa.'
-                : 'Water your crops in the morning and evening to protect against the expected dry spell.',
-            source: 'Kilimo AI',
-          });
+        const prompt = `Give one practical farming tip for this week for a farmer in ${farmProfile.region}, Tanzania growing ${primaryCrops.join(', ')}.
+        Write it in ${language === 'sw' ? 'Kiswahili' : 'English'}. Do not claim any facts about the farmer's current crop stage, weather or prices; give general good practice only.
+        Respond with clean JSON ONLY, no markdown: {"title": "short title", "body": "2 sentences"}`;
+        const insightText = await chat([{ role: 'user', content: prompt }]);
+        const parsed = JSON.parse(insightText.replace(/```json\s*|\s*```/g, '').trim());
+        if (typeof parsed?.title !== 'string' || typeof parsed?.body !== 'string') {
+          throw new Error('bad_insight_shape');
         }
+        const insight = { title: parsed.title, body: parsed.body, source: '' };
+        await AsyncStorage.setItem(weekKey, JSON.stringify(insight));
+        if (active) setWeeklyInsight(insight);
+      } catch {
+        if (active) setWeeklyInsight(null);
       } finally {
         if (active) setInsightLoading(false);
       }
@@ -2189,7 +2173,7 @@ export default function HomeScreen() {
     return () => {
       active = false;
     };
-  }, [farmProfile, language, primaryCrops]);
+  }, [farmProfile, language, primaryCrops, isDemoMode, isAuthenticated]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -3353,10 +3337,7 @@ export default function HomeScreen() {
                     <View style={styles.weeklyHeroBadgeRow}>
                       <View style={styles.weeklyHeroAiBadge}>
                         <Sparkles size={10} color={colors.primary} />
-                        <Text style={styles.weeklyHeroAiBadgeText}>AI ENGINE V4.5</Text>
-                      </View>
-                      <View style={styles.weeklyHeroLivePill}>
-                        <Text style={styles.weeklyHeroLiveText}>LIVE</Text>
+                        <Text style={styles.weeklyHeroAiBadgeText}>AI</Text>
                       </View>
                     </View>
                     <Text style={styles.weeklyHeroTitle}>{weeklyInsight.title}</Text>
@@ -3364,8 +3345,8 @@ export default function HomeScreen() {
                     <View style={styles.weeklyHeroFooter}>
                       <Text style={styles.weeklyHeroSource} numberOfLines={1}>
                         {language === 'sw'
-                          ? `Chanzo: ${weeklyInsight.source}`
-                          : `Source: ${weeklyInsight.source}`}
+                          ? 'Ushauri wa AI — thibitisha na afisa ugani'
+                          : 'AI-generated — confirm with your extension officer'}
                       </Text>
                       <View style={styles.weeklyHeroCtaBtn}>
                         <Text style={styles.weeklyHeroCtaText}>

@@ -57,7 +57,7 @@ import { useKilimoStore, FarmProfile, AppLanguage } from '../store/useKilimoStor
 import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/access';
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
-import { invokeAuthedFunction } from '../lib/supabase';
+import { invokeAuthedFunction, getSupabase } from '../lib/supabase';
 import { DEMO_LABELS } from '../lib/demo/demoData';
 import { useTheme } from '../constants/Theme';
 
@@ -184,7 +184,7 @@ const COPY = {
       title: 'Shamba lako',
       subtitle: 'Hii inaboresha mapendekezo ya AI.',
       name: 'Jina lako kamili',
-      namePh: 'k.m. Justin Mafie',
+      namePh: 'Jina na jina la ukoo',
       region: 'Mkoa',
       crops: 'Mazao makuu (1–4)',
       size: 'Ukubwa wa shamba (ekari)',
@@ -224,7 +224,7 @@ const COPY = {
       title: 'Your Farm',
       subtitle: 'This sharpens your AI recommendations.',
       name: 'Full name',
-      namePh: 'e.g. Justin Mafie',
+      namePh: 'First and last name',
       region: 'Region',
       crops: 'Primary crops (1–4)',
       size: 'Farm size (acres)',
@@ -443,6 +443,31 @@ export default function OnboardingWizard() {
       businessLicense: idType === 'license' ? enteredId : undefined,
     } as any;
     setAgroId(newProfile);
+
+    // Save the farm profile server-side so rag-chat has context and the profile
+    // survives a reinstall (best-effort; edit-profile can re-sync).
+    try {
+      const sb = getSupabase();
+      const { data: sess } = (await sb?.auth.getSession()) ?? { data: null };
+      const uid = sess?.session?.user?.id;
+      if (sb && uid) {
+        await sb.from('farmer_profiles').upsert({
+          user_id: uid,
+          name,
+          role,
+          region,
+          primary_crops: crops,
+          farm_size_acres: parseFloat(acres) || 0,
+          main_activity: activity,
+          has_livestock: hasLivestock,
+          has_irrigation: hasIrrigation,
+          language: lang,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    } catch {
+      /* non-blocking */
+    }
 
     // File the KYC verification with the backend (best-effort, offline-safe).
     if (enteredId) {
