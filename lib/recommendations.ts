@@ -186,7 +186,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
       category: 'planning',
       severity: 'info',
       ...t.plan_season(primaryCrop),
-      cta: { label: language === 'sw' ? 'Panga Mazao' : 'Plan Crops', route: '/farm' },
+      cta: { label: language === 'sw' ? 'Panga Mazao' : 'Plan Crops', route: '/crop-planning' },
     });
   }
 
@@ -197,7 +197,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
       category: 'planning',
       severity: 'info',
       ...t.diversify(),
-      cta: { label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops', route: '/farm' },
+      cta: { label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops', route: '/crop-planning' },
     });
   }
   if (recs.length < 3) {
