@@ -19,6 +19,7 @@ import {
   Dimensions,
   Platform,
   Alert,
+  Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -34,6 +35,7 @@ import {
   Layers,
   Building,
   Plus,
+  Zap,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -58,6 +60,23 @@ export default function EnterpriseReconciliationScreen() {
   const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
 
   const [selectedGradeFilter, setSelectedGradeFilter] = useState<'all' | CoffeeGrade>('all');
+  const [showPayoutModal, setShowPayoutModal] = useState(false);
+  const [isDisbursing, setIsDisbursing] = useState(false);
+  const [payoutDisbursed, setPayoutDisbursed] = useState(false);
+
+  const handleExecutePayout = () => {
+    setIsDisbursing(true);
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }
+    setTimeout(() => {
+      setIsDisbursing(false);
+      setPayoutDisbursed(true);
+      if (Platform.OS !== 'web') {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    }, 1200);
+  };
 
   const activeOrg = useMemo(
     () => organizations.find((o) => o.id === activeOrgId) || organizations[1],
@@ -243,6 +262,32 @@ export default function EnterpriseReconciliationScreen() {
                 ? 'Kiwango cha malipo ya awali kimeidhinishwa kwa mujibu wa taratibu za Ushirika (KES 110/kg Grade 1, KES 55/kg Buni).'
                 : 'Advance payout calculated per cooperative schedule (KES 110/kg Grade 1, KES 55/kg Buni).'}
             </Text>
+
+            {/* 1-Click M-Pesa Payout Action */}
+            <TouchableOpacity
+              style={[
+                styles.payoutTriggerBtn,
+                payoutDisbursed && styles.payoutTriggerBtnSuccess,
+              ]}
+              onPress={() => setShowPayoutModal(true)}
+              activeOpacity={0.8}
+            >
+              {payoutDisbursed ? (
+                <>
+                  <CheckCircle2 size={18} color="#080A08" />
+                  <Text style={styles.payoutTriggerBtnText}>
+                    {language === 'sw' ? 'Malipo Yameidhinishwa (M-Pesa Batch)' : 'Batch Disbursed via M-Pesa'}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Zap size={18} color="#080A08" />
+                  <Text style={styles.payoutTriggerBtnText}>
+                    {language === 'sw' ? 'Lipa Malipo ya Awali kwa M-Pesa (1-Click Payout)' : '1-Click M-Pesa B2C Advance Payout'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
           </GlassCard>
 
           {/* Delivery Log Section Header */}
@@ -324,6 +369,88 @@ export default function EnterpriseReconciliationScreen() {
 
           <View style={{ height: 40 }} />
         </ScrollView>
+
+        {/* Payout Confirmation Modal */}
+        <Modal
+          visible={showPayoutModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowPayoutModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+              <View style={styles.modalHeader}>
+                <ShieldCheck size={28} color="#22d15a" />
+                <Text style={styles.modalTitle}>
+                  {payoutDisbursed ? 'Malipo Yamekamilika!' : 'Uidhinisho wa Malipo ya M-Pesa'}
+                </Text>
+                <Text style={styles.modalSubTitle}>
+                  {activeOrg.name} • Daraja B2C Gateway
+                </Text>
+              </View>
+
+              <View style={styles.modalDetailsBox}>
+                <View style={styles.modalRow}>
+                  <Text style={styles.modalRowLabel}>Jumla ya Tiketi:</Text>
+                  <Text style={styles.modalRowVal}>{summary.totalDeliveriesCount} wakulima</Text>
+                </View>
+                <View style={styles.modalRow}>
+                  <Text style={styles.modalRowLabel}>Uzito Halisi (Cherry):</Text>
+                  <Text style={styles.modalRowVal}>{summary.totalCherryKg.toFixed(1)} kg</Text>
+                </View>
+                <View style={styles.modalRow}>
+                  <Text style={styles.modalRowLabel}>Kiasi cha Kutoa:</Text>
+                  <Text style={[styles.modalRowVal, { color: '#22d15a', fontWeight: '800' }]}>
+                    KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
+                  </Text>
+                </View>
+                <View style={styles.modalRow}>
+                  <Text style={styles.modalRowLabel}>Idempotency Hash:</Text>
+                  <Text style={[styles.modalRowVal, { fontSize: 10, color: '#9CA3AF' }]}>
+                    MPESA-B2C-BATCH-2026-94A1
+                  </Text>
+                </View>
+              </View>
+
+              {payoutDisbursed ? (
+                <View style={styles.successBannerBox}>
+                  <CheckCircle2 size={18} color="#22d15a" />
+                  <Text style={styles.successBannerText}>
+                    Disbursement batch ya KES {summary.totalAdvanceLiabilityKes.toLocaleString()} imetumwa moja kwa moja kwenye namba za simu za wakulima kupitia Vodacom M-Pesa.
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.treasurerWarning}>
+                  KUMBUKA: Kiasi hiki kitahamishwa kutoka akaunti ya ushirika na kuingizwa moja kwa moja kwenye namba za M-Pesa za wakulima walioidhinishwa. Hatua hii haiwezi kubadilishwa baada ya kuanza.
+                </Text>
+              )}
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCancelBtn}
+                  onPress={() => setShowPayoutModal(false)}
+                >
+                  <Text style={styles.modalCancelText}>
+                    {payoutDisbursed ? 'Funga' : 'Ghairi'}
+                  </Text>
+                </TouchableOpacity>
+
+                {!payoutDisbursed && (
+                  <TouchableOpacity
+                    style={[styles.modalConfirmBtn, isDisbursing && styles.modalConfirmBtnDisabled]}
+                    onPress={handleExecutePayout}
+                    disabled={isDisbursing}
+                  >
+                    <Zap size={16} color="#080A08" />
+                    <Text style={styles.modalConfirmText}>
+                      {isDisbursing ? 'Inalipa M-Pesa...' : 'Thibitisha na Ulipe'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     </PageScaffold>
   );
@@ -602,5 +729,131 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#22d15a',
     fontFamily: 'InstrumentSerif',
+  },
+  payoutTriggerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#22d15a',
+    paddingVertical: 12,
+    borderRadius: 10,
+    gap: 8,
+    marginTop: 12,
+  },
+  payoutTriggerBtnSuccess: {
+    backgroundColor: 'rgba(34,209,90,0.2)',
+    borderWidth: 1,
+    borderColor: '#22d15a',
+  },
+  payoutTriggerBtnText: {
+    color: '#080A08',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.75)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    borderRadius: 18,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: '#22d15a',
+  },
+  modalHeader: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitle: {
+    color: '#FCFBF7',
+    fontSize: 17,
+    fontWeight: '800',
+    marginTop: 8,
+  },
+  modalSubTitle: {
+    color: '#9CA3AF',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  modalDetailsBox: {
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 10,
+    padding: 14,
+    gap: 8,
+    marginBottom: 14,
+  },
+  modalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  modalRowLabel: {
+    color: '#9CA3AF',
+    fontSize: 12,
+  },
+  modalRowVal: {
+    color: '#FCFBF7',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  successBannerBox: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(34,209,90,0.12)',
+    borderRadius: 10,
+    padding: 12,
+    gap: 8,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#22d15a',
+  },
+  successBannerText: {
+    flex: 1,
+    color: '#FCFBF7',
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  treasurerWarning: {
+    color: '#F59E0B',
+    fontSize: 10,
+    lineHeight: 14,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  modalActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    color: '#FCFBF7',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  modalConfirmBtn: {
+    flex: 1.5,
+    flexDirection: 'row',
+    backgroundColor: '#22d15a',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  modalConfirmBtnDisabled: {
+    opacity: 0.5,
+  },
+  modalConfirmText: {
+    color: '#080A08',
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

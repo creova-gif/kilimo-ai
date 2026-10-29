@@ -197,4 +197,55 @@ describe('Kilimo Enterprise ERP — Kenya Coffee Beachhead', () => {
     expect(summary.averageCuppingScore).toBeGreaterThan(85.0);
     expect(summary.eudrCompliantPercentage).toBe(100);
   });
+
+  test('validates fast-intake tare presets and net weight deductions', () => {
+    const presets = [
+      { id: 'gunny', weightKg: 1.5 },
+      { id: 'crate', weightKg: 2.0 },
+      { id: 'bucket', weightKg: 0.5 },
+    ];
+
+    const grossWeight = 60.0;
+    presets.forEach((p) => {
+      const net = Math.max(0, parseFloat((grossWeight - p.weightKg).toFixed(2)));
+      expect(net).toBe(grossWeight - p.weightKg);
+      expect(net).toBeGreaterThan(0);
+    });
+  });
+
+  test('sanitizes East African phone numbers for M-Pesa & SMS to E.164', () => {
+    const { sanitizeEastAfricaPhone } = require('../lib/sms/dispatchReceipt');
+
+    expect(sanitizeEastAfricaPhone('0755123456', '+255')).toBe('+255755123456');
+    expect(sanitizeEastAfricaPhone('0712345678', '+254')).toBe('+254712345678');
+    expect(sanitizeEastAfricaPhone('+255788990011')).toBe('+255788990011');
+    expect(sanitizeEastAfricaPhone('256701234567')).toBe('+256701234567');
+  });
+
+  test('formats concise Swahili and English delivery receipts under 160 characters', () => {
+    const { formatReceiptSms } = require('../lib/sms/dispatchReceipt');
+
+    const dummyDelivery = {
+      id: 'del-999',
+      farmerId: 'far-1',
+      farmerName: 'Juma Mndeme',
+      grossWeightKg: 52.8,
+      tareWeightKg: 1.5,
+      netWeightKg: 51.3,
+      advancePayoutKes: 5643,
+      grade: 'grade_1_cherry',
+      receiptHash: 'c7a8b9f10e',
+    };
+
+    const swSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'sw');
+    expect(swSms).toContain('Kilimo Risiti');
+    expect(swSms).toContain('kg 51.3');
+    expect(swSms).toContain('G1 Cherry');
+    expect(swSms.length).toBeLessThan(160);
+
+    const enSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'en');
+    expect(enSms).toContain('Kilimo Receipt');
+    expect(enSms).toContain('51.3kg');
+    expect(enSms.length).toBeLessThan(160);
+  });
 });

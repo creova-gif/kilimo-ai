@@ -40,6 +40,7 @@ import {
   WifiOff,
   Wifi,
   FileCheck2,
+  Zap,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
@@ -189,6 +190,15 @@ export default function EnterpriseClerkIntakeScreen() {
               {activeOrg.name}
             </Text>
           </View>
+
+          <TouchableOpacity
+            style={styles.fastModeBtn}
+            onPress={() => router.push('/enterprise/fast-intake')}
+            activeOpacity={0.8}
+          >
+            <Zap size={13} color="#080A08" />
+            <Text style={styles.fastModeBtnText}>8s Fast Mode</Text>
+          </TouchableOpacity>
 
           <View style={styles.syncStatusBadge}>
             <Wifi size={14} color="#22d15a" />
@@ -642,6 +652,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 10,
+  },
+  fastModeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  fastModeBtnText: {
+    color: '#080A08',
+    fontSize: 11,
+    fontWeight: '800',
   },
   syncStatusText: {
     color: '#22d15a',
