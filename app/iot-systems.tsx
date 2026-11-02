@@ -56,6 +56,7 @@ import Animated, {
   withSequence,
 } from 'react-native-reanimated';
 import { GlassCard } from '../components/PageScaffold';
+import { DEMO_LABELS } from '../lib/demo/demoData';
 
 interface IoTDevice {
   id: string;
@@ -158,6 +159,8 @@ const INITIAL_DEVICES: IoTDevice[] = [
     agroIdLinked: 'AGRO-MAJ-920',
   },
 ];
+
+const DEMO_DEVICE_IDS = new Set(INITIAL_DEVICES.map((device) => device.id));
 
 interface SpecComponent {
   name: string;
@@ -1023,15 +1026,29 @@ export default function IOTSystems() {
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
-  // Real users own zero IoT hardware until they register a device below —
-  // INITIAL_DEVICES was fictional seed data (6 devices, incl. drones) shown
-  // to every user as if already connected. Start empty; registered devices
-  // are appended below via handleRegisterDevice.
-  const [devices, setDevices] = useState<IoTDevice[]>([]);
+  // Real users own zero IoT hardware until they register a device below.
+  // The legacy fleet is restored only in the opt-in, persistently labelled demo.
+  const [devices, setDevices] = useState<IoTDevice[]>(() =>
+    isDemoMode ? INITIAL_DEVICES.map((device) => ({ ...device })) : []
+  );
   const [droneActive, setDroneActive] = useState(false);
-  const [irrigationActive, setIrrigationActive] = useState(true);
+  const [irrigationActive, setIrrigationActive] = useState(isDemoMode);
+
+  useEffect(() => {
+    setDevices((current) => {
+      if (isDemoMode && !current.some((device) => DEMO_DEVICE_IDS.has(device.id))) {
+        return [...INITIAL_DEVICES.map((device) => ({ ...device })), ...current];
+      }
+      if (!isDemoMode) {
+        return current.filter((device) => !DEMO_DEVICE_IDS.has(device.id));
+      }
+      return current;
+    });
+    setIrrigationActive(isDemoMode);
+  }, [isDemoMode]);
 
   // Modals
   const [showRegModal, setShowRegModal] = useState(false);
@@ -1383,7 +1400,8 @@ export default function IOTSystems() {
                         color: colors.primary,
                       }}
                     >
-                      {devices.length} ONLINE
+                      {devices.length}{' '}
+                      {isDemoMode ? DEMO_LABELS.sampleTag[language] : 'ONLINE'}
                     </Text>
                   </View>
                 </View>
@@ -2751,8 +2769,8 @@ export default function IOTSystems() {
                   <CheckCircle2 size={16} color={colors.primary} />
                   <Text style={[styles.linkAlertText, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? 'Justin Mafie'}`
-                      : `This device will link automatically to your Agro ID: ${agroId?.name ?? 'Justin Mafie'}`}
+                      ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? '—'}`
+                      : `This device will link automatically to your Agro ID: ${agroId?.name ?? '—'}`}
                   </Text>
                 </View>
 

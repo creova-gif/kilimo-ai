@@ -118,6 +118,7 @@ const INITIAL_GROUP_EVENTS = [
 
 export default function PeerGroupsScreen() {
   const { colors, isDark } = useTheme();
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
 
   // Zustand States
   const groups = useFarmDataStore((s) => s.groups);
@@ -136,8 +137,8 @@ export default function PeerGroupsScreen() {
   const [draft, setDraft] = useState('');
 
   // Interactive Lists (Local state for instant feedback)
-  const [sharedTasks, setSharedTasks] = useState(INITIAL_SHARED_TASKS);
-  const [groupEvents, setGroupEvents] = useState(INITIAL_GROUP_EVENTS);
+  const [sharedTasks, setSharedTasks] = useState(isDemoMode ? INITIAL_SHARED_TASKS : []);
+  const [groupEvents, setGroupEvents] = useState(isDemoMode ? INITIAL_GROUP_EVENTS : []);
 
   const activeGroup = groups.find((g) => g.id === activeGroupId);
   const groupPosts = posts.filter((p) => p.groupId === activeGroupId);

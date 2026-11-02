@@ -51,13 +51,15 @@ const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+// Shown only when no Agro ID exists yet. Deliberately contains no invented
+// identity, ID number, tier or join date.
 const AGRO_ID_FALLBACK = {
-  name: 'Justin Mafie',
-  role: 'Mkulima Mkuu',
-  location: 'Arusha, Tanzania',
-  id: 'KILIMO-8492-XJ',
-  tier: 'Premium Co-op Member',
-  joinDate: '2023',
+  name: '—',
+  role: '',
+  location: '',
+  id: '—',
+  tier: '',
+  joinDate: '',
 };
 
 const showSafeAlert = (
@@ -125,8 +127,8 @@ export default function ProfileScreen() {
     if (storedAgroId) return storedAgroId;
     return {
       ...AGRO_ID_FALLBACK,
-      role: language === 'sw' ? 'Mkulima Mkuu' : 'Master Farmer',
-      tier: language === 'sw' ? 'Mwanachama wa Ushirika wa Premium' : 'Premium Co-op Member',
+      role: language === 'sw' ? 'Haijawashwa' : 'Not activated',
+      tier: '',
     };
   }, [storedAgroId, language]);
 

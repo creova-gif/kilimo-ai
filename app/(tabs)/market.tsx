@@ -68,6 +68,8 @@ import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'reac
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
+// Invented prices, trends and outlooks attributed to named markets: demo mode only.
+// No market-price feed exists yet.
 const MARKET_DATA = [
   {
     id: '1',
@@ -272,6 +274,8 @@ interface Product {
   image: string;
 }
 
+// Invented brands, prices, ratings and reviews: demo mode only. There is no
+// supplier backend yet, so real users see an empty shop rather than made-up offers.
 const STORE_PRODUCTS: Product[] = [
   {
     id: 'p1',
@@ -500,8 +504,9 @@ export default function MarketScreen() {
   // Reviews Modal State
   const [reviewProduct, setReviewProduct] = useState<Product | null>(null);
 
-  // Mocks Order History
-  const [orders, setOrders] = useState([
+  // Sample orders appear in demo mode only; real order history has no backend yet.
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
+  const [orders, setOrders] = useState(isDemoMode ? [
     {
       id: 'KIL-9901',
       date: '28 Mei 2026',
@@ -516,7 +521,7 @@ export default function MarketScreen() {
       status: 'Delivered',
       items: 'Knapsack Sprayer 16L x1',
     },
-  ]);
+  ] : []);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -524,7 +529,7 @@ export default function MarketScreen() {
     refreshListings().finally(() => setTimeout(() => setRefreshing(false), 800));
   }, [refreshListings]);
 
-  const filteredPrices = MARKET_DATA.filter((item) => {
+  const filteredPrices = (isDemoMode ? MARKET_DATA : []).filter((item) => {
     const itemName = language === 'sw' ? item.nameSw : item.nameEn;
     return (
       !searchQuery.trim() ||
@@ -533,7 +538,7 @@ export default function MarketScreen() {
     );
   });
 
-  const filteredProducts = STORE_PRODUCTS.filter((item) => {
+  const filteredProducts = (isDemoMode ? STORE_PRODUCTS : []).filter((item) => {
     const catMatch = activeStoreCat === 'all' || item.category === activeStoreCat;
     const itemName = language === 'sw' ? item.nameSw : item.name;
     const queryMatch =
@@ -615,7 +620,7 @@ export default function MarketScreen() {
   };
 
   const getComparedProducts = useMemo(() => {
-    return STORE_PRODUCTS.filter((p) => comparedIds.includes(p.id));
+    return (isDemoMode ? STORE_PRODUCTS : []).filter((p) => comparedIds.includes(p.id));
   }, [comparedIds]);
 
   return (
@@ -656,10 +661,14 @@ export default function MarketScreen() {
                 {language === 'sw' ? 'Soko la Pembejeo' : 'Pembejeo Marketplace'}
               </Text>
               <View style={styles.locationContainer}>
-                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.locationText, { color: colors.textMute }]}>
-                  EAST AFRICA FEED
-                </Text>
+                {isDemoMode && (
+                  <>
+                    <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+                    <Text style={[styles.locationText, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+                    </Text>
+                  </>
+                )}
               </View>
             </View>
 
@@ -826,6 +835,13 @@ export default function MarketScreen() {
 
                 {/* Product Catalog Grid */}
                 <View style={styles.storeGrid}>
+                  {filteredProducts.length === 0 && (
+                    <Text style={{ color: colors.textMute, fontSize: 14, padding: 16, lineHeight: 20 }}>
+                      {language === 'sw'
+                        ? 'Hakuna wauzaji wa pembejeo waliothibitishwa bado. Bidhaa halisi zitaonekana hapa zitakapoongezwa.'
+                        : 'No verified input suppliers yet. Real products will appear here once suppliers are added.'}
+                    </Text>
+                  )}
                   {filteredProducts.map((prod) => {
                     const isCompared = comparedIds.includes(prod.id);
                     return (
@@ -1071,6 +1087,13 @@ export default function MarketScreen() {
                 </View>
 
                 <View style={styles.marketGrid}>
+                {filteredPrices.length === 0 && (
+                  <Text style={{ color: colors.textMute, fontSize: 13, lineHeight: 19 }}>
+                    {language === 'sw'
+                      ? 'Hakuna chanzo cha bei za soko kilichounganishwa bado. Bei halisi zitaonekana hapa.'
+                      : 'No market price feed is connected yet. Real prices will appear here once one is.'}
+                  </Text>
+                )}
                 {filteredPrices.map((item) => {
                   const isExpanded = expandedId === item.id;
                   const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>

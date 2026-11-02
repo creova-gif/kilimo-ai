@@ -57,10 +57,15 @@ import { useKilimoStore, FarmProfile, AppLanguage } from '../store/useKilimoStor
 import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/access';
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
-import { invokeAuthedFunction } from '../lib/supabase';
+import { invokeAuthedFunction, getSupabase } from '../lib/supabase';
+import { DEMO_LABELS } from '../lib/demo/demoData';
 import { useTheme } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
+
+// react-native-web sizes a bundled <Image> to its intrinsic pixel size unless the
+// style sets width/height, so absoluteFill alone leaves a 1024px box on wide screens.
+const BG_IMAGE_STYLE = { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' } as const;
 
 const LOGO = require('../assets/icon.png');
 // Was onboarding_auth.png, whose stock photo showed a phone branded "MAZAO APP"
@@ -179,7 +184,7 @@ const COPY = {
       title: 'Shamba lako',
       subtitle: 'Hii inaboresha mapendekezo ya AI.',
       name: 'Jina lako kamili',
-      namePh: 'k.m. Justin Mafie',
+      namePh: 'Jina na jina la ukoo',
       region: 'Mkoa',
       crops: 'Mazao makuu (1–4)',
       size: 'Ukubwa wa shamba (ekari)',
@@ -219,7 +224,7 @@ const COPY = {
       title: 'Your Farm',
       subtitle: 'This sharpens your AI recommendations.',
       name: 'Full name',
-      namePh: 'e.g. Justin Mafie',
+      namePh: 'First and last name',
       region: 'Region',
       crops: 'Primary crops (1–4)',
       size: 'Farm size (acres)',
@@ -439,6 +444,31 @@ export default function OnboardingWizard() {
     } as any;
     setAgroId(newProfile);
 
+    // Save the farm profile server-side so rag-chat has context and the profile
+    // survives a reinstall (best-effort; edit-profile can re-sync).
+    try {
+      const sb = getSupabase();
+      const { data: sess } = (await sb?.auth.getSession()) ?? { data: null };
+      const uid = sess?.session?.user?.id;
+      if (sb && uid) {
+        await sb.from('farmer_profiles').upsert({
+          user_id: uid,
+          name,
+          role,
+          region,
+          primary_crops: crops,
+          farm_size_acres: parseFloat(acres) || 0,
+          main_activity: activity,
+          has_livestock: hasLivestock,
+          has_irrigation: hasIrrigation,
+          language: lang,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    } catch {
+      /* non-blocking */
+    }
+
     // File the KYC verification with the backend (best-effort, offline-safe).
     if (enteredId) {
       const businessRoles = ['commercial_farmer', 'agribusiness', 'commercial_admin'];
@@ -499,7 +529,7 @@ export default function OnboardingWizard() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Dynamic Background Image */}
-      <Image source={stepBgImage} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+      <Image source={stepBgImage} style={BG_IMAGE_STYLE} resizeMode="cover" />
 
       {/* Dark/Light overlay gradient for text and input readability */}
       <LinearGradient
@@ -512,6 +542,7 @@ export default function OnboardingWizard() {
       />
 
       <SafeAreaView style={{ flex: 1 }}>
+        <View style={s.column}>
         {/* ── Progress + nav bar ───────── */}
         <View style={s.topBar}>
           <TouchableOpacity
@@ -652,6 +683,7 @@ export default function OnboardingWizard() {
             </LinearGradient>
           </TouchableOpacity>
         </View>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -663,6 +695,8 @@ export default function OnboardingWizard() {
 // Step 0 — Welcome Redesigned
 // ─────────────────────────────────────────────────────────────
 function WelcomeStep({ lang, setLang, onNext }: any) {
+  const router = useRouter();
+  const enterDemoMode = useKilimoStore((st) => st.enterDemoMode);
   const { colors, isDark } = useTheme();
   const s = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
@@ -678,7 +712,7 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
   return (
     <View style={s.welcomeHeroRoot}>
       {/* Background Image */}
-      <Image source={WELCOME_BG} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
+      <Image source={WELCOME_BG} style={BG_IMAGE_STYLE} resizeMode="cover" />
       {/* Dark overlay to make text highly readable */}
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.3)', 'rgba(0,0,0,0.85)']}
@@ -735,6 +769,22 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
               <ChevronRight size={20} color="#0a3d18" strokeWidth={2.5} />
             </View>
           </View>
+        </TouchableOpacity>
+
+        {/* Opt-in demo: sample data only, labelled on every screen, never synced. */}
+        <TouchableOpacity
+          onPress={() => {
+            Haptics.selectionAsync();
+            enterDemoMode();
+            router.replace('/');
+          }}
+          activeOpacity={0.8}
+          style={s.demoBypassBtn}
+          accessibilityRole="button"
+          accessibilityLabel={DEMO_LABELS.enter[lang as 'sw' | 'en']}
+          accessibilityHint={DEMO_LABELS.enterHint[lang as 'sw' | 'en']}
+        >
+          <Text style={s.demoBypassText}>{DEMO_LABELS.enter[lang as 'sw' | 'en']}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -1759,7 +1809,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       height: '100%',
       justifyContent: 'flex-end',
     },
+    // Centered, width-capped column so content doesn't stretch across desktop browsers.
+    column: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
     welcomeHeroContent: {
+      width: '100%',
+      maxWidth: 560,
+      alignSelf: 'center',
       paddingHorizontal: 28,
       paddingBottom: Platform.OS === 'ios' ? 70 : 50,
       gap: 20,

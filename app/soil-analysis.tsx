@@ -26,7 +26,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 const PH_MIN_HEALTHY = 6.0;
 const PH_MAX_HEALTHY = 7.0;
 
-export default function SoilAnalysis() {
+function SoilAnalysisInner() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -587,3 +587,31 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
 });
+
+export default function SoilAnalysis() {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const language = useKilimoStore((s) => s.language);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
+  if (hasFarmVitals) return <SoilAnalysisInner />;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: 24 }}>
+      <TouchableOpacity
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        accessibilityRole="button"
+        accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+        style={{ paddingVertical: 8 }}
+      >
+        <ChevronLeft color={colors.text} size={24} />
+      </TouchableOpacity>
+      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600', marginTop: 24 }}>
+        {language === 'sw' ? 'Hakuna data ya udongo' : 'No soil data yet'}
+      </Text>
+      <Text style={{ color: colors.textMute, fontSize: 15, marginTop: 8, lineHeight: 22 }}>
+        {language === 'sw'
+          ? 'Hakuna kipimo cha pH wala sensa iliyounganishwa. Ripoti ya udongo itaonekana baada ya kipimo halisi.'
+          : 'No pH reading or sensor is connected. A soil report appears once a real reading exists.'}
+      </Text>
+    </SafeAreaView>
+  );
+}
