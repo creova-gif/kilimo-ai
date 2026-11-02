@@ -21,6 +21,11 @@ export default [
       'supabase/functions/**',
       'shims/**',
       'scripts/**',
+      // Agent tooling and local QA output: not app code.
+      '.claude/**',
+      '.codex/**',
+      '.agents/**',
+      '.context/**',
       '*.config.js',
       '*.config.mjs',
       'babel.config.js',
