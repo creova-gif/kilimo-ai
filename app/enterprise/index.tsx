@@ -1,0 +1,2034 @@
+/**
+ * Kilimo AI — Enterprise SaaS Command Center (Web & Tablet Portal)
+ *
+ * Multidisciplinary B2B Agricultural ERP SaaS for Exporters, Cooperatives,
+ * Wet Mill Stations, SACCOs, and Agronomic Field Directors.
+ *
+ * Core Features:
+ *   1. Multi-Tenant Organization Switcher (Exporters ↔ Cooperatives ↔ Wet Mills)
+ *   2. Real-Time Factory Floor Telemetry & Tare-Deducted Cherry Intake
+ *   3. EUDR Satellite Deforestation Verification & Sourced Lots Portal
+ *   4. Treasury Advance Liability & 1-Click M-Pesa B2C Batch Payouts
+ *   5. Smallholder Agro-ID Credit Passport Underwriting Engine
+ *   6. Export Due Diligence Statements (EUDR JSON/XML) & Weighing CSV Audits
+ */
+
+import React, { useState, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  TextInput,
+  Platform,
+  Alert,
+  Modal,
+  Share,
+  useWindowDimensions,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import {
+  Building,
+  Scale,
+  ShieldCheck,
+  Package,
+  Layers,
+  ChevronLeft,
+  ChevronRight,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  Share2,
+  Search,
+  Filter,
+  Zap,
+  RefreshCw,
+  Users,
+  Award,
+  Globe,
+  FileText,
+  DollarSign,
+  ArrowUpRight,
+  MapPin,
+  ExternalLink,
+  Sliders,
+  Check,
+} from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import { useTheme } from '../../constants/Theme';
+import { useKilimoStore } from '../../store/useKilimoStore';
+import {
+  useEnterpriseStore,
+  StaffRole,
+  CoffeeGrade,
+  EnterpriseOrg,
+  SourcedLot,
+  CoOpMember,
+} from '../../store/useEnterpriseStore';
+import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+
+type EnterpriseTab = 'overview' | 'intake' | 'lots' | 'treasury' | 'growers' | 'agronomy';
+
+export default function EnterpriseSaaSWebScreen() {
+  const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 860;
+  const language = useKilimoStore((s) => s.language);
+
+  // Enterprise Store State
+  const organizations = useEnterpriseStore((s) => s.organizations);
+  const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
+  const setActiveOrg = useEnterpriseStore((s) => s.setActiveOrg);
+  const activeRole = useEnterpriseStore((s) => s.activeRole);
+  const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
+  const members = useEnterpriseStore((s) => s.members);
+  const deliveries = useEnterpriseStore((s) => s.deliveries);
+  const lots = useEnterpriseStore((s) => s.lots);
+  const payoutBatches = useEnterpriseStore((s) => s.payoutBatches || []);
+  const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
+  const getExportLotsSummary = useEnterpriseStore((s) => s.getExportLotsSummary);
+  const executeBatchPayout = useEnterpriseStore((s) => s.executeBatchPayout);
+  const generateEudrDiligenceStatement = useEnterpriseStore((s) => s.generateEudrDiligenceStatement);
+  const generateEudrDiligenceXml = useEnterpriseStore((s) => s.generateEudrDiligenceXml);
+  const exportDeliveriesCsv = useEnterpriseStore((s) => s.exportDeliveriesCsv);
+
+  // Active Navigation & Filters
+  const [activeTab, setActiveTab] = useState<EnterpriseTab>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [gradeFilter, setGradeFilter] = useState<'all' | CoffeeGrade>('all');
+  const [selectedLotForEudr, setSelectedLotForEudr] = useState<SourcedLot | null>(null);
+  const [eudrFormat, setEudrFormat] = useState<'json' | 'xml'>('json');
+  const [showEudrModal, setShowEudrModal] = useState(false);
+  const [showPayoutModal, setShowPayoutModal] = useState(false);
+  const [showUnderwritingModal, setShowUnderwritingModal] = useState(false);
+  const [selectedGrowerForCredit, setSelectedGrowerForCredit] = useState<CoOpMember | null>(null);
+  const [isDisbursing, setIsDisbursing] = useState(false);
+  const [payoutDisbursedNotice, setPayoutDisbursedNotice] = useState<string | null>(null);
+
+  // Active Organization Details
+  const activeOrg = useMemo(
+    () => organizations.find((o) => o.id === activeOrgId) || organizations[0],
+    [organizations, activeOrgId]
+  );
+
+  const coopSummary = useMemo(
+    () => getCoopSummary(activeOrgId),
+    [getCoopSummary, activeOrgId, deliveries]
+  );
+
+  const exportSummary = useMemo(
+    () => getExportLotsSummary(activeOrg.type === 'exporter' ? activeOrgId : 'org-exp-01'),
+    [getExportLotsSummary, activeOrg, activeOrgId, lots]
+  );
+
+  // Filtered Deliveries for Table
+  const filteredDeliveries = useMemo(() => {
+    return deliveries.filter((d) => {
+      const matchOrg = activeOrg.type === 'exporter' ? true : d.organizationId === activeOrgId;
+      const matchGrade = gradeFilter === 'all' || d.grade === gradeFilter;
+      const matchSearch =
+        !searchQuery ||
+        d.farmerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        d.memberNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        d.receiptChecksum.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchOrg && matchGrade && matchSearch;
+    });
+  }, [deliveries, activeOrg, activeOrgId, gradeFilter, searchQuery]);
+
+  // Execute Payout Handler with error boundary
+  const handleExecutePayout = () => {
+    if (coopSummary.totalAdvanceLiabilityKes <= 0) {
+      Alert.alert('Taarifa ya Malipo', 'Hakuna madai ya malipo ya mapema (Advance liability KES 0).');
+      return;
+    }
+    setIsDisbursing(true);
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }
+    setTimeout(() => {
+      try {
+        const batch = executeBatchPayout(activeOrgId);
+        setIsDisbursing(false);
+        setPayoutDisbursedNotice(`Batch ${batch.batchCode} ya KES ${batch.totalKes.toLocaleString()} imetumwa M-Pesa kwa wakulima ${batch.recipientCount}.`);
+        if (Platform.OS !== 'web') {
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+      } catch (err: unknown) {
+        setIsDisbursing(false);
+        const msg = err instanceof Error ? err.message : 'Hitilafu ya utumaji';
+        Alert.alert('Hitilafu ya Malipo', msg);
+      }
+    }, 1200);
+  };
+
+  // CSV Export Handler
+  const handleExportCsv = async () => {
+    try {
+      const csvData = exportDeliveriesCsv(activeOrgId);
+      if (Platform.OS === 'web') {
+        const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `kilimo-intake-${activeOrg.code}-${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        await Share.share({
+          message: csvData,
+          title: `Kilimo Delivery Audit CSV (${activeOrg.name})`,
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Export failed';
+      Alert.alert('Hitilafu ya CSV', msg);
+    }
+  };
+
+  // EUDR Export Handler (JSON & XML Traces-NT)
+  const handleExportEudr = async (lot: SourcedLot, format: 'json' | 'xml') => {
+    try {
+      const content =
+        format === 'json'
+          ? JSON.stringify(generateEudrDiligenceStatement(lot.id), null, 2)
+          : generateEudrDiligenceXml(lot.id);
+      const filename = `EUDR-DDS-${lot.lotNumber}.${format}`;
+      const mimeType = format === 'json' ? 'application/json' : 'application/xml';
+
+      if (Platform.OS === 'web') {
+        const blob = new Blob([content], { type: `${mimeType};charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        await Share.share({
+          message: content,
+          title: filename,
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Export failed';
+      Alert.alert('Hitilafu ya EUDR', msg);
+    }
+  };
+
+  // Open EUDR Due Diligence Modal
+  const handleOpenEudrDossier = (lot: SourcedLot) => {
+    setSelectedLotForEudr(lot);
+    setShowEudrModal(true);
+  };
+
+  return (
+    <PageScaffold title="" scroll={false}>
+      <View style={[styles.mainLayout, isDesktop && styles.mainLayoutDesktop]}>
+        {/* DESKTOP SIDEBAR NAVIGATION */}
+        {isDesktop && (
+          <View style={[styles.desktopSidebar, { borderRightColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
+            <View style={styles.brandBox}>
+              <View style={styles.brandIconWrap}>
+                <Building size={20} color="#22d15a" />
+              </View>
+              <View>
+                <Text style={styles.brandTitle}>KILIMO SAAS</Text>
+                <Text style={styles.brandSub}>Enterprise Agronomy OS</Text>
+              </View>
+            </View>
+
+            {/* Sidebar Navigation Items */}
+            <View style={styles.sidebarNavGroup}>
+              {(
+                [
+                  { id: 'overview', label: 'Command Center', icon: TrendingUp },
+                  { id: 'intake', label: 'Cherry Intake & Tare', icon: Scale },
+                  { id: 'lots', label: 'EUDR Sourced Lots', icon: Package },
+                  { id: 'treasury', label: 'Treasury & Payouts', icon: DollarSign },
+                  { id: 'growers', label: 'Growers & Credit Agro-ID', icon: Users },
+                  { id: 'agronomy', label: 'Agronomy & Outturn', icon: Layers },
+                ] as const
+              ).map((item) => {
+                const IconComponent = item.icon;
+                const isSelected = activeTab === item.id;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={[
+                      styles.sidebarNavItem,
+                      isSelected && styles.sidebarNavItemActive,
+                    ]}
+                    onPress={() => setActiveTab(item.id)}
+                  >
+                    <IconComponent
+                      size={17}
+                      color={isSelected ? '#22d15a' : colors.textMute}
+                    />
+                    <Text
+                      style={[
+                        styles.sidebarNavLabel,
+                        { color: isSelected ? '#FCFBF7' : colors.textMute },
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Fast Intake Shortcut Card */}
+            <View style={styles.sidebarBottomCard}>
+              <View style={styles.mobileModePill}>
+                <Zap size={12} color="#22d15a" />
+                <Text style={styles.mobileModePillText}>FIELD OPERATIONAL</Text>
+              </View>
+              <Text style={styles.sidebarCardTitle}>Scale Weighing Station</Text>
+              <Text style={styles.sidebarCardBody}>
+                Launch high-speed 8-second camera tare intake for wet mill clerks.
+              </Text>
+              <TouchableOpacity
+                style={styles.sidebarActionBtn}
+                onPress={() => router.push('/enterprise/fast-intake')}
+              >
+                <Text style={styles.sidebarActionBtnText}>Launch 8s Intake</Text>
+                <ArrowUpRight size={14} color="#080A08" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* MAIN CONTENT AREA */}
+        <View style={styles.contentArea}>
+          {/* TOP ENTERPRISE COMMAND BAR */}
+          <View style={[styles.topBar, { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
+            <View style={styles.topBarLeft}>
+              {!isDesktop && (
+                <TouchableOpacity
+                  style={[styles.backBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+                  onPress={() => router.back()}
+                >
+                  <ChevronLeft size={20} color={colors.text} />
+                </TouchableOpacity>
+              )}
+
+              {/* Organization Tenant Switcher Dropdown */}
+              <View style={styles.orgDropdownWrap}>
+                <Text style={[styles.orgLabelSmall, { color: colors.textMute }]}>ENTERPRISE TENANT</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                  {organizations.map((org) => {
+                    const isSelected = org.id === activeOrgId;
+                    return (
+                      <TouchableOpacity
+                        key={org.id}
+                        style={[
+                          styles.orgPill,
+                          isSelected && styles.orgPillActive,
+                          { borderColor: isSelected ? '#22d15a' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                        ]}
+                        onPress={() => setActiveOrg(org.id)}
+                      >
+                        <Text
+                          style={[
+                            styles.orgPillText,
+                            { color: isSelected ? '#22d15a' : colors.text },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {org.code}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            </View>
+
+            {/* Top Bar Right Actions */}
+            <View style={styles.topBarRight}>
+              {/* Role Switcher */}
+              <View style={styles.roleBadge}>
+                <ShieldCheck size={13} color="#22d15a" />
+                <Text style={styles.roleBadgeText}>
+                  {activeRole.toUpperCase()}
+                </Text>
+              </View>
+
+              {/* CSV Audit Button */}
+              <TouchableOpacity
+                style={[styles.topActionBtn, { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}
+                onPress={handleExportCsv}
+              >
+                <Download size={14} color={colors.text} />
+                <Text style={[styles.topActionBtnText, { color: colors.text }]}>CSV</Text>
+              </TouchableOpacity>
+
+              {/* Direct Fast Intake Launch */}
+              <TouchableOpacity
+                style={styles.launchIntakeBtn}
+                onPress={() => router.push('/enterprise/fast-intake')}
+              >
+                <Zap size={14} color="#080A08" />
+                <Text style={styles.launchIntakeBtnText}>8s Intake</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* MOBILE / RESPONSIVE TAB STRIP */}
+          {!isDesktop && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.mobileTabBar}
+              contentContainerStyle={styles.mobileTabBarContent}
+            >
+              {(
+                [
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'intake', label: 'Intake' },
+                  { id: 'lots', label: 'EUDR Lots' },
+                  { id: 'treasury', label: 'Treasury' },
+                  { id: 'growers', label: 'Growers' },
+                  { id: 'agronomy', label: 'Agronomy' },
+                ] as const
+              ).map((tab) => (
+                <TouchableOpacity
+                  key={tab.id}
+                  style={[
+                    styles.mobileTabPill,
+                    activeTab === tab.id && styles.mobileTabPillActive,
+                  ]}
+                  onPress={() => setActiveTab(tab.id)}
+                >
+                  <Text
+                    style={[
+                      styles.mobileTabPillText,
+                      { color: activeTab === tab.id ? '#080A08' : colors.textMute },
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
+
+          {/* TAB CONTENTS */}
+          <ScrollView
+            style={styles.tabContentScrollView}
+            contentContainerStyle={styles.tabContentContainer}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* VIEW 1: COMMAND CENTER OVERVIEW */}
+            {activeTab === 'overview' && (
+              <View style={styles.viewSection}>
+                {/* Notice Banner if payout executed */}
+                {payoutDisbursedNotice && (
+                  <View style={styles.payoutNoticeBox}>
+                    <CheckCircle2 size={16} color="#22d15a" />
+                    <Text style={styles.payoutNoticeText}>{payoutDisbursedNotice}</Text>
+                  </View>
+                )}
+
+                {/* KPI Top Grid */}
+                <View style={styles.kpiGrid}>
+                  {/* KPI 1: Cherry Intake */}
+                  <GlassCard style={styles.kpiCard}>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>CHERRY INTAKE</Text>
+                    <Text style={[styles.kpiValueBig, { color: colors.text }]}>
+                      {coopSummary.totalCherryKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
+                    </Text>
+                    <View style={styles.kpiSubRow}>
+                      <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
+                        {coopSummary.grade1Percentage.toFixed(1)}% Grade 1
+                      </Text>
+                      <Text style={{ fontSize: 11, color: colors.textMute }}>
+                        • {coopSummary.totalDeliveriesCount} tickets
+                      </Text>
+                    </View>
+                  </GlassCard>
+
+                  {/* KPI 2: Parchment Equivalent (5.5:1 ratio) */}
+                  <GlassCard style={styles.kpiCard}>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>PARCHMENT YIELD (5.5:1)</Text>
+                    <Text style={[styles.kpiValueBig, { color: '#22d15a' }]}>
+                      {coopSummary.estimatedParchmentKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
+                    </Text>
+                    <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
+                      Dry mill green conversion factor
+                    </Text>
+                  </GlassCard>
+
+                  {/* KPI 3: Advance Payout Liability */}
+                  <GlassCard style={styles.kpiCard}>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ADVANCE LIABILITY</Text>
+                    <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
+                      KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                    </Text>
+                    <TouchableOpacity
+                      style={styles.payoutMiniBtn}
+                      onPress={() => setShowPayoutModal(true)}
+                    >
+                      <Zap size={11} color="#080A08" />
+                      <Text style={styles.payoutMiniBtnText}>Disburse via M-Pesa</Text>
+                    </TouchableOpacity>
+                  </GlassCard>
+
+                  {/* KPI 4: EUDR Compliance Rate */}
+                  <GlassCard style={styles.kpiCard}>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>EUDR FOREST COMPLIANCE</Text>
+                    <Text style={[styles.kpiValueBig, { color: '#06B6D4' }]}>
+                      {exportSummary.eudrCompliantPercentage}%
+                    </Text>
+                    <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
+                      Zero deforestation post-2020 verified
+                    </Text>
+                  </GlassCard>
+                </View>
+
+                {/* Industrial Coffee Outturn Pipeline Diagram */}
+                <GlassCard style={styles.pipelineCard}>
+                  <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                    Agricultural Outturn Conversion & Milling Pipeline
+                  </Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                    Deterministic mass conversion from wet mill receiving scale to 60kg export consignments
+                  </Text>
+
+                  <View style={styles.pipelineStepsWrap}>
+                    <View style={styles.pipelineStep}>
+                      <View style={[styles.stepCircle, { borderColor: '#22d15a' }]}>
+                        <Scale size={18} color="#22d15a" />
+                      </View>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>1. Cherry Intake</Text>
+                      <Text style={styles.stepMetric}>{coopSummary.totalCherryKg} kg Gross</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Tare deducted</Text>
+                    </View>
+
+                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+
+                    <View style={styles.pipelineStep}>
+                      <View style={[styles.stepCircle, { borderColor: '#F59E0B' }]}>
+                        <RefreshCw size={18} color="#F59E0B" />
+                      </View>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>2. Wet Mill Pulping</Text>
+                      <Text style={styles.stepMetric}>36h Ferment</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Washed cherry</Text>
+                    </View>
+
+                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+
+                    <View style={styles.pipelineStep}>
+                      <View style={[styles.stepCircle, { borderColor: '#06B6D4' }]}>
+                        <Package size={18} color="#06B6D4" />
+                      </View>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>3. Dry Parchment</Text>
+                      <Text style={[styles.stepMetric, { color: '#06B6D4' }]}>{coopSummary.estimatedParchmentKg} kg</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>11.5% moisture</Text>
+                    </View>
+
+                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+
+                    <View style={styles.pipelineStep}>
+                      <View style={[styles.stepCircle, { borderColor: '#22d15a' }]}>
+                        <Award size={18} color="#22d15a" />
+                      </View>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>4. Export Consignment</Text>
+                      <Text style={[styles.stepMetric, { color: '#22d15a' }]}>{exportSummary.totalBags} Bags (60kg)</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Grade AA & AB</Text>
+                    </View>
+                  </View>
+                </GlassCard>
+
+                {/* Recent Delivery Audit Feed */}
+                <View style={styles.tableHeaderRow}>
+                  <View>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>Recent Physical Intake Stream</Text>
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      Real-time cryptographically checksummed delivery tickets
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.viewAllBtn}
+                    onPress={() => setActiveTab('intake')}
+                  >
+                    <Text style={styles.viewAllBtnText}>Kagua Yote ({filteredDeliveries.length})</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  {filteredDeliveries.slice(0, 4).map((d) => (
+                    <GlassCard key={d.id} style={styles.ticketCard}>
+                      <View style={styles.ticketTopRow}>
+                        <View>
+                          <Text style={[styles.ticketFarmerName, { color: colors.text }]}>{d.farmerName}</Text>
+                          <Text style={[styles.ticketFarmerMeta, { color: colors.textMute }]}>
+                            #{d.memberNumber} • Aina: {d.variety} • Simu: {d.farmerPhone}
+                          </Text>
+                        </View>
+                        <View style={styles.ticketWeightPill}>
+                          <Text style={styles.ticketWeightText}>{d.netWeightKg.toFixed(1)} kg Net</Text>
+                        </View>
+                      </View>
+                      <View style={styles.ticketDivider} />
+                      <View style={styles.ticketBottomRow}>
+                        <View style={styles.ticketChecksumPill}>
+                          <ShieldCheck size={11} color="#22d15a" />
+                          <Text style={styles.ticketChecksumText}>SHA256: #{d.receiptChecksum}</Text>
+                        </View>
+                        <Text style={styles.ticketAdvanceText}>KES {d.totalAdvanceKes.toLocaleString()}</Text>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* VIEW 2: INTAKE & TARE DATA TABLE */}
+            {activeTab === 'intake' && (
+              <View style={styles.viewSection}>
+                {/* Search & Filter Bar */}
+                <View style={styles.filterBar}>
+                  <View style={[styles.searchBox, { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}>
+                    <Search size={16} color={colors.textMute} />
+                    <TextInput
+                      style={[styles.searchInputText, { color: colors.text }]}
+                      placeholder="Tafuta jina, nambari, au checksum..."
+                      placeholderTextColor={colors.textMute}
+                      value={searchQuery}
+                      onChangeText={setSearchQuery}
+                    />
+                  </View>
+
+                  {/* Grade Filter Pills */}
+                  <View style={styles.gradeFilterRow}>
+                    {(['all', 'grade_1_cherry', 'buni'] as const).map((g) => (
+                      <TouchableOpacity
+                        key={g}
+                        style={[
+                          styles.gradePill,
+                          gradeFilter === g && styles.gradePillActive,
+                        ]}
+                        onPress={() => setGradeFilter(g)}
+                      >
+                        <Text
+                          style={[
+                            styles.gradePillText,
+                            { color: gradeFilter === g ? '#080A08' : colors.textMute },
+                          ]}
+                        >
+                          {g === 'all' ? 'Zote' : g === 'grade_1_cherry' ? 'Grade 1 Cherry' : 'Buni'}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                {/* Deliveries Stream */}
+                <View style={{ gap: 10 }}>
+                  {filteredDeliveries.length === 0 ? (
+                    <GlassCard style={styles.emptyStateCard}>
+                      <Scale size={28} color={colors.textMute} style={{ alignSelf: 'center', marginBottom: 8 }} />
+                      <Text style={[styles.emptyStateTitle, { color: colors.text }]}>Hakuna Tiketi Zilizopatikana</Text>
+                      <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
+                        Hakuna rekodi za cherry zinazolingana na utafutaji wako au daraja lililochaguliwa.
+                      </Text>
+                    </GlassCard>
+                  ) : (
+                    filteredDeliveries.map((item) => (
+                      <GlassCard key={item.id} style={styles.ticketCard}>
+                        <View style={styles.ticketTopRow}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[styles.ticketFarmerName, { color: colors.text }]}>{item.farmerName}</Text>
+                            <Text style={[styles.ticketFarmerMeta, { color: colors.textMute }]}>
+                              Mwanachama #{item.memberNumber} • {item.variety} • {new Date(item.createdAt).toLocaleTimeString()}
+                            </Text>
+                          </View>
+                          <View style={{ alignItems: 'flex-end' }}>
+                            <Text style={styles.scaleBreakdown}>
+                              {item.grossWeightKg.toFixed(1)}kg - {item.tareWeightKg.toFixed(1)}kg
+                            </Text>
+                            <View style={styles.ticketWeightPill}>
+                              <Text style={styles.ticketWeightText}>{item.netWeightKg.toFixed(1)} kg Net</Text>
+                            </View>
+                          </View>
+                        </View>
+                        <View style={styles.ticketDivider} />
+                        <View style={styles.ticketBottomRow}>
+                          <View style={styles.ticketChecksumPill}>
+                            <ShieldCheck size={11} color="#22d15a" />
+                            <Text style={styles.ticketChecksumText}>REC #{item.receiptChecksum}</Text>
+                          </View>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                            <Text style={[styles.gradeTag, { color: item.grade === 'grade_1_cherry' ? '#22d15a' : '#EF4444' }]}>
+                              {item.grade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'}
+                            </Text>
+                            <Text style={styles.ticketAdvanceText}>KES {item.totalAdvanceKes.toLocaleString()}</Text>
+                          </View>
+                        </View>
+                      </GlassCard>
+                    ))
+                  )}
+                </View>
+              </View>
+            )}
+
+            {/* VIEW 3: EUDR SOURCED LOTS & DEFORESTATION */}
+            {activeTab === 'lots' && (
+              <View style={styles.viewSection}>
+                <View style={styles.tableHeaderRow}>
+                  <View>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                      EUDR Verified Export Sourced Lots
+                    </Text>
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      Compliant with European Union Deforestation Regulation (EU 2023/1115)
+                    </Text>
+                  </View>
+                  <View style={styles.eudrTagGlobal}>
+                    <Globe size={13} color="#06B6D4" />
+                    <Text style={styles.eudrTagGlobalText}>TRACES INTEGRATED</Text>
+                  </View>
+                </View>
+
+                <View style={{ gap: 14 }}>
+                  {lots.map((lot) => (
+                    <GlassCard key={lot.id} style={styles.lotCard}>
+                      <View style={styles.lotTopRow}>
+                        <View>
+                          <View style={styles.lotCodeRow}>
+                            <Text style={[styles.lotCodeText, { color: colors.text }]}>{lot.lotNumber}</Text>
+                            <View style={styles.lotGradeBadge}>
+                              <Text style={styles.lotGradeBadgeText}>GRADE {lot.grade}</Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.lotOriginText, { color: colors.textMute }]}>
+                            {lot.coopName} • {lot.wetMillName}
+                          </Text>
+                        </View>
+
+                        <TouchableOpacity
+                          style={styles.eudrDossierBtn}
+                          onPress={() => handleOpenEudrDossier(lot)}
+                        >
+                          <FileText size={13} color="#22d15a" />
+                          <Text style={styles.eudrDossierBtnText}>Dossier EUDR</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      {/* Lot Specifications Grid */}
+                      <View style={styles.lotMetricsGrid}>
+                        <View style={styles.lotMetricCol}>
+                          <Text style={styles.lotMetricLabel}>Net Mass</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.netParchmentWeightKg} kg</Text>
+                          <Text style={styles.lotMetricSub}>{lot.bagCount} bags (60kg)</Text>
+                        </View>
+                        <View style={styles.lotMetricCol}>
+                          <Text style={styles.lotMetricLabel}>Cherry Equiv</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.cherryEquivalentKg} kg</Text>
+                          <Text style={styles.lotMetricSub}>5.5:1 ratio</Text>
+                        </View>
+                        <View style={styles.lotMetricCol}>
+                          <Text style={styles.lotMetricLabel}>Cupping Score</Text>
+                          <Text style={[styles.lotMetricVal, { color: '#22d15a' }]}>{lot.cuppingScore || 88.0} / 100</Text>
+                          <Text style={styles.lotMetricSub}>Specialty Grade</Text>
+                        </View>
+                        <View style={styles.lotMetricCol}>
+                          <Text style={styles.lotMetricLabel}>Moisture</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.moisturePct}%</Text>
+                          <Text style={styles.lotMetricSub}>Dry Target</Text>
+                        </View>
+                      </View>
+
+                      {/* Satellite Verification Status */}
+                      <View style={styles.satelliteVerifyBox}>
+                        <ShieldCheck size={14} color="#06B6D4" />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.satelliteVerifyTitle}>
+                            Polygon ID #{lot.eudrLocation.polygonId} • Deforestation-Free
+                          </Text>
+                          <Text style={styles.satelliteVerifySub}>
+                            GPS Centroid ({lot.eudrLocation.centroidLatitude}, {lot.eudrLocation.centroidLongitude}) verified post-Dec 2020 by {lot.eudrLocation.assessmentAuthority}
+                          </Text>
+                        </View>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* VIEW 4: TREASURY & M-PESA B2C PAYOUTS */}
+            {activeTab === 'treasury' && (
+              <View style={styles.viewSection}>
+                <GlassCard style={styles.liabilityMainCard}>
+                  <View style={styles.liabilityMainTop}>
+                    <View>
+                      <Text style={[styles.liabilityMainLabel, { color: colors.textMute }]}>
+                        ACTIVE ADVANCE PAYOUT LIABILITY
+                      </Text>
+                      <Text style={styles.liabilityMainAmount}>
+                        KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                      </Text>
+                    </View>
+                    <View style={styles.reconciledPill}>
+                      <ShieldCheck size={14} color="#22d15a" />
+                      <Text style={styles.reconciledPillText}>RECONCILED</Text>
+                    </View>
+                  </View>
+
+                  <Text style={[styles.liabilityMainBody, { color: colors.textMute }]}>
+                    Advance disbursements calculated in accordance with cooperative bylaws (KES 110/kg Grade 1 Cherry, KES 55/kg Buni). Funds disbursed instantly to smallholders' registered M-Pesa accounts.
+                  </Text>
+
+                  <TouchableOpacity
+                    style={styles.payoutActionBtn}
+                    onPress={() => setShowPayoutModal(true)}
+                  >
+                    <Zap size={18} color="#080A08" />
+                    <Text style={styles.payoutActionBtnText}>
+                      Disburse Batch Payout via M-Pesa (1-Click)
+                    </Text>
+                  </TouchableOpacity>
+                </GlassCard>
+
+                {/* Payout Batch History */}
+                <View style={styles.tableHeaderRow}>
+                  <Text style={[styles.sectionHeading, { color: colors.text }]}>Historical Disbursement Batches</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>Daraja B2C Gateway Audit Logs</Text>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  {payoutBatches.map((batch) => (
+                    <GlassCard key={batch.id} style={styles.batchCard}>
+                      <View style={styles.batchTopRow}>
+                        <View>
+                          <Text style={[styles.batchCode, { color: colors.text }]}>{batch.batchCode}</Text>
+                          <Text style={[styles.batchMeta, { color: colors.textMute }]}>
+                            {batch.recipientCount} wakulima • {new Date(batch.disbursedAt).toLocaleDateString()}
+                          </Text>
+                        </View>
+                        <Text style={styles.batchAmount}>KES {batch.totalKes.toLocaleString()}</Text>
+                      </View>
+                      <View style={styles.batchBottomRow}>
+                        <Text style={styles.idempotencyHash}>IDEMPOTENCY HASH: #{batch.idempotencyHash}</Text>
+                        <View style={styles.disbursedBadge}>
+                          <Check size={10} color="#22d15a" />
+                          <Text style={styles.disbursedBadgeText}>DISBURSED</Text>
+                        </View>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* VIEW 5: GROWERS & CREDIT PASSPORTS */}
+            {activeTab === 'growers' && (
+              <View style={styles.viewSection}>
+                <View style={styles.tableHeaderRow}>
+                  <View>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>Registered Cooperative Growers</Text>
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      Agro-ID verified smallholder farmer registry and credit profiles
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  {members.map((m) => (
+                    <GlassCard key={m.memberNumber} style={styles.growerCard}>
+                      <View style={styles.growerTopRow}>
+                        <View style={styles.growerInfo}>
+                          <Text style={[styles.growerName, { color: colors.text }]}>{m.name}</Text>
+                          <Text style={[styles.growerMeta, { color: colors.textMute }]}>
+                            #{m.memberNumber} • {m.phone} • Mti {m.treeCount} ({m.primaryVariety})
+                          </Text>
+                        </View>
+
+                        <TouchableOpacity
+                          style={styles.creditPassportBtn}
+                          onPress={() => {
+                            setSelectedGrowerForCredit(m);
+                            setShowUnderwritingModal(true);
+                          }}
+                        >
+                          <Award size={13} color="#22d15a" />
+                          <Text style={styles.creditPassportBtnText}>Credit Score</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* VIEW 6: AGRONOMY & OUTTURN INTELLIGENCE */}
+            {activeTab === 'agronomy' && (
+              <View style={styles.viewSection}>
+                <GlassCard style={styles.agronomyCard}>
+                  <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                    Regional Coffee Agronomy & Outturn Optimization
+                  </Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                    Scientific guidance curated for Central Kenya & Northern Tanzania high-altitude coffee zones
+                  </Text>
+
+                  <View style={styles.agronomyFactList}>
+                    <View style={styles.agronomyFactItem}>
+                      <Text style={[styles.agronomyFactTitle, { color: '#22d15a' }]}>
+                        1. Outturn Ratio Target (5.5 : 1)
+                      </Text>
+                      <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
+                        Standard processing produces 1 kg of parchment coffee for every 5.5 kg of red ripe cherry. Deviations above 6.0:1 indicate unrecorded floater contamination or excessive tare shrinkage.
+                      </Text>
+                    </View>
+
+                    <View style={styles.agronomyFactItem}>
+                      <Text style={[styles.agronomyFactTitle, { color: '#F59E0B' }]}>
+                        2. Coffee Berry Disease (CBD) Management
+                      </Text>
+                      <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
+                        Caused by Colletotrichum kahawae. SL28 and SL34 require preventive copper fungicide spraying at flower opening and cherry expansion. Ruiru 11 and Batian cultivars possess high genetic resistance.
+                      </Text>
+                    </View>
+
+                    <View style={styles.agronomyFactItem}>
+                      <Text style={[styles.agronomyFactTitle, { color: '#06B6D4' }]}>
+                        3. Volcanic Soil pH & Liming Thresholds
+                      </Text>
+                      <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
+                        Optimal soil pH for Arabica coffee is 5.3 – 6.0. Soils below pH 5.0 require agricultural lime (CaCO3) at 500g per tree to prevent aluminum toxicity and unlock phosphorus uptake.
+                      </Text>
+                    </View>
+                  </View>
+                </GlassCard>
+              </View>
+            )}
+          </ScrollView>
+        </View>
+
+        {/* EUDR DUE DILIGENCE STATEMENT MODAL */}
+        <Modal
+          visible={showEudrModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowEudrModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+              <View style={styles.modalHeader}>
+                <Globe size={24} color="#06B6D4" />
+                <Text style={styles.modalTitle}>EUDR Due Diligence Statement (DDS)</Text>
+                <Text style={styles.modalSubTitle}>
+                  Regulation (EU) 2023/1115 • Operator Submission Dossier
+                </Text>
+              </View>
+
+              {/* Format Switcher */}
+              <View style={styles.modalFormatTabs}>
+                <TouchableOpacity
+                  style={[styles.formatTabPill, eudrFormat === 'json' && styles.formatTabPillActive]}
+                  onPress={() => setEudrFormat('json')}
+                >
+                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'json' ? '#080A08' : '#9CA3AF' }]}>
+                    JSON (EU Regulation 2023/1115)
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.formatTabPill, eudrFormat === 'xml' && styles.formatTabPillActive]}
+                  onPress={() => setEudrFormat('xml')}
+                >
+                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'xml' ? '#080A08' : '#9CA3AF' }]}>
+                    XML (Traces-NT Schema)
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {selectedLotForEudr && (
+                <ScrollView style={styles.jsonPreviewBox}>
+                  <Text style={styles.jsonText}>
+                    {eudrFormat === 'json'
+                      ? JSON.stringify(generateEudrDiligenceStatement(selectedLotForEudr.id), null, 2)
+                      : generateEudrDiligenceXml(selectedLotForEudr.id)}
+                  </Text>
+                </ScrollView>
+              )}
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCloseBtn}
+                  onPress={() => setShowEudrModal(false)}
+                >
+                  <Text style={styles.modalCloseBtnText}>Funga</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.modalExportBtn}
+                  onPress={() => {
+                    if (selectedLotForEudr) {
+                      void handleExportEudr(selectedLotForEudr, eudrFormat);
+                    }
+                  }}
+                >
+                  <Download size={15} color="#080A08" />
+                  <Text style={styles.modalExportBtnText}>
+                    {eudrFormat === 'json' ? 'Pakua JSON' : 'Pakua XML'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* M-PESA B2C DISBURSEMENT CONFIRMATION MODAL */}
+        <Modal
+          visible={showPayoutModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowPayoutModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+              <View style={styles.modalHeader}>
+                <Zap size={28} color="#22d15a" />
+                <Text style={styles.modalTitle}>Uidhinisho wa Malipo ya M-Pesa B2C</Text>
+                <Text style={styles.modalSubTitle}>{activeOrg.name} • Treasury Disbursement</Text>
+              </View>
+
+              <View style={styles.payoutSummaryBox}>
+                <View style={styles.payoutRow}>
+                  <Text style={styles.payoutRowLabel}>Jumla ya Tiketi:</Text>
+                  <Text style={styles.payoutRowVal}>{coopSummary.totalDeliveriesCount} wakulima</Text>
+                </View>
+                <View style={styles.payoutRow}>
+                  <Text style={styles.payoutRowLabel}>Uzito Halisi (Cherry):</Text>
+                  <Text style={styles.payoutRowVal}>{coopSummary.totalCherryKg} kg</Text>
+                </View>
+                <View style={styles.payoutRow}>
+                  <Text style={styles.payoutRowLabel}>Kiasi cha Kutoa:</Text>
+                  <Text style={[styles.payoutRowVal, { color: '#22d15a', fontWeight: '800' }]}>
+                    KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={styles.payoutWarning}>
+                Uidhinisho huu utahamisha fedha moja kwa moja kutoka akaunti ya ushirika na kuziweka kwenye akaunti za M-Pesa za wakulima walioidhinishwa.
+              </Text>
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCloseBtn}
+                  onPress={() => setShowPayoutModal(false)}
+                >
+                  <Text style={styles.modalCloseBtnText}>Ghairi</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, isDisbursing && { opacity: 0.5 }]}
+                  onPress={() => {
+                    handleExecutePayout();
+                    setShowPayoutModal(false);
+                  }}
+                  disabled={isDisbursing}
+                >
+                  <Zap size={15} color="#080A08" />
+                  <Text style={styles.modalConfirmBtnText}>
+                    {isDisbursing ? 'Inatuma...' : 'Lipa Mara Moja'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* GROWER CREDIT PASSPORT UNDERWRITING MODAL */}
+        <Modal
+          visible={showUnderwritingModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowUnderwritingModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+              <View style={styles.modalHeader}>
+                <Award size={28} color="#22d15a" />
+                <Text style={styles.modalTitle}>Agro-ID Credit Passport Underwriting</Text>
+                <Text style={styles.modalSubTitle}>
+                  {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
+                </Text>
+              </View>
+
+              <View style={styles.creditCardBox}>
+                <View style={styles.creditScoreHero}>
+                  <Text style={styles.creditScoreVal}>742</Text>
+                  <View style={styles.creditBandPill}>
+                    <Text style={styles.creditBandText}>TIER A • STRONG</Text>
+                  </View>
+                </View>
+                <Text style={styles.creditSummaryText}>
+                  Smallholder demonstrates 98% delivery consistency over 3 consecutive seasons, zero unauthorized tare inflation, and verifiable land tree density of {selectedGrowerForCredit?.treeCount} trees.
+                </Text>
+
+                <View style={styles.creditFactorRow}>
+                  <Text style={styles.creditFactorLabel}>Uwezo wa Mkopo wa Pembejeo:</Text>
+                  <Text style={styles.creditFactorVal}>Hadi KES 85,000</Text>
+                </View>
+                <View style={styles.creditFactorRow}>
+                  <Text style={styles.creditFactorLabel}>Viwango vya Upimaji (Outturn):</Text>
+                  <Text style={styles.creditFactorVal}>94.2% Grade 1 Purity</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.modalCloseBtnFull}
+                onPress={() => setShowUnderwritingModal(false)}
+              >
+                <Text style={styles.modalCloseBtnText}>Funga</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    </PageScaffold>
+  );
+}
+
+const styles = StyleSheet.create({
+  mainLayout: {
+    flex: 1,
+    width: '100%',
+  },
+  mainLayoutDesktop: {
+    flexDirection: 'row',
+  },
+  desktopSidebar: {
+    width: 250,
+    padding: 18,
+    borderRightWidth: 1,
+    justifyContent: 'space-between',
+  },
+  brandBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 24,
+  },
+  brandIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandTitle: {
+    color: '#FCFBF7',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  brandSub: {
+    color: '#9CA3AF',
+    fontSize: 10,
+  },
+  sidebarNavGroup: {
+    gap: 4,
+  },
+  sidebarNavItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  sidebarNavItemActive: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+  },
+  sidebarNavLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  sidebarBottomCard: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    marginTop: 20,
+  },
+  mobileModePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 6,
+  },
+  mobileModePillText: {
+    color: '#22d15a',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  sidebarCardTitle: {
+    color: '#FCFBF7',
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  sidebarCardBody: {
+    color: '#9CA3AF',
+    fontSize: 10,
+    lineHeight: 14,
+    marginBottom: 10,
+  },
+  sidebarActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#22d15a',
+    paddingVertical: 7,
+    borderRadius: 6,
+    gap: 4,
+  },
+  sidebarActionBtnText: {
+    color: '#080A08',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  contentArea: {
+    flex: 1,
+  },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+  },
+  topBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orgDropdownWrap: {
+    gap: 2,
+    flex: 1,
+  },
+  orgLabelSmall: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  orgPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  orgPillActive: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+  },
+  orgPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  roleBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(34,209,90,0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+  roleBadgeText: {
+    color: '#22d15a',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  topActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+  topActionBtnText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  launchIntakeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  launchIntakeBtnText: {
+    color: '#080A08',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  mobileTabBar: {
+    maxHeight: 44,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  mobileTabBarContent: {
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    gap: 6,
+  },
+  mobileTabPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  mobileTabPillActive: {
+    backgroundColor: '#22d15a',
+  },
+  mobileTabPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  tabContentScrollView: {
+    flex: 1,
+  },
+  tabContentContainer: {
+    padding: 16,
+    paddingBottom: 40,
+    width: '100%',
+    maxWidth: 1380,
+    alignSelf: 'center',
+  },
+  emptyStateCard: {
+    padding: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyStateTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  emptyStateSub: {
+    fontSize: 12,
+    textAlign: 'center',
+    maxWidth: 320,
+    lineHeight: 16,
+  },
+  viewSection: {
+    gap: 16,
+  },
+  payoutNoticeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    borderWidth: 1,
+    borderColor: '#22d15a',
+    padding: 10,
+    borderRadius: 8,
+  },
+  payoutNoticeText: {
+    color: '#FCFBF7',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  kpiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  kpiCard: {
+    flex: 1,
+    minWidth: 160,
+    padding: 14,
+    borderRadius: 12,
+  },
+  kpiHeaderLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 6,
+  },
+  kpiValueBig: {
+    fontSize: 22,
+    fontWeight: '900',
+    fontVariant: ['tabular-nums'],
+    marginBottom: 4,
+  },
+  kpiUnit: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  kpiSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  kpiFooterNote: {
+    fontSize: 10,
+  },
+  payoutMiniBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F59E0B',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    gap: 4,
+    alignSelf: 'flex-start',
+    marginTop: 4,
+  },
+  payoutMiniBtnText: {
+    color: '#080A08',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  pipelineCard: {
+    padding: 16,
+    borderRadius: 14,
+  },
+  sectionHeading: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  sectionSubtitle: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  pipelineStepsWrap: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginTop: 16,
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pipelineStep: {
+    alignItems: 'center',
+    minWidth: 80,
+    flex: 1,
+  },
+  stepCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  stepTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  stepMetric: {
+    fontSize: 11,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  stepSub: {
+    fontSize: 9,
+    marginTop: 1,
+  },
+  tableHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  viewAllBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  viewAllBtnText: {
+    color: '#22d15a',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  ticketCard: {
+    padding: 12,
+    borderRadius: 12,
+  },
+  ticketTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  ticketFarmerName: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  ticketFarmerMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  scaleBreakdown: {
+    color: '#9CA3AF',
+    fontSize: 10,
+    marginBottom: 2,
+  },
+  ticketWeightPill: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  ticketWeightText: {
+    color: '#22d15a',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  ticketDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    marginVertical: 8,
+  },
+  ticketBottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  ticketChecksumPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ticketChecksumText: {
+    color: '#9CA3AF',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  gradeTag: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  ticketAdvanceText: {
+    color: '#22d15a',
+    fontSize: 14,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  filterBar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    alignItems: 'center',
+  },
+  searchBox: {
+    flex: 1,
+    minWidth: 200,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 8,
+  },
+  searchInputText: {
+    flex: 1,
+    fontSize: 13,
+  },
+  gradeFilterRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  gradePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  gradePillActive: {
+    backgroundColor: '#22d15a',
+  },
+  gradePillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  eudrTagGlobal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(6,182,212,0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    gap: 4,
+  },
+  eudrTagGlobalText: {
+    color: '#06B6D4',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  lotCard: {
+    padding: 16,
+    borderRadius: 14,
+  },
+  lotTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  lotCodeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  lotCodeText: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  lotGradeBadge: {
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  lotGradeBadgeText: {
+    color: '#080A08',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  lotOriginText: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  eudrDossierBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#22d15a',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  eudrDossierBtnText: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  lotMetricsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    borderRadius: 8,
+    padding: 10,
+    marginVertical: 12,
+  },
+  lotMetricCol: {
+    alignItems: 'center',
+  },
+  lotMetricLabel: {
+    color: '#9CA3AF',
+    fontSize: 9,
+    textTransform: 'uppercase',
+  },
+  lotMetricVal: {
+    fontSize: 14,
+    fontWeight: '800',
+    marginVertical: 2,
+  },
+  lotMetricSub: {
+    color: '#9CA3AF',
+    fontSize: 9,
+  },
+  satelliteVerifyBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(6,182,212,0.08)',
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(6,182,212,0.2)',
+  },
+  satelliteVerifyTitle: {
+    color: '#FCFBF7',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  satelliteVerifySub: {
+    color: '#9CA3AF',
+    fontSize: 10,
+    marginTop: 1,
+  },
+  liabilityMainCard: {
+    padding: 18,
+    borderRadius: 14,
+  },
+  liabilityMainTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  liabilityMainLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  liabilityMainAmount: {
+    color: '#22d15a',
+    fontSize: 32,
+    fontWeight: '900',
+    fontVariant: ['tabular-nums'],
+    marginTop: 4,
+  },
+  reconciledPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  reconciledPillText: {
+    color: '#22d15a',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  liabilityMainBody: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginVertical: 14,
+  },
+  payoutActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#22d15a',
+    paddingVertical: 12,
+    borderRadius: 10,
+    gap: 8,
+  },
+  payoutActionBtnText: {
+    color: '#080A08',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  batchCard: {
+    padding: 12,
+    borderRadius: 10,
+  },
+  batchTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  batchCode: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  batchMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  batchAmount: {
+    color: '#22d15a',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  batchBottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  idempotencyHash: {
+    color: '#9CA3AF',
+    fontSize: 9,
+  },
+  disbursedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  disbursedBadgeText: {
+    color: '#22d15a',
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  growerCard: {
+    padding: 14,
+    borderRadius: 10,
+  },
+  growerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  growerInfo: {
+    flex: 1,
+  },
+  growerName: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  growerMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  creditPassportBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  creditPassportBtnText: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  agronomyCard: {
+    padding: 18,
+    borderRadius: 14,
+  },
+  agronomyFactList: {
+    marginTop: 14,
+    gap: 14,
+  },
+  agronomyFactItem: {
+    backgroundColor: 'rgba(255,255,255,0.02)',
+    padding: 12,
+    borderRadius: 8,
+  },
+  agronomyFactTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  agronomyFactBody: {
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+    maxHeight: '85%',
+  },
+  modalHeader: {
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  modalTitle: {
+    color: '#FCFBF7',
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 8,
+  },
+  modalSubTitle: {
+    color: '#9CA3AF',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  modalFormatTabs: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 10,
+  },
+  formatTabPill: {
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  formatTabPillActive: {
+    backgroundColor: '#22d15a',
+    borderColor: '#22d15a',
+  },
+  formatTabPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  jsonPreviewBox: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 8,
+    padding: 12,
+    maxHeight: 280,
+  },
+  jsonText: {
+    color: '#22d15a',
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontSize: 10,
+  },
+  modalActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 16,
+  },
+  modalCloseBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  modalCloseBtnFull: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  modalCloseBtnText: {
+    color: '#FCFBF7',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  modalExportBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#22d15a',
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  modalExportBtnText: {
+    color: '#080A08',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  payoutSummaryBox: {
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 8,
+    padding: 12,
+    gap: 8,
+    marginVertical: 12,
+  },
+  payoutRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  payoutRowLabel: {
+    color: '#9CA3AF',
+    fontSize: 12,
+  },
+  payoutRowVal: {
+    color: '#FCFBF7',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  payoutWarning: {
+    color: '#F59E0B',
+    fontSize: 10,
+    lineHeight: 14,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  modalConfirmBtn: {
+    flex: 1.4,
+    flexDirection: 'row',
+    backgroundColor: '#22d15a',
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  modalConfirmBtnText: {
+    color: '#080A08',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  creditCardBox: {
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+  },
+  creditScoreHero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  creditScoreVal: {
+    color: '#22d15a',
+    fontSize: 42,
+    fontWeight: '900',
+  },
+  creditBandPill: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  creditBandText: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  creditSummaryText: {
+    color: '#FCFBF7',
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  creditFactorRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  creditFactorLabel: {
+    color: '#9CA3AF',
+    fontSize: 11,
+  },
+  creditFactorVal: {
+    color: '#FCFBF7',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+});

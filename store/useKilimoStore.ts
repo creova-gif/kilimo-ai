@@ -99,6 +99,7 @@ export interface FarmProfile {
 
 export type AppLanguage = 'sw' | 'en';
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type FarmerPersona = 'smallholder' | 'commercial' | 'cooperative_clerk';
 
 interface KilimoState {
   // Auth / Identity
@@ -108,6 +109,7 @@ interface KilimoState {
   language: AppLanguage;
   themePreference: ThemePreference;
   farmProfile: FarmProfile | null;
+  farmerPersona: FarmerPersona;
   registeredIds: string[];
 
   // Network / Offline
@@ -154,6 +156,7 @@ interface KilimoState {
   setLanguage: (lang: AppLanguage) => void;
   setThemePreference: (pref: ThemePreference) => void;
   setFarmProfile: (profile: FarmProfile) => void;
+  setFarmerPersona: (persona: FarmerPersona) => void;
   resetOnboarding: () => void;
   addRegisteredId: (id: string) => void;
 
@@ -215,6 +218,7 @@ export const useKilimoStore = create<KilimoState>()(
       language: 'sw',
       themePreference: 'system' as ThemePreference,
       farmProfile: null,
+      farmerPersona: 'smallholder' as FarmerPersona,
       registeredIds: ['12345678901234567890', '123456789'],
 
       isOffline: false,
@@ -295,8 +299,15 @@ export const useKilimoStore = create<KilimoState>()(
       setLanguage: (language) => set({ language }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setFarmProfile: (farmProfile) => set({ farmProfile }),
+      setFarmerPersona: (farmerPersona) => set({ farmerPersona }),
       resetOnboarding: () =>
-        set({ onboardingComplete: false, agroId: null, farmProfile: null, isAuthenticated: false }),
+        set({
+          onboardingComplete: false,
+          agroId: null,
+          farmProfile: null,
+          farmerPersona: 'smallholder',
+          isAuthenticated: false,
+        }),
       addRegisteredId: (id) => set((state) => ({ registeredIds: [...state.registeredIds, id] })),
 
       // ── Network Actions ────────────────────────────────────────
@@ -457,6 +468,7 @@ export const useKilimoStore = create<KilimoState>()(
         language: state.language,
         themePreference: state.themePreference,
         farmProfile: state.farmProfile,
+        farmerPersona: state.farmerPersona,
         syncQueue: state.syncQueue,
         lastSyncedAt: state.lastSyncedAt,
         farmVitals: state.farmVitals,

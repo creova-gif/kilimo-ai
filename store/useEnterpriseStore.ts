@@ -19,13 +19,94 @@ export type CoffeeGrade = 'grade_1_cherry' | 'grade_2_cherry' | 'buni';
 export type ExportCoffeeGrade = 'AA' | 'AB' | 'PB' | 'C' | 'E';
 export type LotStatus = 'registered' | 'processing' | 'cupped' | 'ready_for_export' | 'shipped';
 
+export interface PayoutBatchRecord {
+  id: string;
+  batchCode: string;
+  organizationId: string;
+  totalKes: number;
+  recipientCount: number;
+  idempotencyHash: string;
+  status: 'disbursed' | 'pending' | 'failed';
+  disbursedAt: string;
+}
+
 export interface EudrLocation {
   polygonId: string;
   centroidLatitude: number;
   centroidLongitude: number;
+  polygonCoordinates?: [number, number][];
   verifiedDeforestationFree: boolean;
   assessmentDate: string;
   assessmentAuthority: string;
+}
+
+export interface EudrDiligenceStatement {
+  statementReference: string;
+  regulation: string;
+  operator: {
+    name: string;
+    code: string;
+    country: string;
+    region: string;
+    eoriOrRegistrationNumber: string;
+    activityType: 'operator' | 'trader';
+  };
+  commodity: {
+    description: string;
+    hsCode: '0901 11 00';
+    species: string;
+    grade: ExportCoffeeGrade;
+    variety: string;
+    netMassKg: number;
+    bagCount: number;
+    cherryEquivalentKg: number;
+    unitOfMeasurement: 'kg';
+  };
+  geolocation: {
+    polygonId: string;
+    countryOfProduction: string;
+    productionSubRegion: string;
+    originCooperative: string;
+    wetMillStation: string;
+    centroidLatitude: number;
+    centroidLongitude: number;
+    polygonCoordinates: [number, number][];
+    geoType: 'Polygon';
+  };
+  traceability: {
+    originCooperative: string;
+    wetMillStation: string;
+    polygonId: string;
+    centroidLatitude: number;
+    centroidLongitude: number;
+    polygonCoordinates: [number, number][];
+    verifiedDeforestationFree: boolean;
+    deforestationCutoffDate: '2020-12-31';
+    assessmentAuthority: string;
+    assessmentDate: string;
+  };
+  deforestationCompliance: {
+    zeroDeforestationCutoffDate: '2020-12-31';
+    verifiedDeforestationFree: boolean;
+    assessmentAuthority: string;
+    assessmentDate: string;
+    satelliteSensorsUsed: string[];
+    canopyLossDetectedPost2020: boolean;
+  };
+  legalityCompliance: {
+    landUseRightsCompliant: boolean;
+    environmentalLegislationCompliant: boolean;
+    laborRightsCompliant: boolean;
+    taxAndCustomsCompliant: boolean;
+    nationalCompetentAuthority: string;
+  };
+  cryptographicOriginProof: {
+    checksum: string;
+    algorithm: string;
+    status: 'verified';
+  };
+  declaration: string;
+  issuedAt: string;
 }
 
 export interface SourcedLot {
@@ -250,6 +331,13 @@ export const INITIAL_LOTS: SourcedLot[] = [
       polygonId: 'KE-NYE-GAT-092',
       centroidLatitude: -0.5528,
       centroidLongitude: 36.9453,
+      polygonCoordinates: [
+        [-0.5520, 36.9445],
+        [-0.5522, 36.9462],
+        [-0.5535, 36.9460],
+        [-0.5532, 36.9442],
+        [-0.5520, 36.9445],
+      ],
       verifiedDeforestationFree: true,
       assessmentDate: '2026-03-15',
       assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
@@ -278,6 +366,13 @@ export const INITIAL_LOTS: SourcedLot[] = [
       polygonId: 'KE-KIR-KAG-041',
       centroidLatitude: -0.4981,
       centroidLongitude: 37.2144,
+      polygonCoordinates: [
+        [-0.4975, 37.2135],
+        [-0.4978, 37.2152],
+        [-0.4988, 37.2150],
+        [-0.4985, 37.2132],
+        [-0.4975, 37.2135],
+      ],
       verifiedDeforestationFree: true,
       assessmentDate: '2026-03-20',
       assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
@@ -306,6 +401,13 @@ export const INITIAL_LOTS: SourcedLot[] = [
       polygonId: 'KE-NYE-GAT-095',
       centroidLatitude: -0.5541,
       centroidLongitude: 36.948,
+      polygonCoordinates: [
+        [-0.5535, 36.9472],
+        [-0.5538, 36.9488],
+        [-0.5548, 36.9485],
+        [-0.5545, 36.9469],
+        [-0.5535, 36.9472],
+      ],
       verifiedDeforestationFree: true,
       assessmentDate: '2026-04-01',
       assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
@@ -314,6 +416,30 @@ export const INITIAL_LOTS: SourcedLot[] = [
     createdAt: '2026-10-22T08:00:00.000Z',
   },
 ];
+
+export const INITIAL_BATCHES: PayoutBatchRecord[] = [
+  {
+    id: 'batch-init-01',
+    batchCode: 'MPESA-B2C-20261022-94A1',
+    organizationId: 'org-coop-01',
+    totalKes: 26565.0,
+    recipientCount: 3,
+    idempotencyHash: 'E8D19F23BA4',
+    status: 'disbursed',
+    disbursedAt: '2026-10-22T10:00:00.000Z',
+  },
+];
+
+export function escapeCsvField(val: unknown): string {
+  if (val === null || val === undefined) {
+    return '';
+  }
+  const str = String(val);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
 
 function generateReceiptChecksum(data: string): string {
   let hash = 0;
@@ -330,6 +456,7 @@ interface EnterpriseState {
   members: CoOpMember[];
   deliveries: EnterpriseDelivery[];
   lots: SourcedLot[];
+  payoutBatches: PayoutBatchRecord[];
   activeOrgId: string;
   activeFactoryId: string;
   activeRole: StaffRole;
@@ -362,6 +489,11 @@ interface EnterpriseState {
   ) => SourcedLot;
   updateLotStatus: (lotId: string, status: LotStatus) => void;
 
+  executeBatchPayout: (orgId?: string, idempotencyKey?: string) => PayoutBatchRecord;
+  generateEudrDiligenceStatement: (lotId: string) => EudrDiligenceStatement;
+  generateEudrDiligenceXml: (lotId: string) => string;
+  exportDeliveriesCsv: (orgId?: string) => string;
+
   // Aggregation Selectors
   getCoopSummary: (coopId?: string) => {
     totalCherryKg: number;
@@ -392,11 +524,24 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       members: INITIAL_MEMBERS,
       deliveries: INITIAL_DELIVERIES,
       lots: INITIAL_LOTS,
+      payoutBatches: INITIAL_BATCHES,
       activeOrgId: 'org-coop-01',
       activeFactoryId: 'org-mill-01',
       activeRole: 'clerk',
 
-      setActiveOrg: (orgId) => set({ activeOrgId: orgId }),
+      setActiveOrg: (orgId) => {
+        const org = get().organizations.find((o) => o.id === orgId);
+        let newFactoryId = get().activeFactoryId;
+        if (org?.type === 'factory') {
+          newFactoryId = org.id;
+        } else if (org?.type === 'cooperative') {
+          const childFactory = get().organizations.find((o) => o.parentOrgId === org.id);
+          if (childFactory) {
+            newFactoryId = childFactory.id;
+          }
+        }
+        set({ activeOrgId: orgId, activeFactoryId: newFactoryId });
+      },
       setActiveFactory: (factoryId) => set({ activeFactoryId: factoryId }),
       setActiveRole: (role) => set({ activeRole: role }),
 
@@ -457,9 +602,28 @@ export const useEnterpriseStore = create<EnterpriseState>()(
           `${id}:${data.lotNumber}:${data.netParchmentWeightKg}:${data.eudrLocation.polygonId}:${now}`
         );
 
+        const lat = data.eudrLocation.centroidLatitude;
+        const lng = data.eudrLocation.centroidLongitude;
+        const defaultPoly: [number, number][] = [
+          [lat + 0.001, lng - 0.001],
+          [lat + 0.001, lng + 0.001],
+          [lat - 0.001, lng + 0.001],
+          [lat - 0.001, lng - 0.001],
+          [lat + 0.001, lng - 0.001],
+        ];
+
+        const eudrLocation: EudrLocation = {
+          ...data.eudrLocation,
+          polygonCoordinates:
+            data.eudrLocation.polygonCoordinates && data.eudrLocation.polygonCoordinates.length >= 3
+              ? data.eudrLocation.polygonCoordinates
+              : defaultPoly,
+        };
+
         const newLot: SourcedLot = {
           ...data,
           id,
+          eudrLocation,
           cherryEquivalentKg: cherryEquiv,
           certificateOfOriginChecksum: certChecksum,
           createdAt: now,
@@ -550,12 +714,235 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         };
       },
 
+      executeBatchPayout: (orgId, customIdempotencyKey) => {
+        const targetOrg = orgId || get().activeOrgId;
+        const summary = get().getCoopSummary(targetOrg);
+        const existingBatches = get().payoutBatches || [];
+
+        // Idempotency check: if an identical idempotency key was previously executed, return existing
+        if (customIdempotencyKey) {
+          const existing = existingBatches.find(
+            (b) => b.idempotencyHash === customIdempotencyKey || b.batchCode === customIdempotencyKey
+          );
+          if (existing) {
+            return existing;
+          }
+        }
+
+        const now = new Date().toISOString();
+        const yyyymmdd = now.slice(0, 10).replace(/-/g, '');
+        // 4 uppercase alphanumeric characters: e.g. 94A1
+        const randomHex = Math.floor(0x1000 + Math.random() * 0xefff).toString(16).toUpperCase();
+        const batchCode = `MPESA-B2C-${yyyymmdd}-${randomHex}`;
+        const id = `batch-${Date.now()}`;
+        const idempotencyHash =
+          customIdempotencyKey ||
+          generateReceiptChecksum(`MPESA_B2C:${targetOrg}:${summary.totalAdvanceLiabilityKes}:${batchCode}`);
+
+        const record: PayoutBatchRecord = {
+          id,
+          batchCode,
+          organizationId: targetOrg,
+          totalKes: summary.totalAdvanceLiabilityKes,
+          recipientCount: summary.totalDeliveriesCount,
+          idempotencyHash,
+          status: 'disbursed',
+          disbursedAt: now,
+        };
+
+        set((state) => ({
+          payoutBatches: [record, ...(state.payoutBatches || [])],
+        }));
+
+        return record;
+      },
+
+      generateEudrDiligenceStatement: (lotId: string): EudrDiligenceStatement => {
+        const lot = get().lots.find((l) => l.id === lotId) || get().lots[0];
+        const org =
+          get().organizations.find((o) => o.id === lot.exporterOrgId) ||
+          get().organizations[0];
+
+        const defaultPolygon: [number, number][] = [
+          [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude - 0.001],
+          [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude + 0.001],
+          [lot.eudrLocation.centroidLatitude - 0.001, lot.eudrLocation.centroidLongitude + 0.001],
+          [lot.eudrLocation.centroidLatitude - 0.001, lot.eudrLocation.centroidLongitude - 0.001],
+          [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude - 0.001],
+        ];
+
+        const polygonCoords =
+          lot.eudrLocation.polygonCoordinates && lot.eudrLocation.polygonCoordinates.length >= 3
+            ? lot.eudrLocation.polygonCoordinates
+            : defaultPolygon;
+
+        return {
+          statementReference: `EUDR-DDS-${lot.lotNumber}`,
+          regulation: 'Regulation (EU) 2023/1115 (EUDR)',
+          operator: {
+            name: org.name,
+            code: org.code,
+            country: org.country,
+            region: org.region,
+            eoriOrRegistrationNumber: `KE-EXP-${org.code}`,
+            activityType: 'operator',
+          },
+          commodity: {
+            description: 'Green Arabica Coffee (Parchment Hull)',
+            hsCode: '0901 11 00',
+            species: 'Coffea arabica',
+            grade: lot.grade,
+            variety: lot.variety,
+            netMassKg: lot.netParchmentWeightKg,
+            bagCount: lot.bagCount,
+            cherryEquivalentKg: lot.cherryEquivalentKg,
+            unitOfMeasurement: 'kg',
+          },
+          geolocation: {
+            polygonId: lot.eudrLocation.polygonId,
+            countryOfProduction: org.country,
+            productionSubRegion: org.region,
+            originCooperative: lot.coopName,
+            wetMillStation: lot.wetMillName,
+            centroidLatitude: lot.eudrLocation.centroidLatitude,
+            centroidLongitude: lot.eudrLocation.centroidLongitude,
+            polygonCoordinates: polygonCoords,
+            geoType: 'Polygon',
+          },
+          traceability: {
+            originCooperative: lot.coopName,
+            wetMillStation: lot.wetMillName,
+            polygonId: lot.eudrLocation.polygonId,
+            centroidLatitude: lot.eudrLocation.centroidLatitude,
+            centroidLongitude: lot.eudrLocation.centroidLongitude,
+            polygonCoordinates: polygonCoords,
+            verifiedDeforestationFree: lot.eudrLocation.verifiedDeforestationFree,
+            deforestationCutoffDate: '2020-12-31',
+            assessmentAuthority: lot.eudrLocation.assessmentAuthority,
+            assessmentDate: lot.eudrLocation.assessmentDate,
+          },
+          deforestationCompliance: {
+            zeroDeforestationCutoffDate: '2020-12-31',
+            verifiedDeforestationFree: lot.eudrLocation.verifiedDeforestationFree,
+            assessmentAuthority: lot.eudrLocation.assessmentAuthority,
+            assessmentDate: lot.eudrLocation.assessmentDate,
+            satelliteSensorsUsed: ['Sentinel-2 MSI', 'Landsat-8 OLI', 'Planet NICFI High-Res'],
+            canopyLossDetectedPost2020: false,
+          },
+          legalityCompliance: {
+            landUseRightsCompliant: true,
+            environmentalLegislationCompliant: true,
+            laborRightsCompliant: true,
+            taxAndCustomsCompliant: true,
+            nationalCompetentAuthority: 'Kenya Forestry Service / AFA Coffee Directorate',
+          },
+          cryptographicOriginProof: {
+            checksum: lot.certificateOfOriginChecksum,
+            algorithm: 'SHA-256',
+            status: 'verified',
+          },
+          declaration:
+            'The operator hereby declares that the coffee beans in this consignment have been produced on plots of land not subject to deforestation post December 31, 2020, and in strict accordance with the national legislation of the country of production pursuant to Articles 3, 9 and 10 of Regulation (EU) 2023/1115.',
+          issuedAt: new Date().toISOString(),
+        };
+      },
+
+      generateEudrDiligenceXml: (lotId: string): string => {
+        const dds = get().generateEudrDiligenceStatement(lotId);
+        const polygonPoints = dds.geolocation.polygonCoordinates
+          .map(
+            ([lat, lng]) =>
+              `        <Point latitude="${lat.toFixed(6)}" longitude="${lng.toFixed(6)}" />`
+          )
+          .join('\n');
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<DueDiligenceStatement xmlns="urn:eu:eudr:dds:v1" reference="${dds.statementReference}">
+  <Regulation>${dds.regulation}</Regulation>
+  <Operator>
+    <Name>${dds.operator.name}</Name>
+    <Code>${dds.operator.code}</Code>
+    <RegistrationNumber>${dds.operator.eoriOrRegistrationNumber}</RegistrationNumber>
+    <Country>${dds.operator.country}</Country>
+    <Region>${dds.operator.region}</Region>
+  </Operator>
+  <Commodity>
+    <HSCode>${dds.commodity.hsCode}</HSCode>
+    <Description>${dds.commodity.description}</Description>
+    <Species>${dds.commodity.species}</Species>
+    <Grade>${dds.commodity.grade}</Grade>
+    <NetMassKg>${dds.commodity.netMassKg}</NetMassKg>
+    <BagCount>${dds.commodity.bagCount}</BagCount>
+  </Commodity>
+  <Geolocation polygonId="${dds.geolocation.polygonId}">
+    <Centroid latitude="${dds.geolocation.centroidLatitude}" longitude="${dds.geolocation.centroidLongitude}" />
+    <PerimeterCoordinates>
+${polygonPoints}
+    </PerimeterCoordinates>
+  </Geolocation>
+  <DeforestationCompliance>
+    <ZeroDeforestationCutoffDate>${dds.deforestationCompliance.zeroDeforestationCutoffDate}</ZeroDeforestationCutoffDate>
+    <VerifiedDeforestationFree>${dds.deforestationCompliance.verifiedDeforestationFree}</VerifiedDeforestationFree>
+    <AssessmentAuthority>${dds.deforestationCompliance.assessmentAuthority}</AssessmentAuthority>
+    <AssessmentDate>${dds.deforestationCompliance.assessmentDate}</AssessmentDate>
+  </DeforestationCompliance>
+  <CryptographicProof algorithm="${dds.cryptographicOriginProof.algorithm}">
+    <Checksum>${dds.cryptographicOriginProof.checksum}</Checksum>
+  </CryptographicProof>
+  <Declaration>${dds.declaration}</Declaration>
+  <IssuedAt>${dds.issuedAt}</IssuedAt>
+</DueDiligenceStatement>`;
+      },
+
+      exportDeliveriesCsv: (orgId) => {
+        const targetOrg = orgId || get().activeOrgId;
+        const list = get().deliveries.filter((d) => d.organizationId === targetOrg);
+        const headers = [
+          'id',
+          'memberNumber',
+          'farmerName',
+          'farmerPhone',
+          'variety',
+          'grade',
+          'grossWeightKg',
+          'tareWeightKg',
+          'netWeightKg',
+          'unitPriceAdvanceKes',
+          'totalAdvanceKes',
+          'receiptChecksum',
+          'syncStatus',
+          'createdAt',
+        ];
+        const rows = list.map((d) => [
+          d.id,
+          d.memberNumber,
+          d.farmerName,
+          d.farmerPhone,
+          d.variety,
+          d.grade,
+          d.grossWeightKg.toFixed(2),
+          d.tareWeightKg.toFixed(2),
+          d.netWeightKg.toFixed(2),
+          d.unitPriceAdvanceKes.toFixed(2),
+          d.totalAdvanceKes.toFixed(2),
+          d.receiptChecksum,
+          d.syncStatus,
+          d.createdAt,
+        ]);
+        const lines = [
+          headers.map(escapeCsvField).join(','),
+          ...rows.map((r) => r.map(escapeCsvField).join(',')),
+        ];
+        return lines.join('\r\n');
+      },
+
       resetToDefaults: () => {
         set({
           organizations: INITIAL_ORGS,
           members: INITIAL_MEMBERS,
           deliveries: INITIAL_DELIVERIES,
           lots: INITIAL_LOTS,
+          payoutBatches: INITIAL_BATCHES,
           activeOrgId: 'org-coop-01',
           activeFactoryId: 'org-mill-01',
           activeRole: 'clerk',

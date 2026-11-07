@@ -374,6 +374,7 @@ function RootLayout() {
                 options={{ headerShown: false, presentation: 'card' }}
               />
               <Stack.Screen name="farm-twin" options={{ headerShown: false }} />
+              <Stack.Screen name="enterprise" options={{ headerShown: false }} />
               <Stack.Screen name="analytics" options={{ headerShown: false }} />
               <Stack.Screen name="wallet-admin" options={{ headerShown: false }} />
               <Stack.Screen
