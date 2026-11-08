@@ -230,9 +230,9 @@ export default function FastIntakeScreen() {
 
           <View style={styles.headerTitleWrap}>
             <View style={styles.badgeRow}>
-              <View style={styles.modeBadge}>
-                <Zap size={11} color="#22d15a" />
-                <Text style={styles.modeBadgeText}>8-SEC FAST INTAKE</Text>
+              <View style={[styles.modeBadge, { backgroundColor: colors.primaryLight }]}>
+                <Zap size={11} color={colors.primary} />
+                <Text style={[styles.modeBadgeText, { color: colors.primary }]}>8-SEC FAST INTAKE</Text>
               </View>
               <Text style={[styles.orgLabel, { color: colors.textMute }]} numberOfLines={1}>
                 {activeOrg.name}
@@ -272,11 +272,11 @@ export default function FastIntakeScreen() {
               </View>
 
               <TouchableOpacity
-                style={[styles.qrScanBtn, isScanning && styles.qrScanBtnActive]}
+                style={[styles.qrScanBtn, { backgroundColor: colors.primary }, isScanning && styles.qrScanBtnActive]}
                 onPress={handleSimulateScan}
                 activeOpacity={0.75}
               >
-                <QrCode size={22} color="#080A08" />
+                <QrCode size={22} color="#FFFFFF" />
                 <Text style={styles.qrScanBtnText}>{isScanning ? 'Inasoma...' : 'Changanua'}</Text>
               </TouchableOpacity>
             </View>
@@ -290,8 +290,8 @@ export default function FastIntakeScreen() {
                 <Text style={[styles.subActionText, { color: colors.textMute }]}>Tafuta kwa Jina</Text>
               </TouchableOpacity>
               <View style={styles.trustScorePill}>
-                <ShieldCheck size={12} color="#22d15a" />
-                <Text style={styles.trustScoreText}>Agro-ID Hai</Text>
+                <ShieldCheck size={12} color={colors.primary} />
+                <Text style={[styles.trustScoreText, { color: colors.primary }]}>Agro-ID Hai</Text>
               </View>
             </View>
           </GlassCard>
@@ -316,11 +316,11 @@ export default function FastIntakeScreen() {
                     styles.presetBtn,
                     {
                       backgroundColor: isSelected
-                        ? 'rgba(34, 209, 90, 0.15)'
+                        ? colors.primaryLight
                         : isDark
                         ? 'rgba(255,255,255,0.04)'
                         : 'rgba(0,0,0,0.03)',
-                      borderColor: isSelected ? '#22d15a' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                      borderColor: isSelected ? colors.primary : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
                     },
                   ]}
                   onPress={() => handleSelectPreset(preset)}
@@ -329,7 +329,7 @@ export default function FastIntakeScreen() {
                   <Text
                     style={[
                       styles.presetName,
-                      { color: isSelected ? '#22d15a' : colors.text },
+                      { color: isSelected ? colors.primary : colors.text },
                     ]}
                   >
                     {language === 'sw' ? preset.swahiliName : preset.name}
@@ -337,7 +337,7 @@ export default function FastIntakeScreen() {
                   <Text
                     style={[
                       styles.presetKg,
-                      { color: isSelected ? '#22d15a' : colors.textMute },
+                      { color: isSelected ? colors.primary : colors.textMute },
                     ]}
                   >
                     {preset.id === 'custom' ? 'Weka mwenyewe' : `${preset.weightKg.toFixed(1)} kg`}
@@ -395,8 +395,8 @@ export default function FastIntakeScreen() {
               </View>
               <Text style={styles.equationSign}>=</Text>
               <View style={styles.equationCol}>
-                <Text style={[styles.equationLabel, { color: '#22d15a' }]}>Halisi (Net Weight)</Text>
-                <Text style={[styles.equationVal, { color: '#22d15a', fontWeight: '800' }]}>
+                <Text style={[styles.equationLabel, { color: colors.primary }]}>Halisi (Net Weight)</Text>
+                <Text style={[styles.equationVal, { color: colors.primary, fontWeight: '800' }]}>
                   {netWeight.toFixed(1)} kg
                 </Text>
               </View>
@@ -408,7 +408,7 @@ export default function FastIntakeScreen() {
                 <Text style={[styles.advanceRateText, { color: colors.textMute }]}>
                   Kiwango cha Malipo: KES {advanceRateKes}/kg ({selectedGrade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'})
                 </Text>
-                <Text style={styles.advanceTotalText}>
+                <Text style={[styles.advanceTotalText, { color: colors.primary }]}>
                   KES {estimatedAdvanceKes.toLocaleString()}
                 </Text>
               </View>
@@ -434,13 +434,14 @@ export default function FastIntakeScreen() {
           <TouchableOpacity
             style={[
               styles.submitBtn,
+              { backgroundColor: colors.primary },
               (numGross <= 0 || netWeight <= 0) && styles.submitBtnDisabled,
             ]}
             onPress={handleSubmitDelivery}
             disabled={numGross <= 0 || netWeight <= 0}
             activeOpacity={0.8}
           >
-            <CheckCircle2 size={24} color="#080A08" />
+            <CheckCircle2 size={24} color="#FFFFFF" />
             <Text style={styles.submitBtnText}>
               {language === 'sw' ? 'Kamilisha Upimaji & Tuma Risiti' : 'Commit Ticket & Dispatch SMS'}
             </Text>
@@ -480,7 +481,7 @@ export default function FastIntakeScreen() {
                       <Text style={[styles.memberItemName, { color: colors.text }]}>{m.name}</Text>
                       <Text style={[styles.memberItemMeta, { color: colors.textMute }]}>#{m.memberNumber} • {m.phone}</Text>
                     </View>
-                    <UserCheck size={18} color="#22d15a" />
+                    <UserCheck size={18} color={colors.primary} />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -488,7 +489,7 @@ export default function FastIntakeScreen() {
                 style={styles.closeModalBtn}
                 onPress={() => setShowMemberSearch(false)}
               >
-                <Text style={styles.closeModalText}>Funga</Text>
+                <Text style={[styles.closeModalText, { color: colors.primary }]}>Funga</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -502,49 +503,49 @@ export default function FastIntakeScreen() {
           onRequestClose={() => setShowReceiptModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.receiptCard, { backgroundColor: '#101410' }]}>
+            <View style={[styles.receiptCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.primary }]}>
               <View style={styles.receiptHeader}>
-                <CheckCircle2 size={32} color="#22d15a" />
-                <Text style={styles.receiptSuccessTitle}>Upimaji Umekamilika!</Text>
+                <CheckCircle2 size={32} color={colors.primary} />
+                <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>Upimaji Umekamilika!</Text>
                 <Text style={styles.receiptTicketCode}>
                   TIKETI: #{lastSavedDelivery?.receiptChecksum?.slice(0, 8).toUpperCase() || '---'}
                 </Text>
               </View>
 
-              <View style={styles.receiptDetailsBox}>
+              <View style={[styles.receiptDetailsBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
                 <View style={styles.receiptRow}>
-                  <Text style={styles.receiptRowLabel}>Mkulima:</Text>
-                  <Text style={styles.receiptRowVal}>{lastSavedDelivery?.farmerName}</Text>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Mkulima:</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.text }]}>{lastSavedDelivery?.farmerName}</Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={styles.receiptRowLabel}>Uzito Halisi (Net):</Text>
-                  <Text style={[styles.receiptRowVal, { color: '#22d15a', fontWeight: '800' }]}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Uzito Halisi (Net):</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}>
                     {lastSavedDelivery?.netWeightKg.toFixed(1)} kg
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={styles.receiptRowLabel}>Malipo ya Awali:</Text>
-                  <Text style={[styles.receiptRowVal, { color: '#22d15a' }]}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Malipo ya Awali:</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.primary }]}>
                     KES {Math.round(lastSavedDelivery?.totalAdvanceKes || 0).toLocaleString()}
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={styles.receiptRowLabel}>Hali ya SMS:</Text>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya SMS:</Text>
                   <Text style={[styles.receiptRowVal, { color: '#F59E0B' }]}>{smsStatus}</Text>
                 </View>
               </View>
 
               <View style={styles.receiptBtnRow}>
                 <TouchableOpacity
-                  style={styles.receiptShareBtn}
+                  style={[styles.receiptShareBtn, { borderColor: colors.border }]}
                   onPress={handleShareReceipt}
                 >
-                  <Share2 size={16} color="#FCFBF7" />
-                  <Text style={styles.receiptShareBtnText}>Shiriki Risiti</Text>
+                  <Share2 size={16} color={colors.text} />
+                  <Text style={[styles.receiptShareBtnText, { color: colors.text }]}>Shiriki Risiti</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.receiptDoneBtn}
+                  style={[styles.receiptDoneBtn, { backgroundColor: colors.primary }]}
                   onPress={() => setShowReceiptModal(false)}
                 >
                   <Text style={styles.receiptDoneBtnText}>Mkulima Anayefuata</Text>
@@ -590,14 +591,14 @@ const styles = StyleSheet.create({
   modeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     gap: 4,
   },
   modeBadgeText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -659,7 +660,7 @@ const styles = StyleSheet.create({
   qrScanBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -669,7 +670,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   qrScanBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -701,7 +702,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trustScoreText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -840,7 +841,7 @@ const styles = StyleSheet.create({
   advanceTotalText: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#22d15a',
+    color: '#3A8D52',
     fontVariant: ['tabular-nums'],
   },
   gradeToggleBtn: {
@@ -849,7 +850,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   grade1Btn: {
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    backgroundColor: 'rgba(58, 141, 82, 0.2)',
   },
   buniBtn: {
     backgroundColor: 'rgba(239, 68, 68, 0.2)',
@@ -863,7 +864,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingVertical: 16,
     borderRadius: 14,
     gap: 10,
@@ -873,7 +874,7 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   submitBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '800',
   },
@@ -886,6 +887,7 @@ const styles = StyleSheet.create({
   modalCard: {
     borderRadius: 16,
     padding: 20,
+    borderWidth: 1,
   },
   modalTitle: {
     fontSize: 18,
@@ -921,7 +923,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   closeModalText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -929,14 +931,13 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: '#3A8D52',
   },
   receiptHeader: {
     alignItems: 'center',
     marginBottom: 16,
   },
   receiptSuccessTitle: {
-    color: '#FCFBF7',
     fontSize: 18,
     fontWeight: '800',
     marginTop: 8,
@@ -963,9 +964,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   receiptRowVal: {
-    color: '#FCFBF7',
     fontSize: 13,
     fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   receiptBtnRow: {
     flexDirection: 'row',
@@ -983,20 +984,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   receiptShareBtnText: {
-    color: '#FCFBF7',
     fontSize: 13,
     fontWeight: '700',
   },
   receiptDoneBtn: {
     flex: 1.2,
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     borderRadius: 10,
   },
   receiptDoneBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
   },

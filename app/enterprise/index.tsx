@@ -233,12 +233,12 @@ export default function EnterpriseSaaSWebScreen() {
         {isDesktop && (
           <View style={[styles.desktopSidebar, { borderRightColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
             <View style={styles.brandBox}>
-              <View style={styles.brandIconWrap}>
-                <Building size={20} color="#22d15a" />
+              <View style={[styles.brandIconWrap, { backgroundColor: colors.primaryLight }]}>
+                <Building size={20} color={colors.primary} />
               </View>
               <View>
-                <Text style={styles.brandTitle}>KILIMO SAAS</Text>
-                <Text style={styles.brandSub}>Enterprise Agronomy OS</Text>
+                <Text style={[styles.brandTitle, { color: colors.text }]}>KILIMO SAAS</Text>
+                <Text style={[styles.brandSub, { color: colors.textMute }]}>Enterprise Agronomy OS</Text>
               </View>
             </View>
 
@@ -261,18 +261,18 @@ export default function EnterpriseSaaSWebScreen() {
                     key={item.id}
                     style={[
                       styles.sidebarNavItem,
-                      isSelected && styles.sidebarNavItemActive,
+                      isSelected && [styles.sidebarNavItemActive, { backgroundColor: colors.primaryLight }],
                     ]}
                     onPress={() => setActiveTab(item.id)}
                   >
                     <IconComponent
                       size={17}
-                      color={isSelected ? '#22d15a' : colors.textMute}
+                      color={isSelected ? colors.primary : colors.textMute}
                     />
                     <Text
                       style={[
                         styles.sidebarNavLabel,
-                        { color: isSelected ? '#FCFBF7' : colors.textMute },
+                        { color: isSelected ? (isDark ? colors.text : colors.primary) : colors.textMute },
                       ]}
                     >
                       {item.label}
@@ -285,19 +285,19 @@ export default function EnterpriseSaaSWebScreen() {
             {/* Fast Intake Shortcut Card */}
             <View style={styles.sidebarBottomCard}>
               <View style={styles.mobileModePill}>
-                <Zap size={12} color="#22d15a" />
-                <Text style={styles.mobileModePillText}>FIELD OPERATIONAL</Text>
+                <Zap size={12} color={colors.primary} />
+                <Text style={[styles.mobileModePillText, { color: colors.primary }]}>FIELD OPERATIONAL</Text>
               </View>
               <Text style={styles.sidebarCardTitle}>Scale Weighing Station</Text>
               <Text style={styles.sidebarCardBody}>
                 Launch high-speed 8-second camera tare intake for wet mill clerks.
               </Text>
               <TouchableOpacity
-                style={styles.sidebarActionBtn}
+                style={[styles.sidebarActionBtn, { backgroundColor: colors.primary }]}
                 onPress={() => router.push('/enterprise/fast-intake')}
               >
                 <Text style={styles.sidebarActionBtnText}>Launch 8s Intake</Text>
-                <ArrowUpRight size={14} color="#080A08" />
+                <ArrowUpRight size={14} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
           </View>
@@ -328,15 +328,15 @@ export default function EnterpriseSaaSWebScreen() {
                         key={org.id}
                         style={[
                           styles.orgPill,
-                          isSelected && styles.orgPillActive,
-                          { borderColor: isSelected ? '#22d15a' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                          isSelected && [styles.orgPillActive, { backgroundColor: colors.primaryLight, borderColor: colors.primary }],
+                          { borderColor: isSelected ? colors.primary : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
                         ]}
                         onPress={() => setActiveOrg(org.id)}
                       >
                         <Text
                           style={[
                             styles.orgPillText,
-                            { color: isSelected ? '#22d15a' : colors.text },
+                            { color: isSelected ? colors.primary : colors.text },
                           ]}
                           numberOfLines={1}
                         >
@@ -352,9 +352,9 @@ export default function EnterpriseSaaSWebScreen() {
             {/* Top Bar Right Actions */}
             <View style={styles.topBarRight}>
               {/* Role Switcher */}
-              <View style={styles.roleBadge}>
-                <ShieldCheck size={13} color="#22d15a" />
-                <Text style={styles.roleBadgeText}>
+              <View style={[styles.roleBadge, { backgroundColor: colors.primaryLight }]}>
+                <ShieldCheck size={13} color={colors.primary} />
+                <Text style={[styles.roleBadgeText, { color: colors.primary }]}>
                   {activeRole.toUpperCase()}
                 </Text>
               </View>
@@ -370,11 +370,11 @@ export default function EnterpriseSaaSWebScreen() {
 
               {/* Direct Fast Intake Launch */}
               <TouchableOpacity
-                style={styles.launchIntakeBtn}
+                style={[styles.launchIntakeBtn, { backgroundColor: colors.primary }]}
                 onPress={() => router.push('/enterprise/fast-intake')}
               >
-                <Zap size={14} color="#080A08" />
-                <Text style={styles.launchIntakeBtnText}>8s Intake</Text>
+                <Zap size={14} color="#FFFFFF" />
+                <Text style={[styles.launchIntakeBtnText, { color: '#FFFFFF' }]}>8s Intake</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -401,14 +401,14 @@ export default function EnterpriseSaaSWebScreen() {
                   key={tab.id}
                   style={[
                     styles.mobileTabPill,
-                    activeTab === tab.id && styles.mobileTabPillActive,
+                    activeTab === tab.id && [styles.mobileTabPillActive, { backgroundColor: colors.primary }],
                   ]}
                   onPress={() => setActiveTab(tab.id)}
                 >
                   <Text
                     style={[
                       styles.mobileTabPillText,
-                      { color: activeTab === tab.id ? '#080A08' : colors.textMute },
+                      { color: activeTab === tab.id ? '#FFFFFF' : colors.textMute },
                     ]}
                   >
                     {tab.label}
@@ -429,9 +429,9 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.viewSection}>
                 {/* Notice Banner if payout executed */}
                 {payoutDisbursedNotice && (
-                  <View style={styles.payoutNoticeBox}>
-                    <CheckCircle2 size={16} color="#22d15a" />
-                    <Text style={styles.payoutNoticeText}>{payoutDisbursedNotice}</Text>
+                  <View style={[styles.payoutNoticeBox, { backgroundColor: colors.primaryLight, borderColor: colors.primary }]}>
+                    <CheckCircle2 size={16} color={colors.primary} />
+                    <Text style={[styles.payoutNoticeText, { color: colors.text }]}>{payoutDisbursedNotice}</Text>
                   </View>
                 )}
 
@@ -444,7 +444,7 @@ export default function EnterpriseSaaSWebScreen() {
                       {coopSummary.totalCherryKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
                     </Text>
                     <View style={styles.kpiSubRow}>
-                      <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
+                      <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700' }}>
                         {coopSummary.grade1Percentage.toFixed(1)}% Grade 1
                       </Text>
                       <Text style={{ fontSize: 11, color: colors.textMute }}>
@@ -456,7 +456,7 @@ export default function EnterpriseSaaSWebScreen() {
                   {/* KPI 2: Parchment Equivalent (5.5:1 ratio) */}
                   <GlassCard style={styles.kpiCard}>
                     <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>PARCHMENT YIELD (5.5:1)</Text>
-                    <Text style={[styles.kpiValueBig, { color: '#22d15a' }]}>
+                    <Text style={[styles.kpiValueBig, { color: colors.primary }]}>
                       {coopSummary.estimatedParchmentKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
@@ -474,8 +474,8 @@ export default function EnterpriseSaaSWebScreen() {
                       style={styles.payoutMiniBtn}
                       onPress={() => setShowPayoutModal(true)}
                     >
-                      <Zap size={11} color="#080A08" />
-                      <Text style={styles.payoutMiniBtnText}>Disburse via M-Pesa</Text>
+                      <Zap size={11} color="#FFFFFF" />
+                      <Text style={[styles.payoutMiniBtnText, { color: '#FFFFFF' }]}>Disburse via M-Pesa</Text>
                     </TouchableOpacity>
                   </GlassCard>
 
@@ -502,8 +502,8 @@ export default function EnterpriseSaaSWebScreen() {
 
                   <View style={styles.pipelineStepsWrap}>
                     <View style={styles.pipelineStep}>
-                      <View style={[styles.stepCircle, { borderColor: '#22d15a' }]}>
-                        <Scale size={18} color="#22d15a" />
+                      <View style={[styles.stepCircle, { borderColor: colors.primary }]}>
+                        <Scale size={18} color={colors.primary} />
                       </View>
                       <Text style={[styles.stepTitle, { color: colors.text }]}>1. Cherry Intake</Text>
                       <Text style={styles.stepMetric}>{coopSummary.totalCherryKg} kg Gross</Text>
@@ -535,11 +535,11 @@ export default function EnterpriseSaaSWebScreen() {
                     <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
 
                     <View style={styles.pipelineStep}>
-                      <View style={[styles.stepCircle, { borderColor: '#22d15a' }]}>
-                        <Award size={18} color="#22d15a" />
+                      <View style={[styles.stepCircle, { borderColor: colors.primary }]}>
+                        <Award size={18} color={colors.primary} />
                       </View>
                       <Text style={[styles.stepTitle, { color: colors.text }]}>4. Export Consignment</Text>
-                      <Text style={[styles.stepMetric, { color: '#22d15a' }]}>{exportSummary.totalBags} Bags (60kg)</Text>
+                      <Text style={[styles.stepMetric, { color: colors.primary }]}>{exportSummary.totalBags} Bags (60kg)</Text>
                       <Text style={[styles.stepSub, { color: colors.textMute }]}>Grade AA & AB</Text>
                     </View>
                   </View>
@@ -578,7 +578,7 @@ export default function EnterpriseSaaSWebScreen() {
                       <View style={styles.ticketDivider} />
                       <View style={styles.ticketBottomRow}>
                         <View style={styles.ticketChecksumPill}>
-                          <ShieldCheck size={11} color="#22d15a" />
+                          <ShieldCheck size={11} color={colors.primary} />
                           <Text style={styles.ticketChecksumText}>SHA256: #{d.receiptChecksum}</Text>
                         </View>
                         <Text style={styles.ticketAdvanceText}>KES {d.totalAdvanceKes.toLocaleString()}</Text>
@@ -661,11 +661,11 @@ export default function EnterpriseSaaSWebScreen() {
                         <View style={styles.ticketDivider} />
                         <View style={styles.ticketBottomRow}>
                           <View style={styles.ticketChecksumPill}>
-                            <ShieldCheck size={11} color="#22d15a" />
+                            <ShieldCheck size={11} color={colors.primary} />
                             <Text style={styles.ticketChecksumText}>REC #{item.receiptChecksum}</Text>
                           </View>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                            <Text style={[styles.gradeTag, { color: item.grade === 'grade_1_cherry' ? '#22d15a' : '#EF4444' }]}>
+                            <Text style={[styles.gradeTag, { color: item.grade === 'grade_1_cherry' ? colors.primary : colors.error }]}>
                               {item.grade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'}
                             </Text>
                             <Text style={styles.ticketAdvanceText}>KES {item.totalAdvanceKes.toLocaleString()}</Text>
@@ -713,11 +713,11 @@ export default function EnterpriseSaaSWebScreen() {
                         </View>
 
                         <TouchableOpacity
-                          style={styles.eudrDossierBtn}
+                          style={[styles.eudrDossierBtn, { backgroundColor: colors.primaryLight }]}
                           onPress={() => handleOpenEudrDossier(lot)}
                         >
-                          <FileText size={13} color="#22d15a" />
-                          <Text style={styles.eudrDossierBtnText}>Dossier EUDR</Text>
+                          <FileText size={13} color={colors.primary} />
+                          <Text style={[styles.eudrDossierBtnText, { color: colors.primary }]}>Dossier EUDR</Text>
                         </TouchableOpacity>
                       </View>
 
@@ -735,7 +735,7 @@ export default function EnterpriseSaaSWebScreen() {
                         </View>
                         <View style={styles.lotMetricCol}>
                           <Text style={styles.lotMetricLabel}>Cupping Score</Text>
-                          <Text style={[styles.lotMetricVal, { color: '#22d15a' }]}>{lot.cuppingScore || 88.0} / 100</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.primary }]}>{lot.cuppingScore || 88.0} / 100</Text>
                           <Text style={styles.lotMetricSub}>Specialty Grade</Text>
                         </View>
                         <View style={styles.lotMetricCol}>
@@ -777,7 +777,7 @@ export default function EnterpriseSaaSWebScreen() {
                       </Text>
                     </View>
                     <View style={styles.reconciledPill}>
-                      <ShieldCheck size={14} color="#22d15a" />
+                      <ShieldCheck size={14} color={colors.primary} />
                       <Text style={styles.reconciledPillText}>RECONCILED</Text>
                     </View>
                   </View>
@@ -817,9 +817,9 @@ export default function EnterpriseSaaSWebScreen() {
                       </View>
                       <View style={styles.batchBottomRow}>
                         <Text style={styles.idempotencyHash}>IDEMPOTENCY HASH: #{batch.idempotencyHash}</Text>
-                        <View style={styles.disbursedBadge}>
-                          <Check size={10} color="#22d15a" />
-                          <Text style={styles.disbursedBadgeText}>DISBURSED</Text>
+                        <View style={[styles.disbursedBadge, { backgroundColor: colors.primaryLight }]}>
+                          <Check size={10} color={colors.primary} />
+                          <Text style={[styles.disbursedBadgeText, { color: colors.primary }]}>DISBURSED</Text>
                         </View>
                       </View>
                     </GlassCard>
@@ -852,14 +852,14 @@ export default function EnterpriseSaaSWebScreen() {
                         </View>
 
                         <TouchableOpacity
-                          style={styles.creditPassportBtn}
+                          style={[styles.creditPassportBtn, { backgroundColor: colors.primaryLight }]}
                           onPress={() => {
                             setSelectedGrowerForCredit(m);
                             setShowUnderwritingModal(true);
                           }}
                         >
-                          <Award size={13} color="#22d15a" />
-                          <Text style={styles.creditPassportBtnText}>Credit Score</Text>
+                          <Award size={13} color={colors.primary} />
+                          <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>Credit Score</Text>
                         </TouchableOpacity>
                       </View>
                     </GlassCard>
@@ -881,7 +881,7 @@ export default function EnterpriseSaaSWebScreen() {
 
                   <View style={styles.agronomyFactList}>
                     <View style={styles.agronomyFactItem}>
-                      <Text style={[styles.agronomyFactTitle, { color: '#22d15a' }]}>
+                      <Text style={[styles.agronomyFactTitle, { color: colors.primary }]}>
                         1. Outturn Ratio Target (5.5 : 1)
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
@@ -921,11 +921,11 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowEudrModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
               <View style={styles.modalHeader}>
                 <Globe size={24} color="#06B6D4" />
-                <Text style={styles.modalTitle}>EUDR Due Diligence Statement (DDS)</Text>
-                <Text style={styles.modalSubTitle}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>EUDR Due Diligence Statement (DDS)</Text>
+                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   Regulation (EU) 2023/1115 • Operator Submission Dossier
                 </Text>
               </View>
@@ -933,26 +933,32 @@ export default function EnterpriseSaaSWebScreen() {
               {/* Format Switcher */}
               <View style={styles.modalFormatTabs}>
                 <TouchableOpacity
-                  style={[styles.formatTabPill, eudrFormat === 'json' && styles.formatTabPillActive]}
+                  style={[
+                    styles.formatTabPill,
+                    eudrFormat === 'json' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                  ]}
                   onPress={() => setEudrFormat('json')}
                 >
-                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'json' ? '#080A08' : '#9CA3AF' }]}>
+                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'json' ? '#FFFFFF' : colors.textMute }]}>
                     JSON (EU Regulation 2023/1115)
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.formatTabPill, eudrFormat === 'xml' && styles.formatTabPillActive]}
+                  style={[
+                    styles.formatTabPill,
+                    eudrFormat === 'xml' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                  ]}
                   onPress={() => setEudrFormat('xml')}
                 >
-                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'xml' ? '#080A08' : '#9CA3AF' }]}>
+                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'xml' ? '#FFFFFF' : colors.textMute }]}>
                     XML (Traces-NT Schema)
                   </Text>
                 </TouchableOpacity>
               </View>
 
               {selectedLotForEudr && (
-                <ScrollView style={styles.jsonPreviewBox}>
-                  <Text style={styles.jsonText}>
+                <ScrollView style={[styles.jsonPreviewBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.04)' }]}>
+                  <Text style={[styles.jsonText, { color: isDark ? colors.primary : colors.primaryDim }]}>
                     {eudrFormat === 'json'
                       ? JSON.stringify(generateEudrDiligenceStatement(selectedLotForEudr.id), null, 2)
                       : generateEudrDiligenceXml(selectedLotForEudr.id)}
@@ -962,21 +968,21 @@ export default function EnterpriseSaaSWebScreen() {
 
               <View style={styles.modalActionsRow}>
                 <TouchableOpacity
-                  style={styles.modalCloseBtn}
+                  style={[styles.modalCloseBtn, { borderColor: colors.border }]}
                   onPress={() => setShowEudrModal(false)}
                 >
-                  <Text style={styles.modalCloseBtnText}>Funga</Text>
+                  <Text style={[styles.modalCloseBtnText, { color: colors.text }]}>Funga</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.modalExportBtn}
+                  style={[styles.modalExportBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     if (selectedLotForEudr) {
                       void handleExportEudr(selectedLotForEudr, eudrFormat);
                     }
                   }}
                 >
-                  <Download size={15} color="#080A08" />
+                  <Download size={15} color="#FFFFFF" />
                   <Text style={styles.modalExportBtnText}>
                     {eudrFormat === 'json' ? 'Pakua JSON' : 'Pakua XML'}
                   </Text>
@@ -994,25 +1000,25 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowPayoutModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
               <View style={styles.modalHeader}>
-                <Zap size={28} color="#22d15a" />
-                <Text style={styles.modalTitle}>Uidhinisho wa Malipo ya M-Pesa B2C</Text>
-                <Text style={styles.modalSubTitle}>{activeOrg.name} • Treasury Disbursement</Text>
+                <Zap size={28} color={colors.primary} />
+                <Text style={[styles.modalTitle, { color: colors.text }]}>Uidhinisho wa Malipo ya M-Pesa B2C</Text>
+                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>{activeOrg.name} • Treasury Disbursement</Text>
               </View>
 
-              <View style={styles.payoutSummaryBox}>
+              <View style={[styles.payoutSummaryBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
                 <View style={styles.payoutRow}>
-                  <Text style={styles.payoutRowLabel}>Jumla ya Tiketi:</Text>
-                  <Text style={styles.payoutRowVal}>{coopSummary.totalDeliveriesCount} wakulima</Text>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Jumla ya Tiketi:</Text>
+                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>{coopSummary.totalDeliveriesCount} wakulima</Text>
                 </View>
                 <View style={styles.payoutRow}>
-                  <Text style={styles.payoutRowLabel}>Uzito Halisi (Cherry):</Text>
-                  <Text style={styles.payoutRowVal}>{coopSummary.totalCherryKg} kg</Text>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Uzito Halisi (Cherry):</Text>
+                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>{coopSummary.totalCherryKg} kg</Text>
                 </View>
                 <View style={styles.payoutRow}>
-                  <Text style={styles.payoutRowLabel}>Kiasi cha Kutoa:</Text>
-                  <Text style={[styles.payoutRowVal, { color: '#22d15a', fontWeight: '800' }]}>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Kiasi cha Kutoa:</Text>
+                  <Text style={[styles.payoutRowVal, { color: colors.primary, fontWeight: '800' }]}>
                     KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
                   </Text>
                 </View>
@@ -1024,21 +1030,21 @@ export default function EnterpriseSaaSWebScreen() {
 
               <View style={styles.modalActionsRow}>
                 <TouchableOpacity
-                  style={styles.modalCloseBtn}
+                  style={[styles.modalCloseBtn, { borderColor: colors.border }]}
                   onPress={() => setShowPayoutModal(false)}
                 >
-                  <Text style={styles.modalCloseBtnText}>Ghairi</Text>
+                  <Text style={[styles.modalCloseBtnText, { color: colors.text }]}>Ghairi</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, isDisbursing && { opacity: 0.5 }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: colors.primary }, isDisbursing && { opacity: 0.5 }]}
                   onPress={() => {
                     handleExecutePayout();
                     setShowPayoutModal(false);
                   }}
                   disabled={isDisbursing}
                 >
-                  <Zap size={15} color="#080A08" />
+                  <Zap size={15} color="#FFFFFF" />
                   <Text style={styles.modalConfirmBtnText}>
                     {isDisbursing ? 'Inatuma...' : 'Lipa Mara Moja'}
                   </Text>
@@ -1056,41 +1062,41 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowUnderwritingModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
               <View style={styles.modalHeader}>
-                <Award size={28} color="#22d15a" />
-                <Text style={styles.modalTitle}>Agro-ID Credit Passport Underwriting</Text>
-                <Text style={styles.modalSubTitle}>
+                <Award size={28} color={colors.primary} />
+                <Text style={[styles.modalTitle, { color: colors.text }]}>Agro-ID Credit Passport Underwriting</Text>
+                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
                 </Text>
               </View>
 
-              <View style={styles.creditCardBox}>
+              <View style={[styles.creditCardBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
                 <View style={styles.creditScoreHero}>
-                  <Text style={styles.creditScoreVal}>742</Text>
-                  <View style={styles.creditBandPill}>
-                    <Text style={styles.creditBandText}>TIER A • STRONG</Text>
+                  <Text style={[styles.creditScoreVal, { color: colors.primary }]}>742</Text>
+                  <View style={[styles.creditBandPill, { backgroundColor: colors.primaryLight }]}>
+                    <Text style={[styles.creditBandText, { color: colors.primary }]}>TIER A • STRONG</Text>
                   </View>
                 </View>
-                <Text style={styles.creditSummaryText}>
+                <Text style={[styles.creditSummaryText, { color: colors.text }]}>
                   Smallholder demonstrates 98% delivery consistency over 3 consecutive seasons, zero unauthorized tare inflation, and verifiable land tree density of {selectedGrowerForCredit?.treeCount} trees.
                 </Text>
 
-                <View style={styles.creditFactorRow}>
-                  <Text style={styles.creditFactorLabel}>Uwezo wa Mkopo wa Pembejeo:</Text>
-                  <Text style={styles.creditFactorVal}>Hadi KES 85,000</Text>
+                <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
+                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>Uwezo wa Mkopo wa Pembejeo:</Text>
+                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>Hadi KES 85,000</Text>
                 </View>
-                <View style={styles.creditFactorRow}>
-                  <Text style={styles.creditFactorLabel}>Viwango vya Upimaji (Outturn):</Text>
-                  <Text style={styles.creditFactorVal}>94.2% Grade 1 Purity</Text>
+                <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
+                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>Viwango vya Upimaji (Outturn):</Text>
+                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>94.2% Grade 1 Purity</Text>
                 </View>
               </View>
 
               <TouchableOpacity
-                style={styles.modalCloseBtnFull}
+                style={[styles.modalCloseBtnFull, { borderColor: colors.border }]}
                 onPress={() => setShowUnderwritingModal(false)}
               >
-                <Text style={styles.modalCloseBtnText}>Funga</Text>
+                <Text style={[styles.modalCloseBtnText, { color: colors.text }]}>Funga</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1150,7 +1156,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   sidebarNavItemActive: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
   },
   sidebarNavLabel: {
     fontSize: 13,
@@ -1171,7 +1177,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   mobileModePillText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -1192,13 +1198,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingVertical: 7,
     borderRadius: 6,
     gap: 4,
   },
   sidebarActionBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1242,7 +1248,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   orgPillActive: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
   },
   orgPillText: {
     fontSize: 11,
@@ -1257,13 +1263,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: 'rgba(58, 141, 82, 0.15)',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
   },
   roleBadgeText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -1284,13 +1290,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   launchIntakeBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '800',
   },
@@ -1311,7 +1317,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
   mobileTabPillActive: {
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
   },
   mobileTabPillText: {
     fontSize: 12,
@@ -1351,14 +1357,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: '#3A8D52',
     padding: 10,
     borderRadius: 8,
   },
   payoutNoticeText: {
-    color: '#FCFBF7',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -1456,6 +1461,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   stepSub: {
     fontSize: 9,
@@ -1472,7 +1478,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   viewAllBtnText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1499,15 +1505,16 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   ticketWeightPill: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   ticketWeightText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 13,
     fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   ticketDivider: {
     height: 1,
@@ -1534,7 +1541,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   ticketAdvanceText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -1571,7 +1578,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
   gradePillActive: {
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
   },
   gradePillText: {
     fontSize: 11,
@@ -1610,13 +1617,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   lotGradeBadge: {
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   lotGradeBadgeText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -1629,13 +1636,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: '#3A8D52',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   eudrDossierBtnText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1658,6 +1665,7 @@ const styles = StyleSheet.create({
   lotMetricVal: {
     fontSize: 14,
     fontWeight: '800',
+    fontVariant: ['tabular-nums'],
     marginVertical: 2,
   },
   lotMetricSub: {
@@ -1675,7 +1683,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(6,182,212,0.2)',
   },
   satelliteVerifyTitle: {
-    color: '#FCFBF7',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1699,7 +1706,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   liabilityMainAmount: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 32,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
@@ -1709,13 +1716,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   reconciledPillText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -1728,13 +1735,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingVertical: 12,
     borderRadius: 10,
     gap: 8,
   },
   payoutActionBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '800',
   },
@@ -1755,9 +1762,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   batchAmount: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 14,
     fontWeight: '800',
+    fontVariant: ['tabular-nums'],
   },
   batchBottomRow: {
     flexDirection: 'row',
@@ -1778,7 +1786,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   disbursedBadgeText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 9,
     fontWeight: '800',
   },
@@ -1806,13 +1814,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   creditPassportBtnText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1856,7 +1864,6 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   modalTitle: {
-    color: '#FCFBF7',
     fontSize: 16,
     fontWeight: '800',
     marginTop: 8,
@@ -1882,8 +1889,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   formatTabPillActive: {
-    backgroundColor: '#22d15a',
-    borderColor: '#22d15a',
+    backgroundColor: '#2E6F40',
+    borderColor: '#2E6F40',
   },
   formatTabPillText: {
     fontSize: 11,
@@ -1896,7 +1903,7 @@ const styles = StyleSheet.create({
     maxHeight: 280,
   },
   jsonText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontSize: 10,
   },
@@ -1922,14 +1929,13 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   modalCloseBtnText: {
-    color: '#FCFBF7',
     fontSize: 13,
     fontWeight: '700',
   },
   modalExportBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -1937,7 +1943,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   modalExportBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
   },
@@ -1957,9 +1963,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   payoutRowVal: {
-    color: '#FCFBF7',
     fontSize: 12,
     fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   payoutWarning: {
     color: '#F59E0B',
@@ -1971,7 +1977,7 @@ const styles = StyleSheet.create({
   modalConfirmBtn: {
     flex: 1.4,
     flexDirection: 'row',
-    backgroundColor: '#22d15a',
+    backgroundColor: '#2E6F40',
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -1979,7 +1985,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modalConfirmBtnText: {
-    color: '#080A08',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
   },
@@ -1995,23 +2001,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   creditScoreVal: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 42,
     fontWeight: '900',
+    fontVariant: ['tabular-nums'],
   },
   creditBandPill: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
   },
   creditBandText: {
-    color: '#22d15a',
+    color: '#3A8D52',
     fontSize: 11,
     fontWeight: '800',
   },
   creditSummaryText: {
-    color: '#FCFBF7',
     fontSize: 11,
     lineHeight: 15,
   },
@@ -2027,7 +2033,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   creditFactorVal: {
-    color: '#FCFBF7',
     fontSize: 11,
     fontWeight: '700',
   },

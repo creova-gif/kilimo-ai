@@ -3115,7 +3115,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Piga Picha Ugonjwa' : 'Photo Pest Scan'}
                   >
-                    <Camera size={18} color="#22d15a" />
+                    <Camera size={18} color={colors.primary} />
                     <Text style={styles.personaSecondaryBtnText}>
                       {language === 'sw' ? 'Piga Picha Jani' : 'Photo Scan'}
                     </Text>
@@ -3142,7 +3142,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Uza Sokoni' : 'Sell on Soko'}
                   >
-                    <TrendingUp size={14} color="#22d15a" />
+                    <TrendingUp size={14} color={colors.primary} />
                     <Text style={styles.personaSmallActionText}>
                       {language === 'sw' ? 'Uza Sokoni' : 'Sell Soko'}
                     </Text>
@@ -4451,9 +4451,9 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   personaTabBtnActive: {
-    backgroundColor: '#22d15a',
-    borderColor: '#22d15a',
-    shadowColor: '#22d15a',
+    backgroundColor: '#2E6F40',
+    borderColor: '#3A8D52',
+    shadowColor: '#0A3D18',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
@@ -4648,7 +4648,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#22d15a',
+    shadowColor: '#0A3D18',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
