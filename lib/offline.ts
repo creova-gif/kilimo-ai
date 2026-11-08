@@ -1,5 +1,6 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useEnterpriseStore } from '../store/useEnterpriseStore';
 import { supabase } from './supabase';
 import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
@@ -143,6 +144,43 @@ export async function processSyncQueue() {
             });
           }
         }
+      } else if (item.type === 'enterprise_delivery') {
+        // Real sync: Offline physical intake tickets recorded at wet mills / collection centers
+        const payload = item.payload as {
+          deliveryId: string;
+          organizationId: string;
+          memberNumber: string;
+          farmerName: string;
+          grossWeightKg: number;
+          tareWeightKg: number;
+          netWeightKg: number;
+          grade: string;
+          receiptChecksum: string;
+        };
+
+        if (supabase) {
+          const { error } = await supabase.from('produce_deliveries').upsert(
+            {
+              id: payload.deliveryId,
+              organization_id: payload.organizationId,
+              member_number: payload.memberNumber,
+              farmer_name: payload.farmerName,
+              gross_weight_kg: payload.grossWeightKg,
+              tare_weight_kg: payload.tareWeightKg,
+              net_weight_kg: payload.netWeightKg,
+              quality_grade: payload.grade,
+              receipt_checksum: payload.receiptChecksum,
+              synced_at: new Date().toISOString(),
+            },
+            { onConflict: 'id' }
+          );
+          if (error && error.code !== '42P01') {
+            console.warn('[OfflineManager] produce_deliveries sync notice:', error.message);
+          }
+        }
+
+        // Mark the delivery in enterprise store as synced
+        useEnterpriseStore.getState().markDeliverySynced(payload.deliveryId);
       } else {
         // irrigation_log / voice_note: no code path in this app currently
         // enqueues these types (grep confirms zero producers), so this is

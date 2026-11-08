@@ -158,6 +158,23 @@ export default function FastIntakeScreen() {
     setSmsStatus('Inatuma SMS...');
     setShowReceiptModal(true);
 
+    // Enqueue to persistent transactional outbox for offline-first resilience
+    useKilimoStore.getState().addToSyncQueue({
+      type: 'enterprise_delivery',
+      payload: {
+        deliveryId: delivery.id,
+        organizationId: delivery.organizationId,
+        memberNumber: delivery.memberNumber,
+        farmerName: delivery.farmerName,
+        farmerPhone: delivery.farmerPhone,
+        grossWeightKg: delivery.grossWeightKg,
+        tareWeightKg: delivery.tareWeightKg,
+        netWeightKg: delivery.netWeightKg,
+        grade: delivery.grade,
+        receiptChecksum: delivery.receiptChecksum,
+      },
+    });
+
     // Auto dispatch Swahili SMS to member
     try {
       const res = await dispatchDeliveryReceiptSms(

@@ -37,7 +37,13 @@ export interface AgroID {
 
 export interface SyncQueueItem {
   id: string;
-  type: 'scan_result' | 'task_complete' | 'market_order' | 'irrigation_log' | 'voice_note';
+  type:
+    | 'scan_result'
+    | 'task_complete'
+    | 'market_order'
+    | 'irrigation_log'
+    | 'voice_note'
+    | 'enterprise_delivery';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;

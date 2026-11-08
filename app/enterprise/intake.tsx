@@ -155,6 +155,24 @@ export default function EnterpriseClerkIntakeScreen() {
 
     setLastSavedDelivery(saved);
     setShowReceiptModal(true);
+
+    // Enqueue to persistent transactional outbox for offline sync
+    useKilimoStore.getState().addToSyncQueue({
+      type: 'enterprise_delivery',
+      payload: {
+        deliveryId: saved.id,
+        organizationId: saved.organizationId,
+        memberNumber: saved.memberNumber,
+        farmerName: saved.farmerName,
+        farmerPhone: saved.farmerPhone,
+        grossWeightKg: saved.grossWeightKg,
+        tareWeightKg: saved.tareWeightKg,
+        netWeightKg: saved.netWeightKg,
+        grade: saved.grade,
+        receiptChecksum: saved.receiptChecksum,
+      },
+    });
+
     setGrossWeight('');
   };
 
