@@ -224,3 +224,34 @@ export async function verifyWaybill(
     };
   }
 }
+
+/**
+ * Cryptographically verifies an offline waybill payload and signature using Ed25519.
+ * Can be called with either (payload, signatureHex, trustedPublicKeyHex?, currentTimestampSec?)
+ * or (signedWaybill, trustedPublicKeyHex?, currentTimestampSec?).
+ */
+export async function verifyWaybillPayload(
+  payloadOrSigned: WaybillPayload | SignedWaybill | string,
+  signatureHexOrTrustedKey?: string,
+  trustedPublicKeyHex?: string,
+  currentTimestampSec?: number
+): Promise<VerificationResult> {
+  if (typeof payloadOrSigned === 'string' || (typeof payloadOrSigned === 'object' && 'signature' in payloadOrSigned)) {
+    return verifyWaybill(
+      payloadOrSigned,
+      signatureHexOrTrustedKey,
+      typeof trustedPublicKeyHex === 'number' ? trustedPublicKeyHex : currentTimestampSec
+    );
+  }
+
+  return verifyWaybill(
+    {
+      payload: payloadOrSigned as WaybillPayload,
+      signature: signatureHexOrTrustedKey || '',
+      qr_data: '',
+    },
+    trustedPublicKeyHex,
+    currentTimestampSec
+  );
+}
+

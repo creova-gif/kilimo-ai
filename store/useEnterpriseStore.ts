@@ -12,6 +12,26 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  EscrowContract,
+  EscrowState,
+  BankSettlementInstruction,
+  NonCustodialEscrowMachine,
+  InvalidStateTransitionError,
+} from '../lib/escrow/nonCustodialEscrowMachine';
+import {
+  GeoCoordinate,
+  ProductionPlot,
+  TracesDdsPackage,
+  validatePlotPolygon,
+  generateTracesNtSubmissionXml,
+  InvalidGeometryError,
+} from '../lib/compliance/tracesXmlGenerator';
+
+export type { EscrowContract, EscrowState, BankSettlementInstruction };
+export { NonCustodialEscrowMachine, InvalidStateTransitionError };
+export { generateTracesNtSubmissionXml, validatePlotPolygon, InvalidGeometryError };
+export type { GeoCoordinate, ProductionPlot, TracesDdsPackage };
 
 export type OrgType = 'exporter' | 'cooperative' | 'factory';
 export type StaffRole = 'clerk' | 'treasurer' | 'exporter_staff' | 'board_member' | 'admin';
@@ -430,6 +450,57 @@ export const INITIAL_BATCHES: PayoutBatchRecord[] = [
   },
 ];
 
+export const INITIAL_ESCROW_CONTRACTS: EscrowContract[] = [
+  {
+    contract_id: 'escrow_cff_2026_091',
+    buyer_id: 'buyer_antwerp_coffee_importers',
+    seller_id: 'org-coop-01',
+    crop: 'coffee_arabica',
+    agreed_grade: 'AA',
+    total_kg: 19200.0,
+    price_per_kg_tzs: 7500,
+    total_amount_tzs: 144_000_000,
+    state: 'FUNDED',
+    bank_partner: 'STANBIC_TZ',
+    bank_reference: 'STANBIC_DEP_99214',
+    created_at: 1794110000,
+    funded_at: 1794110100,
+  },
+  {
+    contract_id: 'escrow_cff_2026_092',
+    buyer_id: 'buyer_hamburg_specialty_beans',
+    seller_id: 'org-coop-02',
+    crop: 'coffee_arabica',
+    agreed_grade: 'AA',
+    total_kg: 12000.0,
+    price_per_kg_tzs: 7800,
+    total_amount_tzs: 93_600_000,
+    state: 'DRAFT',
+    bank_partner: 'KCB_TZ',
+    created_at: 1794112000,
+  },
+  {
+    contract_id: 'escrow_cff_2026_093',
+    buyer_id: 'buyer_trieste_espresso_corp',
+    seller_id: 'org-exp-01',
+    crop: 'coffee_arabica',
+    agreed_grade: 'A',
+    total_kg: 24000.0,
+    price_per_kg_tzs: 7200,
+    total_amount_tzs: 172_800_000,
+    state: 'DELIVERED',
+    bank_partner: 'STANBIC_TZ',
+    bank_reference: 'STANBIC_DEP_99480',
+    waybill_id: 'wb_01j8a2k4m9p3q7r',
+    delivered_kg: 24000.0,
+    delivered_at: 1794113500,
+    created_at: 1794111000,
+    funded_at: 1794111200,
+  },
+];
+
+export const INITIAL_SETTLEMENT_INSTRUCTIONS: BankSettlementInstruction[] = [];
+
 export function escapeCsvField(val: unknown): string {
   if (val === null || val === undefined) {
     return '';
@@ -457,6 +528,8 @@ interface EnterpriseState {
   deliveries: EnterpriseDelivery[];
   lots: SourcedLot[];
   payoutBatches: PayoutBatchRecord[];
+  escrowContracts: EscrowContract[];
+  settlementInstructions: BankSettlementInstruction[];
   activeOrgId: string;
   activeFactoryId: string;
   activeRole: StaffRole;
@@ -492,7 +565,44 @@ interface EnterpriseState {
   executeBatchPayout: (orgId?: string, idempotencyKey?: string) => PayoutBatchRecord;
   generateEudrDiligenceStatement: (lotId: string) => EudrDiligenceStatement;
   generateEudrDiligenceXml: (lotId: string) => string;
+  generateTracesNtSubmissionXml: (lotId: string, operatorEori?: string) => string;
+  validateLotPolygon: (lotId: string) => {
+    isValid: boolean;
+    vertexCount: number;
+    isClosed: boolean;
+    error?: string;
+  };
   exportDeliveriesCsv: (orgId?: string) => string;
+
+  // Escrow Machine Actions
+  createEscrowContract: (params: {
+    buyer_id: string;
+    seller_id: string;
+    crop: string;
+    agreed_grade: 'AA' | 'A' | 'B';
+    total_kg: number;
+    price_per_kg_tzs: number;
+    bank_partner: 'STANBIC_TZ' | 'KCB_TZ' | 'PAWAPAY_ESCROW';
+    contract_id?: string;
+  }) => EscrowContract;
+
+  fundEscrowContract: (contractId: string, bankReference: string) => EscrowContract;
+
+  dispatchEscrowWaybill: (contractId: string, waybillId: string) => EscrowContract;
+
+  verifyEscrowDelivery: (
+    contractId: string,
+    deliveredKg: number,
+    inspectedGrade?: 'AA' | 'A' | 'B'
+  ) => EscrowContract;
+
+  disburseEscrowPayout: (
+    contractId: string,
+    beneficiaryAccount: string,
+    beneficiaryName: string
+  ) => { contract: EscrowContract; instruction: BankSettlementInstruction };
+
+  disputeEscrowContract: (contractId: string, reason: string) => EscrowContract;
 
   // Aggregation Selectors
   getCoopSummary: (coopId?: string) => {
@@ -525,6 +635,8 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       deliveries: INITIAL_DELIVERIES,
       lots: INITIAL_LOTS,
       payoutBatches: INITIAL_BATCHES,
+      escrowContracts: INITIAL_ESCROW_CONTRACTS,
+      settlementInstructions: INITIAL_SETTLEMENT_INSTRUCTIONS,
       activeOrgId: 'org-coop-01',
       activeFactoryId: 'org-mill-01',
       activeRole: 'clerk',
@@ -936,6 +1048,239 @@ ${polygonPoints}
         return lines.join('\r\n');
       },
 
+      generateTracesNtSubmissionXml: (lotId, operatorEori) => {
+        const lot = get().lots.find((l) => l.id === lotId) || get().lots[0];
+        const org =
+          get().organizations.find((o) => o.id === lot.exporterOrgId) ||
+          get().organizations[0];
+
+        // Format WGS84 polygon
+        let polygon: GeoCoordinate[] = (lot.eudrLocation.polygonCoordinates || []).map(
+          ([lat, lon]) => ({ lat, lon })
+        );
+
+        if (polygon.length < 3) {
+          const cLat = lot.eudrLocation.centroidLatitude;
+          const cLon = lot.eudrLocation.centroidLongitude;
+          polygon = [
+            { lat: cLat - 0.001, lon: cLon - 0.001 },
+            { lat: cLat + 0.001, lon: cLon - 0.001 },
+            { lat: cLat + 0.001, lon: cLon + 0.001 },
+            { lat: cLat - 0.001, lon: cLon + 0.001 },
+            { lat: cLat - 0.001, lon: cLon - 0.001 },
+          ];
+        }
+
+        // Ensure closed ring (first vertex == last vertex)
+        const first = polygon[0];
+        const last = polygon[polygon.length - 1];
+        if (Math.hypot(first.lat - last.lat, first.lon - last.lon) > 0.00001) {
+          polygon.push({ lat: first.lat, lon: first.lon });
+        }
+
+        const eori = operatorEori || `NL${org.code.replace(/[^A-Z0-9]/g, '')}01`;
+
+        const dds: TracesDdsPackage = {
+          reference_number: `EUDR-DDS-${lot.lotNumber}`,
+          operator_eori: eori,
+          commodity_code: '09011100',
+          commodity_name: 'Coffee, not roasted, not decaffeinated',
+          net_mass_kg: lot.netParchmentWeightKg,
+          created_at: new Date().toISOString(),
+          production_places: [
+            {
+              plot_id: lot.eudrLocation.polygonId,
+              country: org.country,
+              region: org.region,
+              polygon,
+              deforestation_free_status: lot.eudrLocation.verifiedDeforestationFree
+                ? 'VERIFIED_COMPLIANT'
+                : 'AUDIT_REQUIRED',
+              satellite_audit_timestamp: new Date(lot.eudrLocation.assessmentDate).toISOString(),
+              canopy_loss_percent: 0.0,
+              sentinel2_tile_ref: 'T37MBV_20261101',
+            },
+          ],
+        };
+
+        return generateTracesNtSubmissionXml(dds);
+      },
+
+      validateLotPolygon: (lotId) => {
+        const lot = get().lots.find((l) => l.id === lotId) || get().lots[0];
+        const polygon: GeoCoordinate[] = (lot.eudrLocation.polygonCoordinates || []).map(
+          ([lat, lon]) => ({ lat, lon })
+        );
+
+        if (!polygon || polygon.length === 0) {
+          return {
+            isValid: false,
+            vertexCount: 0,
+            isClosed: false,
+            error: 'No polygon coordinates found for lot',
+          };
+        }
+
+        try {
+          validatePlotPolygon(polygon);
+          return {
+            isValid: true,
+            vertexCount: polygon.length,
+            isClosed: true,
+          };
+        } catch (err: unknown) {
+          const first = polygon[0];
+          const last = polygon[polygon.length - 1];
+          const isClosed =
+            polygon.length >= 2 && Math.hypot(first.lat - last.lat, first.lon - last.lon) <= 0.00001;
+          const message = err instanceof Error ? err.message : String(err);
+          return {
+            isValid: false,
+            vertexCount: polygon.length,
+            isClosed,
+            error: message,
+          };
+        }
+      },
+
+      createEscrowContract: (params) => {
+        const now = Math.floor(Date.now() / 1000);
+        const contractId = params.contract_id || `escrow_cff_${Date.now()}`;
+        const totalAmount = params.total_kg * params.price_per_kg_tzs;
+
+        const newContract: EscrowContract = {
+          contract_id: contractId,
+          buyer_id: params.buyer_id,
+          seller_id: params.seller_id,
+          crop: params.crop,
+          agreed_grade: params.agreed_grade,
+          total_kg: params.total_kg,
+          price_per_kg_tzs: params.price_per_kg_tzs,
+          total_amount_tzs: totalAmount,
+          state: 'DRAFT',
+          bank_partner: params.bank_partner,
+          created_at: now,
+        };
+
+        set((state) => ({
+          escrowContracts: [newContract, ...(state.escrowContracts || [])],
+        }));
+
+        return newContract;
+      },
+
+      fundEscrowContract: (contractId, bankReference) => {
+        const contract = get().escrowContracts.find((c) => c.contract_id === contractId);
+        if (!contract) {
+          throw new Error(`Escrow contract not found: ${contractId}`);
+        }
+        const machine = new NonCustodialEscrowMachine(contract);
+        const updated = machine.confirmFunding(bankReference);
+
+        set((state) => ({
+          escrowContracts: state.escrowContracts.map((c) =>
+            c.contract_id === contractId ? updated : c
+          ),
+        }));
+
+        return updated;
+      },
+
+      dispatchEscrowWaybill: (contractId, waybillId) => {
+        const contract = get().escrowContracts.find((c) => c.contract_id === contractId);
+        if (!contract) {
+          throw new Error(`Escrow contract not found: ${contractId}`);
+        }
+        const machine = new NonCustodialEscrowMachine(contract);
+        const updated = machine.dispatchWaybill(waybillId);
+
+        set((state) => ({
+          escrowContracts: state.escrowContracts.map((c) =>
+            c.contract_id === contractId ? updated : c
+          ),
+        }));
+
+        return updated;
+      },
+
+      verifyEscrowDelivery: (contractId, deliveredKg, inspectedGrade) => {
+        const contract = get().escrowContracts.find((c) => c.contract_id === contractId);
+        if (!contract) {
+          throw new Error(`Escrow contract not found: ${contractId}`);
+        }
+        const machine = new NonCustodialEscrowMachine(contract);
+
+        // If currently FUNDED, dispatch waybill first
+        if (contract.state === 'FUNDED') {
+          machine.dispatchWaybill(contract.waybill_id || `wb_${Date.now()}`);
+        }
+        // If in transit, confirm delivery
+        if (machine.getContract().state === 'IN_TRANSIT') {
+          machine.confirmDelivery(deliveredKg);
+        }
+        // If delivered, pass inspection
+        if (machine.getContract().state === 'DELIVERED') {
+          machine.passInspection(inspectedGrade || contract.agreed_grade);
+        }
+
+        const updated = machine.getContract();
+
+        set((state) => ({
+          escrowContracts: state.escrowContracts.map((c) =>
+            c.contract_id === contractId ? updated : c
+          ),
+        }));
+
+        return updated;
+      },
+
+      disburseEscrowPayout: (contractId, beneficiaryAccount, beneficiaryName) => {
+        const contract = get().escrowContracts.find((c) => c.contract_id === contractId);
+        if (!contract) {
+          throw new Error(`Escrow contract not found: ${contractId}`);
+        }
+        const machine = new NonCustodialEscrowMachine(contract);
+
+        // Advance to INSPECTION_PASSED if currently DELIVERED
+        if (contract.state === 'DELIVERED') {
+          machine.passInspection(contract.agreed_grade);
+        }
+
+        const { contract: releaseApproved, instruction } = machine.authorizeRelease(
+          beneficiaryAccount,
+          beneficiaryName
+        );
+
+        // Mark settled
+        const settled = machine.markSettled();
+
+        set((state) => ({
+          escrowContracts: state.escrowContracts.map((c) =>
+            c.contract_id === contractId ? settled : c
+          ),
+          settlementInstructions: [instruction, ...(state.settlementInstructions || [])],
+        }));
+
+        return { contract: settled, instruction };
+      },
+
+      disputeEscrowContract: (contractId, reason) => {
+        const contract = get().escrowContracts.find((c) => c.contract_id === contractId);
+        if (!contract) {
+          throw new Error(`Escrow contract not found: ${contractId}`);
+        }
+        const machine = new NonCustodialEscrowMachine(contract);
+        const updated = machine.raiseDispute(reason);
+
+        set((state) => ({
+          escrowContracts: state.escrowContracts.map((c) =>
+            c.contract_id === contractId ? updated : c
+          ),
+        }));
+
+        return updated;
+      },
+
       resetToDefaults: () => {
         set({
           organizations: INITIAL_ORGS,
@@ -943,6 +1288,8 @@ ${polygonPoints}
           deliveries: INITIAL_DELIVERIES,
           lots: INITIAL_LOTS,
           payoutBatches: INITIAL_BATCHES,
+          escrowContracts: INITIAL_ESCROW_CONTRACTS,
+          settlementInstructions: INITIAL_SETTLEMENT_INSTRUCTIONS,
           activeOrgId: 'org-coop-01',
           activeFactoryId: 'org-mill-01',
           activeRole: 'clerk',

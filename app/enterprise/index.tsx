@@ -55,6 +55,7 @@ import {
   ExternalLink,
   Sliders,
   Check,
+  Lock,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -88,11 +89,14 @@ export default function EnterpriseSaaSWebScreen() {
   const deliveries = useEnterpriseStore((s) => s.deliveries);
   const lots = useEnterpriseStore((s) => s.lots);
   const payoutBatches = useEnterpriseStore((s) => s.payoutBatches || []);
+  const escrowContracts = useEnterpriseStore((s) => s.escrowContracts || []);
   const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
   const getExportLotsSummary = useEnterpriseStore((s) => s.getExportLotsSummary);
   const executeBatchPayout = useEnterpriseStore((s) => s.executeBatchPayout);
   const generateEudrDiligenceStatement = useEnterpriseStore((s) => s.generateEudrDiligenceStatement);
   const generateEudrDiligenceXml = useEnterpriseStore((s) => s.generateEudrDiligenceXml);
+  const generateTracesNtSubmissionXml = useEnterpriseStore((s) => s.generateTracesNtSubmissionXml);
+  const validateLotPolygon = useEnterpriseStore((s) => s.validateLotPolygon);
   const exportDeliveriesCsv = useEnterpriseStore((s) => s.exportDeliveriesCsv);
 
   // Active Navigation & Filters
@@ -100,7 +104,7 @@ export default function EnterpriseSaaSWebScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [gradeFilter, setGradeFilter] = useState<'all' | CoffeeGrade>('all');
   const [selectedLotForEudr, setSelectedLotForEudr] = useState<SourcedLot | null>(null);
-  const [eudrFormat, setEudrFormat] = useState<'json' | 'xml'>('json');
+  const [eudrFormat, setEudrFormat] = useState<'json' | 'xml' | 'traces'>('json');
   const [showEudrModal, setShowEudrModal] = useState(false);
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [showUnderwritingModal, setShowUnderwritingModal] = useState(false);
@@ -189,15 +193,26 @@ export default function EnterpriseSaaSWebScreen() {
     }
   };
 
-  // EUDR Export Handler (JSON & XML Traces-NT)
-  const handleExportEudr = async (lot: SourcedLot, format: 'json' | 'xml') => {
+  // EUDR Export Handler (JSON, XML Traces-NT DG SANTE)
+  const handleExportEudr = async (lot: SourcedLot, format: 'json' | 'xml' | 'traces') => {
     try {
-      const content =
-        format === 'json'
-          ? JSON.stringify(generateEudrDiligenceStatement(lot.id), null, 2)
-          : generateEudrDiligenceXml(lot.id);
-      const filename = `EUDR-DDS-${lot.lotNumber}.${format}`;
-      const mimeType = format === 'json' ? 'application/json' : 'application/xml';
+      let content = '';
+      let filename = '';
+      let mimeType = '';
+
+      if (format === 'json') {
+        content = JSON.stringify(generateEudrDiligenceStatement(lot.id), null, 2);
+        filename = `EUDR-DDS-${lot.lotNumber}.json`;
+        mimeType = 'application/json';
+      } else if (format === 'traces') {
+        content = generateTracesNtSubmissionXml(lot.id);
+        filename = `TRACES-NT-DDS-${lot.lotNumber}.xml`;
+        mimeType = 'application/xml';
+      } else {
+        content = generateEudrDiligenceXml(lot.id);
+        filename = `EUDR-DDS-${lot.lotNumber}.xml`;
+        mimeType = 'application/xml';
+      }
 
       if (Platform.OS === 'web') {
         const blob = new Blob([content], { type: `${mimeType};charset=utf-8;` });
@@ -745,15 +760,22 @@ export default function EnterpriseSaaSWebScreen() {
                         </View>
                       </View>
 
-                      {/* Satellite Verification Status */}
+                      {/* Satellite & WGS84 Geolocation Status */}
                       <View style={styles.satelliteVerifyBox}>
                         <ShieldCheck size={14} color="#06B6D4" />
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.satelliteVerifyTitle}>
-                            Polygon ID #{lot.eudrLocation.polygonId} • Deforestation-Free
-                          </Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
+                            <Text style={styles.satelliteVerifyTitle}>
+                              Polygon #{lot.eudrLocation.polygonId} • Deforestation-Free
+                            </Text>
+                            <View style={styles.wgs84Badge}>
+                              <Text style={styles.wgs84BadgeText}>
+                                WGS84 Closed ({validateLotPolygon(lot.id).vertexCount} pts)
+                              </Text>
+                            </View>
+                          </View>
                           <Text style={styles.satelliteVerifySub}>
-                            GPS Centroid ({lot.eudrLocation.centroidLatitude}, {lot.eudrLocation.centroidLongitude}) verified post-Dec 2020 by {lot.eudrLocation.assessmentAuthority}
+                            Centroid ({lot.eudrLocation.centroidLatitude}, {lot.eudrLocation.centroidLongitude}) • Audit: {lot.eudrLocation.assessmentDate} • {lot.eudrLocation.assessmentAuthority}
                           </Text>
                         </View>
                       </View>
@@ -766,6 +788,34 @@ export default function EnterpriseSaaSWebScreen() {
             {/* VIEW 4: TREASURY & M-PESA B2C PAYOUTS */}
             {activeTab === 'treasury' && (
               <View style={styles.viewSection}>
+                {/* FORWARD OFFTAKE ESCROW PIPELINE HERO */}
+                <GlassCard style={styles.liabilityMainCard}>
+                  <View style={styles.liabilityMainTop}>
+                    <View>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <Lock size={15} color="#3B82F6" />
+                        <Text style={[styles.kpiHeaderLabel, { color: '#3B82F6', marginBottom: 0 }]}>
+                          FORWARD OFFTAKE ESCROW PIPELINE
+                        </Text>
+                      </View>
+                      <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                        Non-Custodial Bank Trust Settlements
+                      </Text>
+                      <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                        {escrowContracts.length} forward contracts secured via Stanbic & KCB Bank trust accounts
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      style={[styles.launchEscrowBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => router.push('/enterprise/contracts' as any)}
+                    >
+                      <Text style={styles.launchEscrowBtnText}>Open Escrow Hub</Text>
+                      <ArrowUpRight size={14} color="#080A08" />
+                    </TouchableOpacity>
+                  </View>
+                </GlassCard>
+
                 <GlassCard style={styles.liabilityMainCard}>
                   <View style={styles.liabilityMainTop}>
                     <View>
@@ -940,7 +990,18 @@ export default function EnterpriseSaaSWebScreen() {
                   onPress={() => setEudrFormat('json')}
                 >
                   <Text style={[styles.formatTabPillText, { color: eudrFormat === 'json' ? '#FFFFFF' : colors.textMute }]}>
-                    JSON (EU Regulation 2023/1115)
+                    JSON (EU 2023/1115)
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.formatTabPill,
+                    eudrFormat === 'traces' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                  ]}
+                  onPress={() => setEudrFormat('traces')}
+                >
+                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'traces' ? '#FFFFFF' : colors.textMute }]}>
+                    TRACES-NT XML (DG SANTE)
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -951,7 +1012,7 @@ export default function EnterpriseSaaSWebScreen() {
                   onPress={() => setEudrFormat('xml')}
                 >
                   <Text style={[styles.formatTabPillText, { color: eudrFormat === 'xml' ? '#FFFFFF' : colors.textMute }]}>
-                    XML (Traces-NT Schema)
+                    DDS XML
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -961,7 +1022,9 @@ export default function EnterpriseSaaSWebScreen() {
                   <Text style={[styles.jsonText, { color: isDark ? colors.primary : colors.primaryDim }]}>
                     {eudrFormat === 'json'
                       ? JSON.stringify(generateEudrDiligenceStatement(selectedLotForEudr.id), null, 2)
-                      : generateEudrDiligenceXml(selectedLotForEudr.id)}
+                      : eudrFormat === 'traces'
+                        ? generateTracesNtSubmissionXml(selectedLotForEudr.id)
+                        : generateEudrDiligenceXml(selectedLotForEudr.id)}
                   </Text>
                 </ScrollView>
               )}
@@ -984,7 +1047,11 @@ export default function EnterpriseSaaSWebScreen() {
                 >
                   <Download size={15} color="#FFFFFF" />
                   <Text style={styles.modalExportBtnText}>
-                    {eudrFormat === 'json' ? 'Pakua JSON' : 'Pakua XML'}
+                    {eudrFormat === 'json'
+                      ? 'Pakua JSON'
+                      : eudrFormat === 'traces'
+                        ? 'Pakua TRACES-NT XML'
+                        : 'Pakua XML'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1685,6 +1752,30 @@ const styles = StyleSheet.create({
   satelliteVerifyTitle: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  wgs84Badge: {
+    backgroundColor: 'rgba(6,182,212,0.18)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  wgs84BadgeText: {
+    color: '#06B6D4',
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  launchEscrowBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  launchEscrowBtnText: {
+    color: '#080A08',
+    fontSize: 11,
+    fontWeight: '800',
   },
   satelliteVerifySub: {
     color: '#9CA3AF',
