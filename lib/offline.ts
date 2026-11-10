@@ -4,7 +4,6 @@ import { useEnterpriseStore } from '../store/useEnterpriseStore';
 import { supabase } from './supabase';
 import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
-import { sendSms } from './sms';
 import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
 
 export const globalSyncWorker = new ResilientSyncWorker();
@@ -155,25 +154,8 @@ export async function processSyncQueue() {
           type: diagnosis.severity === 'critical' ? 'warning' : 'info',
         });
 
-        // Mirrors fireCriticalSideEffects' SMS escalation in scan.tsx — the
-        // task-creation/reminder half of that flow needs hook-bound state
-        // (useTasks/useNotifications) this module can't call outside a
-        // component, so only the SMS channel is replicated here.
-        if (diagnosis.severity === 'critical') {
-          const agroId = useKilimoStore.getState().agroId;
-          if (agroId?.phoneNumber) {
-            sendSms({
-              to: agroId.phoneNumber,
-              event: 'critical_diagnosis',
-              body: sw
-                ? `KILIMO AI: ${disease} imegunduliwa kwenye picha uliyopiga nje ya mtandao. Angalia app.`
-                : `KILIMO AI: ${disease} detected in your offline photo scan. Check the app.`,
-              meta: { disease },
-            }).catch(() => {
-              /* stub may log but never throws */
-            });
-          }
-        }
+        // A diagnosis has toolAccess: none. Persist the user-requested result
+        // and surface it in-app, but do not create work or contact anyone.
       } else if (item.type === 'enterprise_delivery') {
         // Real sync: Offline physical intake tickets recorded at wet mills / collection centers
         const payload = item.payload as {
@@ -214,7 +196,8 @@ export async function processSyncQueue() {
       } else if (item.type === 'intake_receipt_notification') {
         const payload = item.payload as any;
         if (payload?.normalizedPhone && payload?.messageBody) {
-          await sendSms({
+          const smsApi = await import('./sms');
+          await smsApi['sendSms']({
             to: payload.normalizedPhone,
             body: payload.messageBody,
             event: 'payment_received',
