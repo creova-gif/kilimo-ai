@@ -45,6 +45,7 @@ import {
   Scale,
   Building2,
   Layers,
+  FlaskConical,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -398,6 +399,15 @@ const ALL_FEATURES: FeatureEntry[] = [
     icon: null,
     color: '#22d15a',
   },
+  {
+    feature: 'precision_vra',
+    label: 'Kilimo cha Usahihi (VRA)',
+    sub: 'Uchambuzi wa mbolea & pH ya udongo',
+    route: '/precision',
+    icon: null,
+    color: '#a3e635',
+    pinned: true,
+  },
 ];
 
 const ICONS: Record<Feature, React.ReactNode> = {
@@ -430,6 +440,7 @@ const ICONS: Record<Feature, React.ReactNode> = {
   enterprise_intake: <Scale size={20} color="#22d15a" />,
   enterprise_reconciliation: <Building2 size={20} color="#F59E0B" />,
   enterprise_lots: <Layers size={20} color="#22d15a" />,
+  precision_vra: <FlaskConical size={20} color="#a3e635" />,
 };
 
 const CATEGORIES = [
@@ -475,6 +486,7 @@ const CATEGORIES = [
       'offline_mode',
       'iot_systems',
       'soil_analysis',
+      'precision_vra',
     ] as Feature[],
   },
   {

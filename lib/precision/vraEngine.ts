@@ -180,3 +180,191 @@ export function generateVraPrescription(
     },
   };
 }
+
+export interface LimeRequirementResult {
+  isRequired: boolean;
+  soilPh: number;
+  targetPh: number;
+  deficitPh: number;
+  rateKgPerHa: number;
+  totalLimeKg: number;
+  bags50kg: number;
+  estimatedCostKes: number;
+  alertSeverity: 'CRITICAL' | 'WARNING' | 'OPTIMAL';
+  recommendationSw: string;
+  recommendationEn: string;
+}
+
+export interface FertilizerBlendItem {
+  id: 'dap' | 'can' | 'npk' | 'lime';
+  name: string;
+  nameSw: string;
+  formula: string;
+  purpose: string;
+  purposeSw: string;
+  rateKgPerHa: number;
+  totalKg: number;
+  bags50kg: number;
+  pricePerKgKes: number;
+  totalCostKes: number;
+}
+
+export interface VraPrescriptionBlendsResult {
+  targetYieldBagsPerHa: number;
+  yieldAdjustmentFactor: number;
+  blends: FertilizerBlendItem[];
+  totalInputCostKes: number;
+  limeRequirement: LimeRequirementResult;
+}
+
+/**
+ * Calculates agricultural lime (CaCO3) requirement.
+ * Triggers an alert when soil pH < 5.3 to prevent aluminum toxicity and nutrient lockup.
+ */
+export function calculateLimeRequirement(soilPh: number, areaHectares: number): LimeRequirementResult {
+  const targetPh = 5.8;
+  const isRequired = soilPh < 5.3;
+
+  if (!isRequired) {
+    return {
+      isRequired: false,
+      soilPh,
+      targetPh,
+      deficitPh: 0,
+      rateKgPerHa: 0,
+      totalLimeKg: 0,
+      bags50kg: 0,
+      estimatedCostKes: 0,
+      alertSeverity: 'OPTIMAL',
+      recommendationSw: 'Kiwango cha pH kiko sawa (5.3 - 6.5). Hakuna haja ya kuweka chokaa kwa sasa.',
+      recommendationEn: 'Soil pH is in the optimal range (5.3 - 6.5). No agricultural lime required.',
+    };
+  }
+
+  const deficitPh = Number(Math.max(0, targetPh - soilPh).toFixed(2));
+  // Dosage formula: ~1500 kg CaCO3 / ha per 1.0 unit pH deficit in volcanic loam
+  const rateKgPerHa = Math.round(Math.max(500, deficitPh * 1500));
+  const totalLimeKg = Math.round(rateKgPerHa * areaHectares);
+  const bags50kg = Math.ceil(totalLimeKg / 50);
+  const pricePerKgKes = 24; // KES 1,200 per 50kg bag
+  const estimatedCostKes = totalLimeKg * pricePerKgKes;
+  const alertSeverity = soilPh < 4.8 ? 'CRITICAL' : 'WARNING';
+
+  const recommendationSw =
+    soilPh < 4.8
+      ? `TAHADHARI KALI: Udongo una tindikali kali (pH ${soilPh}). Hatari ya sumu ya alumini. Weka chokaa ya kilimo kilo ${rateKgPerHa.toLocaleString()}/ha (mifuko ${bags50kg.toLocaleString()}) wiki 3 kabla ya mbolea.`
+      : `Udongo una tindikali kiasi (pH ${soilPh}). Weka chokaa ya kilimo kilo ${rateKgPerHa.toLocaleString()}/ha (mifuko ${bags50kg.toLocaleString()}) ili kuboresha ufyonzaji wa mbolea.`;
+
+  const recommendationEn =
+    soilPh < 4.8
+      ? `CRITICAL ALERT: Severe soil acidity (pH ${soilPh}). High aluminum toxicity risk. Apply ${rateKgPerHa.toLocaleString()} kg/ha of agricultural lime CaCO3 (${bags50kg.toLocaleString()} bags) 3 weeks prior to fertilization.`
+      : `Acidic soil alert (pH ${soilPh}). Apply ${rateKgPerHa.toLocaleString()} kg/ha agricultural lime CaCO3 (${bags50kg.toLocaleString()} bags) to raise pH toward optimal ${targetPh}.`;
+
+  return {
+    isRequired: true,
+    soilPh,
+    targetPh,
+    deficitPh,
+    rateKgPerHa,
+    totalLimeKg,
+    bags50kg,
+    estimatedCostKes,
+    alertSeverity,
+    recommendationSw,
+    recommendationEn,
+  };
+}
+
+/**
+ * Calculates tailored fertilizer blends (DAP, CAN, NPK 17:17:17, Lime)
+ * based on VRA prescription nitrogen demand, soil pH, and target yield.
+ */
+export function calculateFertilizerBlends(
+  summary: VraPrescriptionSummary,
+  soilPh: number,
+  targetYieldBagsPerHa = 20 // baseline target yield (20 bags/ha for East African Arabica)
+): VraPrescriptionBlendsResult {
+  const areaHa = summary.total_area_hectares;
+  const baselineYield = 20;
+  const yieldAdjustmentFactor = Number(Math.max(0.5, Math.min(2.5, targetYieldBagsPerHa / baselineYield)).toFixed(2));
+
+  // Base rates modulated by target yield factor and VRA vigor
+  const dapRatePerHa = Math.round(75 * yieldAdjustmentFactor);
+  const canRatePerHa = Math.round(125 * yieldAdjustmentFactor);
+  const npkRatePerHa = Math.round(150 * yieldAdjustmentFactor);
+
+  const dapTotalKg = Math.round(dapRatePerHa * areaHa);
+  const canTotalKg = Math.round(canRatePerHa * areaHa);
+  const npkTotalKg = Math.round(npkRatePerHa * areaHa);
+
+  const limeReq = calculateLimeRequirement(soilPh, areaHa);
+
+  const blends: FertilizerBlendItem[] = [
+    {
+      id: 'dap',
+      name: 'DAP (18-46-0)',
+      nameSw: 'DAP (18-46-0)',
+      formula: '18N - 46P₂O₅ - 0K',
+      purpose: 'Basal root development & phosphorus boost',
+      purposeSw: 'Kukuza mizizi na kuongeza fosforasi wakati wa kupanda',
+      rateKgPerHa: dapRatePerHa,
+      totalKg: dapTotalKg,
+      bags50kg: Math.ceil(dapTotalKg / 50),
+      pricePerKgKes: 130, // KES 6,500 per bag
+      totalCostKes: dapTotalKg * 130,
+    },
+    {
+      id: 'can',
+      name: 'CAN (26-0-0)',
+      nameSw: 'CAN (26-0-0)',
+      formula: '26N + 10CaO',
+      purpose: 'Non-acidifying nitrogen top-dressing & calcium',
+      purposeSw: 'Mbolea ya kukuzia isiyoongeza tindikali na kalsiamu',
+      rateKgPerHa: canRatePerHa,
+      totalKg: canTotalKg,
+      bags50kg: Math.ceil(canTotalKg / 50),
+      pricePerKgKes: 90, // KES 4,500 per bag
+      totalCostKes: canTotalKg * 90,
+    },
+    {
+      id: 'npk',
+      name: 'NPK 17:17:17',
+      nameSw: 'NPK 17:17:17',
+      formula: '17N - 17P₂O₅ - 17K₂O',
+      purpose: 'Balanced berry swelling & uniform canopy vigor',
+      purposeSw: 'Kunenepisha matunda na kuboresha majani ya kahawa',
+      rateKgPerHa: npkRatePerHa,
+      totalKg: npkTotalKg,
+      bags50kg: Math.ceil(npkTotalKg / 50),
+      pricePerKgKes: 116, // KES 5,800 per bag
+      totalCostKes: npkTotalKg * 116,
+    },
+  ];
+
+  if (limeReq.isRequired) {
+    blends.push({
+      id: 'lime',
+      name: 'Agricultural Lime (CaCO₃)',
+      nameSw: 'Chokaa ya Kilimo (CaCO₃)',
+      formula: 'CaCO₃ (85% CCE)',
+      purpose: 'Soil de-acidification & calcium restoration',
+      purposeSw: 'Kupunguza tindikali na kurudisha kalsiamu udongoni',
+      rateKgPerHa: limeReq.rateKgPerHa,
+      totalKg: limeReq.totalLimeKg,
+      bags50kg: limeReq.bags50kg,
+      pricePerKgKes: 24, // KES 1,200 per bag
+      totalCostKes: limeReq.estimatedCostKes,
+    });
+  }
+
+  const totalInputCostKes = blends.reduce((sum, b) => sum + b.totalCostKes, 0);
+
+  return {
+    targetYieldBagsPerHa,
+    yieldAdjustmentFactor,
+    blends,
+    totalInputCostKes,
+    limeRequirement: limeReq,
+  };
+}
+

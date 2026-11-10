@@ -423,6 +423,10 @@ function RootLayout() {
                 options={{ headerShown: false, presentation: 'card' }}
               />
               <Stack.Screen
+                name="precision/index"
+                options={{ headerShown: false, presentation: 'card' }}
+              />
+              <Stack.Screen
                 name="crop-library"
                 options={{ headerShown: false, presentation: 'card' }}
               />

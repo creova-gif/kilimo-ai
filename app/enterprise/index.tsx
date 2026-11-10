@@ -56,6 +56,9 @@ import {
   Sliders,
   Check,
   Lock,
+  FlaskConical,
+  Bug,
+  Sprout,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -98,6 +101,9 @@ export default function EnterpriseSaaSWebScreen() {
   const generateTracesNtSubmissionXml = useEnterpriseStore((s) => s.generateTracesNtSubmissionXml);
   const validateLotPolygon = useEnterpriseStore((s) => s.validateLotPolygon);
   const exportDeliveriesCsv = useEnterpriseStore((s) => s.exportDeliveriesCsv);
+  const soilTelemetry = useEnterpriseStore((s) => s.soilTelemetry || []);
+  const diseaseIncidents = useEnterpriseStore((s) => s.diseaseIncidents || []);
+  const generateBulkFertilizerTender = useEnterpriseStore((s) => s.generateBulkFertilizerTender);
 
   // Active Navigation & Filters
   const [activeTab, setActiveTab] = useState<EnterpriseTab>('overview');
@@ -108,9 +114,14 @@ export default function EnterpriseSaaSWebScreen() {
   const [showEudrModal, setShowEudrModal] = useState(false);
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [showUnderwritingModal, setShowUnderwritingModal] = useState(false);
+  const [showTenderModal, setShowTenderModal] = useState(false);
   const [selectedGrowerForCredit, setSelectedGrowerForCredit] = useState<CoOpMember | null>(null);
   const [isDisbursing, setIsDisbursing] = useState(false);
   const [payoutDisbursedNotice, setPayoutDisbursedNotice] = useState<string | null>(null);
+
+  const currentTender = useMemo(() => {
+    return generateBulkFertilizerTender(activeOrgId);
+  }, [generateBulkFertilizerTender, activeOrgId, soilTelemetry]);
 
   // Active Organization Details
   const activeOrg = useMemo(
@@ -921,6 +932,281 @@ export default function EnterpriseSaaSWebScreen() {
             {/* VIEW 6: AGRONOMY & OUTTURN INTELLIGENCE */}
             {activeTab === 'agronomy' && (
               <View style={styles.viewSection}>
+                {/* Top Telemetry Stat Cards */}
+                <View style={styles.kpiGrid}>
+                  <GlassCard style={styles.kpiCard}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <FlaskConical size={16} color="#F59E0B" />
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ACIDIC PLOTS (pH &lt; 5.3)</Text>
+                    </View>
+                    <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
+                      {soilTelemetry.filter((s) => s.soilPh < 5.3).length} / {soilTelemetry.length}
+                    </Text>
+                    <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
+                      Inahitaji Chokaa (Lime Required)
+                    </Text>
+                  </GlassCard>
+
+                  <GlassCard style={styles.kpiCard}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <Sprout size={16} color={colors.primary} />
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>BULK FERTILIZER TENDER</Text>
+                    </View>
+                    <Text style={[styles.kpiValueBig, { color: colors.primary }]}>
+                      {currentTender.total50kgBags.toLocaleString()} <Text style={styles.kpiUnit}>Mifuko</Text>
+                    </Text>
+                    <Text style={[styles.kpiFooterNote, { color: colors.primary }]}>
+                      Okoa KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                    </Text>
+                  </GlassCard>
+
+                  <GlassCard style={styles.kpiCard}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <Bug size={16} color="#EF4444" />
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ACTIVE DISEASE CLUSTERS</Text>
+                    </View>
+                    <Text style={[styles.kpiValueBig, { color: '#EF4444' }]}>
+                      {diseaseIncidents.filter((i) => i.status === 'active').length} <Text style={styles.kpiUnit}>Eneo</Text>
+                    </Text>
+                    <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
+                      Kizuizi cha PHI kinazingatiwa
+                    </Text>
+                  </GlassCard>
+                </View>
+
+                {/* Bulk Input Procurement & SACCO Checkoff Card */}
+                <GlassCard style={styles.tenderPromoCard}>
+                  <View style={styles.tenderPromoHeader}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <Sprout size={18} color={colors.primary} />
+                        <Text style={[styles.tenderPromoTag, { color: colors.primary }]}>
+                          COOPERATIVE BULK PROCUREMENT TENDER
+                        </Text>
+                      </View>
+                      <Text style={[styles.tenderPromoTitle, { color: colors.text }]}>
+                        {currentTender.coopName}
+                      </Text>
+                      <Text style={[styles.tenderPromoSubtitle, { color: colors.textMute }]}>
+                        Tender #{currentTender.tenderId} • Mashamba {currentTender.totalMemberFarms} (Ha {currentTender.totalHectares})
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={[styles.tenderPromoBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => setShowTenderModal(true)}
+                    >
+                      <Text style={styles.tenderPromoBtnText}>Tazama Zabuni</Text>
+                      <ArrowUpRight size={14} color="#080A08" />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.tenderMetricsRow}>
+                    <View style={styles.tenderMetricCol}>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Bei ya Jumla (Wholesale)</Text>
+                      <Text style={[styles.tenderMetricVal, { color: colors.text }]}>
+                        KES {currentTender.totalWholesaleCostKes.toLocaleString()}
+                      </Text>
+                    </View>
+                    <View style={styles.tenderMetricCol}>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Bei ya Sokoni (Retail)</Text>
+                      <Text style={[styles.tenderMetricVal, { color: colors.textMute }]}>
+                        KES {currentTender.totalRetailCostKes.toLocaleString()}
+                      </Text>
+                    </View>
+                    <View style={styles.tenderMetricCol}>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>SACCO Mkopo (80%)</Text>
+                      <Text style={[styles.tenderMetricVal, { color: '#06B6D4' }]}>
+                        KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
+                      </Text>
+                    </View>
+                    <View style={styles.tenderMetricCol}>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Akiba ya Wakulima</Text>
+                      <Text style={[styles.tenderMetricVal, { color: colors.primary }]}>
+                        +KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                      </Text>
+                    </View>
+                  </View>
+                </GlassCard>
+
+                {/* Member Soil Telemetry & Liming Section */}
+                <View style={styles.tableHeaderRow}>
+                  <View>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                      Member Soil Acidity & VRA Telemetry
+                    </Text>
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      Vipimo vya udongo vya wanachama, tahadhari za chokaa (pH &lt; 5.3), na maagizo ya mbolea
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={[styles.openVraMobileBtn, { borderColor: colors.primary }]}
+                    onPress={() => router.push('/precision' as any)}
+                  >
+                    <Layers size={13} color={colors.primary} />
+                    <Text style={[styles.openVraMobileBtnText, { color: colors.primary }]}>
+                      Precision VRA Hub
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  {soilTelemetry.map((item) => {
+                    const isAcidic = item.soilPh < 5.3;
+                    return (
+                      <GlassCard key={item.id} style={styles.soilCard}>
+                        <View style={styles.soilCardHeader}>
+                          <View style={{ flex: 1 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                              <Text style={[styles.soilFarmerName, { color: colors.text }]}>
+                                {item.farmerName}
+                              </Text>
+                              <Text style={[styles.soilMemberNo, { color: colors.textMute }]}>
+                                #{item.memberNumber}
+                              </Text>
+                            </View>
+                            <Text style={[styles.soilMeta, { color: colors.textMute }]}>
+                              {item.crop.toUpperCase()} • Ekari {item.acreage} (Ha {item.hectares}) • Jaribio: {item.lastTestedDate}
+                            </Text>
+                          </View>
+
+                          <View
+                            style={[
+                              styles.soilPhBadge,
+                              { backgroundColor: isAcidic ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)' },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.soilPhBadgeText,
+                                { color: isAcidic ? '#EF4444' : '#10B981' },
+                              ]}
+                            >
+                              pH {item.soilPh} • {isAcidic ? 'Inahitaji Chokaa' : 'Safi (Optimal)'}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View style={styles.soilNutrientsRow}>
+                          <View style={styles.soilNutrientItem}>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Nitrojeni (N)</Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.nitrogenPpm} ppm</Text>
+                          </View>
+                          <View style={styles.soilNutrientItem}>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Fosforasi (P)</Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.phosphorusPpm} ppm</Text>
+                          </View>
+                          <View style={styles.soilNutrientItem}>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Potasiamu (K)</Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.potassiumPpm} ppm</Text>
+                          </View>
+                          <View style={styles.soilNutrientItem}>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Uozo (OM)</Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.organicMatterPct}%</Text>
+                          </View>
+                          <TouchableOpacity
+                            style={[styles.vraPillBtn, { backgroundColor: colors.primaryLight }]}
+                            onPress={() => router.push('/precision' as any)}
+                          >
+                            <Text style={[styles.vraPillBtnText, { color: colors.primary }]}>
+                              {item.vraSummary ? 'VRA Imetengenezwa' : 'Hesabu VRA'}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </GlassCard>
+                    );
+                  })}
+                </View>
+
+                {/* Active Outbreak Quarantine & Containment Section */}
+                <View style={styles.tableHeaderRow}>
+                  <View>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                      Active Disease Outbreak Surveillance (EU MRL Compliance)
+                    </Text>
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      Kufuatilia maambukizi ya kahawa na mahindi na tarehe za kuzuia kuvuna (Pre-Harvest Interval)
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ gap: 12 }}>
+                  {diseaseIncidents.map((inc) => (
+                    <GlassCard key={inc.id} style={styles.incidentCard}>
+                      <View style={styles.incidentHeader}>
+                        <View style={{ flex: 1 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Text style={[styles.incidentTitle, { color: colors.text }]}>
+                              {inc.diseaseName}
+                            </Text>
+                            <View
+                              style={[
+                                styles.severityBadge,
+                                {
+                                  backgroundColor:
+                                    inc.severity === 'CRITICAL'
+                                      ? 'rgba(239, 68, 68, 0.15)'
+                                      : inc.severity === 'HIGH'
+                                      ? 'rgba(245, 158, 11, 0.15)'
+                                      : 'rgba(59, 130, 246, 0.15)',
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.severityBadgeText,
+                                  {
+                                    color:
+                                      inc.severity === 'CRITICAL'
+                                        ? '#EF4444'
+                                        : inc.severity === 'HIGH'
+                                        ? '#F59E0B'
+                                        : '#3B82F6',
+                                  },
+                                ]}
+                              >
+                                {inc.severity} SEVERITY
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.incidentSub, { color: colors.textMute }]}>
+                            {inc.scientificName} • {inc.geoClusterZone} • Ekari {inc.affectedAcreage} (Mashamba {inc.affectedFarmsCount})
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.incidentBodyGrid}>
+                        <View style={styles.incidentBox}>
+                          <Text style={[styles.incidentBoxLabel, { color: '#EF4444' }]}>
+                            Uzuiaji wa Uvunaji (PHI Withholding)
+                          </Text>
+                          <Text style={[styles.incidentBoxText, { color: colors.text }]}>
+                            Siku {inc.preHarvestIntervalDays} (Hadi {inc.harvestWithholdingUntil}) ili kulinda viwango vya MRL vya Ulaya.
+                          </Text>
+                        </View>
+
+                        <View style={styles.incidentBox}>
+                          <Text style={[styles.incidentBoxLabel, { color: '#06B6D4' }]}>
+                            Itifaki ya Dawa (Chemical Protocol)
+                          </Text>
+                          <Text style={[styles.incidentBoxText, { color: colors.text }]}>
+                            {inc.chemicalTreatmentProtocol}
+                          </Text>
+                        </View>
+
+                        <View style={styles.incidentBox}>
+                          <Text style={[styles.incidentBoxLabel, { color: colors.primary }]}>
+                            Kudhibiti Kiasili (Organic Cultural Control)
+                          </Text>
+                          <Text style={[styles.incidentBoxText, { color: colors.text }]}>
+                            {inc.organicCulturalControl}
+                          </Text>
+                        </View>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+
+                {/* Regional Agronomy Facts Card */}
                 <GlassCard style={styles.agronomyCard}>
                   <Text style={[styles.sectionHeading, { color: colors.text }]}>
                     Regional Coffee Agronomy & Outturn Optimization
@@ -1165,6 +1451,147 @@ export default function EnterpriseSaaSWebScreen() {
               >
                 <Text style={[styles.modalCloseBtnText, { color: colors.text }]}>Funga</Text>
               </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        {/* BULK FERTILIZER TENDER MODAL */}
+        <Modal
+          visible={showTenderModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowTenderModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View
+              style={[
+                styles.modalCard,
+                {
+                  backgroundColor: isDark ? '#101410' : colors.card,
+                  borderColor: colors.border,
+                  maxHeight: '85%',
+                },
+              ]}
+            >
+              <View style={styles.modalHeader}>
+                <Sprout size={24} color={colors.primary} />
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Zabuni ya Pamoja ya Mbolea & Chokaa
+                </Text>
+                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
+                  Tender #{currentTender.tenderId} • {currentTender.coopName} ({currentTender.generatedDate})
+                </Text>
+              </View>
+
+              <ScrollView showsVerticalScrollIndicator={false} style={{ marginVertical: 12 }}>
+                <View style={{ gap: 10 }}>
+                  {currentTender.items.map((it) => (
+                    <View
+                      key={it.type}
+                      style={[
+                        styles.tenderItemCard,
+                        { backgroundColor: isDark ? '#151D16' : '#F6FBF7', borderColor: colors.border },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <View style={{ flex: 1, marginRight: 8 }}>
+                          <Text style={[styles.tenderItemTitle, { color: colors.text }]}>
+                            {it.name}
+                          </Text>
+                          <Text style={[styles.tenderItemPurpose, { color: colors.textMute }]}>
+                            {it.purpose}
+                          </Text>
+                        </View>
+                        <View style={styles.tenderItemBagsBadge}>
+                          <Text style={styles.tenderItemBagsText}>{it.bagCount50kg} Mifuko</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.tenderItemPriceRow}>
+                        <View>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Jumla (Wholesale)</Text>
+                          <Text style={[styles.tenderItemPriceVal, { color: colors.text }]}>
+                            KES {it.totalWholesaleCostKes.toLocaleString()}
+                          </Text>
+                        </View>
+                        <View>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Rejareja (Retail)</Text>
+                          <Text style={[styles.tenderItemPriceVal, { color: colors.textMute }]}>
+                            KES {it.totalRetailCostKes.toLocaleString()}
+                          </Text>
+                        </View>
+                        <View>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Akiba ya Wakulima</Text>
+                          <Text style={[styles.tenderItemPriceVal, { color: colors.primary }]}>
+                            +KES {it.totalSavingsKes.toLocaleString()}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                {/* Tender Aggregate Summary */}
+                <View
+                  style={[
+                    styles.tenderTotalBox,
+                    { backgroundColor: isDark ? '#19261C' : '#E8F5EB', borderColor: colors.primary },
+                  ]}
+                >
+                  <View style={styles.tenderTotalRow}>
+                    <Text style={[styles.tenderTotalLabel, { color: colors.text }]}>
+                      Jumla ya Mifuko (50kg bags):
+                    </Text>
+                    <Text style={[styles.tenderTotalValue, { color: colors.text }]}>
+                      {currentTender.total50kgBags.toLocaleString()} mifuko ({currentTender.totalHectares} ha)
+                    </Text>
+                  </View>
+                  <View style={styles.tenderTotalRow}>
+                    <Text style={[styles.tenderTotalLabel, { color: colors.text }]}>
+                      Gharama ya Jumla (Wholesale Total):
+                    </Text>
+                    <Text style={[styles.tenderTotalValue, { color: colors.text }]}>
+                      KES {currentTender.totalWholesaleCostKes.toLocaleString()}
+                    </Text>
+                  </View>
+                  <View style={styles.tenderTotalRow}>
+                    <Text style={[styles.tenderTotalLabel, { color: '#06B6D4' }]}>
+                      SACCO Checkoff Facility (80% Mkopo):
+                    </Text>
+                    <Text style={[styles.tenderTotalValue, { color: '#06B6D4' }]}>
+                      KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
+                    </Text>
+                  </View>
+                  <View style={styles.tenderTotalRow}>
+                    <Text style={[styles.tenderTotalLabel, { color: colors.primary }]}>
+                      Jumla ya Akiba ya Ushirika:
+                    </Text>
+                    <Text style={[styles.tenderTotalValue, { color: colors.primary }]}>
+                      KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              </ScrollView>
+
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+                <TouchableOpacity
+                  style={[styles.tenderShareBtn, { backgroundColor: colors.primary }]}
+                  onPress={() => {
+                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na Kilimo AI Enterprise.`;
+                    void Share.share({ message: msg });
+                  }}
+                >
+                  <Share2 size={16} color="#080A08" />
+                  <Text style={styles.tenderShareBtnText}>Shiriki Zabuni</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.modalCloseBtnInline, { borderColor: colors.border }]}
+                  onPress={() => setShowTenderModal(false)}
+                >
+                  <Text style={[styles.modalCloseBtnText, { color: colors.text }]}>Funga</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </Modal>
@@ -2126,5 +2553,267 @@ const styles = StyleSheet.create({
   creditFactorVal: {
     fontSize: 11,
     fontWeight: '700',
+  },
+  tenderPromoCard: {
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(58, 141, 82, 0.35)',
+  },
+  tenderPromoHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  tenderPromoTag: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  tenderPromoTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  tenderPromoSubtitle: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  tenderPromoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  tenderPromoBtnText: {
+    color: '#080A08',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  tenderMetricsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+  },
+  tenderMetricCol: {
+    flex: 1,
+    minWidth: 120,
+  },
+  tenderMetricLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  tenderMetricVal: {
+    fontSize: 13,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  openVraMobileBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  openVraMobileBtnText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  soilCard: {
+    padding: 14,
+    borderRadius: 12,
+    gap: 10,
+  },
+  soilCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  soilFarmerName: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  soilMemberNo: {
+    fontSize: 11,
+  },
+  soilMeta: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  soilPhBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  soilPhBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  soilNutrientsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 12,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  soilNutrientItem: {
+    minWidth: 64,
+  },
+  soilNutrientLabel: {
+    fontSize: 9,
+  },
+  soilNutrientValue: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  vraPillBtn: {
+    marginLeft: 'auto',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  vraPillBtnText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  incidentCard: {
+    padding: 14,
+    borderRadius: 12,
+    gap: 10,
+  },
+  incidentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  incidentTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  severityBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  severityBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  incidentSub: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  incidentBodyGrid: {
+    gap: 6,
+  },
+  incidentBox: {
+    backgroundColor: 'rgba(255,255,255,0.02)',
+    padding: 8,
+    borderRadius: 6,
+    gap: 2,
+  },
+  incidentBoxLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  incidentBoxText: {
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  tenderItemCard: {
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    gap: 8,
+  },
+  tenderItemTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  tenderItemPurpose: {
+    fontSize: 10,
+    marginTop: 2,
+    lineHeight: 14,
+  },
+  tenderItemBagsBadge: {
+    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  tenderItemBagsText: {
+    color: '#3A8D52',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  tenderItemPriceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  tenderItemPriceSub: {
+    fontSize: 9,
+  },
+  tenderItemPriceVal: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 1,
+  },
+  tenderTotalBox: {
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    gap: 6,
+    marginTop: 8,
+  },
+  tenderTotalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  tenderTotalLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  tenderTotalValue: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  tenderShareBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  tenderShareBtnText: {
+    color: '#080A08',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  modalCloseBtnInline: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

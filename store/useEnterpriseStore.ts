@@ -27,17 +27,101 @@ import {
   generateTracesNtSubmissionXml,
   InvalidGeometryError,
 } from '../lib/compliance/tracesXmlGenerator';
+import {
+  generateVraPrescription,
+  VraPrescriptionSummary,
+  GridSample,
+} from '../lib/precision/vraEngine';
 
 export type { EscrowContract, EscrowState, BankSettlementInstruction };
 export { NonCustodialEscrowMachine, InvalidStateTransitionError };
 export { generateTracesNtSubmissionXml, validatePlotPolygon, InvalidGeometryError };
 export type { GeoCoordinate, ProductionPlot, TracesDdsPackage };
+export { generateVraPrescription };
+export type { VraPrescriptionSummary, GridSample };
 
 export type OrgType = 'exporter' | 'cooperative' | 'factory';
 export type StaffRole = 'clerk' | 'treasurer' | 'exporter_staff' | 'board_member' | 'admin';
 export type CoffeeGrade = 'grade_1_cherry' | 'grade_2_cherry' | 'buni';
 export type ExportCoffeeGrade = 'AA' | 'AB' | 'PB' | 'C' | 'E';
 export type LotStatus = 'registered' | 'processing' | 'cupped' | 'ready_for_export' | 'shipped';
+
+// Regional Agronomy, Soil Telemetry & Bulk Input Procurement Types
+export interface MemberSoilTelemetry {
+  id: string;
+  memberNumber: string;
+  farmerName: string;
+  coopOrgId: string;
+  factoryId: string;
+  acreage: number; // in acres
+  hectares: number; // calculated / standard
+  crop: 'coffee' | 'tea' | 'maize' | 'avocado';
+  soilPh: number; // e.g. 4.8 to 6.8
+  nitrogenPpm: number; // e.g. 15 to 45 ppm
+  phosphorusPpm: number; // e.g. 8 to 35 ppm
+  potassiumPpm: number; // e.g. 80 to 220 ppm
+  organicMatterPct: number; // e.g. 2.1% to 4.5%
+  lastTestedDate: string;
+  status: 'optimal' | 'acidic_urgent' | 'nutrient_deficient' | 'leached';
+  vraSummary?: VraPrescriptionSummary;
+}
+
+export interface BulkFertilizerItem {
+  type: 'DAP' | 'CAN' | 'AGRICULTURAL_LIME' | 'NPK_17_17_17';
+  name: string;
+  purpose: string;
+  totalKgRequired: number;
+  bagCount50kg: number;
+  wholesalePricePerBagKes: number;
+  retailMarketPricePerBagKes: number;
+  totalWholesaleCostKes: number;
+  totalRetailCostKes: number;
+  totalSavingsKes: number;
+  saccoFinancingKes: number; // 80% SACCO checkoff credit
+}
+
+export interface BulkProcurementTender {
+  tenderId: string;
+  coopOrgId: string;
+  coopName: string;
+  generatedDate: string;
+  totalMemberFarms: number;
+  totalHectares: number;
+  items: BulkFertilizerItem[];
+  total50kgBags: number;
+  totalWholesaleCostKes: number;
+  totalRetailCostKes: number;
+  totalEstimatedSavingsKes: number;
+  saccoCreditAdvanceRequiredKes: number; // 80% SACCO checkoff credit facility
+  farmerCheckoffDepositKes: number; // 20% member deposit / checkoff reserve
+}
+
+export type DiseaseSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+export type IncidentStatus = 'active' | 'investigating' | 'contained' | 'resolved';
+
+export interface DiseaseOutbreakIncident {
+  id: string;
+  coopOrgId: string;
+  factoryId: string;
+  diseaseId: 'CBD' | 'CLR' | 'FALL_ARMYWORM' | 'COFFEE_STEM_BORER' | 'BACTERIAL_BLIGHT';
+  diseaseName: string;
+  scientificName: string;
+  crop: 'coffee' | 'maize' | 'tea';
+  severity: DiseaseSeverity;
+  status: IncidentStatus;
+  geoClusterZone: string;
+  latitude: number;
+  longitude: number;
+  affectedAcreage: number;
+  affectedFarmsCount: number;
+  firstReportedDate: string;
+  lastInspectionDate: string;
+  chemicalTreatmentProtocol: string;
+  organicCulturalControl: string;
+  preHarvestIntervalDays: number; // Pre-Harvest Interval (PHI) harvest withholding days
+  harvestWithholdingUntil: string;
+  containmentProtocol: string;
+}
 
 export interface PayoutBatchRecord {
   id: string;
@@ -501,6 +585,192 @@ export const INITIAL_ESCROW_CONTRACTS: EscrowContract[] = [
 
 export const INITIAL_SETTLEMENT_INSTRUCTIONS: BankSettlementInstruction[] = [];
 
+const WANJIKU_VRA_SAMPLES: GridSample[] = [
+  { cell_id: 'cell_wanjiku_01', lat: -0.553, lon: 36.947, ndvi: 0.72 },
+  { cell_id: 'cell_wanjiku_02', lat: -0.5532, lon: 36.9472, ndvi: 0.58 },
+  { cell_id: 'cell_wanjiku_03', lat: -0.5534, lon: 36.9474, ndvi: 0.4 },
+  { cell_id: 'cell_wanjiku_04', lat: -0.5536, lon: 36.9476, ndvi: 0.65 },
+];
+
+const KAMAU_VRA_SAMPLES: GridSample[] = [
+  { cell_id: 'cell_kamau_01', lat: -0.554, lon: 36.948, ndvi: 0.68 },
+  { cell_id: 'cell_kamau_02', lat: -0.5542, lon: 36.9482, ndvi: 0.48 },
+  { cell_id: 'cell_kamau_03', lat: -0.5544, lon: 36.9484, ndvi: 0.35 },
+  { cell_id: 'cell_kamau_04', lat: -0.5546, lon: 36.9486, ndvi: 0.52 },
+  { cell_id: 'cell_kamau_05', lat: -0.5548, lon: 36.9488, ndvi: 0.7 },
+];
+
+export const INITIAL_SOIL_TELEMETRY: MemberSoilTelemetry[] = [
+  {
+    id: 'soil-tel-01',
+    memberNumber: 'MBR-1042',
+    farmerName: 'Wanjiku Mwangi',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    acreage: 2.5,
+    hectares: 1.01,
+    crop: 'coffee',
+    soilPh: 4.8, // strongly acidic: triggers lime
+    nitrogenPpm: 16,
+    phosphorusPpm: 11, // deficient: triggers DAP
+    potassiumPpm: 95, // deficient: triggers NPK 17-17-17 booster
+    organicMatterPct: 2.3,
+    lastTestedDate: '2026-09-15',
+    status: 'acidic_urgent',
+    vraSummary: generateVraPrescription('farm-soil-01', 'coffee', WANJIKU_VRA_SAMPLES, 0.25),
+  },
+  {
+    id: 'soil-tel-02',
+    memberNumber: 'MBR-1043',
+    farmerName: 'Kamau Kariuki',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    acreage: 3.5,
+    hectares: 1.42,
+    crop: 'coffee',
+    soilPh: 5.2, // moderately acidic: triggers lime
+    nitrogenPpm: 22,
+    phosphorusPpm: 14,
+    potassiumPpm: 130,
+    organicMatterPct: 3.1,
+    lastTestedDate: '2026-09-20',
+    status: 'acidic_urgent',
+    vraSummary: generateVraPrescription('farm-soil-02', 'coffee', KAMAU_VRA_SAMPLES, 0.25),
+  },
+  {
+    id: 'soil-tel-03',
+    memberNumber: 'MBR-1044',
+    farmerName: 'Njeri Githinji',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    acreage: 1.8,
+    hectares: 0.73,
+    crop: 'coffee',
+    soilPh: 5.8, // optimal pH
+    nitrogenPpm: 28,
+    phosphorusPpm: 24,
+    potassiumPpm: 175,
+    organicMatterPct: 3.8,
+    lastTestedDate: '2026-10-02',
+    status: 'optimal',
+  },
+  {
+    id: 'soil-tel-04',
+    memberNumber: 'MBR-1045',
+    farmerName: 'Peter Njoroge',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    acreage: 2.2,
+    hectares: 0.89,
+    crop: 'coffee',
+    soilPh: 5.1,
+    nitrogenPpm: 19,
+    phosphorusPpm: 16,
+    potassiumPpm: 115,
+    organicMatterPct: 2.7,
+    lastTestedDate: '2026-10-05',
+    status: 'nutrient_deficient',
+  },
+  {
+    id: 'soil-tel-05',
+    memberNumber: 'MBR-1046',
+    farmerName: 'Grace Wangari',
+    coopOrgId: 'org-coop-02',
+    factoryId: 'org-mill-01',
+    acreage: 3.0,
+    hectares: 1.21,
+    crop: 'coffee',
+    soilPh: 4.9,
+    nitrogenPpm: 17,
+    phosphorusPpm: 12,
+    potassiumPpm: 105,
+    organicMatterPct: 2.5,
+    lastTestedDate: '2026-10-10',
+    status: 'acidic_urgent',
+  },
+];
+
+export const INITIAL_DISEASE_INCIDENTS: DiseaseOutbreakIncident[] = [
+  {
+    id: 'inc-cbd-01',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    diseaseId: 'CBD',
+    diseaseName: 'Coffee Berry Disease',
+    scientificName: 'Colletotrichum kahawae',
+    crop: 'coffee',
+    severity: 'HIGH',
+    status: 'active',
+    geoClusterZone: 'Gatugi North Ridge (Alt: 1,820m)',
+    latitude: -0.5532,
+    longitude: 36.9475,
+    affectedAcreage: 18.5,
+    affectedFarmsCount: 14,
+    firstReportedDate: '2026-10-18',
+    lastInspectionDate: '2026-10-23',
+    chemicalTreatmentProtocol:
+      'Foliar spray with Copper Oxychloride 50% WP (4 kg/ha) or Mancozeb 80% WP (2.5 kg/ha).',
+    organicCulturalControl:
+      'Aggressive de-suckering and canopy pruning to 40% light infiltration; destroy and bury mummified berries.',
+    preHarvestIntervalDays: 14,
+    harvestWithholdingUntil: '2026-11-06',
+    containmentProtocol:
+      'Quarantine cherry picking in affected blocks until 14-day Pre-Harvest Interval (PHI) clears to maintain EU MRL compliance.',
+  },
+  {
+    id: 'inc-clr-02',
+    coopOrgId: 'org-coop-01',
+    factoryId: 'org-mill-01',
+    diseaseId: 'CLR',
+    diseaseName: 'Coffee Leaf Rust',
+    scientificName: 'Hemileia vastatrix',
+    crop: 'coffee',
+    severity: 'MEDIUM',
+    status: 'investigating',
+    geoClusterZone: 'Chinga Dam Valley Slopes',
+    latitude: -0.562,
+    longitude: 36.953,
+    affectedAcreage: 12.0,
+    affectedFarmsCount: 8,
+    firstReportedDate: '2026-10-20',
+    lastInspectionDate: '2026-10-24',
+    chemicalTreatmentProtocol:
+      'Apply systemic Triadimefon (Bayleton 25 WP at 1 kg/ha) or protective Copper Hydroxide.',
+    organicCulturalControl:
+      'Introduce Trichoderma viride biological antagonist and apply fermented compost bio-slurry.',
+    preHarvestIntervalDays: 21,
+    harvestWithholdingUntil: '2026-11-14',
+    containmentProtocol:
+      'Restrict farm visitor foot traffic and disinfect pruning shears with 10% sodium hypochlorite solution.',
+  },
+  {
+    id: 'inc-faw-03',
+    coopOrgId: 'org-coop-02',
+    factoryId: 'org-mill-01',
+    diseaseId: 'FALL_ARMYWORM',
+    diseaseName: 'Fall Armyworm',
+    scientificName: 'Spodoptera frugiperda',
+    crop: 'maize',
+    severity: 'CRITICAL',
+    status: 'active',
+    geoClusterZone: 'Kagumoini Lower Buffer Flats',
+    latitude: -0.499,
+    longitude: 37.215,
+    affectedAcreage: 35.0,
+    affectedFarmsCount: 22,
+    firstReportedDate: '2026-10-21',
+    lastInspectionDate: '2026-10-25',
+    chemicalTreatmentProtocol:
+      'Targeted whorl drenching with Chlorantraniliprole 20% SC (Coragen) at 150ml/ha.',
+    organicCulturalControl:
+      'Push-pull intercropping with Silverleaf Desmodium and Napier grass border; deploy sex pheromone delta traps.',
+    preHarvestIntervalDays: 7,
+    harvestWithholdingUntil: '2026-11-01',
+    containmentProtocol:
+      'Community scouting sweep across contiguous 500m buffer strip to suppress larval migration.',
+  },
+];
+
 export function escapeCsvField(val: unknown): string {
   if (val === null || val === undefined) {
     return '';
@@ -530,6 +800,8 @@ interface EnterpriseState {
   payoutBatches: PayoutBatchRecord[];
   escrowContracts: EscrowContract[];
   settlementInstructions: BankSettlementInstruction[];
+  soilTelemetry: MemberSoilTelemetry[];
+  diseaseIncidents: DiseaseOutbreakIncident[];
   activeOrgId: string;
   activeFactoryId: string;
   activeRole: StaffRole;
@@ -624,6 +896,12 @@ interface EnterpriseState {
     readyForExportBags: number;
   };
 
+  // Agronomy & Outbreak Actions
+  addSoilTelemetry: (telemetry: MemberSoilTelemetry) => void;
+  recordDiseaseIncident: (incident: DiseaseOutbreakIncident) => void;
+  resolveDiseaseIncident: (incidentId: string) => void;
+  generateBulkFertilizerTender: (coopOrgId?: string) => BulkProcurementTender;
+
   resetToDefaults: () => void;
 }
 
@@ -637,6 +915,8 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       payoutBatches: INITIAL_BATCHES,
       escrowContracts: INITIAL_ESCROW_CONTRACTS,
       settlementInstructions: INITIAL_SETTLEMENT_INSTRUCTIONS,
+      soilTelemetry: INITIAL_SOIL_TELEMETRY,
+      diseaseIncidents: INITIAL_DISEASE_INCIDENTS,
       activeOrgId: 'org-coop-01',
       activeFactoryId: 'org-mill-01',
       activeRole: 'clerk',
@@ -1281,6 +1561,153 @@ ${polygonPoints}
         return updated;
       },
 
+      addSoilTelemetry: (telemetry) => {
+        set((state) => ({
+          soilTelemetry: [
+            telemetry,
+            ...state.soilTelemetry.filter((s) => s.id !== telemetry.id),
+          ],
+        }));
+      },
+
+      recordDiseaseIncident: (incident) => {
+        set((state) => ({
+          diseaseIncidents: [
+            incident,
+            ...state.diseaseIncidents.filter((i) => i.id !== incident.id),
+          ],
+        }));
+      },
+
+      resolveDiseaseIncident: (incidentId) => {
+        set((state) => ({
+          diseaseIncidents: state.diseaseIncidents.map((i) =>
+            i.id === incidentId ? { ...i, status: 'resolved' as const } : i
+          ),
+        }));
+      },
+
+      generateBulkFertilizerTender: (coopOrgId) => {
+        const targetOrgId = coopOrgId || get().activeOrgId;
+        const org = get().organizations.find((o) => o.id === targetOrgId);
+        const coopName = org?.name || 'Othaya Farmers Cooperative Society';
+
+        const coopSoilRecords = get().soilTelemetry.filter(
+          (s) => s.coopOrgId === targetOrgId
+        );
+        const recordsToUse = coopSoilRecords.length > 0 ? coopSoilRecords : get().soilTelemetry;
+
+        const totalMemberFarms = recordsToUse.length;
+        const totalHectares = Number(
+          recordsToUse.reduce((acc, r) => acc + (r.hectares || r.acreage * 0.4047), 0).toFixed(2)
+        );
+
+        // Demand calculations based on VRA and soil acidity
+        // DAP base ~75 kg/ha
+        const dapKg = Math.round(totalHectares * 75);
+        const dapBags = Math.ceil(dapKg / 50);
+        const dapWholesale = dapBags * 4800;
+        const dapRetail = dapBags * 6200;
+
+        // CAN base ~125 kg/ha
+        const canKg = Math.round(totalHectares * 125);
+        const canBags = Math.ceil(canKg / 50);
+        const canWholesale = canBags * 3400;
+        const canRetail = canBags * 4500;
+
+        // Agricultural Lime CaCO3 for acidic soils (pH < 5.3)
+        const acidicRecords = recordsToUse.filter((r) => r.soilPh < 5.3);
+        const acidicHectares = acidicRecords.reduce((acc, r) => acc + (r.hectares || r.acreage * 0.4047), 0);
+        const limeKg = Math.round(acidicHectares * 1200);
+        const limeBags = Math.ceil(limeKg / 50);
+        const limeWholesale = limeBags * 850;
+        const limeRetail = limeBags * 1200;
+
+        // NPK 17:17:17 base ~150 kg/ha
+        const npkKg = Math.round(totalHectares * 150);
+        const npkBags = Math.ceil(npkKg / 50);
+        const npkWholesale = npkBags * 4200;
+        const npkRetail = npkBags * 5600;
+
+        const items: BulkFertilizerItem[] = [
+          {
+            type: 'DAP',
+            name: 'DAP (18-46-0) High Phosphorus Basal Fertilizer',
+            purpose: 'Root establishment and early vegetative vigor for Arabica coffee and intercropped legumes.',
+            totalKgRequired: dapKg,
+            bagCount50kg: dapBags,
+            wholesalePricePerBagKes: 4800,
+            retailMarketPricePerBagKes: 6200,
+            totalWholesaleCostKes: dapWholesale,
+            totalRetailCostKes: dapRetail,
+            totalSavingsKes: dapRetail - dapWholesale,
+            saccoFinancingKes: Math.round(dapWholesale * 0.8),
+          },
+          {
+            type: 'CAN',
+            name: 'CAN (26% N) Calcium Ammonium Nitrate Top Dressing',
+            purpose: 'Post-flowering nitrogen boost without secondary soil acidification.',
+            totalKgRequired: canKg,
+            bagCount50kg: canBags,
+            wholesalePricePerBagKes: 3400,
+            retailMarketPricePerBagKes: 4500,
+            totalWholesaleCostKes: canWholesale,
+            totalRetailCostKes: canRetail,
+            totalSavingsKes: canRetail - canWholesale,
+            saccoFinancingKes: Math.round(canWholesale * 0.8),
+          },
+          {
+            type: 'AGRICULTURAL_LIME',
+            name: 'Agricultural Lime (CaCO₃ Calcium Carbonate)',
+            purpose: 'Acidity neutralizer for plots with pH < 5.3 to prevent aluminum toxicity and unlock fertilizer absorption.',
+            totalKgRequired: limeKg,
+            bagCount50kg: limeBags,
+            wholesalePricePerBagKes: 850,
+            retailMarketPricePerBagKes: 1200,
+            totalWholesaleCostKes: limeWholesale,
+            totalRetailCostKes: limeRetail,
+            totalSavingsKes: limeRetail - limeWholesale,
+            saccoFinancingKes: Math.round(limeWholesale * 0.8),
+          },
+          {
+            type: 'NPK_17_17_17',
+            name: 'NPK 17:17:17 Balanced Foliar & Granular Formulation',
+            purpose: 'Mid-season berry filling and vegetative replenishment.',
+            totalKgRequired: npkKg,
+            bagCount50kg: npkBags,
+            wholesalePricePerBagKes: 4200,
+            retailMarketPricePerBagKes: 5600,
+            totalWholesaleCostKes: npkWholesale,
+            totalRetailCostKes: npkRetail,
+            totalSavingsKes: npkRetail - npkWholesale,
+            saccoFinancingKes: Math.round(npkWholesale * 0.8),
+          },
+        ];
+
+        const total50kgBags = items.reduce((acc, it) => acc + it.bagCount50kg, 0);
+        const totalWholesaleCostKes = items.reduce((acc, it) => acc + it.totalWholesaleCostKes, 0);
+        const totalRetailCostKes = items.reduce((acc, it) => acc + it.totalRetailCostKes, 0);
+        const totalEstimatedSavingsKes = totalRetailCostKes - totalWholesaleCostKes;
+        const saccoCreditAdvanceRequiredKes = Math.round(totalWholesaleCostKes * 0.8);
+        const farmerCheckoffDepositKes = totalWholesaleCostKes - saccoCreditAdvanceRequiredKes;
+
+        return {
+          tenderId: `TND-${targetOrgId}-${Date.now().toString(36).toUpperCase()}`,
+          coopOrgId: targetOrgId,
+          coopName,
+          generatedDate: new Date().toISOString().split('T')[0],
+          totalMemberFarms,
+          totalHectares,
+          items,
+          total50kgBags,
+          totalWholesaleCostKes,
+          totalRetailCostKes,
+          totalEstimatedSavingsKes,
+          saccoCreditAdvanceRequiredKes,
+          farmerCheckoffDepositKes,
+        };
+      },
+
       resetToDefaults: () => {
         set({
           organizations: INITIAL_ORGS,
@@ -1290,6 +1717,8 @@ ${polygonPoints}
           payoutBatches: INITIAL_BATCHES,
           escrowContracts: INITIAL_ESCROW_CONTRACTS,
           settlementInstructions: INITIAL_SETTLEMENT_INSTRUCTIONS,
+          soilTelemetry: INITIAL_SOIL_TELEMETRY,
+          diseaseIncidents: INITIAL_DISEASE_INCIDENTS,
           activeOrgId: 'org-coop-01',
           activeFactoryId: 'org-mill-01',
           activeRole: 'clerk',

@@ -17,6 +17,8 @@ import {
   AlertTriangle,
   ShieldAlert,
   BookOpen,
+  FlaskConical,
+  ChevronRight,
 } from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -193,6 +195,63 @@ export default function SoilAnalysis() {
             </Text>
           )}
 
+          {/* Precision VRA Prescription Banner */}
+          <TouchableOpacity
+            style={[
+              styles.statusCard,
+              {
+                backgroundColor: isDark ? '#142918' : '#ECFDF5',
+                borderColor: colors.primary,
+                borderWidth: 1.5,
+                marginTop: 12,
+                marginBottom: 4,
+              },
+            ]}
+            onPress={() => router.push('/precision' as any)}
+            activeOpacity={0.85}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 10,
+                  backgroundColor: colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <FlaskConical size={22} color="#FFFFFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontSize: 15,
+                    fontFamily: 'Inter_700Bold',
+                    color: isDark ? '#A7F3D0' : '#065F46',
+                  }}
+                >
+                  {language === 'sw'
+                    ? 'Kipimo Halisi cha VRA & Mbolea'
+                    : 'Variable Rate Agronomy (VRA)'}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontFamily: 'Inter_400Regular',
+                    color: isDark ? '#6EE7B7' : '#047857',
+                    marginTop: 2,
+                  }}
+                >
+                  {language === 'sw'
+                    ? 'Hesabu kiasi kamili cha chokaa (CaCO3) na mbolea kwa kila kitalu cha shamba lako.'
+                    : 'Calculate exact agricultural lime (CaCO3) and fertilizer blends per estate block.'}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={colors.primary} />
+            </View>
+          </TouchableOpacity>
+
           {/* Recommendations */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             {isOffOptimal
@@ -214,12 +273,12 @@ export default function SoilAnalysis() {
                 }
                 desc={
                   language === 'sw'
-                    ? 'Chokaa cha kilimo (agri-lime) hupunguza asidi ya udongo. Kiasi halisi kinachohitajika hutegemea kina cha udongo wako — muulize mtaalamu wa kilimo kabla ya kuweka.'
-                    : 'Agricultural lime reduces soil acidity. The exact rate needed depends on your specific soil — confirm with a local agronomist before applying.'
+                    ? 'Chokaa cha kilimo (agri-lime) hupunguza asidi ya udongo. Pata mahesabu halisi ya mifuko kwa kila ekari kulingana na pH kupitia injini yetu ya VRA.'
+                    : 'Agricultural lime reduces soil acidity. Calculate exact bag requirements per acre calibrated to your soil pH with our VRA engine.'
                 }
                 imageUri="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=300&auto=format&fit=crop"
-                onPress={() => router.push('/consultations' as any)}
-                btnText={language === 'sw' ? 'Ongea na Mtaalamu' : 'Ask Agronomist'}
+                onPress={() => router.push('/precision' as any)}
+                btnText={language === 'sw' ? 'Hesabu VRA & Chokaa' : 'Calculate VRA Lime'}
               />
 
               <RecommendationItem

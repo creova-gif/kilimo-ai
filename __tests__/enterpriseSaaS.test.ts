@@ -366,4 +366,140 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       expect(csv).toContain('"SL28, SL34 & Ruiru 11"');
     });
   });
+
+  // =========================================================================
+  // 5. Agronomy Telemetry, Disease Surveillance & Bulk Procurement Tender Engine
+  // =========================================================================
+  describe('Agronomy Telemetry, Disease Surveillance & Bulk Procurement', () => {
+    test('initializes with seed soil telemetry and calculates acidic plots requiring lime', () => {
+      const store = useEnterpriseStore.getState();
+      const telemetry = store.soilTelemetry;
+      expect(telemetry.length).toBeGreaterThanOrEqual(4);
+
+      // Verify acidic plots (pH < 5.3) trigger liming status
+      const acidicPlots = telemetry.filter((t) => t.soilPh < 5.3);
+      expect(acidicPlots.length).toBeGreaterThan(0);
+      acidicPlots.forEach((plot) => {
+        expect(['acidic_urgent', 'nutrient_deficient']).toContain(plot.status);
+      });
+
+      // Verify adding a new telemetry entry
+      store.addSoilTelemetry({
+        id: 'soil-tel-99',
+        memberNumber: 'MBR-2099',
+        farmerName: 'Grace Njeri',
+        coopOrgId: 'org-coop-01',
+        factoryId: 'org-mill-01',
+        acreage: 2.0,
+        hectares: 0.81,
+        crop: 'coffee',
+        soilPh: 4.6,
+        nitrogenPpm: 15,
+        phosphorusPpm: 10,
+        potassiumPpm: 90,
+        organicMatterPct: 2.2,
+        lastTestedDate: '2026-11-10',
+        status: 'acidic_urgent',
+      });
+
+      const updated = useEnterpriseStore.getState().soilTelemetry;
+      const added = updated.find((t) => t.memberNumber === 'MBR-2099');
+      expect(added).toBeDefined();
+      expect(added?.soilPh).toBe(4.6);
+      expect(added?.status).toBe('acidic_urgent');
+    });
+
+    test('manages disease outbreak incidents and containment tracking with Pre-Harvest Intervals', () => {
+      const store = useEnterpriseStore.getState();
+      const initialIncidents = store.diseaseIncidents;
+      expect(initialIncidents.length).toBeGreaterThanOrEqual(3);
+
+      const activeIncidents = initialIncidents.filter((i) => i.status === 'active');
+      expect(activeIncidents.length).toBeGreaterThan(0);
+
+      // Verify Pre-Harvest Interval (PHI) compliance tracking
+      const cbdIncident = initialIncidents.find((i) => i.diseaseName.includes('Coffee Berry Disease'));
+      expect(cbdIncident).toBeDefined();
+      expect(cbdIncident?.preHarvestIntervalDays).toBe(14);
+      expect(cbdIncident?.chemicalTreatmentProtocol).toContain('Copper Oxychloride');
+
+      // Record a new disease incident
+      store.recordDiseaseIncident({
+        id: 'inc-test-01',
+        coopOrgId: 'org-coop-01',
+        factoryId: 'org-mill-01',
+        diseaseId: 'BACTERIAL_BLIGHT',
+        diseaseName: 'Coffee Bacterial Blight',
+        scientificName: 'Pseudomonas syringae pv. garcae',
+        crop: 'coffee',
+        severity: 'HIGH',
+        status: 'active',
+        geoClusterZone: 'Tetu West Ridge',
+        latitude: -0.56,
+        longitude: 36.94,
+        affectedAcreage: 8.5,
+        affectedFarmsCount: 6,
+        firstReportedDate: '2026-11-01',
+        lastInspectionDate: '2026-11-08',
+        chemicalTreatmentProtocol: 'Copper Oxychloride 50% WP (14d withholding)',
+        organicCulturalControl: 'Sterilize pruning tools',
+        preHarvestIntervalDays: 14,
+        harvestWithholdingUntil: '2026-11-22',
+        containmentProtocol: 'Quarantine infected block',
+      });
+
+      const withNew = useEnterpriseStore.getState().diseaseIncidents;
+      const newlyAdded = withNew.find((i) => i.diseaseName.includes('Bacterial Blight'));
+      expect(newlyAdded).toBeDefined();
+      expect(newlyAdded?.status).toBe('active');
+      expect(newlyAdded?.affectedAcreage).toBe(8.5);
+
+      // Resolve incident
+      if (newlyAdded) {
+        store.resolveDiseaseIncident(newlyAdded.id);
+        const resolved = useEnterpriseStore
+          .getState()
+          .diseaseIncidents.find((i) => i.id === newlyAdded.id);
+        expect(resolved?.status).toBe('resolved');
+      }
+    });
+
+    test('generates bulk cooperative fertilizer tender with wholesale savings and 80% SACCO credit advance', () => {
+      const store = useEnterpriseStore.getState();
+      const tender = store.generateBulkFertilizerTender('org-coop-01');
+
+      expect(tender.coopOrgId).toBe('org-coop-01');
+      expect(tender.tenderId).toMatch(/^TND-/);
+      expect(tender.items.length).toBe(4);
+
+      // 4 blended inputs: DAP, CAN, CaCO3 Lime, NPK 17:17:17
+      const itemTypes = tender.items.map((it) => it.type);
+      expect(itemTypes).toContain('DAP');
+      expect(itemTypes).toContain('CAN');
+      expect(itemTypes).toContain('AGRICULTURAL_LIME');
+      expect(itemTypes).toContain('NPK_17_17_17');
+
+      // Check positive quantities
+      expect(tender.total50kgBags).toBeGreaterThan(0);
+
+      // Wholesale pricing must yield real savings over retail
+      expect(tender.totalWholesaleCostKes).toBeLessThan(tender.totalRetailCostKes);
+      expect(tender.totalEstimatedSavingsKes).toBe(
+        tender.totalRetailCostKes - tender.totalWholesaleCostKes
+      );
+      expect(tender.totalEstimatedSavingsKes).toBeGreaterThan(0);
+
+      // SACCO 80% Checkoff advance facility contract
+      const expectedSaccoAdvance = Math.round(tender.totalWholesaleCostKes * 0.8);
+      expect(tender.saccoCreditAdvanceRequiredKes).toBe(expectedSaccoAdvance);
+
+      // Per-item cost consistency
+      tender.items.forEach((item) => {
+        expect(item.totalWholesaleCostKes).toBe(item.bagCount50kg * item.wholesalePricePerBagKes);
+        expect(item.totalRetailCostKes).toBe(item.bagCount50kg * item.retailMarketPricePerBagKes);
+        expect(item.totalSavingsKes).toBe(item.totalRetailCostKes - item.totalWholesaleCostKes);
+        expect(item.wholesalePricePerBagKes).toBeLessThan(item.retailMarketPricePerBagKes);
+      });
+    });
+  });
 });

@@ -16,8 +16,8 @@ describe('Ed25519 Waybill Signer & Offline QR Verifier', () => {
     coop_id: 'coop_kilimanjaro_01',
     dispatcher_id: 'clerk_mwangi_09',
     dispatcher_pk: '',
-    timestamp: 1794110400,
-    expiry: 1794196800, // +24 hours
+    timestamp: Math.floor(Date.now() / 1000),
+    expiry: Math.floor(Date.now() / 1000) + 86400, // +24 hours
     lot_ids: ['lot_cff_2026_001', 'lot_cff_2026_002'],
     crop: 'coffee_arabica',
     grade: 'AA',
