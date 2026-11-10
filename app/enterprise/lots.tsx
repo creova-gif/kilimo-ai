@@ -30,6 +30,7 @@ import {
   Sparkles,
   Award,
   X,
+  Radio,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
@@ -37,6 +38,11 @@ import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore, SourcedLot, LotStatus } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import {
+  CopernicusEudrAuditModal,
+  buildTracesPackageForLot,
+} from '../../components/enterprise/CopernicusEudrAuditModal';
+import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
 
 export default function EnterpriseLotsScreen() {
   const router = useRouter();
@@ -51,6 +57,7 @@ export default function EnterpriseLotsScreen() {
 
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'all' | LotStatus>('all');
   const [selectedLotForCert, setSelectedLotForCert] = useState<SourcedLot | null>(null);
+  const [selectedLotForAudit, setSelectedLotForAudit] = useState<SourcedLot | null>(null);
 
   const summary = useMemo(() => getExportLotsSummary(), [getExportLotsSummary, lots]);
 
@@ -63,6 +70,17 @@ export default function EnterpriseLotsScreen() {
     if (selectedStatusFilter === 'all') return lots;
     return lots.filter((l) => l.status === selectedStatusFilter);
   }, [lots, selectedStatusFilter]);
+
+  const handleExportTracesXml = (lot: SourcedLot) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const ddsPackage = buildTracesPackageForLot(lot);
+    const xml = generateTracesNtXml(ddsPackage);
+
+    Share.share({
+      title: `TRACES-NT-${lot.lotNumber}.xml`,
+      message: xml,
+    }).catch(() => {});
+  };
 
   const handleShareCertificate = async (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -373,29 +391,58 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                 </View>
 
-                {/* Action Button: Assemble Digital Certificate */}
-                <TouchableOpacity
-                  style={[
-                    styles.viewCertBtn,
-                    {
-                      backgroundColor: isDark ? 'rgba(34,209,90,0.12)' : 'rgba(46,111,64,0.1)',
-                      borderColor: 'rgba(34,209,90,0.3)',
-                    },
-                  ]}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setSelectedLotForCert(lot);
-                  }}
-                  accessibilityLabel="Fungua Cheti cha Asili na EUDR"
-                  accessibilityRole="button"
-                >
-                  <FileCheck2 size={16} color="#22d15a" />
-                  <Text style={styles.viewCertBtnText}>
-                    {language === 'sw'
-                      ? 'Angalia Cheti cha Asili & EUDR'
-                      : 'View Certificate of Origin & EUDR'}
-                  </Text>
-                </TouchableOpacity>
+                {/* Actions: Radar Audit & Certificate */}
+                <View style={styles.lotActionsCol}>
+                  <TouchableOpacity
+                    style={[
+                      styles.radarAuditBtn,
+                      {
+                        backgroundColor: '#22d15a',
+                      },
+                    ]}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setSelectedLotForAudit(lot);
+                    }}
+                    accessibilityLabel={
+                      language === 'sw'
+                        ? 'Ukaguzi wa Satelaiti EUDR'
+                        : 'Sentinel-2 Radar Audit'
+                    }
+                    accessibilityRole="button"
+                    testID={`radar-audit-btn-${lot.id}`}
+                  >
+                    <Radio size={16} color="#080A08" />
+                    <Text style={styles.radarAuditBtnText}>
+                      {language === 'sw'
+                        ? 'Ukaguzi wa Satelaiti EUDR'
+                        : 'Sentinel-2 Radar Audit'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.viewCertBtn,
+                      {
+                        backgroundColor: isDark ? 'rgba(34,209,90,0.12)' : 'rgba(46,111,64,0.1)',
+                        borderColor: 'rgba(34,209,90,0.3)',
+                      },
+                    ]}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setSelectedLotForCert(lot);
+                    }}
+                    accessibilityLabel="Fungua Cheti cha Asili na EUDR"
+                    accessibilityRole="button"
+                  >
+                    <FileCheck2 size={16} color="#22d15a" />
+                    <Text style={styles.viewCertBtnText}>
+                      {language === 'sw'
+                        ? 'Angalia Cheti cha Asili & EUDR'
+                        : 'View Certificate of Origin & EUDR'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </GlassCard>
             );
           })}
@@ -587,6 +634,14 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
           </View>
         </Modal>
       ) : null}
+
+      {/* Sentinel-2 EUDR Deforestation Radar Modal */}
+      <CopernicusEudrAuditModal
+        visible={!!selectedLotForAudit}
+        onClose={() => setSelectedLotForAudit(null)}
+        lot={selectedLotForAudit}
+        onExportTracesXml={handleExportTracesXml}
+      />
     </PageScaffold>
   );
 }
@@ -834,6 +889,24 @@ const styles = StyleSheet.create({
   },
   eudrCoordinatesText: {
     fontSize: 11,
+  },
+
+  lotActionsCol: {
+    gap: 8,
+  },
+  radarAuditBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 14,
+    minHeight: 46,
+  },
+  radarAuditBtnText: {
+    color: '#080A08',
+    fontSize: 13,
+    fontWeight: '800',
   },
 
   viewCertBtn: {

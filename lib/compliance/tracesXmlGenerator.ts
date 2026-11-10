@@ -148,3 +148,4 @@ export function generateTracesDdsXml(dds: TracesDdsPackage): string {
  * Alias conforming to enterprise TRACES-NT submission terminology.
  */
 export const generateTracesNtSubmissionXml = generateTracesDdsXml;
+export const generateTracesNtXml = generateTracesDdsXml;

@@ -24,6 +24,8 @@ import {
   Headphones,
   Volume2,
   Wand2,
+  Bug,
+  ChevronRight,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
@@ -51,6 +53,7 @@ import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
+import { OfflineVoiceAgronomyModal } from '../components/voice/OfflineVoiceAgronomyModal';
 
 const { width: SW } = Dimensions.get('window');
 const PRIMARY = '#2E6F40';
@@ -326,6 +329,7 @@ export default function AiVoiceScreen() {
   // working in app/(tabs)/ai.tsx, rather than maintaining a second,
   // independent (and fake) implementation of the same feature.
   const [voiceState, setVoiceState] = useState<VoiceState>('IDLE');
+  const [offlineModalVisible, setOfflineModalVisible] = useState(false);
   const recording = voiceState === 'LISTENING';
   const processing = voiceState === 'PROCESSING';
   const [messages, setMessages] = useState<Message[]>([]);
@@ -591,6 +595,46 @@ export default function AiVoiceScreen() {
           </View>
         </Animated.View>
 
+        {/* ── Offline Voice Agronomy Action Pill ── */}
+        <View style={S.offlineBar}>
+          <TouchableOpacity
+            testID="offline-voice-agronomy-btn"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setOfflineModalVisible(true);
+            }}
+            activeOpacity={0.8}
+            style={[
+              S.offlineBtn,
+              {
+                backgroundColor: isDark ? 'rgba(58, 141, 82, 0.14)' : 'rgba(46, 111, 64, 0.08)',
+                borderColor: `${PRIMARY}40`,
+              },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={
+              language === 'sw'
+                ? 'Utambuzi wa Wadudu Nje ya Mtandao'
+                : 'Offline Pest Diagnosis'
+            }
+          >
+            <View style={S.offlineBtnLeft}>
+              <Bug size={14} color={PRIMARY} />
+              <Text style={[S.offlineBtnText, { color: colors.text }]}>
+                {language === 'sw'
+                  ? 'Utambuzi wa Wadudu Nje ya Mtandao'
+                  : 'Offline Pest Diagnosis'}
+              </Text>
+            </View>
+            <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
+              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
+                {language === 'sw' ? 'Mti wa Maamuzi' : 'Decision Tree'}
+              </Text>
+              <ChevronRight size={12} color={PRIMARY} />
+            </View>
+          </TouchableOpacity>
+        </View>
+
         {/* ── Transcript ── */}
         <ScrollView
           ref={scrollRef}
@@ -756,6 +800,11 @@ export default function AiVoiceScreen() {
                   : 'Tap to start speaking'}
           </Text>
         </View>
+
+        <OfflineVoiceAgronomyModal
+          visible={offlineModalVisible}
+          onClose={() => setOfflineModalVisible(false)}
+        />
       </SafeAreaView>
     </View>
   );
@@ -984,5 +1033,39 @@ const S = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 40,
     paddingBottom: 4,
+  },
+  offlineBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  offlineBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  offlineBtnLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  offlineBtnText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+  },
+  offlineBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  offlineBadgeText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 10,
   },
 });

@@ -32,6 +32,8 @@ import {
   Layers,
   CheckCircle2,
   Lock,
+  Building2,
+  Zap,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -39,6 +41,7 @@ import { useKilimoStore } from '../../store/useKilimoStore';
 import PageScaffold from '../../components/PageScaffold';
 import { AgroIdPassportCard } from '../../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../../components/waybill/WaybillVerificationModal';
+import { SaccoPreQualificationModal } from '../../components/agroid/SaccoPreQualificationModal';
 import {
   calculateAgroIdScore,
   getDefaultCreditProfile,
@@ -67,6 +70,7 @@ export default function AgroIdScreen() {
   const [selectedWaybill, setSelectedWaybill] = useState<SignedWaybill | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [signedWaybills, setSignedWaybills] = useState<SignedWaybill[]>([]);
+  const [showSaccoModal, setShowSaccoModal] = useState(false);
 
   // Generate deterministic signed waybills for demonstration
   useEffect(() => {
@@ -182,6 +186,61 @@ export default function AgroIdScreen() {
           }}
         />
 
+        {/* Prominent CTA Card: SACCO Pre-Qualification */}
+        <TouchableOpacity
+          testID="sacco-prequalification-cta-btn"
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setShowSaccoModal(true);
+          }}
+          activeOpacity={0.88}
+          style={styles.saccoCtaCard}
+          accessibilityRole="button"
+          accessibilityLabel="Omba Mkopo wa SACCO (Input Loan Pre-Qualification)"
+        >
+          <View style={styles.saccoCtaTopRow}>
+            <View style={styles.saccoIconCircle}>
+              <Building2 size={20} color="#22d15a" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.saccoBadgeRow}>
+                <Zap size={11} color="#22d15a" />
+                <Text style={styles.saccoBadgeText}>
+                  {sw ? 'HAKIKI NDANI YA 60s' : '60-SECOND INSTANT EVALUATION'}
+                </Text>
+              </View>
+              <Text style={styles.saccoCtaTitle}>
+                Omba Mkopo wa SACCO (Input Loan Pre-Qualification)
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#22d15a" />
+          </View>
+
+          <Text style={styles.saccoCtaSubtitle}>
+            {sw
+              ? 'Hakiki ustahiki wako wa mkopo wa pembejeo, vifaa vya umwagiliaji na pampu za jua bila dhamana ya ardhi.'
+              : 'Pre-qualify in 60s for seasonal inputs, irrigation, and solar equipment with off-taker harvest deduction.'}
+          </Text>
+
+          <View style={styles.saccoCtaFooter}>
+            <View style={styles.saccoFeaturePill}>
+              <Text style={styles.saccoFeatureText}>
+                {sw ? '0 TZS Kipindi cha Ukuaji' : '0 TZS Grace Period'}
+              </Text>
+            </View>
+            <View style={styles.saccoFeaturePill}>
+              <Text style={styles.saccoFeatureText}>
+                {sw ? 'Makato Wakati wa Mavuno' : 'Wet Mill Deduction'}
+              </Text>
+            </View>
+            <View style={styles.saccoFeaturePill}>
+              <Text style={styles.saccoFeatureText}>
+                {sw ? 'Tokeni ya SHA-256' : 'SHA-256 Token'}
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+
         {/* Section: Signed Digital Transit Waybills */}
         <View style={styles.waybillsSection}>
           <View style={styles.sectionHeaderRow}>
@@ -288,6 +347,15 @@ export default function AgroIdScreen() {
             language={language}
           />
         )}
+
+        {/* Modal for SACCO Loan Pre-Qualification */}
+        <SaccoPreQualificationModal
+          visible={showSaccoModal}
+          onClose={() => setShowSaccoModal(false)}
+          farmerProfile={defaultProfile}
+          agroIdResult={scoreResult}
+          language={language}
+        />
       </View>
     </PageScaffold>
   );
@@ -298,6 +366,77 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     gap: 18,
+  },
+  saccoCtaCard: {
+    backgroundColor: '#0A1D11',
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#22d15a',
+    padding: 16,
+    gap: 12,
+    shadowColor: '#22d15a',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  saccoCtaTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  saccoIconCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(34, 209, 90, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(34, 209, 90, 0.4)',
+  },
+  saccoBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 2,
+  },
+  saccoBadgeText: {
+    fontSize: 10,
+    fontFamily: 'Inter_800ExtraBold',
+    color: '#22d15a',
+    letterSpacing: 0.6,
+  },
+  saccoCtaTitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_800ExtraBold',
+    color: '#FCFBF7',
+    lineHeight: 19,
+  },
+  saccoCtaSubtitle: {
+    fontSize: 11,
+    fontFamily: 'Inter_500Medium',
+    color: 'rgba(252, 251, 247, 0.75)',
+    lineHeight: 16,
+  },
+  saccoCtaFooter: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingTop: 4,
+  },
+  saccoFeaturePill: {
+    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(34, 209, 90, 0.25)',
+  },
+  saccoFeatureText: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    color: '#22d15a',
   },
   waybillsSection: {
     gap: 12,
