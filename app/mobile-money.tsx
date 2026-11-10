@@ -140,7 +140,6 @@ const pt = StyleSheet.create({
 });
 
 export default function MobileMoneyScreen() {
-  const isDemoMode = useKilimoStore((st) => st.isDemoMode);
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -411,20 +410,18 @@ export default function MobileMoneyScreen() {
                     balanceTZS/mpesaPhone/lastTransaction, no ledger) — SAMPLE_TXNS
                     below is illustrative only and must never be mistaken for the
                     user's real M-Pesa/Airtel history. */}
-                {isDemoMode && (
-                  <View
-                    style={{
-                      paddingHorizontal: 6,
-                      paddingVertical: 2,
-                      borderRadius: 6,
-                      backgroundColor: '#f59e0b22',
-                    }}
-                  >
-                    <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#b45309' }}>
-                      {language === 'sw' ? 'MFANO' : 'SAMPLE'}
-                    </Text>
-                  </View>
-                )}
+                <View
+                  style={{
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 6,
+                    backgroundColor: '#f59e0b22',
+                  }}
+                >
+                  <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#b45309' }}>
+                    {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+                  </Text>
+                </View>
               </View>
               <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions' as any)}>
                 <Text style={[s.seeAll, { color: colors.primary }]}>
@@ -433,14 +430,7 @@ export default function MobileMoneyScreen() {
               </TouchableOpacity>
             </View>
             <View style={{ paddingHorizontal: 16, gap: 8 }}>
-              {!isDemoMode && (
-                <Text style={{ color: colors.textMute, fontSize: 14, paddingVertical: 8 }}>
-                  {language === 'sw'
-                    ? 'Hakuna miamala bado. Historia halisi itaonekana baada ya kuunganisha akaunti.'
-                    : 'No transactions yet. Real history appears once an account is linked.'}
-                </Text>
-              )}
-              {(isDemoMode ? SAMPLE_TXNS : []).map((t, i) => (
+              {SAMPLE_TXNS.map((t, i) => (
                 <Animated.View key={t.id} entering={FadeInDown.delay(i * 40).springify()}>
                   <View
                     style={[s.txnRow, { backgroundColor: colors.card, borderColor: colors.border }]}

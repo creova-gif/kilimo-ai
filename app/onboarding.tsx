@@ -57,8 +57,7 @@ import { useKilimoStore, FarmProfile, AppLanguage } from '../store/useKilimoStor
 import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/access';
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
-import { invokeAuthedFunction, getSupabase } from '../lib/supabase';
-import { DEMO_LABELS } from '../lib/demo/demoData';
+import { invokeAuthedFunction } from '../lib/supabase';
 import { useTheme } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
@@ -184,7 +183,7 @@ const COPY = {
       title: 'Shamba lako',
       subtitle: 'Hii inaboresha mapendekezo ya AI.',
       name: 'Jina lako kamili',
-      namePh: 'Jina na jina la ukoo',
+      namePh: 'k.m. Justin Mafie',
       region: 'Mkoa',
       crops: 'Mazao makuu (1–4)',
       size: 'Ukubwa wa shamba (ekari)',
@@ -224,7 +223,7 @@ const COPY = {
       title: 'Your Farm',
       subtitle: 'This sharpens your AI recommendations.',
       name: 'Full name',
-      namePh: 'First and last name',
+      namePh: 'e.g. Justin Mafie',
       region: 'Region',
       crops: 'Primary crops (1–4)',
       size: 'Farm size (acres)',
@@ -443,31 +442,6 @@ export default function OnboardingWizard() {
       businessLicense: idType === 'license' ? enteredId : undefined,
     } as any;
     setAgroId(newProfile);
-
-    // Save the farm profile server-side so rag-chat has context and the profile
-    // survives a reinstall (best-effort; edit-profile can re-sync).
-    try {
-      const sb = getSupabase();
-      const { data: sess } = (await sb?.auth.getSession()) ?? { data: null };
-      const uid = sess?.session?.user?.id;
-      if (sb && uid) {
-        await sb.from('farmer_profiles').upsert({
-          user_id: uid,
-          name,
-          role,
-          region,
-          primary_crops: crops,
-          farm_size_acres: parseFloat(acres) || 0,
-          main_activity: activity,
-          has_livestock: hasLivestock,
-          has_irrigation: hasIrrigation,
-          language: lang,
-          updated_at: new Date().toISOString(),
-        });
-      }
-    } catch {
-      /* non-blocking */
-    }
 
     // File the KYC verification with the backend (best-effort, offline-safe).
     if (enteredId) {
@@ -695,8 +669,6 @@ export default function OnboardingWizard() {
 // Step 0 — Welcome Redesigned
 // ─────────────────────────────────────────────────────────────
 function WelcomeStep({ lang, setLang, onNext }: any) {
-  const router = useRouter();
-  const enterDemoMode = useKilimoStore((st) => st.enterDemoMode);
   const { colors, isDark } = useTheme();
   const s = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
@@ -769,22 +741,6 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
               <ChevronRight size={20} color="#0a3d18" strokeWidth={2.5} />
             </View>
           </View>
-        </TouchableOpacity>
-
-        {/* Opt-in demo: sample data only, labelled on every screen, never synced. */}
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.selectionAsync();
-            enterDemoMode();
-            router.replace('/');
-          }}
-          activeOpacity={0.8}
-          style={s.demoBypassBtn}
-          accessibilityRole="button"
-          accessibilityLabel={DEMO_LABELS.enter[lang as 'sw' | 'en']}
-          accessibilityHint={DEMO_LABELS.enterHint[lang as 'sw' | 'en']}
-        >
-          <Text style={s.demoBypassText}>{DEMO_LABELS.enter[lang as 'sw' | 'en']}</Text>
         </TouchableOpacity>
       </View>
     </View>

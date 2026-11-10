@@ -23,6 +23,7 @@
     "node_modules",
     "supabase/functions",
     "artifacts",
-    "scripts"
+    "scripts",
+    "vendor"
   ]
 }

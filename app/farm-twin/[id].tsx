@@ -261,27 +261,7 @@ export default function ScenarioEditor() {
     else router.replace('/farm-twin');
   }
 
-  if (!scenario) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.background,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <Text style={{ color: colors.text, fontSize: 22 }}>Scenario Not Found</Text>
-        <TouchableOpacity
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/farm-twin'))}
-          style={{ marginTop: 20 }}
-          accessibilityRole="button"
-        >
-          <Text style={{ color: colors.primary, fontWeight: '700' }}>Go Back</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  if (!scenario) return null;
 
   const maxCost = Math.max(
     output.costBreakdown.seed,

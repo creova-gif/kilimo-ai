@@ -148,20 +148,7 @@ export interface LedgerEntry {
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
-export interface FarmDataSnapshot {
-  livestock: LivestockAnimal[];
-  inventory: InventoryItem[];
-  insurance: InsurancePolicy[];
-  suppliers: InputSupplier[];
-  orders: InputOrder[];
-  groups: PeerGroup[];
-  posts: PeerPost[];
-  experts: Expert[];
-  consultations: Consultation[];
-  ledger: LedgerEntry[];
-}
-
-interface FarmDataState extends FarmDataSnapshot {
+interface FarmDataState {
   // Collections
   livestock: LivestockAnimal[];
   inventory: InventoryItem[];
@@ -173,12 +160,6 @@ interface FarmDataState extends FarmDataSnapshot {
   experts: Expert[];
   consultations: Consultation[];
   ledger: LedgerEntry[];
-  /** Saved real/local collections while the opt-in demo session is active. */
-  demoSnapshot: FarmDataSnapshot | null;
-
-  // Demo lifecycle
-  enterDemoSession: () => void;
-  exitDemoSession: () => void;
 
   // Livestock
   addAnimal: (a: Omit<LivestockAnimal, 'id'>) => void;
@@ -530,242 +511,6 @@ const SEED_CONSULTATIONS: Consultation[] = [];
 // transactions that never happened.
 const SEED_LEDGER: LedgerEntry[] = [];
 
-const DEMO_PREFIX = 'demo_';
-
-const copyCollections = (state: FarmDataSnapshot): FarmDataSnapshot => ({
-  livestock: state.livestock.map((item) => ({ ...item })),
-  inventory: state.inventory.map((item) => ({ ...item })),
-  insurance: state.insurance.map((item) => ({ ...item })),
-  suppliers: state.suppliers.map((item) => ({ ...item })),
-  orders: state.orders.map((item) => ({ ...item })),
-  groups: state.groups.map((item) => ({ ...item })),
-  posts: state.posts.map((item) => ({ ...item })),
-  experts: state.experts.map((item) => ({ ...item, languages: [...item.languages] })),
-  consultations: state.consultations.map((item) => ({ ...item })),
-  ledger: state.ledger.map((item) => ({ ...item })),
-});
-
-/**
- * Sample records used only inside the explicit, persistently labelled demo.
- * IDs are prefixed so they remain distinguishable in diagnostics and tests.
- */
-function buildDemoCollections(state: FarmDataSnapshot, now = new Date()): FarmDataSnapshot {
-  const isoDaysFromNow = (days: number) =>
-    new Date(now.getTime() + days * 86_400_000).toISOString();
-
-  return {
-    livestock: [
-      {
-        id: `${DEMO_PREFIX}animal_1`,
-        tag: 'MFANO-0421',
-        species: 'cattle',
-        name: 'Sita',
-        birthDate: '2022-03-12',
-        weightKg: 380,
-        lastVaccineDate: isoDaysFromNow(-120),
-        nextVaccineDue: isoDaysFromNow(8),
-        healthStatus: 'healthy',
-      },
-      {
-        id: `${DEMO_PREFIX}animal_2`,
-        tag: 'MFANO-0422',
-        species: 'cattle',
-        name: 'Bahati',
-        birthDate: '2023-08-01',
-        weightKg: 290,
-        lastVaccineDate: isoDaysFromNow(-150),
-        nextVaccineDue: isoDaysFromNow(21),
-        healthStatus: 'attention',
-        notes: 'Sample note — slight limp on rear leg',
-      },
-      {
-        id: `${DEMO_PREFIX}animal_3`,
-        tag: 'MFANO-GT-118',
-        species: 'goat',
-        birthDate: '2024-11-20',
-        weightKg: 32,
-        lastVaccineDate: isoDaysFromNow(-90),
-        nextVaccineDue: isoDaysFromNow(40),
-        healthStatus: 'healthy',
-      },
-    ],
-    inventory: [
-      {
-        id: `${DEMO_PREFIX}inventory_1`,
-        name: 'DAP Fertilizer — Sample',
-        category: 'fertilizer',
-        unit: 'bag',
-        qty: 4,
-        lowStockAt: 2,
-        costPerUnitTZS: 95_000,
-        supplier: 'Sample supplier',
-      },
-      {
-        id: `${DEMO_PREFIX}inventory_2`,
-        name: 'Maize Seed — Sample',
-        category: 'seed',
-        unit: 'kg',
-        qty: 15,
-        lowStockAt: 5,
-        costPerUnitTZS: 12_000,
-        supplier: 'Sample supplier',
-      },
-      {
-        id: `${DEMO_PREFIX}inventory_3`,
-        name: 'Crop treatment — Sample',
-        category: 'pesticide',
-        unit: 'L',
-        qty: 1,
-        lowStockAt: 2,
-        costPerUnitTZS: 18_000,
-      },
-      {
-        id: `${DEMO_PREFIX}inventory_4`,
-        name: 'Layer Mash — Sample',
-        category: 'feed',
-        unit: 'bag',
-        qty: 6,
-        lowStockAt: 3,
-        costPerUnitTZS: 64_000,
-      },
-    ],
-    insurance: [
-      {
-        id: `${DEMO_PREFIX}policy_1`,
-        product: 'Sample Crop Protection Cover',
-        provider: 'Sample Insurer',
-        coverage: 'crop',
-        premiumTZS: 45_000,
-        payoutMaxTZS: 1_200_000,
-        termMonths: 6,
-        status: 'active',
-        startedAt: isoDaysFromNow(-90),
-        expiresAt: isoDaysFromNow(90),
-      },
-      ...state.insurance.map((policy) => ({ ...policy })),
-    ],
-    suppliers: [
-      {
-        id: `${DEMO_PREFIX}supplier_1`,
-        name: 'Sample Agro Supplier',
-        vetted: false,
-        region: 'Arusha',
-        rating: 4.6,
-        category: 'Fertilizer',
-      },
-      ...state.suppliers.map((supplier) => ({ ...supplier })),
-    ],
-    orders: [
-      {
-        id: `${DEMO_PREFIX}order_1`,
-        supplierId: `${DEMO_PREFIX}supplier_1`,
-        itemName: 'CAN Fertilizer — Sample order',
-        qty: 6,
-        unit: 'bag',
-        totalTZS: 510_000,
-        status: 'dispatched',
-        expectedDelivery: isoDaysFromNow(2),
-        placedAt: isoDaysFromNow(-3),
-      },
-    ],
-    groups: [
-      {
-        id: `${DEMO_PREFIX}group_1`,
-        name: 'Kikundi cha Mfano · Arusha',
-        topic: 'Sample farm operations',
-        region: 'Arusha',
-        memberCount: 24,
-        joined: true,
-        lastActivity: isoDaysFromNow(0),
-      },
-      ...state.groups.map((group) => ({ ...group })),
-    ],
-    posts: [
-      {
-        id: `${DEMO_PREFIX}post_1`,
-        groupId: `${DEMO_PREFIX}group_1`,
-        author: 'Mkulima wa Mfano',
-        body: 'MFANO — rekodi ya mazungumzo ya kikundi.',
-        createdAt: isoDaysFromNow(0),
-      },
-      ...state.posts.map((post) => ({ ...post })),
-    ],
-    experts: [
-      {
-        id: `${DEMO_PREFIX}expert_1`,
-        name: 'Mtaalamu wa Mfano',
-        specialty: 'Soil & Irrigation Demo',
-        yearsExperience: 10,
-        languages: ['Kiswahili', 'English'],
-        ratePerHourTZS: 30_000,
-        rating: 4.8,
-      },
-      ...state.experts.map((expert) => ({ ...expert, languages: [...expert.languages] })),
-    ],
-    consultations: [
-      {
-        id: `${DEMO_PREFIX}consultation_1`,
-        expertId: `${DEMO_PREFIX}expert_1`,
-        scheduledFor: new Date(now.getTime() + 36 * 3_600_000).toISOString(),
-        status: 'scheduled',
-        channel: 'video',
-        topic: 'Sample soil test review',
-      },
-    ],
-    ledger: [
-      {
-        id: `${DEMO_PREFIX}ledger_1`,
-        date: isoDaysFromNow(-60),
-        category: 'Input · Seed',
-        description: 'Sample maize seed — 30kg',
-        amountTZS: -360_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_2`,
-        date: isoDaysFromNow(-58),
-        category: 'Input · Fertilizer',
-        description: 'Sample DAP fertilizer — 8 bags',
-        amountTZS: -760_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_3`,
-        date: isoDaysFromNow(-40),
-        category: 'Labour',
-        description: 'Sample planting crew — 6 days',
-        amountTZS: -180_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_4`,
-        date: isoDaysFromNow(-30),
-        category: 'Sale · Beans',
-        description: 'Sample beans sale — 200kg',
-        amountTZS: 460_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_5`,
-        date: isoDaysFromNow(-10),
-        category: 'Sale · Maize',
-        description: 'Sample maize harvest — 1,200kg',
-        amountTZS: 1_020_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_6`,
-        date: isoDaysFromNow(-7),
-        category: 'Cooperative',
-        description: 'Sample cooperative payout',
-        amountTZS: 540_000,
-      },
-      {
-        id: `${DEMO_PREFIX}ledger_7`,
-        date: isoDaysFromNow(-3),
-        category: 'Input · Crop treatment',
-        description: 'Sample crop treatment — 4L',
-        amountTZS: -72_000,
-      },
-    ],
-  };
-}
-
 const LEGACY_FIXTURE_IDS = {
   livestock: ['a1', 'a2', 'a3'],
   inventory: ['i1', 'i2', 'i3', 'i4'],
@@ -806,7 +551,7 @@ const uid = (prefix: string) => `${prefix}_${Date.now()}_${Math.random().toStrin
 
 export const useFarmDataStore = create<FarmDataState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       livestock: [],
       inventory: SEED_INVENTORY,
       insurance: SEED_INSURANCE,
@@ -817,20 +562,6 @@ export const useFarmDataStore = create<FarmDataState>()(
       experts: SEED_EXPERTS,
       consultations: SEED_CONSULTATIONS,
       ledger: SEED_LEDGER,
-      demoSnapshot: null,
-
-      enterDemoSession: () =>
-        set((state) => {
-          if (state.demoSnapshot) return state;
-          const snapshot = copyCollections(state);
-          return { ...buildDemoCollections(state), demoSnapshot: snapshot };
-        }),
-      exitDemoSession: () =>
-        set((state) =>
-          state.demoSnapshot
-            ? { ...copyCollections(state.demoSnapshot), demoSnapshot: null }
-            : { demoSnapshot: null }
-        ),
 
       addAnimal: (a) => set((s) => ({ livestock: [{ ...a, id: uid('a') }, ...s.livestock] })),
       updateAnimal: (id, patch) =>
@@ -934,13 +665,13 @@ export const useFarmDataStore = create<FarmDataState>()(
     {
       name: 'kilimo-farm-data',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 3,
+      version: 2,
       // Persist rehydration merges cached state over fresh defaults, so devices
       // that ran older builds keep the old fixtures unless we strip them here.
       // Only the known fixture ids are touched: real records always carry a
       // uid()-style id (e.g. "l_1700000000000_ab12"), which no fixture shares.
       // Every step is idempotent, so it is safe to re-run on v1 state.
-      migrate: (persistedState) => ({ ...migrateFarmData(persistedState), demoSnapshot: null }),
+      migrate: (persistedState) => migrateFarmData(persistedState),
     }
   )
 );

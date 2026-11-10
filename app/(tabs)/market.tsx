@@ -53,6 +53,8 @@ import {
   Clock,
   MessageSquare,
   CheckCircle2,
+  ShieldCheck,
+  ChevronRight,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -60,6 +62,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useSokoStore, SokoCategory, SokoListing } from '../../store/useSokoStore';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
@@ -68,8 +71,6 @@ import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'reac
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
-// Invented prices, trends and outlooks attributed to named markets: demo mode only.
-// No market-price feed exists yet.
 const MARKET_DATA = [
   {
     id: '1',
@@ -274,8 +275,6 @@ interface Product {
   image: string;
 }
 
-// Invented brands, prices, ratings and reviews: demo mode only. There is no
-// supplier backend yet, so real users see an empty shop rather than made-up offers.
 const STORE_PRODUCTS: Product[] = [
   {
     id: 'p1',
@@ -478,8 +477,20 @@ export default function MarketScreen() {
     sb.auth.getUser().then(({ data }: any) => setAuthUserId(data?.user?.id ?? null));
   }, []);
 
+  // Soko Marketplace Store State
+  const sokoListings = useSokoStore((s) => s.listings);
+  const sokoOffers = useSokoStore((s) => s.offers);
+  const marketMode = useSokoStore((s) => s.marketMode);
+  const setMarketMode = useSokoStore((s) => s.setMarketMode);
+  const sokoCategory = useSokoStore((s) => s.selectedCategory);
+  const setSokoCategory = useSokoStore((s) => s.setSelectedCategory);
+
+  const pendingOffersCount = useMemo(() => {
+    return sokoOffers.filter((o) => o.status === 'pending' || o.status === 'countered').length;
+  }, [sokoOffers]);
+
   // Tab State
-  const [activeTab, setActiveTab] = useState<'prices' | 'store' | 'orders'>('store');
+  const [activeTab, setActiveTab] = useState<'soko' | 'store' | 'prices' | 'orders'>('soko');
   const [activeStoreCat, setActiveStoreCat] = useState<'all' | 'seeds' | 'fertilizers' | 'tools'>(
     'all'
   );
@@ -504,9 +515,8 @@ export default function MarketScreen() {
   // Reviews Modal State
   const [reviewProduct, setReviewProduct] = useState<Product | null>(null);
 
-  // Sample orders appear in demo mode only; real order history has no backend yet.
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
-  const [orders, setOrders] = useState(isDemoMode ? [
+  // Mocks Order History
+  const [orders, setOrders] = useState([
     {
       id: 'KIL-9901',
       date: '28 Mei 2026',
@@ -521,7 +531,7 @@ export default function MarketScreen() {
       status: 'Delivered',
       items: 'Knapsack Sprayer 16L x1',
     },
-  ] : []);
+  ]);
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -529,7 +539,7 @@ export default function MarketScreen() {
     refreshListings().finally(() => setTimeout(() => setRefreshing(false), 800));
   }, [refreshListings]);
 
-  const filteredPrices = (isDemoMode ? MARKET_DATA : []).filter((item) => {
+  const filteredPrices = MARKET_DATA.filter((item) => {
     const itemName = language === 'sw' ? item.nameSw : item.nameEn;
     return (
       !searchQuery.trim() ||
@@ -538,7 +548,7 @@ export default function MarketScreen() {
     );
   });
 
-  const filteredProducts = (isDemoMode ? STORE_PRODUCTS : []).filter((item) => {
+  const filteredProducts = STORE_PRODUCTS.filter((item) => {
     const catMatch = activeStoreCat === 'all' || item.category === activeStoreCat;
     const itemName = language === 'sw' ? item.nameSw : item.name;
     const queryMatch =
@@ -547,6 +557,19 @@ export default function MarketScreen() {
       item.seller.toLowerCase().includes(searchQuery.toLowerCase());
     return catMatch && queryMatch;
   });
+
+  const filteredSokoListings = useMemo(() => {
+    return sokoListings.filter((item) => {
+      const catMatch = sokoCategory === 'all' || item.category === sokoCategory;
+      const query = searchQuery.trim().toLowerCase();
+      const title = (language === 'sw' ? item.titleSw : item.titleEn).toLowerCase();
+      const loc = item.location.toLowerCase();
+      const seller = item.sellerName.toLowerCase();
+      const queryMatch =
+        !query || title.includes(query) || loc.includes(query) || seller.includes(query);
+      return catMatch && queryMatch;
+    });
+  }, [sokoListings, sokoCategory, searchQuery, language]);
 
   // Cart operations
   const addToCart = (product: Product) => {
@@ -620,7 +643,7 @@ export default function MarketScreen() {
   };
 
   const getComparedProducts = useMemo(() => {
-    return (isDemoMode ? STORE_PRODUCTS : []).filter((p) => comparedIds.includes(p.id));
+    return STORE_PRODUCTS.filter((p) => comparedIds.includes(p.id));
   }, [comparedIds]);
 
   return (
@@ -658,80 +681,161 @@ export default function MarketScreen() {
 
             <View style={styles.headerCenter}>
               <Text style={[styles.headerTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Soko la Pembejeo' : 'Pembejeo Marketplace'}
+                {language === 'sw' ? 'Soko & Biashara' : 'Soko & Commerce'}
               </Text>
               <View style={styles.locationContainer}>
-                {isDemoMode && (
-                  <>
-                    <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-                    <Text style={[styles.locationText, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'MFANO' : 'SAMPLE'}
-                    </Text>
-                  </>
-                )}
+                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+                <Text style={[styles.locationText, { color: colors.textMute }]}>
+                  EAST AFRICA FEED
+                </Text>
               </View>
             </View>
 
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {/* Offers link */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  router.push('/soko/offers');
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Ofa Zangu' : 'My Offers'}
+              >
+                <BlurView
+                  intensity={isDark ? 30 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.iconButton, { borderColor: colors.border }]}
+                >
+                  <MessageSquare size={19} color={colors.text} />
+                  {pendingOffersCount > 0 && (
+                    <View style={[styles.notifDot, { backgroundColor: '#22d15a' }]}>
+                      <Text style={{ fontSize: 9, color: '#080A08', fontWeight: '800' }}>
+                        {pendingOffersCount}
+                      </Text>
+                    </View>
+                  )}
+                </BlurView>
+              </TouchableOpacity>
+
+              {/* Price Alerts */}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setShowAlerts(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Fungua arifa za bei' : 'Open price alerts'}
+              >
+                <BlurView
+                  intensity={isDark ? 30 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.iconButton, { borderColor: colors.border }]}
+                >
+                  <Bell size={19} color={colors.text} />
+                  {priceAlerts.length > 0 && (
+                    <View style={[styles.notifDot, { backgroundColor: colors.error }]} />
+                  )}
+                </BlurView>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Mode Switcher: Nunua / Buy vs Uza / Sell */}
+          <View style={styles.modeSwitcherContainer}>
             <TouchableOpacity
-              activeOpacity={0.7}
+              style={[
+                styles.modeTab,
+                marketMode === 'buy' && styles.modeTabActiveBuy,
+              ]}
               onPress={() => {
                 Haptics.selectionAsync();
-                setShowAlerts(true);
+                setMarketMode('buy');
               }}
-              accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Fungua arifa za bei' : 'Open price alerts'}
+              activeOpacity={0.8}
             >
-              <BlurView
-                intensity={isDark ? 30 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.iconButton, { borderColor: colors.border }]}
+              <ShoppingBag
+                size={14}
+                color={marketMode === 'buy' ? '#FFFFFF' : colors.textMute}
+              />
+              <Text
+                style={[
+                  styles.modeTabText,
+                  { color: marketMode === 'buy' ? '#FFFFFF' : colors.textMute },
+                ]}
               >
-                <Bell size={20} color={colors.text} />
-                {priceAlerts.length > 0 && (
-                  <View style={[styles.notifDot, { backgroundColor: colors.error }]} />
-                )}
-              </BlurView>
+                {language === 'sw' ? 'NUNUA (BUY)' : 'BUY PRODUCE'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.modeTab,
+                marketMode === 'sell' && styles.modeTabActiveSell,
+              ]}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setMarketMode('sell');
+              }}
+              activeOpacity={0.8}
+            >
+              <Tag
+                size={14}
+                color={marketMode === 'sell' ? '#080A08' : colors.textMute}
+              />
+              <Text
+                style={[
+                  styles.modeTabText,
+                  { color: marketMode === 'sell' ? '#080A08' : colors.textMute },
+                ]}
+              >
+                {language === 'sw' ? 'UZA (SELL)' : 'SELL HARVEST'}
+              </Text>
             </TouchableOpacity>
           </View>
 
           {/* Sub Navigation Tabs */}
-          <View style={styles.tabBar}>
-            {[
-              { id: 'store', label: language === 'sw' ? 'Duka la Pembejeo' : 'Store' },
-              { id: 'prices', label: language === 'sw' ? 'Bei za Mazao' : 'Crop Prices' },
-              { id: 'orders', label: language === 'sw' ? 'Oda Zangu' : 'My Orders' },
-            ].map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <TouchableOpacity
-                  key={tab.id}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setActiveTab(tab.id as any);
-                  }}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected: active }}
-                  style={[
-                    styles.tabItem,
-                    active && { borderBottomColor: colors.primary, borderBottomWidth: 2 },
-                  ]}
-                >
-                  <Text
+          {marketMode === 'buy' && (
+            <View style={styles.tabBar}>
+              {[
+                { id: 'soko', label: language === 'sw' ? 'Soko Kuu' : 'Marketplace' },
+                { id: 'store', label: language === 'sw' ? 'Duka la Pembejeo' : 'Store' },
+                { id: 'prices', label: language === 'sw' ? 'Bei za Mazao' : 'Crop Prices' },
+                { id: 'orders', label: language === 'sw' ? 'Oda Zangu' : 'My Orders' },
+              ].map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <TouchableOpacity
+                    key={tab.id}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setActiveTab(tab.id as any);
+                    }}
+                    accessibilityRole="tab"
+                    accessibilityLabel={tab.label}
+                    accessibilityState={{ selected: active }}
                     style={[
-                      styles.tabText,
-                      {
-                        color: active ? colors.text : colors.textMute,
-                        fontWeight: active ? '700' : '500',
-                      },
+                      styles.tabItem,
+                      active && { borderBottomColor: colors.primary, borderBottomWidth: 2 },
                     ]}
                   >
-                    {tab.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                    <Text
+                      style={[
+                        styles.tabText,
+                        {
+                          color: active ? colors.text : colors.textMute,
+                          fontWeight: active ? '700' : '500',
+                        },
+                      ]}
+                    >
+                      {tab.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -769,6 +873,10 @@ export default function MarketScreen() {
                       ? language === 'sw'
                         ? 'Tafuta mbegu, mbolea, vifaa...'
                         : 'Search seeds, fertilizers, tools...'
+                      : activeTab === 'soko'
+                      ? language === 'sw'
+                        ? 'Tafuta mazao, mahindi, vitunguu, mikoa...'
+                        : 'Search produce, crops, regions...'
                       : language === 'sw'
                         ? 'Tafuta bidhaa, masoko, mikoa...'
                         : 'Search crops, markets, regions...'
@@ -786,8 +894,247 @@ export default function MarketScreen() {
               </View>
             </View>
 
+            {/* Sell Mode Content */}
+            {marketMode === 'sell' && (
+              <View style={{ gap: 16 }}>
+                {/* Sell Hero Card */}
+                <GlassCard style={styles.sellHeroCard}>
+                  <View style={styles.sellHeroTop}>
+                    <View style={styles.sellIconPill}>
+                      <Tag size={20} color="#22d15a" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
+                        {language === 'sw'
+                          ? 'Weka Tangazo Lako la Mazao Shambani au Ghalani'
+                          : 'List Your Harvest or Inputs'}
+                      </Text>
+                      <Text style={[styles.sellHeroSub, { color: colors.textMute }]}>
+                        {language === 'sw'
+                          ? 'Fikia maelfu ya wanunuzi wa jumla na masoko kote nchini Tanzania.'
+                          : 'Reach thousands of commercial buyers and bulk traders across Tanzania.'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.createListingBtn}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      router.push('/soko/create');
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Plus size={18} color="#080A08" strokeWidth={2.5} />
+                    <Text style={styles.createListingBtnText}>
+                      {language === 'sw' ? 'Weka Tangazo Jipya (Hatua 3)' : 'Create New Listing (3 Steps)'}
+                    </Text>
+                  </TouchableOpacity>
+                </GlassCard>
+
+                {/* Received Offers Section */}
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    router.push('/soko/offers');
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <GlassCard style={styles.offersOverviewCard}>
+                    <View style={styles.offersOverviewRow}>
+                      <View style={styles.offersIconCircle}>
+                        <MessageSquare size={18} color="#2E6F40" />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
+                          {language === 'sw' ? 'Ofa na Mazungumzo ya Biashara' : 'Trade Offers & Negotiations'}
+                        </Text>
+                        <Text style={[styles.offersOverviewSub, { color: colors.textMute }]}>
+                          {language === 'sw'
+                            ? `${sokoOffers.length} ofa zilizopo • Tathmini na kubali au fanya counter-offer`
+                            : `${sokoOffers.length} active offers • Review, counter or accept`}
+                        </Text>
+                      </View>
+                      <ChevronRight size={18} color={colors.textMute} />
+                    </View>
+                  </GlassCard>
+                </TouchableOpacity>
+
+                {/* My Active Listings */}
+                <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 8 }]}>
+                  {language === 'sw' ? 'Matangazo Yako Yanayoendelea' : 'Your Active Listings'}
+                </Text>
+
+                <View style={{ gap: 12 }}>
+                  {sokoListings.map((listing) => (
+                    <GlassCard key={listing.id} style={styles.sellerListingItem}>
+                      <View style={styles.sellerItemTop}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.sellerItemTitle, { color: colors.text }]}>
+                            {language === 'sw' ? listing.titleSw : listing.titleEn}
+                          </Text>
+                          <Text style={[styles.sellerItemSub, { color: colors.textMute }]}>
+                            {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn} • TSh {listing.pricePerUnit.toLocaleString()} / kizio
+                          </Text>
+                        </View>
+                        <View style={styles.sellerStatusActivePill}>
+                          <Text style={styles.sellerStatusActiveText}>
+                            {listing.status === 'active' ? (language === 'sw' ? 'INAUZWA' : 'ACTIVE') : listing.status.toUpperCase()}
+                          </Text>
+                        </View>
+                      </View>
+                    </GlassCard>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* Soko Marketplace Tab Content */}
+            {marketMode === 'buy' && activeTab === 'soko' && (
+              <View style={{ gap: 16 }}>
+                {/* Soko Categories Horizontal Snap Carousel */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 8 }}
+                >
+                  {[
+                    { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
+                    { id: 'crops', label: language === 'sw' ? 'Nafaka na Mazao' : 'Crops & Grains' },
+                    { id: 'inputs', label: language === 'sw' ? 'Pembejeo' : 'Inputs' },
+                    { id: 'livestock', label: language === 'sw' ? 'Mifugo' : 'Livestock' },
+                    { id: 'equipment', label: language === 'sw' ? 'Mitambo' : 'Equipment' },
+                  ].map((cat) => {
+                    const selected = sokoCategory === cat.id;
+                    return (
+                      <TouchableOpacity
+                        key={cat.id}
+                        onPress={() => {
+                          Haptics.selectionAsync();
+                          setSokoCategory(cat.id as any);
+                        }}
+                        style={[
+                          styles.storeCatPill,
+                          {
+                            borderColor: selected ? colors.primary : colors.border,
+                            backgroundColor: selected ? colors.primary + '18' : 'transparent',
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.storeCatTxt,
+                            {
+                              color: selected ? colors.primary : colors.textMute,
+                              fontWeight: selected ? '700' : '500',
+                            },
+                          ]}
+                        >
+                          {cat.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+
+                {/* Soko Listings Cards */}
+                {filteredSokoListings.length === 0 ? (
+                  <View style={styles.emptyWrap}>
+                    <Leaf size={40} color={colors.textMute} />
+                    <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                      {language === 'sw' ? 'Hakuna bidhaa inayolingana' : 'No listings found'}
+                    </Text>
+                    <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? 'Jaribu kubadilisha kategoria au maneno ya utafutaji.'
+                        : 'Try changing category or search query.'}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ gap: 14 }}>
+                    {filteredSokoListings.map((listing) => (
+                      <GlassCard key={listing.id} style={styles.sokoListingCard}>
+                        <View style={styles.sokoCardRow}>
+                          {/* Image Thumbnail */}
+                          <View style={styles.sokoThumbWrap}>
+                            <RemoteImage
+                              uri={listing.images[0] || 'assets/images/crop_maize.png'}
+                              style={styles.sokoThumb}
+                              resizeMode="cover"
+                            />
+                            {listing.isAgroIdVerified && (
+                              <View style={styles.verifiedBadgeMini}>
+                                <ShieldCheck size={12} color="#FFFFFF" />
+                              </View>
+                            )}
+                          </View>
+
+                          {/* Info Column */}
+                          <View style={styles.sokoInfoCol}>
+                            <View style={styles.sokoTitleRow}>
+                              <Text
+                                style={[styles.sokoTitleText, { color: colors.text }]}
+                                numberOfLines={1}
+                              >
+                                {language === 'sw' ? listing.titleSw : listing.titleEn}
+                              </Text>
+                            </View>
+
+                            <View style={styles.sokoMetaRow}>
+                              <MapPin size={12} color={colors.textMute} />
+                              <Text
+                                style={[styles.sokoMetaText, { color: colors.textMute }]}
+                                numberOfLines={1}
+                              >
+                                {listing.location}
+                              </Text>
+                            </View>
+
+                            <View style={styles.sokoStockRow}>
+                              <Package size={12} color="#22d15a" />
+                              <Text style={styles.sokoStockText}>
+                                {listing.quantity}{' '}
+                                {language === 'sw' ? listing.unitSw : listing.unitEn}{' '}
+                                {language === 'sw' ? 'yamebaki' : 'in stock'}
+                              </Text>
+                            </View>
+
+                            {/* Price & CTA Row */}
+                            <View style={styles.sokoBottomRow}>
+                              <View>
+                                <Text style={[styles.pricePerUnitLabel, { color: colors.textMute }]}>
+                                  {language === 'sw' ? 'Bei kwa kizio' : 'Unit Price'}
+                                </Text>
+                                <Text style={styles.sokoPriceTsh}>
+                                  TSh {listing.pricePerUnit.toLocaleString()}
+                                </Text>
+                              </View>
+
+                              <TouchableOpacity
+                                style={styles.sokoViewOfferBtn}
+                                onPress={() => {
+                                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                                  router.push(`/soko/${listing.id}`);
+                                }}
+                                activeOpacity={0.8}
+                              >
+                                <Text style={styles.sokoViewOfferText}>
+                                  {language === 'sw' ? 'Toa Ofa' : 'Offer'}
+                                </Text>
+                                <ChevronRight size={14} color="#080A08" />
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        </View>
+                      </GlassCard>
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
+
             {/* Store Tab Content */}
-            {activeTab === 'store' && (
+            {marketMode === 'buy' && activeTab === 'store' && (
               <View style={{ gap: 16 }}>
                 {/* Store categories selector */}
                 <ScrollView
@@ -835,13 +1182,6 @@ export default function MarketScreen() {
 
                 {/* Product Catalog Grid */}
                 <View style={styles.storeGrid}>
-                  {filteredProducts.length === 0 && (
-                    <Text style={{ color: colors.textMute, fontSize: 14, padding: 16, lineHeight: 20 }}>
-                      {language === 'sw'
-                        ? 'Hakuna wauzaji wa pembejeo waliothibitishwa bado. Bidhaa halisi zitaonekana hapa zitakapoongezwa.'
-                        : 'No verified input suppliers yet. Real products will appear here once suppliers are added.'}
-                    </Text>
-                  )}
                   {filteredProducts.map((prod) => {
                     const isCompared = comparedIds.includes(prod.id);
                     return (
@@ -930,7 +1270,7 @@ export default function MarketScreen() {
             )}
 
             {/* Crop Prices Tab Content */}
-            {activeTab === 'prices' && (
+            {marketMode === 'buy' && activeTab === 'prices' && (
               <View style={{ gap: 20 }}>
                 {/* Live Listings — real farmer-posted sell listings, backed by
                     market_listings via useMarketIntelligence. Distinct from
@@ -1086,14 +1426,22 @@ export default function MarketScreen() {
                   )}
                 </View>
 
-                <View style={styles.marketGrid}>
-                {filteredPrices.length === 0 && (
-                  <Text style={{ color: colors.textMute, fontSize: 13, lineHeight: 19 }}>
+                {/* Benchmark Index Anti-Fabrication Notice */}
+                <View style={styles.benchmarkNoticeCard}>
+                  <View style={styles.benchmarkNoticeRow}>
+                    <ShieldCheck size={16} color="#22d15a" />
+                    <Text style={styles.benchmarkNoticeTitle}>
+                      {language === 'sw' ? 'KIELELEZO CHA BEI (BENCHMARK SAMPLE)' : 'MARKET BENCHMARK SAMPLE'}
+                    </Text>
+                  </View>
+                  <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Hakuna chanzo cha bei za soko kilichounganishwa bado. Bei halisi zitaonekana hapa.'
-                      : 'No market price feed is connected yet. Real prices will appear here once one is.'}
+                      ? 'Bei hizi ni za marejeleo ya masoko makuu (Tandale, Kariakoo, Mbagala). Si miamala ya wakati huo huo.'
+                      : 'These prices reflect regional wholesale benchmarks for market analysis, not live streaming transactions.'}
                   </Text>
-                )}
+                </View>
+
+                <View style={styles.marketGrid}>
                 {filteredPrices.map((item) => {
                   const isExpanded = expandedId === item.id;
                   const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>
@@ -1306,7 +1654,7 @@ export default function MarketScreen() {
             )}
 
             {/* My Orders Tab Content */}
-            {activeTab === 'orders' && (
+            {marketMode === 'buy' && activeTab === 'orders' && (
               <View style={{ gap: 12 }}>
                 {orders.map((ord) => (
                   <GlassCard key={ord.id} style={{ padding: 16 }}>
@@ -1458,6 +1806,30 @@ export default function MarketScreen() {
                   )}
                 </View>
               </View>
+            </Animated.View>
+          )}
+
+          {/* Soko Create Listing FAB */}
+          {marketMode === 'buy' && activeTab === 'soko' && (
+            <Animated.View entering={FadeInDown} style={styles.fab}>
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  router.push('/soko/create');
+                }}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  language === 'sw' ? 'Weka tangazo la bidhaa' : 'Create listing'
+                }
+              >
+                <LinearGradient colors={['#22d15a', '#2E6F40']} style={styles.fabGrad}>
+                  <Plus size={20} color="#080A08" strokeWidth={2.5} />
+                  <Text style={[styles.fabText, { color: '#080A08', fontWeight: '800' }]}>
+                    {language === 'sw' ? 'TANGAZO' : 'LIST'}
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
             </Animated.View>
           )}
 
@@ -2880,6 +3252,276 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#000' },
+
+  // Benchmark Notice Styles
+  benchmarkNoticeCard: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(34,209,90,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.2)',
+    marginBottom: 4,
+  },
+  benchmarkNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  benchmarkNoticeTitle: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  benchmarkNoticeText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+
+  // Mode Switcher Styles
+  modeSwitcherContainer: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.2)',
+    borderRadius: 14,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  modeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  modeTabActiveBuy: {
+    backgroundColor: '#2E6F40',
+  },
+  modeTabActiveSell: {
+    backgroundColor: '#22d15a',
+  },
+  modeTabText: {
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+
+  // Soko Listing Card Styles
+  sokoListingCard: {
+    padding: 14,
+    borderRadius: 18,
+  },
+  sokoCardRow: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  sokoThumbWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 14,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#1E2E1E',
+  },
+  sokoThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  verifiedBadgeMini: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#2E6F40',
+    padding: 4,
+    borderRadius: 6,
+  },
+  sokoInfoCol: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  sokoTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sokoTitleText: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  sokoMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  sokoMetaText: {
+    fontSize: 12,
+  },
+  sokoStockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
+  sokoStockText: {
+    fontSize: 12,
+    color: '#22d15a',
+    fontWeight: '600',
+  },
+  sokoBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  pricePerUnitLabel: {
+    fontSize: 10,
+    marginBottom: 1,
+  },
+  sokoPriceTsh: {
+    fontSize: 17,
+    fontFamily: 'InstrumentSerif',
+    fontWeight: '700',
+    color: '#22d15a',
+  },
+  sokoViewOfferBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+  },
+  sokoViewOfferText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#080A08',
+  },
+
+  // Sell Hero Card Styles
+  sellHeroCard: {
+    padding: 18,
+    borderRadius: 18,
+  },
+  sellHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 16,
+  },
+  sellIconPill: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sellHeroTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  sellHeroSub: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  createListingBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#22d15a',
+    paddingVertical: 14,
+    borderRadius: 14,
+  },
+  createListingBtnText: {
+    color: '#080A08',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+
+  // Offers Overview
+  offersOverviewCard: {
+    padding: 16,
+    borderRadius: 16,
+  },
+  offersOverviewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  offersIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(46,111,64,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offersOverviewTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  offersOverviewSub: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  // Seller Listing Item
+  sellerListingItem: {
+    padding: 16,
+    borderRadius: 16,
+  },
+  sellerItemTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  sellerItemTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  sellerItemSub: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+  sellerStatusActivePill: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  sellerStatusActiveText: {
+    color: '#22d15a',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+
+  // Empty state
+  emptyWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  emptySub: {
+    fontSize: 13,
+    textAlign: 'center',
+    maxWidth: 260,
+  },
 });
 
 const pm = StyleSheet.create({

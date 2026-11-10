@@ -122,7 +122,7 @@ export function useNotifications() {
       if (!session?.session?.user) return;
 
       const { data } = await supabase
-        .from('user_notifications')
+        .from('notifications')
         .select('*')
         .eq('user_id', session.session.user.id)
         .order('created_at', { ascending: false })
@@ -134,7 +134,7 @@ export function useNotifications() {
         data.reverse().forEach((n) => {
           addNotification({
             title: n.title,
-            body: n.body,
+            body: n.content,
             type: n.type || 'info',
           });
         });
@@ -143,15 +143,15 @@ export function useNotifications() {
     fetchHistory();
 
     const channel = supabase
-      .channel('public:user_notifications')
+      .channel('public:notifications')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'user_notifications' },
+        { event: 'INSERT', schema: 'public', table: 'notifications' },
         (payload) => {
           const newNotif = payload.new;
           addNotification({
             title: newNotif.title,
-            body: newNotif.body,
+            body: newNotif.content,
             type: newNotif.type || 'info',
           });
         }

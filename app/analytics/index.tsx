@@ -231,7 +231,7 @@ function TrendIcon({ dir, size = 16 }: { dir: 'up' | 'down' | 'flat'; size?: num
 }
 
 // Simple bar chart row for price comparison
-function AnalyticsDashboardInner() {
+export default function AnalyticsDashboard() {
   const { colors } = useTheme();
   const vitals = useKilimoStore((s) => s.farmVitals);
   const profile = useKilimoStore((s) => s.farmProfile);
@@ -460,22 +460,3 @@ const s = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
-
-export default function AnalyticsDashboard() {
-  const { colors } = useTheme();
-  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
-  if (hasFarmVitals) return <AnalyticsDashboardInner />;
-  return (
-    <PageScaffold title="Uchanganuzi wa AI" subtitle="Predictive Analytics" badge="ANALYTICS">
-      <View style={{ padding: 24 }}>
-        <GlassCard style={{ padding: 24, alignItems: 'center' }}>
-          <Text style={[s.fallbackTitle, { color: colors.text }]}>Hakuna data ya shamba</Text>
-          <Text style={[s.fallbackBody, { color: colors.textMute }]}>
-            No sensor or farm readings yet, so there is nothing to forecast. Predictions appear
-            once real readings are connected.
-          </Text>
-        </GlassCard>
-      </View>
-    </PageScaffold>
-  );
-}

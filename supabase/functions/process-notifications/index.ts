@@ -23,14 +23,6 @@ function getOpenAI(): OpenAI {
 // Set it once with:  supabase secrets set CRON_SECRET=<random>
 const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? ''
 
-// Returns a real, sourced trigger for this user, or null when there is none.
-// Deliberately returns null until a weather / market data source is connected.
-async function getTriggerContext(_user: unknown): Promise<
-  { title: string; type: string; context: string } | null
-> {
-  return null
-}
-
 serve(async (req) => {
   // Only allow POST requests (usually from pg_cron)
   if (req.method !== 'POST') {
@@ -65,35 +57,32 @@ serve(async (req) => {
     const notificationsToSend = []
     const pushMessages = [] // Expo push payloads for users with a registered token
 
-    // 2. Generate and Send Notifications — only for REAL triggers.
-    // No weather or market data source is wired in yet, so there is nothing true
-    // to tell anyone. The previous version sent every user the same invented
-    // "heavy rain expected tomorrow" alert; that is removed on purpose.
-    // When a real source exists, return its facts from getTriggerContext().
+    // 2. Generate and Send Notifications
     for (const user of users) {
-      const triggerContext = await getTriggerContext(user)
-      if (!triggerContext) continue
+      // In a real implementation, you'd fetch user-specific triggers here
+      // E.g., "Is there a storm in Arusha?" or "Did Maize price spike?"
+      const triggerContext = "Heavy rain expected tomorrow in your registered farm area."
 
       // Generate localized, non-spammy message
       const completion = await getOpenAI().chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are a helpful agronomist sending a brief SMS/Push notification to a farmer. Keep it under 100 characters. Use Swahili. State only the facts you are given." },
-          { role: "user", content: `Context to notify about: ${triggerContext.context}` }
+          { role: "system", content: "You are a helpful agronomist sending a brief SMS/Push notification to a farmer. Keep it under 100 characters. Use Swahili." },
+          { role: "user", content: `Context to notify about: ${triggerContext}` }
         ],
         temperature: 0.5,
       })
 
       const messageBody = completion.choices[0].message.content
 
-      const title = triggerContext.title
+      const title = 'Taarifa ya Hali ya Hewa'
 
       // Prepare notification log
       notificationsToSend.push({
         user_id: user.user_id,
         title,
         body: messageBody,
-        type: triggerContext.type,
+        type: 'weather_alert',
         delivery_method: 'push',
       })
 
@@ -104,7 +93,7 @@ serve(async (req) => {
           sound: 'default',
           title,
           body: messageBody,
-          data: { type: triggerContext.type },
+          data: { type: 'weather_alert' },
         })
       }
     }

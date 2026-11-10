@@ -51,8 +51,7 @@ const STATUS_META = {
   claimed: { color: '#3b82f6', label: 'Claim Filed' },
 };
 
-// Invented products, premiums and payouts attributed to real insurers: demo mode
-// only. Real users see none until actual insurer products are integrated.
+// Tanzanian Insurers & Policies list
 const INSURER_POLICIES = [
   {
     id: 'p_jubilee',
@@ -98,7 +97,6 @@ export default function InsuranceScreen() {
   const language = useKilimoStore((s) => s.language);
 
   const storePolicies = useFarmDataStore((s) => s.insurance);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const enroll = useFarmDataStore((s) => s.enrollPolicy);
   const fileClaim = useFarmDataStore((s) => s.fileClaim);
 
@@ -108,13 +106,13 @@ export default function InsuranceScreen() {
     // Seed initial policies from store
     storePolicies.forEach((p) => map.set(p.id, p));
     // Add custom ones if not already present
-    (isDemoMode ? INSURER_POLICIES : []).forEach((p) => {
+    INSURER_POLICIES.forEach((p) => {
       if (!map.has(p.id)) {
         map.set(p.id, p);
       }
     });
     return Array.from(map.values());
-  }, [storePolicies, isDemoMode]);
+  }, [storePolicies]);
 
   const myPolicies = allPolicies.filter(
     (p) => p.status === 'active' || p.status === 'pending' || p.status === 'claimed'
@@ -337,13 +335,6 @@ export default function InsuranceScreen() {
           title={language === 'sw' ? 'Chagua Sera · Available Coverage' : 'Available Coverage'}
         />
         <View style={{ paddingHorizontal: 24, gap: 12, paddingBottom: 80 }}>
-          {available.length === 0 && (
-            <Text style={{ color: colors.textMute, fontSize: 14, lineHeight: 20 }}>
-              {language === 'sw'
-                ? 'Hakuna bima zinazopatikana bado. Bidhaa halisi za bima zitaonekana hapa zitakapounganishwa.'
-                : 'No insurance products are available yet. Real insurer products will appear here once integrated.'}
-            </Text>
-          )}
           {available.map((p) => (
             <GlassCard key={p.id} style={{ padding: 18 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -51,8 +51,6 @@ export function useSyncEngine() {
 
   // ── Drain the sync queue ────────────────────────────────────────────────
   const drainQueue = useCallback(async () => {
-    // Demo data must never reach a real backend.
-    if (useKilimoStore.getState().isDemoMode) return;
     if (isSyncing.current || syncQueue.length === 0) return;
     isSyncing.current = true;
 

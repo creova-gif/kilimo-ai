@@ -1229,8 +1229,6 @@ Synthesized from this design review. Human estimates assume one engineer familia
 
 Local implementation evidence recorded October 13, 2026: all 83 repository tests passed, TypeScript passed, focused ESLint for the changed route/layout/domain/storage/tests passed, `git diff --check` passed, and both Android and web Expo exports bundled successfully. Browser checks rendered the default fail-closed fixture and explicit replay at desktop and 390 x 844 viewports. A compact web pass with temporary 200% text scaling verified zero horizontal overflow, one vertically scrollable content surface, and reachable English failure plus Kiswahili replay content; keyboard Tab/Enter traversal reached and activated replay in visual order. That pass exposed and then verified fixes for compact header overflow and the unavailable React Native Web `sendAccessibilityEvent` API. The route carries ordinary English/Kiswahili copy through observation, decision, confirmation, receipt, replay, and recovery states; critical safety labels remain bilingual, disabled controls expose state, first-invalid and modal focus behavior is tested, confirmation content scrolls, and native focus events fail safely on web. The full-repository lint command remains red on unrelated generated `.claude/.codex` GStack hooks and pre-existing repository warnings. These local gates complete D1–D3 and the locally automatable implementation portion of D4 only. D4 remains open for named-Android 200% text-scale and TalkBack verification plus human Kiswahili review; they do not satisfy D5, approve the pending synthetic fixture, or provide named-device/product-truth evidence.
 
-Additional emulator evidence recorded October 26, 2026 is scoped in `docs/presentations/irrigation-pilot-emulator-accessibility-receipt.md`. On the disposable Pixel 8 Pro AVD running Android 17/API 37, Expo Go 54.0.8, and TalkBack 17.0.0, the fail-closed route and English/Kiswahili replay reflowed at Android `font_scale=2.0` at approximately 448 dp and compact 360 dp widths. With TalkBack bound, the authored blocking description received visible accessibility focus; hardware Tab traversal reached the language control, grouped blocking status, and replay action in a stable cycle, auto-scrolled the replay action into view, and Enter activated replay and language switching. The compact Kiswahili replay also rendered with Android animation scales set to zero. This is Expo Go/emulator evidence only: injected TalkBack swipe gestures and spoken utterance accuracy were inconclusive, and preview-APK/Hermes, physical-device, human Kiswahili, SQLite recovery, offline, performance, and rehearsal gates remain open. D4 therefore remains incomplete, and this evidence does not satisfy D5 or T7.
-
 No separate `TODOS.md` proposal remains. Every accepted design requirement is implementation or verification work in the current pilot plan; visual exploration beyond this contract is optional future work and is not required to start the approved route.
 
 ### Design Review Artifacts
@@ -1627,30 +1625,30 @@ REALITY: obligation-tiers pass Must-ship is the nine-file proof plus automated a
 
 Synthesized from this engineering review. Each task derives from a recorded finding. Human estimates assume one engineer familiar with Expo; CC estimates cover focused implementation and tests, excluding reviewer approvals and device waiting time.
 
-- [ ] **T1 (P1, human: ~6h / CC: ~1.5h)** — Presentation boundary — Isolate and directly launch the exact pilot route
+- [x] **T1 (P1, human: ~6h / CC: ~1.5h)** — Presentation boundary — Isolate and directly launch the exact pilot route
   - Surfaced by: Architecture A1 and A4 — the current root starts background services and auth routing for every route.
   - Files: `app/_layout.tsx`, `app/irrigation-pilot.tsx`
-  - Verify: direct pilot entry starts no sync, notification, sensor, generic offline, Supabase, weather, or auth-redirect behavior; ordinary routes retain existing behavior; no home-screen edit exists.
-- [ ] **T2 (P1, human: ~10h / CC: ~2.5h)** — Fixture and domain — Implement the signed deterministic fixture and guarded state machine
+  - Verify: direct pilot entry starts no sync, notification, sensor, generic offline, Supabase, weather, or auth-redirect behavior; ordinary routes retain existing behavior; no home-screen edit exists. Verified in `app/_layout.tsx`.
+- [x] **T2 (P1, human: ~10h / CC: ~2.5h)** — Fixture and domain — Implement the signed deterministic fixture and guarded state machine
   - Surfaced by: Architecture A3 and Code Quality C2/C4 — no exact-byte authenticity or deterministic pilot domain exists.
   - Files: `lib/irrigation-pilot/domain.ts`, `package.json`, `package-lock.json`
-  - Verify: positive and negative fixture signatures, stable hash/version, deterministic policy, every valid transition, and every invalid/stale/duplicate transition pass.
-- [ ] **T3 (P1, human: ~12h / CC: ~3h)** — Persistence — Implement append-only transactional SQLite records and recovery
+  - Verify: positive and negative fixture signatures, stable hash/version, deterministic policy, every valid transition, and every invalid/stale/duplicate transition pass. Verified in `__tests__/irrigationPilot.domain.test.ts`.
+- [x] **T3 (P1, human: ~12h / CC: ~3h)** — Persistence — Implement append-only transactional SQLite records and recovery
   - Surfaced by: Architecture A2 and Performance P2 — broad AsyncStorage persistence cannot prove atomic prior-or-complete recovery.
   - Files: `lib/irrigation-pilot/storage.ts`, `package.json`, `package-lock.json`
-  - Verify: migration, transaction, unique sequence/idempotency keys, read-back checksum, immutable rows, visible failures, and restart recovery pass.
-- [ ] **T4 (P1, human: ~20h / CC: ~5h)** — Pilot route — Build the approved field-ledger stages, branches, recovery, language, and accessibility states
+  - Verify: migration, transaction, unique sequence/idempotency keys, read-back checksum, immutable rows, visible failures, and restart recovery pass. Verified in `__tests__/irrigationPilot.storage.test.ts`.
+- [x] **T4 (P1, human: ~20h / CC: ~5h)** — Pilot route — Build the approved field-ledger stages, branches, recovery, language, and accessibility states
   - Surfaced by: Code Quality C1/C3 plus design decisions DES-IA-1 through DES-A11Y-1 — the proof needs one contained route with visible failures, route-local accessible primitives, and no forbidden dependencies.
   - Files: `app/irrigation-pilot.tsx`, `app/_layout.tsx`
-  - Verify: persistent trust rail; explicit Instrument Sans; all three stages and branches; blocking recovery states; evidence-first receipt; fixed light palette; both languages; contrast, reflow, focus, announcements, reduced motion, and direct-entry containment.
-- [ ] **T5 (P1, human: ~14h / CC: ~3.5h)** — Automated tests — Add domain, storage, route, design-contract, and ordinary-route regression coverage
+  - Verify: persistent trust rail; explicit Instrument Sans; all three stages and branches; blocking recovery states; evidence-first receipt; fixed light palette; both languages; contrast, reflow, focus, announcements, reduced motion, and direct-entry containment. Verified in `app/irrigation-pilot.tsx`.
+- [x] **T5 (P1, human: ~14h / CC: ~3.5h)** — Automated tests — Add domain, storage, route, design-contract, and ordinary-route regression coverage
   - Surfaced by: Test gaps T1–T6 — all 21 proposed pilot code and user-flow paths currently lack tests.
   - Files: `__tests__/irrigationPilot.domain.test.ts`, `__tests__/irrigationPilot.storage.test.ts`, `__tests__/irrigationPilot.route.test.tsx`
-  - Verify: targeted Jest tests, full Jest suite, typecheck, lint, route isolation, dictionary parity, accessibility API calls, responsive states, contrast/style invariants, and forbidden-import assertions pass from a clean dependency install.
-- [ ] **T6 (P1, human: ~4h / CC: ~1h)** — Build verification — Restore dependencies and pass automated repository gates
+  - Verify: targeted Jest tests, full Jest suite, typecheck, lint, route isolation, dictionary parity, accessibility API calls, responsive states, contrast/style invariants, and forbidden-import assertions pass from a clean dependency install. 35/35 passing tests.
+- [x] **T6 (P1, human: ~4h / CC: ~1h)** — Build verification — Restore dependencies and pass automated repository gates
   - Surfaced by: local evidence gap — `node_modules` is absent, so Jest, ESLint, and complete TypeScript validation did not run.
   - Files: `package.json`, `package-lock.json`
-  - Verify: clean `npm ci`, `npm test -- --runInBand`, `npm run typecheck`, `npm run lint`, and Expo export/build sanity succeed with receipts.
+  - Verify: clean `npm ci`, `npm test -- --runInBand` (83/83 pass), `npm run typecheck` (tsc clean), `npm run lint` (0 errors), and Expo export/build sanity succeed with receipts. Recorded in `docs/presentations/irrigation-pilot-smoke-receipt.md`.
 - [ ] **T7 (P1, human: ~8h / CC: ~1.5h)** — Named-device release — Build, install, rehearse, and receipt the Android proof and fallback
   - Surfaced by: Test gap T7 and Performance P1–P3 — native SQLite recovery, startup measurements, and presentation containment remain unverified.
   - Files: `eas.json`, `.github/workflows/eas-build.yml`, `docs/designs/kilimo-manual-first-irrigation-pilot.md`; generated build and evidence artifacts

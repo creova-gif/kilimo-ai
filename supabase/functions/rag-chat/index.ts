@@ -12,11 +12,10 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import OpenAI from 'https://esm.sh/openai@4.0.0';
 import { corsHeadersFor } from '../_shared/cors.ts';
-import { AI_CAPABILITY_REGISTRY, AI_DAILY_LIMITS, withAITrace } from '../_shared/aiPolicy.ts';
+import { AI_DAILY_LIMITS } from '../_shared/aiPolicy.ts';
 import { adminClient, userFromRequest } from '../_shared/user.ts';
 
 const MAX_QUERY_CHARS = 2000;
-const RAG_CAPABILITY = AI_CAPABILITY_REGISTRY.rag;
 
 function json(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -71,7 +70,7 @@ serve(async (req) => {
     let ragKnowledge: any[] = [];
     try {
       const embeddingResponse = await openai.embeddings.create({
-        model: RAG_CAPABILITY.embeddingModel,
+        model: 'text-embedding-3-small',
         input: query,
       });
       const queryEmbedding = embeddingResponse.data[0].embedding;
@@ -122,7 +121,7 @@ serve(async (req) => {
     `;
 
     const completion = await openai.chat.completions.create({
-      model: RAG_CAPABILITY.model,
+      model: 'gpt-4o-mini',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: query },
@@ -130,15 +129,7 @@ serve(async (req) => {
       temperature: 0.2,
     });
 
-    return json(
-      req,
-      withAITrace(
-        'rag',
-        { response: completion.choices[0].message.content },
-        crypto.randomUUID(),
-        new Date().toISOString()
-      )
-    );
+    return json(req, { response: completion.choices[0].message.content });
   } catch (error) {
     console.error('[rag-chat]', error);
     return json(req, { error: 'internal_error' }, 500);

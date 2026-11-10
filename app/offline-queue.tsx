@@ -39,6 +39,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { processSyncQueue } from '../lib/offline';
+import { NetworkProfileSelectorCard } from '../components/network/NetworkProfileSelectorCard';
 
 type QueueItem = {
   id: string;
@@ -347,6 +348,24 @@ export default function OfflineQueueScreen() {
               </Animated.View>
             );
           })}
+          {/* Developer / Field Network Tools */}
+          <View style={{ marginTop: 24, marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <Zap size={14} color={colors.primary} />
+              <Text
+                style={{
+                  fontFamily: 'Inter_700Bold',
+                  fontSize: 12,
+                  color: colors.primary,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.8,
+                }}
+              >
+                {language === 'sw' ? 'Zana za Mtandao Shambani' : 'Developer / Field Network Tools'}
+              </Text>
+            </View>
+            <NetworkProfileSelectorCard />
+          </View>
         </ScrollView>
 
         {/* Sync Button */}

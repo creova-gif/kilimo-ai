@@ -71,7 +71,6 @@ export default function AgroIdScreen() {
   const { colors, isDark, radius } = useTheme();
   const agroId = useKilimoStore((s) => s.agroId);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const ledger = useFarmDataStore((s) => s.ledger);
   const addLedgerEntry = useFarmDataStore((s) => s.addLedgerEntry);
   const insurance = useFarmDataStore((s) => s.insurance);
@@ -161,7 +160,7 @@ export default function AgroIdScreen() {
     // One id shared by the local row and the server row so the two can be
     // reconciled/deduped (the store keeps this id; pushLedgerEntry sends it as
     // client_id).
-    const clientId = `${isDemoMode ? 'demo_ledger' : 'l'}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const clientId = `l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const entry = {
       date: new Date().toISOString(),
       category: cat,
@@ -175,20 +174,13 @@ export default function AgroIdScreen() {
     // await the sync so the confirmation reflects whether the server has it yet
     // (self-reported entries are not "verified" until a trusted source confirms).
     addLedgerEntry({ ...entry, id: clientId });
-    const sync = await pushLedgerEntry(
-      { id: clientId, ...entry },
-      { demoMode: isDemoMode }
-    );
+    const sync = await pushLedgerEntry({ id: clientId, ...entry });
     setSavingEntry(false);
     resetEntryForm();
     setUpdateModalVisible(false);
     Alert.alert(
       sw ? 'Imehifadhiwa' : 'Saved',
-      isDemoMode
-        ? sw
-          ? 'Muamala wa mfano umehifadhiwa kwenye onyesho hili pekee.'
-          : 'Sample entry saved in this demo only.'
-        : sync.ok
+      sync.ok
         ? sw
           ? 'Muamala umehifadhiwa na kusawazishwa.'
           : 'Entry saved and synced to your ledger.'
@@ -420,13 +412,9 @@ export default function AgroIdScreen() {
               </View>
 
               <Text style={[styles.creditFootnote, { color: colors.textMute }]}>
-                {isDemoMode
-                  ? sw
-                    ? 'MFANO — imehesabiwa kutoka leja ya onyesho. Si alama halisi ya mkopo.'
-                    : 'SAMPLE — computed from the demo ledger. Not a real credit score.'
-                  : sw
-                    ? 'Imehesabiwa kutoka leja yako iliyothibitishwa. Si ushauri wa kifedha.'
-                    : 'Computed from your verified ledger. Not financial advice.'}
+                {sw
+                  ? 'Imehesabiwa kutoka leja yako iliyothibitishwa. Si ushauri wa kifedha.'
+                  : 'Computed from your verified ledger. Not financial advice.'}
               </Text>
             </View>
 
@@ -906,13 +894,7 @@ export default function AgroIdScreen() {
                     {language === 'sw' ? 'Ongeza Muamala' : 'Add Entry'}
                   </Text>
                   <Text style={[styles.addSheetSub, { color: colors.textMute }]}>
-                    {isDemoMode
-                      ? language === 'sw'
-                        ? 'MFANO — leja ya onyesho'
-                        : 'SAMPLE — demo ledger'
-                      : language === 'sw'
-                        ? 'Ledger ya Agro ID yako'
-                        : 'Your verified Agro ID ledger'}
+                    {language === 'sw' ? 'Ledger ya Agro ID yako' : 'Your verified Agro ID ledger'}
                   </Text>
                 </View>
                 <TouchableOpacity

@@ -94,26 +94,6 @@ export type Severity = 'low' | 'medium' | 'high' | 'critical';
 export type Confidence = 'low' | 'medium' | 'high';
 export type ImgQuality = 'good' | 'poor' | 'unusable';
 
-export interface VisionQualityGate {
-  decision: 'allow' | 'escalate' | 'block';
-  reasons: string[];
-}
-
-export interface AITraceMetadata {
-  traceId: string;
-  action: string;
-  capabilityId: string;
-  toolAccess: string;
-  createdAt?: string;
-  runtimeVersion?: string;
-  riskClass?: string;
-  model?: string;
-  promptVersion?: string;
-  policyVersion?: string;
-  outputSchemaVersion?: string;
-  requiresHumanEscalation?: boolean;
-}
-
 export interface VisionDiagnosis {
   crop?: string;
   disease?: string;
@@ -122,16 +102,7 @@ export interface VisionDiagnosis {
   imageQuality?: ImgQuality;
   consultExpert?: boolean;
   actions?: string[];
-  qualityGate?: VisionQualityGate;
-  aiTrace?: AITraceMetadata;
   raw: string;
-}
-
-interface VisionProxyResponse {
-  content?: string;
-  diagnosis?: Partial<VisionDiagnosis>;
-  qualityGate?: VisionQualityGate;
-  aiTrace?: AITraceMetadata;
 }
 
 export function normalizeSeverity(input: unknown): Severity | undefined {
@@ -154,25 +125,22 @@ export async function diagnoseCropPhoto(
   const mimeType = opts.mimeType ?? 'image/jpeg';
 
   try {
-    const response = await invokeAI<VisionProxyResponse>({
+    const { content } = await invokeAI<{ content: string }>({
       action: 'vision',
       imageBase64,
       mimeType,
       cropHint: opts.cropHint,
       regionHint: opts.regionHint,
     });
-    const content = response.content ?? '';
 
-    let parsed: Partial<VisionDiagnosis> = response.diagnosis ?? {};
-    if (!response.diagnosis) {
-      try {
-        const cleaned = content.replace(/```json\s*|\s*```/g, '').trim();
-        const first = cleaned.indexOf('{');
-        const last = cleaned.lastIndexOf('}');
-        if (first >= 0 && last > first) parsed = JSON.parse(cleaned.slice(first, last + 1));
-      } catch {
-        // Legacy response fallback: leave parsed empty; raw is always returned.
-      }
+    let parsed: Partial<VisionDiagnosis> = {};
+    try {
+      const cleaned = content.replace(/```json\s*|\s*```/g, '').trim();
+      const first = cleaned.indexOf('{');
+      const last = cleaned.lastIndexOf('}');
+      if (first >= 0 && last > first) parsed = JSON.parse(cleaned.slice(first, last + 1));
+    } catch {
+      // leave parsed empty; raw is always returned
     }
 
     const severity = normalizeSeverity(parsed.severity);
@@ -202,16 +170,7 @@ export async function diagnoseCropPhoto(
         ? parsed.consultExpert
         : severity === 'critical' || severity === 'high' || confidence === 'low';
 
-    return {
-      ...parsed,
-      severity,
-      confidence,
-      imageQuality,
-      consultExpert,
-      qualityGate: response.qualityGate,
-      aiTrace: response.aiTrace,
-      raw: content,
-    };
+    return { ...parsed, severity, confidence, imageQuality, consultExpert, raw: content };
   } catch (err: any) {
     // Preserve the original kind (e.g. 'network' from invokeAI) instead of
     // flattening every failure to 'server'.

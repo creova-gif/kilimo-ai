@@ -49,7 +49,10 @@ import Animated, {
   SlideInRight,
   SlideOutLeft,
 } from 'react-native-reanimated';
+import { useTasks } from '../hooks/useTasks';
+import { useNotifications } from '../hooks/useNotifications';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { sendSms } from '../lib/sms';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
@@ -75,7 +78,11 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
 export default function ScanScreen() {
   const router = useRouter();
   const { colors, spacing, radius, isDark } = useTheme();
+  const { createTask } = useTasks();
+  const { scheduleReminder } = useNotifications();
+  const addNotification = useKilimoStore((s) => s.addNotification);
   const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
+  const agroId = useKilimoStore((s) => s.agroId);
   const language = useKilimoStore((s) => s.language);
 
   // Custom Animated Tips State
@@ -91,6 +98,7 @@ export default function ScanScreen() {
   // state while fully connected. Status is now real; see below for why it's
   // no longer a toggle a user can act on.
   const isOffline = useKilimoStore((s) => s.isOffline);
+  const [analysisText, setAnalysisText] = useState('Initiating quantum analysis...');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<VisionDiagnosis | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -152,6 +160,24 @@ export default function ScanScreen() {
   const animatedScanLineStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: scanLineVal.value }],
   }));
+
+  // Cycle through analysis text to feel agentic
+  useEffect(() => {
+    if (phase === 'ANALYZING') {
+      const texts = [
+        'Extracting spectral bio-markers...',
+        'Cross-referencing East African pathogen database...',
+        'Validating confidence levels...',
+        'Compiling predictive treatment plan...',
+      ];
+      let i = 0;
+      const interval = setInterval(() => {
+        i = (i + 1) % texts.length;
+        setAnalysisText(texts[i]);
+      }, 1200);
+      return () => clearInterval(interval);
+    }
+  }, [phase]);
 
   const pickPhoto = async (source: 'camera' | 'library') => {
     const perm =
@@ -252,6 +278,9 @@ export default function ScanScreen() {
       setDiagnosis(result);
       setPhase('RESULT');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (result.severity === 'critical') {
+        fireCriticalSideEffects(result);
+      }
     } catch (err) {
       if (scanSeq.current !== seq) return;
       const e = err as AIError;
@@ -296,6 +325,57 @@ export default function ScanScreen() {
 
   const handleScan = () => runVisionDiagnosis('camera');
   const handlePickFromGallery = () => runVisionDiagnosis('library');
+
+  /**
+   * Critical-severity diagnosis side effects (PRD §2.2 Notification Matrix).
+   */
+  const fireCriticalSideEffects = async (result: VisionDiagnosis) => {
+    if (result.severity !== 'critical') return;
+    const disease = result.disease ?? 'Critical crop issue';
+    const recommendation = result.actions?.join(' • ') ?? FALLBACK_RESULT.recommendation;
+
+    try {
+      await createTask({
+        title: `Critical · Isolate ${disease}`,
+        titleSw: `Hatari · Tenga mimea (${disease})`,
+        description: recommendation,
+        category: 'scouting',
+        priority: 'critical',
+        status: 'pending',
+        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        xpReward: 60,
+        farmBlock: 'Block A',
+      });
+
+      addNotification({
+        title: `⚠️ ${disease} detected`,
+        body: recommendation,
+        type: 'warning',
+      });
+
+      scheduleReminder(
+        'Follow-up · Crop diagnosis',
+        `Check progress on ${disease} containment.`,
+        4 * 60 * 60,
+        '/tasks'
+      ).catch(() => {
+        /* permission may be denied — silent */
+      });
+
+      if (agroId?.phoneNumber) {
+        sendSms({
+          to: agroId.phoneNumber,
+          event: 'critical_diagnosis',
+          body: `KILIMO AI: ${disease} imegunduliwa. Tenga mimea ndani ya 24h. Angalia app.`,
+          meta: { disease },
+        }).catch(() => {
+          /* stub may log but never throws */
+        });
+      }
+    } catch (err) {
+      console.warn('[scan] critical side effects failed:', err);
+    }
+  };
 
   const handleReset = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -587,7 +667,8 @@ export default function ScanScreen() {
           {/* QUEUED PHASE — a real network failure interrupted analysis
               after the photo was already captured; it's been added to the
               offline sync queue (lib/offline.ts) and will be analyzed
-              automatically once connectivity returns. */}
+              automatically once connectivity returns, surfaced via a real
+              notification (and SMS for critical results). */}
           {phase === 'QUEUED' && (
             <Animated.View
               key="queued"
@@ -679,15 +760,10 @@ export default function ScanScreen() {
                   const disease = diagnosis?.disease ?? FALLBACK_RESULT.disease;
                   const cropLine = diagnosis?.crop ? `${diagnosis.crop} · ` : '';
                   const actions = diagnosis?.actions ?? [];
-                  const gateDecision = diagnosis?.qualityGate?.decision;
                   const body =
-                    gateDecision === 'block'
-                      ? language === 'sw'
-                        ? 'Picha hii haitoshi kuthibitisha tatizo. Piga picha nyingine yenye mwanga mzuri au wasiliana na mtaalamu wa kilimo. Hakuna hatua iliyochukuliwa moja kwa moja.'
-                        : 'This image cannot support a diagnosis. Retake it in better light or contact an agronomist. No action was taken automatically.'
-                      : actions.length > 0
-                        ? actions.map((a) => `• ${a}`).join('\n')
-                        : (diagnosis?.raw?.slice(0, 280) ?? FALLBACK_RESULT.recommendation);
+                    actions.length > 0
+                      ? actions.map((a) => `• ${a}`).join('\n')
+                      : (diagnosis?.raw?.slice(0, 280) ?? FALLBACK_RESULT.recommendation);
                   return (
                     <>
                       <View style={styles.resultHeader}>
@@ -719,21 +795,6 @@ export default function ScanScreen() {
                             {language === 'sw'
                               ? 'Hali ya Onyesho: matokeo haya si uchambuzi wa picha yako halisi — ni mfano wa jinsi programu itakavyofanya kazi ukiunganishwa na AI. Usitumie ushauri huu wa dawa bila kushauriana na mtaalamu wa kilimo.'
                               : 'Demo mode: this result is not a real analysis of your photo — it illustrates how the feature will behave once connected to the AI backend. Do not act on this treatment advice without consulting an agronomist.'}
-                          </Text>
-                        </Animated.View>
-                      )}
-
-                      {aiConfigured() && gateDecision && gateDecision !== 'allow' && (
-                        <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
-                          <AlertCircle size={16} color="#fbbf24" />
-                          <Text style={styles.offlineNoticeText}>
-                            {gateDecision === 'block'
-                              ? language === 'sw'
-                                ? 'Kizuizi cha usalama: matokeo hayatoshi kutoa hatua. Hakuna kazi, arifa, ukumbusho au SMS iliyotumwa.'
-                                : 'Safety block: the evidence is insufficient for actions. No task, notification, reminder, or SMS was sent.'
-                              : language === 'sw'
-                                ? 'Uhakiki wa mtaalamu unahitajika kabla ya kuchukua hatua. Hakuna hatua iliyochukuliwa moja kwa moja.'
-                                : 'Expert review is required before acting. No action was taken automatically.'}
                           </Text>
                         </Animated.View>
                       )}

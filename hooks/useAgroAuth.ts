@@ -101,7 +101,7 @@ export function useAgroAuth() {
               .from('agro_profiles')
               .select('*')
               .eq('user_id', user.id)
-              .maybeSingle();
+              .single();
 
             if (profile) {
               setAgroId(profile as AgroID);
@@ -249,7 +249,7 @@ export function useAgroAuth() {
           .from('agro_profiles')
           .select('*')
           .eq('user_id', data.user.id)
-          .maybeSingle();
+          .single();
 
         if (!profileError && profile) {
           setAgroId(profile as AgroID);

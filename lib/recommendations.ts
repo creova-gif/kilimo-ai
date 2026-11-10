@@ -27,8 +27,7 @@ export interface Recommendation {
 
 interface Inputs {
   profile: FarmProfile | null;
-  /** null when no sensor or demo data exists: vitals-based recs are skipped. */
-  vitals: { soilHealth: number; moisture: number; temperature: number; yieldEstimate: number } | null;
+  vitals: { soilHealth: number; moisture: number; temperature: number; yieldEstimate: number };
   language: 'sw' | 'en';
 }
 
@@ -47,8 +46,8 @@ const COPY = {
       body: 'Afya ya udongo ipo chini ya 75%. Fikiria kuongeza mbolea ya samadi au kuchanganya nitrojeni.',
     }),
     market_up: (crop: string) => ({
-      title: `Angalia bei ya ${crop}`,
-      body: `Tazama bei za sasa sokoni kabla ya kuamua kuuza akiba yako.`,
+      title: `Bei ya ${crop} imepanda`,
+      body: `Soko la karibu linaonyesha ongezeko la bei. Hii ni nafasi nzuri ya kuuza akiba yako.`,
     }),
     weather_hot: () => ({
       title: 'Joto kali linakuja',
@@ -81,8 +80,8 @@ const COPY = {
       body: 'Soil health is under 75%. Consider adding manure or supplementing with nitrogen.',
     }),
     market_up: (crop: string) => ({
-      title: `Check ${crop} prices`,
-      body: 'See current market listings before you decide to sell stored produce.',
+      title: `${crop} market price is up`,
+      body: 'Local markets show a price increase. Great window to sell stored produce.',
     }),
     weather_hot: () => ({
       title: 'High heat incoming',
@@ -109,10 +108,8 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
   const crops = profile?.primaryCrops ?? [];
   const primaryCrop = crops[0] ?? (language === 'sw' ? 'mazao yako' : 'your crops');
 
-  // 1) Moisture-driven irrigation rec
-  if (!vitals) {
-    // No measured moisture: say nothing rather than invent a reading.
-  } else if (vitals.moisture < 50) {
+  // 1) Moisture-driven irrigation rec (always something to say)
+  if (vitals.moisture < 50) {
     const { title, body } = t.irrigate(
       profile?.hasIrrigation
         ? ''
@@ -141,7 +138,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
   }
 
   // 2) Soil health
-  if (vitals && vitals.soilHealth < 75) {
+  if (vitals.soilHealth < 75) {
     const { title, body } = t.soil_low();
     recs.push({
       id: 'rec-soil',
@@ -166,7 +163,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
   });
 
   // 4) Weather/livestock
-  if (vitals && vitals.temperature >= 28) {
+  if (vitals.temperature >= 28) {
     recs.push({
       id: 'rec-weather',
       category: 'weather',
@@ -186,7 +183,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
       category: 'planning',
       severity: 'info',
       ...t.plan_season(primaryCrop),
-      cta: { label: language === 'sw' ? 'Panga Mazao' : 'Plan Crops', route: '/crop-planning' },
+      cta: { label: language === 'sw' ? 'Panga Mazao' : 'Plan Crops', route: '/farm' },
     });
   }
 
@@ -197,7 +194,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
       category: 'planning',
       severity: 'info',
       ...t.diversify(),
-      cta: { label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops', route: '/crop-planning' },
+      cta: { label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops', route: '/farm' },
     });
   }
   if (recs.length < 3) {

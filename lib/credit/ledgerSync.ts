@@ -20,14 +20,8 @@ export interface SyncResult {
   reason?: string;
 }
 
-/** Push a single ledger entry to the server. Best-effort; demo records fail closed locally. */
-export async function pushLedgerEntry(
-  entry: LedgerEntry,
-  options: { demoMode?: boolean } = {}
-): Promise<SyncResult> {
-  if (options.demoMode || entry.id.startsWith('demo_')) {
-    return { ok: false, reason: 'demo_mode' };
-  }
+/** Push a single ledger entry to the server. Best-effort. */
+export async function pushLedgerEntry(entry: LedgerEntry): Promise<SyncResult> {
   if (!supabase) return { ok: false, reason: 'no_backend' };
   try {
     const { data: sess } = await supabase.auth.getSession();
