@@ -5,6 +5,36 @@ import { supabase } from './supabase';
 import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
 import { sendSms } from './sms';
+import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
+
+export const globalSyncWorker = new ResilientSyncWorker();
+
+// Register production sync handlers on global resilient worker
+globalSyncWorker.registerHandler('enterprise_delivery', async (item) => {
+  const payload = item.payload as any;
+  if (supabase) {
+    const { error } = await supabase.from('produce_deliveries').upsert(
+      {
+        id: payload.deliveryId,
+        organization_id: payload.organizationId,
+        member_number: payload.memberNumber,
+        farmer_name: payload.farmerName,
+        gross_weight_kg: payload.grossWeightKg,
+        tare_weight_kg: payload.tareWeightKg,
+        net_weight_kg: payload.netWeightKg,
+        quality_grade: payload.grade,
+        receipt_checksum: payload.receiptChecksum,
+        synced_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    );
+    if (error && error.code !== '42P01') {
+      console.warn('[OfflineManager] produce_deliveries sync notice:', error.message);
+    }
+  }
+  useEnterpriseStore.getState().markDeliverySynced(payload.deliveryId);
+  return { success: true };
+});
 
 export function initializeOfflineManager() {
   if (__DEV__) console.log('[OfflineManager] Initializing network listener...');

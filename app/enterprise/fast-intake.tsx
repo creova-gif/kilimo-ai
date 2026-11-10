@@ -33,6 +33,7 @@ import {
   Search,
   Zap,
   UserCheck,
+  Printer,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -49,6 +50,7 @@ import {
   resolveServerSyncKey,
   generateUuidV7,
 } from '../../lib/enterprise/multiTerminalSequencer';
+import { ThermalPrinterDriver, PaperWidth } from '../../lib/hardware/thermalPrinter';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 
 export const SCALE_TERMINALS = [
@@ -104,6 +106,12 @@ export default function FastIntakeScreen() {
   const [lastTicketNumber, setLastTicketNumber] = useState<string>('');
   const [lastStationId, setLastStationId] = useState<string>('STA');
   const [smsStatus, setSmsStatus] = useState<string | null>(null);
+
+  // Thermal Printer States
+  const [paperWidth, setPaperWidth] = useState<PaperWidth>('58mm');
+  const [isPrinting, setIsPrinting] = useState(false);
+  const [printedBytes, setPrintedBytes] = useState<number | null>(null);
+  const [printError, setPrintError] = useState<string | null>(null);
 
   const activeStation = useMemo(
     () => SCALE_TERMINALS.find((s) => s.id === selectedStation) || SCALE_TERMINALS[0],
@@ -238,6 +246,49 @@ export default function FastIntakeScreen() {
       });
     } catch {
       // Ignored
+    }
+  };
+
+  const handlePrintThermalReceipt = async () => {
+    if (!lastSavedDelivery) return;
+    setIsPrinting(true);
+    setPrintError(null);
+    setPrintedBytes(null);
+
+    try {
+      const driver = new ThermalPrinterDriver(paperWidth);
+      await driver.connect('BT_SCALE_PRINTER_01');
+      const result = await driver.printReceipt({
+        ticketNumber: lastTicketNumber || 'STA-20261110-0001',
+        stationTerminalId: lastStationId,
+        cooperativeName: activeOrg.name,
+        centerName: 'Moshi Collection Center #1',
+        farmerName: lastSavedDelivery.farmerName,
+        farmerMemberNo: lastSavedDelivery.memberNumber,
+        crop: 'Kahawa (Coffee Arabica)',
+        grade: lastSavedDelivery.grade === 'grade_1_cherry' ? 'Grade 1 Cherry' : 'Grade 2 Cherry',
+        grossWeightKg: lastSavedDelivery.grossWeightKg,
+        tareWeightKg: lastSavedDelivery.tareWeightKg,
+        netWeightKg: lastSavedDelivery.netWeightKg,
+        timestampIso: new Date().toISOString(),
+        operatorId: 'OP_MOSHI_01',
+        currency: 'KES',
+        estimatedPayout: lastSavedDelivery.totalAdvanceKes,
+        integrityHash: lastSavedDelivery.receiptChecksum,
+      });
+
+      if (result.success) {
+        setPrintedBytes(result.byteLength);
+        if (Platform.OS !== 'web') {
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+      } else {
+        setPrintError(result.error || 'Printing failed');
+      }
+    } catch (err: any) {
+      setPrintError(err?.message || 'Printer error');
+    } finally {
+      setIsPrinting(false);
     }
   };
 
@@ -670,6 +721,59 @@ export default function FastIntakeScreen() {
                   <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya SMS:</Text>
                   <Text style={[styles.receiptRowVal, { color: '#F59E0B' }]}>{smsStatus}</Text>
                 </View>
+              </View>
+
+              {/* Bluetooth Thermal Printer Section */}
+              <View style={styles.thermalPrinterSection}>
+                <View style={styles.paperWidthSelector}>
+                  <Text style={[styles.paperWidthLabel, { color: colors.textMute }]}>Upana wa Karatasi:</Text>
+                  <View style={styles.paperWidthPills}>
+                    {(['58mm', '80mm'] as PaperWidth[]).map((w) => (
+                      <TouchableOpacity
+                        key={w}
+                        style={[
+                          styles.paperWidthPill,
+                          paperWidth === w && { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+                        ]}
+                        onPress={() => setPaperWidth(w)}
+                      >
+                        <Text
+                          style={[
+                            styles.paperWidthPillText,
+                            { color: paperWidth === w ? colors.primary : colors.textMute },
+                          ]}
+                        >
+                          {w}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={[styles.thermalPrintBtn, { backgroundColor: colors.primary }]}
+                  onPress={handlePrintThermalReceipt}
+                  disabled={isPrinting}
+                  activeOpacity={0.8}
+                >
+                  <Printer size={16} color="#FFFFFF" />
+                  <Text style={styles.thermalPrintBtnText}>
+                    {isPrinting ? 'Inachapisha...' : 'Chapisha Risiti (ESC/POS)'}
+                  </Text>
+                </TouchableOpacity>
+
+                {printedBytes !== null && (
+                  <View style={styles.printedSuccessBadge}>
+                    <CheckCircle2 size={13} color="#10B981" />
+                    <Text style={styles.printedSuccessText}>
+                      Imechapishwa kikamilifu ({printedBytes} bytes via ESC/POS)
+                    </Text>
+                  </View>
+                )}
+
+                {printError && (
+                  <Text style={styles.printErrorText}>Hitilafu ya printa: {printError}</Text>
+                )}
               </View>
 
               <View style={styles.receiptBtnRow}>
@@ -1233,5 +1337,71 @@ const styles = StyleSheet.create({
   receiptStationBadgeText: {
     fontSize: 12,
     fontWeight: '700',
+  },
+  thermalPrinterSection: {
+    marginTop: 12,
+    marginBottom: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+  },
+  paperWidthSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  paperWidthLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  paperWidthPills: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  paperWidthPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  paperWidthPillText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  thermalPrintBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  thermalPrintBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  printedSuccessBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 6,
+    paddingVertical: 4,
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderRadius: 6,
+  },
+  printedSuccessText: {
+    color: '#10B981',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  printErrorText: {
+    color: '#EF4444',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 4,
   },
 });
