@@ -1,11 +1,14 @@
 /**
  * Kilimo AI — Enterprise Cooperative Reconciliation & Exporter Sourcing
  *
- * Implements the Kenya coffee cooperative treasurer & exporter view:
- *   - Aggregated intake by Grade 1 Cherry vs Buni
+ * Implements the Kenya coffee cooperative treasurer, wet mill accountant & exporter view:
+ *   - Comprehensive Cooperative Reconciliation with Telco M-Pesa & Bank Statements
+ *   - Integrated ReconciliationReviewCard with KPI ribbon, Float Health & Discrepancy Action Queue
+ *   - Cooperative Escrow & Telco Float Ledger Status
+ *   - Statement Ingestion Upload & Parsing Simulation
  *   - Outturn conversion: Cherry ➔ Estimated Parchment Coffee (5.5:1 ratio)
- *   - Member Advance Liability calculation (KES)
- *   - Deterministic anomaly detection flagging suspicious out-of-band deliveries
+ *   - Member Advance Liability calculation & 1-Click M-Pesa Payout execution
+ *   - Deterministic anomaly detection flagging suspicious deliveries (>200kg)
  *   - Exporter multi-cooperative sourcing view
  */
 
@@ -16,10 +19,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Dimensions,
   Platform,
   Alert,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -36,6 +39,11 @@ import {
   Building,
   Plus,
   Zap,
+  UploadCloud,
+  FileSpreadsheet,
+  Check,
+  FileCheck,
+  Lock,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -46,6 +54,12 @@ import {
   CoffeeGrade,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import {
+  ReconciliationReviewCard,
+  ReconciliationReportMetrics,
+  DiscrepancyItem,
+  DiscrepancyResolution,
+} from '../../components/finance/ReconciliationReviewCard';
 
 export default function EnterpriseReconciliationScreen() {
   const router = useRouter();
@@ -58,25 +72,64 @@ export default function EnterpriseReconciliationScreen() {
   const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
   const activeRole = useEnterpriseStore((s) => s.activeRole);
   const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
+  const isExporter = activeRole === 'exporter_staff';
+  const isTreasurer = !isExporter;
 
   const [selectedGradeFilter, setSelectedGradeFilter] = useState<'all' | CoffeeGrade>('all');
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [isDisbursing, setIsDisbursing] = useState(false);
   const [payoutDisbursed, setPayoutDisbursed] = useState(false);
 
-  const handleExecutePayout = () => {
-    setIsDisbursing(true);
-    if (Platform.OS !== 'web') {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    }
-    setTimeout(() => {
-      setIsDisbursing(false);
-      setPayoutDisbursed(true);
-      if (Platform.OS !== 'web') {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    }, 1200);
-  };
+  // Wet Mill Accountant Reconciliation & Statement Ingestion State
+  const [treasurerTab, setTreasurerTab] = useState<'reconciliation' | 'tickets'>('reconciliation');
+  const [showStatementModal, setShowStatementModal] = useState(false);
+  const [isUploadingStatement, setIsUploadingStatement] = useState(false);
+  const [statementUploaded, setStatementUploaded] = useState(false);
+  const [selectedStatementFile, setSelectedStatementFile] = useState('Safaricom_MPESA_B2C_Nov2026.csv');
+  const [floatBalanceKes, setFloatBalanceKes] = useState(48200); // Initial low float to showcase warning/critical state
+
+  // Discrepancy Queue state
+  const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>([
+    {
+      id: 'disc_2026_001',
+      discrepancyId: 'disc_2026_001',
+      ticketNumber: 'TKT-8841',
+      farmerName: 'Wanjiku Mwangi',
+      expectedAmount: 5500,
+      actualAmount: 4200,
+      variance: -1300,
+      discrepancyType: 'AMOUNT_MISMATCH',
+      status: 'OPEN',
+      telcoRef: 'MPESA-Q7J8104',
+      date: '2026-11-10',
+    },
+    {
+      id: 'disc_2026_002',
+      discrepancyId: 'disc_2026_002',
+      ticketNumber: 'TKT-8890',
+      farmerName: 'Kamau Njoroge',
+      expectedAmount: 11000,
+      actualAmount: 22000,
+      variance: 11000,
+      discrepancyType: 'DUPLICATE_PAYOUT',
+      status: 'OPEN',
+      telcoRef: 'MPESA-Q7J8199',
+      date: '2026-11-10',
+    },
+    {
+      id: 'disc_2026_003',
+      discrepancyId: 'disc_2026_003',
+      ticketNumber: 'TKT-8912',
+      farmerName: 'Kiprono Arap Koech',
+      expectedAmount: 3300,
+      actualAmount: 0,
+      variance: -3300,
+      discrepancyType: 'MISSING_STATEMENT',
+      status: 'OPEN',
+      telcoRef: 'PENDING_AUDIT',
+      date: '2026-11-10',
+    },
+  ]);
 
   const activeOrg = useMemo(
     () => organizations.find((o) => o.id === activeOrgId) || organizations[1],
@@ -98,6 +151,102 @@ export default function EnterpriseReconciliationScreen() {
     return deliveries.filter((d) => d.netWeightKg > 200).length;
   }, [deliveries]);
 
+  // Reconciliation summary report derived from deliveries & discrepancies
+  const reconciliationReport: ReconciliationReportMetrics = useMemo(() => {
+    const totalIntake = summary.totalAdvanceLiabilityKes;
+    const totalDisbursed = 1450200;
+    const unresolvedCount = discrepancies.filter((d) => d.status !== 'RESOLVED').length;
+    const matchedCount = Math.max(0, 197 - unresolvedCount);
+    const netVariance = discrepancies.reduce((acc, curr) => {
+      if (curr.status === 'RESOLVED') return acc;
+      return acc + (curr.actualAmount - curr.expectedAmount);
+    }, 0);
+
+    return {
+      totalDisbursed,
+      totalIntake,
+      matchedCount: matchedCount > 0 ? matchedCount : 194,
+      discrepancyCount: unresolvedCount,
+      netVariance,
+      floatStatus: floatBalanceKes < 50000 ? 'CRITICAL' : 'ADEQUATE',
+      floatBalance: floatBalanceKes,
+      currency: 'KES',
+      batchId: 'MPESA-RECON-2026-B1',
+      reconciledAt: '10 Nov 2026, 17:00 EAT',
+    };
+  }, [summary, discrepancies, floatBalanceKes]);
+
+  const handleResolveDiscrepancy = (
+    discrepancyId: string,
+    resolution: DiscrepancyResolution
+  ) => {
+    setDiscrepancies((prev) =>
+      prev.map((d) => {
+        const isMatch =
+          d.id === discrepancyId ||
+          d.discrepancyId === discrepancyId ||
+          d.ticketNumber === discrepancyId;
+        if (!isMatch) return d;
+
+        return {
+          ...d,
+          status: resolution === 'FLAG_FOR_AUDIT' ? 'FLAGGED' : 'RESOLVED',
+          resolvedAction: resolution,
+        };
+      })
+    );
+
+    if (Platform.OS !== 'web') {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  };
+
+  const handleUploadStatement = () => {
+    setShowStatementModal(true);
+  };
+
+  const handleProcessStatementIngestion = () => {
+    setIsUploadingStatement(true);
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+
+    setTimeout(() => {
+      setIsUploadingStatement(false);
+      setStatementUploaded(true);
+      setShowStatementModal(false);
+      // Top up float balance post-ingestion to show adequate status
+      setFloatBalanceKes(240000);
+
+      // Auto-resolve missing statement entry
+      setDiscrepancies((prev) =>
+        prev.map((d) =>
+          d.discrepancyType === 'MISSING_STATEMENT'
+            ? { ...d, actualAmount: d.expectedAmount, variance: 0, status: 'RESOLVED', resolvedAction: 'APPROVE_ADJUSTMENT' }
+            : d
+        )
+      );
+
+      if (Platform.OS !== 'web') {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    }, 900);
+  };
+
+  const handleExecutePayout = () => {
+    setIsDisbursing(true);
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    }
+    setTimeout(() => {
+      setIsDisbursing(false);
+      setPayoutDisbursed(true);
+      if (Platform.OS !== 'web') {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    }, 1200);
+  };
+
   return (
     <PageScaffold title="" scroll={false}>
       <View style={styles.container}>
@@ -113,7 +262,7 @@ export default function EnterpriseReconciliationScreen() {
 
           <View style={styles.headerTitleWrap}>
             <Text style={[styles.headerSubTitle, { color: colors.textMute }]}>
-              {activeRole === 'exporter_staff' ? 'EXPORTER SOURCING PORTAL' : 'COOPERATIVE TREASURY'}
+              {activeRole === 'exporter_staff' ? 'EXPORTER SOURCING PORTAL' : 'COOPERATIVE TREASURY & RECONCILIATION'}
             </Text>
             <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
               {activeOrg.name}
@@ -137,7 +286,7 @@ export default function EnterpriseReconciliationScreen() {
           <TouchableOpacity
             style={[
               styles.roleToggleTab,
-              activeRole === 'treasurer' && styles.roleToggleTabActive,
+              isTreasurer && styles.roleToggleTabActive,
             ]}
             onPress={() => {
               Haptics.selectionAsync();
@@ -147,7 +296,7 @@ export default function EnterpriseReconciliationScreen() {
             <Text
               style={[
                 styles.roleToggleText,
-                { color: activeRole === 'treasurer' ? '#FFFFFF' : colors.textMute },
+                { color: isTreasurer ? '#FFFFFF' : colors.textMute },
               ]}
             >
               CO-OP TREASURER
@@ -157,7 +306,7 @@ export default function EnterpriseReconciliationScreen() {
           <TouchableOpacity
             style={[
               styles.roleToggleTab,
-              activeRole === 'exporter_staff' && styles.roleToggleTabActiveExporter,
+              isExporter && styles.roleToggleTabActiveExporter,
             ]}
             onPress={() => {
               Haptics.selectionAsync();
@@ -167,13 +316,58 @@ export default function EnterpriseReconciliationScreen() {
             <Text
               style={[
                 styles.roleToggleText,
-                { color: activeRole === 'exporter_staff' ? '#080A08' : colors.textMute },
+                { color: isExporter ? '#080A08' : colors.textMute },
               ]}
             >
               EXPORTER SOURCING
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* Sub-tab Switcher when in Treasurer mode */}
+        {isTreasurer && (
+          <View style={styles.subTabRow}>
+            <TouchableOpacity
+              style={[
+                styles.subTabItem,
+                treasurerTab === 'reconciliation' && styles.subTabItemActive,
+              ]}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setTreasurerTab('reconciliation');
+              }}
+            >
+              <Text
+                style={[
+                  styles.subTabText,
+                  { color: treasurerTab === 'reconciliation' ? '#22d15a' : colors.textMute },
+                ]}
+              >
+                RECONCILIATION & LEDGER
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.subTabItem,
+                treasurerTab === 'tickets' && styles.subTabItemActive,
+              ]}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setTreasurerTab('tickets');
+              }}
+            >
+              <Text
+                style={[
+                  styles.subTabText,
+                  { color: treasurerTab === 'tickets' ? '#22d15a' : colors.textMute },
+                ]}
+              >
+                INTAKE TICKETS ({summary.totalDeliveriesCount})
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <ScrollView
           style={styles.scrollArea}
@@ -205,41 +399,86 @@ export default function EnterpriseReconciliationScreen() {
             </View>
           )}
 
-          {/* KPI Dashboard Cards */}
-          <View style={styles.kpiGrid}>
-            {/* Total Cherry Intake */}
-            <GlassCard style={styles.kpiCard}>
-              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Jumla ya Cherry (kg)' : 'Total Cherry Intake'}
-              </Text>
-              <Text style={[styles.kpiVal, { color: colors.text }]}>
-                {summary.totalCherryKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
-              </Text>
-              <View style={styles.kpiSubRow}>
-                <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
-                  {summary.grade1Percentage.toFixed(1)}% Grade 1
-                </Text>
-                <Text style={{ fontSize: 11, color: colors.textMute }}>
-                  • {summary.totalDeliveriesCount} tickets
-                </Text>
-              </View>
-            </GlassCard>
+          {isTreasurer && treasurerTab === 'reconciliation' && (
+            <>
+              {/* Cooperative Ledger Status Card */}
+              <GlassCard testID="cooperative-ledger-status" style={styles.ledgerCard}>
+                <View style={styles.ledgerHeader}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.ledgerLabel, { color: colors.textMute }]}>
+                      COOPERATIVE ESCROW & TELCO FLOAT LEDGER
+                    </Text>
+                    <Text style={styles.ledgerAmount}>
+                      KES {floatBalanceKes.toLocaleString()}
+                    </Text>
+                  </View>
 
-            {/* Estimated Parchment Equivalent */}
-            <GlassCard style={styles.kpiCard}>
-              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Kadirio la Parchment (kg)' : 'Parchment Yield (5.5:1)'}
-              </Text>
-              <Text style={[styles.kpiVal, { color: '#22d15a' }]}>
-                {summary.estimatedParchmentKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
-              </Text>
-              <View style={styles.kpiSubRow}>
-                <Text style={{ fontSize: 11, color: colors.textMute }}>
-                  Export Outturn Factor
-                </Text>
-              </View>
-            </GlassCard>
-          </View>
+                  <View
+                    style={[
+                      styles.ledgerStatusPill,
+                      floatBalanceKes < 50000 ? styles.ledgerPillCritical : styles.ledgerPillAdequate,
+                    ]}
+                  >
+                    {floatBalanceKes < 50000 ? (
+                      <AlertTriangle size={12} color="#FFFFFF" />
+                    ) : (
+                      <CheckCircle2 size={12} color="#22d15a" />
+                    )}
+                    <Text
+                      style={[
+                        styles.ledgerStatusText,
+                        floatBalanceKes < 50000 ? styles.ledgerTextCritical : styles.ledgerTextAdequate,
+                      ]}
+                    >
+                      {floatBalanceKes < 50000 ? 'Low Float Balance' : 'Ledger Balanced & Synced'}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.ledgerMetricsGrid}>
+                  <View style={styles.ledgerMetricCol}>
+                    <Text style={[styles.ledgerMetricLabel, { color: colors.textMute }]}>
+                      Bank Escrow
+                    </Text>
+                    <Text style={[styles.ledgerMetricValue, { color: colors.text }]}>
+                      KES 2,450,000
+                    </Text>
+                  </View>
+
+                  <View style={styles.ledgerMetricCol}>
+                    <Text style={[styles.ledgerMetricLabel, { color: colors.textMute }]}>
+                      Daraja B2C Float
+                    </Text>
+                    <Text
+                      style={[
+                        styles.ledgerMetricValue,
+                        { color: floatBalanceKes < 50000 ? '#ef4444' : '#22d15a' },
+                      ]}
+                    >
+                      KES {floatBalanceKes.toLocaleString()}
+                    </Text>
+                  </View>
+
+                  <View style={styles.ledgerMetricCol}>
+                    <Text style={[styles.ledgerMetricLabel, { color: colors.textMute }]}>
+                      Telco Status
+                    </Text>
+                    <Text style={[styles.ledgerMetricValue, { color: colors.text }]}>
+                      {statementUploaded ? 'Statement Reconciled' : 'Live Sync Active'}
+                    </Text>
+                  </View>
+                </View>
+              </GlassCard>
+
+              {/* Cooperative Reconciliation Review Card */}
+              <ReconciliationReviewCard
+                reconciliationReport={reconciliationReport}
+                discrepancies={discrepancies}
+                onResolveDiscrepancy={handleResolveDiscrepancy}
+                onUploadStatement={handleUploadStatement}
+              />
+            </>
+          )}
 
           {/* Advance Liability Total Card */}
           <GlassCard style={styles.liabilityCard}>
@@ -290,85 +529,211 @@ export default function EnterpriseReconciliationScreen() {
             </TouchableOpacity>
           </GlassCard>
 
-          {/* Delivery Log Section Header */}
-          <View style={styles.logHeaderRow}>
-            <Text style={[styles.logSectionTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Kumbukumbu za Upimaji (Delivery Log)' : 'Intake Tickets Log'}
-            </Text>
-
-            {/* Filter Pills */}
-            <View style={styles.filterPillsRow}>
-              {(['all', 'grade_1_cherry', 'buni'] as const).map((filterKey) => {
-                const isSelected = selectedGradeFilter === filterKey;
-                const label =
-                  filterKey === 'all'
-                    ? 'Yote'
-                    : filterKey === 'grade_1_cherry'
-                    ? 'Grade 1'
-                    : 'Buni';
-                return (
-                  <TouchableOpacity
-                    key={filterKey}
-                    style={[
-                      styles.filterPill,
-                      isSelected && styles.filterPillActive,
-                    ]}
-                    onPress={() => setSelectedGradeFilter(filterKey)}
-                  >
-                    <Text
-                      style={[
-                        styles.filterPillText,
-                        { color: isSelected ? '#080A08' : colors.textMute },
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* Delivery Tickets List */}
-          <View style={{ gap: 10 }}>
-            {filteredDeliveries.map((item) => (
-              <GlassCard key={item.id} style={styles.deliveryTicketCard}>
-                <View style={styles.ticketTopRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.ticketFarmerName, { color: colors.text }]}>
-                      {item.farmerName}
-                    </Text>
-                    <Text style={[styles.ticketMemberMeta, { color: colors.textMute }]}>
-                      #{item.memberNumber} • Aina: {item.variety}
-                    </Text>
-                  </View>
-
-                  <View style={styles.ticketWeightPill}>
-                    <Text style={styles.ticketWeightText}>
-                      {item.netWeightKg} kg
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.ticketDivider} />
-
-                <View style={styles.ticketBottomRow}>
-                  <View style={styles.ticketGradeBadge}>
-                    <Text style={styles.ticketGradeText}>
-                      {item.grade === 'buni' ? 'BUNI' : 'GRADE 1 CHERRY'}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.ticketAdvanceKes}>
-                    KES {item.totalAdvanceKes.toLocaleString()}
+          {/* Delivery Log Section Header & List (Always visible in Tickets tab or Exporter role) */}
+          {(isExporter || treasurerTab === 'tickets') && (
+            <>
+              {/* KPI Dashboard Cards */}
+              <View style={styles.kpiGrid}>
+                {/* Total Cherry Intake */}
+                <GlassCard style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'Jumla ya Cherry (kg)' : 'Total Cherry Intake'}
                   </Text>
+                  <Text style={[styles.kpiVal, { color: colors.text }]}>
+                    {summary.totalCherryKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
+                  </Text>
+                  <View style={styles.kpiSubRow}>
+                    <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
+                      {summary.grade1Percentage.toFixed(1)}% Grade 1
+                    </Text>
+                    <Text style={{ fontSize: 11, color: colors.textMute }}>
+                      • {summary.totalDeliveriesCount} tickets
+                    </Text>
+                  </View>
+                </GlassCard>
+
+                {/* Estimated Parchment Equivalent */}
+                <GlassCard style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'Kadirio la Parchment (kg)' : 'Parchment Yield (5.5:1)'}
+                  </Text>
+                  <Text style={[styles.kpiVal, { color: '#22d15a' }]}>
+                    {summary.estimatedParchmentKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
+                  </Text>
+                  <View style={styles.kpiSubRow}>
+                    <Text style={{ fontSize: 11, color: colors.textMute }}>
+                      Export Outturn Factor
+                    </Text>
+                  </View>
+                </GlassCard>
+              </View>
+
+              <View style={styles.logHeaderRow}>
+                <Text style={[styles.logSectionTitle, { color: colors.text }]}>
+                  {language === 'sw' ? 'Kumbukumbu za Upimaji (Delivery Log)' : 'Intake Tickets Log'}
+                </Text>
+
+                {/* Filter Pills */}
+                <View style={styles.filterPillsRow}>
+                  {(['all', 'grade_1_cherry', 'buni'] as const).map((filterKey) => {
+                    const isSelected = selectedGradeFilter === filterKey;
+                    const label =
+                      filterKey === 'all'
+                        ? 'Yote'
+                        : filterKey === 'grade_1_cherry'
+                        ? 'Grade 1'
+                        : 'Buni';
+                    return (
+                      <TouchableOpacity
+                        key={filterKey}
+                        style={[
+                          styles.filterPill,
+                          isSelected && styles.filterPillActive,
+                        ]}
+                        onPress={() => setSelectedGradeFilter(filterKey)}
+                      >
+                        <Text
+                          style={[
+                            styles.filterPillText,
+                            { color: isSelected ? '#080A08' : colors.textMute },
+                          ]}
+                        >
+                          {label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
-              </GlassCard>
-            ))}
-          </View>
+              </View>
+
+              {/* Delivery Tickets List */}
+              <View style={{ gap: 10 }}>
+                {filteredDeliveries.map((item) => (
+                  <GlassCard key={item.id} style={styles.deliveryTicketCard}>
+                    <View style={styles.ticketTopRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.ticketFarmerName, { color: colors.text }]}>
+                          {item.farmerName}
+                        </Text>
+                        <Text style={[styles.ticketMemberMeta, { color: colors.textMute }]}>
+                          #{item.memberNumber} • Aina: {item.variety}
+                        </Text>
+                      </View>
+
+                      <View style={styles.ticketWeightPill}>
+                        <Text style={styles.ticketWeightText}>
+                          {item.netWeightKg} kg
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.ticketDivider} />
+
+                    <View style={styles.ticketBottomRow}>
+                      <View style={styles.ticketGradeBadge}>
+                        <Text style={styles.ticketGradeText}>
+                          {item.grade === 'buni' ? 'BUNI' : 'GRADE 1 CHERRY'}
+                        </Text>
+                      </View>
+
+                      <Text style={styles.ticketAdvanceKes}>
+                        KES {item.totalAdvanceKes.toLocaleString()}
+                      </Text>
+                    </View>
+                  </GlassCard>
+                ))}
+              </View>
+            </>
+          )}
 
           <View style={{ height: 40 }} />
         </ScrollView>
+
+        {/* Statement Ingestion Modal */}
+        <Modal
+          visible={showStatementModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowStatementModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View testID="upload-statement-modal" style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+              <View style={styles.modalHeader}>
+                <UploadCloud size={28} color="#22d15a" />
+                <Text style={styles.modalTitle}>
+                  Ingest Telco / Bank Statement
+                </Text>
+                <Text style={styles.modalSubTitle}>
+                  Reconcile M-Pesa B2C, Airtel Money & Bank Bulk Schedules
+                </Text>
+              </View>
+
+              <View style={styles.statementSelectionBox}>
+                <Text style={styles.statementSectionLabel}>Select Statement File to Ingest:</Text>
+                {[
+                  'Safaricom_MPESA_B2C_Nov2026.csv',
+                  'EquityBank_Settlement_Audit.csv',
+                  'Airtel_Money_Batch_Nov2026.xlsx',
+                ].map((fileName) => {
+                  const isSelected = selectedStatementFile === fileName;
+                  return (
+                    <TouchableOpacity
+                      key={fileName}
+                      style={[
+                        styles.fileOptionRow,
+                        isSelected && styles.fileOptionRowSelected,
+                      ]}
+                      onPress={() => setSelectedStatementFile(fileName)}
+                    >
+                      <FileSpreadsheet size={16} color={isSelected ? '#22d15a' : '#9CA3AF'} />
+                      <Text
+                        style={[
+                          styles.fileOptionText,
+                          { color: isSelected ? '#FCFBF7' : '#9CA3AF' },
+                        ]}
+                      >
+                        {fileName}
+                      </Text>
+                      {isSelected && <Check size={14} color="#22d15a" />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={styles.ingestionSummaryNote}>
+                <Text style={styles.ingestionNoteText}>
+                  Ingestion will parse transaction IDs, phone numbers, and actual settlement amounts to match against weighbridge scale records.
+                </Text>
+              </View>
+
+              <View style={styles.modalActionsRow}>
+                <TouchableOpacity
+                  style={styles.modalCancelBtn}
+                  onPress={() => setShowStatementModal(false)}
+                  disabled={isUploadingStatement}
+                >
+                  <Text style={styles.modalCancelText}>Cancel</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="statement-ingest-btn"
+                  style={[styles.modalConfirmBtn, isUploadingStatement && styles.modalConfirmBtnDisabled]}
+                  onPress={handleProcessStatementIngestion}
+                  disabled={isUploadingStatement}
+                >
+                  {isUploadingStatement ? (
+                    <ActivityIndicator size="small" color="#080A08" />
+                  ) : (
+                    <>
+                      <FileCheck size={16} color="#080A08" />
+                      <Text style={styles.modalConfirmText}>Ingest & Reconcile</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
 
         {/* Payout Confirmation Modal */}
         <Modal
@@ -507,7 +872,7 @@ const styles = StyleSheet.create({
   roleToggleRow: {
     flexDirection: 'row',
     marginHorizontal: 16,
-    marginBottom: 10,
+    marginBottom: 8,
     backgroundColor: 'rgba(0,0,0,0.2)',
     borderRadius: 12,
     padding: 3,
@@ -531,6 +896,30 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
+  },
+  subTabRow: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginBottom: 10,
+    gap: 8,
+  },
+  subTabItem: {
+    flex: 1,
+    paddingVertical: 6,
+    borderRadius: 8,
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+  subTabItemActive: {
+    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    borderColor: 'rgba(34, 209, 90, 0.3)',
+  },
+  subTabText: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   scrollArea: {
     flex: 1,
@@ -582,6 +971,76 @@ const styles = StyleSheet.create({
     color: '#AAAAAA',
     fontSize: 11,
     lineHeight: 15,
+  },
+  ledgerCard: {
+    padding: 16,
+    borderRadius: 18,
+    marginBottom: 14,
+  },
+  ledgerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  ledgerLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  ledgerAmount: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#FCFBF7',
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+  },
+  ledgerStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  ledgerPillAdequate: {
+    backgroundColor: 'rgba(34,209,90,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.3)',
+  },
+  ledgerPillCritical: {
+    backgroundColor: 'rgba(239,68,68,0.85)',
+    borderWidth: 1,
+    borderColor: '#ef4444',
+  },
+  ledgerStatusText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  ledgerTextAdequate: {
+    color: '#22d15a',
+  },
+  ledgerTextCritical: {
+    color: '#FFFFFF',
+  },
+  ledgerMetricsGrid: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 12,
+    padding: 10,
+    justifyContent: 'space-between',
+  },
+  ledgerMetricCol: {
+    flex: 1,
+  },
+  ledgerMetricLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  ledgerMetricValue: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   kpiGrid: {
     flexDirection: 'row',
@@ -776,6 +1235,48 @@ const styles = StyleSheet.create({
     color: '#9CA3AF',
     fontSize: 11,
     marginTop: 2,
+    textAlign: 'center',
+  },
+  statementSelectionBox: {
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+    marginBottom: 14,
+  },
+  statementSectionLabel: {
+    color: '#9CA3AF',
+    fontSize: 11,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  fileOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+  },
+  fileOptionRowSelected: {
+    backgroundColor: 'rgba(34,209,90,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.4)',
+  },
+  fileOptionText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  ingestionSummaryNote: {
+    marginBottom: 16,
+  },
+  ingestionNoteText: {
+    color: '#6B7280',
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: 'center',
   },
   modalDetailsBox: {
     backgroundColor: 'rgba(0,0,0,0.4)',
