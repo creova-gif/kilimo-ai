@@ -59,6 +59,10 @@ import {
   BankSettlementInstruction,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import {
+  EscrowSettlementDispatchModal,
+  CombinedBankSettlementInstruction,
+} from '../../components/escrow/EscrowSettlementDispatchModal';
 
 const STATE_CONFIG: Record<
   EscrowState,
@@ -149,6 +153,8 @@ export default function EnterpriseContractsScreen() {
   const [deliveredKgInput, setDeliveredKgInput] = useState('');
   const [inspectedGrade, setInspectedGrade] = useState<'AA' | 'A' | 'B'>('AA');
   const [showPayoutModal, setShowPayoutModal] = useState(false);
+  const [selectedContractForSettlement, setSelectedContractForSettlement] = useState<EscrowContract | null>(null);
+  const [showSettlementDispatchModal, setShowSettlementDispatchModal] = useState(false);
   const [beneficiaryAcc, setBeneficiaryAcc] = useState('014098231001');
   const [beneficiaryName, setBeneficiaryName] = useState('Othaya Farmers Cooperative Society');
   const [lastInstruction, setLastInstruction] = useState<BankSettlementInstruction | null>(null);
@@ -279,6 +285,27 @@ export default function EnterpriseContractsScreen() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Payout failed';
       Alert.alert('Settlement Error', msg);
+    }
+  };
+
+  const handleOpenSettlementDispatch = (c: EscrowContract) => {
+    setSelectedContractForSettlement(c);
+    setShowSettlementDispatchModal(true);
+  };
+
+  const handleSettlementDispatched = (instruction: CombinedBankSettlementInstruction) => {
+    if (selectedContractForSettlement) {
+      try {
+        const sellerOrg = organizations.find((o) => o.id === selectedContractForSettlement.seller_id);
+        const res = disburseEscrowPayout(
+          selectedContractForSettlement.contract_id,
+          instruction.beneficiaryAccountNumber || instruction.beneficiary_account || '014098231001',
+          instruction.beneficiaryName || instruction.beneficiary_name || sellerOrg?.name || 'Seller Cooperative'
+        );
+        setLastInstruction(res.instruction);
+      } catch {
+        // Contract already transitioned or handled
+      }
     }
   };
 
@@ -633,11 +660,14 @@ export default function EnterpriseContractsScreen() {
                         <>
                           <TouchableOpacity
                             style={[styles.primaryActionBtn, { backgroundColor: '#22d15a' }]}
-                            onPress={() => handleOpenPayout(c)}
+                            onPress={() => handleOpenSettlementDispatch(c)}
+                            testID={`dispatch-settlement-btn-${c.contract_id}`}
                           >
                             <Zap size={14} color="#080A08" />
-                            <Text style={[styles.primaryActionBtnText, { color: '#080A08' }]}>
-                              Authorize Bank Settlement (1-Click)
+                            <Text style={[styles.primaryActionBtnText, { color: '#080A08', fontWeight: '800' }]}>
+                              {language === 'sw'
+                                ? 'Kamilisha Malipo (Dispatch Bank Settlement)'
+                                : 'Kamilisha Malipo (Dispatch Bank Settlement)'}
                             </Text>
                           </TouchableOpacity>
 
@@ -954,6 +984,18 @@ export default function EnterpriseContractsScreen() {
             </View>
           </View>
         </Modal>
+
+        {/* NON-CUSTODIAL ESCROW BANK SETTLEMENT DISPATCH MODAL */}
+        <EscrowSettlementDispatchModal
+          visible={showSettlementDispatchModal}
+          onClose={() => {
+            setShowSettlementDispatchModal(false);
+            setSelectedContractForSettlement(null);
+          }}
+          contract={selectedContractForSettlement}
+          onSettlementDispatched={handleSettlementDispatched}
+          testID="contracts-settlement-dispatch-modal"
+        />
       </View>
     </PageScaffold>
   );

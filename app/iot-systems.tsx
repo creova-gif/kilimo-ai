@@ -56,6 +56,7 @@ import Animated, {
   withSequence,
 } from 'react-native-reanimated';
 import { GlassCard } from '../components/PageScaffold';
+import { IotTelemetryRollupCard } from '../components/iot/IotTelemetryRollupCard';
 
 interface IoTDevice {
   id: string;
@@ -1969,6 +1970,18 @@ export default function IOTSystems() {
                   </Text>
                 </View>
               ))}
+            </View>
+
+            {/* LoRaWAN 15-Minute Telemetry Rollup & Agronomic Anomaly Monitor */}
+            <View style={{ marginTop: 14 }}>
+              <IotTelemetryRollupCard
+                deviceId="DRAGINO-LSE01-01"
+                deviceName={
+                  language === 'sw'
+                    ? 'Shamba A · Kihisi cha Udongo (LSE01)'
+                    : 'Block A · Soil Moisture & Temp (LSE01)'
+                }
+              />
             </View>
           </Animated.View>
           {/* RIFT HerdTag Section */}

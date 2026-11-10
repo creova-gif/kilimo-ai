@@ -44,7 +44,18 @@ import {
   CoOpMember,
 } from '../../store/useEnterpriseStore';
 import { dispatchDeliveryReceiptSms } from '../../lib/sms/dispatchReceipt';
+import {
+  terminalSequencer,
+  resolveServerSyncKey,
+  generateUuidV7,
+} from '../../lib/enterprise/multiTerminalSequencer';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+
+export const SCALE_TERMINALS = [
+  { id: 'STA', label: 'Scale A (STA)', code: 'STA' },
+  { id: 'STB', label: 'Scale B (STB)', code: 'STB' },
+  { id: 'STC', label: 'Scale C (STC)', code: 'STC' },
+] as const;
 
 export type TarePreset = {
   id: string;
@@ -82,6 +93,7 @@ export default function FastIntakeScreen() {
   const [grossWeight, setGrossWeight] = useState<string>('');
   const [selectedGrade, setSelectedGrade] = useState<CoffeeGrade>('grade_1_cherry');
   const [selectedVariety] = useState('SL28');
+  const [selectedStation, setSelectedStation] = useState<string>('STA');
 
   // Scanner & Modal States
   const [isScanning, setIsScanning] = useState(false);
@@ -89,7 +101,18 @@ export default function FastIntakeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [lastSavedDelivery, setLastSavedDelivery] = useState<EnterpriseDelivery | null>(null);
+  const [lastTicketNumber, setLastTicketNumber] = useState<string>('');
+  const [lastStationId, setLastStationId] = useState<string>('STA');
   const [smsStatus, setSmsStatus] = useState<string | null>(null);
+
+  const activeStation = useMemo(
+    () => SCALE_TERMINALS.find((s) => s.id === selectedStation) || SCALE_TERMINALS[0],
+    [selectedStation]
+  );
+
+  const pendingTicketNumber = useMemo(() => {
+    return terminalSequencer.peekNextTicketNumber(selectedStation);
+  }, [selectedStation, lastSavedDelivery]);
 
   // Mathematical Calculation
   const numGross = parseFloat(grossWeight) || 0;
@@ -143,6 +166,10 @@ export default function FastIntakeScreen() {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
 
+    const ticketNumber = terminalSequencer.getNextTicketNumber(selectedStation);
+    const uuidv7Id = generateUuidV7();
+    const idempotencyKey = resolveServerSyncKey(ticketNumber);
+
     const delivery = recordDelivery({
       memberNumber: selectedMember.memberNumber,
       farmerName: selectedMember.name,
@@ -155,6 +182,8 @@ export default function FastIntakeScreen() {
     });
 
     setLastSavedDelivery(delivery);
+    setLastTicketNumber(ticketNumber);
+    setLastStationId(selectedStation);
     setSmsStatus('Inatuma SMS...');
     setShowReceiptModal(true);
 
@@ -163,6 +192,10 @@ export default function FastIntakeScreen() {
       type: 'enterprise_delivery',
       payload: {
         deliveryId: delivery.id,
+        uuidv7: uuidv7Id,
+        stationTerminalId: selectedStation,
+        ticketNumber,
+        idempotencyKey,
         organizationId: delivery.organizationId,
         memberNumber: delivery.memberNumber,
         farmerName: delivery.farmerName,
@@ -198,9 +231,10 @@ export default function FastIntakeScreen() {
 
   const handleShareReceipt = async () => {
     if (!lastSavedDelivery) return;
+    const stationLabel = SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId;
     try {
       await Share.share({
-        message: `KILIMO AI — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
+        message: `KILIMO AI — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
       });
     } catch {
       // Ignored
@@ -254,6 +288,83 @@ export default function FastIntakeScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          {/* Terminal Scale Cluster Selector */}
+          <GlassCard style={styles.stationSelectorCard}>
+            <View style={styles.stationHeaderRow}>
+              <View style={styles.stationTitleWrap}>
+                <Text style={[styles.stationSectionLabel, { color: colors.textMute }]}>
+                  {language === 'sw' ? 'MIZANI INAYOTUMIKA (SCALE TERMINAL)' : 'ACTIVE SCALE TERMINAL'}
+                </Text>
+                <Text style={[styles.activeStationTitle, { color: colors.text }]}>
+                  {activeStation.label}
+                </Text>
+              </View>
+              <View style={[styles.pendingTicketPill, { backgroundColor: colors.primaryLight }]}>
+                <Text style={[styles.pendingTicketLabel, { color: colors.textMute }]}>
+                  {language === 'sw' ? 'TIKETI INAYOFUATA' : 'NEXT TICKET'}
+                </Text>
+                <Text style={[styles.pendingTicketCode, { color: colors.primary }]}>
+                  {pendingTicketNumber}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.stationChipsRow}>
+              {SCALE_TERMINALS.map((station) => {
+                const isSelected = selectedStation === station.id;
+                return (
+                  <TouchableOpacity
+                    key={station.id}
+                    style={[
+                      styles.stationChip,
+                      {
+                        backgroundColor: isSelected
+                          ? colors.primaryLight
+                          : isDark
+                          ? 'rgba(255,255,255,0.04)'
+                          : 'rgba(0,0,0,0.03)',
+                        borderColor: isSelected
+                          ? colors.primary
+                          : isDark
+                          ? 'rgba(255,255,255,0.12)'
+                          : 'rgba(0,0,0,0.08)',
+                      },
+                    ]}
+                    onPress={() => {
+                      if (Platform.OS !== 'web') {
+                        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }
+                      setSelectedStation(station.id);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View
+                      style={[
+                        styles.stationDot,
+                        {
+                          backgroundColor: isSelected
+                            ? colors.primary
+                            : isDark
+                            ? 'rgba(255,255,255,0.2)'
+                            : 'rgba(0,0,0,0.2)',
+                        },
+                      ]}
+                    />
+                    <Text
+                      style={[
+                        styles.stationChipText,
+                        { color: isSelected ? colors.primary : colors.text },
+                        isSelected && { fontWeight: '800' },
+                      ]}
+                    >
+                      {station.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </GlassCard>
+
           {/* Section 1: Farmer Agro-ID Quick Lock */}
           <GlassCard style={styles.farmerCard}>
             <View style={styles.farmerCardTop}>
@@ -289,9 +400,11 @@ export default function FastIntakeScreen() {
                 <Search size={14} color={colors.textMute} />
                 <Text style={[styles.subActionText, { color: colors.textMute }]}>Tafuta kwa Jina</Text>
               </TouchableOpacity>
-              <View style={styles.trustScorePill}>
+              <View style={styles.stationBadgePill}>
                 <ShieldCheck size={12} color={colors.primary} />
-                <Text style={[styles.trustScoreText, { color: colors.primary }]}>Agro-ID Hai</Text>
+                <Text style={[styles.trustScoreText, { color: colors.primary }]}>
+                  {activeStation.code} • #{pendingTicketNumber}
+                </Text>
               </View>
             </View>
           </GlassCard>
@@ -364,10 +477,17 @@ export default function FastIntakeScreen() {
 
           {/* Section 3: High-Contrast Scale Weight & Net Math */}
           <GlassCard style={styles.weightBoardCard}>
-            <View style={styles.scaleInputWrap}>
+            <View style={styles.weightBoardHeaderRow}>
               <Text style={[styles.scaleInputLabel, { color: colors.textMute }]}>
                 {language === 'sw' ? 'UZITO GHAFI (SCALE READING)' : 'GROSS WEIGHT ON SCALE'}
               </Text>
+              <View style={[styles.activeScalePill, { backgroundColor: colors.primaryLight }]}>
+                <Text style={[styles.activeScalePillText, { color: colors.primary }]}>
+                  {activeStation.label} • {pendingTicketNumber}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.scaleInputWrap}>
               <View style={styles.scaleNumberRow}>
                 <TextInput
                   style={[styles.scaleNumberInput, { color: colors.text }]}
@@ -508,11 +628,28 @@ export default function FastIntakeScreen() {
                 <CheckCircle2 size={32} color={colors.primary} />
                 <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>Upimaji Umekamilika!</Text>
                 <Text style={styles.receiptTicketCode}>
-                  TIKETI: #{lastSavedDelivery?.receiptChecksum?.slice(0, 8).toUpperCase() || '---'}
+                  TIKETI: {lastTicketNumber || `STA-${lastSavedDelivery?.receiptChecksum?.slice(0, 8).toUpperCase() || '---'}`}
                 </Text>
+                <View style={[styles.receiptStationBadge, { backgroundColor: colors.primaryLight }]}>
+                  <Text style={[styles.receiptStationBadgeText, { color: colors.primary }]}>
+                    {SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId}
+                  </Text>
+                </View>
               </View>
 
               <View style={[styles.receiptDetailsBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
+                <View style={styles.receiptRow}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Mizani (Terminal):</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.text }]}>
+                    {SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId}
+                  </Text>
+                </View>
+                <View style={styles.receiptRow}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Nambari ya Tiketi:</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}>
+                    {lastTicketNumber}
+                  </Text>
+                </View>
                 <View style={styles.receiptRow}>
                   <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Mkulima:</Text>
                   <Text style={[styles.receiptRowVal, { color: colors.text }]}>{lastSavedDelivery?.farmerName}</Text>
@@ -999,5 +1136,102 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
+  },
+  stationSelectorCard: {
+    padding: 16,
+    borderRadius: 14,
+    marginBottom: 12,
+  },
+  stationHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  stationTitleWrap: {
+    flex: 1,
+  },
+  stationSectionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  activeStationTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  pendingTicketPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    alignItems: 'flex-end',
+  },
+  pendingTicketLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+  },
+  pendingTicketCode: {
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  stationChipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  stationChip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  stationDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  stationChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  stationBadgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(46, 111, 64, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  weightBoardHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  activeScalePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  activeScalePillText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  receiptStationBadge: {
+    alignSelf: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginTop: 6,
+  },
+  receiptStationBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
