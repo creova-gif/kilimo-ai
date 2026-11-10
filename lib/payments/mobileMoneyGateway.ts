@@ -24,12 +24,14 @@ export type PaymentStatus =
   | 'DISPATCHED'
   | 'PROCESSING'
   | 'SETTLED'
+  | 'COMPLETED'
   | 'FAILED'
   | 'REVERSED';
 
 export interface MobileMoneyRecipient {
   phoneNumber: string; // Any format: 0712345678, +254..., 254...
-  name: string;
+  name?: string;
+  fullName?: string;
   memberNumber: string;
 }
 
@@ -41,8 +43,9 @@ export interface B2CPaymentRequest {
   amount: number;
   currency: 'KES' | 'TZS' | 'UGX' | 'GHS' | 'NGN' | 'USD';
   commandId?: 'SalaryPayment' | 'BusinessPayment' | 'PromotionPayment';
-  remarks: string;
+  remarks?: string;
   idempotencyKey?: string;
+  initiatedBySupervisor?: string;
 }
 
 export interface B2CPaymentRecord extends B2CPaymentRequest {
@@ -51,6 +54,7 @@ export interface B2CPaymentRecord extends B2CPaymentRequest {
   status: PaymentStatus;
   idempotencyKey: string;
   externalTransactionId?: string;
+  transactionId?: string;
   feeAmount: number;
   netDisbursed: number;
   queuedAt: string;
@@ -260,8 +264,18 @@ export class MobileMoneyGateway {
       };
     }
 
+    const recipientName = request.recipient.name || request.recipient.fullName || 'Member';
+    const normalizedRecipient = {
+      ...request.recipient,
+      name: recipientName,
+      fullName: recipientName,
+    };
+    const remarks = request.remarks || 'Weighbridge intake payment';
+
     const record: B2CPaymentRecord = {
       ...request,
+      recipient: normalizedRecipient,
+      remarks,
       provider,
       normalizedMsisdn: normalized,
       status: 'QUEUED',
@@ -346,6 +360,48 @@ export class MobileMoneyGateway {
       match.status = 'FAILED';
       match.failureReason = callback.resultDesc || 'MNO rejected transaction';
       // Roll back circuit breaker total on failure
+      const cb = this.getCircuitBreaker(match.coopId);
+      cb.currentDailyTotal = Math.max(0, cb.currentDailyTotal - match.amount);
+    }
+
+    return { success: true, record: match };
+  }
+
+  /**
+   * Processes an M-Pesa / telco direct webhook confirmation and transitions payment to COMPLETED.
+   */
+  public processWebhook(input: {
+    paymentId: string;
+    transactionId: string;
+    status: 'SUCCESS' | 'FAILED';
+    provider?: MobileMoneyProvider;
+    completedAt?: string;
+    resultCode?: string;
+    resultDesc?: string;
+  }): {
+    success: boolean;
+    record?: B2CPaymentRecord;
+    error?: string;
+  } {
+    const match =
+      this._payments.get(input.paymentId) ||
+      Array.from(this._payments.values()).find(
+        (p) => p.paymentId === input.paymentId || p.externalTransactionId === input.transactionId
+      );
+
+    if (!match) {
+      return { success: false, error: 'PAYMENT_RECORD_NOT_FOUND' };
+    }
+
+    match.externalTransactionId = input.transactionId;
+    match.transactionId = input.transactionId;
+    match.settledAt = input.completedAt || new Date().toISOString();
+
+    if (input.status === 'SUCCESS') {
+      match.status = 'COMPLETED';
+    } else {
+      match.status = 'FAILED';
+      match.failureReason = input.resultDesc || 'MNO rejected transaction';
       const cb = this.getCircuitBreaker(match.coopId);
       cb.currentDailyTotal = Math.max(0, cb.currentDailyTotal - match.amount);
     }

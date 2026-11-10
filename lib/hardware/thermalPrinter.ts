@@ -241,3 +241,125 @@ export class ThermalPrinterDriver {
     return [...this._printLog];
   }
 }
+
+// ============================================================================
+// CONVENIENCE HELPERS FOR 58mm RECEIPT PRINTING & BLE CHUNKING
+// ============================================================================
+
+export interface FormatReceipt58mmOptions {
+  coopName: string;
+  ticketNumber: string;
+  stationTerminalId: string;
+  memberNumber: string;
+  farmerName: string;
+  crop: string;
+  grade: string;
+  grossWeightKg: number;
+  tareWeightKg: number;
+  netWeightKg: number;
+  unitPriceAdvanceKes?: number;
+  totalAdvanceKes?: number;
+  timestampIso: string;
+  checksum?: string;
+  centerName?: string;
+  operatorId?: string;
+}
+
+export interface FormattedThermalReceipt {
+  rawText: string;
+  bytes: Uint8Array;
+}
+
+/**
+ * Formats a 58mm (32 chars/line) thermal receipt with ESC/POS binary codes.
+ */
+export function formatReceipt58mm(options: FormatReceipt58mmOptions): FormattedThermalReceipt {
+  const width = 32;
+  const divider = '='.repeat(width);
+  const subDivider = '-'.repeat(width);
+
+  const padLine = (left: string, right: string): string => {
+    const spaceNeeded = width - left.length - right.length;
+    if (spaceNeeded <= 0) return `${left} ${right}`.substring(0, width);
+    return `${left}${' '.repeat(spaceNeeded)}${right}`;
+  };
+
+  const centerLine = (text: string): string => {
+    if (text.length >= width) return text.substring(0, width);
+    const pad = Math.floor((width - text.length) / 2);
+    return ' '.repeat(pad) + text;
+  };
+
+  const lines: string[] = [
+    centerLine(options.coopName.toUpperCase()),
+    centerLine(options.centerName || 'WET MILL STATION'),
+    centerLine('KILIMO AI - RISITI YA UPIMAJI'),
+    divider,
+    padLine('TIKETI:', options.ticketNumber),
+    padLine('SCALE:', options.stationTerminalId),
+    padLine('MKULIMA:', options.farmerName),
+    padLine('MEMBER:', options.memberNumber),
+    padLine('CROP:', options.crop),
+    padLine('GRADE:', options.grade),
+    subDivider,
+    padLine('GROSS:', `${options.grossWeightKg.toFixed(2)} KG`),
+    padLine('TARE:', `-${options.tareWeightKg.toFixed(2)} KG`),
+    padLine('NET:', `${options.netWeightKg.toFixed(2)} KG`),
+  ];
+
+  if (options.totalAdvanceKes !== undefined) {
+    lines.push(subDivider);
+    const formattedAmt = options.totalAdvanceKes.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    lines.push(padLine('ADVANCE:', `KES ${formattedAmt}`));
+  }
+
+  if (options.checksum) {
+    lines.push(subDivider);
+    lines.push(centerLine(`SEAL: ${options.checksum.substring(0, 16)}...`));
+  }
+
+  lines.push(divider);
+  lines.push(centerLine('Asante kwa kutoa mazao!'));
+  lines.push(centerLine('Powered by Kilimo AI'));
+
+  const rawText = lines.join('\n');
+
+  // Also compile standard ESC/POS buffer
+  const buffer: number[] = [];
+  const pushBytes = (bytes: number[]) => {
+    for (const b of bytes) buffer.push(b);
+  };
+  const pushLine = (text: string) => {
+    for (let i = 0; i < text.length; i++) buffer.push(text.charCodeAt(i) & 0xff);
+    buffer.push(0x0a);
+  };
+
+  pushBytes(ESC_POS_COMMANDS.INIT);
+  pushBytes(ESC_POS_COMMANDS.ALIGN_LEFT);
+  pushBytes(ESC_POS_COMMANDS.NORMAL_TEXT);
+
+  for (const line of lines) {
+    pushLine(line);
+  }
+
+  pushBytes(ESC_POS_COMMANDS.FEED_LINES(3));
+  pushBytes(ESC_POS_COMMANDS.PARTIAL_CUT);
+
+  const bytes = new Uint8Array(buffer);
+
+  return { rawText, bytes };
+}
+
+/**
+ * Slices ESC/POS binary data into MTU-safe chunks for Bluetooth Low Energy transmission.
+ */
+export function sliceEscPosChunks(bytes: Uint8Array, chunkSize: number = 128): Uint8Array[] {
+  const chunks: Uint8Array[] = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    chunks.push(bytes.subarray(i, Math.min(i + chunkSize, bytes.length)));
+  }
+  return chunks;
+}

@@ -50,7 +50,8 @@ export interface QueuedReceiptNotification {
   normalizedPhone: string;
 }
 
-// In-memory queue to ensure fast access and easy testability alongside persistent store
+export const formatReceiptForSmsGsm7 = formatSmsReceiptMessage;
+export const formatReceiptForWhatsApp = formatWhatsAppReceiptMessage;
 const offlineReceiptQueue: QueuedReceiptNotification[] = [];
 
 /**

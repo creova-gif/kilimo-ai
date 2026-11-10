@@ -108,9 +108,13 @@ export function measurePayloadSizeBytes(payload: any): number {
  * for rural 2G EDGE networks. If exceeded, returns prioritized compression suggestions.
  */
 export function verifyBandwidthBudget(
-  batchBytes: number,
+  batchBytesOrPayload: number | any,
   maxBudgetBytes: number = MAX_2G_BANDWIDTH_BUDGET_BYTES
 ): BandwidthBudgetResult {
+  const batchBytes =
+    typeof batchBytesOrPayload === 'number'
+      ? batchBytesOrPayload
+      : measurePayloadSizeBytes(batchBytesOrPayload);
   const withinBudget = batchBytes <= maxBudgetBytes;
   const excessBytes = withinBudget ? 0 : batchBytes - maxBudgetBytes;
   const usagePercentage = maxBudgetBytes > 0 ? (batchBytes / maxBudgetBytes) * 100 : 0;
