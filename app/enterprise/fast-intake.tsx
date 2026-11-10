@@ -52,6 +52,8 @@ import {
 } from '../../lib/enterprise/multiTerminalSequencer';
 import { ThermalPrinterDriver, PaperWidth } from '../../lib/hardware/thermalPrinter';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import MobileMoneyPayoutModal, { DeliveryPayoutData } from '../../components/payments/MobileMoneyPayoutModal';
+import { B2CPaymentRecord } from '../../lib/payments/mobileMoneyGateway';
 
 export const SCALE_TERMINALS = [
   { id: 'STA', label: 'Scale A (STA)', code: 'STA' },
@@ -112,6 +114,23 @@ export default function FastIntakeScreen() {
   const [isPrinting, setIsPrinting] = useState(false);
   const [printedBytes, setPrintedBytes] = useState<number | null>(null);
   const [printError, setPrintError] = useState<string | null>(null);
+
+  // Mobile Money B2C Advance Payout States
+  const [showPayoutModal, setShowPayoutModal] = useState(false);
+  const [payoutRecord, setPayoutRecord] = useState<B2CPaymentRecord | null>(null);
+
+  const deliveryPayoutData = useMemo<DeliveryPayoutData | null>(() => {
+    if (!lastSavedDelivery) return null;
+    return {
+      deliveryId: lastSavedDelivery.id,
+      farmerName: lastSavedDelivery.farmerName,
+      farmerPhone: lastSavedDelivery.farmerPhone,
+      memberNumber: lastSavedDelivery.memberNumber,
+      netWeightKg: lastSavedDelivery.netWeightKg,
+      advanceAmountKes: Math.round(lastSavedDelivery.totalAdvanceKes),
+      crop: 'Kahawa (Coffee Arabica)',
+    };
+  }, [lastSavedDelivery]);
 
   const activeStation = useMemo(
     () => SCALE_TERMINALS.find((s) => s.id === selectedStation) || SCALE_TERMINALS[0],
@@ -548,6 +567,7 @@ export default function FastIntakeScreen() {
                   placeholder="0.0"
                   placeholderTextColor="rgba(255,255,255,0.18)"
                   autoFocus={true}
+                  testID="gross-weight-input"
                 />
                 <Text style={styles.scaleUnitSuffix}>kg</Text>
               </View>
@@ -611,6 +631,7 @@ export default function FastIntakeScreen() {
             onPress={handleSubmitDelivery}
             disabled={numGross <= 0 || netWeight <= 0}
             activeOpacity={0.8}
+            testID="submit-delivery-btn"
           >
             <CheckCircle2 size={24} color="#FFFFFF" />
             <Text style={styles.submitBtnText}>
@@ -721,7 +742,47 @@ export default function FastIntakeScreen() {
                   <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya SMS:</Text>
                   <Text style={[styles.receiptRowVal, { color: '#F59E0B' }]}>{smsStatus}</Text>
                 </View>
+                {payoutRecord && (
+                  <View style={styles.receiptRow}>
+                    <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya M-Pesa / MoMo:</Text>
+                    <Text style={[styles.receiptRowVal, { color: '#10B981', fontWeight: '800' }]}>
+                      {payoutRecord.status === 'DISPATCHED'
+                        ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                        : 'Imehifadhiwa Nje ya Mtandao'}
+                    </Text>
+                  </View>
+                )}
               </View>
+
+              {/* Mobile Money B2C Advance Payout Button */}
+              <TouchableOpacity
+                style={[
+                  styles.momoPayoutBtn,
+                  {
+                    backgroundColor: payoutRecord
+                      ? isDark
+                        ? 'rgba(16, 185, 129, 0.15)'
+                        : '#E8F5E9'
+                      : colors.primary,
+                    borderColor: payoutRecord ? '#10B981' : colors.primary,
+                  },
+                ]}
+                onPress={() => setShowPayoutModal(true)}
+                activeOpacity={0.8}
+                testID="open-mobile-money-payout-btn"
+              >
+                <Zap size={16} color={payoutRecord ? '#10B981' : '#FFFFFF'} />
+                <Text
+                  style={[
+                    styles.momoPayoutBtnText,
+                    { color: payoutRecord ? '#10B981' : '#FFFFFF' },
+                  ]}
+                >
+                  {payoutRecord
+                    ? `Malipo ya M-Pesa Yametumwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                    : 'Lipa kwa M-Pesa / MoMo'}
+                </Text>
+              </TouchableOpacity>
 
               {/* Bluetooth Thermal Printer Section */}
               <View style={styles.thermalPrinterSection}>
@@ -787,7 +848,10 @@ export default function FastIntakeScreen() {
 
                 <TouchableOpacity
                   style={[styles.receiptDoneBtn, { backgroundColor: colors.primary }]}
-                  onPress={() => setShowReceiptModal(false)}
+                  onPress={() => {
+                    setShowReceiptModal(false);
+                    setPayoutRecord(null);
+                  }}
                 >
                   <Text style={styles.receiptDoneBtnText}>Mkulima Anayefuata</Text>
                 </TouchableOpacity>
@@ -795,6 +859,18 @@ export default function FastIntakeScreen() {
             </View>
           </View>
         </Modal>
+
+        {/* Mobile Money B2C Advance Payout Modal */}
+        <MobileMoneyPayoutModal
+          visible={showPayoutModal}
+          onClose={() => setShowPayoutModal(false)}
+          onPaymentDispatched={(record) => {
+            setPayoutRecord(record);
+          }}
+          deliveryData={deliveryPayoutData}
+          coopId={activeOrg?.id || 'coop-org-default'}
+          currency="KES"
+        />
       </View>
     </PageScaffold>
   );
@@ -1403,5 +1479,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     textAlign: 'center',
     marginTop: 4,
+  },
+  momoPayoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginTop: 10,
+  },
+  momoPayoutBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

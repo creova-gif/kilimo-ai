@@ -43,7 +43,9 @@ export interface SyncQueueItem {
     | 'market_order'
     | 'irrigation_log'
     | 'voice_note'
-    | 'enterprise_delivery';
+    | 'enterprise_delivery'
+    | 'b2c_payout'
+    | 'intake_receipt_notification';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;

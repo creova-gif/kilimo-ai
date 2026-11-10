@@ -211,6 +211,19 @@ export async function processSyncQueue() {
 
         // Mark the delivery in enterprise store as synced
         useEnterpriseStore.getState().markDeliverySynced(payload.deliveryId);
+      } else if (item.type === 'intake_receipt_notification') {
+        const payload = item.payload as any;
+        if (payload?.normalizedPhone && payload?.messageBody) {
+          await sendSms({
+            to: payload.normalizedPhone,
+            body: payload.messageBody,
+            event: 'payment_received',
+            meta: {
+              ticketNumber: payload.ticketNumber,
+              receiptChecksum: payload.receiptChecksum,
+            },
+          }).catch(() => {});
+        }
       } else {
         // irrigation_log / voice_note: no code path in this app currently
         // enqueues these types (grep confirms zero producers), so this is

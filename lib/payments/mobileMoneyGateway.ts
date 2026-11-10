@@ -361,3 +361,6 @@ export class MobileMoneyGateway {
     return Array.from(this._payments.values());
   }
 }
+
+export const defaultMobileMoneyGateway = new MobileMoneyGateway();
+
