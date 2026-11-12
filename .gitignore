@@ -48,6 +48,9 @@ coverage/
 .expo/
 mobile/.expo/
 mobile/node_modules/
+
+# Local tools and external simulation sandboxes
+tools/
 node_modules
 mobile/dist/
 *.jks

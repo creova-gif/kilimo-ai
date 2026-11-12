@@ -1,0 +1,79 @@
+{
+  "simulation_id": "sim_kilimo_tanzania_input_supply_001",
+  "project_name": "Kilimo AI - Tanzania Input Supply & Agro-Dealer Network Pilot",
+  "target_region": "Arusha & Kilimanjaro, Tanzania",
+  "simulation_requirement": "Simulate a 30-day planting season kickoff (March 15 to April 15) across Arusha and Kilimanjaro agricultural wards evaluating the rollout of Kilimo AI's WhatsApp Business PO dispatch and 6-digit OTP verification system for verified regional agro-dealers and smallholder maize/coffee farmers. Predict: 1) Agro-dealer WhatsApp PO acceptance compliance, rejection triggers, and fulfillment latency under busy counter foot traffic; 2) Smallholder farmer OTP verification compliance and depot pickup success rate considering transport costs and counterfeit anxiety; 3) Failure modes, stockout disputes, and black-market price arbitrage during peak fertilizer demand; 4) The quantitative adoption threshold required for regional agro-dealers to prioritize Kilimo AI digital purchase orders over traditional cash-and-carry walk-in customers.",
+  "time_config": {
+    "total_simulation_hours": 720,
+    "minutes_per_round": 60,
+    "agents_per_hour_min": 8,
+    "agents_per_hour_max": 25,
+    "peak_hours": [8, 9, 10, 11, 15, 16, 17, 18],
+    "peak_activity_multiplier": 1.8,
+    "off_peak_hours": [22, 23, 0, 1, 2, 3, 4, 5],
+    "off_peak_activity_multiplier": 0.05
+  },
+  "event_config": {
+    "hot_topics": [
+      "Kilimo AI WhatsApp Order",
+      "YARA Mila Power Stockout",
+      "Seed Co SC627 Authentic Seal",
+      "6-digit OTP Verification",
+      "Boda-boda Transport Fare",
+      "Counterfeit Fertilizer Alert",
+      "M-Pesa Lipa Namba Settlement",
+      "Masika Rains Arrival"
+    ],
+    "initial_posts": [
+      {
+        "author": "Mangi_Farm_Supplies_Moshi",
+        "platform": "twitter",
+        "content": "Habari za msimu! Tumeanza kupokea oda za pembejeo za YARA na Seed Co kupitia mtandao mpya wa Kilimo AI kwa njia ya WhatsApp. Wakulima wenye namba ya siri (OTP) mzigo wenu umetengwa. Bei ni ile ile ya serikali bila nyongeza!",
+        "timestamp_hour": 1
+      },
+      {
+        "author": "Juma_Kimei_Farmer_Hai",
+        "platform": "reddit",
+        "content": "Nimejaribu kuagiza mifuko 2 ya mbolea ya kupandia YARA Mila Power kwenye app ya Kilimo AI. Nimepata ujumbe wa WhatsApp na OTP 839-204 kwenda duka la Mangi Boma. Je mtu mwingine amefanikiwa kuchukua mzigo bila usumbufu?",
+        "timestamp_hour": 2
+      }
+    ],
+    "scheduled_events": [
+      {
+        "trigger_hour": 120,
+        "title": "Masika Early Rains Flash Alert",
+        "description": "Meteorological Agency announces heavy rains starting 10 days early. Surge in farmer demand for basal fertilizer causes central Arusha warehouse truck delays.",
+        "impact": "fertilizer_scarcity_high"
+      },
+      {
+        "trigger_hour": 240,
+        "title": "Counterfeit Seed Rumor in Karatu",
+        "description": "Reports circulate that unlicensed street hawkers are selling dyed grain in counterfeit Seed Co packaging. Farmers become hyper-vigilant and demand strict QR/OTP validation.",
+        "impact": "trust_sensitivity_spike"
+      },
+      {
+        "trigger_hour": 480,
+        "title": "Cellular Grid Power Interruption",
+        "description": "Substation maintenance causes 8-hour intermittent mobile data blackout in rural Arumeru. System tests offline SMS OTP caching and delayed POS sync.",
+        "impact": "offline_sync_stress_test"
+      }
+    ],
+    "narrative_direction": "Observe if agro-dealers maintain price discipline and OTP compliance under supply scarcity, or if spot-price cash arbitrage breaks the digital PO commitment."
+  },
+  "platform_config": {
+    "platform": "reddit",
+    "recency_weight": 0.45,
+    "popularity_weight": 0.25,
+    "relevance_weight": 0.30,
+    "viral_threshold": 8,
+    "echo_chamber_strength": 0.55
+  },
+  "key_performance_indicators": [
+    "po_confirmation_rate_percent",
+    "average_dealer_response_minutes",
+    "otp_pickup_success_rate_percent",
+    "stockout_dispute_incidence_percent",
+    "price_arbitrage_breach_rate_percent",
+    "farmer_net_sentiment_score"
+  ]
+}
