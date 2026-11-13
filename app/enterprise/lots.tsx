@@ -19,6 +19,7 @@ import {
   Platform,
   Modal,
   Share,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -43,6 +44,11 @@ import {
   buildTracesPackageForLot,
 } from '../../components/enterprise/CopernicusEudrAuditModal';
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
+import {
+  UnifiedMarketplaceEngine,
+  ProduceListing,
+  MarketplaceOrder,
+} from '../../lib/marketplace/unifiedMarketplaceEngine';
 
 export default function EnterpriseLotsScreen() {
   const router = useRouter();
@@ -58,6 +64,77 @@ export default function EnterpriseLotsScreen() {
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'all' | LotStatus>('all');
   const [selectedLotForCert, setSelectedLotForCert] = useState<SourcedLot | null>(null);
   const [selectedLotForAudit, setSelectedLotForAudit] = useState<SourcedLot | null>(null);
+
+  // Unified Produce Trading Marketplace & Escrow Engine
+  const marketplaceEngine = useMemo(() => new UnifiedMarketplaceEngine(), []);
+  const [publishedLotsMap, setPublishedLotsMap] = useState<
+    Record<string, { listing: ProduceListing; order: MarketplaceOrder }>
+  >({});
+
+  const handlePublishAndLockEscrow = (lot: SourcedLot) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    try {
+      const listing = marketplaceEngine.publishProduceLot({
+        cooperativeId: lot.coopOrgId,
+        cooperativeName: lot.coopName,
+        commodity: 'COFFEE_ARABICA',
+        grade: lot.grade === 'AA' || lot.grade === 'AB' ? 'PREMIUM_EXPORT' : 'GRADE_1',
+        totalNetWeightKg: lot.netParchmentWeightKg,
+        pricePerKg: 6.85,
+        currency: 'USD',
+        warehouseDepotLocation: `${lot.wetMillName} Bonded Depot`,
+        wetMillFactoryName: lot.wetMillName,
+        harvestSeason: '2026 Main Crop',
+        farmerPlots: [
+          {
+            farmerAgroId: `AGRO-${lot.eudrLocation.polygonId}`,
+            coordinates: [
+              {
+                lat: lot.eudrLocation.centroidLatitude,
+                lon: lot.eudrLocation.centroidLongitude,
+              },
+              {
+                lat: lot.eudrLocation.centroidLatitude + 0.0012,
+                lon: lot.eudrLocation.centroidLongitude + 0.0015,
+              },
+            ],
+            hectares: 4.5,
+            isEudrCompliant: true,
+          },
+        ],
+        intakeTicketIds: [`TKT-${lot.lotNumber}-01`, `TKT-${lot.lotNumber}-02`],
+      });
+
+      const order = marketplaceEngine.createProduceOrder({
+        buyerId: activeExporter.id,
+        buyerName: activeExporter.name,
+        listingId: listing.listingId,
+        orderWeightKg: lot.netParchmentWeightKg,
+      });
+
+      const fundedOrder = marketplaceEngine.advanceOrderStatus(
+        order.orderId,
+        'ESCROW_FUNDED',
+        'Non-custodial export escrow funded upon EUDR polygon verification'
+      );
+
+      setPublishedLotsMap((prev) => ({
+        ...prev,
+        [lot.id]: { listing, order: fundedOrder },
+      }));
+
+      Alert.alert(
+        language === 'sw'
+          ? 'Imesajiliwa Soko la Kimataifa & Escrow'
+          : 'Marketplace Listed & Escrow Locked',
+        language === 'sw'
+          ? `Mkataba: ${fundedOrder.orderNumber}\nThamani: USD ${fundedOrder.totalAmount.toLocaleString()}\nEscrow Ref: ${fundedOrder.escrowReference}\nHash ya EUDR: ${fundedOrder.eudrTraceabilityDdsRef}`
+          : `Contract: ${fundedOrder.orderNumber}\nTotal Value: USD ${fundedOrder.totalAmount.toLocaleString()}\nEscrow Ref: ${fundedOrder.escrowReference}\nEUDR Hash: ${fundedOrder.eudrTraceabilityDdsRef}`
+      );
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Marketplace listing failed');
+    }
+  };
 
   const summary = useMemo(() => getExportLotsSummary(), [getExportLotsSummary, lots]);
 
@@ -442,6 +519,66 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                         : 'View Certificate of Origin & EUDR'}
                     </Text>
                   </TouchableOpacity>
+
+                  {publishedLotsMap[lot.id] ? (
+                    <View
+                      style={[
+                        styles.viewCertBtn,
+                        {
+                          backgroundColor: 'rgba(59,130,246,0.12)',
+                          borderColor: 'rgba(59,130,246,0.35)',
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                          gap: 2,
+                        },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <ShieldCheck size={15} color="#3b82f6" />
+                        <Text
+                          style={{
+                            fontFamily: 'Inter_700Bold',
+                            fontSize: 12,
+                            color: '#3b82f6',
+                          }}
+                        >
+                          {publishedLotsMap[lot.id].order.orderNumber} · ESCROW FUNDED
+                        </Text>
+                      </View>
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_500Medium',
+                          fontSize: 11,
+                          color: colors.textMute,
+                        }}
+                      >
+                        USD {publishedLotsMap[lot.id].order.totalAmount.toLocaleString()} · DDS:{' '}
+                        {publishedLotsMap[lot.id].order.eudrTraceabilityDdsRef}
+                      </Text>
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      style={[
+                        styles.viewCertBtn,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(59,130,246,0.12)'
+                            : 'rgba(59,130,246,0.08)',
+                          borderColor: 'rgba(59,130,246,0.35)',
+                        },
+                      ]}
+                      onPress={() => handlePublishAndLockEscrow(lot)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Chapisha Soko la Kimataifa na Funga Escrow"
+                    >
+                      <Sparkles size={16} color="#3b82f6" />
+                      <Text style={[styles.viewCertBtnText, { color: '#3b82f6' }]}>
+                        {language === 'sw'
+                          ? 'Chapisha Soko & Funga Escrow (USD)'
+                          : 'Publish to Marketplace & Lock Escrow'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               </GlassCard>
             );

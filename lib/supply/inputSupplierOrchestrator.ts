@@ -22,6 +22,20 @@ export type PurchaseOrderStatus =
 
 export type Currency = 'KES' | 'TZS' | 'UGX' | 'USD';
 
+/**
+ * Production SLA constants calibrated via MiroFish Multi-Agent Simulation
+ * (`sim_kilimo_tanzania_input_supply_001` across 20 East African personas & 4 shock phases).
+ */
+export const MIROFISH_CALIBRATED_SUPPLY_CONFIG = {
+  PEAK_HOUR_PO_TIMEOUT_MINUTES: 90,
+  PO_ESCALATION_REMINDER_MINUTES: 45,
+  AUTO_CASCADE_BACKUP_DEALERS_COUNT: 2,
+  ESCROW_INSTANT_SETTLEMENT_SLA_SECONDS: 15,
+  ENABLE_OFFLINE_HMAC_OTP_VALIDATION: true,
+  OFFLINE_OTP_SYNC_CACHE_HOURS: 24,
+  ENFORCE_MANDATORY_TOSCI_SCRATCH_VALIDATION: true,
+} as const;
+
 export interface AgroSupplier {
   id: string;
   name: string;
