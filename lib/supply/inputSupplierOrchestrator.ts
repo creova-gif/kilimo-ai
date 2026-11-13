@@ -191,6 +191,121 @@ const VERIFIED_AGRO_DEALERS: AgroSupplier[] = [
   },
 ];
 
+const DEFAULT_CATALOGUE_ITEMS: SupplierCatalogueItem[] = [
+  {
+    id: 'CAT-TZ-YARA-01',
+    supplierId: 'SUP-TZ-ARU-001',
+    sku: 'YM-POWER-50KG-TZ',
+    brand: 'YARA Mila Power 50kg',
+    genericName: 'NPK Compound Planting Fertilizer',
+    category: 'FERTILIZER',
+    packSize: '50kg bag',
+    unitWeightKg: 50,
+    priceAmount: 92000,
+    currency: 'TZS',
+    inStockQuantity: 120,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TPRI-FERT-2024-81',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-SEED-01',
+    supplierId: 'SUP-TZ-ARU-001',
+    sku: 'SC-627-2KG-TZ',
+    brand: 'Seed Co SC627 Hybrid Maize',
+    genericName: 'Certified Drought-Tolerant Seed Maize',
+    category: 'SEEDS',
+    packSize: '2kg packet',
+    unitWeightKg: 2,
+    priceAmount: 14500,
+    currency: 'TZS',
+    inStockQuantity: 250,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TOSCI-SD-2025-104',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-PEST-01',
+    supplierId: 'SUP-TZ-ARU-001',
+    sku: 'SYN-BELT-1L-TZ',
+    brand: 'Syngenta Belt Expert 1L',
+    genericName: 'Fall Armyworm Systemic Insecticide',
+    category: 'CROP_PROTECTION',
+    packSize: '1L bottle',
+    unitWeightKg: 1,
+    priceAmount: 48000,
+    currency: 'TZS',
+    inStockQuantity: 80,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TPRI-PEST-2023-49',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-VET-01',
+    supplierId: 'SUP-TZ-ARU-001',
+    sku: 'VET-DIP-1L-TZ',
+    brand: 'Tick-Off Cattle Dip 1L',
+    genericName: 'Acaricide Livestock Dip',
+    category: 'VETERINARY',
+    packSize: '1L bottle',
+    unitWeightKg: 1,
+    priceAmount: 32000,
+    currency: 'TZS',
+    inStockQuantity: 65,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'DVS-VET-2024-12',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-KE-SEED-01',
+    supplierId: 'SUP-KE-NAK-001',
+    sku: 'KS-H614D-2KG',
+    brand: 'Kenya Seed H614D 2kg',
+    genericName: 'Highland Hybrid Maize Seed',
+    category: 'SEEDS',
+    packSize: '2kg packet',
+    unitWeightKg: 2,
+    priceAmount: 620,
+    currency: 'KES',
+    inStockQuantity: 150,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'KEPHIS-SD-2024-81',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-KE-FERT-01',
+    supplierId: 'SUP-KE-NAK-001',
+    sku: 'YM-POWER-50KG-KE',
+    brand: 'YARA Mila Power 50kg',
+    genericName: 'NPK Compound Planting Fertilizer',
+    category: 'FERTILIZER',
+    packSize: '50kg bag',
+    unitWeightKg: 50,
+    priceAmount: 4800,
+    currency: 'KES',
+    inStockQuantity: 40,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'KEPHIS-FT-2023-11',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-KE-SEED-02',
+    supplierId: 'SUP-KE-ELD-002',
+    sku: 'SL-H513-2KG',
+    brand: 'Simlaw Seeds H513 2kg',
+    genericName: 'Medium Altitude Maize Seed',
+    category: 'SEEDS',
+    packSize: '2kg packet',
+    unitWeightKg: 2,
+    priceAmount: 580,
+    currency: 'KES',
+    inStockQuantity: 150,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'KEPHIS-SD-2024-33',
+    isGenuineVerified: true,
+  },
+];
+
 export class InputSupplierOrchestrator {
   private suppliers: Map<string, AgroSupplier> = new Map();
   private catalogues: Map<string, SupplierCatalogueItem[]> = new Map();
@@ -199,6 +314,9 @@ export class InputSupplierOrchestrator {
   constructor() {
     for (const s of VERIFIED_AGRO_DEALERS) {
       this.suppliers.set(s.id, s);
+    }
+    for (const item of DEFAULT_CATALOGUE_ITEMS) {
+      this.registerCatalogueItem(item);
     }
   }
 

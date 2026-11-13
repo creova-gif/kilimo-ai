@@ -65,6 +65,12 @@ export interface InsurancePolicy {
   expiresAt?: string;
   claimReason?: string;
   claimAmountTZS?: number;
+  payoutTxId?: string;
+  statutoryPolicyNumber?: string;
+  parametricPolicyId?: string;
+  satelliteRiskScore?: number;
+  triggerThresholdMm?: number;
+  observedRainfallMm?: number;
 }
 
 // ─── Input Supply ────────────────────────────────────────────────────────────
@@ -89,6 +95,9 @@ export interface InputOrder {
   status: InputOrderStatus;
   expectedDelivery?: string;
   placedAt: string;
+  poNumber?: string;
+  pickupVerificationCode?: string;
+  whatsappDispatchedAt?: string;
 }
 
 // ─── Peer Groups ─────────────────────────────────────────────────────────────
@@ -191,8 +200,8 @@ interface FarmDataState extends FarmDataSnapshot {
   removeItem: (id: string) => void;
 
   // Insurance
-  enrollPolicy: (id: string) => void;
-  fileClaim: (id: string, reason: string, amountTZS: number) => void;
+  enrollPolicy: (id: string, policyTemplate?: Partial<InsurancePolicy>) => void;
+  fileClaim: (id: string, reason: string, amountTZS: number, payoutTxId?: string) => void;
 
   // Input Supply
   placeOrder: (o: Omit<InputOrder, 'id' | 'placedAt' | 'status'>) => void;
@@ -846,24 +855,54 @@ export const useFarmDataStore = create<FarmDataState>()(
         })),
       removeItem: (id) => set((s) => ({ inventory: s.inventory.filter((x) => x.id !== id) })),
 
-      enrollPolicy: (id) =>
+      enrollPolicy: (id, policyTemplate) =>
+        set((s) => {
+          const exists = s.insurance.some((p) => p.id === id);
+          if (!exists && policyTemplate) {
+            const newPolicy: InsurancePolicy = {
+              id,
+              product: policyTemplate.product || 'Mazao Bima',
+              provider: policyTemplate.provider || 'Jubilee Insurance',
+              coverage: policyTemplate.coverage || 'crop',
+              premiumTZS: policyTemplate.premiumTZS || 55_000,
+              payoutMaxTZS: policyTemplate.payoutMaxTZS || 1_500_000,
+              termMonths: policyTemplate.termMonths || 6,
+              status: 'active',
+              startedAt: new Date().toISOString(),
+              expiresAt: new Date(
+                Date.now() + (policyTemplate.termMonths || 6) * 30 * 86400_000
+              ).toISOString(),
+              ...policyTemplate,
+            };
+            return { insurance: [...s.insurance, newPolicy] };
+          }
+          return {
+            insurance: s.insurance.map((p) =>
+              p.id === id
+                ? {
+                    ...p,
+                    ...policyTemplate,
+                    status: 'active',
+                    startedAt: new Date().toISOString(),
+                    expiresAt: new Date(
+                      Date.now() + (policyTemplate?.termMonths || p.termMonths) * 30 * 86400_000
+                    ).toISOString(),
+                  }
+                : p
+            ),
+          };
+        }),
+      fileClaim: (id, reason, amountTZS, payoutTxId) =>
         set((s) => ({
           insurance: s.insurance.map((p) =>
             p.id === id
               ? {
                   ...p,
-                  status: 'active',
-                  startedAt: new Date().toISOString(),
-                  expiresAt: new Date(Date.now() + p.termMonths * 30 * 86400_000).toISOString(),
+                  status: 'claimed',
+                  claimReason: reason,
+                  claimAmountTZS: amountTZS,
+                  ...(payoutTxId ? { payoutTxId } : {}),
                 }
-              : p
-          ),
-        })),
-      fileClaim: (id, reason, amountTZS) =>
-        set((s) => ({
-          insurance: s.insurance.map((p) =>
-            p.id === id
-              ? { ...p, status: 'claimed', claimReason: reason, claimAmountTZS: amountTZS }
               : p
           ),
         })),
