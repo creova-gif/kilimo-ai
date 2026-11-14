@@ -1,0 +1,26 @@
+{
+  "feature": "parametric-insurance",
+  "step": "policy-active",
+  "policy": {
+    "id": "p1",
+    "product": "Drought Shield — Maize",
+    "provider": "Britam",
+    "coverage": "crop",
+    "premiumTZS": 45000,
+    "payoutMaxTZS": 1200000,
+    "termMonths": 6,
+    "status": "active",
+    "parametricPolicyId": "POL_1794695538615_rwby",
+    "statutoryPolicyNumber": "KILIMO-TZ-Q-FBKM3D",
+    "satelliteRiskScore": 60,
+    "triggerThresholdMm": 50,
+    "startedAt": "2026-11-14T22:32:18.643Z",
+    "expiresAt": "2027-05-13T22:32:18.643Z"
+  },
+  "alerts": [
+    {
+      "title": "Sera Imewashwa Kikamilifu",
+      "message": "Nambari ya Sera: KILIMO-TZ-Q-FBKM3D\nMalipo: MPESA-BIMA-MWGZDWB7\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
+    }
+  ]
+}

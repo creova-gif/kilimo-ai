@@ -1,0 +1,34 @@
+{
+  "feature": "input-supply",
+  "step": "po-dispatched",
+  "order": {
+    "supplierId": "s1",
+    "itemName": "YARA Mila Power 50kg (NPK Planting)",
+    "qty": 2,
+    "unit": "bag",
+    "totalTZS": 184000,
+    "expectedDelivery": "2026-11-16T22:32:18.502Z",
+    "poNumber": "PO-TZ-2026-4665",
+    "pickupVerificationCode": "132394",
+    "whatsappDispatchedAt": "2026-11-14T22:32:18.502Z",
+    "id": "o_1794695538502_f32m",
+    "status": "placed",
+    "placedAt": "2026-11-14T22:32:18.502Z"
+  },
+  "notifications": [
+    {
+      "title": "Agizo Limetumwa kwa WhatsApp",
+      "body": "Oda PO-TZ-2026-4665 imetumwa kwa YARA East Africa. Namba ya Siri (OTP): 132394.",
+      "type": "success",
+      "id": "notif_1794695538502",
+      "read": false,
+      "timestamp": "2026-11-14T22:32:18.502Z"
+    }
+  ],
+  "alerts": [
+    {
+      "title": "Agizo Limetumwa kwa WhatsApp! ✅",
+      "message": "Nambari ya Oda: PO-TZ-2026-4665\nNambari ya Siri (OTP Dukani): 132394\n\nMzigo wako umetengwa dukani YARA East Africa. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo."
+    }
+  ]
+}

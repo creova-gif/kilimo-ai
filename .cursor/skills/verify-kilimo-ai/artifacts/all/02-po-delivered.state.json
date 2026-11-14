@@ -1,0 +1,18 @@
+{
+  "feature": "input-supply",
+  "step": "po-delivered",
+  "order": {
+    "supplierId": "s1",
+    "itemName": "YARA Mila Power 50kg (NPK Planting)",
+    "qty": 2,
+    "unit": "bag",
+    "totalTZS": 184000,
+    "expectedDelivery": "2026-11-16T22:32:18.502Z",
+    "poNumber": "PO-TZ-2026-4665",
+    "pickupVerificationCode": "132394",
+    "whatsappDispatchedAt": "2026-11-14T22:32:18.502Z",
+    "id": "o_1794695538502_f32m",
+    "status": "delivered",
+    "placedAt": "2026-11-14T22:32:18.502Z"
+  }
+}
