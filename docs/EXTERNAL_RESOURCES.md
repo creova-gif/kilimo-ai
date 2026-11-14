@@ -18,6 +18,7 @@ This project incorporates several external repositories as reference material, d
 | **Magic MCP** | `magic-mcp/` | MCP server for AI-driven UI component generation. |
 | **gstack** | `vendor/gstack` | Garry Tan's virtual engineering team workflow (office-hours, CEO/eng review, headless QA, guard, ship). |
 | **pstack** | `vendor/pstack` & `tools/pstack` | Poteto's Cursor engineering plugin (58 skills, 23 playbooks in `poteto-mode`, 22 core engineering principles, `architect`, `interrogate`, `blast-radius`, `unslop`, `statechart`). |
+| **Cursor Plugins** | `vendor/cursor-plugins` & `tools/cursor-plugins` | Full official `cursor/plugins` marketplace repository (`dyl-stack`, `thermos`, `cursor-team-kit`, `agent-compatibility`, `cli-for-agent`, `continual-learning`, `orchestrate`, `advisor`, `grok-voice`, `ralph-loop`, `teaching`, `docs-canvas`, `pr-review-canvas`, plus `third_party/` MCP integrations including `whatsapp-business`, `google-cloud-bigquery`, `playwright`, and `github`). |
 
 ## 🛠 Usage for Agents
 

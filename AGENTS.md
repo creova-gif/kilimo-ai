@@ -106,6 +106,12 @@ The following skills are available in `.agents/skills/` (Qoder) and `.github/age
 | `poteto-mode` / `poteto-agent` | pstack rigorous engineering mode (23 playbooks: feature, bug-fix, perf, hillclimb, runtime-forensics, visual-parity, shipping) |
 | `architect` / `statechart` / `blast-radius` | pstack boundary/type design, statechart modeling, and runtime blast-radius verification |
 | `interrogate` / `unslop` / `no-comments` | pstack adversarial multi-model diff verification, anti-slop prose/code cleanup, and `comment-sicko` |
+| `dyl-mode` / `dyl-review` / `build-figma` | dyl-stack root-cause discipline, Principle The Algorithm, terse PR reviews, and Figma-to-UI visual judge |
+| `thermos` / `thermo-nuclear-review` | Thermo-nuclear branch review: deep security/correctness audits, harsh code-quality rubrics, and parallel subagents |
+| `cursor-team-kit` (`verify-this`, `deslop`, `fix-ci`) | Internal Cursor team workflows for compiler checks, CI loops, smoke tests, and PR review canvases |
+| `check-agent-compatibility` / `cli-for-agents` | Repo startup/validation/docs compatibility scanner and agent-ergonomic CLI design patterns |
+| `continual-learning` / `orchestrate` / `advisor` | Transcript-driven `AGENTS.md` memory updates, parallel cloud agent fan-out, and high-stakes model consultation |
+| `add-voice` / `add-dictation` / `add-read-aloud` | Realtime speech-to-speech, dictation, TTS read-aloud, and voice session debugging |
 
 ### External Resources
 
