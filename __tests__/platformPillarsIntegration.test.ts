@@ -102,6 +102,74 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
     expect(verified.po.status).toBe('FULFILLED');
   });
 
+  it('Pillar 1 (TLA+ Statechart Replay): executes 90-minute timeout auto-cascade to backup dealer and cancels if backup lacks stock', async () => {
+    const orchestrator = new InputSupplierOrchestrator();
+    const primaryDealerId = 'SUP-TZ-ARU-001';
+    const backupDealerId = 'SUP-TZ-MOS-002';
+
+    const primaryCatBefore = orchestrator.getCatalogue(primaryDealerId).find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
+    const backupCatBefore = orchestrator.getCatalogue(backupDealerId).find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
+    const initialPrimaryStock = primaryCatBefore.inStockQuantity;
+    const initialBackupStock = backupCatBefore.inStockQuantity;
+
+    const po = orchestrator.createPurchaseOrder({
+      buyerFarmerId: 'FARMER-ARUSHA-02',
+      buyerFarmerName: 'Amina Mollel',
+      buyerFarmerPhone: '+255754998877',
+      supplierId: primaryDealerId,
+      lines: [{ catalogueItemId: primaryCatBefore.id, quantity: 5 }],
+      collectionPoint: 'Moshi Central Depot',
+    });
+    expect(primaryCatBefore.inStockQuantity).toBe(initialPrimaryStock - 5);
+
+    await orchestrator.dispatchPurchaseOrder(po.id);
+
+    // Before 90 minutes: not eligible to cascade
+    const earlyAttempt = orchestrator.cascadeTimedOutPurchaseOrder(po.id, 45);
+    expect(earlyAttempt.status).toBe('NOT_ELIGIBLE');
+
+    // At 90 minutes: cascades from SUP-TZ-ARU-001 to SUP-TZ-MOS-002 and transfers inventory reservation
+    const cascaded = orchestrator.cascadeTimedOutPurchaseOrder(po.id, 90);
+    expect(cascaded.status).toBe('CASCADED_TO_BACKUP');
+    if (cascaded.status === 'CASCADED_TO_BACKUP') {
+      expect(cascaded.previousSupplierId).toBe(primaryDealerId);
+      expect(cascaded.backupSupplierId).toBe(backupDealerId);
+      expect(cascaded.po.supplierId).toBe(backupDealerId);
+      expect(cascaded.po.cascadedFromSupplierId).toBe(primaryDealerId);
+      expect(cascaded.po.cascadeCount).toBe(1);
+    }
+    expect(primaryCatBefore.inStockQuantity).toBe(initialPrimaryStock);
+    expect(backupCatBefore.inStockQuantity).toBe(initialBackupStock - 5);
+
+    // Backup dealer confirms and farmer completes 6-digit OTP pickup
+    orchestrator.processInboundSupplierWebhook({
+      poNumber: po.poNumber,
+      action: 'CONFIRM',
+    });
+    const fulfilled = orchestrator.verifyPickupAndFulfill(po.id, po.pickupVerificationCode);
+    expect(fulfilled.success).toBe(true);
+    expect(fulfilled.po.status).toBe('FULFILLED');
+
+    // Second TLA+ path: SKU only stocked by primary dealer (VET-DIP-1L-TZ) cancels and restores stock on 90m timeout
+    const vetItem = orchestrator.getCatalogue(primaryDealerId).find((c) => c.sku === 'VET-DIP-1L-TZ')!;
+    const initialVetStock = vetItem.inStockQuantity;
+    const vetPo = orchestrator.createPurchaseOrder({
+      buyerFarmerId: 'FARMER-ARUSHA-03',
+      buyerFarmerName: 'Baraka Lema',
+      buyerFarmerPhone: '+255754332211',
+      supplierId: primaryDealerId,
+      lines: [{ catalogueItemId: vetItem.id, quantity: 4 }],
+      collectionPoint: 'Arusha Depot',
+    });
+    expect(vetItem.inStockQuantity).toBe(initialVetStock - 4);
+    await orchestrator.dispatchPurchaseOrder(vetPo.id);
+
+    const cancelledOutcome = orchestrator.cascadeTimedOutPurchaseOrder(vetPo.id, 95);
+    expect(cancelledOutcome.status).toBe('CANCELLED_NO_BACKUP_STOCK');
+    expect(vetPo.status).toBe('CANCELLED');
+    expect(vetItem.inStockQuantity).toBe(initialVetStock);
+  });
+
   it('Pillar 2: executes parametric insurance risk scoring, satellite trigger breach, and store settlement', async () => {
     const gateway = new ParametricInsuranceGateway();
     const profile = {

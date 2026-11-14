@@ -104,10 +104,31 @@ export interface PurchaseOrder {
   whatsappDispatchedAt?: string;
   confirmedAt?: string;
   fulfilledAt?: string;
+  cascadedFromSupplierId?: string;
+  cascadeCount?: number;
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export type PurchaseOrderCascadeOutcome =
+  | {
+      status: 'CASCADED_TO_BACKUP';
+      po: PurchaseOrder;
+      previousSupplierId: string;
+      backupSupplierId: string;
+      whatsappPayload: WhatsAppOrderTemplatePayload;
+    }
+  | {
+      status: 'CANCELLED_NO_BACKUP_STOCK';
+      po: PurchaseOrder;
+      previousSupplierId: string;
+    }
+  | {
+      status: 'NOT_ELIGIBLE';
+      po?: PurchaseOrder;
+      reason: 'PO_NOT_FOUND' | 'PO_NOT_AWAITING_CONFIRMATION' | 'TIMEOUT_SLA_NOT_REACHED';
+    };
 
 export interface WhatsAppOrderTemplatePayload {
   toPhone: string;
@@ -203,6 +224,21 @@ const VERIFIED_AGRO_DEALERS: AgroSupplier[] = [
     dispatchChannel: 'WHATSAPP_CLOUD_API',
     createdAt: '2026-01-20T11:00:00Z',
   },
+  {
+    id: 'SUP-TZ-MOS-002',
+    name: 'Moshi Kilimanjaro Farmers Hub Ltd',
+    tradingName: 'Moshi Coffee & Maize Agrovet',
+    tier: 'VERIFIED_REGIONAL_AGRODEALER',
+    country: 'TZ',
+    region: 'Kilimanjaro',
+    town: 'Moshi Boma Road',
+    phoneWhatsapp: '+255767889900',
+    registrationNumber: 'TRA-AGR-2025-2184',
+    isAgroDealerVerified: true,
+    supportedCategories: ['FERTILIZER', 'SEEDS', 'CROP_PROTECTION', 'VETERINARY'],
+    dispatchChannel: 'WHATSAPP_CLOUD_API',
+    createdAt: '2026-02-01T09:00:00Z',
+  },
 ];
 
 const DEFAULT_CATALOGUE_ITEMS: SupplierCatalogueItem[] = [
@@ -268,6 +304,54 @@ const DEFAULT_CATALOGUE_ITEMS: SupplierCatalogueItem[] = [
     inStockQuantity: 65,
     minOrderQuantity: 1,
     regulatoryRegistration: 'DVS-VET-2024-12',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-MOS-YARA-01',
+    supplierId: 'SUP-TZ-MOS-002',
+    sku: 'YM-POWER-50KG-TZ',
+    brand: 'YARA Mila Power 50kg',
+    genericName: 'NPK Compound Planting Fertilizer',
+    category: 'FERTILIZER',
+    packSize: '50kg bag',
+    unitWeightKg: 50,
+    priceAmount: 92000,
+    currency: 'TZS',
+    inStockQuantity: 95,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TPRI-FERT-2024-81',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-MOS-SEED-01',
+    supplierId: 'SUP-TZ-MOS-002',
+    sku: 'SC-627-2KG-TZ',
+    brand: 'Seed Co SC627 Hybrid Maize',
+    genericName: 'Certified Drought-Tolerant Seed Maize',
+    category: 'SEEDS',
+    packSize: '2kg packet',
+    unitWeightKg: 2,
+    priceAmount: 14500,
+    currency: 'TZS',
+    inStockQuantity: 180,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TOSCI-SD-2025-104',
+    isGenuineVerified: true,
+  },
+  {
+    id: 'CAT-TZ-MOS-PEST-01',
+    supplierId: 'SUP-TZ-MOS-002',
+    sku: 'SYN-BELT-1L-TZ',
+    brand: 'Syngenta Belt Expert 1L',
+    genericName: 'Fall Armyworm Systemic Insecticide',
+    category: 'CROP_PROTECTION',
+    packSize: '1L bottle',
+    unitWeightKg: 1,
+    priceAmount: 48000,
+    currency: 'TZS',
+    inStockQuantity: 60,
+    minOrderQuantity: 1,
+    regulatoryRegistration: 'TPRI-PEST-2023-49',
     isGenuineVerified: true,
   },
   {
@@ -564,6 +648,100 @@ export class InputSupplierOrchestrator {
     po.updatedAt = new Date().toISOString();
 
     return { success: true, po };
+  }
+
+  /**
+   * Executes the TLA+-verified 90-minute MiroFish SLA auto-cascade when a primary
+   * agro-dealer does not confirm a dispatched WhatsApp PO in time.
+   * Restores the primary dealer's reserved inventory and either transfers the PO to
+   * a backup dealer in the same country with matching SKU stock or cancels the order.
+   */
+  public cascadeTimedOutPurchaseOrder(
+    poId: string,
+    elapsedMinutes: number
+  ): PurchaseOrderCascadeOutcome {
+    const po = this.purchaseOrders.get(poId);
+    if (!po) {
+      return { status: 'NOT_ELIGIBLE', reason: 'PO_NOT_FOUND' };
+    }
+    if (po.status !== 'DISPATCHED_WHATSAPP') {
+      return { status: 'NOT_ELIGIBLE', po, reason: 'PO_NOT_AWAITING_CONFIRMATION' };
+    }
+    if (elapsedMinutes < MIROFISH_CALIBRATED_SUPPLY_CONFIG.PEAK_HOUR_PO_TIMEOUT_MINUTES) {
+      return { status: 'NOT_ELIGIBLE', po, reason: 'TIMEOUT_SLA_NOT_REACHED' };
+    }
+
+    const primarySupplier = this.suppliers.get(po.supplierId);
+    const primaryCatalogue = this.getCatalogue(po.supplierId);
+    for (const line of po.lines) {
+      const item = primaryCatalogue.find((c) => c.id === line.catalogueItemId || c.sku === line.sku);
+      if (item) {
+        item.inStockQuantity += line.quantity;
+      }
+    }
+
+    const previousSupplierId = po.supplierId;
+    const country = primarySupplier?.country || (po.currency === 'KES' ? 'KE' : 'TZ');
+    const candidateBackups = this.getSuppliers(country).filter(
+      (s) => s.id !== previousSupplierId && s.isAgroDealerVerified
+    );
+
+    for (const backup of candidateBackups) {
+      const backupCatalogue = this.getCatalogue(backup.id);
+      const canFulfillAll = po.lines.every((line) => {
+        const match = backupCatalogue.find((c) => c.sku === line.sku);
+        return Boolean(match && match.inStockQuantity >= line.quantity);
+      });
+
+      if (canFulfillAll) {
+        let subtotal = 0;
+        const updatedLines: PurchaseOrderLine[] = po.lines.map((line) => {
+          const match = backupCatalogue.find((c) => c.sku === line.sku)!;
+          match.inStockQuantity -= line.quantity;
+          const lineTotal = match.priceAmount * line.quantity;
+          subtotal += lineTotal;
+          return {
+            catalogueItemId: match.id,
+            sku: match.sku,
+            brand: match.brand,
+            packSize: match.packSize,
+            quantity: line.quantity,
+            unitPrice: match.priceAmount,
+            lineTotal,
+          };
+        });
+
+        po.cascadedFromSupplierId = previousSupplierId;
+        po.cascadeCount = (po.cascadeCount || 0) + 1;
+        po.supplierId = backup.id;
+        po.supplierName = backup.name;
+        po.supplierWhatsapp = backup.phoneWhatsapp;
+        po.lines = updatedLines;
+        po.subtotal = subtotal;
+        po.totalAmount = subtotal - po.discountAmount + po.taxAmount;
+        po.status = 'DISPATCHED_WHATSAPP';
+        po.whatsappMessageId = `wam_cascade_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        po.whatsappDispatchedAt = new Date().toISOString();
+        po.updatedAt = new Date().toISOString();
+
+        const whatsappPayload = this.compileWhatsAppTemplatePayload(po);
+        return {
+          status: 'CASCADED_TO_BACKUP',
+          po,
+          previousSupplierId,
+          backupSupplierId: backup.id,
+          whatsappPayload,
+        };
+      }
+    }
+
+    po.status = 'CANCELLED';
+    po.updatedAt = new Date().toISOString();
+    return {
+      status: 'CANCELLED_NO_BACKUP_STOCK',
+      po,
+      previousSupplierId,
+    };
   }
 
   public getPurchaseOrder(id: string): PurchaseOrder | undefined {
