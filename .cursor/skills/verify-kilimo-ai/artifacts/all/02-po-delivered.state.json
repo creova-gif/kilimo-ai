@@ -2,17 +2,22 @@
   "feature": "input-supply",
   "step": "po-delivered",
   "order": {
-    "supplierId": "s1",
+    "supplierId": "SUP-TZ-MOS-002",
+    "supplierName": "Moshi Kilimanjaro Farmers Hub Ltd",
     "itemName": "YARA Mila Power 50kg (NPK Planting)",
+    "sku": "YM-POWER-50KG-TZ",
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-16T22:32:18.502Z",
-    "poNumber": "PO-TZ-2026-4665",
-    "pickupVerificationCode": "132394",
-    "whatsappDispatchedAt": "2026-11-14T22:32:18.502Z",
-    "id": "o_1794695538502_f32m",
+    "expectedDelivery": "2026-11-16T23:53:22.382Z",
+    "poNumber": "PO-TZ-2026-6806",
+    "orchestratorPoId": "PO_1794700402381_aiodx",
+    "pickupVerificationCode": "531312",
+    "whatsappDispatchedAt": "2026-11-14T23:53:22.434Z",
+    "id": "o_1794700402382_g1q4",
     "status": "delivered",
-    "placedAt": "2026-11-14T22:32:18.502Z"
+    "placedAt": "2026-11-14T23:53:22.382Z",
+    "cascadedFromSupplierId": "SUP-TZ-ARU-001",
+    "cascadeCount": 1
   }
 }

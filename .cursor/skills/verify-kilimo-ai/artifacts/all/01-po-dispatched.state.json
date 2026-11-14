@@ -3,32 +3,35 @@
   "step": "po-dispatched",
   "order": {
     "supplierId": "s1",
+    "supplierName": "YARA East Africa",
     "itemName": "YARA Mila Power 50kg (NPK Planting)",
+    "sku": "YM-POWER-50KG-TZ",
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-16T22:32:18.502Z",
-    "poNumber": "PO-TZ-2026-4665",
-    "pickupVerificationCode": "132394",
-    "whatsappDispatchedAt": "2026-11-14T22:32:18.502Z",
-    "id": "o_1794695538502_f32m",
+    "expectedDelivery": "2026-11-16T23:53:22.382Z",
+    "poNumber": "PO-TZ-2026-6806",
+    "orchestratorPoId": "PO_1794700402381_aiodx",
+    "pickupVerificationCode": "531312",
+    "whatsappDispatchedAt": "2026-11-14T23:53:22.381Z",
+    "id": "o_1794700402382_g1q4",
     "status": "placed",
-    "placedAt": "2026-11-14T22:32:18.502Z"
+    "placedAt": "2026-11-14T23:53:22.382Z"
   },
   "notifications": [
     {
       "title": "Agizo Limetumwa kwa WhatsApp",
-      "body": "Oda PO-TZ-2026-4665 imetumwa kwa YARA East Africa. Namba ya Siri (OTP): 132394.",
+      "body": "Oda PO-TZ-2026-6806 imetumwa kwa YARA East Africa. Namba ya Siri (OTP): 531312.",
       "type": "success",
-      "id": "notif_1794695538502",
+      "id": "notif_1794700402382",
       "read": false,
-      "timestamp": "2026-11-14T22:32:18.502Z"
+      "timestamp": "2026-11-14T23:53:22.382Z"
     }
   ],
   "alerts": [
     {
       "title": "Agizo Limetumwa kwa WhatsApp! ✅",
-      "message": "Nambari ya Oda: PO-TZ-2026-4665\nNambari ya Siri (OTP Dukani): 132394\n\nMzigo wako umetengwa dukani YARA East Africa. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo."
+      "message": "Nambari ya Oda: PO-TZ-2026-6806\nNambari ya Siri (OTP Dukani): 531312\n\nMzigo wako umetengwa dukani YARA East Africa. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo."
     }
   ]
 }

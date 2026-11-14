@@ -125,8 +125,11 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
       // 4. Submit WhatsApp PO
       fireEvent.press(screen.getByText('Tuma kwa WhatsApp'));
 
+      await waitFor(() => {
+        expect(useFarmDataStore.getState().orders).toHaveLength(1);
+      });
+
       const ordersAfterPlace = useFarmDataStore.getState().orders;
-      expect(ordersAfterPlace).toHaveLength(1);
       expect(ordersAfterPlace[0].poNumber).toMatch(/^PO-TZ-2026-\d{4}$/);
       expect(ordersAfterPlace[0].pickupVerificationCode).toMatch(/^\d{6}$/);
       expect(ordersAfterPlace[0].status).toBe('placed');
@@ -141,6 +144,19 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
         notifications: useKilimoStore.getState().notifications,
         alerts: alertCalls,
       });
+
+      // 4b. Trigger 90-minute MiroFish SLA auto-cascade to backup dealer (SUP-TZ-MOS-002)
+      const cascadeBtn = screen.getByText('Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)');
+      fireEvent.press(cascadeBtn);
+
+      await waitFor(() => {
+        const current = useFarmDataStore.getState().orders[0];
+        expect(current.supplierId).toBe('SUP-TZ-MOS-002');
+      });
+
+      const ordersAfterCascade = useFarmDataStore.getState().orders;
+      expect(ordersAfterCascade[0].cascadedFromSupplierId).toBe('SUP-TZ-ARU-001');
+      expect(ordersAfterCascade[0].cascadeCount).toBe(1);
 
       // 5. Confirm delivery at depot using 6-digit OTP button
       const confirmBtn = screen.getByText('Thibitisha Kuchukua Dukani (Weka OTP)');

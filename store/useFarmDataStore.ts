@@ -88,7 +88,9 @@ export interface InputSupplier {
 export interface InputOrder {
   id: string;
   supplierId: string;
+  supplierName?: string;
   itemName: string;
+  sku?: string;
   qty: number;
   unit: InventoryUnit;
   totalTZS: number;
@@ -96,8 +98,12 @@ export interface InputOrder {
   expectedDelivery?: string;
   placedAt: string;
   poNumber?: string;
+  orchestratorPoId?: string;
   pickupVerificationCode?: string;
   whatsappDispatchedAt?: string;
+  cascadedFromSupplierId?: string;
+  cascadedFromSupplierName?: string;
+  cascadeCount?: number;
 }
 
 // ─── Peer Groups ─────────────────────────────────────────────────────────────
@@ -206,6 +212,7 @@ interface FarmDataState extends FarmDataSnapshot {
   // Input Supply
   placeOrder: (o: Omit<InputOrder, 'id' | 'placedAt' | 'status'>) => void;
   advanceOrder: (id: string, status: InputOrderStatus) => void;
+  updateOrder: (id: string, patch: Partial<InputOrder>) => void;
 
   // Peer Groups
   joinGroup: (id: string) => void;
@@ -917,6 +924,10 @@ export const useFarmDataStore = create<FarmDataState>()(
       advanceOrder: (id, status) =>
         set((s) => ({
           orders: s.orders.map((x) => (x.id === id ? { ...x, status } : x)),
+        })),
+      updateOrder: (id, patch) =>
+        set((s) => ({
+          orders: s.orders.map((x) => (x.id === id ? { ...x, ...patch } : x)),
         })),
 
       joinGroup: (id) =>

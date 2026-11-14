@@ -143,10 +143,12 @@ function OrderCard({
   order,
   index,
   onAdvance,
+  onCascadeTimeout,
 }: {
   order: InputOrder;
   index: number;
   onAdvance: (id: string, status: any) => void;
+  onCascadeTimeout?: (order: InputOrder) => void;
 }) {
   const { colors, isDark } = useTheme();
   const meta = ORDER_STATUS[order.status];
@@ -243,6 +245,48 @@ function OrderCard({
                   <Text style={oc.otpHint}>Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo</Text>
                 </View>
               </View>
+            )}
+            {order.cascadedFromSupplierId ? (
+              <View
+                style={{
+                  marginTop: 4,
+                  paddingHorizontal: 8,
+                  paddingVertical: 5,
+                  borderRadius: 8,
+                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(245, 158, 11, 0.35)',
+                }}
+              >
+                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                  Imehamishwa Kiotomatiki (SLA 90m) {'->'} {order.supplierName || order.supplierId}
+                </Text>
+              </View>
+            ) : (
+              onCascadeTimeout &&
+              order.status !== 'delivered' && (
+                <TouchableOpacity
+                  onPress={() => onCascadeTimeout(order)}
+                  style={{
+                    marginTop: 4,
+                    paddingVertical: 7,
+                    paddingHorizontal: 10,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(245, 158, 11, 0.35)',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Clock size={12} color="#f59e0b" />
+                  <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                    Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
+                  </Text>
+                </TouchableOpacity>
+              )
             )}
           </View>
         )}
@@ -586,7 +630,9 @@ export default function InputSupplyScreen() {
   const orders = useFarmDataStore((s) => s.orders);
   const placeOrder = useFarmDataStore((s) => s.placeOrder);
   const advanceOrder = useFarmDataStore((s) => s.advanceOrder);
+  const updateOrder = useFarmDataStore((s) => s.updateOrder);
   const language = useKilimoStore((s) => s.language);
+  const agroId = useKilimoStore((s) => s.agroId);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
   const [catFilter, setCatFilter] = useState('all');
@@ -601,6 +647,7 @@ export default function InputSupplyScreen() {
     if (directItems.length > 0) {
       return directItems.map((item) => ({
         id: item.id,
+        sku: item.sku,
         name: item.brand,
         category: item.category,
         price: item.priceAmount,
@@ -610,6 +657,7 @@ export default function InputSupplyScreen() {
     return [
       {
         id: 'CAT-TZ-YARA-01',
+        sku: 'YM-POWER-50KG-TZ',
         name: 'YARA Mila Power 50kg (NPK Planting)',
         category: 'Fertilizer',
         price: 92000,
@@ -617,6 +665,7 @@ export default function InputSupplyScreen() {
       },
       {
         id: 'CAT-TZ-SEED-01',
+        sku: 'SC-627-2KG-TZ',
         name: 'Seed Co SC627 Hybrid Maize 2kg',
         category: 'Seed',
         price: 14500,
@@ -624,6 +673,7 @@ export default function InputSupplyScreen() {
       },
       {
         id: 'CAT-TZ-PEST-01',
+        sku: 'SYN-BELT-1L-TZ',
         name: 'Syngenta Belt Expert 1L (Armyworm)',
         category: 'Pesticide',
         price: 48000,
@@ -647,23 +697,48 @@ export default function InputSupplyScreen() {
     setOrderQty(2);
   }
 
-  function handleConfirmOrder() {
+  async function handleConfirmOrder() {
     if (!orderModalSupplier) return;
     const selectedItem = availableCatalogue[selectedItemIndex] || availableCatalogue[0];
-    const otpCode = orchestrator.generatePickupVerificationCode();
-    const poNumber = `PO-TZ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const totalTZS = (selectedItem?.price || 85000) * orderQty;
+    const resolvedSupplierId = orchestrator.getCatalogue(orderModalSupplier.id).length > 0
+      ? orderModalSupplier.id
+      : 'SUP-TZ-ARU-001';
+
+    let orchestratorPo: PurchaseOrder | null = null;
+    try {
+      const created = orchestrator.createPurchaseOrder({
+        buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
+        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
+        supplierId: resolvedSupplierId,
+        lines: [{ catalogueItemId: selectedItem.id, quantity: orderQty }],
+        collectionPoint: `${orderModalSupplier.region} Central Depot`,
+      });
+      const dispatched = await orchestrator.dispatchPurchaseOrder(created.id);
+      orchestratorPo = dispatched.po;
+    } catch {
+      orchestratorPo = null;
+    }
+
+    const otpCode =
+      orchestratorPo?.pickupVerificationCode || orchestrator.generatePickupVerificationCode();
+    const poNumber =
+      orchestratorPo?.poNumber || `PO-TZ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const totalTZS = orchestratorPo?.totalAmount || (selectedItem?.price || 85000) * orderQty;
 
     placeOrder({
       supplierId: orderModalSupplier.id,
+      supplierName: orderModalSupplier.name,
       itemName: selectedItem?.name || 'Mbolea ya Kupandia',
+      sku: selectedItem?.sku || 'YM-POWER-50KG-TZ',
       qty: orderQty,
       unit: selectedItem?.unit || 'bag',
       totalTZS,
       expectedDelivery: new Date(Date.now() + 2 * 86400_000).toISOString(),
       poNumber,
+      orchestratorPoId: orchestratorPo?.id,
       pickupVerificationCode: otpCode,
-      whatsappDispatchedAt: new Date().toISOString(),
+      whatsappDispatchedAt: orchestratorPo?.whatsappDispatchedAt || new Date().toISOString(),
     });
 
     const supName = orderModalSupplier.name;
@@ -685,6 +760,52 @@ export default function InputSupplyScreen() {
         ? `Nambari ya Oda: ${poNumber}\nNambari ya Siri (OTP Dukani): ${otpCode}\n\nMzigo wako umetengwa dukani ${supName}. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo.`
         : `PO Number: ${poNumber}\nPickup OTP Code: ${otpCode}\n\nYour order is reserved at ${supName}. Present this 6-digit OTP code to collect your order.`
     );
+  }
+
+  async function handleCascadeOrderTimeout(order: InputOrder) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    let poId = order.orchestratorPoId;
+
+    if (!poId || !orchestrator.getPurchaseOrder(poId)) {
+      const created = orchestrator.createPurchaseOrder({
+        buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
+        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
+        supplierId: 'SUP-TZ-ARU-001',
+        lines: [{ catalogueItemId: 'CAT-TZ-YARA-01', quantity: order.qty }],
+        collectionPoint: 'Arusha Central Depot',
+      });
+      await orchestrator.dispatchPurchaseOrder(created.id);
+      poId = created.id;
+    }
+
+    const outcome = orchestrator.cascadeTimedOutPurchaseOrder(poId, 90);
+    if (outcome.status === 'CASCADED_TO_BACKUP') {
+      updateOrder(order.id, {
+        supplierId: outcome.backupSupplierId,
+        supplierName: outcome.po.supplierName,
+        cascadedFromSupplierId: outcome.previousSupplierId,
+        cascadeCount: outcome.po.cascadeCount,
+        whatsappDispatchedAt: outcome.po.whatsappDispatchedAt,
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        language === 'sw'
+          ? 'Oda Imehamishwa kwa Muuzaji Mbadala! 🔄'
+          : 'Order Cascaded to Backup Dealer! 🔄',
+        language === 'sw'
+          ? `Muuzaji wa awali hakuthibitisha ndani ya dakika 90 (MiroFish SLA).\n\nOda ${order.poNumber} sasa imehamishwa kiotomatiki kwenda ${outcome.po.supplierName} (${outcome.backupSupplierId}) na akiba imetengwa.`
+          : `Primary dealer timed out after 90 minutes (MiroFish SLA).\n\nPO ${order.poNumber} has been automatically cascaded to ${outcome.po.supplierName} (${outcome.backupSupplierId}) with inventory reserved.`
+      );
+    } else if (outcome.status === 'CANCELLED_NO_BACKUP_STOCK') {
+      advanceOrder(order.id, 'cancelled');
+      Alert.alert(
+        language === 'sw' ? 'Oda Imesitishwa (Hakuna Akiba Mbadala)' : 'Order Cancelled (No Backup Stock)',
+        language === 'sw'
+          ? 'Hakuna muuzaji mbadala mwenye akiba ya kutosha kwa sasa. Oda imefutwa.'
+          : 'No backup agro-dealer had sufficient stock. The order has been cancelled.'
+      );
+    }
   }
 
   return (
@@ -787,7 +908,13 @@ export default function InputSupplyScreen() {
               <View style={{ gap: 10 }}>
                 <Text style={[s.sectionTitle, { color: colors.text }]}>Maagizo Yangu</Text>
                 {pendingOrders.map((o, i) => (
-                  <OrderCard key={o.id} order={o} index={i} onAdvance={advanceOrder} />
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    index={i}
+                    onAdvance={advanceOrder}
+                    onCascadeTimeout={handleCascadeOrderTimeout}
+                  />
                 ))}
               </View>
             )}

@@ -76,8 +76,11 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-4665
+PO-TZ-2026-6806
 WhatsApp Cloud API
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-132394
+531312
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
+Imehamishwa Kiotomatiki (SLA 90m)
+->
+Moshi Kilimanjaro Farmers Hub Ltd

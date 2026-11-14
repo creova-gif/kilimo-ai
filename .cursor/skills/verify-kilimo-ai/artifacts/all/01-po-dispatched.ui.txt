@@ -18,11 +18,12 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-4665
+PO-TZ-2026-6806
 WhatsApp Cloud API
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-132394
+531312
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
+Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
 Thibitisha Kuchukua Dukani (Weka OTP)
 Wauzaji Waliothibitishwa
 Yote

@@ -7,6 +7,7 @@ Input Supply lets a farmer or cooperative clerk browse verified regional agro-de
 - `supply-browse` lists verified agro-dealers and filters them by category (`Yote`, `Mbolea`, `Mbegu`, `Dawa`, `Jumla`).
 - `supply-open-po` opens the structured PO modal (`Agiza Pembejeo`) for a chosen supplier with verified catalogue items.
 - `supply-dispatch-whatsapp` dispatches the PO (`PO-TZ-2026-XXXX`), generates a 6-digit `pickupVerificationCode`, and records an in-app notification.
+- `supply-cascade-90m-sla` cascades a timed-out PO after 90 minutes from the primary Arusha dealer (`SUP-TZ-ARU-001`) to the backup Kilimanjaro dealer (`SUP-TZ-MOS-002`) via `Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)`.
 - `supply-confirm-otp` confirms depot pickup using the 6-digit OTP and moves the order from `Maagizo Yangu` (`placed`) to `Historia ya Uwasilishaji` (`delivered`).
 
 ## How to get to it (user POV)
