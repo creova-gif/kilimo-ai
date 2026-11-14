@@ -72,6 +72,9 @@ import {
   CoOpMember,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
+
+const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
 type EnterpriseTab = 'overview' | 'intake' | 'lots' | 'treasury' | 'growers' | 'agronomy';
 
@@ -118,6 +121,39 @@ export default function EnterpriseSaaSWebScreen() {
   const [selectedGrowerForCredit, setSelectedGrowerForCredit] = useState<CoOpMember | null>(null);
   const [isDisbursing, setIsDisbursing] = useState(false);
   const [payoutDisbursedNotice, setPayoutDisbursedNotice] = useState<string | null>(null);
+  const [dispatchedTenderPo, setDispatchedTenderPo] = useState<{
+    poNumber: string;
+    otp: string;
+    dealerName: string;
+  } | null>(null);
+
+  const handleDispatchCooperativeTenderPo = async () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const tzSuppliers = enterpriseSupplierOrchestrator.getSuppliers('TZ');
+    const supplier = tzSuppliers[0];
+    const catItems = enterpriseSupplierOrchestrator.getCatalogue(supplier.id);
+    const po = enterpriseSupplierOrchestrator.createPurchaseOrder({
+      buyerFarmerId: activeOrgId,
+      buyerFarmerName: currentTender.coopName,
+      buyerFarmerPhone: '+255754100200',
+      cooperativeId: activeOrgId,
+      supplierId: supplier.id,
+      lines: [
+        {
+          catalogueItemId: catItems[0].id,
+          quantity: Math.max(10, Math.min(50, currentTender.total50kgBags || 25)),
+        },
+      ],
+      collectionPoint: `${currentTender.coopName} Central Warehouse`,
+      notes: `Bulk Tender #${currentTender.tenderId}`,
+    });
+    const dispatch = await enterpriseSupplierOrchestrator.dispatchPurchaseOrder(po.id);
+    setDispatchedTenderPo({
+      poNumber: dispatch.po.poNumber,
+      otp: dispatch.po.pickupVerificationCode,
+      dealerName: supplier.name,
+    });
+  };
 
   const currentTender = useMemo(() => {
     return generateBulkFertilizerTender(activeOrgId);
@@ -1573,7 +1609,32 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
               </ScrollView>
 
+              {dispatchedTenderPo && (
+                <View
+                  style={{
+                    padding: 10,
+                    borderRadius: 10,
+                    backgroundColor: 'rgba(16,185,129,0.14)',
+                    borderWidth: 1,
+                    borderColor: '#10b981',
+                    marginBottom: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#10b981' }}>
+                    ✓ WhatsApp PO Dispatched: {dispatchedTenderPo.poNumber} → {dispatchedTenderPo.dealerName} (OTP: {dispatchedTenderPo.otp})
+                  </Text>
+                </View>
+              )}
+
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+                <TouchableOpacity
+                  style={[styles.tenderShareBtn, { backgroundColor: '#10b981' }]}
+                  onPress={handleDispatchCooperativeTenderPo}
+                >
+                  <Zap size={16} color="#080A08" />
+                  <Text style={styles.tenderShareBtnText}>Tuma WhatsApp PO</Text>
+                </TouchableOpacity>
+
                 <TouchableOpacity
                   style={[styles.tenderShareBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {

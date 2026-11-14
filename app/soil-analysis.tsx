@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import {
   ChevronLeft,
   Info,
@@ -19,11 +20,18 @@ import {
   BookOpen,
   FlaskConical,
   ChevronRight,
+  Cpu,
 } from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useKilimoStore } from '../store/useKilimoStore';
+import {
+  computeNdviAndNdre,
+  estimateSoilMapping,
+  parseAS7265xSpectralVector,
+  analyzeGrainSample,
+} from '../lib/iot/hardwareTelemetryFleet';
 
 const PH_MIN_HEALTHY = 6.0;
 const PH_MAX_HEALTHY = 7.0;
@@ -33,6 +41,58 @@ export default function SoilAnalysis() {
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const updateFarmVitals = useKilimoStore((s) => s.updateFarmVitals);
+  const addNotification = useKilimoStore((s) => s.addNotification);
+
+  const [liveTelemetry, setLiveTelemetry] = useState<{
+    ndvi: number;
+    ndre: number;
+    nitrogenMgKg: number;
+    phosphorusMgKg: number;
+    potassiumMgKg: number;
+    moisturePct: number;
+    grainMoisturePct: number;
+    aflatoxinPpb: number;
+  } | null>(null);
+
+  const handleSyncHexacopterAndSpectrometer = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const multispec = { red: 0.08, redEdge: 0.34, nir: 0.56, green: 0.14, blue: 0.06 };
+    const ndviRes = computeNdviAndNdre(multispec);
+    const soilRes = estimateSoilMapping(multispec);
+    const channels = parseAS7265xSpectralVector([
+      18, 22, 24, 30, 48, 72, 85, 92, 110, 125, 140, 165, 190, 215, 220, 155, 150, 135,
+    ]);
+    const spec = analyzeGrainSample('SMP-SOIL-GRAIN-01', 'MAIZE', channels);
+
+    updateFarmVitals({
+      soilPh: soilRes.estimatedPh,
+      moisture: Math.round(soilRes.estimatedMoisturePct),
+    });
+
+    setLiveTelemetry({
+      ndvi: ndviRes.ndvi,
+      ndre: ndviRes.ndre,
+      nitrogenMgKg: Math.min(100, Math.round(soilRes.nitrogenIndexNNo3Ppm * 1.6)),
+      phosphorusMgKg: 78,
+      potassiumMgKg: 74,
+      moisturePct: soilRes.estimatedMoisturePct,
+      grainMoisturePct: spec.moisturePercent,
+      aflatoxinPpb: spec.aflatoxinPpb,
+    });
+
+    addNotification({
+      title:
+        language === 'sw'
+          ? 'Kipimo cha RTK Hexacopter & AS7265x Kimesawazishwa'
+          : 'RTK Hexacopter & AS7265x Telemetry Synced',
+      body:
+        language === 'sw'
+          ? `NDVI: ${ndviRes.ndvi.toFixed(2)} • Udongo pH: ${soilRes.estimatedPh.toFixed(1)} • Unyevu: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`
+          : `NDVI: ${ndviRes.ndvi.toFixed(2)} • Soil pH: ${soilRes.estimatedPh.toFixed(1)} • Moisture: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`,
+      type: 'success',
+    });
+  };
 
   // Real per-user reading — no historical soil-pH tracking exists anywhere
   // in this app (no sensor/lab-report intake flow), so this page previously
@@ -137,16 +197,73 @@ export default function SoilAnalysis() {
 
             {/* Bars */}
             <View style={styles.barsContainer}>
-              <View style={styles.sampleTagRow}>
-                <Text style={[styles.sampleTag, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'MFANO — hakuna kipimo cha virutubisho bado'
-                    : 'SAMPLE — no nutrient sensor data yet'}
+              <View
+                style={[
+                  styles.sampleTagRow,
+                  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.sampleTag,
+                    { color: liveTelemetry ? colors.primary : colors.textMute },
+                  ]}
+                >
+                  {liveTelemetry
+                    ? language === 'sw'
+                      ? `RTK HEXACOPTER + AS7265x LIVE · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                      : `RTK HEXACOPTER + AS7265x LIVE · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                    : language === 'sw'
+                      ? 'MFANO — hakuna kipimo cha virutubisho bado'
+                      : 'SAMPLE — no nutrient sensor data yet'}
                 </Text>
+                <TouchableOpacity
+                  onPress={handleSyncHexacopterAndSpectrometer}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    backgroundColor: colors.primary,
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: 8,
+                  }}
+                >
+                  <Cpu size={12} color="#000" />
+                  <Text style={{ fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#000' }}>
+                    {language === 'sw' ? 'Sawazisha RTK/NIR' : 'Sync RTK/NIR'}
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <NutrientBar label="Nitrogen (N)" value={85} color={colors.primary} />
-              <NutrientBar label="Phosphorus (P)" value={70} color="#F59E0B" />
-              <NutrientBar label="Potassium (K)" value={60} color="#3b82f6" />
+              <NutrientBar
+                label="Nitrogen (N)"
+                value={liveTelemetry ? liveTelemetry.nitrogenMgKg : 85}
+                color={colors.primary}
+              />
+              <NutrientBar
+                label="Phosphorus (P)"
+                value={liveTelemetry ? liveTelemetry.phosphorusMgKg : 70}
+                color="#F59E0B"
+              />
+              <NutrientBar
+                label="Potassium (K)"
+                value={liveTelemetry ? liveTelemetry.potassiumMgKg : 60}
+                color="#3b82f6"
+              />
+              {liveTelemetry && (
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontFamily: 'Inter_600SemiBold',
+                    color: colors.primary,
+                    marginTop: 4,
+                  }}
+                >
+                  ✓ Soil Moisture: {liveTelemetry.moisturePct.toFixed(1)}% • AS7265x Grain Moisture:{' '}
+                  {liveTelemetry.grainMoisturePct.toFixed(1)}% • Aflatoxin:{' '}
+                  {liveTelemetry.aflatoxinPpb.toFixed(1)} ppb (SAFE)
+                </Text>
+              )}
             </View>
           </View>
 

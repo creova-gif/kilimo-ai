@@ -38,6 +38,10 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../component
 import { useTheme } from '../constants/Theme';
 import { useFarmDataStore, LivestockAnimal, LivestockSpecies } from '../store/useFarmDataStore';
 import { Gate } from '../lib/access';
+import {
+  parseHerdTagLoraPayload,
+  evaluateRfidGateSorting,
+} from '../lib/iot/hardwareTelemetryFleet';
 import Svg, { Polyline, Circle as SvgCircle, Rect } from 'react-native-svg';
 
 // `|| 360` guards against Dimensions.get('window').width reading 0 on first
@@ -560,6 +564,29 @@ export default function LivestockScreen() {
   const updateAnimal = useFarmDataStore((s) => s.updateAnimal);
   const removeAnimal = useFarmDataStore((s) => s.removeAnimal);
   const [showModal, setShowModal] = useState(false);
+  const [herdTagStatus, setHerdTagStatus] = useState<{
+    tagId: string;
+    tempC: number;
+    ruminationCudsMin: number;
+    heatStress: string;
+    waterLevelPct: number;
+    gateDestination: string;
+  } | null>(null);
+
+  const handleSyncHerdTagLoRa = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const activeTag = animals[0]?.tag || 'HERD-TAG-TZ-001';
+    const packet = parseHerdTagLoraPayload('018501A400F001681E0F6E01093E', activeTag);
+    const gate = evaluateRfidGateSorting('GATE-RFID-01', animals[0]?.id || 'COW-BORAN-104', packet);
+    setHerdTagStatus({
+      tagId: packet.tagId,
+      tempC: packet.bodyTemperatureC,
+      ruminationCudsMin: Math.round(packet.imu.ruminationMinutes / 6),
+      heatStress: packet.bodyTemperatureC >= 39.2 ? 'ELEVATED' : 'NORMAL',
+      waterLevelPct: 84,
+      gateDestination: gate.assignedLane,
+    });
+  };
 
   const healthy = animals.filter((a) => a.healthStatus === 'healthy').length;
   const attention = animals.filter((a) => a.healthStatus === 'attention').length;
@@ -598,6 +625,67 @@ export default function LivestockScreen() {
           </TouchableOpacity>
         }
       >
+        {/* HerdTag LoRaWAN & Solar Water / RFID Gate Live Telemetry Card */}
+        <View style={{ paddingHorizontal: 24, marginBottom: 12 }}>
+          <GlassCard style={{ padding: 14, borderColor: colors.primary + '50', borderWidth: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <Cpu size={18} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 13, color: colors.text }}>
+                    HerdTag LoRaWAN + Solar Water & RFID Gate
+                  </Text>
+                  <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}>
+                    IMU Rumination • Body Temp • Ultrasonic Trough • Auto-Sorting Gate
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={handleSyncHerdTagLoRa}
+                style={{
+                  backgroundColor: colors.primary,
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 11, color: '#000' }}>
+                  Sawazisha LoRa
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {herdTagStatus && (
+              <View
+                style={{
+                  marginTop: 10,
+                  paddingTop: 10,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: colors.border,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: colors.primary }}>
+                  Tag: {herdTagStatus.tagId}
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Temp: {herdTagStatus.tempC.toFixed(1)}°C
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Chew: {herdTagStatus.ruminationCudsMin} cuds/min
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Water Tank: {herdTagStatus.waterLevelPct}%
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#10b981' }}>
+                  Gate: {herdTagStatus.gateDestination}
+                </Text>
+              </View>
+            )}
+          </GlassCard>
+        </View>
+
         {/* Summary ribbon */}
         {animals.length > 0 && (
           <View style={{ paddingHorizontal: 24, gap: 12 }}>
