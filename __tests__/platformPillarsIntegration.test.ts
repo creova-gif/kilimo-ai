@@ -22,6 +22,7 @@ import {
   generateTracesNtPacketFile,
 } from '../lib/compliance/eudrDueDiligencePackager';
 import { generateVraPrescription } from '../lib/precision/vraEngine';
+import { defaultMobileMoneyGateway } from '../lib/payments/mobileMoneyGateway';
 import {
   parseHerdTagLoraPayload,
   evaluateRfidGateSorting,
@@ -348,5 +349,40 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
     );
     expect(vra.geojson_feature_collection.features).toHaveLength(2);
     expect(vra.total_nitrogen_kg).toBeGreaterThan(0);
+  });
+
+  it('Subscription Upgrade Gateway: normalizes TZ M-Pesa MSISDN, queues STK Push checkout, and processes webhook settlement', () => {
+    const normalized = defaultMobileMoneyGateway.normalizePhoneNumber('0754123456', 'TZ');
+    expect(normalized).toBe('255754123456');
+    const provider = defaultMobileMoneyGateway.resolveProvider(normalized);
+    expect(provider).toBe('VODACOM_TZ');
+
+    const paymentId = 'SUB-PREMIUM-TEST-01';
+    const queued = defaultMobileMoneyGateway.queuePayment({
+      paymentId,
+      coopId: 'KILIMO-SUBS-TZ',
+      recipient: {
+        phoneNumber: normalized,
+        name: 'Juma Mushi',
+        memberNumber: 'AGRO-TZ-MOSHI-01',
+      },
+      amount: 15000,
+      currency: 'TZS',
+      remarks: 'Kilimo AI Premium Subscription',
+    });
+    expect(queued.success).toBe(true);
+    expect(queued.record?.status).toBe('QUEUED');
+
+    const settled = defaultMobileMoneyGateway.processWebhook({
+      paymentId,
+      transactionId: 'MPESA-VODACOM_TZ-998877',
+      status: 'SUCCESS',
+      provider,
+      resultCode: '0',
+      resultDesc: 'STK Push Confirmed',
+    });
+    expect(settled.success).toBe(true);
+    expect(settled.record?.status).toBe('COMPLETED');
+    expect(settled.record?.externalTransactionId).toBe('MPESA-VODACOM_TZ-998877');
   });
 });

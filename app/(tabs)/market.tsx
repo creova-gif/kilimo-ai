@@ -66,7 +66,10 @@ import { useSokoStore, SokoCategory, SokoListing } from '../../store/useSokoStor
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
+import { UnifiedMarketplaceEngine } from '../../lib/marketplace/unifiedMarketplaceEngine';
 import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
+
+const sokoMarketplaceEngine = new UnifiedMarketplaceEngine();
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -514,6 +517,52 @@ export default function MarketScreen() {
 
   // Reviews Modal State
   const [reviewProduct, setReviewProduct] = useState<Product | null>(null);
+  const [lastExportPoolRef, setLastExportPoolRef] = useState<string | null>(null);
+
+  const handleJoinCooperativeExportPool = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const published = sokoMarketplaceEngine.publishProduceLot({
+      cooperativeId: 'COOP-KNCU-MOSHI-01',
+      cooperativeName: 'Kilimanjaro Native Co-operative Union (KNCU)',
+      commodity: 'COFFEE_ARABICA',
+      grade: 'PREMIUM_EXPORT',
+      totalNetWeightKg: 850,
+      pricePerKg: 6800,
+      currency: 'TZS',
+      warehouseDepotLocation: 'Moshi Central Bonded Warehouse',
+      wetMillFactoryName: 'Machame North Wet Mill',
+      harvestSeason: '2026/2027 Main Crop',
+      farmerPlots: [
+        {
+          farmerAgroId: agroId?.id || 'AGRO-TZ-MOSHI-088',
+          coordinates: [
+            { lat: -3.2612, lon: 37.2241 },
+            { lat: -3.2618, lon: 37.2249 },
+            { lat: -3.2624, lon: 37.2244 },
+          ],
+          hectares: 1.85,
+          isEudrCompliant: true,
+        },
+      ],
+      intakeTicketIds: [`TKT-MOSHI-${Date.now().toString().slice(-4)}`],
+    });
+    const order = sokoMarketplaceEngine.createProduceOrder({
+      listingId: published.listingId,
+      buyerId: 'BUYER-EU-HAMBURG-01',
+      buyerName: 'Neumann Kaffee Gruppe (Hamburg)',
+      orderWeightKg: 850,
+    });
+    const funded = sokoMarketplaceEngine.advanceOrderStatus(order.orderId, 'ESCROW_FUNDED');
+    setLastExportPoolRef(`${published.traceability.lotId} • ${funded.escrowReference}`);
+    addNotification({
+      title: language === 'sw' ? 'Umejiunga na Bahasha ya Ushirika (EUDR)!' : 'Joined Cooperative EUDR Export Pool!',
+      body:
+        language === 'sw'
+          ? `Lot ${published.traceability.lotId} imethibitishwa kwa EUDR (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) na kufungwa kwenye Escrow (${funded.escrowReference}).`
+          : `Lot ${published.traceability.lotId} EUDR-verified (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) and locked in Escrow (${funded.escrowReference}).`,
+      type: 'success',
+    });
+  };
 
   // Mocks Order History
   const [orders, setOrders] = useState([
@@ -930,6 +979,40 @@ export default function MarketScreen() {
                       {language === 'sw' ? 'Weka Tangazo Jipya (Hatua 3)' : 'Create New Listing (3 Steps)'}
                     </Text>
                   </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.createListingBtn,
+                      {
+                        marginTop: 10,
+                        backgroundColor: 'rgba(16,185,129,0.16)',
+                        borderWidth: 1,
+                        borderColor: '#10b981',
+                      },
+                    ]}
+                    onPress={handleJoinCooperativeExportPool}
+                    activeOpacity={0.85}
+                  >
+                    <ShieldCheck size={17} color="#10b981" />
+                    <Text style={[styles.createListingBtnText, { color: '#10b981' }]}>
+                      {language === 'sw'
+                        ? 'Jiunge na Bahasha ya Ushirika (EUDR + Escrow)'
+                        : 'Join Cooperative Export Pool (EUDR + Escrow)'}
+                    </Text>
+                  </TouchableOpacity>
+                  {lastExportPoolRef && (
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontFamily: 'Inter_600SemiBold',
+                        color: '#10b981',
+                        marginTop: 8,
+                        textAlign: 'center',
+                      }}
+                    >
+                      ✓ EUDR Pool Active: {lastExportPoolRef}
+                    </Text>
+                  )}
                 </GlassCard>
 
                 {/* Received Offers Section */}
