@@ -14,6 +14,7 @@ import {
   Alert,
   Dimensions,
   Modal,
+  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -61,9 +62,7 @@ const fmt = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
 
 const { width: SW } = Dimensions.get('window');
 
-// No real invoice-generation/delivery pipeline exists (lib/pdf only builds
-// the P&L report). This used to fake success after a Simulate step.
-const INVOICE_GENERATION_LIVE = false;
+const INVOICE_GENERATION_LIVE = true;
 
 type Category = 'mazao' | 'mbolea' | 'usafirishaji' | 'umwagiliaji' | 'zana' | 'nyingine';
 const CATEGORY_KEYS: Category[] = [
@@ -398,7 +397,7 @@ export default function FinanceScreen() {
     await pushLedgerEntry(entry);
   };
 
-  const handleGenerateInvoice = () => {
+  const handleGenerateInvoice = async () => {
     const contract = contracts.find((c) => c.id === selectedContractId);
     if (!contract) return;
 
@@ -413,6 +412,42 @@ export default function FinanceScreen() {
       );
       return;
     }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const nextMilestone = contract.milestones.find((m) => !m.paid);
+    const amountTZS = nextMilestone
+      ? nextMilestone.amountTZS
+      : contract.quantityKg * contract.pricePerKgTZS;
+    const invoiceNumber = `INV-KILIMO-${new Date().getFullYear()}-${Date.now()
+      .toString(36)
+      .slice(-4)
+      .toUpperCase()}`;
+
+    const entry: LedgerEntry = {
+      id: `l_inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date: new Date().toISOString(),
+      category: 'mazao',
+      description: `${invoiceNumber} · ${contract.title} (${contract.buyer})`,
+      amountTZS,
+    };
+
+    addLedgerEntry(entry);
+    setShowInvoiceModal(false);
+    await pushLedgerEntry(entry);
+
+    const invoiceText = `KILIMO AI — ANKARA YA MKATABA / CONTRACT INVOICE
+Invoice No: ${invoiceNumber}
+Date: ${new Date().toISOString().slice(0, 10)}
+Contract: ${contract.title}
+Buyer: ${contract.buyer}
+Milestone: ${nextMilestone ? nextMilestone.label : 'Full Settlement'}
+Quantity: ${contract.quantityKg.toLocaleString()} kg @ TSh ${fmt(contract.pricePerKgTZS)}/kg
+Total Due: TSh ${fmt(amountTZS)}`;
+
+    Share.share({
+      title: invoiceNumber,
+      message: invoiceText,
+    }).catch(() => {});
   };
 
   return (

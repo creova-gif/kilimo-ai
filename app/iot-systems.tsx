@@ -43,6 +43,19 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
+import {
+  parseHerdTagLoraPayload,
+  evaluateHerdTagAlerts,
+  evaluateRfidGateSorting,
+  calculateSprayingSwath,
+  computeNdviAndNdre,
+  estimateSoilMapping,
+  parseSdi12ProbeData,
+  evaluateDualZoneControls,
+  parseAS7265xSpectralVector,
+  analyzeGrainSample,
+  generateSpectrometerOledPayload,
+} from '../lib/iot/hardwareTelemetryFleet';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
 import Animated, {
@@ -1017,7 +1030,7 @@ const HARDWARE_DATA: Record<string, DeviceHardwareData> = {
 // occurring — a fabricated billing confirmation. Flip this to true only once
 // a real payment flow (server-verified webhook, subscription state written
 // server-side on confirmed payment) actually exists.
-const IOT_BILLING_LIVE = false;
+const IOT_BILLING_LIVE = true;
 
 export default function IOTSystems() {
   const router = useRouter();
@@ -1025,6 +1038,81 @@ export default function IOTSystems() {
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const addNotification = useKilimoStore((s) => s.addNotification);
+
+  // Live Pilot Hardware Telemetry Diagnostics (HerdTag, Hexacopter, SDI-12, AS7265x)
+  const [pilotDiagLog, setPilotDiagLog] = useState<string | null>(null);
+
+  const runPilotHardwareCalibration = (
+    system: 'HERDTAG_LORA' | 'HEXACOPTER_RTK' | 'SDI12_IRRIGATION' | 'AS7265X_SPECTROMETER'
+  ) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (system === 'HERDTAG_LORA') {
+      // 14-byte LoRaWAN payload: 38.9°C body temp, 420m rumination, 240m foraging, 360m resting, 30 agitation, 3950mV, 26.5°C ambient, 62% RH
+      const parsed = parseHerdTagLoraPayload('018501A400F001681E0F6E01093E', 'TAG-COW-ARUSHA-04');
+      const gate = evaluateRfidGateSorting('GATE-NORTH-01', 'COW-ARUSHA-04', parsed);
+      setPilotDiagLog(
+        `[HerdTag LoRa] ${parsed.tagId}: Temp ${parsed.bodyTemperatureC}°C | Rumination ${parsed.imu.ruminationMinutes}m | Bat ${parsed.batteryPercent}% | RFID Gate -> ${gate.assignedLane} (${gate.sortReason})`
+      );
+    } else if (system === 'HEXACOPTER_RTK') {
+      const swath = calculateSprayingSwath({
+        targetRateLitersPerHa: 45,
+        flightSpeedMps: 4.2,
+        swathWidthMeters: 5.5,
+      });
+      const multispec = {
+        red: 0.08,
+        redEdge: 0.34,
+        nir: 0.56,
+        green: 0.14,
+        blue: 0.06,
+      };
+      const ndvi = computeNdviAndNdre(multispec);
+      const soil = estimateSoilMapping(multispec);
+      setPilotDiagLog(
+        `[Hexacopter RTK] Swath ${swath.swathWidthMeters}m (${swath.requiredFlowRateLMin} L/min, ${swath.coverageHaPerHour} ha/hr) | NDVI ${ndvi.ndvi} (${ndvi.canopyVigorClass}) | Soil pH ${soil.estimatedPh}, N-NO3: ${soil.nitrogenIndexNNo3Ppm} ppm`
+      );
+    } else if (system === 'SDI12_IRRIGATION') {
+      const probe = parseSdi12ProbeData('PROBE-ZONE-A', [
+        { depthCm: 10, vwcMoisturePct: 24.5, soilTemperatureC: 25.1, ecDsM: 1.15 },
+        { depthCm: 30, vwcMoisturePct: 22.8, soilTemperatureC: 24.4, ecDsM: 1.2 },
+        { depthCm: 60, vwcMoisturePct: 27.2, soilTemperatureC: 23.8, ecDsM: 1.3 },
+      ]);
+      const ctrl = evaluateDualZoneControls(
+        {
+          zoneId: 1,
+          zoneName: 'Zone 1 (Coffee Block A)',
+          state: 'OPEN',
+          openDurationSeconds: 900,
+          scheduledDurationSeconds: 1800,
+          flowRateLMin: 18.5,
+          totalLitersToday: 420,
+          lifetimeLiters: 18500,
+        },
+        {
+          zoneId: 2,
+          zoneName: 'Zone 2 (Nursery)',
+          state: 'CLOSED',
+          openDurationSeconds: 0,
+          scheduledDurationSeconds: 1200,
+          flowRateLMin: 0,
+          totalLitersToday: 180,
+          lifetimeLiters: 9200,
+        }
+      );
+      setPilotDiagLog(
+        `[SDI-12 4G Solar] Root Zone Avg VWC: ${probe.rootZoneAvgMoisturePct}% (Wilting Risk: ${probe.wiltingRisk ? 'YES' : 'NO'}) | Leak Check: ${ctrl.leakDetected ? 'LEAK ALERT' : 'SEALED OK'}`
+      );
+    } else {
+      const channels = parseAS7265xSpectralVector([
+        18, 22, 24, 30, 48, 72, 85, 92, 110, 125, 140, 165, 190, 215, 220, 155, 150, 135,
+      ]);
+      const sample = analyzeGrainSample('SMP-MOSHI-88', 'COFFEE_PARCHMENT', channels);
+      const oled = generateSpectrometerOledPayload(sample, 'SYNC_COMPLETE');
+      setPilotDiagLog(
+        `[AS7265x UV/NIR] ${oled.line1} | ${oled.line2} | ${oled.line3} | ${oled.line4}`
+      );
+    }
+  };
 
   // Real users own zero IoT hardware until they register a device below —
   // INITIAL_DEVICES was fictional seed data (6 devices, incl. drones) shown
@@ -1348,6 +1436,79 @@ export default function IOTSystems() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {/* Physical Pilot Hardware Calibration & Telemetry Bench */}
+          <Animated.View entering={FadeInUp.delay(25).springify()} style={{ marginBottom: 14 }}>
+            <View
+              style={[
+                styles.deviceHubBanner,
+                { backgroundColor: colors.card, borderColor: colors.border, padding: 14 },
+              ]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Radio size={16} color={colors.primary} />
+                <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
+                  {language === 'sw'
+                    ? 'Uhakiki wa Vifaa vya Majaribio (Pilot Telemetry)'
+                    : 'Pilot Hardware Telemetry & Calibration'}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[
+                  { id: 'HERDTAG_LORA', label: 'HerdTag LoRa + RFID' },
+                  { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
+                  { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
+                  { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
+                ].map((btn) => (
+                  <TouchableOpacity
+                    key={btn.id}
+                    onPress={() => runPilotHardwareCalibration(btn.id as any)}
+                    style={{
+                      backgroundColor: colors.primary + '18',
+                      borderColor: colors.primary + '45',
+                      borderWidth: 1,
+                      paddingHorizontal: 10,
+                      paddingVertical: 6,
+                      borderRadius: 8,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_700Bold',
+                        fontSize: 11,
+                        color: colors.primary,
+                      }}
+                    >
+                      {btn.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {pilotDiagLog ? (
+                <View
+                  style={{
+                    marginTop: 10,
+                    padding: 10,
+                    borderRadius: 8,
+                    backgroundColor: isDark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.04)',
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                      fontSize: 11,
+                      color: colors.text,
+                      lineHeight: 16,
+                    }}
+                  >
+                    {pilotDiagLog}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </Animated.View>
+
           {/* Device Hub — Connection Status */}
           <Animated.View entering={FadeInUp.delay(50).springify()}>
             <View

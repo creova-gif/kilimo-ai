@@ -54,6 +54,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
+import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -205,10 +206,32 @@ export default function ScanScreen() {
 
     // Start AI analysis in the background
     const aiPromise = (async () => {
-      if (!aiConfigured()) {
-        // Simulated network delay for demo
-        await new Promise((r) => setTimeout(r, 1200));
-        return await demoDiagnosis();
+      if (!aiConfigured() || isOffline) {
+        const orchestrator = new OnDeviceModelOrchestrator();
+        const localRes = await orchestrator.diagnoseCropImage({
+          imageUri: asset.uri,
+          cropHint: 'Maize',
+          hwProfile: {
+            deviceBrand: 'Tecno',
+            modelName: 'Spark Go 2024',
+            totalRamMb: 2048,
+            freeStorageMb: 640,
+            hasNpuDelegate: false,
+            osVersion: 'Android 13',
+            networkConnectivity: isOffline ? 'OFFLINE' : '4G_LTE',
+          },
+          cloudFallbackAllowed: !isOffline,
+        });
+        if (!aiConfigured() && !isOffline) {
+          return await demoDiagnosis();
+        }
+        return {
+          disease: language === 'sw' ? localRes.diseaseNameSw : localRes.diseaseNameEn,
+          confidence: localRes.confidenceScore >= 0.85 ? 'high' : 'medium',
+          severity: localRes.urgency === 'HIGH' ? 'high' : 'medium',
+          actions: [localRes.recommendedTreatmentSw],
+          raw: JSON.stringify(localRes),
+        } as VisionDiagnosis;
       } else {
         let base64: string;
         let mimeType = 'image/jpeg';

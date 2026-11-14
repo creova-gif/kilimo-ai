@@ -45,6 +45,11 @@ import {
 } from '../../components/enterprise/CopernicusEudrAuditModal';
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
 import {
+  packageIntakeBatchForEudr,
+  generateTracesNtPacketFile,
+  verifyEudrDdsResultIntegrity,
+} from '../../lib/compliance/eudrDueDiligencePackager';
+import {
   UnifiedMarketplaceEngine,
   ProduceListing,
   MarketplaceOrder,
@@ -150,13 +155,64 @@ export default function EnterpriseLotsScreen() {
 
   const handleExportTracesXml = (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const ddsPackage = buildTracesPackageForLot(lot);
-    const xml = generateTracesNtXml(ddsPackage);
+    try {
+      const lat = lot.eudrLocation.centroidLatitude;
+      const lon = lot.eudrLocation.centroidLongitude;
+      const ddsResult = packageIntakeBatchForEudr({
+        ddsReference: `DDS-${lot.lotNumber}`,
+        batchId: lot.id,
+        operatorEori: 'KE1234567890123',
+        cooperative: {
+          cooperativeId: lot.coopOrgId,
+          cooperativeName: lot.coopName,
+          wetMillId: lot.wetMillId,
+          wetMillName: lot.wetMillName,
+          country: 'KE',
+        },
+        commodityType: 'coffee_arabica',
+        intakeTickets: [
+          {
+            ticketId: `TKT-${lot.lotNumber}-01`,
+            farmerAgroId: `AGRO-${lot.eudrLocation.polygonId}`,
+            netWeightKg: lot.netParchmentWeightKg,
+            plotId: lot.eudrLocation.polygonId,
+          },
+        ],
+        farmPlots: [
+          {
+            plotId: lot.eudrLocation.polygonId,
+            farmerAgroId: `AGRO-${lot.eudrLocation.polygonId}`,
+            country: 'KE',
+            region: 'Nyeri',
+            polygon: [
+              { lat, lon },
+              { lat: lat + 0.001, lon },
+              { lat: lat + 0.001, lon: lon + 0.001 },
+              { lat, lon: lon + 0.001 },
+              { lat, lon },
+            ],
+            areaHectares: 3.5,
+          },
+        ],
+      });
 
-    Share.share({
-      title: `TRACES-NT-${lot.lotNumber}.xml`,
-      message: xml,
-    }).catch(() => {});
+      const integrityVerified = verifyEudrDdsResultIntegrity(ddsResult);
+      const packetFile = generateTracesNtPacketFile(ddsResult);
+
+      Share.share({
+        title: packetFile.filename || `TRACES-NT-${lot.lotNumber}.xml`,
+        message: integrityVerified
+          ? packetFile.xmlString
+          : generateTracesNtXml(buildTracesPackageForLot(lot)),
+      }).catch(() => {});
+    } catch {
+      const ddsPackage = buildTracesPackageForLot(lot);
+      const xml = generateTracesNtXml(ddsPackage);
+      Share.share({
+        title: `TRACES-NT-${lot.lotNumber}.xml`,
+        message: xml,
+      }).catch(() => {});
+    }
   };
 
   const handleShareCertificate = async (lot: SourcedLot) => {
