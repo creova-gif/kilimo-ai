@@ -103,6 +103,9 @@ The following skills are available in `.agents/skills/` (Qoder) and `.github/age
 | `guard` / `gstack-security` | Full safety mode: destructive command guardrails and directory freeze boundaries |
 | `ship` / `gstack-ship` | Test suite verification, version bumping, changelog updates, and clean PR shipping |
 | `investigate` / `gstack-investigator` | 4-phase root-cause debugging (no shot-in-the-dark guessing) |
+| `poteto-mode` / `poteto-agent` | pstack rigorous engineering mode (23 playbooks: feature, bug-fix, perf, hillclimb, runtime-forensics, visual-parity, shipping) |
+| `architect` / `statechart` / `blast-radius` | pstack boundary/type design, statechart modeling, and runtime blast-radius verification |
+| `interrogate` / `unslop` / `no-comments` | pstack adversarial multi-model diff verification, anti-slop prose/code cleanup, and `comment-sicko` |
 
 ### External Resources
 
