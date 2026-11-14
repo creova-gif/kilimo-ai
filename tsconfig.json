@@ -24,6 +24,8 @@
     "supabase/functions",
     "artifacts",
     "scripts",
-    "vendor"
+    "vendor",
+    "tools",
+    ".agents"
   ]
 }
