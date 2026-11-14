@@ -54,6 +54,9 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
 import { OfflineVoiceAgronomyModal } from '../components/voice/OfflineVoiceAgronomyModal';
+import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
+
+const voiceModelOrchestrator = new OnDeviceModelOrchestrator();
 
 const { width: SW } = Dimensions.get('window');
 const PRIMARY = '#2E6F40';
@@ -330,6 +333,21 @@ export default function AiVoiceScreen() {
   // independent (and fake) implementation of the same feature.
   const [voiceState, setVoiceState] = useState<VoiceState>('IDLE');
   const [offlineModalVisible, setOfflineModalVisible] = useState(false);
+  const [whisperPackReady, setWhisperPackReady] = useState(false);
+
+  const handleEnableWhisperSwahiliPack = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await voiceModelOrchestrator.downloadOnDemandPack('SW_SPEECH_WHISPER_TINY_INT8');
+    setWhisperPackReady(true);
+    addNotification({
+      title: language === 'sw' ? 'Whisper-Tiny INT8 (Kiswahili) Tayari' : 'Whisper-Tiny INT8 (Swahili) Active',
+      body:
+        language === 'sw'
+          ? 'Kifurushi cha sauti cha Kiswahili (24.5 MB INT8) kimewashwa kwa matumizi ya nje ya mtandao.'
+          : 'On-device Swahili ASR pack (24.5 MB INT8) is now active for offline speech recognition.',
+      type: 'success',
+    });
+  };
   const recording = voiceState === 'LISTENING';
   const processing = voiceState === 'PROCESSING';
   const [messages, setMessages] = useState<Message[]>([]);
@@ -631,6 +649,37 @@ export default function AiVoiceScreen() {
                 {language === 'sw' ? 'Mti wa Maamuzi' : 'Decision Tree'}
               </Text>
               <ChevronRight size={12} color={PRIMARY} />
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleEnableWhisperSwahiliPack}
+            activeOpacity={0.8}
+            style={[
+              S.offlineBtn,
+              {
+                marginTop: 8,
+                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(16, 185, 129, 0.06)',
+                borderColor: `${PRIMARY}35`,
+              },
+            ]}
+          >
+            <View style={S.offlineBtnLeft}>
+              <Zap size={14} color={PRIMARY} />
+              <Text style={[S.offlineBtnText, { color: colors.text }]}>
+                {whisperPackReady
+                  ? language === 'sw'
+                    ? 'Whisper-Tiny INT8 Kiswahili ASR (Imewashwa • 24.5 MB)'
+                    : 'Whisper-Tiny INT8 Swahili ASR (Active • 24.5 MB)'
+                  : language === 'sw'
+                    ? 'Washa Whisper-Tiny INT8 (Kiswahili Nje ya Mtandao)'
+                    : 'Enable Whisper-Tiny INT8 (Offline Swahili ASR)'}
+              </Text>
+            </View>
+            <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
+              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
+                {whisperPackReady ? 'INT8 READY' : '24.5 MB'}
+              </Text>
             </View>
           </TouchableOpacity>
         </View>

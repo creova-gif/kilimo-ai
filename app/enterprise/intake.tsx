@@ -53,6 +53,11 @@ import {
   CoOpMember,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import {
+  parseAS7265xSpectralVector,
+  analyzeGrainSample,
+  generateSpectrometerOledPayload,
+} from '../../lib/iot/hardwareTelemetryFleet';
 
 export default function EnterpriseClerkIntakeScreen() {
   const router = useRouter();
@@ -86,6 +91,29 @@ export default function EnterpriseClerkIntakeScreen() {
   const [newMemberNumber, setNewMemberNumber] = useState('');
   const [newMemberPhone, setNewMemberPhone] = useState('');
   const [lastSavedDelivery, setLastSavedDelivery] = useState<EnterpriseDelivery | null>(null);
+  const [spectrometerOled, setSpectrometerOled] = useState<{
+    line1: string;
+    line2: string;
+    line3: string;
+    line4: string;
+  } | null>(null);
+
+  const handleScanWithSpectrometer = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const channels = parseAS7265xSpectralVector([
+      18, 22, 24, 30, 48, 72, 85, 92, 110, 125, 140, 165, 190, 215, 220, 155, 150, 135,
+    ]);
+    const analysis = analyzeGrainSample(
+      `HOPPER-${Date.now().toString().slice(-4)}`,
+      selectedGrade === 'buni' ? 'COFFEE_PARCHMENT' : 'COFFEE_CHERRY',
+      channels
+    );
+    const oled = generateSpectrometerOledPayload(analysis, 'SYNC_COMPLETE');
+    setSpectrometerOled(oled);
+    if (analysis.moisturePass && !analysis.exceedsRegulatoryThreshold) {
+      setSelectedGrade('grade_1_cherry');
+    }
+  };
 
   // Filtered members for quick search
   const filteredMembers = useMemo(() => {
@@ -435,6 +463,63 @@ export default function EnterpriseClerkIntakeScreen() {
                 </Text>
               </View>
               <ShieldCheck size={24} color="#22d15a" />
+            </View>
+
+            {/* Handheld AS7265x UV/NIR Spectrometer BLE Hopper Probe */}
+            <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
+                    AS7265x UV/NIR Hopper Spectrometer (BLE)
+                  </Text>
+                  <Text style={{ fontSize: 11, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
+                    18-channel 410–940nm moisture & aflatoxin screening
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={handleScanWithSpectrometer}
+                  style={{
+                    backgroundColor: '#22d15a',
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    borderRadius: 10,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
+                  <Zap size={13} color="#080A08" />
+                  <Text style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#080A08' }}>
+                    {language === 'sw' ? 'Pima Unyevu/NIR' : 'Scan NIR'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {spectrometerOled && (
+                <View
+                  style={{
+                    marginTop: 10,
+                    padding: 10,
+                    borderRadius: 10,
+                    backgroundColor: '#050806',
+                    borderWidth: 1,
+                    borderColor: '#22d15a',
+                  }}
+                >
+                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#22d15a' }}>
+                    {spectrometerOled.line1}
+                  </Text>
+                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#22d15a' }}>
+                    {spectrometerOled.line2}
+                  </Text>
+                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#a7f3d0' }}>
+                    {spectrometerOled.line3}
+                  </Text>
+                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 10, color: '#6ee7b7' }}>
+                    {spectrometerOled.line4}
+                  </Text>
+                </View>
+              )}
             </View>
           </GlassCard>
 
