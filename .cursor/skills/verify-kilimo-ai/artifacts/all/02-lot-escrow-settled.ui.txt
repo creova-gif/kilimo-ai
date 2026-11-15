@@ -1,0 +1,143 @@
+MAUZO YA NJE
+Dormans
+Shehena za Kahawa
+Ufuatiliaji wa EUDR & Mauzo ya Nje
+Utii Kamili wa EUDR (Sheria 2023/1115)
+Shehena zote zimeunganishwa na viwianishi vya satelaiti (GPS polygons) na ukaguzi wa kutokata misitu.
+Magunia (60kg)
+90
+5,400
+kg parchment
+Alama ya Cupping
+88.3
+Specialty (SCA >85)
+Uthibitisho EUDR
+100
+%
+Deforestation-Free
+Cherry Iliyonunuliwa
+30
+t
+5.5:1 Outturn Ratio
+Zote
+(
+3
+)
+Tayari Kusafirishwa
+(
+1
+)
+Zilizopimwa
+(
+1
+)
+Kwenye Mtambo
+(
+1
+)
+Orodha ya Shehena za Kahawa
+LOT-2026-NYERI-AA-01
+Othaya Farmers Cooperative Society
+·
+Gatugi Wet Mill Station
+READY FOR EXPORT
+Grade
+AA
+SL28 Single Origin
+89.25
+pts
+Magunia
+30
+x 60kg
+Uzito Safi
+1,800
+kg
+Cherry (5.5:1)
+9,900
+kg
+Unyevu
+10.8
+%
+KE-NYE-GAT-092
+EUDR Verified
+Centroid:
+-0.5528
+° S,
+36.9453
+° E ·
+Kenya Forestry Service / EUDR Registry
+Ukaguzi wa Satelaiti EUDR
+Angalia Cheti cha Asili & EUDR
+ORD-TRADE-2026-1816
+·
+SETTLED RELEASED
+USD
+12,330
+· DDS:
+sha256_000000003783ca6e
+LOT-2026-KIRIN-AB-02
+Kagumoini Coffee Cooperative
+·
+Kagumoini Wet Mill
+CUPPED
+Grade
+AB
+Ruiru 11 & SL34
+87.5
+pts
+Magunia
+45
+x 60kg
+Uzito Safi
+2,700
+kg
+Cherry (5.5:1)
+14,850
+kg
+Unyevu
+11.2
+%
+KE-KIR-KAG-041
+EUDR Verified
+Centroid:
+-0.4981
+° S,
+37.2144
+° E ·
+Kenya Forestry Service / EUDR Registry
+Ukaguzi wa Satelaiti EUDR
+Angalia Cheti cha Asili & EUDR
+Chapisha Soko & Funga Escrow (USD)
+LOT-2026-NYERI-PB-03
+Othaya Farmers Cooperative Society
+·
+Gatugi Wet Mill Station
+PROCESSING
+Grade
+PB
+Batian & SL28
+88
+pts
+Magunia
+15
+x 60kg
+Uzito Safi
+900
+kg
+Cherry (5.5:1)
+4,950
+kg
+Unyevu
+10.5
+%
+KE-NYE-GAT-095
+EUDR Verified
+Centroid:
+-0.5541
+° S,
+36.9480
+° E ·
+Kenya Forestry Service / EUDR Registry
+Ukaguzi wa Satelaiti EUDR
+Angalia Cheti cha Asili & EUDR
+Chapisha Soko & Funga Escrow (USD)

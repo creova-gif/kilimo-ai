@@ -141,6 +141,44 @@ export default function EnterpriseLotsScreen() {
     }
   };
 
+  const handleReleaseLotEscrow = (lot: SourcedLot) => {
+    const entry = publishedLotsMap[lot.id];
+    if (!entry || entry.order.status === 'DELIVERED_AND_RELEASED') return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    try {
+      marketplaceEngine.advanceOrderStatus(
+        entry.order.orderId,
+        'INSPECTION_PASSED',
+        `Cupping score ${lot.cuppingScore} & moisture ${lot.moisturePct}% verified at port warehouse`
+      );
+      marketplaceEngine.advanceOrderStatus(
+        entry.order.orderId,
+        'GOODS_DISPATCHED',
+        'Container dispatched from bonded dry mill to Dar es Salaam / Mombasa Port'
+      );
+      const settledOrder = marketplaceEngine.advanceOrderStatus(
+        entry.order.orderId,
+        'DELIVERED_AND_RELEASED',
+        'Non-custodial USD escrow released to cooperative settlement account (15s instant SLA)'
+      );
+      setPublishedLotsMap((prev) => ({
+        ...prev,
+        [lot.id]: {
+          ...entry,
+          order: settledOrder,
+        },
+      }));
+      Alert.alert(
+        language === 'sw' ? 'Escrow Imeachiliwa Kikamilifu' : 'Escrow Settled & Released',
+        language === 'sw'
+          ? `Mkataba: ${settledOrder.orderNumber}\nMalipo: USD ${settledOrder.totalAmount.toLocaleString()} yameingizwa kwenye akaunti ya ${lot.coopName}.`
+          : `Contract: ${settledOrder.orderNumber}\nPayout: USD ${settledOrder.totalAmount.toLocaleString()} released to ${lot.coopName} settlement account.`
+      );
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Escrow settlement failed');
+    }
+  };
+
   const summary = useMemo(() => getExportLotsSummary(), [getExportLotsSummary, lots]);
 
   const activeExporter = useMemo(
@@ -581,24 +619,43 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                       style={[
                         styles.viewCertBtn,
                         {
-                          backgroundColor: 'rgba(59,130,246,0.12)',
-                          borderColor: 'rgba(59,130,246,0.35)',
+                          backgroundColor:
+                            publishedLotsMap[lot.id].order.status === 'DELIVERED_AND_RELEASED'
+                              ? 'rgba(34,209,90,0.14)'
+                              : 'rgba(59,130,246,0.12)',
+                          borderColor:
+                            publishedLotsMap[lot.id].order.status === 'DELIVERED_AND_RELEASED'
+                              ? 'rgba(34,209,90,0.4)'
+                              : 'rgba(59,130,246,0.35)',
                           flexDirection: 'column',
                           alignItems: 'flex-start',
-                          gap: 2,
+                          gap: 6,
                         },
                       ]}
                     >
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <ShieldCheck size={15} color="#3b82f6" />
+                        <ShieldCheck
+                          size={15}
+                          color={
+                            publishedLotsMap[lot.id].order.status === 'DELIVERED_AND_RELEASED'
+                              ? '#22d15a'
+                              : '#3b82f6'
+                          }
+                        />
                         <Text
                           style={{
                             fontFamily: 'Inter_700Bold',
                             fontSize: 12,
-                            color: '#3b82f6',
+                            color:
+                              publishedLotsMap[lot.id].order.status === 'DELIVERED_AND_RELEASED'
+                                ? '#22d15a'
+                                : '#3b82f6',
                           }}
                         >
-                          {publishedLotsMap[lot.id].order.orderNumber} · ESCROW FUNDED
+                          {publishedLotsMap[lot.id].order.orderNumber} ·{' '}
+                          {publishedLotsMap[lot.id].order.status === 'DELIVERED_AND_RELEASED'
+                            ? 'SETTLED RELEASED'
+                            : 'ESCROW FUNDED'}
                         </Text>
                       </View>
                       <Text
@@ -611,6 +668,34 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                         USD {publishedLotsMap[lot.id].order.totalAmount.toLocaleString()} · DDS:{' '}
                         {publishedLotsMap[lot.id].order.eudrTraceabilityDdsRef}
                       </Text>
+                      {publishedLotsMap[lot.id].order.status !== 'DELIVERED_AND_RELEASED' && (
+                        <TouchableOpacity
+                          style={{
+                            paddingVertical: 6,
+                            paddingHorizontal: 10,
+                            borderRadius: 6,
+                            backgroundColor: 'rgba(34,209,90,0.18)',
+                            borderWidth: 1,
+                            borderColor: '#22d15a',
+                            marginTop: 2,
+                          }}
+                          onPress={() => handleReleaseLotEscrow(lot)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Verify Delivery and Release Escrow ${lot.lotNumber}`}
+                        >
+                          <Text
+                            style={{
+                              fontFamily: 'Inter_700Bold',
+                              fontSize: 11,
+                              color: '#22d15a',
+                            }}
+                          >
+                            {language === 'sw'
+                              ? 'Thibitisha Uwasilishaji & Achilia Escrow'
+                              : 'Verify Delivery & Release Escrow'}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   ) : (
                     <TouchableOpacity

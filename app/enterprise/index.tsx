@@ -122,9 +122,12 @@ export default function EnterpriseSaaSWebScreen() {
   const [isDisbursing, setIsDisbursing] = useState(false);
   const [payoutDisbursedNotice, setPayoutDisbursedNotice] = useState<string | null>(null);
   const [dispatchedTenderPo, setDispatchedTenderPo] = useState<{
+    poId: string;
     poNumber: string;
     otp: string;
     dealerName: string;
+    status: 'DISPATCHED_WHATSAPP' | 'CASCADED_TO_BACKUP' | 'FULFILLED';
+    cascadedFromDealerName?: string;
   } | null>(null);
 
   const handleDispatchCooperativeTenderPo = async () => {
@@ -149,10 +152,50 @@ export default function EnterpriseSaaSWebScreen() {
     });
     const dispatch = await enterpriseSupplierOrchestrator.dispatchPurchaseOrder(po.id);
     setDispatchedTenderPo({
+      poId: dispatch.po.id,
       poNumber: dispatch.po.poNumber,
       otp: dispatch.po.pickupVerificationCode,
       dealerName: supplier.name,
+      status: 'DISPATCHED_WHATSAPP',
     });
+  };
+
+  const handleCascadeCooperativeTenderPo = async () => {
+    if (!dispatchedTenderPo || dispatchedTenderPo.status === 'FULFILLED') return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    const outcome = await enterpriseSupplierOrchestrator.cascadeTimedOutPurchaseOrder(
+      dispatchedTenderPo.poId,
+      90
+    );
+    if (outcome.status === 'CASCADED_TO_BACKUP') {
+      setDispatchedTenderPo({
+        poId: outcome.po.id,
+        poNumber: outcome.po.poNumber,
+        otp: outcome.po.pickupVerificationCode,
+        dealerName: outcome.po.supplierName,
+        status: 'CASCADED_TO_BACKUP',
+        cascadedFromDealerName: dispatchedTenderPo.dealerName,
+      });
+    }
+  };
+
+  const handleConfirmAndFulfillCooperativeTenderPo = () => {
+    if (!dispatchedTenderPo || dispatchedTenderPo.status === 'FULFILLED') return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    enterpriseSupplierOrchestrator.processInboundSupplierWebhook({
+      poNumber: dispatchedTenderPo.poNumber,
+      action: 'CONFIRM',
+    });
+    const verified = enterpriseSupplierOrchestrator.verifyPickupAndFulfill(
+      dispatchedTenderPo.poId,
+      dispatchedTenderPo.otp
+    );
+    if (verified.success) {
+      setDispatchedTenderPo({
+        ...dispatchedTenderPo,
+        status: 'FULFILLED',
+      });
+    }
   };
 
   const currentTender = useMemo(() => {
@@ -1614,15 +1657,75 @@ export default function EnterpriseSaaSWebScreen() {
                   style={{
                     padding: 10,
                     borderRadius: 10,
-                    backgroundColor: 'rgba(16,185,129,0.14)',
+                    backgroundColor:
+                      dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
+                        ? 'rgba(245,158,11,0.14)'
+                        : 'rgba(16,185,129,0.14)',
                     borderWidth: 1,
-                    borderColor: '#10b981',
+                    borderColor:
+                      dispatchedTenderPo.status === 'CASCADED_TO_BACKUP' ? '#f59e0b' : '#10b981',
                     marginBottom: 8,
+                    gap: 8,
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#10b981' }}>
-                    ✓ WhatsApp PO Dispatched: {dispatchedTenderPo.poNumber} → {dispatchedTenderPo.dealerName} (OTP: {dispatchedTenderPo.otp})
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '700',
+                      color:
+                        dispatchedTenderPo.status === 'CASCADED_TO_BACKUP' ? '#f59e0b' : '#10b981',
+                    }}
+                  >
+                    {dispatchedTenderPo.status === 'FULFILLED'
+                      ? `✓ Tender Fulfilled & OTP Verified: ${dispatchedTenderPo.poNumber} · ${dispatchedTenderPo.dealerName}`
+                      : dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
+                        ? `⚡ 90m SLA Auto-Cascaded: ${dispatchedTenderPo.poNumber} → ${dispatchedTenderPo.dealerName} (OTP: ${dispatchedTenderPo.otp})`
+                        : `✓ WhatsApp PO Dispatched: ${dispatchedTenderPo.poNumber} → ${dispatchedTenderPo.dealerName} (OTP: ${dispatchedTenderPo.otp})`}
                   </Text>
+
+                  {dispatchedTenderPo.status !== 'FULFILLED' && (
+                    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                      {dispatchedTenderPo.status === 'DISPATCHED_WHATSAPP' && (
+                        <TouchableOpacity
+                          style={{
+                            paddingVertical: 6,
+                            paddingHorizontal: 10,
+                            borderRadius: 6,
+                            backgroundColor: 'rgba(245,158,11,0.2)',
+                            borderWidth: 1,
+                            borderColor: '#f59e0b',
+                          }}
+                          onPress={() => {
+                            void handleCascadeCooperativeTenderPo();
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel="Cascade Bulk Tender PO to Backup Dealer"
+                        >
+                          <Text style={{ fontSize: 11, fontWeight: '700', color: '#f59e0b' }}>
+                            Hamisha Muuzaji Mbadala (SLA 90m)
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+
+                      <TouchableOpacity
+                        style={{
+                          paddingVertical: 6,
+                          paddingHorizontal: 10,
+                          borderRadius: 6,
+                          backgroundColor: 'rgba(16,185,129,0.2)',
+                          borderWidth: 1,
+                          borderColor: '#10b981',
+                        }}
+                        onPress={handleConfirmAndFulfillCooperativeTenderPo}
+                        accessibilityRole="button"
+                        accessibilityLabel="Confirm OTP and Fulfill Bulk Tender PO"
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#10b981' }}>
+                          Thibitisha OTP ({dispatchedTenderPo.otp}) & Kamilisha Zabuni
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
               )}
 

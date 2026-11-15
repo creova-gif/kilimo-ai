@@ -267,11 +267,25 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
         alerts: alertCalls,
       });
 
-      // 2. Open Sentinel-2 EUDR Radar Audit modal
+      // 2. Verify Delivery & Release USD Escrow to Cooperative Settlement Account
+      const releaseEscrowBtn = screen.getByText(
+        /Thibitisha Uwasilishaji & Achilia Escrow|Verify Delivery & Release Escrow/
+      );
+      fireEvent.press(releaseEscrowBtn);
+
+      expect(screen.getByText(/SETTLED RELEASED/)).toBeTruthy();
+      writeProofArtifact('02-lot-escrow-settled.ui.txt', collectVisibleStrings(screen.toJSON()).join('\n'));
+      writeProofArtifact('02-lot-escrow-settled.state.json', {
+        feature: 'enterprise-eudr-lots',
+        step: 'marketplace-escrow-settled',
+        alerts: alertCalls,
+      });
+
+      // 3. Open Sentinel-2 EUDR Radar Audit modal
       const radarBtns = screen.getAllByText(/Ukaguzi wa Satelaiti EUDR|Sentinel-2 Radar Audit/);
       fireEvent.press(radarBtns[0]);
 
-      writeProofArtifact('02-eudr-radar-audit.ui.txt', collectVisibleStrings(screen.toJSON()).join('\n'));
+      writeProofArtifact('03-eudr-radar-audit.ui.txt', collectVisibleStrings(screen.toJSON()).join('\n'));
     });
   }
 
