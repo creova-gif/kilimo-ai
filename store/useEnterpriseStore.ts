@@ -240,9 +240,11 @@ export interface EnterpriseOrg {
   name: string;
   code: string;
   type: OrgType;
-  country: 'KE' | 'TZ';
+  country: 'KE' | 'TZ' | 'UG' | 'RW';
   region: string;
   parentOrgId?: string;
+  /** 'server' = hydrated from Supabase; undefined/'seed' = local demo data. */
+  source?: 'seed' | 'server';
 }
 
 export interface CoOpMember {
@@ -810,6 +812,16 @@ interface EnterpriseState {
   setActiveOrg: (orgId: string) => void;
   setActiveFactory: (factoryId: string) => void;
   setActiveRole: (role: StaffRole) => void;
+  /**
+   * Merge server-hydrated organizations (real Supabase UUIDs) into the org
+   * list and switch the active org/role to the caller's membership org.
+   * Seed/demo orgs are preserved so unauthenticated demo flows keep working.
+   */
+  applyServerOrgs: (
+    orgs: EnterpriseOrg[],
+    activeOrgId: string,
+    role: StaffRole
+  ) => void;
 
   recordDelivery: (data: {
     memberNumber: string;
@@ -936,6 +948,25 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       },
       setActiveFactory: (factoryId) => set({ activeFactoryId: factoryId }),
       setActiveRole: (role) => set({ activeRole: role }),
+
+      applyServerOrgs: (orgs, activeOrgId, role) => {
+        const existing = new Set(get().organizations.map((o) => o.id));
+        const merged = [...get().organizations, ...orgs.filter((o) => !existing.has(o.id))];
+        let newFactoryId = get().activeFactoryId;
+        const org = merged.find((o) => o.id === activeOrgId);
+        if (org?.type === 'factory') {
+          newFactoryId = org.id;
+        } else if (org?.type === 'cooperative') {
+          const childFactory = merged.find((o) => o.parentOrgId === org.id);
+          if (childFactory) newFactoryId = childFactory.id;
+        }
+        set({
+          organizations: merged,
+          activeOrgId,
+          activeFactoryId: newFactoryId,
+          activeRole: role,
+        });
+      },
 
       recordDelivery: (data) => {
         const now = new Date().toISOString();

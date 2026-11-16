@@ -446,6 +446,7 @@ export default function EnterpriseSaaSWebScreen() {
                           numberOfLines={1}
                         >
                           {org.code}
+                          {org.source !== 'server' ? ' ·demo' : ''}
                         </Text>
                       </TouchableOpacity>
                     );
