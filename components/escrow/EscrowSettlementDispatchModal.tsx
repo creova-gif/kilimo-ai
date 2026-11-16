@@ -384,8 +384,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                 </Text>
                 <Text style={[styles.headerSubTitle, { color: colors.textMute }]}>
                   {sw
-                    ? 'Ulipaji wa moja kwa moja kupitia Benki ya Amana'
-                    : 'Direct Wire Dispatch via Licensed Trustee Bank Rails'}
+                    ? 'Tengeneza Maagizo ya Malipo ya Benki (Hakuna Muunganisho wa Benki Bado)'
+                    : 'Generate Bank Settlement Instruction (No Bank Connection Yet)'}
                 </Text>
               </View>
             </View>
@@ -562,7 +562,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                         {sw ? 'Kiasi Halisi cha Kulipwa Ushirika' : 'Net Co-op Payout Disbursement'}
                       </Text>
                       <Text style={styles.netPayoutSub}>
-                        {sw ? 'Uhamisho wa moja kwa moja kwa akaunti ya muuzaji' : 'Direct wire to verified cooperative account'}
+                        {sw ? 'Maagizo ya malipo kwa akaunti ya ushirika' : 'Payment instruction for the cooperative account'}
                       </Text>
                     </View>
                     <Text
@@ -770,8 +770,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                         <Zap size={18} color="#080A08" />
                         <Text style={styles.dispatchBtnText}>
                           {sw
-                            ? 'Tuma Maagizo ya Kulipa (Dispatch Wire Instruction)'
-                            : 'Dispatch Bank Settlement Wire Instruction'}
+                            ? 'Tengeneza Maagizo ya Malipo'
+                            : 'Generate Settlement Instruction'}
                         </Text>
                       </>
                     )}
@@ -787,13 +787,13 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   </View>
                   <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>
                     {sw
-                      ? 'Maagizo ya Malipo Yametumwa kwa Benki!'
-                      : 'Settlement Wire Instruction Dispatched!'}
+                      ? 'Maagizo ya Malipo Yameandaliwa!'
+                      : 'Settlement Instruction Generated!'}
                   </Text>
                   <Text style={[styles.receiptSuccessSub, { color: colors.textMute }]}>
                     {sw
-                      ? 'Maagizo yamesainiwa na kutumwa kwa mfumo wa amana wa benki'
-                      : 'Signed wire instruction successfully queued for trustee bank execution'}
+                      ? 'Maagizo yamesainiwa — shiriki na benki ya amana ili utekelezwe malipo'
+                      : 'Signed instruction ready — share it with your trustee bank to execute the payout'}
                   </Text>
                 </View>
 
@@ -914,8 +914,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   </Text>
                   <Text style={[styles.sealSubText, { color: colors.textMute }]}>
                     {sw
-                      ? 'Hashi hii inalinda maagizo ya benki dhidi ya mabadiliko yoyote wakati wa uhamishaji.'
-                      : 'Cryptographic hash guarantees wire instructions have zero tampering during banking transit.'}
+                      ? 'Hashi hii inalinda maagizo dhidi ya mabadiliko yoyote.'
+                      : 'Cryptographic hash guarantees the instruction payload cannot be tampered with.'}
                   </Text>
                 </View>
 

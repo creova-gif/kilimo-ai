@@ -666,8 +666,8 @@ export default function EnterpriseContractsScreen() {
                             <Zap size={14} color="#080A08" />
                             <Text style={[styles.primaryActionBtnText, { color: '#080A08', fontWeight: '800' }]}>
                               {language === 'sw'
-                                ? 'Kamilisha Malipo (Dispatch Bank Settlement)'
-                                : 'Kamilisha Malipo (Dispatch Bank Settlement)'}
+                                ? 'Tengeneza Maagizo ya Malipo'
+                                : 'Generate Payment Instruction'}
                             </Text>
                           </TouchableOpacity>
 

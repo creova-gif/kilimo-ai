@@ -5,7 +5,7 @@ Uchambuzi wa Hatari ya Satelaiti
 HATARI:
 60
 /100
-Eneo: 1.01 ha · Kiwango cha Ukame: HIGH · Kizingiti cha Fidia Kiotomatiki: <50mm (CHIRPS & Sentinel-2).
+Eneo: 1.01 ha · Kiwango cha Ukame: JUU · Kizingiti cha Fidia Kiotomatiki: <50mm (CHIRPS & Sentinel-2).
 SATELLITE DATA
 CHIRPS + Sentinel-2
 RATE BENCHMARK
@@ -20,7 +20,7 @@ Until
 Drought Shield — Maize
 Britam
 Sera No:
-KILIMO-TZ-Q-D69FOO
+KILIMO-TZ-Q-COI6II
 [ONYESHO] Kizingiti cha mvua ya satelaiti kimevunjwa (34.2mm chini ya 50mm) — dai limewasilishwa kwa ukaguzi, malipo hayajathibitishwa
 CHAGUA SERA · AVAILABLE COVERAGE
 Cattle Mortality Cover

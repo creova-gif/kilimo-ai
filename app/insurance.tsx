@@ -49,6 +49,13 @@ import {
   RiskIntelligenceAssessment,
 } from '../lib/insurance/parametricInsuranceGateway';
 
+const DROUGHT_VULN_SW: Record<RiskIntelligenceAssessment['droughtVulnerability'], string> = {
+  LOW: 'CHINI',
+  MEDIUM: 'WASTANI',
+  HIGH: 'JUU',
+  EXTREME: 'KALI',
+};
+
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 const INSURANCE_INTEGRATION_LIVE = true;
 
@@ -501,7 +508,7 @@ export default function InsuranceScreen() {
               }}
             >
               {language === 'sw'
-                ? `Eneo: ${hectares} ha · Kiwango cha Ukame: ${riskAssessment.droughtVulnerability} · Kizingiti cha Fidia Kiotomatiki: <${riskAssessment.triggerRainfallThresholdMm}mm (CHIRPS & Sentinel-2).`
+                ? `Eneo: ${hectares} ha · Kiwango cha Ukame: ${DROUGHT_VULN_SW[riskAssessment.droughtVulnerability]} · Kizingiti cha Fidia Kiotomatiki: <${riskAssessment.triggerRainfallThresholdMm}mm (CHIRPS & Sentinel-2).`
                 : `Plot: ${hectares} ha · Drought Vulnerability: ${riskAssessment.droughtVulnerability} · Automated Trigger: <${riskAssessment.triggerRainfallThresholdMm}mm (CHIRPS & Sentinel-2).`}
             </Text>
 

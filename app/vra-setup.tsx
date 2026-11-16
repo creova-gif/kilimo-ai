@@ -13,8 +13,6 @@ import { generateVraPrescription, GridSample } from '../lib/precision/vraEngine'
 
 const { width: SW } = Dimensions.get('window');
 
-const VRA_EQUIPMENT_SYNC_LIVE = true;
-
 const INPUT_TYPES = [
   { id: 'fertilizer', labelEn: 'Fertilizer', labelSw: 'Mbolea', icon: Target },
   { id: 'water', labelEn: 'Irrigation', labelSw: 'Maji', icon: Droplets },
@@ -63,21 +61,12 @@ export default function VRASetupScreen() {
   const maxLng = Math.max(...zone.coordinates.map((c) => c.longitude));
 
   const handlePush = () => {
-    if (!VRA_EQUIPMENT_SYNC_LIVE) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      addNotification({
-        title: language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        body:
-          language === 'sw'
-            ? 'Kuunganisha moja kwa moja na mtambo bado hakujawezeshwa. Ramani hii ni onyesho tu.'
-            : 'Direct equipment sync is not live yet. This map is a preview only.',
-        type: 'warning',
-      });
-      return;
-    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setIsPushing(true);
 
+    // Synthetic NDVI/moisture samples — there is no live sensor or satellite
+    // feed behind this screen, so the prescription is a preview-grade
+    // estimate, not a field-ready map.
     const samples: GridSample[] = [];
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
@@ -94,12 +83,12 @@ export default function VRASetupScreen() {
     const prescription = generateVraPrescription(`ZONE-${zone.id}`, 'maize', samples, 0.25);
 
     addNotification({
-      title: language === 'sw' ? 'Ramani ya VRA Imetumwa' : 'VRA Prescription Dispatched',
+      title: language === 'sw' ? 'Kiwango cha VRA (Mfano)' : 'VRA Preview Generated',
       body:
         language === 'sw'
-          ? `Jumla ya N: ${prescription.total_nitrogen_kg}kg (Imeokoa ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). GeoJSON ipo tayari.`
-          : `Total N: ${prescription.total_nitrogen_kg}kg (Saved ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). GeoJSON ready.`,
-      type: 'success',
+          ? `Jumla ya N: ${prescription.total_nitrogen_kg}kg (Imeokoa ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Onyesho la mfano — GeoJSON inashirikiwa, hakuna usawazishaji na mtambo.`
+          : `Total N: ${prescription.total_nitrogen_kg}kg (Saved ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Preview only — GeoJSON shared, no equipment sync.`,
+      type: 'info',
     });
 
     Share.share({
@@ -281,11 +270,11 @@ export default function VRASetupScreen() {
           <Text style={styles.primaryBtnText}>
             {isPushing
               ? language === 'sw'
-                ? 'Imetumwa'
-                : 'Synced Successfully'
+                ? 'Inashirikiwa...'
+                : 'Sharing...'
               : language === 'sw'
-                ? 'Tuma Kwenye Mtambo'
-                : 'Sync to Equipment'}
+                ? 'Shiriki GeoJSON (Mfano)'
+                : 'Share GeoJSON (Preview)'}
           </Text>
         </TouchableOpacity>
       </View>

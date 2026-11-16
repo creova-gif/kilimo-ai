@@ -1068,7 +1068,7 @@ export default function EnterpriseSaaSWebScreen() {
                       {currentTender.total50kgBags.toLocaleString()} <Text style={styles.kpiUnit}>Mifuko</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.primary }]}>
-                      Okoa KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                      Akiba: KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
                     </Text>
                   </GlassCard>
 

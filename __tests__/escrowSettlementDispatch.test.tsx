@@ -369,7 +369,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
   // =========================================================================
   describe('Bilingual Support', () => {
     it('renders Swahili copy when language is "sw"', () => {
-      const { getByText } = render(
+      const { getByText, getAllByText } = render(
         <EscrowSettlementDispatchModal
           visible={true}
           onClose={jest.fn()}
@@ -380,7 +380,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
 
       expect(getByText('Maagizo ya Malipo ya Benki')).toBeTruthy();
       expect(getByText(/Trustee Bank Protected \(Fedha Ziko Kwenye Akaunti ya Amana ya Benki\)/i)).toBeTruthy();
-      expect(getByText(/Tuma Maagizo ya Kulipa/i)).toBeTruthy();
+      expect(getAllByText(/Tengeneza Maagizo ya Malipo/i).length).toBeGreaterThan(0);
     });
 
     it('renders English copy when language is "en"', () => {
@@ -395,7 +395,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
 
       expect(getByText('Non-Custodial Bank Settlement Wire')).toBeTruthy();
       expect(getByText(/Trustee Bank Protected \(Non-Custodial Escrow Trust\)/i)).toBeTruthy();
-      expect(getByText(/Dispatch Bank Settlement Wire Instruction/i)).toBeTruthy();
+      expect(getByText(/Generate Settlement Instruction/i)).toBeTruthy();
     });
   });
 
@@ -403,7 +403,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
   // 7. Integration with Enterprise Contracts Screen
   // =========================================================================
   describe('Integration with app/enterprise/contracts.tsx', () => {
-    it('displays "Kamilisha Malipo (Dispatch Bank Settlement)" button for contracts in DELIVERED state', () => {
+    it('displays "Generate Payment Instruction" button for contracts in DELIVERED state', () => {
       const { getByTestId } = render(<EnterpriseContractsScreen />);
 
       // escrow_cff_2026_093 is seed DELIVERED contract
