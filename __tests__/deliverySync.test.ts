@@ -18,6 +18,10 @@ const mockUpsert = jest.fn();
 const mockMaybeSingle = jest.fn();
 const mockEq = jest.fn(() => ({ maybeSingle: mockMaybeSingle }));
 const mockSelect = jest.fn(() => ({ eq: mockEq }));
+const mockLimit = jest.fn();
+const mockOrder = jest.fn(() => ({ limit: mockLimit }));
+const mockEqOrgDeliveries = jest.fn(() => ({ order: mockOrder }));
+const mockSelectDeliveries = jest.fn(() => ({ eq: mockEqOrgDeliveries }));
 
 jest.mock('../lib/supabase', () => ({
   supabase: {
@@ -26,7 +30,7 @@ jest.mock('../lib/supabase', () => ({
         return { select: mockSelect };
       }
       if (table === 'enterprise_deliveries') {
-        return { upsert: mockUpsert };
+        return { upsert: mockUpsert, select: mockSelectDeliveries };
       }
       return {};
     }),
@@ -37,7 +41,11 @@ jest.mock('../lib/supabase', () => ({
 }));
 
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
-import { syncEnterpriseDelivery, clearOrgUuidCache } from '../lib/enterprise/deliverySync';
+import {
+  syncEnterpriseDelivery,
+  hydrateEnterpriseDeliveries,
+  clearOrgUuidCache,
+} from '../lib/enterprise/deliverySync';
 import { supabase } from '../lib/supabase';
 
 describe('syncEnterpriseDelivery', () => {
@@ -47,6 +55,7 @@ describe('syncEnterpriseDelivery', () => {
     useEnterpriseStore.getState().resetToDefaults();
     mockMaybeSingle.mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null });
     mockUpsert.mockResolvedValue({ error: null });
+    mockLimit.mockResolvedValue({ data: [], error: null });
   });
 
   function recordSample() {
@@ -120,5 +129,87 @@ describe('syncEnterpriseDelivery', () => {
     const res = await syncEnterpriseDelivery(delivery.clientId);
     expect(res.ok).toBe(true);
     expect(mockUpsert).toHaveBeenCalled();
+  });
+});
+
+describe('hydrateEnterpriseDeliveries', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    clearOrgUuidCache();
+    useEnterpriseStore.getState().resetToDefaults();
+    mockMaybeSingle.mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null });
+    mockLimit.mockResolvedValue({ data: [], error: null });
+  });
+
+  const serverRow = {
+    client_id: 'cli-server-1',
+    organization_id: 'org-uuid-0001',
+    factory_id: null,
+    member_number: 'MBR-3001',
+    farmer_name: 'Neema Mushi',
+    farmer_phone: '+255 700 000 003',
+    commodity: 'coffee',
+    variety: 'Ruiru 11',
+    grade: 'grade_1_cherry',
+    gross_weight_kg: 120.5,
+    tare_weight_kg: 1.5,
+    net_weight_kg: 119,
+    unit_price_advance_kes: 110,
+    total_advance_kes: 13090,
+    moisture_percentage: 12.4,
+    clerk_user_id: 'clerk-uuid',
+    receipt_checksum: 'chk-abc',
+    status: 'received',
+    created_at: '2026-11-20T10:00:00Z',
+  };
+
+  it('maps server rows into the store tagged synced', async () => {
+    mockLimit.mockResolvedValue({ data: [serverRow], error: null });
+    const count = await hydrateEnterpriseDeliveries();
+    expect(count).toBe(1);
+
+    const d = useEnterpriseStore
+      .getState()
+      .deliveries.find((x) => x.clientId === 'cli-server-1');
+    expect(d).toBeDefined();
+    expect(d?.id).toBe('srv-cli-server-1');
+    expect(d?.farmerName).toBe('Neema Mushi');
+    expect(d?.netWeightKg).toBe(119);
+    expect(d?.moisturePct).toBe(12.4);
+    expect(d?.syncStatus).toBe('synced');
+    expect(d?.organizationId).toBe('org-coop-01');
+  });
+
+  it('dedupes on client_id — a queued local copy is never duplicated', async () => {
+    const local = useEnterpriseStore.getState().recordDelivery({
+      memberNumber: 'MBR-3001',
+      farmerName: 'Neema Mushi',
+      farmerPhone: '',
+      variety: 'Ruiru 11',
+      grade: 'grade_1_cherry',
+      grossWeightKg: 120.5,
+      tareWeightKg: 1.5,
+      unitPriceAdvanceKes: 110,
+    });
+    // Simulate the server echoing the same client_id back.
+    mockLimit.mockResolvedValue({
+      data: [{ ...serverRow, client_id: local.clientId }],
+      error: null,
+    });
+
+    await hydrateEnterpriseDeliveries();
+    const matches = useEnterpriseStore
+      .getState()
+      .deliveries.filter((d) => d.clientId === local.clientId);
+    expect(matches).toHaveLength(1);
+    expect(matches[0].syncStatus).toBe('queued');
+  });
+
+  it('returns 0 and touches nothing on query error or empty org', async () => {
+    mockLimit.mockResolvedValue({ data: null, error: { message: 'rls denied' } });
+    expect(await hydrateEnterpriseDeliveries()).toBe(0);
+    expect(
+      useEnterpriseStore.getState().deliveries.some((d) => d.id.startsWith('srv-'))
+    ).toBe(false);
   });
 });

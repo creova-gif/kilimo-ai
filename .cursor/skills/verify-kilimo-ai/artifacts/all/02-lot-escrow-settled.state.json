@@ -4,11 +4,11 @@
   "alerts": [
     {
       "title": "Imesajiliwa Soko la Kimataifa & Escrow",
-      "message": "Mkataba: ORD-TRADE-2026-8177\nThamani: USD 12,330\nEscrow Ref: ESC_1794867021804_PENDING\nHash ya EUDR: sha256_0000000067c7b147"
+      "message": "Mkataba: ORD-TRADE-2026-9671\nThamani: USD 12,330\nEscrow Ref: ESC_1794867167069_PENDING\nHash ya EUDR: sha256_0000000030ae53d2"
     },
     {
       "title": "Escrow Imeachiliwa Kikamilifu",
-      "message": "Mkataba: ORD-TRADE-2026-8177\nMalipo: USD 12,330 yameingizwa kwenye akaunti ya Othaya Farmers Cooperative Society."
+      "message": "Mkataba: ORD-TRADE-2026-9671\nMalipo: USD 12,330 yameingizwa kwenye akaunti ya Othaya Farmers Cooperative Society."
     }
   ]
 }

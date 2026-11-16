@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { hydrateEnterpriseOrgs } from '../../lib/enterprise/orgHydration';
 import { hydrateCoopMembers } from '../../lib/enterprise/memberSync';
+import { hydrateEnterpriseDeliveries } from '../../lib/enterprise/deliverySync';
 
 export default function EnterpriseLayout() {
   useEffect(() => {
@@ -10,6 +11,7 @@ export default function EnterpriseLayout() {
     // them. Fails closed — demo seed orgs remain for unauthenticated use.
     hydrateEnterpriseOrgs()
       .then(() => hydrateCoopMembers())
+      .then(() => hydrateEnterpriseDeliveries())
       .catch(() => {});
   }, []);
 

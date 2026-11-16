@@ -86,3 +86,66 @@ export async function syncEnterpriseDelivery(deliveryId: string): Promise<{ ok: 
   useEnterpriseStore.getState().markDeliverySynced(delivery.id);
   return { ok: true };
 }
+
+/**
+ * Pull the active org's server-side deliveries into the store so intake
+ * recorded on other devices/clerks is visible here. Rows dedupe on
+ * client_id — a local copy always wins (it may be queued for push).
+ * Additive only: server-side deletions don't propagate in v1.
+ * Returns the number of server rows seen; never throws.
+ */
+export async function hydrateEnterpriseDeliveries(): Promise<number> {
+  if (!supabase) return 0;
+  const state = useEnterpriseStore.getState();
+  const activeOrg = state.organizations.find((o) => o.id === state.activeOrgId);
+  if (!activeOrg) return 0;
+
+  const orgUuid = await resolveOrgUuid(activeOrg.id);
+  if (!orgUuid) return 0;
+
+  const { data, error } = await supabase
+    .from('enterprise_deliveries')
+    .select('*')
+    .eq('organization_id', orgUuid)
+    .order('created_at', { ascending: false })
+    .limit(500);
+  if (error || !data?.length) return 0;
+
+  // Reverse map factory UUID → store id so hydrated rows keep working with
+  // org-scoped UI. resolveOrgUuid caches, so this is cheap after first call.
+  const uuidToStoreId = new Map<string, string>();
+  for (const org of state.organizations) {
+    const uuid = await resolveOrgUuid(org.id);
+    if (uuid) uuidToStoreId.set(uuid, org.id);
+  }
+
+  const serverRows = data.map((r: any) => ({
+    id: `srv-${r.client_id}`,
+    clientId: r.client_id,
+    organizationId: activeOrg.id,
+    factoryId: (r.factory_id && uuidToStoreId.get(r.factory_id)) || '',
+    memberNumber: r.member_number,
+    farmerName: r.farmer_name,
+    farmerPhone: r.farmer_phone ?? '',
+    commodity: 'coffee' as const,
+    variety: r.variety ?? 'Mixed',
+    grade: r.grade,
+    grossWeightKg: Number(r.gross_weight_kg),
+    tareWeightKg: Number(r.tare_weight_kg ?? 0),
+    netWeightKg: Number(r.net_weight_kg),
+    unitPriceAdvanceKes: Number(r.unit_price_advance_kes ?? 0),
+    totalAdvanceKes: Number(r.total_advance_kes ?? 0),
+    moisturePct: r.moisture_percentage != null ? Number(r.moisture_percentage) : undefined,
+    clerkUserId: r.clerk_user_id ?? undefined,
+    receiptChecksum: r.receipt_checksum,
+    syncStatus: 'synced' as const,
+    createdAt: r.created_at,
+  }));
+
+  useEnterpriseStore.setState((s) => {
+    const localClientIds = new Set(s.deliveries.map((d) => d.clientId));
+    const fresh = serverRows.filter((r) => !localClientIds.has(r.clientId));
+    return { deliveries: [...fresh, ...s.deliveries] };
+  });
+  return data.length;
+}
