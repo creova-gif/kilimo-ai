@@ -15,11 +15,22 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 jest.mock('../lib/supabase', () => ({
   supabase: {
-    from: jest.fn(() => ({
-      upsert: jest.fn().mockResolvedValue({ error: null }),
-      insert: jest.fn().mockResolvedValue({ error: null }),
-      update: jest.fn().mockReturnValue({ eq: jest.fn().mockResolvedValue({ error: null }) }),
-    })),
+    from: jest.fn((table: string) => {
+      if (table === 'organizations') {
+        return {
+          select: jest.fn(() => ({
+            eq: jest.fn(() => ({
+              maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null }),
+            })),
+          })),
+        };
+      }
+      return {
+        upsert: jest.fn().mockResolvedValue({ error: null }),
+        insert: jest.fn().mockResolvedValue({ error: null }),
+        update: jest.fn().mockReturnValue({ eq: jest.fn().mockResolvedValue({ error: null }) }),
+      };
+    }),
     auth: {
       getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'field-clerk-uuid-001' } } }),
     },
