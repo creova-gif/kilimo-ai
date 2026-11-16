@@ -1552,10 +1552,15 @@ export default function IOTSystems() {
                 <TouchableOpacity
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    setRegStep('scan');
-                    setSerialInput('');
-                    setDeviceNameInput('');
-                    setShowRegModal(true);
+                    // Device provisioning is not live — no device registry or
+                    // broker exists yet, so registering here would only create
+                    // a fake local entry. Explain instead of pretending.
+                    Alert.alert(
+                      language === 'sw' ? 'Usajili wa Vifaa Bado' : 'Device Registration Pending',
+                      language === 'sw'
+                        ? 'Usajili wa vifaa halisi bado haujawezeshwa — hakuna usajili wa vifaa (device registry) uliounganishwa. Kifaa kitapokelewa baada ya miundombinu ya IoT kuanzishwa.'
+                        : 'Real device provisioning is not live yet — no device registry is connected. Devices will be onboarded once the IoT backend ships.'
+                    );
                   }}
                   style={styles.registerFab}
                   accessibilityRole="button"
@@ -1730,10 +1735,10 @@ export default function IOTSystems() {
             </View>
           </Animated.View>
 
-          {/* Drone Control Panel */}
+          {/* Drone Control Panel — simulation only, no drone is linked */}
           <Animated.View entering={FadeInDown.delay(100).springify()}>
             <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'DRONE CONTROL' : 'DRONE CONTROL'}
+              {language === 'sw' ? 'DRONE CONTROL · MFANO' : 'DRONE CONTROL · DEMO'}
             </Text>
 
             <View
@@ -1748,7 +1753,12 @@ export default function IOTSystems() {
                     <Target size={20} color="#3b82f6" />
                   </View>
                   <View>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>AD-40 AgriDrone</Text>
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>
+                      AD-40 AgriDrone{' '}
+                      <Text style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
+                        (mfano)
+                      </Text>
+                    </Text>
                     <Text style={[styles.cardSubtitle, { color: '#3b82f6' }]}>
                       {droneActive
                         ? language === 'sw'
@@ -1950,10 +1960,10 @@ export default function IOTSystems() {
             </View>
           </Animated.View>
 
-          {/* Smart Irrigation */}
+          {/* Smart Irrigation — simulation only, no valve is linked */}
           <Animated.View entering={FadeInDown.delay(220).springify()}>
             <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'SMART IRRIGATION' : 'SMART IRRIGATION'}
+              {language === 'sw' ? 'SMART IRRIGATION · MFANO' : 'SMART IRRIGATION · DEMO'}
             </Text>
 
             <View
@@ -1975,7 +1985,10 @@ export default function IOTSystems() {
                   </Animated.View>
                   <View>
                     <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}
+                      {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}{' '}
+                      <Text style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
+                        (mfano)
+                      </Text>
                     </Text>
                     <Text
                       style={[
@@ -2050,10 +2063,10 @@ export default function IOTSystems() {
             </View>
           </Animated.View>
 
-          {/* Environmental Sensors */}
+          {/* Environmental Sensors — hardcoded sample readings, no live feed */}
           <Animated.View entering={FadeInDown.delay(300).springify()}>
             <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'FIELD SENSORS' : 'FIELD SENSORS'}
+              {language === 'sw' ? 'FIELD SENSORS · MFANO' : 'FIELD SENSORS · SAMPLE'}
             </Text>
 
             <View style={styles.sensorsGrid}>

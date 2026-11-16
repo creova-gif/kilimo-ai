@@ -281,8 +281,8 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
     it('renders IotTelemetryRollupCard within the FIELD SENSORS section of IOTSystems screen', () => {
       const { getByTestId, getByText } = render(<IOTSystems />);
 
-      // Verify FIELD SENSORS section header
-      expect(getByText('FIELD SENSORS')).toBeTruthy();
+      // Verify FIELD SENSORS section header (labeled MFANO/SAMPLE — no live feed)
+      expect(getByText('FIELD SENSORS · MFANO')).toBeTruthy();
 
       // Verify IotTelemetryRollupCard is rendered
       expect(getByTestId('iot-rollup-card')).toBeTruthy();
