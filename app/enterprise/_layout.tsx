@@ -1,13 +1,16 @@
 import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { hydrateEnterpriseOrgs } from '../../lib/enterprise/orgHydration';
+import { hydrateCoopMembers } from '../../lib/enterprise/memberSync';
 
 export default function EnterpriseLayout() {
   useEffect(() => {
     // Hydrate real org memberships once per enterprise-section mount so
     // intake/lots/payouts run against Supabase org UUIDs when the user has
     // them. Fails closed — demo seed orgs remain for unauthenticated use.
-    hydrateEnterpriseOrgs().catch(() => {});
+    hydrateEnterpriseOrgs()
+      .then(() => hydrateCoopMembers())
+      .catch(() => {});
   }, []);
 
   return (

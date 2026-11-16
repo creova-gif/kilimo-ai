@@ -255,6 +255,10 @@ export interface CoOpMember {
   treeCount: number;
   primaryVariety: string;
   registeredFactoryId: string;
+  /** Owning org (store id: slug for seeds, uuid for server orgs). */
+  organizationId?: string;
+  /** Seed/demo members carry no real registry backing — UI must badge them. */
+  isSample?: boolean;
 }
 
 export interface EnterpriseDelivery {
@@ -325,6 +329,8 @@ export const INITIAL_MEMBERS: CoOpMember[] = [
     treeCount: 450,
     primaryVariety: 'SL28',
     registeredFactoryId: 'org-mill-01',
+    organizationId: 'org-coop-01',
+    isSample: true,
   },
   {
     memberNumber: 'MBR-1043',
@@ -333,6 +339,8 @@ export const INITIAL_MEMBERS: CoOpMember[] = [
     treeCount: 650,
     primaryVariety: 'Ruiru 11 & SL34',
     registeredFactoryId: 'org-mill-01',
+    organizationId: 'org-coop-01',
+    isSample: true,
   },
   {
     memberNumber: 'MBR-1044',
@@ -341,6 +349,8 @@ export const INITIAL_MEMBERS: CoOpMember[] = [
     treeCount: 320,
     primaryVariety: 'Batian',
     registeredFactoryId: 'org-mill-01',
+    organizationId: 'org-coop-01',
+    isSample: true,
   },
   {
     memberNumber: 'MBR-1045',
@@ -349,6 +359,8 @@ export const INITIAL_MEMBERS: CoOpMember[] = [
     treeCount: 500,
     primaryVariety: 'SL28',
     registeredFactoryId: 'org-mill-01',
+    organizationId: 'org-coop-01',
+    isSample: true,
   },
 ];
 

@@ -9,7 +9,7 @@
  *   - Clear KES advance calculation in InstrumentSerif
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -53,6 +53,7 @@ import {
   CoOpMember,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import {
   parseAS7265xSpectralVector,
   analyzeGrainSample,
@@ -67,6 +68,7 @@ export default function EnterpriseClerkIntakeScreen() {
   const members = useEnterpriseStore((s) => s.members);
   const deliveries = useEnterpriseStore((s) => s.deliveries);
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
+  const activeFactoryId = useEnterpriseStore((s) => s.activeFactoryId);
   const organizations = useEnterpriseStore((s) => s.organizations);
   const recordDelivery = useEnterpriseStore((s) => s.recordDelivery);
   const addMember = useEnterpriseStore((s) => s.addMember);
@@ -115,14 +117,33 @@ export default function EnterpriseClerkIntakeScreen() {
     }
   };
 
-  // Filtered members for quick search
+  // Filtered members for quick search — scoped to the active org so a clerk
+  // never sees another tenant's growers. Legacy rows without organizationId
+  // are treated as belonging to the demo org.
+  const orgMembers = useMemo(
+    () =>
+      members.filter(
+        (m) => m.organizationId === activeOrg.id || (!m.organizationId && activeOrg.id === 'org-coop-01')
+      ),
+    [members, activeOrg.id]
+  );
   const filteredMembers = useMemo(() => {
     const q = memberQuery.trim().toLowerCase();
-    if (!q) return members.slice(0, 4);
-    return members.filter(
+    if (!q) return orgMembers.slice(0, 4);
+    return orgMembers.filter(
       (m) => m.name.toLowerCase().includes(q) || m.memberNumber.toLowerCase().includes(q)
     );
-  }, [members, memberQuery]);
+  }, [orgMembers, memberQuery]);
+
+  // Keep the selected member inside the active org — hydration or a tenant
+  // switch must never leave a delivery pointed at another org's grower.
+  useEffect(() => {
+    setSelectedMember((cur) =>
+      cur && orgMembers.some((m) => m.memberNumber === cur.memberNumber)
+        ? cur
+        : orgMembers[0] ?? null
+    );
+  }, [orgMembers]);
 
   const numGross = parseFloat(grossWeight) || 0;
   const numTare = parseFloat(tareWeight) || 0;
@@ -146,12 +167,16 @@ export default function EnterpriseClerkIntakeScreen() {
     const created: CoOpMember = {
       memberNumber: newMemberNumber.trim(),
       name: newMemberName.trim(),
-      phone: newMemberPhone.trim() || '+254 700 000 000',
-      treeCount: 350,
-      primaryVariety: 'SL28',
-      registeredFactoryId: 'org-mill-01',
+      phone: newMemberPhone.trim(),
+      // Tree count and variety are unknown until the member is profiled —
+      // 0/'—' rather than fabricated agronomic data.
+      treeCount: 0,
+      primaryVariety: '—',
+      registeredFactoryId: activeFactoryId,
+      organizationId: activeOrg.id,
     };
     addMember(created);
+    void pushCoopMember(created.memberNumber);
     setSelectedMember(created);
     setShowNewMemberModal(false);
     setNewMemberName('');
@@ -291,8 +316,9 @@ export default function EnterpriseClerkIntakeScreen() {
                     {selectedMember.name}
                   </Text>
                   <Text style={[styles.memberMeta, { color: colors.textMute }]}>
-                    #{selectedMember.memberNumber} • Aina: {selectedMember.primaryVariety} •{' '}
-                    {selectedMember.phone}
+                    #{selectedMember.memberNumber} • Aina: {selectedMember.primaryVariety}
+                    {selectedMember.phone ? ` • ${selectedMember.phone}` : ''}
+                    {selectedMember.isSample ? (language === 'sw' ? ' · MFANO' : ' · SAMPLE') : ''}
                   </Text>
                 </View>
                 <CheckCircle2 size={18} color="#22d15a" />

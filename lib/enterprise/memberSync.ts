@@ -1,0 +1,99 @@
+/**
+ * Kilimo AI — co-op member registry → Supabase sync.
+ *
+ * Persists grower records into public.co_op_members
+ * (supabase/migrations/20261122000200_coop_members.sql) and hydrates the
+ * active org's registry into the enterprise store on entry.
+ *
+ * Same contract as deliverySync.ts: local state is UI truth, pushes are
+ * best-effort upserts on (organization_id, member_number), sample members
+ * never leave the device. Org/factory store ids are slugs resolved to
+ * UUIDs via organizations.code.
+ */
+
+import { supabase } from '../supabase';
+import { resolveOrgUuid } from './deliverySync';
+import { useEnterpriseStore, type CoOpMember } from '../../store/useEnterpriseStore';
+
+function memberToRow(m: CoOpMember, orgUuid: string, factoryUuid: string | null) {
+  return {
+    organization_id: orgUuid,
+    member_number: m.memberNumber,
+    full_name: m.name,
+    phone: m.phone,
+    national_id: m.nationalId ?? null,
+    tree_count: m.treeCount,
+    primary_variety: m.primaryVariety,
+    registered_factory_id: factoryUuid,
+    status: 'active',
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToMember(r: any, orgStoreId: string): CoOpMember {
+  return {
+    memberNumber: r.member_number,
+    name: r.full_name,
+    phone: r.phone ?? '',
+    nationalId: r.national_id ?? undefined,
+    treeCount: r.tree_count ?? 0,
+    primaryVariety: r.primary_variety ?? '',
+    registeredFactoryId: r.registered_factory_id ?? '',
+    organizationId: orgStoreId,
+  };
+}
+
+/** Push a locally added member to co_op_members. Best-effort, no throw. */
+export async function pushCoopMember(memberNumber: string): Promise<void> {
+  if (!supabase) return;
+  const member = useEnterpriseStore.getState().members.find((m) => m.memberNumber === memberNumber);
+  if (!member || member.isSample || !member.organizationId) return;
+
+  const orgUuid = await resolveOrgUuid(member.organizationId);
+  if (!orgUuid) return;
+  const factoryUuid = member.registeredFactoryId
+    ? await resolveOrgUuid(member.registeredFactoryId)
+    : null;
+
+  const { error } = await supabase
+    .from('co_op_members')
+    .upsert(memberToRow(member, orgUuid, factoryUuid), {
+      onConflict: 'organization_id,member_number',
+    });
+  if (error) console.warn('[members] push failed:', error.message);
+}
+
+/**
+ * Pull the active org's member registry into the store. Server members are
+ * tagged with the org's store id so the intake picker can scope by tenant.
+ * Returns the number of members hydrated; never throws.
+ */
+export async function hydrateCoopMembers(): Promise<number> {
+  if (!supabase) return 0;
+  const state = useEnterpriseStore.getState();
+  const activeOrg = state.organizations.find((o) => o.id === state.activeOrgId);
+  if (!activeOrg) return 0;
+
+  const orgUuid = await resolveOrgUuid(activeOrg.id);
+  if (!orgUuid) return 0;
+
+  const { data, error } = await supabase
+    .from('co_op_members')
+    .select('*')
+    .eq('organization_id', orgUuid)
+    .eq('status', 'active')
+    .order('member_number', { ascending: true })
+    .limit(2000);
+  if (error || !data?.length) return 0;
+
+  const serverMembers = data.map((r: any) => rowToMember(r, activeOrg.id));
+  useEnterpriseStore.setState((s) => {
+    // Additive merge: keep every local member (including ones added offline
+    // that haven't pushed yet) and prepend server rows not already present.
+    // Server-side deletions don't propagate in v1 — acceptable for beta.
+    const localNumbers = new Set(s.members.map((m) => m.memberNumber));
+    const fresh = serverMembers.filter((m) => !localNumbers.has(m.memberNumber));
+    return { members: [...fresh, ...s.members] };
+  });
+  return serverMembers.length;
+}

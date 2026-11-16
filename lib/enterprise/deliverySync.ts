@@ -20,7 +20,7 @@ export function clearOrgUuidCache(): void {
   orgUuidCache.clear();
 }
 
-async function resolveOrgUuid(orgSlug: string): Promise<string | null> {
+export async function resolveOrgUuid(orgSlug: string): Promise<string | null> {
   if (UUID_RE.test(orgSlug)) return orgSlug;
   const cached = orgUuidCache.get(orgSlug);
   if (cached) return cached;
