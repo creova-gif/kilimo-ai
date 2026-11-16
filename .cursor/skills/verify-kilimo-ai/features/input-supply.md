@@ -1,6 +1,6 @@
 # Input Supply & WhatsApp PO Dispatch
 
-Input Supply lets a farmer or cooperative clerk browse verified regional agro-dealers (`YARA East Africa`, `East African Seed Co.`, `Bayer CropScience`), record a structured purchase order locally (WhatsApp dispatch pending), receive a 6-digit pickup OTP code, and confirm depot collection.
+Input Supply lets a farmer or cooperative clerk browse sample regional agro-dealers (`Mfano Agrovet Arusha`, `Mfano Mbegu Arusha`, `Mfano Dawa Dar es Salaam`) — all seed suppliers are labeled MFANO and carry no real verification, record a structured purchase order locally (WhatsApp dispatch pending), receive a 6-digit pickup OTP code, and confirm depot collection.
 
 ## Sub-features
 
@@ -25,7 +25,7 @@ Preconditions:
 - `useKilimoStore.getState().agroId.role` is `'commercial_farmer'` or `'farmer'` (`input_supply` is gated in `lib/access.tsx`).
 - `useFarmDataStore.getState().orders` is empty (`[]`).
 
-- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature input-supply --run-id verify_supply`. The harness mounts `app/input-supply.tsx`, presses `Agiza Sampuli` on `YARA East Africa`, selects `YARA Mila Power 50kg (NPK Planting)`, and presses `Thibitisha Agizo`.
+- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature input-supply --run-id verify_supply`. The harness mounts `app/input-supply.tsx`, presses `Agiza Sampuli` on `Mfano Agrovet Arusha`, selects `YARA Mila Power 50kg (NPK Planting)`, and presses `Thibitisha Agizo`.
 - **Inspect dispatched PO state.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.state.json`. Confirm `order.poNumber` matches `^PO-TZ-2026-\d{4}$`, `order.pickupVerificationCode` matches `^\d{6}$`, `order.status` is `"placed"`, and `notifications[0].title` is `"Agizo Limehifadhiwa"`.
 - **Inspect dispatched UI snapshot.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.ui.txt`. Confirm the screen renders `NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)`, the `PO RECORDED` badge, and the 6-digit OTP code.
 - **Confirm OTP depot collection.** The harness presses `Thibitisha Kuchukua Dukani (Weka OTP)` and confirms `Ndiyo, Nimechukua` in the alert dialog.

@@ -1,0 +1,37 @@
+{
+  "feature": "input-supply",
+  "step": "po-dispatched",
+  "order": {
+    "supplierId": "s1",
+    "supplierName": "Mfano Agrovet Arusha",
+    "itemName": "YARA Mila Power 50kg (NPK Planting)",
+    "sku": "YM-POWER-50KG-TZ",
+    "qty": 2,
+    "unit": "bag",
+    "totalTZS": 184000,
+    "expectedDelivery": "2026-11-18T21:43:40.247Z",
+    "poNumber": "PO-TZ-2026-5959",
+    "orchestratorPoId": "PO_1794865420246_s0v7k",
+    "pickupVerificationCode": "414499",
+    "whatsappDispatchedAt": "2026-11-16T21:43:40.246Z",
+    "id": "o_1794865420247_3w59",
+    "status": "placed",
+    "placedAt": "2026-11-16T21:43:40.247Z"
+  },
+  "notifications": [
+    {
+      "title": "Agizo Limehifadhiwa",
+      "body": "Oda PO-TZ-2026-5959 imehifadhiwa kwa Mfano Agrovet Arusha. Namba ya Siri (OTP): 414499. Usambazaji wa WhatsApp unasubiri muunganisho.",
+      "type": "success",
+      "id": "notif_1794865420247",
+      "read": false,
+      "timestamp": "2026-11-16T21:43:40.247Z"
+    }
+  ],
+  "alerts": [
+    {
+      "title": "Agizo Limehifadhiwa! ✅",
+      "message": "Nambari ya Oda: PO-TZ-2026-5959\nNambari ya Siri (OTP Dukani): 414499\n\nAgizo limehifadhiwa kwa Mfano Agrovet Arusha. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
+    }
+  ]
+}

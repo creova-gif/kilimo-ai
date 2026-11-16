@@ -12,57 +12,50 @@ Mbolea
 Mbegu
 Dawa
 Jumla
-YARA East Africa
-VERIFIED
+Mfano Agrovet Arusha
+MFANO
 Arusha
 FERTILIZER
-4.7
 Agiza Sampuli
-East African Seed Co.
-VERIFIED
+Mfano Mbegu Arusha
+MFANO
 Arusha
 SEED
-4.8
 Agiza Sampuli
-Bayer CropScience
-VERIFIED
+Mfano Dawa Dar es Salaam
+MFANO
 Dar es Salaam
 PESTICIDE
-4.5
 Agiza Sampuli
-Mbeya Agro Supplies
+Mfano Supplies Mbeya
+MFANO
 Mbeya
 GENERAL
-4.1
 Agiza Sampuli
-TANSEED International
-VERIFIED
+Mfano Mbegu Tanzania
+MFANO
 Arusha
 SEED
-4.6
 Agiza Sampuli
-Syngenta Tanzania
-VERIFIED
+Mfano Dawa Tanzania
+MFANO
 Dar es Salaam
 PESTICIDE
-4.4
 Agiza Sampuli
-Moshi Cooperative Union
-VERIFIED
+Mfano Koperative Kilimanjaro
+MFANO
 Kilimanjaro
 GENERAL
-4.9
 Agiza Sampuli
-Dodoma Mbolea Ltd
+Mfano Mbolea Dodoma
+MFANO
 Dodoma
 FERTILIZER
-3.9
 Agiza Sampuli
-ICM Agro Tanzania
-VERIFIED
+Mfano Agro Tanzania
+MFANO
 Dar es Salaam
 PESTICIDE
-4.3
 Agiza Sampuli
 Historia ya Uwasilishaji
 YARA Mila Power 50kg (NPK Planting)
@@ -76,10 +69,10 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-7095
+PO-TZ-2026-1923
 PO RECORDED
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-557508
+639199
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Imehamishwa Kiotomatiki (SLA 90m)
 ->

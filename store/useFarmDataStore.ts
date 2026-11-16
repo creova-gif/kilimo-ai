@@ -83,6 +83,8 @@ export interface InputSupplier {
   region: string;
   rating: number; // 0–5
   category: string;
+  /** Seed/demo suppliers carry no real verification — UI must badge them. */
+  isSample?: boolean;
 }
 
 export interface InputOrder {
@@ -284,75 +286,84 @@ const SEED_INSURANCE: InsurancePolicy[] = [
 const SEED_SUPPLIERS: InputSupplier[] = [
   {
     id: 's1',
-    name: 'YARA East Africa',
+    name: 'Mfano Agrovet Arusha',
     vetted: true,
     region: 'Arusha',
     rating: 4.7,
     category: 'Fertilizer',
+    isSample: true,
   },
   {
     id: 's2',
-    name: 'East African Seed Co.',
+    name: 'Mfano Mbegu Arusha',
     vetted: true,
     region: 'Arusha',
     rating: 4.8,
     category: 'Seed',
+    isSample: true,
   },
   {
     id: 's3',
-    name: 'Bayer CropScience',
+    name: 'Mfano Dawa Dar es Salaam',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.5,
     category: 'Pesticide',
+    isSample: true,
   },
   {
     id: 's4',
-    name: 'Mbeya Agro Supplies',
+    name: 'Mfano Supplies Mbeya',
     vetted: false,
     region: 'Mbeya',
     rating: 4.1,
     category: 'General',
+    isSample: true,
   },
   {
     id: 's5',
-    name: 'TANSEED International',
+    name: 'Mfano Mbegu Tanzania',
     vetted: true,
     region: 'Arusha',
     rating: 4.6,
     category: 'Seed',
+    isSample: true,
   },
   {
     id: 's6',
-    name: 'Syngenta Tanzania',
+    name: 'Mfano Dawa Tanzania',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.4,
     category: 'Pesticide',
+    isSample: true,
   },
   {
     id: 's7',
-    name: 'Moshi Cooperative Union',
+    name: 'Mfano Koperative Kilimanjaro',
     vetted: true,
     region: 'Kilimanjaro',
     rating: 4.9,
     category: 'General',
+    isSample: true,
   },
   {
     id: 's8',
-    name: 'Dodoma Mbolea Ltd',
+    name: 'Mfano Mbolea Dodoma',
     vetted: false,
     region: 'Dodoma',
     rating: 3.9,
     category: 'Fertilizer',
+    isSample: true,
   },
   {
     id: 's9',
-    name: 'ICM Agro Tanzania',
+    name: 'Mfano Agro Tanzania',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.3,
     category: 'Pesticide',
+    isSample: true,
   },
 ];
 

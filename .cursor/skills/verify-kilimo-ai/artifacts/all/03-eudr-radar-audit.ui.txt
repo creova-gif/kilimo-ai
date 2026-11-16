@@ -69,13 +69,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-8565
+ORD-TRADE-2026-3831
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_00000000541c4fd9
+sha256_000000006780a3cf
 LOT-2026-KIRIN-AB-02
 Kagumoini Coffee Cooperative
 ·
@@ -206,7 +206,7 @@ Kiwango cha Sheria: ≤10%
 Uthibitisho wa Kidijitali (Cryptographic Provenance)
 SHA-256 Tamper-Evident Report Hash:
 Nakili
-dc71af1981f4d4bc0016d46b520639056f18422e7dd7eb7e2be6e6c498d169e7
+000b30ca0d0a520e705585205fca98185d14a28310fa17fb3031dd66da6024f7
 Mamlaka ya Ukaguzi:
 ESA Copernicus Data Space Ecosystem / Sentinel-2 L2A
 Sajili ya Nchi:

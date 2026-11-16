@@ -3,35 +3,35 @@
   "step": "po-dispatched",
   "order": {
     "supplierId": "s1",
-    "supplierName": "YARA East Africa",
+    "supplierName": "Mfano Agrovet Arusha",
     "itemName": "YARA Mila Power 50kg (NPK Planting)",
     "sku": "YM-POWER-50KG-TZ",
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-18T21:18:38.431Z",
-    "poNumber": "PO-TZ-2026-7095",
-    "orchestratorPoId": "PO_1794863918430_lur2l",
-    "pickupVerificationCode": "557508",
-    "whatsappDispatchedAt": "2026-11-16T21:18:38.431Z",
-    "id": "o_1794863918432_ytvl",
+    "expectedDelivery": "2026-11-18T21:43:52.136Z",
+    "poNumber": "PO-TZ-2026-1923",
+    "orchestratorPoId": "PO_1794865432135_8rxlv",
+    "pickupVerificationCode": "639199",
+    "whatsappDispatchedAt": "2026-11-16T21:43:52.135Z",
+    "id": "o_1794865432136_cfvs",
     "status": "placed",
-    "placedAt": "2026-11-16T21:18:38.432Z"
+    "placedAt": "2026-11-16T21:43:52.136Z"
   },
   "notifications": [
     {
       "title": "Agizo Limehifadhiwa",
-      "body": "Oda PO-TZ-2026-7095 imehifadhiwa kwa YARA East Africa. Namba ya Siri (OTP): 557508. Usambazaji wa WhatsApp unasubiri muunganisho.",
+      "body": "Oda PO-TZ-2026-1923 imehifadhiwa kwa Mfano Agrovet Arusha. Namba ya Siri (OTP): 639199. Usambazaji wa WhatsApp unasubiri muunganisho.",
       "type": "success",
-      "id": "notif_1794863918432",
+      "id": "notif_1794865432136",
       "read": false,
-      "timestamp": "2026-11-16T21:18:38.432Z"
+      "timestamp": "2026-11-16T21:43:52.136Z"
     }
   ],
   "alerts": [
     {
       "title": "Agizo Limehifadhiwa! ✅",
-      "message": "Nambari ya Oda: PO-TZ-2026-7095\nNambari ya Siri (OTP Dukani): 557508\n\nAgizo limehifadhiwa kwa YARA East Africa. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
+      "message": "Nambari ya Oda: PO-TZ-2026-1923\nNambari ya Siri (OTP Dukani): 639199\n\nAgizo limehifadhiwa kwa Mfano Agrovet Arusha. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
     }
   ]
 }

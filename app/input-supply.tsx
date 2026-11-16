@@ -487,11 +487,16 @@ function SupplierCard({
               <Text style={[sc.name, { color: isDark ? '#fff' : colors.text }]} numberOfLines={1}>
                 {supplier.name}
               </Text>
-              {supplier.vetted && (
+              {supplier.vetted && !supplier.isSample && (
                 <View style={sc.vetBadge}>
                   <ShieldCheck size={9} color="#2E6F40" />
                   <Text style={sc.vetText}>VERIFIED</Text>
                 </View>
+              )}
+              {supplier.isSample && (
+                <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                  MFANO
+                </Text>
               )}
             </View>
             <View style={sc.meta}>
@@ -507,11 +512,13 @@ function SupplierCard({
             </View>
           </View>
 
-          {/* Rating */}
-          <View style={sc.ratingBox}>
-            <Star size={11} color="#f59e0b" fill="#f59e0b" />
-            <Text style={sc.ratingText}>{supplier.rating.toFixed(1)}</Text>
-          </View>
+          {/* Rating — hidden for sample suppliers (no real review source) */}
+          {!supplier.isSample && (
+            <View style={sc.ratingBox}>
+              <Star size={11} color="#f59e0b" fill="#f59e0b" />
+              <Text style={sc.ratingText}>{supplier.rating.toFixed(1)}</Text>
+            </View>
+          )}
         </View>
 
         {/* Stock indicator bars (decorative) */}

@@ -113,7 +113,7 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
 
       // 1. Verify baseline supplier list is visible
       expect(screen.getByText('Hifadhi ya Pembejeo')).toBeTruthy();
-      expect(screen.getByText('YARA East Africa')).toBeTruthy();
+      expect(screen.getByText('Mfano Agrovet Arusha')).toBeTruthy();
 
       // 2. Tap 'Agiza Sampuli' on first verified supplier
       const orderButtons = screen.getAllByText('Agiza Sampuli');
