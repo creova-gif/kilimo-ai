@@ -494,6 +494,17 @@ export default function MarketScreen() {
     return sokoOffers.filter((o) => o.status === 'pending' || o.status === 'countered').length;
   }, [sokoOffers]);
 
+  // "Your Active Listings" must only show the signed-in seller's own
+  // listings — mapping every sokoListings row here presented sample and
+  // other farmers' listings as the user's own (and grew unbounded).
+  const mySokoListings = useMemo(
+    () =>
+      sokoListings.filter(
+        (l) => l.source !== 'sample' && !!authUserId && l.sellerId === authUserId
+      ),
+    [sokoListings, authUserId]
+  );
+
   // Tab State
   const [activeTab, setActiveTab] = useState<'soko' | 'store' | 'prices' | 'orders'>('soko');
   const [activeStoreCat, setActiveStoreCat] = useState<'all' | 'seeds' | 'fertilizers' | 'tools'>(
@@ -1051,7 +1062,17 @@ export default function MarketScreen() {
                 </Text>
 
                 <View style={{ gap: 12 }}>
-                  {sokoListings.map((listing) => (
+                  {mySokoListings.length === 0 ? (
+                    <View style={styles.emptyWrap}>
+                      <Leaf size={32} color={colors.textMute} />
+                      <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                        {language === 'sw'
+                          ? 'Bado hujaweka tangazo lolote.'
+                          : 'You have no active listings yet.'}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {mySokoListings.map((listing) => (
                     <GlassCard key={listing.id} style={styles.sellerListingItem}>
                       <View style={styles.sellerItemTop}>
                         <View style={{ flex: 1 }}>

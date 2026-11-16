@@ -225,6 +225,16 @@ export default function EnterpriseSaaSWebScreen() {
     [members, activeOrgId]
   );
 
+  // Lots scoped to the active tenant (same rule as app/enterprise/lots.tsx)
+  // so one org never sees another's export paperwork.
+  const orgLots = useMemo(
+    () =>
+      lots.filter(
+        (l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId
+      ),
+    [lots, activeOrgId]
+  );
+
   const exportSummary = useMemo(
     () => getExportLotsSummary(activeOrg.type === 'exporter' ? activeOrgId : 'org-exp-01'),
     [getExportLotsSummary, activeOrg, activeOrgId, lots]
@@ -769,7 +779,7 @@ export default function EnterpriseSaaSWebScreen() {
                       </Text>
                     </GlassCard>
                   ) : (
-                    filteredDeliveries.map((item) => (
+                    filteredDeliveries.slice(0, 50).map((item) => (
                       <GlassCard key={item.id} style={styles.ticketCard}>
                         <View style={styles.ticketTopRow}>
                           <View style={{ flex: 1 }}>
@@ -803,6 +813,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </GlassCard>
                     ))
                   )}
+                  {filteredDeliveries.length > 50 ? (
+                    <Text style={[styles.emptyStateSub, { color: colors.textMute, textAlign: 'center' }]}>
+                      {language === 'sw'
+                        ? `Inaonyesha 50 kati ya ${filteredDeliveries.length} — tumia utafutaji kupata zaidi.`
+                        : `Showing 50 of ${filteredDeliveries.length} — use search to narrow results.`}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             )}
@@ -826,7 +843,16 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
 
                 <View style={{ gap: 14 }}>
-                  {lots.map((lot) => (
+                  {orgLots.length === 0 ? (
+                    <GlassCard style={styles.lotCard}>
+                      <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
+                        {language === 'sw'
+                          ? 'Hakuna mizigo ya kahawa iliyosajiliwa kwa shirika hili bado.'
+                          : 'No sourced lots registered for this organization yet.'}
+                      </Text>
+                    </GlassCard>
+                  ) : null}
+                  {orgLots.map((lot) => (
                     <GlassCard key={lot.id} style={styles.lotCard}>
                       <View style={styles.lotTopRow}>
                         <View>

@@ -69,13 +69,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-4707
+ORD-TRADE-2026-8172
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_0000000053e8c99a
+sha256_000000007cbafe66
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·
