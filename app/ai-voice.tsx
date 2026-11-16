@@ -53,6 +53,7 @@ import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
+import { askAgriExpert, formatAgriReply } from '../lib/agri-ai';
 import { OfflineVoiceAgronomyModal } from '../components/voice/OfflineVoiceAgronomyModal';
 import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 
@@ -375,14 +376,24 @@ export default function AiVoiceScreen() {
   const askText = async (question: string) => {
     setVoiceState('PROCESSING');
     try {
-      const answer = aiConfigured()
-        ? await aiChat([{ role: 'user', content: question }])
-        : await demoChat(question);
+      let answer: string;
+      if (aiConfigured()) {
+        // Grounded agriculture Q&A via rag-chat; fall back to general chat
+        // only on server/network failure so an agri-backend outage doesn't
+        // take down the voice assistant.
+        try {
+          answer = formatAgriReply(await askAgriExpert(question, { language }), language);
+        } catch (agriErr) {
+          const kind = (agriErr as AIError)?.kind;
+          if (kind === 'unauthorized' || kind === 'not_configured') throw agriErr;
+          answer = await aiChat([{ role: 'user', content: question }]);
+        }
+      } else {
+        answer = await demoChat(question);
+      }
       appendExchange(
         question,
-        aiConfigured()
-          ? answer
-          : `${answer}\n\n${language === 'sw' ? '(Hali ya Onyesho)' : '(Demo Mode)'}`
+        aiConfigured() ? answer : `${answer}\n\n${language === 'sw' ? '(Hali ya Onyesho)' : '(Demo Mode)'}`
       );
     } catch (err) {
       const e = err as AIError;
@@ -489,7 +500,14 @@ export default function AiVoiceScreen() {
         return;
       }
 
-      const answer = await aiChat([{ role: 'user', content: transcript }]);
+      let answer: string;
+      try {
+        answer = formatAgriReply(await askAgriExpert(transcript, { language }), language);
+      } catch (agriErr) {
+        const kind = (agriErr as AIError)?.kind;
+        if (kind === 'unauthorized' || kind === 'not_configured') throw agriErr;
+        answer = await aiChat([{ role: 'user', content: transcript }]);
+      }
       if (stale()) return;
       appendExchange(transcript, answer);
       setVoiceState('IDLE');

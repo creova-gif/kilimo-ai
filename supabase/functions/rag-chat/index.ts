@@ -16,6 +16,12 @@ import { AI_DAILY_LIMITS } from '../_shared/aiPolicy.ts';
 import { adminClient, userFromRequest } from '../_shared/user.ts';
 
 const MAX_QUERY_CHARS = 2000;
+const EMBED_MODEL = 'text-embedding-3-small'; // 1536-dim — must match knowledge_base.embedding's dimension
+
+// Chemical-application questions get an explicit human-confirmation flag —
+// this endpoint must never present a specific pesticide/fertilizer rate as
+// the final word.
+const CHEMICAL_TERMS = /\b(pesticide|herbicide|fungicide|fertili[sz]er|insecticide|spray|dawa|mbolea|kemikali|dozi|dosage|rate)\b/i;
 
 function json(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -40,12 +46,42 @@ serve(async (req) => {
     if (!userId) return json(req, { error: 'not_authenticated' }, 401);
 
     const body = await req.json().catch(() => null);
+    const openai = getOpenAI();
+    if (!openai) return json(req, { error: 'openai_not_configured' }, 503);
+
+    // Maintenance action: embeds any knowledge_base row with a NULL
+    // embedding (self-healing for future inserts; run once after a
+    // migration that adds/edits rows, since no OpenAI key is available
+    // client-side to do this from the app itself).
+    if (body?.action === 'reembed_missing') {
+      const supabase = adminClient();
+      if (!supabase) return json(req, { error: 'budget_unavailable' }, 503);
+      const { data: rows, error } = await supabase
+        .from('knowledge_base')
+        .select('id, content')
+        .is('embedding', null)
+        .limit(50);
+      if (error) return json(req, { error: 'reembed_failed' }, 500);
+
+      let embedded = 0;
+      for (const row of rows ?? []) {
+        try {
+          const res = await openai.embeddings.create({ model: EMBED_MODEL, input: row.content });
+          const { error: updateError } = await supabase
+            .from('knowledge_base')
+            .update({ embedding: res.data[0].embedding })
+            .eq('id', row.id);
+          if (!updateError) embedded += 1;
+        } catch (e) {
+          console.warn('[rag-chat] reembed row failed', row.id, e);
+        }
+      }
+      return json(req, { embedded, remaining: Math.max(0, (rows?.length ?? 0) - embedded) });
+    }
+
     const query = typeof body?.query === 'string' ? body.query.trim() : '';
     if (!query) return json(req, { error: 'query_required' }, 400);
     if (query.length > MAX_QUERY_CHARS) return json(req, { error: 'query_too_long' }, 400);
-
-    const openai = getOpenAI();
-    if (!openai) return json(req, { error: 'openai_not_configured' }, 503);
 
     const supabase = adminClient();
     if (!supabase) return json(req, { error: 'budget_unavailable' }, 503);
@@ -70,7 +106,7 @@ serve(async (req) => {
     let ragKnowledge: any[] = [];
     try {
       const embeddingResponse = await openai.embeddings.create({
-        model: 'text-embedding-3-small',
+        model: EMBED_MODEL,
         input: query,
       });
       const queryEmbedding = embeddingResponse.data[0].embedding;
@@ -129,7 +165,14 @@ serve(async (req) => {
       temperature: 0.2,
     });
 
-    return json(req, { response: completion.choices[0].message.content });
+    return json(req, {
+      response: completion.choices[0].message.content,
+      // Real provenance: exactly what was retrieved and fed to the model —
+      // never model-self-reported citations, which could be fabricated.
+      sources: ragKnowledge.map((k: any) => ({ title: k.title, category: k.category })),
+      hasKnowledge: ragKnowledge.length > 0,
+      requiresProfessionalConfirmation: CHEMICAL_TERMS.test(query),
+    });
   } catch (error) {
     console.error('[rag-chat]', error);
     return json(req, { error: 'internal_error' }, 500);
