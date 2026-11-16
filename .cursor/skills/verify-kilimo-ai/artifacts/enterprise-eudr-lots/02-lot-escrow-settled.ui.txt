@@ -1,0 +1,112 @@
+MAUZO YA NJE
+Dormans
+Shehena za Kahawa
+Ufuatiliaji wa EUDR & Mauzo ya Nje
+Utii Kamili wa EUDR (Sheria 2023/1115)
+Kila shehena ina rejea ya GPS polygon na rekodi ya ukaguzi wa kutokata misitu. Shehena za mfano zimewekwa alama "sample".
+Magunia (60kg)
+45
+2,700
+kg parchment
+Alama ya Cupping
+88.6
+Specialty (SCA >85)
+Uthibitisho EUDR
+100
+%
+Deforestation-Free
+Cherry Iliyonunuliwa
+15
+t
+5.5:1 Outturn Ratio
+Zote
+(
+2
+)
+Tayari Kusafirishwa
+(
+1
+)
+Zilizopimwa
+(
+0
+)
+Kwenye Mtambo
+(
+1
+)
+Orodha ya Shehena za Kahawa
+LOT-2026-NYERI-AA-01
+Othaya Farmers Cooperative Society
+·
+Gatugi Wet Mill Station
+· sample
+READY FOR EXPORT
+Grade
+AA
+SL28 Single Origin
+89.25
+pts
+Magunia
+30
+x 60kg
+Uzito Safi
+1,800
+kg
+Cherry (5.5:1)
+9,900
+kg
+Unyevu
+10.8
+%
+KE-NYE-GAT-092
+EUDR Verified · sample
+Centroid:
+-0.5528
+° S,
+36.9453
+° E ·
+Kenya Forestry Service / EUDR Registry
+Ukaguzi wa Satelaiti EUDR
+Angalia Cheti cha Asili & EUDR
+ORD-TRADE-2026-4534
+·
+SETTLED RELEASED
+USD
+12,330
+· DDS:
+sha256_000000001ae015bb
+LOT-2026-NYERI-PB-03
+Othaya Farmers Cooperative Society
+·
+Gatugi Wet Mill Station
+· sample
+PROCESSING
+Grade
+PB
+Batian & SL28
+88
+pts
+Magunia
+15
+x 60kg
+Uzito Safi
+900
+kg
+Cherry (5.5:1)
+4,950
+kg
+Unyevu
+10.5
+%
+KE-NYE-GAT-095
+EUDR Verified · sample
+Centroid:
+-0.5541
+° S,
+36.9480
+° E ·
+Kenya Forestry Service / EUDR Registry
+Ukaguzi wa Satelaiti EUDR
+Angalia Cheti cha Asili & EUDR
+Chapisha Soko & Funga Escrow (USD)

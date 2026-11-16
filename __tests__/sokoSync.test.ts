@@ -275,7 +275,7 @@ describe('soko offline retry queue', () => {
           deliveryLocation: 'X',
           totalTsh: 250000,
           currentStep: 'confirmed',
-          stepTimestamps: {},
+          stepTimestamps: { confirmedAt: '2026-01-01T00:00:00Z' },
           receiptChecksum: 'chk',
         },
       ],

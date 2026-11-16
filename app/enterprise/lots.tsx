@@ -63,7 +63,6 @@ export default function EnterpriseLotsScreen() {
   const lots = useEnterpriseStore((s) => s.lots);
   const organizations = useEnterpriseStore((s) => s.organizations);
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
-  const getExportLotsSummary = useEnterpriseStore((s) => s.getExportLotsSummary);
   const updateLotStatus = useEnterpriseStore((s) => s.updateLotStatus);
 
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'all' | LotStatus>('all');
@@ -179,17 +178,53 @@ export default function EnterpriseLotsScreen() {
     }
   };
 
-  const summary = useMemo(() => getExportLotsSummary(), [getExportLotsSummary, lots]);
+  // Scope lots to the active tenant — an exporter sees lots it exported, a
+  // co-op sees lots sourced from it. Without this every org saw the same
+  // seed lots regardless of who was signed in.
+  const tenantLots = useMemo(
+    () =>
+      lots.filter(
+        (l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId
+      ),
+    [lots, activeOrgId]
+  );
+
+  const filteredLots = useMemo(() => {
+    if (selectedStatusFilter === 'all') return tenantLots;
+    return tenantLots.filter((l) => l.status === selectedStatusFilter);
+  }, [tenantLots, selectedStatusFilter]);
+
+  // KPIs aggregate the same tenant-scoped set as the list — the store's
+  // getExportLotsSummary defaults to the Dormans seed exporter, which would
+  // show another tenant's totals. Empty tenant → 0% compliant, not 100%.
+  const summary = useMemo(() => {
+    let totalBags = 0;
+    let totalExportWeightKg = 0;
+    let sumCupping = 0;
+    let cuppedCount = 0;
+    let eudrCompliantCount = 0;
+    for (const lot of tenantLots) {
+      totalBags += lot.bagCount;
+      totalExportWeightKg += lot.netParchmentWeightKg;
+      if (lot.cuppingScore) {
+        sumCupping += lot.cuppingScore;
+        cuppedCount++;
+      }
+      if (lot.eudrLocation.verifiedDeforestationFree) eudrCompliantCount++;
+    }
+    return {
+      totalBags,
+      totalExportWeightKg,
+      averageCuppingScore: cuppedCount > 0 ? sumCupping / cuppedCount : 0,
+      eudrCompliantPercentage:
+        tenantLots.length > 0 ? Math.round((eudrCompliantCount / tenantLots.length) * 100) : 0,
+    };
+  }, [tenantLots]);
 
   const activeExporter = useMemo(
     () => organizations.find((o) => o.type === 'exporter') || organizations[0],
     [organizations]
   );
-
-  const filteredLots = useMemo(() => {
-    if (selectedStatusFilter === 'all') return lots;
-    return lots.filter((l) => l.status === selectedStatusFilter);
-  }, [lots, selectedStatusFilter]);
 
   // Lots referencing only seed orgs are sample data — mark them so "EUDR
   // Verified" is never mistaken for a real regulatory assessment.
@@ -381,21 +416,21 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
         <View style={styles.filterTabsRow}>
           {(
             [
-              { id: 'all', label: language === 'sw' ? 'Zote' : 'All', count: lots.length },
+              { id: 'all', label: language === 'sw' ? 'Zote' : 'All', count: tenantLots.length },
               {
                 id: 'ready_for_export',
                 label: language === 'sw' ? 'Tayari Kusafirishwa' : 'Ready to Export',
-                count: lots.filter((l) => l.status === 'ready_for_export').length,
+                count: tenantLots.filter((l) => l.status === 'ready_for_export').length,
               },
               {
                 id: 'cupped',
                 label: language === 'sw' ? 'Zilizopimwa' : 'Cupped',
-                count: lots.filter((l) => l.status === 'cupped').length,
+                count: tenantLots.filter((l) => l.status === 'cupped').length,
               },
               {
                 id: 'processing',
                 label: language === 'sw' ? 'Kwenye Mtambo' : 'Processing',
-                count: lots.filter((l) => l.status === 'processing').length,
+                count: tenantLots.filter((l) => l.status === 'processing').length,
               },
             ] as const
           ).map((tab) => {
@@ -438,6 +473,18 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
             {language === 'sw' ? 'Orodha ya Shehena za Kahawa' : 'Export Sourced Coffee Lots'}
           </Text>
 
+          {filteredLots.length === 0 ? (
+            <GlassCard style={styles.lotCard}>
+              <Text style={[styles.emptyStateTitle, { color: colors.text }]}>
+                {language === 'sw' ? 'Hakuna Mizinga ya Bidhaa' : 'No Sourced Lots'}
+              </Text>
+              <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
+                {language === 'sw'
+                  ? 'Hakuna mizigo ya kahawa iliyosajiliwa kwa shirika hili bado.'
+                  : 'No coffee deliveries have been consolidated into export lots for this organization yet.'}
+              </Text>
+            </GlassCard>
+          ) : null}
           {filteredLots.map((lot) => {
             const isReady = lot.status === 'ready_for_export';
             const isCupped = lot.status === 'cupped';
@@ -1074,6 +1121,15 @@ const styles = StyleSheet.create({
   },
   lotOriginSub: {
     fontSize: 12,
+  },
+  emptyStateTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  emptyStateSub: {
+    fontSize: 13,
+    lineHeight: 19,
   },
   statusPill: {
     paddingHorizontal: 10,

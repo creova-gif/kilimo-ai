@@ -9,29 +9,29 @@
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-18T22:19:21.455Z",
-    "poNumber": "PO-TZ-2026-1773",
-    "orchestratorPoId": "PO_1794867561453_grwbi",
-    "pickupVerificationCode": "465749",
-    "whatsappDispatchedAt": "2026-11-16T22:19:21.454Z",
-    "id": "o_1794867561455_of24",
+    "expectedDelivery": "2026-11-18T22:27:04.548Z",
+    "poNumber": "PO-TZ-2026-9526",
+    "orchestratorPoId": "PO_1794868024541_u4zff",
+    "pickupVerificationCode": "998507",
+    "whatsappDispatchedAt": "2026-11-16T22:27:04.541Z",
+    "id": "o_1794868024548_15cu",
     "status": "placed",
-    "placedAt": "2026-11-16T22:19:21.455Z"
+    "placedAt": "2026-11-16T22:27:04.548Z"
   },
   "notifications": [
     {
       "title": "Agizo Limehifadhiwa",
-      "body": "Oda PO-TZ-2026-1773 imehifadhiwa kwa Mfano Agrovet Arusha. Namba ya Siri (OTP): 465749. Usambazaji wa WhatsApp unasubiri muunganisho.",
+      "body": "Oda PO-TZ-2026-9526 imehifadhiwa kwa Mfano Agrovet Arusha. Namba ya Siri (OTP): 998507. Usambazaji wa WhatsApp unasubiri muunganisho.",
       "type": "success",
-      "id": "notif_1794867561455",
+      "id": "notif_1794868024548",
       "read": false,
-      "timestamp": "2026-11-16T22:19:21.455Z"
+      "timestamp": "2026-11-16T22:27:04.548Z"
     }
   ],
   "alerts": [
     {
       "title": "Agizo Limehifadhiwa! ✅",
-      "message": "Nambari ya Oda: PO-TZ-2026-1773\nNambari ya Siri (OTP Dukani): 465749\n\nAgizo limehifadhiwa kwa Mfano Agrovet Arusha. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
+      "message": "Nambari ya Oda: PO-TZ-2026-9526\nNambari ya Siri (OTP Dukani): 998507\n\nAgizo limehifadhiwa kwa Mfano Agrovet Arusha. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
     }
   ]
 }

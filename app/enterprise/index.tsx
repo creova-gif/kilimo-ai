@@ -213,6 +213,18 @@ export default function EnterpriseSaaSWebScreen() {
     [getCoopSummary, activeOrgId, deliveries]
   );
 
+  // Grower registry scoped to the active tenant — same rule as intake:
+  // legacy rows without organizationId belong to the demo co-op only.
+  const orgMembers = useMemo(
+    () =>
+      members.filter(
+        (m) =>
+          m.organizationId === activeOrgId ||
+          (!m.organizationId && activeOrgId === 'org-coop-01')
+      ),
+    [members, activeOrgId]
+  );
+
   const exportSummary = useMemo(
     () => getExportLotsSummary(activeOrg.type === 'exporter' ? activeOrgId : 'org-exp-01'),
     [getExportLotsSummary, activeOrg, activeOrgId, lots]
@@ -993,7 +1005,16 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
 
                 <View style={{ gap: 10 }}>
-                  {members.map((m) => (
+                  {orgMembers.length === 0 ? (
+                    <GlassCard style={styles.growerCard}>
+                      <Text style={[styles.growerMeta, { color: colors.textMute }]}>
+                        {language === 'sw'
+                          ? 'Hakuna wakulima waliojisajili kwa shirika hili bado.'
+                          : 'No growers registered for this organization yet.'}
+                      </Text>
+                    </GlassCard>
+                  ) : null}
+                  {orgMembers.map((m) => (
                     <GlassCard key={m.memberNumber} style={styles.growerCard}>
                       <View style={styles.growerTopRow}>
                         <View style={styles.growerInfo}>

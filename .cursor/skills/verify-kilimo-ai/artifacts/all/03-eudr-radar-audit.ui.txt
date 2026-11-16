@@ -5,23 +5,23 @@ Ufuatiliaji wa EUDR & Mauzo ya Nje
 Utii Kamili wa EUDR (Sheria 2023/1115)
 Kila shehena ina rejea ya GPS polygon na rekodi ya ukaguzi wa kutokata misitu. Shehena za mfano zimewekwa alama "sample".
 Magunia (60kg)
-90
-5,400
+45
+2,700
 kg parchment
 Alama ya Cupping
-88.3
+88.6
 Specialty (SCA >85)
 Uthibitisho EUDR
 100
 %
 Deforestation-Free
 Cherry Iliyonunuliwa
-30
+15
 t
 5.5:1 Outturn Ratio
 Zote
 (
-3
+2
 )
 Tayari Kusafirishwa
 (
@@ -29,7 +29,7 @@ Tayari Kusafirishwa
 )
 Zilizopimwa
 (
-1
+0
 )
 Kwenye Mtambo
 (
@@ -69,47 +69,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-7843
+ORD-TRADE-2026-3239
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_0000000034fdc412
-LOT-2026-KIRIN-AB-02
-Kagumoini Coffee Cooperative
-·
-Kagumoini Wet Mill
-· sample
-CUPPED
-Grade
-AB
-Ruiru 11 & SL34
-87.5
-pts
-Magunia
-45
-x 60kg
-Uzito Safi
-2,700
-kg
-Cherry (5.5:1)
-14,850
-kg
-Unyevu
-11.2
-%
-KE-KIR-KAG-041
-EUDR Verified · sample
-Centroid:
--0.4981
-° S,
-37.2144
-° E ·
-Kenya Forestry Service / EUDR Registry
-Ukaguzi wa Satelaiti EUDR
-Angalia Cheti cha Asili & EUDR
-Chapisha Soko & Funga Escrow (USD)
+sha256_000000004b32b8ad
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·
@@ -206,7 +172,7 @@ Kiwango cha Sheria: ≤10%
 Uthibitisho wa Kidijitali (Cryptographic Provenance)
 SHA-256 Tamper-Evident Report Hash:
 Nakili
-601e1e576c0819be9425dd23559cb38fb317085727f8181037284e57c9682815
+4b783c2f1da0a3d4f7e2b2a97db8eb3a7989db6d2273d61ada86d00bf91b996d
 Mamlaka ya Ukaguzi:
 ESA Copernicus Data Space Ecosystem / Sentinel-2 L2A
 Sajili ya Nchi:
