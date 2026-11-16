@@ -33,3 +33,12 @@ verify_jwt = false
 # Triggered server-side by pg_cron (no user JWT); guarded by service role.
 [functions.process-notifications]
 verify_jwt = false
+
+# Authenticated: dispatches B2C payouts via PawaPay (service-role secrets).
+[functions.mobile-money-payout]
+verify_jwt = true
+
+# PUBLIC: PawaPay server-to-server callback; gated by a shared secret in the
+# callback URL path (PAWAPAY_WEBHOOK_SECRET), not by user JWT.
+[functions.pawapay-webhook]
+verify_jwt = false

@@ -224,7 +224,8 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     fireEvent.press(finishBtn);
 
     expect(handleDispatched).toHaveBeenCalledTimes(1);
-    expect(handleDispatched.mock.calls[0][0].status).toBe('DISPATCHED');
+    // No live provider configured in tests → honest QUEUED, never DISPATCHED.
+    expect(handleDispatched.mock.calls[0][0].status).toBe('QUEUED');
     expect(handleDispatched.mock.calls[0][0].netDisbursed).toBe(5445);
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
@@ -346,7 +347,7 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     await waitFor(() => {
       expect(queryByTestId('payout-success-banner')).toBeNull();
       expect(getByText(/Hali ya M-Pesa \/ MoMo:/)).toBeTruthy();
-      expect(getByText(/Inasubiri uthibitisho/)).toBeTruthy();
+      expect(getByText(/foleni|uthibitisho/)).toBeTruthy();
     });
   });
 });

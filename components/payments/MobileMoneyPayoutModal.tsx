@@ -49,6 +49,7 @@ import {
   B2CPaymentRecord,
   defaultMobileMoneyGateway,
 } from '../../lib/payments/mobileMoneyGateway';
+import { dispatchPayout } from '../../lib/payments/payoutClient';
 
 export interface DeliveryPayoutData {
   deliveryId: string;
@@ -398,9 +399,47 @@ export function MobileMoneyPayoutModal({
       return;
     }
 
-    // Online path: Mark dispatched
-    record.status = 'DISPATCHED';
-    record.dispatchedAt = new Date().toISOString();
+    // Online path: attempt real provider dispatch via the edge function.
+    // The gateway record stays QUEUED unless PawaPay (or another configured
+    // provider) actually accepts the payout — simulated/server-queued rows
+    // must never be presented as dispatched money movement.
+    try {
+      const res = await dispatchPayout({
+        paymentId: record.paymentId,
+        coopId,
+        deliveryId: deliveryData.deliveryId,
+        recipient: {
+          phoneNumber: normalizedPhone,
+          name: deliveryData.farmerName,
+          memberNumber: deliveryData.memberNumber,
+        },
+        amount,
+        currency,
+        remarks: paymentRequest.remarks,
+      });
+
+      if (res.ok && res.dispatched) {
+        record.status = 'DISPATCHED';
+        record.dispatchedAt = new Date().toISOString();
+        record.externalTransactionId = res.record?.externalTransactionId;
+      } else if (!res.ok) {
+        setPayoutResult({ ...record, status: 'QUEUED' });
+        setOfflineStatusText(
+          language === 'sw'
+            ? 'Imesajiliwa kwenye foleni — usambazaji wa malipo unasubiri uthibitisho wa mfumo.'
+            : 'Queued locally — provider dispatch pending system confirmation.'
+        );
+        setIsSubmitting(false);
+        if (Platform.OS !== 'web') {
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        }
+        return;
+      }
+      // res.simulated or res.ok without dispatch → stays QUEUED (honest).
+    } catch {
+      // Network failure: keep QUEUED, honest pending state.
+    }
+
     setOfflineStatusText(null);
     setPayoutResult(record);
     setIsSubmitting(false);

@@ -746,9 +746,13 @@ export default function FastIntakeScreen() {
                   <View style={styles.receiptRow}>
                     <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya M-Pesa / MoMo:</Text>
                     <Text style={[styles.receiptRowVal, { color: '#10B981', fontWeight: '800' }]}>
-                      {payoutRecord.status === 'DISPATCHED'
-                        ? `Inasubiri uthibitisho wa gateway (KES ${payoutRecord.netDisbursed.toLocaleString()})`
-                        : 'Imehifadhiwa Nje ya Mtandao'}
+                      {payoutRecord.status === 'COMPLETED' || payoutRecord.status === 'SETTLED'
+                        ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                        : payoutRecord.status === 'DISPATCHED'
+                          ? `Inasubiri uthibitisho wa gateway (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                          : payoutRecord.status === 'FAILED'
+                            ? 'Imeshindikana — angalia sababu'
+                            : 'Imesajiliwa kwenye foleni — inasubiri uthibitisho wa telco'}
                     </Text>
                   </View>
                 )}
