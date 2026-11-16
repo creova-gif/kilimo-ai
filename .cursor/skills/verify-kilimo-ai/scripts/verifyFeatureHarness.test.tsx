@@ -33,6 +33,7 @@ jest.mock('expo-router', () => ({
 import InputSupplyScreen from '../../../../app/input-supply';
 import InsuranceScreen from '../../../../app/insurance';
 import EnterpriseLotsScreen from '../../../../app/enterprise/lots';
+import EnterpriseErpPortal from '../../../../app/enterprise/index';
 import IOTSystemsScreen from '../../../../app/iot-systems';
 import { useKilimoStore } from '../../../../store/useKilimoStore';
 import { useFarmDataStore } from '../../../../store/useFarmDataStore';
@@ -286,6 +287,90 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
       fireEvent.press(radarBtns[0]);
 
       writeProofArtifact('03-eudr-radar-audit.ui.txt', collectVisibleStrings(screen.toJSON()).join('\n'));
+    });
+  }
+
+  if (shouldRun('enterprise-coop-erp')) {
+    it('drives Enterprise Cooperative ERP (app/enterprise/index.tsx): opens Bulk Fertilizer Tender, dispatches WhatsApp PO, triggers 90m SLA auto-cascade, and verifies 6-digit OTP fulfillment', async () => {
+      jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction } as any);
+
+      const screen = render(<EnterpriseErpPortal />);
+
+      // 1. Navigate to Agronomy tab
+      const agronomyTabs = screen.getAllByText(/Agronomy/);
+      fireEvent.press(agronomyTabs[0]);
+
+      expect(screen.getByText(/COOPERATIVE BULK PROCUREMENT TENDER/)).toBeTruthy();
+
+      // 2. Open Bulk Fertilizer Tender modal
+      fireEvent.press(screen.getByText('Tazama Zabuni'));
+      expect(screen.getByText('Tuma WhatsApp PO')).toBeTruthy();
+
+      // 3. Dispatch WhatsApp PO to primary Arusha agro-dealer
+      fireEvent.press(screen.getByText('Tuma WhatsApp PO'));
+
+      await waitFor(() => {
+        expect(screen.getByText(/✓ WhatsApp PO Dispatched: PO-TZ-/)).toBeTruthy();
+      });
+
+      const dispatchedBanner = collectVisibleStrings(screen.toJSON()).find((s) =>
+        s.includes('✓ WhatsApp PO Dispatched:')
+      )!;
+      writeProofArtifact(
+        '01-coop-tender-dispatched.ui.txt',
+        collectVisibleStrings(screen.toJSON()).join('\n')
+      );
+      writeProofArtifact('01-coop-tender-dispatched.state.json', {
+        feature: 'enterprise-coop-erp',
+        step: 'whatsapp-po-dispatched',
+        banner: dispatchedBanner,
+      });
+
+      // 4. Trigger 90-minute SLA auto-cascade to backup Moshi agro-dealer
+      fireEvent.press(screen.getByText('Hamisha Muuzaji Mbadala (SLA 90m)'));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/⚡ 90m SLA Auto-Cascaded: PO-TZ-.*Moshi Kilimanjaro Farmers Hub Ltd/)
+        ).toBeTruthy();
+      });
+
+      const cascadedBanner = collectVisibleStrings(screen.toJSON()).find((s) =>
+        s.includes('⚡ 90m SLA Auto-Cascaded:')
+      )!;
+      writeProofArtifact(
+        '02-coop-tender-cascaded.ui.txt',
+        collectVisibleStrings(screen.toJSON()).join('\n')
+      );
+      writeProofArtifact('02-coop-tender-cascaded.state.json', {
+        feature: 'enterprise-coop-erp',
+        step: 'sla-90m-cascaded-to-backup',
+        banner: cascadedBanner,
+      });
+
+      // 5. Confirm warehouse receipt & verify 6-digit OTP to fulfill bulk tender
+      fireEvent.press(screen.getByText(/Thibitisha OTP .* & Kamilisha Zabuni/));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(
+            /✓ Tender Fulfilled & OTP Verified: PO-TZ-.*Moshi Kilimanjaro Farmers Hub Ltd/
+          )
+        ).toBeTruthy();
+      });
+
+      const fulfilledBanner = collectVisibleStrings(screen.toJSON()).find((s) =>
+        s.includes('✓ Tender Fulfilled & OTP Verified:')
+      )!;
+      writeProofArtifact(
+        '03-coop-tender-fulfilled.ui.txt',
+        collectVisibleStrings(screen.toJSON()).join('\n')
+      );
+      writeProofArtifact('03-coop-tender-fulfilled.state.json', {
+        feature: 'enterprise-coop-erp',
+        step: 'otp-verified-fulfilled',
+        banner: fulfilledBanner,
+      });
     });
   }
 

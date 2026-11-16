@@ -38,7 +38,8 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Input Supply & WhatsApp PO Dispatch](./input-supply.md) covers agro-dealer filtering, WhatsApp PO creation, 6-digit OTP generation, and depot delivery confirmation.
+- [Input Supply & WhatsApp PO Dispatch](./input-supply.md) covers agro-dealer filtering, WhatsApp PO creation, 90-minute SLA auto-cascade, 6-digit OTP generation, and depot delivery confirmation.
 - [Parametric Crop Insurance & CHIRPS Trigger](./parametric-insurance.md) covers Agro ID prefilled policy enrollment, M-Pesa premium activation, and automated CHIRPS satellite drought payout.
-- [Exporter Sourced Lots & EUDR Radar](./enterprise-eudr-lots.md) covers Unified Marketplace coffee lot publishing, non-custodial USD escrow locking, and Sentinel-2 EUDR deforestation radar auditing.
+- [Exporter Sourced Lots & EUDR Radar](./enterprise-eudr-lots.md) covers Unified Marketplace coffee lot publishing, non-custodial USD escrow locking & settlement release, and Sentinel-2 EUDR deforestation radar auditing.
+- [Enterprise Cooperative ERP & Bulk Fertilizer Tender](./enterprise-coop-erp.md) covers Cooperative Bulk Fertilizer Tender generation, WhatsApp PO dispatch, 90-minute SLA auto-cascade to backup agro-dealer, and 6-digit warehouse OTP fulfillment.
 - [Pilot Hardware Telemetry Bench](./iot-telemetry-bench.md) covers live calibration of HerdTag LoRaWAN ear tags, RTK Hexacopter multispectral mapping, Solar 4G SDI-12 soil probes, and the AS7265x grain spectrometer.

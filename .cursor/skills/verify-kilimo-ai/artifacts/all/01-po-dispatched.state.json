@@ -9,29 +9,29 @@
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-16T23:59:44.975Z",
-    "poNumber": "PO-TZ-2026-6086",
-    "orchestratorPoId": "PO_1794700784974_316y7",
-    "pickupVerificationCode": "681763",
-    "whatsappDispatchedAt": "2026-11-14T23:59:44.974Z",
-    "id": "o_1794700784975_1scx",
+    "expectedDelivery": "2026-11-18T09:47:06.086Z",
+    "poNumber": "PO-TZ-2026-3024",
+    "orchestratorPoId": "PO_1794822426085_xfzy6",
+    "pickupVerificationCode": "500330",
+    "whatsappDispatchedAt": "2026-11-16T09:47:06.085Z",
+    "id": "o_1794822426086_skql",
     "status": "placed",
-    "placedAt": "2026-11-14T23:59:44.975Z"
+    "placedAt": "2026-11-16T09:47:06.086Z"
   },
   "notifications": [
     {
       "title": "Agizo Limetumwa kwa WhatsApp",
-      "body": "Oda PO-TZ-2026-6086 imetumwa kwa YARA East Africa. Namba ya Siri (OTP): 681763.",
+      "body": "Oda PO-TZ-2026-3024 imetumwa kwa YARA East Africa. Namba ya Siri (OTP): 500330.",
       "type": "success",
-      "id": "notif_1794700784975",
+      "id": "notif_1794822426086",
       "read": false,
-      "timestamp": "2026-11-14T23:59:44.975Z"
+      "timestamp": "2026-11-16T09:47:06.086Z"
     }
   ],
   "alerts": [
     {
       "title": "Agizo Limetumwa kwa WhatsApp! ✅",
-      "message": "Nambari ya Oda: PO-TZ-2026-6086\nNambari ya Siri (OTP Dukani): 681763\n\nMzigo wako umetengwa dukani YARA East Africa. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo."
+      "message": "Nambari ya Oda: PO-TZ-2026-3024\nNambari ya Siri (OTP Dukani): 500330\n\nMzigo wako umetengwa dukani YARA East Africa. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo."
     }
   ]
 }

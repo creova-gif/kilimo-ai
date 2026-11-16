@@ -14,14 +14,14 @@ bag
 TSh 184,000
 Imewekwa
 Inatarajiwa:
-16 Nov
+18 Nov
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-6086
+PO-TZ-2026-3024
 WhatsApp Cloud API
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-681763
+500330
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
 Thibitisha Kuchukua Dukani (Weka OTP)

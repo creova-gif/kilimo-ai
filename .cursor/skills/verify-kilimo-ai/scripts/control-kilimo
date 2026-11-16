@@ -57,7 +57,7 @@ case "$cmd" in
     done
 
     if [[ -z "$feature" ]]; then
-      echo "Error: --feature <input-supply|parametric-insurance|enterprise-eudr-lots|iot-telemetry-bench|all> is required" >&2
+      echo "Error: --feature <input-supply|parametric-insurance|enterprise-eudr-lots|enterprise-coop-erp|iot-telemetry-bench|all> is required" >&2
       exit 2
     fi
 

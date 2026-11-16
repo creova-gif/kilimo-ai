@@ -5,7 +5,7 @@ description: "Verify Kilimo AI user-facing behavior across the React Native / Ex
 
 # Verify Kilimo AI
 
-This skill drives the real Kilimo AI Expo Router screens (`app/input-supply.tsx`, `app/insurance.tsx`, `app/enterprise/lots.tsx`, `app/iot-systems.tsx`) and their underlying Zustand stores and domain engines (`InputSupplierOrchestrator`, `ParametricInsuranceGateway`, `UnifiedMarketplaceEngine`, `hardwareTelemetryFleet`) using the executable `control-kilimo` harness.
+This skill drives the real Kilimo AI Expo Router screens (`app/input-supply.tsx`, `app/insurance.tsx`, `app/enterprise/lots.tsx`, `app/enterprise/index.tsx`, `app/iot-systems.tsx`) and their underlying Zustand stores and domain engines (`InputSupplierOrchestrator`, `ParametricInsuranceGateway`, `UnifiedMarketplaceEngine`, `hardwareTelemetryFleet`) using the executable `control-kilimo` harness.
 
 Read [`.cursor/skills/verify-kilimo-ai/features/README.md`](features/README.md) first to select the mapped feature recipe.
 
@@ -47,9 +47,10 @@ Use `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive` to execute a 
 .cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature input-supply --run-id verify_01
 
 # Available feature IDs:
-#   input-supply          -> app/input-supply.tsx (WhatsApp PO + 6-digit OTP pickup)
+#   input-supply          -> app/input-supply.tsx (WhatsApp PO + 90m SLA cascade + 6-digit OTP pickup)
 #   parametric-insurance  -> app/insurance.tsx (Jubilee enrollment + CHIRPS drought payout)
-#   enterprise-eudr-lots  -> app/enterprise/lots.tsx (USD escrow lock + Sentinel-2 EUDR radar)
+#   enterprise-eudr-lots  -> app/enterprise/lots.tsx (USD escrow lock + release + Sentinel-2 EUDR radar)
+#   enterprise-coop-erp   -> app/enterprise/index.tsx (Coop Bulk Fertilizer Tender + 90m SLA cascade + OTP)
 #   iot-telemetry-bench   -> app/iot-systems.tsx (HerdTag LoRa, Hexacopter RTK, SDI-12, AS7265x)
 #   all                   -> runs all mapped features sequentially
 ```
