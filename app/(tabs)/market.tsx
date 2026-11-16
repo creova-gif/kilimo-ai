@@ -63,6 +63,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore, SokoCategory, SokoListing } from '../../store/useSokoStore';
+import { hydrateSoko } from '../../lib/soko/sync';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
@@ -478,6 +479,7 @@ export default function MarketScreen() {
     const sb = getSupabase();
     if (!sb) return;
     sb.auth.getUser().then(({ data }: any) => setAuthUserId(data?.user?.id ?? null));
+    void hydrateSoko();
   }, []);
 
   // Soko Marketplace Store State

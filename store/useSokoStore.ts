@@ -329,7 +329,8 @@ export const useSokoStore = create<SokoState>()(
             buyerName: targetOffer.buyerName,
             buyerPhone: targetOffer.buyerPhone,
             sellerName: targetOffer.sellerName,
-            sellerPhone: '+255 754 112 334',
+            sellerPhone:
+              get().listings.find((l) => l.id === targetOffer.listingId)?.sellerPhone ?? '',
             deliveryLocation: targetOffer.deliveryLocation,
             totalTsh: targetOffer.totalAmount,
             currentStep: 'confirmed',

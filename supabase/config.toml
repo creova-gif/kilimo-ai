@@ -42,3 +42,12 @@ verify_jwt = true
 # callback URL path (PAWAPAY_WEBHOOK_SECRET), not by user JWT.
 [functions.pawapay-webhook]
 verify_jwt = false
+
+# Beta invite redemption — any signed-in user may redeem a code.
+[functions.redeem-invite]
+verify_jwt = true
+
+# Operator-only org provisioning + invite minting; gated inside the
+# function by the BETA_ADMIN_EMAILS secret, not by JWT alone.
+[functions.beta-admin]
+verify_jwt = true

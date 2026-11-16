@@ -43,6 +43,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore } from '../../store/useSokoStore';
+import { pushSokoOffer } from '../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import RemoteImage from '../../components/RemoteImage';
 
@@ -91,12 +92,13 @@ export default function SokoProductDetailScreen() {
 
   const handleSubmitOffer = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const agroId = useKilimoStore.getState().agroId;
     const createdOffer = makeOffer({
       listingId: listing.id,
       listingTitle: language === 'sw' ? listing.titleSw : listing.titleEn,
       buyerId: 'buyer-current-user',
-      buyerName: 'Mteja wa Kilimo',
-      buyerPhone: '+255 768 000 000',
+      buyerName: agroId?.name || 'Mteja wa Kilimo',
+      buyerPhone: agroId?.phoneNumber || '',
       sellerId: listing.sellerId,
       sellerName: listing.sellerName,
       offeredPricePerUnit: numericOfferPrice,
@@ -107,6 +109,7 @@ export default function SokoProductDetailScreen() {
       notes: offerNotes,
     });
 
+    void pushSokoOffer(createdOffer.id);
     setShowOfferModal(false);
 
     Alert.alert(

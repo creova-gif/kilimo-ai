@@ -9,29 +9,29 @@
     "qty": 2,
     "unit": "bag",
     "totalTZS": 184000,
-    "expectedDelivery": "2026-11-18T20:28:00.337Z",
-    "poNumber": "PO-TZ-2026-8250",
-    "orchestratorPoId": "PO_1794860880336_lshnr",
-    "pickupVerificationCode": "768084",
-    "whatsappDispatchedAt": "2026-11-16T20:28:00.336Z",
-    "id": "o_1794860880337_yvu5",
+    "expectedDelivery": "2026-11-18T21:18:38.431Z",
+    "poNumber": "PO-TZ-2026-7095",
+    "orchestratorPoId": "PO_1794863918430_lur2l",
+    "pickupVerificationCode": "557508",
+    "whatsappDispatchedAt": "2026-11-16T21:18:38.431Z",
+    "id": "o_1794863918432_ytvl",
     "status": "placed",
-    "placedAt": "2026-11-16T20:28:00.337Z"
+    "placedAt": "2026-11-16T21:18:38.432Z"
   },
   "notifications": [
     {
       "title": "Agizo Limehifadhiwa",
-      "body": "Oda PO-TZ-2026-8250 imehifadhiwa kwa YARA East Africa. Namba ya Siri (OTP): 768084. Usambazaji wa WhatsApp unasubiri muunganisho.",
+      "body": "Oda PO-TZ-2026-7095 imehifadhiwa kwa YARA East Africa. Namba ya Siri (OTP): 557508. Usambazaji wa WhatsApp unasubiri muunganisho.",
       "type": "success",
-      "id": "notif_1794860880337",
+      "id": "notif_1794863918432",
       "read": false,
-      "timestamp": "2026-11-16T20:28:00.337Z"
+      "timestamp": "2026-11-16T21:18:38.432Z"
     }
   ],
   "alerts": [
     {
       "title": "Agizo Limehifadhiwa! ✅",
-      "message": "Nambari ya Oda: PO-TZ-2026-8250\nNambari ya Siri (OTP Dukani): 768084\n\nAgizo limehifadhiwa kwa YARA East Africa. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
+      "message": "Nambari ya Oda: PO-TZ-2026-7095\nNambari ya Siri (OTP Dukani): 557508\n\nAgizo limehifadhiwa kwa YARA East Africa. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo."
     }
   ]
 }

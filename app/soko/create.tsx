@@ -7,7 +7,7 @@
  *   Step 3: Mahali na Usafirishaji (Location & Fulfillment Options)
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import { pushSokoListing } from '../../lib/soko/sync';
 
 const UNITS = [
   { id: 'magunia_100', labelSw: 'Magunia (100kg)', labelEn: 'Bags (100kg)' },
@@ -117,6 +118,8 @@ export default function CreateSokoListingScreen() {
       harvestDate,
       images: ['assets/images/crop_maize.png'],
     });
+
+    void pushSokoListing(newListing.id);
 
     Alert.alert(
       language === 'sw' ? 'Hongera! Tangazo Limewekwa' : 'Listing Published!',

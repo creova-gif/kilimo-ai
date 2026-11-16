@@ -5,7 +5,7 @@
  * contract escalation, and order fulfillment transitions.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore, SokoOffer } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import { hydrateSoko, pushSokoOffer, pushSokoFulfillment } from '../../lib/soko/sync';
 
 export default function SokoOffersHubScreen() {
   const router = useRouter();
@@ -44,6 +45,10 @@ export default function SokoOffersHubScreen() {
   const offers = useSokoStore((s) => s.offers);
   const respondToOffer = useSokoStore((s) => s.respondToOffer);
   const escalateOfferToContract = useSokoStore((s) => s.escalateOfferToContract);
+
+  useEffect(() => {
+    void hydrateSoko();
+  }, []);
 
   // Tabs: 'sent' (buyer perspective) or 'received' (seller perspective)
   const [activeTab, setActiveTab] = useState<'sent' | 'received'>('sent');
@@ -61,6 +66,9 @@ export default function SokoOffersHubScreen() {
   const handleAccept = (offer: SokoOffer) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     respondToOffer(offer.id, 'accept');
+    void pushSokoOffer(offer.id);
+    const accepted = useSokoStore.getState().offers.find((x) => x.id === offer.id);
+    if (accepted?.fulfillmentId) void pushSokoFulfillment(accepted.fulfillmentId);
     Alert.alert(
       language === 'sw' ? 'Ofa Imekubaliwa!' : 'Offer Accepted!',
       language === 'sw'
@@ -90,7 +98,10 @@ export default function SokoOffersHubScreen() {
         {
           text: 'Ndio, Kataa',
           style: 'destructive',
-          onPress: () => respondToOffer(offerId, 'reject'),
+          onPress: () => {
+            respondToOffer(offerId, 'reject');
+            void pushSokoOffer(offerId);
+          },
         },
       ]
     );
@@ -116,12 +127,14 @@ export default function SokoOffersHubScreen() {
       price: priceNum,
       notes: counterNotes || 'Ofa mbadala ya makubaliano',
     });
+    void pushSokoOffer(counterModalOffer.id);
     setCounterModalOffer(null);
   };
 
   const handleEscalateToContract = (offerId: string) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const contractId = escalateOfferToContract(offerId);
+    void pushSokoOffer(offerId);
     if (contractId) {
       Alert.alert(
         language === 'sw' ? 'Mkataba Umeundwa!' : 'Contract Generated!',

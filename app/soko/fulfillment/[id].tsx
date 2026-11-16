@@ -48,6 +48,7 @@ import Svg, { Rect, Path, G, Defs, LinearGradient as SvgGradient, Stop } from 'r
 import { useTheme } from '../../../constants/Theme';
 import { useKilimoStore } from '../../../store/useKilimoStore';
 import { useSokoStore, FulfillmentStep, SokoFulfillment } from '../../../store/useSokoStore';
+import { pushSokoFulfillment } from '../../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../../components/PageScaffold';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -149,6 +150,7 @@ export default function SokoFulfillmentScreen() {
           ? 'Mzigo umewasili na kupokelewa kikamilifu.'
           : undefined
       );
+      void pushSokoFulfillment(fulfillment.id);
     } else {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       Alert.alert(

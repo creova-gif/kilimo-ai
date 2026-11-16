@@ -405,6 +405,17 @@ export default function EnterpriseSaaSWebScreen() {
                 <ArrowUpRight size={14} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
+
+            {/* Beta invite redemption entry point */}
+            <TouchableOpacity
+              onPress={() => router.push('/invite')}
+              style={{ alignItems: 'center', paddingVertical: 10 }}
+              accessibilityRole="button"
+            >
+              <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
+                {language === 'sw' ? 'Na msimbo wa mwaliko?' : 'Have an invite code?'}
+              </Text>
+            </TouchableOpacity>
           </View>
         )}
 
