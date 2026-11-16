@@ -21,7 +21,7 @@ export interface SokoListing {
   sellerName: string;
   sellerPhone: string;
   sellerLocation: string;
-  sellerRating: number;
+  sellerRating?: number;
   isAgroIdVerified: boolean;
   category: 'crops' | 'inputs' | 'livestock' | 'equipment';
   titleSw: string;
@@ -38,6 +38,7 @@ export interface SokoListing {
   harvestDate?: string;
   images: string[];
   status: 'active' | 'sold_out' | 'paused';
+  source?: 'sample' | 'user';
   createdAt: string;
   updatedAt: string;
 }
@@ -106,6 +107,7 @@ export interface SokoFulfillment {
 export const INITIAL_LISTINGS: SokoListing[] = [
   {
     id: 'soko-1',
+    source: 'sample',
     sellerId: 'farmer-tz-01',
     sellerName: 'Juma Mkwawa',
     sellerPhone: '+255 754 112 334',
@@ -132,6 +134,7 @@ export const INITIAL_LISTINGS: SokoListing[] = [
   },
   {
     id: 'soko-2',
+    source: 'sample',
     sellerId: 'farmer-tz-02',
     sellerName: 'Amina Selemani',
     sellerPhone: '+255 765 889 001',
@@ -158,6 +161,7 @@ export const INITIAL_LISTINGS: SokoListing[] = [
   },
   {
     id: 'soko-3',
+    source: 'sample',
     sellerId: 'farmer-tz-03',
     sellerName: 'Emmanuel Mushi',
     sellerPhone: '+255 788 334 221',
@@ -184,6 +188,7 @@ export const INITIAL_LISTINGS: SokoListing[] = [
   },
   {
     id: 'soko-4',
+    source: 'sample',
     sellerId: 'supplier-tz-01',
     sellerName: 'Kibo Agro Inputs Ltd',
     sellerPhone: '+255 713 550 440',
@@ -272,6 +277,7 @@ export const useSokoStore = create<SokoState>()(
           ...listingData,
           id,
           status: 'active',
+          source: 'user',
           createdAt: now,
           updatedAt: now,
         };

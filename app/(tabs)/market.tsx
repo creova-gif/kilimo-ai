@@ -1145,7 +1145,7 @@ export default function MarketScreen() {
                               style={styles.sokoThumb}
                               resizeMode="cover"
                             />
-                            {listing.isAgroIdVerified && (
+                            {listing.isAgroIdVerified && listing.source !== 'sample' && (
                               <View style={styles.verifiedBadgeMini}>
                                 <ShieldCheck size={12} color="#FFFFFF" />
                               </View>
@@ -1161,6 +1161,18 @@ export default function MarketScreen() {
                               >
                                 {language === 'sw' ? listing.titleSw : listing.titleEn}
                               </Text>
+                              {listing.source === 'sample' && (
+                                <Text
+                                  style={{
+                                    fontSize: 9,
+                                    fontFamily: 'Inter_700Bold',
+                                    color: '#f59e0b',
+                                    marginLeft: 6,
+                                  }}
+                                >
+                                  {language === 'sw' ? '· MFANO' : '· SAMPLE'}
+                                </Text>
+                              )}
                             </View>
 
                             <View style={styles.sokoMetaRow}>

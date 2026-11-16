@@ -183,6 +183,12 @@ export default function SokoProductDetailScreen() {
 
           <Text style={[styles.title, { color: colors.text }]}>
             {language === 'sw' ? listing.titleSw : listing.titleEn}
+            {listing.source === 'sample' && (
+              <Text style={{ fontSize: 12, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
+                {' '}
+                · {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+              </Text>
+            )}
           </Text>
 
           {/* Large Price in InstrumentSerif convention */}
@@ -215,21 +221,31 @@ export default function SokoProductDetailScreen() {
               <Text style={[styles.sellerName, { color: colors.text }]}>
                 {listing.sellerName}
               </Text>
-              {listing.isAgroIdVerified && (
+              {listing.isAgroIdVerified && listing.source !== 'sample' && (
                 <ShieldCheck size={16} color={colors.primary} />
               )}
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                <Star size={13} color="#F59E0B" fill="#F59E0B" />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
-                  {listing.sellerRating}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 12, color: colors.textMute }}>•</Text>
+              {listing.sellerRating != null && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Star size={13} color="#F59E0B" fill="#F59E0B" />
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
+                    {listing.sellerRating}
+                  </Text>
+                </View>
+              )}
+              {listing.sellerRating != null && (
+                <Text style={{ fontSize: 12, color: colors.textMute }}>•</Text>
+              )}
               <Text style={{ fontSize: 12, color: colors.textMute }}>
-                {listing.isAgroIdVerified ? 'Mkulima Aliyethibitishwa' : 'Mkulima'}
+                {listing.source === 'sample'
+                  ? language === 'sw'
+                    ? 'Muuzaji wa Mfano'
+                    : 'Sample Seller'
+                  : listing.isAgroIdVerified
+                    ? 'Mkulima Aliyethibitishwa'
+                    : 'Mkulima'}
               </Text>
             </View>
 
@@ -244,7 +260,14 @@ export default function SokoProductDetailScreen() {
           <TouchableOpacity
             onPress={() => {
               Haptics.selectionAsync();
-              Alert.alert('Mawasiliano', `Piga simu kwa muuzaji: ${listing.sellerPhone}`);
+              Alert.alert(
+                'Mawasiliano',
+                listing.source === 'sample'
+                  ? language === 'sw'
+                    ? 'Muuzaji huyu ni wa mfano tu — hakuna muuzaji halisi aliyeunganishwa. Ofa unazotuma zitabaki kwenye kifaa chako.'
+                    : 'This is a sample seller — no real seller is connected. Any offer you send stays on your device.'
+                  : `Piga simu kwa muuzaji: ${listing.sellerPhone}`
+              );
             }}
             style={[styles.phoneBtn, { backgroundColor: colors.primaryLight }]}
             accessibilityRole="button"
