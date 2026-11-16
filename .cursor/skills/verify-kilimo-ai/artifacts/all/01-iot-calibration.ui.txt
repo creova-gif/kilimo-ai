@@ -13,8 +13,9 @@ Sajili
 Hakuna Kifaa Bado
 Bonyeza "Sajili" hapo juu kuongeza kifaa chako cha kwanza.
 Hakuna kifaa kilichosajiliwa
-DRONE CONTROL
+DRONE CONTROL · MFANO
 AD-40 AgriDrone
+(mfano)
 Ipo Kituoni
 84%
 BATTERY
@@ -33,15 +34,16 @@ TSh 15,000
 Kila Mwaka
 TSh 150,000
 / mwaka
-SMART IRRIGATION
+SMART IRRIGATION · MFANO
 Bomba Kuu · Kanda 1–4
+(mfano)
 Inamwagilia (2.4L/s)
 Unyevu wa Udongo
 42%
 LOW
 Lengo la Unyevu
 65%
-FIELD SENSORS
+FIELD SENSORS · MFANO
 14 km/h
 Upepo
 ↑ +2

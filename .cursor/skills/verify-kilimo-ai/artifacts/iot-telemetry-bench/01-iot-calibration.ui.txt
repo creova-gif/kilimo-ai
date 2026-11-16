@@ -1,0 +1,209 @@
+Mifumo ya IoT & Drones
+ONYESHO LA MFANO — vidhibiti hapa chini ni onyesho tu, hakuna maunzi halisi yaliyounganishwa.
+Uhakiki wa Vifaa vya Majaribio (Pilot Telemetry)
+HerdTag LoRa + RFID
+Hexacopter RTK + NDVI
+Solar 4G SDI-12
+AS7265x Spectrometer
+[AS7265x UV/NIR] MOIST: 7.5% [PASS] | AFLA:  0 ppb [PASS] | >> INTAKE APPROVED << | BAT: 90% | BLE: SYNC
+KITUO CHA VIFAA
+0
+ONLINE
+Sajili
+Hakuna Kifaa Bado
+Bonyeza "Sajili" hapo juu kuongeza kifaa chako cha kwanza.
+Hakuna kifaa kilichosajiliwa
+DRONE CONTROL · MFANO
+AD-40 AgriDrone
+(mfano)
+Ipo Kituoni
+84%
+BATTERY
+92 ms
+LATENCY
+12 L
+PAYLOAD
+Rusha Drone
+Chora Njia
+PREMIUM CARE
+KilimoAI Premium IoT Subscription
+Pata huduma ya saa 24, mafundi shamba nyumbani kwako ndani ya masaa 12, na kubadilishiwa kifaa kikiharibika.
+Kila Mwezi
+TSh 15,000
+/ mwezi
+Kila Mwaka
+TSh 150,000
+/ mwaka
+SMART IRRIGATION · MFANO
+Bomba Kuu · Kanda 1–4
+(mfano)
+Inamwagilia (2.4L/s)
+Unyevu wa Udongo
+42%
+LOW
+Lengo la Unyevu
+65%
+FIELD SENSORS · MFANO
+14 km/h
+Upepo
+↑ +2
+24°C
+Joto la Udongo
+→ Imara
+6.4
+pH Level
+↑ Optimal
+Bora
+N · P · K
+✓ Sawa
+LoRaWAN 15-Min Telemetry Rollup / Mkusanyiko wa Takwimu za IoT
+Shamba A · Kihisi cha Udongo (LSE01)
+·
+DRAGINO-LSE01-01
+Mtandao Uko Hewani
+AINA YA KIHISI CHA LORAWAN
+Dragino LSE01
+Unyevu, Joto & EC
+Milesight EM500
+Kipima Kina (SMTC)
+Bandwidth Optimized (Inapunguza Data kwa 90%)
+2G/3G Low-Data
+Sampuli ghafi: 12 pkts → Mkusanyiko: 4 vipindi (:00, :15, :30, :45) · Inapunguza matumizi ya data kwa 82% kwa mtandao wa vijijini.
+MIKUSANYIKO YA DAKIKA 15 (:00, :15, :30, :45)
+UTC Rollup
+10:00 - 10:15
+3 sampuli
+Unyevu
+32.13
+%
+[
+31.8
+% -
+32.5
+%]
+Joto
+21.77
+°C
+Wastani
+EC
+0.777
+dS/m
+Betri
+3.31
+V
+Li-SOCl2
+10:15 - 10:30
+3 sampuli
+Unyevu
+29.93
+%
+[
+29.4
+% -
+30.5
+%]
+Joto
+23.2
+°C
+Wastani
+EC
+0.85
+dS/m
+Betri
+3.3
+V
+Li-SOCl2
+10:30 - 10:45
+3 sampuli
+Unyevu
+27.73
+%
+[
+27.2
+% -
+28.2
+%]
+Joto
+24.5
+°C
+Wastani
+EC
+0.923
+dS/m
+Betri
+3.29
+V
+Li-SOCl2
+10:45 - 11:00
+3 sampuli
+Unyevu
+25.93
+%
+[
+25.4
+% -
+26.5
+%]
+Joto
+25.6
+°C
+Wastani
+EC
+1.013
+dS/m
+Betri
+3.28
+V
+Li-SOCl2
+TAHADHARi ZA HITILAFU ZA KILIMO (LIVE)
+Hali ya Udongo ni Nzuri / Soil Health Optimal
+Unyevu, joto na chumvi ziko katika viwango salama vya ustawi wa mazao.
+IGA MAWIMBI YA LORAWAN / SIMULATOR
+Kawaida
+Wilting (<18%)
+Chumvi (>2.0)
+Betri (<2.8V)
+Joto (>35°C)
+Iga Mawimbi ya LoRaWAN / Simulate Sensor Uplink
+Hex Data:
+0ce400f5015e00f504b000
+RIFT HerdTag™ · Ufuatiliaji wa Mifugo
+RIFT HerdTag™
+Masikio Smart · 4G + BLE + GPS
+1 IMESAJILIWA
+3
+Wanyama
+1
+Tag Hai
+0
+Maonyo
+TZ-0421
+·
+Sita
+(
+Ng'ombe
+)
+68
+bpm
+38.2
+°C
+87
+%
+Hai
+TZ-0422
+·
+Bahati
+(
+Ng'ombe
+)
+Haijasajiliwa bado
+Tumisha
+GT-118
+·
+—
+(
+Mbuzi
+)
+Haijasajiliwa bado
+Tumisha
+Ona Ramani ya Mifugo
