@@ -17,6 +17,7 @@
  */
 
 import { supabase } from '../supabase';
+import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useSokoStore,
   type SokoListing,
@@ -25,6 +26,41 @@ import {
 } from '../../store/useSokoStore';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type SokoEntity = 'listing' | 'offer' | 'fulfillment';
+
+/**
+ * Queue a retry for a failed push. Deduped on (entity, id) so repeated
+ * failures don't pile up duplicate queue items.
+ */
+function enqueueSokoRetry(entity: SokoEntity, id: string): void {
+  const kilimo = useKilimoStore.getState();
+  const alreadyQueued = kilimo.syncQueue.some(
+    (item) =>
+      item.type === 'soko_sync' &&
+      (item.payload as any)?.entity === entity &&
+      (item.payload as any)?.id === id
+  );
+  if (alreadyQueued) return;
+  kilimo.enqueueAction({
+    type: 'soko_sync',
+    payload: { entity, id },
+  });
+}
+
+/** Re-dispatch a queued soko_sync item. Throws on failure so the outbox retains it. */
+export async function processSokoSyncItem(payload: {
+  entity: SokoEntity;
+  id: string;
+}): Promise<void> {
+  const ok =
+    payload.entity === 'listing'
+      ? await pushSokoListing(payload.id)
+      : payload.entity === 'offer'
+        ? await pushSokoOffer(payload.id)
+        : await pushSokoFulfillment(payload.id);
+  if (!ok) throw new Error(`soko_sync failed: ${payload.entity} ${payload.id}`);
+}
 
 async function authUserId(): Promise<string | null> {
   if (!supabase) return null;
@@ -197,17 +233,22 @@ function rowToFulfillment(r: any): SokoFulfillment {
 
 // ---------- pushes (best-effort; local state already updated) ----------
 
-export async function pushSokoListing(listingId: string): Promise<void> {
-  if (!supabase) return;
+export async function pushSokoListing(listingId: string): Promise<boolean> {
+  if (!supabase) return true; // not configured — nothing to retry
   const listing = useSokoStore.getState().listings.find((l) => l.id === listingId);
-  if (!listing || isSample(listing)) return;
+  if (!listing || isSample(listing)) return true;
   const me = await authUserId();
-  if (!me) return;
+  if (!me) return true;
   // seller_id is the auth user — only the owner may write (RLS enforces too).
   const { error } = await supabase
     .from('soko_listings')
     .upsert(listingToRow(listing, me), { onConflict: 'id' });
-  if (error) console.warn('[soko] listing push failed:', error.message);
+  if (error) {
+    console.warn('[soko] listing push failed:', error.message);
+    enqueueSokoRetry('listing', listingId);
+    return false;
+  }
+  return true;
 }
 
 async function sellerUuidFor(offer: SokoOffer): Promise<string | null> {
@@ -216,35 +257,45 @@ async function sellerUuidFor(offer: SokoOffer): Promise<string | null> {
   return UUID_RE.test(offer.sellerId) ? offer.sellerId : null;
 }
 
-export async function pushSokoOffer(offerId: string): Promise<void> {
-  if (!supabase) return;
+export async function pushSokoOffer(offerId: string): Promise<boolean> {
+  if (!supabase) return true;
   const offer = useSokoStore.getState().offers.find((o) => o.id === offerId);
-  if (!offer) return;
+  if (!offer) return true;
   const listing = useSokoStore.getState().listings.find((l) => l.id === offer.listingId);
-  if (isSample(listing)) return; // offers on demo listings stay local
+  if (isSample(listing)) return true; // offers on demo listings stay local
   const me = await authUserId();
-  if (!me) return;
+  if (!me) return true;
   const sellerUuid = await sellerUuidFor(offer);
   const { error } = await supabase
     .from('soko_offers')
     .upsert(offerToRow(offer, me, sellerUuid), { onConflict: 'id' });
-  if (error) console.warn('[soko] offer push failed:', error.message);
+  if (error) {
+    console.warn('[soko] offer push failed:', error.message);
+    enqueueSokoRetry('offer', offerId);
+    return false;
+  }
+  return true;
 }
 
-export async function pushSokoFulfillment(fulfillmentId: string): Promise<void> {
-  if (!supabase) return;
+export async function pushSokoFulfillment(fulfillmentId: string): Promise<boolean> {
+  if (!supabase) return true;
   const f = useSokoStore.getState().fulfillments.find((x) => x.id === fulfillmentId);
-  if (!f) return;
+  if (!f) return true;
   const listing = useSokoStore.getState().listings.find((l) => l.id === f.listingId);
-  if (isSample(listing)) return;
+  if (isSample(listing)) return true;
   const me = await authUserId();
-  if (!me) return;
+  if (!me) return true;
   const offer = useSokoStore.getState().offers.find((o) => o.id === f.offerId);
   const sellerUuid = offer ? await sellerUuidFor(offer) : null;
   const { error } = await supabase
     .from('soko_fulfillments')
     .upsert(fulfillmentToRow(f, me, sellerUuid), { onConflict: 'id' });
-  if (error) console.warn('[soko] fulfillment push failed:', error.message);
+  if (error) {
+    console.warn('[soko] fulfillment push failed:', error.message);
+    enqueueSokoRetry('fulfillment', fulfillmentId);
+    return false;
+  }
+  return true;
 }
 
 // ---------- hydration (pull server state into the store) ----------

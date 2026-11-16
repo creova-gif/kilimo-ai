@@ -47,7 +47,8 @@ export interface SyncQueueItem {
     | 'voice_note'
     | 'enterprise_delivery'
     | 'b2c_payout'
-    | 'intake_receipt_notification';
+    | 'intake_receipt_notification'
+    | 'soko_sync';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;

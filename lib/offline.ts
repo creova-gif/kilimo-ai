@@ -5,6 +5,7 @@ import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
 import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
 import { syncEnterpriseDelivery } from './enterprise/deliverySync';
+import { processSokoSyncItem } from './soko/sync';
 
 export const globalSyncWorker = new ResilientSyncWorker();
 
@@ -148,6 +149,12 @@ export async function processSyncQueue() {
         const payload = item.payload as { deliveryId: string };
         const res = await syncEnterpriseDelivery(payload.deliveryId);
         if (!res.ok) throw new Error(`enterprise_delivery sync failed: ${res.error}`);
+      } else if (item.type === 'soko_sync') {
+        // Real sync: marketplace listings/offers/fulfillments whose push
+        // failed (offline, RLS, transient error) retry here on reconnect.
+        // processSokoSyncItem throws on failure so the item stays queued.
+        const payload = item.payload as { entity: 'listing' | 'offer' | 'fulfillment'; id: string };
+        await processSokoSyncItem(payload);
       } else if (item.type === 'intake_receipt_notification') {
         const payload = item.payload as any;
         if (payload?.normalizedPhone && payload?.messageBody) {

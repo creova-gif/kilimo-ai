@@ -37,7 +37,14 @@ jest.mock('../lib/supabase', () => ({
 }));
 
 import { useSokoStore, type SokoListing } from '../store/useSokoStore';
-import { pushSokoListing, pushSokoOffer, hydrateSoko } from '../lib/soko/sync';
+import { useKilimoStore } from '../store/useKilimoStore';
+import {
+  pushSokoListing,
+  pushSokoOffer,
+  pushSokoFulfillment,
+  hydrateSoko,
+  processSokoSyncItem,
+} from '../lib/soko/sync';
 
 function makeListing(overrides: Partial<SokoListing> = {}): SokoListing {
   return {
@@ -167,5 +174,116 @@ describe('soko sync', () => {
     const hydrated = useSokoStore.getState().listings.find((l) => l.id === 'remote-1');
     expect(hydrated?.sellerName).toBe('Remote Seller');
     expect(hydrated?.source).toBe('user');
+  });
+});
+
+describe('soko offline retry queue', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLimit.mockResolvedValue({ data: [], error: null });
+    useSokoStore.setState({ listings: [], offers: [], fulfillments: [] });
+    useKilimoStore.setState({ syncQueue: [] });
+    mockUpsert.mockResolvedValue({ error: null });
+  });
+
+  function queuedSokoItems() {
+    return useKilimoStore.getState().syncQueue.filter((i) => i.type === 'soko_sync');
+  }
+
+  it('enqueues a deduped soko_sync item when a listing push fails', async () => {
+    const listing = makeListing({ id: 'soko-offline-1' });
+    useSokoStore.setState({ listings: [listing] });
+    mockUpsert.mockResolvedValue({ error: { message: 'network request failed' } });
+
+    const ok = await pushSokoListing(listing.id);
+    expect(ok).toBe(false);
+    expect(queuedSokoItems()).toHaveLength(1);
+    expect(queuedSokoItems()[0].payload).toEqual({ entity: 'listing', id: 'soko-offline-1' });
+
+    // Second failure must not duplicate the queue item.
+    await pushSokoListing(listing.id);
+    expect(queuedSokoItems()).toHaveLength(1);
+  });
+
+  it('does not enqueue for sample listings or missing auth', async () => {
+    const sample = makeListing({ id: 'soko-sample-x', source: 'sample' });
+    useSokoStore.setState({ listings: [sample] });
+    mockUpsert.mockResolvedValue({ error: { message: 'should not be called' } });
+    await pushSokoListing(sample.id);
+    expect(queuedSokoItems()).toHaveLength(0);
+  });
+
+  it('processSokoSyncItem retries the push and throws while it still fails', async () => {
+    const listing = makeListing({ id: 'soko-retry-1' });
+    useSokoStore.setState({ listings: [listing] });
+    mockUpsert.mockResolvedValue({ error: { message: 'still offline' } });
+
+    await expect(
+      processSokoSyncItem({ entity: 'listing', id: 'soko-retry-1' })
+    ).rejects.toThrow('soko_sync failed');
+    // Item remains queued for the next reconnect.
+    expect(queuedSokoItems().length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('processSokoSyncItem succeeds once the push lands', async () => {
+    const listing = makeListing({ id: 'soko-retry-2' });
+    useSokoStore.setState({ listings: [listing] });
+    mockUpsert.mockResolvedValue({ error: null });
+
+    await expect(
+      processSokoSyncItem({ entity: 'listing', id: 'soko-retry-2' })
+    ).resolves.toBeUndefined();
+    expect(mockUpsert).toHaveBeenCalled();
+  });
+
+  it('enqueues fulfillment failures under the fulfillment entity', async () => {
+    const listing = makeListing({ id: 'soko-real-9' });
+    useSokoStore.setState({
+      listings: [listing],
+      offers: [
+        {
+          id: 'offer-9',
+          listingId: 'soko-real-9',
+          listingTitle: 'T',
+          buyerId: 'b',
+          buyerName: 'B',
+          buyerPhone: '',
+          sellerId: USER_ID,
+          sellerName: 'S',
+          offeredPricePerUnit: 1,
+          requestedQty: 1,
+          totalAmount: 1,
+          deliveryMethod: 'pickup',
+          deliveryLocation: 'X',
+          status: 'accepted',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        },
+      ],
+      fulfillments: [
+        {
+          id: 'ful-9',
+          offerId: 'offer-9',
+          listingId: 'soko-real-9',
+          cropOrItemName: 'Pamba',
+          quantity: 5,
+          unit: 'Bale',
+          buyerName: 'B',
+          buyerPhone: '',
+          sellerName: 'S',
+          sellerPhone: '',
+          deliveryLocation: 'X',
+          totalTsh: 250000,
+          currentStep: 'confirmed',
+          stepTimestamps: {},
+          receiptChecksum: 'chk',
+        },
+      ],
+    });
+    mockUpsert.mockResolvedValue({ error: { message: 'timeout' } });
+
+    const ok = await pushSokoFulfillment('ful-9');
+    expect(ok).toBe(false);
+    expect(queuedSokoItems()[0].payload).toEqual({ entity: 'fulfillment', id: 'ful-9' });
   });
 });

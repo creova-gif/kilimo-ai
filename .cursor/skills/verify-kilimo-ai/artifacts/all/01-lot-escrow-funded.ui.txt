@@ -69,13 +69,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-9671
+ORD-TRADE-2026-6002
 ·
 ESCROW FUNDED
 USD
 12,330
 · DDS:
-sha256_0000000030ae53d2
+sha256_00000000316a836d
 Thibitisha Uwasilishaji & Achilia Escrow
 LOT-2026-KIRIN-AB-02
 Kagumoini Coffee Cooperative
