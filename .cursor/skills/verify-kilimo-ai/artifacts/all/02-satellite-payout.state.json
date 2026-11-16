@@ -10,19 +10,19 @@
     "payoutMaxTZS": 1200000,
     "termMonths": 6,
     "status": "claimed",
-    "parametricPolicyId": "POL_1794868025021_4lh7",
-    "statutoryPolicyNumber": "KILIMO-TZ-Q-L7DHZY",
+    "parametricPolicyId": "POL_1794869794558_9xxj",
+    "statutoryPolicyNumber": "KILIMO-TZ-Q-D69FOO",
     "satelliteRiskScore": 60,
     "triggerThresholdMm": 50,
-    "startedAt": "2026-11-16T22:27:05.074Z",
-    "expiresAt": "2027-05-15T22:27:05.074Z",
+    "startedAt": "2026-11-16T22:56:34.573Z",
+    "expiresAt": "2027-05-15T22:56:34.573Z",
     "claimReason": "[ONYESHO] Kizingiti cha mvua ya satelaiti kimevunjwa (34.2mm chini ya 50mm) — dai limewasilishwa kwa ukaguzi, malipo hayajathibitishwa",
     "claimAmountTZS": 1200000
   },
   "alerts": [
     {
       "title": "Sera Imewashwa Kikamilifu",
-      "message": "Nambari ya Sera: KILIMO-TZ-Q-L7DHZY\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
+      "message": "Nambari ya Sera: KILIMO-TZ-Q-D69FOO\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
     },
     {
       "title": "Kagua Satelaiti: ONYESHO LA MFANO",

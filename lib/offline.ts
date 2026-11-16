@@ -4,9 +4,10 @@ import { supabase } from './supabase';
 import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
 import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
-import { syncEnterpriseDelivery } from './enterprise/deliverySync';
-import { processSokoSyncItem } from './soko/sync';
-import { pushCoopMember } from './enterprise/memberSync';
+import { syncEnterpriseDelivery, hydrateEnterpriseDeliveries } from './enterprise/deliverySync';
+import { processSokoSyncItem, hydrateSoko } from './soko/sync';
+import { pushCoopMember, hydrateCoopMembers } from './enterprise/memberSync';
+import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
 export const globalSyncWorker = new ResilientSyncWorker();
 
@@ -40,6 +41,24 @@ export function initializeOfflineManager() {
       // If we just came online, attempt to sync the queue
       if (isOnline && store.syncQueue.length > 0) {
         processSyncQueue();
+      }
+
+      // Re-hydrate server state on reconnect so work recorded by other
+      // clerks/buyers since this device last synced becomes visible.
+      // Skipped entirely for users with no server-backed org (pure
+      // farmer accounts) to avoid pointless RLS-empty queries.
+      if (isOnline) {
+        const hasServerOrg = useEnterpriseStore
+          .getState()
+          .organizations.some((o) => o.source === 'server');
+        void (async () => {
+          // Soko self-guards on auth — farmers may have no ERP org.
+          await hydrateSoko().catch(() => {});
+          if (hasServerOrg) {
+            await hydrateCoopMembers().catch(() => {});
+            await hydrateEnterpriseDeliveries().catch(() => {});
+          }
+        })();
       }
     }
   });

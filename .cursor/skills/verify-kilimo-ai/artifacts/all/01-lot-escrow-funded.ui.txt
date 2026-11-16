@@ -69,13 +69,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-3239
+ORD-TRADE-2026-7929
 ·
 ESCROW FUNDED
 USD
 12,330
 · DDS:
-sha256_000000004b32b8ad
+sha256_000000004f56456d
 Thibitisha Uwasilishaji & Achilia Escrow
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
