@@ -6,7 +6,7 @@
  *   2. Operator carrier resolution (Safaricom M-Pesa vs Airtel Money vs MTN MoMo vs Vodacom M-Pesa).
  *   3. Fee deduction math and net amount calculation per telco pricing tiers.
  *   4. Amount preset selection (100% full, 50% half, 25% quarter, and custom amount).
- *   5. Supervisor 4-digit PIN confirmation lock and successful payment dispatch.
+ *   5. Payment dispatch queues a gateway record with idempotency key and honest queued status.
  *   6. Circuit breaker warning display when single transaction or daily cap is exceeded.
  *   7. Offline outbox queueing fallback with Swahili status message.
  *   8. Integration with fast intake weighbridge screen (app/enterprise/fast-intake.tsx).
@@ -188,11 +188,11 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     expect(getByTestId('breakdown-net-amount').props.children).toContain('5,445');
   });
 
-  test('validates supervisor PIN authorization and dispatches payment successfully', async () => {
+  test('dispatches payment and shows honest queued status', async () => {
     const handleClose = jest.fn();
     const handleDispatched = jest.fn();
 
-    const { getByTestId, queryByTestId, getByText } = render(
+    const { getByTestId, getByText } = render(
       <MobileMoneyPayoutModal
         visible={true}
         onClose={handleClose}
@@ -204,22 +204,7 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
       />
     );
 
-    const pinInput = getByTestId('supervisor-pin-input');
     const dispatchBtn = getByTestId('dispatch-payout-button');
-
-    // Try without PIN
-    fireEvent.press(dispatchBtn);
-    expect(getByTestId('supervisor-pin-error')).toBeTruthy();
-    expect(queryByTestId('payout-success-banner')).toBeNull();
-
-    // Try with incorrect PIN
-    fireEvent.changeText(pinInput, '9999');
-    fireEvent.press(dispatchBtn);
-    expect(getByTestId('supervisor-pin-error')).toBeTruthy();
-    expect(queryByTestId('payout-success-banner')).toBeNull();
-
-    // Enter correct supervisor PIN (1234)
-    fireEvent.changeText(pinInput, '1234');
     fireEvent.press(dispatchBtn);
 
     // Expect success banner to be displayed
@@ -288,10 +273,7 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
       />
     );
 
-    const pinInput = getByTestId('supervisor-pin-input');
     const dispatchBtn = getByTestId('dispatch-payout-button');
-
-    fireEvent.changeText(pinInput, '1234');
     fireEvent.press(dispatchBtn);
 
     await waitFor(() => {
@@ -347,11 +329,9 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     // Payout modal should open
     await waitFor(() => {
       expect(getByTestId('farmer-phone-input')).toBeTruthy();
-      expect(getByTestId('supervisor-pin-input')).toBeTruthy();
     });
 
-    // Enter supervisor PIN and dispatch
-    fireEvent.changeText(getByTestId('supervisor-pin-input'), '1234');
+    // Dispatch payout (no PIN gate — gateway integration pending)
     fireEvent.press(getByTestId('dispatch-payout-button'));
 
     // Check success banner in payout modal
@@ -366,7 +346,7 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     await waitFor(() => {
       expect(queryByTestId('payout-success-banner')).toBeNull();
       expect(getByText(/Hali ya M-Pesa \/ MoMo:/)).toBeTruthy();
-      expect(getByText(/Imelipwa/)).toBeTruthy();
+      expect(getByText(/Inasubiri uthibitisho/)).toBeTruthy();
     });
   });
 });

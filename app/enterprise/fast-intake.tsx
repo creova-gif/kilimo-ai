@@ -747,7 +747,7 @@ export default function FastIntakeScreen() {
                     <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya M-Pesa / MoMo:</Text>
                     <Text style={[styles.receiptRowVal, { color: '#10B981', fontWeight: '800' }]}>
                       {payoutRecord.status === 'DISPATCHED'
-                        ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                        ? `Inasubiri uthibitisho wa gateway (KES ${payoutRecord.netDisbursed.toLocaleString()})`
                         : 'Imehifadhiwa Nje ya Mtandao'}
                     </Text>
                   </View>
@@ -779,7 +779,7 @@ export default function FastIntakeScreen() {
                   ]}
                 >
                   {payoutRecord
-                    ? `Malipo ya M-Pesa Yametumwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                    ? `Oda ya Malipo Imesajiliwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
                     : 'Lipa kwa M-Pesa / MoMo'}
                 </Text>
               </TouchableOpacity>

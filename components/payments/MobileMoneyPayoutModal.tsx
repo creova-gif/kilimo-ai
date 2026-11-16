@@ -7,7 +7,6 @@
  * - Real-time telco operator resolution (Safaricom M-Pesa, Airtel Money, Vodacom M-Pesa, MTN MoMo)
  * - Transparent tiered carrier fee breakdown (Gross Advance, Carrier Fee, Net to Farmer)
  * - Single-tap advance percentage presets (100% Full, 50%, 25%, Custom amount)
- * - 4-Digit Supervisor PIN security lock to authorize disbursements
  * - Unified Sub-Saharan gateway queueing with circuit breaker protection
  * - Offline-first outbox fallback: "Imehifadhiwa Nje ya Mtandao — Itatumwa Mtandao Ukirudi"
  * - Cryptographic idempotency key generation and SMS/WhatsApp receipt notification badges
@@ -31,7 +30,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Zap,
-  Lock,
   Phone,
   ArrowRight,
   MessageSquare,
@@ -218,8 +216,6 @@ export function MobileMoneyPayoutModal({
   const [selectedPreset, setSelectedPreset] = useState<PresetOption>('100%');
   const [customAmountText, setCustomAmountText] = useState('');
   const [amount, setAmount] = useState(0);
-  const [supervisorPin, setSupervisorPin] = useState('');
-  const [pinError, setPinError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [payoutResult, setPayoutResult] = useState<B2CPaymentRecord | null>(null);
   const [offlineStatusText, setOfflineStatusText] = useState<string | null>(null);
@@ -233,8 +229,6 @@ export function MobileMoneyPayoutModal({
       setSelectedPreset('100%');
       setAmount(maxAdv);
       setCustomAmountText(maxAdv.toString());
-      setSupervisorPin('');
-      setPinError(null);
       setIsSubmitting(false);
       setPayoutResult(null);
       setOfflineStatusText(null);
@@ -336,24 +330,6 @@ export function MobileMoneyPayoutModal({
       return;
     }
 
-    // Validate Supervisor PIN (simulated 4-digit PIN lock: supervisor master PIN is '1234')
-    if (!supervisorPin || supervisorPin.length !== 4) {
-      setPinError(language === 'sw' ? 'Weka PIN ya msimamizi yenye tarakimu 4.' : 'Enter a 4-digit supervisor PIN.');
-      if (Platform.OS !== 'web') {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      }
-      return;
-    }
-
-    if (supervisorPin !== '1234') {
-      setPinError(language === 'sw' ? 'PIN isiyo sahihi ya msimamizi. (Tumia 1234).' : 'Invalid supervisor PIN. (Use 1234).');
-      if (Platform.OS !== 'web') {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-      return;
-    }
-
-    setPinError(null);
     setIsSubmitting(true);
     setCircuitBreakerError(null);
 
@@ -506,8 +482,8 @@ export function MobileMoneyPayoutModal({
                       ? 'Malipo Yamehifadhiwa Nje ya Mtandao'
                       : 'Payout Queued Offline'
                     : language === 'sw'
-                    ? 'Malipo Yametumwa Kikamilifu!'
-                    : 'Payout Dispatched Successfully!'}
+                    ? 'Malipo yamewekwa kwenye foleni'
+                    : 'Payout Queued for Dispatch'}
                 </Text>
 
                 {/* Offline Status or Online Status */}
@@ -520,7 +496,9 @@ export function MobileMoneyPayoutModal({
                   <View style={[styles.onlineStatusBadge, { backgroundColor: colors.primaryLight }]} testID="online-status-badge">
                     <Check size={14} color={colors.primary} />
                     <Text style={[styles.onlineStatusText, { color: colors.primary }]}>
-                      {language === 'sw' ? 'Imetumwa Kikamilifu kwa Mtandao' : 'Dispatched to Telco Gateway'}
+                      {language === 'sw'
+                        ? 'Inasubiri uthibitisho wa gateway ya simu'
+                        : 'Awaiting telco gateway confirmation'}
                     </Text>
                   </View>
                 )}
@@ -545,8 +523,8 @@ export function MobileMoneyPayoutModal({
                   <MessageSquare size={16} color="#00A859" />
                   <Text style={[styles.notificationBadgeText, { color: colors.text }]}>
                     {language === 'sw'
-                      ? `Arifa ya SMS & WhatsApp imetumwa kwa ${payoutResult.normalizedMsisdn}`
-                      : `Instant SMS & WhatsApp notification dispatched to +${payoutResult.normalizedMsisdn}`}
+                      ? 'Arifa ya malipo itatumwa baada ya uthibitisho wa gateway. Risiti ya SMS tayari imetumwa wakati wa kupokea mazao.'
+                      : 'Payout SMS alert will be sent after gateway confirmation. Delivery receipt SMS was already sent at intake.'}
                   </Text>
                 </View>
 
@@ -829,50 +807,6 @@ export function MobileMoneyPayoutModal({
                   </View>
                 )}
 
-                {/* Supervisor 4-Digit PIN Security Lock */}
-                <View style={styles.sectionWrap}>
-                  <View style={styles.pinHeaderRow}>
-                    <Lock size={15} color={colors.primary} />
-                    <Text style={[styles.pinSectionTitle, { color: colors.text }]}>
-                      {language === 'sw' ? 'PIN ya Msimamizi (Idhinisha)' : 'Supervisor Authorization PIN'}
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.pinInputRow,
-                      {
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F3F4F6',
-                        borderColor: pinError ? '#DC2626' : colors.border,
-                      },
-                    ]}
-                  >
-                    <TextInput
-                      style={[styles.pinTextInput, { color: colors.text }]}
-                      value={supervisorPin}
-                      onChangeText={(val) => {
-                        setSupervisorPin(val.slice(0, 4));
-                        if (pinError) setPinError(null);
-                      }}
-                      placeholder="••••"
-                      placeholderTextColor={colors.textMute}
-                      keyboardType="numeric"
-                      secureTextEntry={true}
-                      maxLength={4}
-                      testID="supervisor-pin-input"
-                    />
-                    <Text style={[styles.pinHelpText, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'PIN: 1234' : 'Supervisor PIN (1234)'}
-                    </Text>
-                  </View>
-
-                  {pinError && (
-                    <Text style={styles.pinErrorText} testID="supervisor-pin-error">
-                      {pinError}
-                    </Text>
-                  )}
-                </View>
-
                 {/* Dispatch Button */}
                 <TouchableOpacity
                   style={[
@@ -1134,40 +1068,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#B91C1C',
     marginTop: 2,
-  },
-  pinHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  pinSectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  pinInputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 46,
-  },
-  pinTextInput: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '900',
-    letterSpacing: 8,
-    paddingVertical: 8,
-  },
-  pinHelpText: {
-    fontSize: 12,
-  },
-  pinErrorText: {
-    color: '#DC2626',
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 4,
   },
   primaryActionBtn: {
     flexDirection: 'row',
