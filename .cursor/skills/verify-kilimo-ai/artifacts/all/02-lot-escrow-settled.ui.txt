@@ -3,7 +3,7 @@ Dormans
 Shehena za Kahawa
 Ufuatiliaji wa EUDR & Mauzo ya Nje
 Utii Kamili wa EUDR (Sheria 2023/1115)
-Shehena zote zimeunganishwa na viwianishi vya satelaiti (GPS polygons) na ukaguzi wa kutokata misitu.
+Kila shehena ina rejea ya GPS polygon na rekodi ya ukaguzi wa kutokata misitu. Shehena za mfano zimewekwa alama "sample".
 Magunia (60kg)
 90
 5,400
@@ -40,6 +40,7 @@ LOT-2026-NYERI-AA-01
 Othaya Farmers Cooperative Society
 ·
 Gatugi Wet Mill Station
+· sample
 READY FOR EXPORT
 Grade
 AA
@@ -59,7 +60,7 @@ Unyevu
 10.8
 %
 KE-NYE-GAT-092
-EUDR Verified
+EUDR Verified · sample
 Centroid:
 -0.5528
 ° S,
@@ -68,17 +69,18 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-9304
+ORD-TRADE-2026-3077
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_000000006b36c249
+sha256_00000000576d339c
 LOT-2026-KIRIN-AB-02
 Kagumoini Coffee Cooperative
 ·
 Kagumoini Wet Mill
+· sample
 CUPPED
 Grade
 AB
@@ -98,7 +100,7 @@ Unyevu
 11.2
 %
 KE-KIR-KAG-041
-EUDR Verified
+EUDR Verified · sample
 Centroid:
 -0.4981
 ° S,
@@ -112,6 +114,7 @@ LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·
 Gatugi Wet Mill Station
+· sample
 PROCESSING
 Grade
 PB
@@ -131,7 +134,7 @@ Unyevu
 10.5
 %
 KE-NYE-GAT-095
-EUDR Verified
+EUDR Verified · sample
 Centroid:
 -0.5541
 ° S,

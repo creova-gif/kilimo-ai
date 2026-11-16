@@ -15,7 +15,7 @@ Enterprise Cooperative ERP lets a cooperative general manager or agronomist over
 - Open the Enterprise Cooperative ERP Command Center at route `/enterprise`.
 - Tap the `Agronomy` tab in the navigation bar.
 - Tap `Tazama Zabuni` on the `COOPERATIVE BULK PROCUREMENT TENDER` card to open the Bulk Fertilizer Tender modal.
-- Tap `Tuma WhatsApp PO` to dispatch the bulk tender PO to `Arusha Kilimo-Pembejeo Hub Ltd`.
+- Tap `Sajili PO kwa Muuzaji` to record the bulk tender PO with `Arusha Kilimo-Pembejeo Hub Ltd` (WhatsApp dispatch pending).
 - Tap `Hamisha Muuzaji Mbadala (SLA 90m)` to cascade the timed-out PO to `Moshi Kilimanjaro Farmers Hub Ltd`.
 - Tap `Thibitisha OTP (<otp>) & Kamilisha Zabuni` to verify the 6-digit OTP upon warehouse delivery.
 
@@ -26,8 +26,8 @@ Preconditions:
 - `control-kilimo doctor` reports `"ok":true`.
 - `useEnterpriseStore.getState()` contains the default seeded cooperative organizations, soil telemetry records, and member rosters.
 
-- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature enterprise-coop-erp --run-id verify_coop`. The harness mounts `app/enterprise/index.tsx`, navigates to `Agronomy`, opens the bulk tender modal (`Tazama Zabuni`), dispatches the WhatsApp PO (`Tuma WhatsApp PO`), triggers the 90m SLA auto-cascade (`Hamisha Muuzaji Mbadala (SLA 90m)`), and verifies the 6-digit OTP (`Thibitisha OTP (...) & Kamilisha Zabuni`).
-- **Inspect WhatsApp PO dispatch proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/enterprise-coop-erp/01-coop-tender-dispatched.ui.txt` and `01-coop-tender-dispatched.state.json`. Confirm `✓ WhatsApp PO Dispatched: PO-TZ-... -> Arusha Kilimo-Pembejeo Hub Ltd`.
+- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature enterprise-coop-erp --run-id verify_coop`. The harness mounts `app/enterprise/index.tsx`, navigates to `Agronomy`, opens the bulk tender modal (`Tazama Zabuni`), records the PO (`Sajili PO kwa Muuzaji`), triggers the 90m SLA auto-cascade (`Hamisha Muuzaji Mbadala (SLA 90m)`), and verifies the 6-digit OTP (`Thibitisha OTP (...) & Kamilisha Zabuni`).
+- **Inspect WhatsApp PO dispatch proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/enterprise-coop-erp/01-coop-tender-dispatched.ui.txt` and `01-coop-tender-dispatched.state.json`. Confirm `✓ PO Imerekodiwa: PO-TZ-... -> Arusha Kilimo-Pembejeo Hub Ltd` and that the banner notes WhatsApp dispatch is pending.
 - **Inspect 90m SLA auto-cascade proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/enterprise-coop-erp/02-coop-tender-cascaded.ui.txt` and `02-coop-tender-cascaded.state.json`. Confirm `⚡ 90m SLA Auto-Cascaded: PO-TZ-... -> Moshi Kilimanjaro Farmers Hub Ltd`.
 - **Inspect OTP fulfillment proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/enterprise-coop-erp/03-coop-tender-fulfilled.ui.txt` and `03-coop-tender-fulfilled.state.json`. Confirm `✓ Tender Fulfilled & OTP Verified: PO-TZ-... · Moshi Kilimanjaro Farmers Hub Ltd`.
 

@@ -123,8 +123,8 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
       expect(screen.getByText('Agiza Pembejeo')).toBeTruthy();
       expect(screen.getByText('YARA Mila Power 50kg (NPK Planting)')).toBeTruthy();
 
-      // 4. Submit WhatsApp PO
-      fireEvent.press(screen.getByText('Tuma kwa WhatsApp'));
+      // 4. Submit order (recorded locally — WhatsApp dispatch not connected)
+      fireEvent.press(screen.getByText('Thibitisha Agizo'));
 
       await waitFor(() => {
         expect(useFarmDataStore.getState().orders).toHaveLength(1);
@@ -194,8 +194,8 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
       fireEvent.press(screen.getByText('Continue'));
       fireEvent.press(screen.getByText('Continue'));
 
-      // 3. Submit & Pay on Step 3
-      fireEvent.press(screen.getByText(/Thibitisha Malipo|Submit & Pay/));
+      // 3. Submit application on Step 3 (premium payment not yet connected)
+      fireEvent.press(screen.getByText(/Wasilisha Ombi|Submit Application/));
 
       await waitFor(() => {
         const activePolicies = useFarmDataStore
@@ -231,7 +231,11 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
       const claimedPolicy = useFarmDataStore
         .getState()
         .insurance.find((p) => p.id === activePolicy.id)!;
-      expect(claimedPolicy.payoutTxId).toMatch(/^PWPY-/);
+      // Demo satellite check files a claim for review — it must NOT carry a
+      // payout transaction id, since no provider payout was dispatched.
+      expect(claimedPolicy.status).toBe('claimed');
+      expect(claimedPolicy.payoutTxId).toBeUndefined();
+      expect(claimedPolicy.claimReason).toContain('ONYESHO');
 
       writeProofArtifact('02-satellite-payout.ui.txt', collectVisibleStrings(screen.toJSON()).join('\n'));
       writeProofArtifact('02-satellite-payout.state.json', {
@@ -304,17 +308,17 @@ describe('Kilimo AI Verification Skill Harness (control-kilimo)', () => {
 
       // 2. Open Bulk Fertilizer Tender modal
       fireEvent.press(screen.getByText('Tazama Zabuni'));
-      expect(screen.getByText('Tuma WhatsApp PO')).toBeTruthy();
+      expect(screen.getByText('Sajili PO kwa Muuzaji')).toBeTruthy();
 
-      // 3. Dispatch WhatsApp PO to primary Arusha agro-dealer
-      fireEvent.press(screen.getByText('Tuma WhatsApp PO'));
+      // 3. Record PO with primary Arusha agro-dealer (WhatsApp pending)
+      fireEvent.press(screen.getByText('Sajili PO kwa Muuzaji'));
 
       await waitFor(() => {
-        expect(screen.getByText(/✓ WhatsApp PO Dispatched: PO-TZ-/)).toBeTruthy();
+        expect(screen.getByText(/✓ PO Imerekodiwa: PO-TZ-/)).toBeTruthy();
       });
 
       const dispatchedBanner = collectVisibleStrings(screen.toJSON()).find((s) =>
-        s.includes('✓ WhatsApp PO Dispatched:')
+        s.includes('✓ PO Imerekodiwa:')
       )!;
       writeProofArtifact(
         '01-coop-tender-dispatched.ui.txt',

@@ -10,24 +10,23 @@
     "payoutMaxTZS": 1200000,
     "termMonths": 6,
     "status": "claimed",
-    "parametricPolicyId": "POL_1794822426224_vcsw",
-    "statutoryPolicyNumber": "KILIMO-TZ-Q-F82YA6",
+    "parametricPolicyId": "POL_1794860605806_92oh",
+    "statutoryPolicyNumber": "KILIMO-TZ-Q-ZPTE0R",
     "satelliteRiskScore": 60,
     "triggerThresholdMm": 50,
-    "startedAt": "2026-11-16T09:47:06.249Z",
-    "expiresAt": "2027-05-15T09:47:06.249Z",
-    "claimReason": "Kizingiti cha mvua ya satelaiti kimevunjwa (34.2mm chini ya 50mm)",
-    "claimAmountTZS": 1200000,
-    "payoutTxId": "PWPY-MWJ2XJGP"
+    "startedAt": "2026-11-16T20:23:25.815Z",
+    "expiresAt": "2027-05-15T20:23:25.815Z",
+    "claimReason": "[ONYESHO] Kizingiti cha mvua ya satelaiti kimevunjwa (34.2mm chini ya 50mm) — dai limewasilishwa kwa ukaguzi, malipo hayajathibitishwa",
+    "claimAmountTZS": 1200000
   },
   "alerts": [
     {
       "title": "Sera Imewashwa Kikamilifu",
-      "message": "Nambari ya Sera: KILIMO-TZ-Q-F82YA6\nMalipo: MPESA-BIMA-MWJ2XJEX\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
+      "message": "Nambari ya Sera: KILIMO-TZ-Q-ZPTE0R\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
     },
     {
-      "title": "Satelaiti: Ukame Umethibitishwa!",
-      "message": "Satelaiti ya CHIRPS imepima mvua ya 34.2mm katika shamba lako (kizingiti cha hatari: <50mm).\n\nFidia ya haraka ya TZS 1,200,000 imelipwa kupitia PawaPay (M-Pesa).\nMuamala: PWPY-MWJ2XJGP"
+      "title": "Kagua Satelaiti: ONYESHO LA MFANO",
+      "message": "Hii ni onyesho la mfano — hakuna data halisi ya CHIRPS bado. Kipimo cha mfano (34.2mm) kipo chini ya kizingiti (50mm).\n\nDai limewekwa kwa ukaguzi wa fidia ya TZS 1,200,000. Malipo BADO hayajatumwa — yatathibitishwa na mshikaji wa bima."
     }
   ]
 }

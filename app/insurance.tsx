@@ -237,8 +237,10 @@ export default function InsuranceScreen() {
         },
       });
 
-      const mpesaTx = `MPESA-BIMA-${Date.now().toString(36).toUpperCase()}`;
-      const activePolicy = gateway.activatePolicy(parametricPolicy.policyId, mpesaTx);
+      // No real CHIRPS/partner feed is connected — this is a demonstration
+      // evaluation only. The reference is explicitly non-payment so nothing
+      // downstream can mistake it for a settled M-Pesa premium.
+      const activePolicy = gateway.activatePolicy(parametricPolicy.policyId, 'PREMIUM-PENDING');
 
       enroll(selectedEnrollPolicy.id, {
         product: selectedEnrollPolicy.product,
@@ -259,8 +261,8 @@ export default function InsuranceScreen() {
       Alert.alert(
         language === 'sw' ? 'Sera Imewashwa Kikamilifu' : 'Policy Officially Active',
         language === 'sw'
-          ? `Nambari ya Sera: ${activePolicy.policyNumber}\nMalipo: ${mpesaTx}\nKizingiti cha mvua: <${activePolicy.triggerThreshold}mm (CHIRPS).\nUko chini ya bima ya ${selectedEnrollPolicy.provider}.`
-          : `Policy Number: ${activePolicy.policyNumber}\nPayment Ref: ${mpesaTx}\nRainfall Trigger: <${activePolicy.triggerThreshold}mm (CHIRPS Satellite).\nCovered by ${selectedEnrollPolicy.provider}.`
+          ? `Nambari ya Sera: ${activePolicy.policyNumber}\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <${activePolicy.triggerThreshold}mm (CHIRPS).\nUko chini ya bima ya ${selectedEnrollPolicy.provider}.`
+          : `Policy Number: ${activePolicy.policyNumber}\nPremium payment is not yet confirmed — an M-Pesa payment request will be sent to complete activation.\nRainfall Trigger: <${activePolicy.triggerThreshold}mm (CHIRPS Satellite).\nCovered by ${selectedEnrollPolicy.provider}.`
       );
     } catch (err: any) {
       setLoadingEnroll(false);
@@ -273,8 +275,10 @@ export default function InsuranceScreen() {
     setEvaluatingPolicyId(p.id);
 
     try {
-      // Simulate real satellite observation ingest from CHIRPS 5km grid
-      // For demonstration of automated parametric payout, rainfall is 34.2mm (< 50mm trigger)
+      // Demonstration evaluation only — no live CHIRPS/partner feed is
+      // connected, so the observed value is a fixed sample and no payout is
+      // dispatched. A breached trigger files a claim for review; it does
+      // NOT mark any money as paid.
       const simulatedRainfallMm = 34.2;
       const policyIdToEvaluate = p.parametricPolicyId || p.id;
 
@@ -311,27 +315,27 @@ export default function InsuranceScreen() {
       setEvaluatingPolicyId(null);
 
       if (evalResult.triggerBreached) {
-        const payoutTx = `PWPY-${Date.now().toString(36).toUpperCase()}`;
-        gateway.settleClaimPayout(evalResult.policy.policyId, payoutTx);
+        // Claim recorded for adjuster/partner review. payoutTxId is omitted
+        // on purpose: no provider payout has been dispatched, so the UI must
+        // not show a "Disbursed via PawaPay" reference.
         fileClaim(
           p.id,
-          `Kizingiti cha mvua ya satelaiti kimevunjwa (${simulatedRainfallMm}mm chini ya ${evalResult.policy.triggerThreshold}mm)`,
-          p.payoutMaxTZS,
-          payoutTx
+          `[ONYESHO] Kizingiti cha mvua ya satelaiti kimevunjwa (${simulatedRainfallMm}mm chini ya ${evalResult.policy.triggerThreshold}mm) — dai limewasilishwa kwa ukaguzi, malipo hayajathibitishwa`,
+          p.payoutMaxTZS
         );
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         Alert.alert(
-          language === 'sw' ? 'Satelaiti: Ukame Umethibitishwa!' : 'Satellite: Drought Confirmed!',
+          language === 'sw' ? 'Kagua Satelaiti: ONYESHO LA MFANO' : 'Satellite Check: DEMO',
           language === 'sw'
-            ? `Satelaiti ya CHIRPS imepima mvua ya ${simulatedRainfallMm}mm katika shamba lako (kizingiti cha hatari: <${evalResult.policy.triggerThreshold}mm).\n\nFidia ya haraka ya TZS ${fmt(p.payoutMaxTZS)} imelipwa kupitia PawaPay (M-Pesa).\nMuamala: ${payoutTx}`
-            : `CHIRPS satellite recorded ${simulatedRainfallMm}mm rainfall over your plot (trigger threshold: <${evalResult.policy.triggerThreshold}mm).\n\nAutomated parametric payout of TZS ${fmt(p.payoutMaxTZS)} disbursed via PawaPay (M-Pesa).\nTx Ref: ${payoutTx}`
+            ? `Hii ni onyesho la mfano — hakuna data halisi ya CHIRPS bado. Kipimo cha mfano (${simulatedRainfallMm}mm) kipo chini ya kizingiti (${evalResult.policy.triggerThreshold}mm).\n\nDai limewekwa kwa ukaguzi wa fidia ya TZS ${fmt(p.payoutMaxTZS)}. Malipo BADO hayajatumwa — yatathibitishwa na mshikaji wa bima.`
+            : `This is a demonstration — no live CHIRPS feed is connected yet. The sample reading (${simulatedRainfallMm}mm) is below the trigger (${evalResult.policy.triggerThreshold}mm).\n\nA claim for TZS ${fmt(p.payoutMaxTZS)} has been filed for review. NO payout has been dispatched — it requires insurer confirmation.`
         );
       } else {
         Alert.alert(
-          language === 'sw' ? 'Hali ya Hewa ya Satelaiti: Salama' : 'Satellite Weather: Normal',
+          language === 'sw' ? 'Hali ya Hewa ya Satelaiti: ONYESHO' : 'Satellite Weather: DEMO',
           language === 'sw'
-            ? `Kipimo cha mvua ni ${simulatedRainfallMm}mm, kipo juu ya kizingiti cha ukame (${evalResult.policy.triggerThreshold}mm). Bima yako inaendelea kukulinda.`
-            : `Observed rainfall is ${simulatedRainfallMm}mm, above the trigger threshold (${evalResult.policy.triggerThreshold}mm). Your crop remains insured.`
+            ? `Onyesho la mfano: kipimo (${simulatedRainfallMm}mm) kipo juu ya kizingiti (${evalResult.policy.triggerThreshold}mm). Bima inaendelea. Hakuna data halisi ya satelaiti.`
+            : `Demo reading: ${simulatedRainfallMm}mm is above the trigger threshold (${evalResult.policy.triggerThreshold}mm). Cover continues. No live satellite data is connected.`
         );
       }
     } catch (err: any) {
@@ -1134,8 +1138,8 @@ export default function InsuranceScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={
                       language === 'sw'
-                        ? 'Thibitisha malipo na utume'
-                        : 'Confirm payment and submit'
+                        ? 'Thibitisha na wasilisha ombi'
+                        : 'Confirm and submit application'
                     }
                   >
                     {loadingEnroll ? (
@@ -1143,7 +1147,7 @@ export default function InsuranceScreen() {
                     ) : (
                       <>
                         <Text style={s.modalPriBtnText}>
-                          {language === 'sw' ? 'Thibitisha Malipo' : 'Submit & Pay'}
+                          {language === 'sw' ? 'Wasilisha Ombi' : 'Submit Application'}
                         </Text>
                         <Check size={16} color="#000" />
                       </>

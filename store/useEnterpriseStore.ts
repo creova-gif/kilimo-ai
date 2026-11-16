@@ -1723,7 +1723,7 @@ ${polygonPoints}
         const farmerCheckoffDepositKes = totalWholesaleCostKes - saccoCreditAdvanceRequiredKes;
 
         return {
-          tenderId: `TND-${targetOrgId}-${Date.now().toString(36).toUpperCase()}`,
+          tenderId: `TND-${org?.code || targetOrgId}-${Date.now().toString(36).toUpperCase()}`,
           coopOrgId: targetOrgId,
           coopName,
           generatedDate: new Date().toISOString().split('T')[0],

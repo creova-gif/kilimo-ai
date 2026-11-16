@@ -1681,7 +1681,7 @@ export default function EnterpriseSaaSWebScreen() {
                       ? `✓ Tender Fulfilled & OTP Verified: ${dispatchedTenderPo.poNumber} · ${dispatchedTenderPo.dealerName}`
                       : dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
                         ? `⚡ 90m SLA Auto-Cascaded: ${dispatchedTenderPo.poNumber} → ${dispatchedTenderPo.dealerName} (OTP: ${dispatchedTenderPo.otp})`
-                        : `✓ WhatsApp PO Dispatched: ${dispatchedTenderPo.poNumber} → ${dispatchedTenderPo.dealerName} (OTP: ${dispatchedTenderPo.otp})`}
+                        : `✓ PO Imerekodiwa: ${dispatchedTenderPo.poNumber} → ${dispatchedTenderPo.dealerName} (OTP: ${dispatchedTenderPo.otp}) — usambazaji wa WhatsApp unasubiri`}
                   </Text>
 
                   {dispatchedTenderPo.status !== 'FULFILLED' && (
@@ -1736,7 +1736,7 @@ export default function EnterpriseSaaSWebScreen() {
                   onPress={handleDispatchCooperativeTenderPo}
                 >
                   <Zap size={16} color="#080A08" />
-                  <Text style={styles.tenderShareBtnText}>Tuma WhatsApp PO</Text>
+                  <Text style={styles.tenderShareBtnText}>Sajili PO kwa Muuzaji</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

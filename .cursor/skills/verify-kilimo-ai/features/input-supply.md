@@ -1,6 +1,6 @@
 # Input Supply & WhatsApp PO Dispatch
 
-Input Supply lets a farmer or cooperative clerk browse verified regional agro-dealers (`YARA East Africa`, `East African Seed Co.`, `Bayer CropScience`), dispatch a structured purchase order via WhatsApp Business Cloud API, receive a 6-digit pickup OTP code, and confirm depot collection.
+Input Supply lets a farmer or cooperative clerk browse verified regional agro-dealers (`YARA East Africa`, `East African Seed Co.`, `Bayer CropScience`), record a structured purchase order locally (WhatsApp dispatch pending), receive a 6-digit pickup OTP code, and confirm depot collection.
 
 ## Sub-features
 
@@ -13,8 +13,8 @@ Input Supply lets a farmer or cooperative clerk browse verified regional agro-de
 ## How to get to it (user POV)
 
 - Open the `Hifadhi ya Pembejeo` screen at route `/input-supply` from the Features Hub (`app/features.tsx`).
-- Tap `Agiza Sampuli` on any verified supplier card to open the WhatsApp PO sheet.
-- Tap `Tuma kwa WhatsApp` inside the modal to dispatch the order.
+- Tap `Agiza Sampuli` on any verified supplier card to open the order sheet.
+- Tap `Thibitisha Agizo` inside the modal to record the order (WhatsApp dispatch is not yet connected — the PO is stored locally with its OTP).
 - Tap `Thibitisha Kuchukua Dukani (Weka OTP)` on the active order card and choose `Ndiyo, Nimechukua` in the confirmation dialog.
 
 ## Driving it with control-kilimo
@@ -25,9 +25,9 @@ Preconditions:
 - `useKilimoStore.getState().agroId.role` is `'commercial_farmer'` or `'farmer'` (`input_supply` is gated in `lib/access.tsx`).
 - `useFarmDataStore.getState().orders` is empty (`[]`).
 
-- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature input-supply --run-id verify_supply`. The harness mounts `app/input-supply.tsx`, presses `Agiza Sampuli` on `YARA East Africa`, selects `YARA Mila Power 50kg (NPK Planting)`, and presses `Tuma kwa WhatsApp`.
-- **Inspect dispatched PO state.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.state.json`. Confirm `order.poNumber` matches `^PO-TZ-2026-\d{4}$`, `order.pickupVerificationCode` matches `^\d{6}$`, `order.status` is `"placed"`, and `notifications[0].title` is `"Agizo Limetumwa kwa WhatsApp"`.
-- **Inspect dispatched UI snapshot.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.ui.txt`. Confirm the screen renders `NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)`, `WhatsApp Cloud API`, and the 6-digit OTP code.
+- **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature input-supply --run-id verify_supply`. The harness mounts `app/input-supply.tsx`, presses `Agiza Sampuli` on `YARA East Africa`, selects `YARA Mila Power 50kg (NPK Planting)`, and presses `Thibitisha Agizo`.
+- **Inspect dispatched PO state.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.state.json`. Confirm `order.poNumber` matches `^PO-TZ-2026-\d{4}$`, `order.pickupVerificationCode` matches `^\d{6}$`, `order.status` is `"placed"`, and `notifications[0].title` is `"Agizo Limehifadhiwa"`.
+- **Inspect dispatched UI snapshot.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/01-po-dispatched.ui.txt`. Confirm the screen renders `NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)`, the `PO RECORDED` badge, and the 6-digit OTP code.
 - **Confirm OTP depot collection.** The harness presses `Thibitisha Kuchukua Dukani (Weka OTP)` and confirms `Ndiyo, Nimechukua` in the alert dialog.
 - **Inspect delivered proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/input-supply/02-po-delivered.state.json` and `02-po-delivered.ui.txt`. Confirm `order.status` is `"delivered"` and the UI displays `Historia ya Uwasilishaji` and `Imefika`.
 

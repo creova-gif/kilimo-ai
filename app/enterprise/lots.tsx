@@ -191,6 +191,15 @@ export default function EnterpriseLotsScreen() {
     return lots.filter((l) => l.status === selectedStatusFilter);
   }, [lots, selectedStatusFilter]);
 
+  // Lots referencing only seed orgs are sample data — mark them so "EUDR
+  // Verified" is never mistaken for a real regulatory assessment.
+  const serverOrgIds = useMemo(
+    () => new Set(organizations.filter((o) => o.source === 'server').map((o) => o.id)),
+    [organizations]
+  );
+  const isDemoLot = (lot: SourcedLot) =>
+    !serverOrgIds.has(lot.coopOrgId) && !serverOrgIds.has(lot.exporterOrgId);
+
   const handleExportTracesXml = (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     try {
@@ -318,8 +327,8 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
               </Text>
               <Text style={[styles.eudrBannerDesc, { color: colors.textMute }]}>
                 {language === 'sw'
-                  ? 'Shehena zote zimeunganishwa na viwianishi vya satelaiti (GPS polygons) na ukaguzi wa kutokata misitu.'
-                  : 'All export lots link to verified farm GPS polygons, satellite canopy logs, and tamper-proof custody hashes.'}
+                  ? 'Kila shehena ina rejea ya GPS polygon na rekodi ya ukaguzi wa kutokata misitu. Shehena za mfano zimewekwa alama "sample".'
+                  : 'Each lot carries a GPS polygon reference and deforestation assessment record. Sample lots are marked "sample".'}
               </Text>
             </View>
           </View>
@@ -443,6 +452,7 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     </Text>
                     <Text style={[styles.lotOriginSub, { color: colors.textMute }]}>
                       {lot.coopName} · {lot.wetMillName}
+                      {isDemoLot(lot) ? ' · sample' : ''}
                     </Text>
                   </View>
 
@@ -551,8 +561,17 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                       </Text>
                     </View>
                     <View style={styles.eudrStatusTag}>
-                      <CheckCircle2 size={12} color="#22d15a" />
-                      <Text style={styles.eudrStatusTagText}>EUDR Verified</Text>
+                      <CheckCircle2
+                        size={12}
+                        color={lot.eudrLocation.verifiedDeforestationFree ? '#22d15a' : '#f59e0b'}
+                      />
+                      <Text style={styles.eudrStatusTagText}>
+                        {lot.eudrLocation.verifiedDeforestationFree
+                          ? isDemoLot(lot)
+                            ? 'EUDR Verified · sample'
+                            : 'EUDR Verified'
+                          : 'Verification Pending'}
+                      </Text>
                     </View>
                   </View>
                   <Text style={[styles.eudrCoordinatesText, { color: colors.textMute }]}>

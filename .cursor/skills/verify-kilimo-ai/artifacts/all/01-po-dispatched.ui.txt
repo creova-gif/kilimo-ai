@@ -18,10 +18,10 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-3024
-WhatsApp Cloud API
+PO-TZ-2026-7864
+PO RECORDED
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-500330
+595313
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
 Thibitisha Kuchukua Dukani (Weka OTP)

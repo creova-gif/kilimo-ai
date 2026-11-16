@@ -57,8 +57,9 @@ import {
   PurchaseOrder,
 } from '../lib/supply/inputSupplierOrchestrator';
 
-// Phase 1 verified regional agro-dealer ordering is live via WhatsApp Business Cloud API
-// dispatch and 6-digit OTP cryptographic verification at depot collection counters.
+// Phase 1 verified regional agro-dealer ordering records POs locally with
+// 6-digit OTP verification. WhatsApp Business Cloud API dispatch is NOT yet
+// connected — UI copy must not claim messages were sent until it is.
 const SUPPLIER_ORDERING_LIVE = true;
 
 const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
@@ -230,7 +231,7 @@ function OrderCard({
               {order.whatsappDispatchedAt && (
                 <View style={oc.waBadge}>
                   <MessageSquare size={10} color="#25D366" />
-                  <Text style={oc.waText}>WhatsApp Cloud API</Text>
+                  <Text style={oc.waText}>PO RECORDED</Text>
                 </View>
               )}
             </View>
@@ -746,19 +747,19 @@ export default function InputSupplyScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     addNotification({
-      title: language === 'sw' ? 'Agizo Limetumwa kwa WhatsApp' : 'Order Dispatched to WhatsApp',
+      title: language === 'sw' ? 'Agizo Limehifadhiwa' : 'Order Recorded',
       body:
         language === 'sw'
-          ? `Oda ${poNumber} imetumwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}.`
-          : `Order ${poNumber} dispatched to ${supName}. Pickup OTP: ${otpCode}.`,
+          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}. Usambazaji wa WhatsApp unasubiri muunganisho.`
+          : `Order ${poNumber} recorded with ${supName}. Pickup OTP: ${otpCode}. WhatsApp dispatch pending connection.`,
       type: 'success',
     });
 
     Alert.alert(
-      language === 'sw' ? 'Agizo Limetumwa kwa WhatsApp! ✅' : 'Order Dispatched to WhatsApp! ✅',
+      language === 'sw' ? 'Agizo Limehifadhiwa! ✅' : 'Order Recorded! ✅',
       language === 'sw'
-        ? `Nambari ya Oda: ${poNumber}\nNambari ya Siri (OTP Dukani): ${otpCode}\n\nMzigo wako umetengwa dukani ${supName}. Onyesha namba hii ya OTP utakapofika kukabidhiwa mzigo.`
-        : `PO Number: ${poNumber}\nPickup OTP Code: ${otpCode}\n\nYour order is reserved at ${supName}. Present this 6-digit OTP code to collect your order.`
+        ? `Nambari ya Oda: ${poNumber}\nNambari ya Siri (OTP Dukani): ${otpCode}\n\nAgizo limehifadhiwa kwa ${supName}. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo.`
+        : `PO Number: ${poNumber}\nPickup OTP Code: ${otpCode}\n\nYour order is recorded with ${supName}. WhatsApp dispatch is not yet connected — the dealer will be confirmed once online. Present the OTP when collecting.`
     );
   }
 
@@ -1083,15 +1084,17 @@ export default function InputSupplyScreen() {
                   </View>
                 </View>
 
-                {/* WhatsApp Integration Banner */}
+                {/* Order recording notice — WhatsApp Business dispatch is not
+                    yet connected, so the PO is stored locally with its OTP. */}
                 <View style={modalStyles.waInfoBox}>
                   <View style={modalStyles.waRow}>
                     <MessageSquare size={14} color="#25D366" />
-                    <Text style={modalStyles.waTitle}>Mfumo wa WhatsApp Business Cloud API</Text>
+                    <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
                   </View>
                   <Text style={modalStyles.waDesc}>
-                    Agizo hili litatumwa moja kwa moja kwenye nambari rasmi ya muuzaji. Utapokea
-                    namba ya siri (OTP) ya tarakimu 6 ya kukabidhiwa mzigo dukani.
+                    Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa
+                    kwenye mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani.
+                    Utapokea taarifa unapokuwa mtandaoni.
                   </Text>
                 </View>
 
@@ -1124,7 +1127,7 @@ export default function InputSupplyScreen() {
                       style={modalStyles.submitGrad}
                     >
                       <ShoppingCart size={15} color="#fff" />
-                      <Text style={modalStyles.submitText}>Tuma kwa WhatsApp</Text>
+                      <Text style={modalStyles.submitText}>Thibitisha Agizo</Text>
                     </LinearGradient>
                   </TouchableOpacity>
                 </View>

@@ -6,13 +6,13 @@ Insurance Hub lets a farmer assess plot climate risk via CHIRPS rainfall and Sen
 
 - `insurance-risk-card` computes and displays plot risk score and `<50mm` CHIRPS rainfall trigger threshold from `ParametricInsuranceGateway`.
 - `insurance-enroll-wizard` opens the 3-step prefilled Agro ID enrollment modal, calculates the 30% cooperative subsidy, and activates the statutory policy (`status: 'active'`).
-- `insurance-satellite-trigger` evaluates CHIRPS 5km grid rainfall (`34.2mm < 50mm`), settles the claim via PawaPay (`PWPY-...`), and updates the policy to `status: 'claimed'`.
+- `insurance-satellite-trigger` runs a DEMO evaluation (`34.2mm < 50mm` sample reading — no live CHIRPS feed), files a claim for review WITHOUT a payout reference, and updates the policy to `status: 'claimed'`. No money is dispatched.
 
 ## How to get to it (user POV)
 
 - Open the `Bima ya Kilimo` screen at route `/insurance` from the Features Hub (`app/features.tsx`).
 - Tap `Omba Bima · Apply Now` on an available policy card under `Chagua Sera · Available Coverage`.
-- Tap `Continue` on Step 1 (Personal & Agro ID) and Step 2 (Farm Details), then tap `Thibitisha Malipo` (`Submit & Pay`) on Step 3.
+- Tap `Continue` on Step 1 (Personal & Agro ID) and Step 2 (Farm Details), then tap `Wasilisha Ombi` (`Submit Application`) on Step 3 (premium payment is not yet connected).
 - Under `Sera Zangu · My Policies`, tap `Kagua Satelaiti (CHIRPS Trigger)` on the active policy card.
 
 ## Driving it with control-kilimo
@@ -26,7 +26,7 @@ Preconditions:
 - **Run full journey.** Execute `.cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature parametric-insurance --run-id verify_insurance`. The harness mounts `app/insurance.tsx`, taps `Omba Bima · Apply Now`, advances through Steps 1–3, and submits payment.
 - **Inspect active policy proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/parametric-insurance/01-policy-enrolled.state.json`. Confirm `policy.status` is `"active"`, `policy.statutoryPolicyNumber` is populated, and `policy.triggerThresholdMm` is `50`.
 - **Trigger CHIRPS satellite evaluation.** The harness taps `Kagua Satelaiti (CHIRPS Trigger)` on the active policy card.
-- **Inspect settled payout proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/parametric-insurance/02-satellite-payout.state.json` and `02-satellite-payout.ui.txt`. Confirm `policy.status` is `"claimed"`, `policy.payoutTxId` matches `^PWPY-`, and the UI renders `Disbursed via PawaPay: PWPY-...`.
+- **Inspect settled payout proof.** Read `.cursor/skills/verify-kilimo-ai/artifacts/parametric-insurance/02-satellite-payout.state.json` and `02-satellite-payout.ui.txt`. Confirm `policy.status` is `"claimed"`, `policy.payoutTxId` is undefined, and the UI does NOT render any PawaPay disbursement reference.
 
 ## Gotchas
 
