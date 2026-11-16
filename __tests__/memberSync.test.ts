@@ -38,6 +38,7 @@ jest.mock('../lib/supabase', () => ({
 }));
 
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
+import { useKilimoStore } from '../store/useKilimoStore';
 import { pushCoopMember, hydrateCoopMembers } from '../lib/enterprise/memberSync';
 import { clearOrgUuidCache } from '../lib/enterprise/deliverySync';
 
@@ -63,7 +64,12 @@ describe('memberSync', () => {
       ],
       activeOrgId: 'org-coop-01',
     });
+    useKilimoStore.setState({ syncQueue: [] });
   });
+
+  function queuedMemberItems() {
+    return useKilimoStore.getState().syncQueue.filter((i) => i.type === 'coop_member');
+  }
 
   it('pushes a real member upserted on (organization_id, member_number)', async () => {
     await pushCoopMember('MBR-9001');
@@ -110,5 +116,54 @@ describe('memberSync', () => {
     expect(server?.isSample).toBeUndefined();
     // Local real member preserved alongside server rows.
     expect(members.some((m) => m.memberNumber === 'MBR-9001')).toBe(true);
+  });
+});
+
+describe('memberSync retry queue', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    clearOrgUuidCache();
+    mockLimit.mockResolvedValue({ data: [], error: null });
+    mockUpsert.mockResolvedValue({ error: null });
+    useKilimoStore.setState({ syncQueue: [] });
+    useEnterpriseStore.setState({
+      members: [{ ...REAL_MEMBER }],
+      organizations: [
+        { id: 'org-coop-01', name: 'Othaya', code: 'COOP-OTHAYA', type: 'cooperative', country: 'KE', region: 'Nyeri' } as any,
+      ],
+      activeOrgId: 'org-coop-01',
+    });
+  });
+
+  it('enqueues a deduped coop_member item when the upsert fails', async () => {
+    mockUpsert.mockResolvedValue({ error: { message: 'network request failed' } });
+
+    const ok = await pushCoopMember('MBR-9001');
+    expect(ok).toBe(false);
+
+    const items = useKilimoStore.getState().syncQueue.filter((i) => i.type === 'coop_member');
+    expect(items).toHaveLength(1);
+    expect(items[0].payload).toEqual({ memberNumber: 'MBR-9001' });
+
+    await pushCoopMember('MBR-9001');
+    expect(
+      useKilimoStore.getState().syncQueue.filter((i) => i.type === 'coop_member')
+    ).toHaveLength(1);
+  });
+
+  it('enqueues when org resolution fails but a user is signed in', async () => {
+    mockSelectOrgs.mockImplementationOnce(() => ({
+      eq: jest.fn(() => ({
+        maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+      })),
+    }));
+
+    const ok = await pushCoopMember('MBR-9001');
+    expect(ok).toBe(false);
+    expect(
+      useKilimoStore.getState().syncQueue.some(
+        (i) => i.type === 'coop_member' && (i.payload as any).memberNumber === 'MBR-9001'
+      )
+    ).toBe(true);
   });
 });

@@ -13,7 +13,25 @@
 
 import { supabase } from '../supabase';
 import { resolveOrgUuid } from './deliverySync';
+import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore, type CoOpMember } from '../../store/useEnterpriseStore';
+
+/**
+ * Queue a retry for a failed member push, deduped on member_number so
+ * repeated failures don't pile up duplicate outbox items.
+ */
+function enqueueMemberRetry(memberNumber: string): void {
+  const kilimo = useKilimoStore.getState();
+  const alreadyQueued = kilimo.syncQueue.some(
+    (item) =>
+      item.type === 'coop_member' && (item.payload as any)?.memberNumber === memberNumber
+  );
+  if (alreadyQueued) return;
+  kilimo.enqueueAction({
+    type: 'coop_member',
+    payload: { memberNumber },
+  });
+}
 
 function memberToRow(m: CoOpMember, orgUuid: string, factoryUuid: string | null) {
   return {
@@ -43,14 +61,31 @@ function rowToMember(r: any, orgStoreId: string): CoOpMember {
   };
 }
 
-/** Push a locally added member to co_op_members. Best-effort, no throw. */
-export async function pushCoopMember(memberNumber: string): Promise<void> {
-  if (!supabase) return;
+/**
+ * Push a locally added member to co_op_members. Returns false on a real
+ * failure (network, RLS) so the caller/outbox can retry; sample members,
+ * unauthenticated sessions, and unresolvable demo orgs return true —
+ * there is nothing a retry could fix.
+ */
+export async function pushCoopMember(memberNumber: string): Promise<boolean> {
+  if (!supabase) return true;
   const member = useEnterpriseStore.getState().members.find((m) => m.memberNumber === memberNumber);
-  if (!member || member.isSample || !member.organizationId) return;
+  if (!member || member.isSample || !member.organizationId) return true;
 
   const orgUuid = await resolveOrgUuid(member.organizationId);
-  if (!orgUuid) return;
+  if (!orgUuid) {
+    // Unresolved can mean "demo org with no server row" (permanent) or a
+    // failed lookup while offline (transient). Only queue a retry when a
+    // signed-in user exists — anonymous demo flows have nothing to push.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      enqueueMemberRetry(memberNumber);
+      return false;
+    }
+    return true;
+  }
   const factoryUuid = member.registeredFactoryId
     ? await resolveOrgUuid(member.registeredFactoryId)
     : null;
@@ -60,7 +95,12 @@ export async function pushCoopMember(memberNumber: string): Promise<void> {
     .upsert(memberToRow(member, orgUuid, factoryUuid), {
       onConflict: 'organization_id,member_number',
     });
-  if (error) console.warn('[members] push failed:', error.message);
+  if (error) {
+    console.warn('[members] push failed:', error.message);
+    enqueueMemberRetry(memberNumber);
+    return false;
+  }
+  return true;
 }
 
 /**

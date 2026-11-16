@@ -6,6 +6,7 @@ import { diagnoseCropPhoto, aiConfigured } from './ai';
 import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
 import { syncEnterpriseDelivery } from './enterprise/deliverySync';
 import { processSokoSyncItem } from './soko/sync';
+import { pushCoopMember } from './enterprise/memberSync';
 
 export const globalSyncWorker = new ResilientSyncWorker();
 
@@ -149,6 +150,13 @@ export async function processSyncQueue() {
         const payload = item.payload as { deliveryId: string };
         const res = await syncEnterpriseDelivery(payload.deliveryId);
         if (!res.ok) throw new Error(`enterprise_delivery sync failed: ${res.error}`);
+      } else if (item.type === 'coop_member') {
+        // Real sync: grower registry entries whose push failed retry here.
+        // pushCoopMember returns false on real failure (and dedupes its own
+        // re-enqueue while this item is still queued).
+        const payload = item.payload as { memberNumber: string };
+        const ok = await pushCoopMember(payload.memberNumber);
+        if (!ok) throw new Error(`coop_member sync failed: ${payload.memberNumber}`);
       } else if (item.type === 'soko_sync') {
         // Real sync: marketplace listings/offers/fulfillments whose push
         // failed (offline, RLS, transient error) retry here on reconnect.
