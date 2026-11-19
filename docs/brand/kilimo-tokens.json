@@ -1,0 +1,83 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": "Kilimo AI",
+  "version": "1.0.0",
+  "tagline": "Farm smarter. Grow further.",
+  "color": {
+    "brand": {
+      "primary":        { "value": "#2E6F40", "rgb": [46, 111, 64],   "usage": "Primary actions, brand moments" },
+      "primaryBright":  { "value": "#3A8D52", "rgb": [58, 141, 82],   "usage": "Dark-mode primary, links on dark" },
+      "primaryDim":     { "value": "#256035", "rgb": [37, 96, 53],    "usage": "Pressed/hover states" },
+      "shadow":         { "value": "#0A3D18", "rgb": [10, 61, 24],    "usage": "Deep surfaces, shadow color" },
+      "accent":         { "value": "#D9A441", "rgb": [217, 164, 65],  "usage": "Harvest Gold — premium/verified marks only" },
+      "accentCool":     { "value": "#2E8C9E", "rgb": [46, 140, 158],  "usage": "Water/irrigation accents" }
+    },
+    "neutral": {
+      "bgLight":    { "value": "#F8FAF8" },
+      "bgDark":     { "value": "#080A08" },
+      "cardLight":  { "value": "#FFFFFF" },
+      "cardDark":   { "value": "#121812" },
+      "ivory":      { "value": "#FCFCFA" },
+      "textLight":  { "value": "#0F1F0F" },
+      "textDark":   { "value": "#FCFCFA" },
+      "textMutedLight": { "value": "#4B5563" },
+      "textMutedDark":  { "value": "#9CA3AF" },
+      "borderLight":    { "value": "#D8EDD8" },
+      "borderDark":     { "value": "rgba(58,141,82,0.14)" }
+    },
+    "semantic": {
+      "success":      { "value": "#16A34A", "usage": "UI fills/icons, large text" },
+      "successText":  { "value": "#15803D", "usage": "Body-size success text (AA)" },
+      "warning":      { "value": "#D97706", "usage": "UI fills/icons, pending states" },
+      "warningText":  { "value": "#B45309", "usage": "Body-size warning text (AA)" },
+      "error":        { "value": "#DC2626", "usage": "Errors, destructive (AA on white)" },
+      "info":         { "value": "#2563EB", "usage": "Neutral information (AA)" },
+      "demo":         { "value": "#B45309", "usage": "REQUIRED marker for sample/simulated data" }
+    },
+    "greenRamp": {
+      "50":  "#EAF3EC", "100": "#D4E9CD", "200": "#A9CFA8", "300": "#7DB583",
+      "400": "#3A8D52", "500": "#2E6F40", "600": "#256035", "700": "#1C4A29",
+      "800": "#13351D", "900": "#0A3D18"
+    }
+  },
+  "typography": {
+    "display": { "font": "InstrumentSerif", "weights": [400], "sizes": [28, 34, 40, 48], "lineHeight": [1.15, 1.25], "fallback": "Georgia, serif" },
+    "ui":      { "font": "Inter", "weights": [400, 500, 600, 700, 800], "sizes": [12, 14, 15, 16, 18, 20], "lineHeight": [1.4, 1.5], "fallback": "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+    "data":    { "font": "Inter", "weights": [600, 700], "features": ["tabular-nums"], "usage": "Prices, weights, ledger columns" },
+    "scale": {
+      "display": { "size": 34, "weight": 400, "font": "InstrumentSerif" },
+      "h1":      { "size": 28, "weight": 400, "font": "InstrumentSerif" },
+      "h2":      { "size": 22, "weight": 700, "font": "Inter" },
+      "h3":      { "size": 18, "weight": 600, "font": "Inter" },
+      "body":    { "size": 16, "weight": 400, "font": "Inter" },
+      "caption": { "size": 12, "weight": 500, "font": "Inter" },
+      "label":   { "size": 11, "weight": 600, "font": "Inter", "transform": "uppercase", "letterSpacing": "0.04em" }
+    }
+  },
+  "spacing": { "base": 4, "scale": [4, 8, 12, 16, 24, 32, 48] },
+  "radius": { "xs": 6, "sm": 10, "md": 16, "lg": 24, "xl": 28, "full": 999 },
+  "shadow": {
+    "color": "#0A3D18",
+    "sm":  { "offsetY": 2,  "opacityLight": 0.08,  "opacityDark": 0.35, "radius": 4  },
+    "md":  { "offsetY": 4,  "opacityLight": 0.12, "opacityDark": 0.45, "radius": 8  },
+    "lg":  { "offsetY": 8,  "opacityLight": 0.16, "opacityDark": 0.55, "radius": 16 },
+    "premium": { "offsetY": 12, "opacityLight": 0.20, "opacityDark": 0.65, "radius": 24 }
+  },
+  "iconography": { "set": "lucide", "strokeWidth": 1.5, "grid": 24, "cornerStyle": "rounded" },
+  "motion": { "haptics": "expo-haptics on all touch actions", "library": "react-native-reanimated springs" },
+  "logo": {
+    "recommended": "sprout-node",
+    "concepts": ["sprout-node", "furrow-chart", "seed-signal"],
+    "clearSpace": "height of K stem",
+    "minSize": { "symbolPx": 16, "lockupPx": 96, "printMm": 8 }
+  },
+  "voice": {
+    "principle": "Knowledgeable neighbor who is very good with data",
+    "languages": ["en", "sw"],
+    "rules": [
+      "Swahili copy is written natively, never machine-translated",
+      "Demo/sample data must carry the MFANO/SAMPLE marker",
+      "No superlatives or unverifiable claims in product copy"
+    ]
+  }
+}
