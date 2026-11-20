@@ -89,6 +89,7 @@ export default function EnterpriseSaaSWebScreen() {
   const pendingApprovals = useApprovalsStore(
     (s) => s.approvals.filter((a) => a.status === 'pending').length
   );
+  const queuedSyncCount = useKilimoStore((s) => s.syncQueue.length);
 
   // Enterprise Store State
   const organizations = useEnterpriseStore((s) => s.organizations);
@@ -594,6 +595,31 @@ export default function EnterpriseSaaSWebScreen() {
                     <CheckCircle2 size={16} color={colors.primary} />
                     <Text style={[styles.payoutNoticeText, { color: colors.text }]}>{payoutDisbursedNotice}</Text>
                   </View>
+                )}
+
+                {/* Needs-you strip: pending approvals + queued sync */}
+                {(pendingApprovals > 0 || queuedSyncCount > 0) && (
+                  <TouchableOpacity
+                    style={[
+                      styles.needsYouBar,
+                      {
+                        backgroundColor: isDark ? 'rgba(217,164,65,0.12)' : 'rgba(217,164,65,0.08)',
+                        borderColor: colors.warning ?? '#D9A441',
+                      },
+                    ]}
+                    onPress={() => router.push('/enterprise/approvals')}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${pendingApprovals} pending approvals, ${queuedSyncCount} items queued to sync`}
+                  >
+                    <ClipboardCheck size={16} color={colors.warning ?? '#B45309'} />
+                    <Text style={[styles.needsYouText, { color: colors.text }]}>
+                      {pendingApprovals > 0
+                        ? `${pendingApprovals} approval${pendingApprovals === 1 ? '' : 's'} need${pendingApprovals === 1 ? 's' : ''} your decision`
+                        : 'All caught up on approvals'}
+                      {queuedSyncCount > 0 ? ` · ${queuedSyncCount} queued to sync` : ''}
+                    </Text>
+                    <ArrowUpRight size={14} color={colors.textMute} />
+                  </TouchableOpacity>
                 )}
 
                 {/* KPI Top Grid */}
@@ -2105,6 +2131,20 @@ const styles = StyleSheet.create({
   payoutNoticeText: {
     fontSize: 12,
     fontWeight: '600',
+  },
+  needsYouBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  needsYouText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700',
   },
   kpiGrid: {
     flexDirection: 'row',
