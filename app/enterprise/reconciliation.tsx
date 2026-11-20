@@ -70,6 +70,7 @@ export default function EnterpriseReconciliationScreen() {
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const organizations = useEnterpriseStore((s) => s.organizations);
   const deliveries = useEnterpriseStore((s) => s.deliveries);
+  const payoutBatches = useEnterpriseStore((s) => s.payoutBatches);
   const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
   const activeRole = useEnterpriseStore((s) => s.activeRole);
   const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
@@ -152,30 +153,48 @@ export default function EnterpriseReconciliationScreen() {
     return deliveries.filter((d) => d.netWeightKg > 200).length;
   }, [deliveries]);
 
-  // Reconciliation summary report derived from deliveries & discrepancies
+  // Reconciliation summary report. Intake/disbursed/match figures derive
+  // from the enterprise store (deliveries + payout batches) — no magic
+  // numbers. Statement-derived fields (float, batch id, timestamp) remain
+  // sample until real M-Pesa ingestion lands; the MFANO banner says so.
   const reconciliationReport: ReconciliationReportMetrics = useMemo(() => {
     const totalIntake = summary.totalAdvanceLiabilityKes;
-    const totalDisbursed = 1450200;
+    const orgBatches = (payoutBatches || []).filter((b) => b.organizationId === activeOrgId);
+    const disbursedBatches = orgBatches.filter((b) => b.status === 'disbursed');
+    const totalDisbursed = disbursedBatches.reduce((acc, b) => acc + b.totalKes, 0);
+    const orgDeliveries = deliveries.filter((d) => d.organizationId === activeOrgId);
+    const syncedCount = orgDeliveries.filter((d) => d.syncStatus === 'synced').length;
     const unresolvedCount = discrepancies.filter((d) => d.status !== 'RESOLVED').length;
-    const matchedCount = Math.max(0, 197 - unresolvedCount);
+    const matchedCount = Math.max(0, syncedCount - unresolvedCount);
     const netVariance = discrepancies.reduce((acc, curr) => {
       if (curr.status === 'RESOLVED') return acc;
       return acc + (curr.actualAmount - curr.expectedAmount);
     }, 0);
+    const latestBatch = disbursedBatches
+      .slice()
+      .sort((a, b) => b.disbursedAt.localeCompare(a.disbursedAt))[0];
 
     return {
       totalDisbursed,
       totalIntake,
-      matchedCount: matchedCount > 0 ? matchedCount : 194,
+      matchedCount,
       discrepancyCount: unresolvedCount,
       netVariance,
       floatStatus: floatBalanceKes < 50000 ? 'CRITICAL' : 'ADEQUATE',
       floatBalance: floatBalanceKes,
       currency: 'KES',
-      batchId: 'MPESA-RECON-2026-B1',
-      reconciledAt: '10 Nov 2026, 17:00 EAT',
+      batchId: latestBatch?.batchCode ?? '—',
+      reconciledAt: latestBatch?.disbursedAt
+        ? new Date(latestBatch.disbursedAt).toLocaleString('en-KE', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '—',
     };
-  }, [summary, discrepancies, floatBalanceKes]);
+  }, [summary, discrepancies, floatBalanceKes, deliveries, payoutBatches, activeOrgId]);
 
   const handleResolveDiscrepancy = (
     discrepancyId: string,
