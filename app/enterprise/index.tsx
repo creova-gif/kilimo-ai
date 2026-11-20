@@ -13,7 +13,7 @@
  *   6. Export Due Diligence Statements (EUDR JSON/XML) & Weighing CSV Audits
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -80,6 +80,27 @@ import SyncBadge from '../../components/enterprise/SyncBadge';
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
 type EnterpriseTab = 'overview' | 'intake' | 'lots' | 'treasury' | 'growers' | 'agronomy';
+
+type TabIcon = React.ComponentType<{ size?: number; color?: string }>;
+
+// Role-aware navigation: clerks see field ops, treasurers see money,
+// exporter staff see lots, board sees overview+treasury, admin sees all.
+// This is the Command Center density pass — nav reflects the job, not
+// the org chart org-wide.
+const TAB_DEFS: {
+  id: EnterpriseTab;
+  label: string;
+  mobileLabel: string;
+  icon: TabIcon;
+  roles: StaffRole[];
+}[] = [
+  { id: 'overview', label: 'Command Center', mobileLabel: 'Overview', icon: TrendingUp, roles: ['clerk', 'treasurer', 'exporter_staff', 'board_member', 'admin'] },
+  { id: 'intake', label: 'Cherry Intake & Tare', mobileLabel: 'Intake', icon: Scale, roles: ['clerk', 'treasurer', 'admin'] },
+  { id: 'lots', label: 'EUDR Sourced Lots', mobileLabel: 'EUDR Lots', icon: Package, roles: ['exporter_staff', 'admin'] },
+  { id: 'treasury', label: 'Treasury & Payouts', mobileLabel: 'Treasury', icon: DollarSign, roles: ['treasurer', 'board_member', 'admin'] },
+  { id: 'growers', label: 'Growers & Credit Agro-ID', mobileLabel: 'Growers', icon: Users, roles: ['clerk', 'treasurer', 'admin'] },
+  { id: 'agronomy', label: 'Agronomy & Outturn', mobileLabel: 'Agronomy', icon: Layers, roles: ['clerk', 'treasurer', 'admin'] },
+];
 
 export default function EnterpriseSaaSWebScreen() {
   const router = useRouter();
@@ -242,6 +263,18 @@ export default function EnterpriseSaaSWebScreen() {
     [lots, activeOrgId]
   );
 
+  // Tabs this role may see; falls back to overview if the active tab is
+  // hidden for the current role (e.g. after a role switch).
+  const visibleTabs = useMemo(
+    () => TAB_DEFS.filter((t) => t.roles.includes(activeRole)),
+    [activeRole]
+  );
+  useEffect(() => {
+    if (!visibleTabs.some((t) => t.id === activeTab)) {
+      setActiveTab('overview');
+    }
+  }, [visibleTabs, activeTab]);
+
   const exportSummary = useMemo(
     () => getExportLotsSummary(activeOrg.type === 'exporter' ? activeOrgId : 'org-exp-01'),
     [getExportLotsSummary, activeOrg, activeOrgId, lots]
@@ -378,16 +411,7 @@ export default function EnterpriseSaaSWebScreen() {
 
             {/* Sidebar Navigation Items */}
             <View style={styles.sidebarNavGroup}>
-              {(
-                [
-                  { id: 'overview', label: 'Command Center', icon: TrendingUp },
-                  { id: 'intake', label: 'Cherry Intake & Tare', icon: Scale },
-                  { id: 'lots', label: 'EUDR Sourced Lots', icon: Package },
-                  { id: 'treasury', label: 'Treasury & Payouts', icon: DollarSign },
-                  { id: 'growers', label: 'Growers & Credit Agro-ID', icon: Users },
-                  { id: 'agronomy', label: 'Agronomy & Outturn', icon: Layers },
-                ] as const
-              ).map((item) => {
+              {visibleTabs.map((item) => {
                 const IconComponent = item.icon;
                 const isSelected = activeTab === item.id;
                 return (
@@ -551,16 +575,7 @@ export default function EnterpriseSaaSWebScreen() {
               style={styles.mobileTabBar}
               contentContainerStyle={styles.mobileTabBarContent}
             >
-              {(
-                [
-                  { id: 'overview', label: 'Overview' },
-                  { id: 'intake', label: 'Intake' },
-                  { id: 'lots', label: 'EUDR Lots' },
-                  { id: 'treasury', label: 'Treasury' },
-                  { id: 'growers', label: 'Growers' },
-                  { id: 'agronomy', label: 'Agronomy' },
-                ] as const
-              ).map((tab) => (
+              {visibleTabs.map((tab) => (
                 <TouchableOpacity
                   key={tab.id}
                   style={[
@@ -575,7 +590,7 @@ export default function EnterpriseSaaSWebScreen() {
                       { color: activeTab === tab.id ? '#FFFFFF' : colors.textMute },
                     ]}
                   >
-                    {tab.label}
+                    {tab.mobileLabel}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -742,12 +757,14 @@ export default function EnterpriseSaaSWebScreen() {
                       Cryptographically checksummed delivery tickets
                     </Text>
                   </View>
-                  <TouchableOpacity
-                    style={styles.viewAllBtn}
-                    onPress={() => setActiveTab('intake')}
-                  >
-                    <Text style={styles.viewAllBtnText}>Kagua Yote ({filteredDeliveries.length})</Text>
-                  </TouchableOpacity>
+                  {visibleTabs.some((t) => t.id === 'intake') && (
+                    <TouchableOpacity
+                      style={styles.viewAllBtn}
+                      onPress={() => setActiveTab('intake')}
+                    >
+                      <Text style={styles.viewAllBtnText}>Kagua Yote ({filteredDeliveries.length})</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
 
                 <View style={{ gap: 10 }}>

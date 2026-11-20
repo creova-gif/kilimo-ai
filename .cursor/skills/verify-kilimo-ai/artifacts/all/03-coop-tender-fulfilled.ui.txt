@@ -14,8 +14,6 @@ CSV
 8s Intake
 Overview
 Intake
-EUDR Lots
-Treasury
 Growers
 Agronomy
 ACIDIC PLOTS (pH < 5.3)
@@ -35,7 +33,7 @@ Kizuizi cha PHI kinazingatiwa
 COOPERATIVE BULK PROCUREMENT TENDER
 Othaya Farmers Cooperative Society
 Tender #
-TND-COOP-OTHAYA-MWPCLWFB
+TND-COOP-OTHAYA-MWPCZCA9
 • Mashamba
 4
 (Ha
@@ -267,7 +265,7 @@ Caused by Colletotrichum kahawae. SL28 and SL34 require preventive copper fungic
 Optimal soil pH for Arabica coffee is 5.3 – 6.0. Soils below pH 5.0 require agricultural lime (CaCO3) at 500g per tree to prevent aluminum toxicity and unlock phosphorus uptake.
 Zabuni ya Pamoja ya Mbolea & Chokaa
 Tender #
-TND-COOP-OTHAYA-MWPCLWFB
+TND-COOP-OTHAYA-MWPCZCA9
 •
 Othaya Farmers Cooperative Society
 (
@@ -339,7 +337,7 @@ KES
 Jumla ya Akiba ya Ushirika:
 KES
 68,100
-✓ Tender Fulfilled & OTP Verified: PO-TZ-2026-3387 · Moshi Kilimanjaro Farmers Hub Ltd
+✓ Tender Fulfilled & OTP Verified: PO-TZ-2026-3906 · Moshi Kilimanjaro Farmers Hub Ltd
 Sajili PO kwa Muuzaji
 Shiriki Zabuni
 Funga
