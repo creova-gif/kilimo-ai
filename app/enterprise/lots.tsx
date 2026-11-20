@@ -44,6 +44,7 @@ import {
   buildTracesPackageForLot,
 } from '../../components/enterprise/CopernicusEudrAuditModal';
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
+import { pushEudrLot } from '../../lib/enterprise/lotSync';
 import {
   packageIntakeBatchForEudr,
   generateTracesNtPacketFile,
@@ -126,6 +127,9 @@ export default function EnterpriseLotsScreen() {
         ...prev,
         [lot.id]: { listing, order: fundedOrder },
       }));
+      // Publishing is a real lifecycle event — persist the lot server-side.
+      // Best-effort: failures enqueue an 'eudr_lot' outbox retry.
+      void pushEudrLot(lot.lotNumber).catch(() => {});
 
       Alert.alert(
         language === 'sw'
