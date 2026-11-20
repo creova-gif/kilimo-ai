@@ -65,14 +65,14 @@ bag
 TSh 184,000
 Imefika
 Inatarajiwa:
-18 Nov
+22 Nov
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-6897
+PO-TZ-2026-5233
 PO RECORDED
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-269276
+570699
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Imehamishwa Kiotomatiki (SLA 90m)
 ->

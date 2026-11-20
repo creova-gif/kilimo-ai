@@ -55,6 +55,7 @@ import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import MobileMoneyPayoutModal, { DeliveryPayoutData } from '../../components/payments/MobileMoneyPayoutModal';
 import { B2CPaymentRecord } from '../../lib/payments/mobileMoneyGateway';
 import { requestApproval } from '../../lib/enterprise/approvals';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 
 export const SCALE_TERMINALS = [
   { id: 'STA', label: 'Scale A (STA)', code: 'STA' },
@@ -358,12 +359,15 @@ export default function FastIntakeScreen() {
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[styles.standardModeBtn, { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}
-            onPress={() => router.push('/enterprise/intake')}
-          >
-            <Text style={[styles.standardModeText, { color: colors.textMute }]}>Kawaida</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <SyncBadge />
+            <TouchableOpacity
+              style={[styles.standardModeBtn, { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}
+              onPress={() => router.push('/enterprise/intake')}
+            >
+              <Text style={[styles.standardModeText, { color: colors.textMute }]}>Kawaida</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ScrollView

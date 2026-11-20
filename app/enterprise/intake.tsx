@@ -55,6 +55,7 @@ import {
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import { requestApproval } from '../../lib/enterprise/approvals';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
   parseAS7265xSpectralVector,
   analyzeGrainSample,
@@ -285,10 +286,7 @@ export default function EnterpriseClerkIntakeScreen() {
             <Text style={styles.fastModeBtnText}>8s Fast Mode</Text>
           </TouchableOpacity>
 
-          <View style={styles.syncStatusBadge}>
-            <Wifi size={14} color="#22d15a" />
-            <Text style={styles.syncStatusText}>ONLINE</Text>
-          </View>
+          <SyncBadge />
         </View>
 
         <ScrollView

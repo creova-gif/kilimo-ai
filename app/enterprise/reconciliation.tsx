@@ -54,6 +54,7 @@ import {
   CoffeeGrade,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
   ReconciliationReviewCard,
   ReconciliationReportMetrics,
@@ -269,16 +270,39 @@ export default function EnterpriseReconciliationScreen() {
             </Text>
           </View>
 
-          <TouchableOpacity
-            style={styles.clerkIntakeShortcut}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              router.push('/enterprise/intake');
-            }}
-          >
-            <Plus size={16} color="#080A08" />
-            <Text style={styles.clerkIntakeShortcutText}>Intake</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <SyncBadge />
+            <TouchableOpacity
+              style={styles.clerkIntakeShortcut}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                router.push('/enterprise/intake');
+              }}
+            >
+              <Plus size={16} color="#080A08" />
+              <Text style={styles.clerkIntakeShortcutText}>Intake</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Honest-status banner: float, discrepancies and batch figures
+            on this screen are seeded demo data until statement ingestion
+            and real payout batches are wired. */}
+        <View
+          style={[
+            styles.demoBanner,
+            {
+              backgroundColor: isDark ? 'rgba(217,164,65,0.10)' : 'rgba(217,164,65,0.08)',
+              borderColor: colors.warning ?? '#D97706',
+            },
+          ]}
+        >
+          <AlertTriangle size={14} color={colors.warning ?? '#B45309'} />
+          <Text style={[styles.demoBannerText, { color: colors.text }]}>
+            {language === 'sw'
+              ? 'MFANO — salio la M-Pesa na tofauti zilizo hapa ni data ya mfano. Taarifa halisi za malipo bado hazijaunganishwa.'
+              : 'SAMPLE — float balance and discrepancies shown are demo data. Real payout statements are not yet connected.'}
+          </Text>
         </View>
 
         {/* Role Toggle Switcher: Treasurer vs Exporter */}
@@ -868,6 +892,23 @@ const styles = StyleSheet.create({
     color: '#080A08',
     fontSize: 12,
     fontWeight: '800',
+  },
+  demoBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  demoBannerText: {
+    flex: 1,
+    fontSize: 11,
+    fontWeight: '600',
+    lineHeight: 15,
   },
   roleToggleRow: {
     flexDirection: 'row',

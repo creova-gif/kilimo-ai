@@ -46,6 +46,7 @@ import {
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
 import { pushEudrLot } from '../../lib/enterprise/lotSync';
 import { requestApproval } from '../../lib/enterprise/approvals';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
   packageIntakeBatchForEudr,
   generateTracesNtPacketFile,
@@ -348,9 +349,12 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
       }
       badge={language === 'sw' ? 'MAUZO YA NJE' : 'EXPORTER'}
       headerRight={
-        <View style={styles.exporterBadge}>
-          <ShieldCheck size={14} color="#22d15a" />
-          <Text style={styles.exporterBadgeText}>Dormans</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <SyncBadge />
+          <View style={styles.exporterBadge}>
+            <ShieldCheck size={14} color="#22d15a" />
+            <Text style={styles.exporterBadgeText}>Dormans</Text>
+          </View>
         </View>
       }
     >

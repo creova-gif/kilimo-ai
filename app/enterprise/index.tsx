@@ -75,6 +75,7 @@ import {
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
 import { useApprovalsStore } from '../../lib/enterprise/approvals';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
@@ -496,6 +497,7 @@ export default function EnterpriseSaaSWebScreen() {
 
             {/* Top Bar Right Actions */}
             <View style={styles.topBarRight}>
+              <SyncBadge />
               {/* Role Switcher */}
               <View style={[styles.roleBadge, { backgroundColor: colors.primaryLight }]}>
                 <ShieldCheck size={13} color={colors.primary} />
@@ -737,7 +739,7 @@ export default function EnterpriseSaaSWebScreen() {
                   <View>
                     <Text style={[styles.sectionHeading, { color: colors.text }]}>Recent Physical Intake Stream</Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      Real-time cryptographically checksummed delivery tickets
+                      Cryptographically checksummed delivery tickets
                     </Text>
                   </View>
                   <TouchableOpacity

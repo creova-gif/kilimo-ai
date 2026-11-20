@@ -34,6 +34,19 @@
       "info":         { "value": "#2563EB", "usage": "Neutral information (AA)" },
       "demo":         { "value": "#B45309", "usage": "REQUIRED marker for sample/simulated data" }
     },
+    "sync": {
+      "pending":  { "value": "#D97706", "usage": "Queued/offline items — UI fill/icon; use warningText for body-size text" },
+      "synced":   { "value": "#16A34A", "usage": "Sync confirmed — aliases semantic.success; never small text" },
+      "failed":   { "value": "#DC2626", "usage": "Sync failed — aliases semantic.error" },
+      "conflict": { "value": "#EA580C", "usage": "Sync conflict needing human resolution" }
+    },
+    "ai": {
+      "suggestionSurface": { "value": "rgba(46,143,82,0.08)",  "usage": "AiSuggestionCard background — distinct from verified data surfaces" },
+      "suggestionBorder":  { "value": "rgba(46,143,82,0.35)", "usage": "AiSuggestionCard border" },
+      "confidenceGrounded":  { "value": "#15803D", "usage": "Grounded confidence pill text (AA)" },
+      "confidencePartial":   { "value": "#B45309", "usage": "Partial confidence pill text (AA)" },
+      "confidenceUnverified":{ "value": "#4B5563", "usage": "Unverified confidence pill text (AA)" }
+    },
     "greenRamp": {
       "50":  "#EAF3EC", "100": "#D4E9CD", "200": "#A9CFA8", "300": "#7DB583",
       "400": "#3A8D52", "500": "#2E6F40", "600": "#256035", "700": "#1C4A29",

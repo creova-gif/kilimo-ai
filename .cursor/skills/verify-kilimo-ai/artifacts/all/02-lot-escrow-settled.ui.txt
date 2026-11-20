@@ -1,4 +1,5 @@
 MAUZO YA NJE
+Synced
 Dormans
 Shehena za Kahawa
 Ufuatiliaji wa EUDR & Mauzo ya Nje
@@ -69,13 +70,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-8172
+ORD-TRADE-2026-6978
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_000000007cbafe66
+sha256_000000004b3de23c
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·

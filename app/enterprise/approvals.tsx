@@ -23,7 +23,6 @@ import {
   FileSignature,
   UserX,
   HelpCircle,
-  CloudOff,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -34,7 +33,7 @@ import {
   type Approval,
   type ApprovalKind,
 } from '../../lib/enterprise/approvals';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 
 const KIND_META: Record<ApprovalKind, { icon: any; label: string }> = {
   input_advance: { icon: Banknote, label: 'Input advance' },
@@ -56,8 +55,6 @@ export default function ApprovalsScreen() {
   const { colors, isDark } = useTheme();
   const approvals = useApprovalsStore((s) => s.approvals);
   const hydrated = useApprovalsStore((s) => s.hydrated);
-  const syncQueue = useKilimoStore((s) => s.syncQueue);
-  const pendingSync = syncQueue.filter((i) => i.type === 'approval').length;
 
   const { pending, decided } = useMemo(() => {
     const sorted = [...approvals].sort(
@@ -179,14 +176,7 @@ export default function ApprovalsScreen() {
               {pending.length} pending{decided.length > 0 ? ` · ${decided.length} decided` : ''}
             </Text>
           </View>
-          {pendingSync > 0 && (
-            <View style={[styles.syncBadge, { backgroundColor: 'rgba(217,164,65,0.15)' }]}>
-              <CloudOff size={12} color={colors.warning ?? '#B45309'} />
-              <Text style={[styles.syncBadgeText, { color: colors.warning ?? '#B45309' }]}>
-                {pendingSync} queued
-              </Text>
-            </View>
-          )}
+          <SyncBadge types={['approval']} />
         </View>
 
         {!hydrated && approvals.length === 0 ? (
@@ -245,18 +235,6 @@ const styles = StyleSheet.create({
   headerSub: {
     fontSize: 13,
     marginTop: 2,
-  },
-  syncBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  syncBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
   sectionLabel: {
     fontSize: 11,

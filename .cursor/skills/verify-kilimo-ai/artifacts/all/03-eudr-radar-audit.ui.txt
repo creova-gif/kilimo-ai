@@ -1,4 +1,5 @@
 MAUZO YA NJE
+Synced
 Dormans
 Shehena za Kahawa
 Ufuatiliaji wa EUDR & Mauzo ya Nje
@@ -69,13 +70,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-8172
+ORD-TRADE-2026-6978
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_000000007cbafe66
+sha256_000000004b3de23c
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·
@@ -172,7 +173,7 @@ Kiwango cha Sheria: ≤10%
 Uthibitisho wa Kidijitali (Cryptographic Provenance)
 SHA-256 Tamper-Evident Report Hash:
 Nakili
-70be2a81e2ccd3d18a4e3c8b429983142f1c28885214c2dd97c4bc2cfd241a5e
+14d2168bfa05374517464fa0f9cb640f6ac61b0194d8f1bae90145b2aa1674b7
 Mamlaka ya Ukaguzi:
 ESA Copernicus Data Space Ecosystem / Sentinel-2 L2A
 Sajili ya Nchi:

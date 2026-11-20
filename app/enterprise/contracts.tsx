@@ -59,6 +59,7 @@ import {
   BankSettlementInstruction,
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
+import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
   EscrowSettlementDispatchModal,
   CombinedBankSettlementInstruction,
@@ -396,6 +397,7 @@ export default function EnterpriseContractsScreen() {
           </View>
 
           <View style={styles.topBarRight}>
+            <SyncBadge />
             <TouchableOpacity
               style={[styles.createBtn, { backgroundColor: colors.primary }]}
               onPress={() => setShowCreateModal(true)}
