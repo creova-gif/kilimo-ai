@@ -50,7 +50,8 @@ export interface SyncQueueItem {
     | 'intake_receipt_notification'
     | 'soko_sync'
     | 'coop_member'
-    | 'eudr_lot';
+    | 'eudr_lot'
+    | 'approval';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;

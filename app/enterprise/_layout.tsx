@@ -4,6 +4,7 @@ import { hydrateEnterpriseOrgs } from '../../lib/enterprise/orgHydration';
 import { hydrateCoopMembers } from '../../lib/enterprise/memberSync';
 import { hydrateEnterpriseDeliveries } from '../../lib/enterprise/deliverySync';
 import { hydrateEudrLots } from '../../lib/enterprise/lotSync';
+import { hydrateApprovals } from '../../lib/enterprise/approvals';
 
 export default function EnterpriseLayout() {
   useEffect(() => {
@@ -14,6 +15,7 @@ export default function EnterpriseLayout() {
       .then(() => hydrateCoopMembers())
       .then(() => hydrateEnterpriseDeliveries())
       .then(() => hydrateEudrLots())
+      .then(() => hydrateApprovals())
       .catch(() => {});
   }, []);
 

@@ -8,6 +8,7 @@ import { syncEnterpriseDelivery, hydrateEnterpriseDeliveries } from './enterpris
 import { processSokoSyncItem, hydrateSoko } from './soko/sync';
 import { pushCoopMember, hydrateCoopMembers } from './enterprise/memberSync';
 import { pushEudrLot, hydrateEudrLots } from './enterprise/lotSync';
+import { processApprovalSyncItem, hydrateApprovals } from './enterprise/approvals';
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
 export const globalSyncWorker = new ResilientSyncWorker();
@@ -59,6 +60,7 @@ export function initializeOfflineManager() {
             await hydrateCoopMembers().catch(() => {});
             await hydrateEnterpriseDeliveries().catch(() => {});
             await hydrateEudrLots().catch(() => {});
+            await hydrateApprovals().catch(() => {});
           }
         })();
       }
@@ -183,6 +185,10 @@ export async function processSyncQueue() {
         const payload = item.payload as { lotNumber: string };
         const ok = await pushEudrLot(payload.lotNumber);
         if (!ok) throw new Error(`eudr_lot sync failed: ${payload.lotNumber}`);
+      } else if (item.type === 'approval') {
+        // Real sync: approval requests whose push failed retry here.
+        const payload = item.payload as { approvalId: string };
+        await processApprovalSyncItem(payload);
       } else if (item.type === 'soko_sync') {
         // Real sync: marketplace listings/offers/fulfillments whose push
         // failed (offline, RLS, transient error) retry here on reconnect.
