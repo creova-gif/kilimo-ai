@@ -18,6 +18,7 @@ import { supabase } from '../supabase';
 import { resolveOrgUuid } from './deliverySync';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
+import { pushEudrLot } from './lotSync';
 
 export type ApprovalKind =
   | 'input_advance'
@@ -42,6 +43,8 @@ export interface Approval {
   summary?: string;
   subjectType?: string;
   subjectId?: string;
+  /** Structured context the approver is signing off on (server-persisted). */
+  payload?: Record<string, unknown>;
   requiredRole: RequiredRole;
   status: ApprovalStatus;
   requestedBy?: string;
@@ -79,6 +82,7 @@ function rowToApproval(r: any, orgStoreId: string): Approval {
     summary: r.summary ?? undefined,
     subjectType: r.subject_type ?? undefined,
     subjectId: r.subject_id ?? undefined,
+    payload: r.payload ?? undefined,
     requiredRole: r.required_role,
     status: r.status,
     clientRef: r.client_ref ?? r.id,
@@ -102,6 +106,7 @@ export async function requestApproval(input: {
   summary?: string;
   subjectType?: string;
   subjectId?: string;
+  payload?: Record<string, unknown>;
   requiredRole?: RequiredRole;
   requestedBy?: string;
 }): Promise<string | null> {
@@ -119,6 +124,7 @@ export async function requestApproval(input: {
     summary: input.summary,
     subjectType: input.subjectType,
     subjectId: input.subjectId,
+    payload: input.payload,
     requiredRole: input.requiredRole ?? 'admin',
     status: 'pending',
     requestedBy: input.requestedBy,
@@ -167,6 +173,7 @@ async function insertApprovalRow(
     summary: a.summary ?? null,
     subject_type: a.subjectType ?? null,
     subject_id: a.subjectId ?? null,
+    payload: a.payload ?? null,
     requested_by: a.requestedBy ?? null,
     required_role: a.requiredRole,
     client_ref: a.clientRef ?? a.id,
@@ -229,6 +236,30 @@ export async function pushApproval(approvalId: string): Promise<boolean> {
 }
 
 /**
+ * Apply the real-world consequence of a decision. Currently only
+ * eudr_lot_review has one: an admin approving a VERIFIED_COMPLIANT audit
+ * records the assessment on the lot and pushes it to eudr_lots. The
+ * satellite evaluation itself never mutates compliance state — a human
+ * approval is the gate.
+ */
+function applyApprovalOutcome(
+  a: Approval,
+  decision: 'approved' | 'declined'
+): void {
+  if (a.kind !== 'eudr_lot_review' || decision !== 'approved') return;
+  if (a.payload?.auditStatus !== 'VERIFIED_COMPLIANT') return;
+  const ent = useEnterpriseStore.getState();
+  const lot = ent.lots.find((l) => l.lotNumber === a.subjectId);
+  if (!lot) return;
+  ent.recordEudrAssessment(lot.id, {
+    verifiedDeforestationFree: true,
+    assessmentAuthority: 'Copernicus Sentinel-2 · approved review',
+    assessmentDate: new Date().toISOString(),
+  });
+  void pushEudrLot(lot.lotNumber).catch(() => {});
+}
+
+/**
  * Record a decision on a server-backed approval. Only called after the
  * RLS update succeeds — local state mirrors the server truth.
  */
@@ -266,13 +297,18 @@ export async function decideApproval(
       return false;
     }
     remapApprovalId(a.id, serverId);
+    const decided: Approval = {
+      ...a,
+      id: serverId,
+      status: decision,
+      decidedAt,
+      decisionNote: note,
+      pushed: true,
+    };
     useApprovalsStore.setState((s) => ({
-      approvals: s.approvals.map((x) =>
-        x.id === serverId
-          ? { ...x, status: decision, decidedAt, decisionNote: note, pushed: true }
-          : x
-      ),
+      approvals: s.approvals.map((x) => (x.id === serverId ? decided : x)),
     }));
+    applyApprovalOutcome(decided, decision);
     return true;
   }
 
@@ -289,13 +325,16 @@ export async function decideApproval(
     enqueueApprovalRetry(a.id);
     return false;
   }
+  const decidedLocal: Approval = {
+    ...a,
+    status: decision,
+    decidedAt,
+    decisionNote: note,
+  };
   useApprovalsStore.setState((s) => ({
-    approvals: s.approvals.map((x) =>
-      x.id === a.id
-        ? { ...x, status: decision, decidedAt, decisionNote: note }
-        : x
-    ),
+    approvals: s.approvals.map((x) => (x.id === a.id ? decidedLocal : x)),
   }));
+  applyApprovalOutcome(decidedLocal, decision);
   return true;
 }
 
@@ -369,6 +408,7 @@ export async function hydrateApprovals(): Promise<number> {
           clientRef: r.client_ref ?? a.clientRef,
           pushed: true,
           status: r.status as ApprovalStatus,
+          payload: r.payload ?? a.payload,
           decidedAt: r.decided_at ?? undefined,
           decisionNote: r.decision_note ?? undefined,
         };

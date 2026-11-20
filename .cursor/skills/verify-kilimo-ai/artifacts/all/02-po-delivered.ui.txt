@@ -69,10 +69,10 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-3286
+PO-TZ-2026-7159
 PO RECORDED
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-975363
+515239
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Imehamishwa Kiotomatiki (SLA 90m)
 ->

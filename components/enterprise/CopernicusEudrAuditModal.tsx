@@ -58,6 +58,14 @@ export interface CopernicusEudrAuditModalProps {
   onClose: () => void;
   lot: SourcedLot | null;
   onExportTracesXml?: (lot: SourcedLot) => void;
+  /**
+   * Called with the computed audit report when the clerk submits it for
+   * compliance review. The report is an *indicative* evaluation — live
+   * Sentinel-2 raster fetch is pending Copernicus credentials — so the
+   * submission routes through the approvals inbox; only an admin decision
+   * can mark the lot verified.
+   */
+  onSubmitForReview?: (report: SatelliteAuditReport) => void;
   testID?: string;
 }
 
@@ -169,6 +177,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
   onClose,
   lot,
   onExportTracesXml,
+  onSubmitForReview,
   testID = 'copernicus-eudr-audit-modal',
 }) => {
   const { colors, isDark } = useTheme();
@@ -398,6 +407,25 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
+            {/* Honesty disclosure — the canopy/NDVI figures are
+                deterministic estimates pending live Copernicus raster
+                access; compliance is only granted via admin approval. */}
+            <View
+              style={[
+                styles.reviewBanner,
+                {
+                  backgroundColor: isDark ? 'rgba(245,158,11,0.1)' : 'rgba(245,158,11,0.08)',
+                  borderColor: 'rgba(245,158,11,0.35)',
+                },
+              ]}
+            >
+              <Text style={[styles.reviewBannerText, { color: colors.textMute }]}>
+                {language === 'sw'
+                  ? 'Tathmini yaSatellite — metrics za Ngozi/NDVI ni makadirio ya mfano hadi ufikiaji wa data ya Sentinel-2. Uthibitisho wa EUDR hufanyika baada ya idhini ya msimamizi.'
+                  : 'Indicative satellite evaluation — canopy/NDVI figures are sample estimates until live Sentinel-2 raster access is configured. EUDR verification is only granted after admin approval.'}
+              </Text>
+            </View>
+
             {/* Compliance Status Banner */}
             <View
               testID="eudr-compliance-badge"
@@ -818,6 +846,29 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                     : 'Share Audit Package'}
                 </Text>
               </TouchableOpacity>
+
+              {onSubmitForReview && (
+                <TouchableOpacity
+                  style={[
+                    styles.secondaryActionBtn,
+                    {
+                      backgroundColor: isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59,130,246,0.08)',
+                      borderColor: 'rgba(59,130,246,0.35)',
+                    },
+                  ]}
+                  onPress={() => onSubmitForReview(report)}
+                  testID="submit-audit-review-btn"
+                  accessibilityLabel="Wasilisha ukaguzi kwa idhini"
+                  accessibilityRole="button"
+                >
+                  <FileCheck2 size={18} color="#3b82f6" />
+                  <Text style={[styles.secondaryActionBtnText, { color: '#3b82f6' }]}>
+                    {language === 'sw'
+                      ? 'Wasilisha kwa Mapitio ya Utii'
+                      : 'Submit for Compliance Review'}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </ScrollView>
         </View>
@@ -927,6 +978,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 3,
     lineHeight: 17,
+    fontWeight: '500',
+  },
+  reviewBanner: {
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 10,
+  },
+  reviewBannerText: {
+    fontSize: 11,
+    lineHeight: 16,
     fontWeight: '500',
   },
   card: {

@@ -863,6 +863,10 @@ interface EnterpriseState {
     >
   ) => SourcedLot;
   updateLotStatus: (lotId: string, status: LotStatus) => void;
+  recordEudrAssessment: (
+    lotId: string,
+    assessment: Partial<EudrLocation>
+  ) => void;
 
   executeBatchPayout: (orgId?: string, idempotencyKey?: string) => PayoutBatchRecord;
   generateEudrDiligenceStatement: (lotId: string) => EudrDiligenceStatement;
@@ -1077,6 +1081,22 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       updateLotStatus: (lotId, status) => {
         set((state) => ({
           lots: state.lots.map((l) => (l.id === lotId ? { ...l, status } : l)),
+        }));
+      },
+
+      // Records an EUDR assessment outcome on a lot's geolocation record.
+      // Only called after a human approval decision — never from the
+      // (deterministic, non-satellite) audit computation itself.
+      recordEudrAssessment: (lotId, assessment) => {
+        set((state) => ({
+          lots: state.lots.map((l) =>
+            l.id === lotId
+              ? {
+                  ...l,
+                  eudrLocation: { ...l.eudrLocation, ...assessment },
+                }
+              : l
+          ),
         }));
       },
 

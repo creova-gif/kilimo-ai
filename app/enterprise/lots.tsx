@@ -1221,6 +1221,33 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
         onClose={() => setSelectedLotForAudit(null)}
         lot={selectedLotForAudit}
         onExportTracesXml={handleExportTracesXml}
+        onSubmitForReview={(report) => {
+          const lot = selectedLotForAudit;
+          if (!lot) return;
+          void requestApproval({
+            kind: 'eudr_lot_review',
+            title: `EUDR compliance review · ${lot.lotNumber}`,
+            summary: `Satellite audit ${report.status} · canopy loss ${report.metrics.canopyLossPct}% · checksum ${report.checksumSha256.slice(0, 12)}…`,
+            subjectType: 'eudr_lot',
+            subjectId: lot.lotNumber,
+            payload: {
+              auditStatus: report.status,
+              checksumSha256: report.checksumSha256,
+              canopyLossPct: report.metrics.canopyLossPct,
+              ndviDelta: report.metrics.ndviDelta,
+            },
+            requiredRole: 'admin',
+          }).then((id) => {
+            if (id) {
+              Alert.alert(
+                language === 'sw' ? 'Imesilishwa' : 'Submitted',
+                language === 'sw'
+                  ? 'Ukaguzi umetumwa kwa idhini ya msimamizi.'
+                  : 'Audit submitted for admin compliance review.'
+              );
+            }
+          });
+        }}
       />
 
       {/* New Lot Intake Modal */}

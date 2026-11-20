@@ -23,6 +23,10 @@ create table if not exists public.approvals (
   -- hard FK so heterogeneous kinds can share the queue.
   subject_type        text,
   subject_id          text,
+  -- Structured context for the decision (e.g. EUDR audit status +
+  -- checksum for eudr_lot_review). Kept server-side so approvers see
+  -- exactly what they are signing off on.
+  payload             jsonb,
   -- Client-generated dedupe key: local approvals carry their device id here
   -- so offline retries and re-pushes upsert instead of duplicating, and
   -- hydration can match server rows back to local ones.
