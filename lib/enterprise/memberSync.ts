@@ -43,6 +43,7 @@ function memberToRow(m: CoOpMember, orgUuid: string, factoryUuid: string | null)
     tree_count: m.treeCount,
     primary_variety: m.primaryVariety,
     registered_factory_id: factoryUuid,
+    eudr_consent_at: m.eudrConsentAt ?? null,
     status: 'active',
     updated_at: new Date().toISOString(),
   };
@@ -57,6 +58,7 @@ function rowToMember(r: any, orgStoreId: string): CoOpMember {
     treeCount: r.tree_count ?? 0,
     primaryVariety: r.primary_variety ?? '',
     registeredFactoryId: r.registered_factory_id ?? '',
+    eudrConsentAt: r.eudr_consent_at ?? undefined,
     organizationId: orgStoreId,
   };
 }
@@ -131,9 +133,18 @@ export async function hydrateCoopMembers(): Promise<number> {
     // Additive merge: keep every local member (including ones added offline
     // that haven't pushed yet) and prepend server rows not already present.
     // Server-side deletions don't propagate in v1 — acceptable for beta.
+    // Consent timestamps do propagate onto existing local members.
+    const serverByNumber = new Map<string, CoOpMember>(
+      serverMembers.map((m) => [m.memberNumber, m])
+    );
     const localNumbers = new Set(s.members.map((m) => m.memberNumber));
     const fresh = serverMembers.filter((m) => !localNumbers.has(m.memberNumber));
-    return { members: [...fresh, ...s.members] };
+    const merged = s.members.map((m) => {
+      const srv = serverByNumber.get(m.memberNumber);
+      if (!srv?.eudrConsentAt || m.eudrConsentAt) return m;
+      return { ...m, eudrConsentAt: srv.eudrConsentAt };
+    });
+    return { members: [...fresh, ...merged] };
   });
   return serverMembers.length;
 }

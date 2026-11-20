@@ -249,6 +249,13 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
           polygonId: 'KE-NYE-TEST-999',
           centroidLatitude: -0.5530,
           centroidLongitude: 36.9460,
+          polygonCoordinates: [
+            [-0.5540, 36.9450],
+            [-0.5540, 36.9470],
+            [-0.5520, 36.9470],
+            [-0.5520, 36.9450],
+            [-0.5540, 36.9450],
+          ],
           verifiedDeforestationFree: true,
           assessmentDate: '2026-04-15',
           assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',

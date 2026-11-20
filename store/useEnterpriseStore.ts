@@ -261,6 +261,8 @@ export interface CoOpMember {
   treeCount: number;
   primaryVariety: string;
   registeredFactoryId: string;
+  /** EUDR traceability data-processing consent timestamp (ISO). */
+  eudrConsentAt?: string;
   /** Owning org (store id: slug for seeds, uuid for server orgs). */
   organizationId?: string;
   /** Seed/demo members carry no real registry backing — UI must badge them. */
@@ -854,6 +856,8 @@ interface EnterpriseState {
   }) => EnterpriseDelivery;
 
   addMember: (member: CoOpMember) => void;
+  /** Stamp EUDR data-processing consent on a member (idempotent — keeps the first timestamp). */
+  recordMemberConsent: (memberNumber: string) => void;
   markDeliverySynced: (deliveryId: string) => void;
 
   createLot: (
@@ -1031,6 +1035,17 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         set((state) => ({ members: [member, ...state.members] }));
       },
 
+      recordMemberConsent: (memberNumber) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          members: state.members.map((m) =>
+            m.memberNumber === memberNumber && !m.eudrConsentAt
+              ? { ...m, eudrConsentAt: now }
+              : m
+          ),
+        }));
+      },
+
       markDeliverySynced: (deliveryId) => {
         set((state) => ({
           deliveries: state.deliveries.map((d) =>
@@ -1047,22 +1062,19 @@ export const useEnterpriseStore = create<EnterpriseState>()(
           `${id}:${data.lotNumber}:${data.netParchmentWeightKg}:${data.eudrLocation.polygonId}:${now}`
         );
 
-        const lat = data.eudrLocation.centroidLatitude;
-        const lng = data.eudrLocation.centroidLongitude;
-        const defaultPoly: [number, number][] = [
-          [lat + 0.001, lng - 0.001],
-          [lat + 0.001, lng + 0.001],
-          [lat - 0.001, lng + 0.001],
-          [lat - 0.001, lng - 0.001],
-          [lat + 0.001, lng - 0.001],
-        ];
+        // No fabricated polygon: when the caller only supplies a centroid,
+        // polygonCoordinates stays undefined and the gap is recorded
+        // instead of inventing a ~200m square that would flow into
+        // TRACES-NT geolocation claims.
+        const hasPolygon =
+          !!data.eudrLocation.polygonCoordinates &&
+          data.eudrLocation.polygonCoordinates.length >= 3;
 
         const eudrLocation: EudrLocation = {
           ...data.eudrLocation,
-          polygonCoordinates:
-            data.eudrLocation.polygonCoordinates && data.eudrLocation.polygonCoordinates.length >= 3
-              ? data.eudrLocation.polygonCoordinates
-              : defaultPoly,
+          polygonCoordinates: hasPolygon
+            ? data.eudrLocation.polygonCoordinates
+            : undefined,
         };
 
         const newLot: SourcedLot = {
@@ -1072,6 +1084,19 @@ export const useEnterpriseStore = create<EnterpriseState>()(
           cherryEquivalentKg: cherryEquiv,
           certificateOfOriginChecksum: certChecksum,
           createdAt: now,
+          // Intake-time gaps are honest by construction: traceability is
+          // built, not claimed. Server-computed gap_reasons merge over
+          // these on hydration.
+          eudrGaps: [
+            ...(hasPolygon ? [] : ['PLOT_POLYGON_INCOMPLETE']),
+            'MEMBER_CONSENT_PENDING',
+            'CHILD_LABOR_UNVERIFIED',
+            'DEFORESTATION_AUDIT_PENDING',
+          ],
+          plotsTotal: hasPolygon ? 1 : 0,
+          plotsGeolocated: 0,
+          membersConsented: 0,
+          childLaborClear: null,
         };
 
         set((state) => ({ lots: [newLot, ...state.lots] }));

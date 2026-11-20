@@ -53,6 +53,7 @@ import {
 } from '../../components/enterprise/CopernicusEudrAuditModal';
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
 import { pushEudrLot } from '../../lib/enterprise/lotSync';
+import { EUDR_GAPS, isKnownEudrGap } from '../../lib/enterprise/eudrGaps';
 import { requestApproval } from '../../lib/enterprise/approvals';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
@@ -832,7 +833,7 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                               { color: '#f59e0b', flex: 1 },
                             ]}
                           >
-                            {gap}
+                            {isKnownEudrGap(gap) ? EUDR_GAPS[gap] : gap}
                           </Text>
                         </View>
                       ))}

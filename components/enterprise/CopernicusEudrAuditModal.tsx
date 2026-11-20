@@ -107,18 +107,14 @@ export function buildTracesPackageForLot(
   lot: SourcedLot,
   auditReport?: SatelliteAuditReport | null
 ): TracesDdsPackage {
-  const defaultCoords: [number, number][] = [
-    [lot.eudrLocation.centroidLatitude - 0.001, lot.eudrLocation.centroidLongitude - 0.001],
-    [lot.eudrLocation.centroidLatitude - 0.001, lot.eudrLocation.centroidLongitude + 0.001],
-    [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude + 0.001],
-    [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude - 0.001],
-    [lot.eudrLocation.centroidLatitude - 0.001, lot.eudrLocation.centroidLongitude - 0.001],
-  ];
-
+  // No synthetic polygon: lots without captured boundary coordinates get
+  // an empty polygon so downstream TRACES-NT generation fails validation
+  // honestly instead of emitting a fabricated ~200m square as a legal
+  // geolocation claim.
   const sourceCoords =
     lot.eudrLocation.polygonCoordinates && lot.eudrLocation.polygonCoordinates.length >= 3
       ? lot.eudrLocation.polygonCoordinates
-      : defaultCoords;
+      : [];
 
   const polygon: GeoCoordinate[] = sourceCoords.map(([lat, lon]) => ({
     lat: Number(lat.toFixed(6)),
@@ -212,12 +208,20 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
     const normalized = validated.isValid ? validated.normalizedCoordinates : coords;
     const areaHa = calculatePolygonAreaHectares(normalized);
 
+    // Pending ≠ non-compliant: a lot awaiting its first assessment
+    // (verifiedDeforestationFree=false, authority still "Pending…")
+    // routes to manual review, not the deforestation branch.
+    const isPendingLot =
+      lot.eudrLocation.verifiedDeforestationFree === false &&
+      /pending/i.test(lot.eudrLocation.assessmentAuthority ?? '');
     const isNonCompliantLot =
-      lot.eudrLocation.verifiedDeforestationFree === false ||
-      lot.eudrLocation.polygonId.toLowerCase().includes('non_compliant') ||
-      lot.eudrLocation.polygonId.toLowerCase().includes('deforested');
+      !isPendingLot &&
+      (lot.eudrLocation.verifiedDeforestationFree === false ||
+        lot.eudrLocation.polygonId.toLowerCase().includes('non_compliant') ||
+        lot.eudrLocation.polygonId.toLowerCase().includes('deforested'));
 
     const isManualReviewLot =
+      isPendingLot ||
       lot.eudrLocation.polygonId.toLowerCase().includes('review') ||
       lot.eudrLocation.polygonId.toLowerCase().includes('anomaly');
 

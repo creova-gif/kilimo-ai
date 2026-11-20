@@ -75,6 +75,7 @@ import {
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
 import { useApprovalsStore } from '../../lib/enterprise/approvals';
+import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
@@ -120,6 +121,7 @@ export default function EnterpriseSaaSWebScreen() {
   const activeRole = useEnterpriseStore((s) => s.activeRole);
   const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
   const members = useEnterpriseStore((s) => s.members);
+  const recordMemberConsent = useEnterpriseStore((s) => s.recordMemberConsent);
   const deliveries = useEnterpriseStore((s) => s.deliveries);
   const lots = useEnterpriseStore((s) => s.lots);
   const payoutBatches = useEnterpriseStore((s) => s.payoutBatches || []);
@@ -1117,16 +1119,71 @@ export default function EnterpriseSaaSWebScreen() {
                           </Text>
                         </View>
 
-                        <TouchableOpacity
-                          style={[styles.creditPassportBtn, { backgroundColor: colors.primaryLight }]}
-                          onPress={() => {
-                            setSelectedGrowerForCredit(m);
-                            setShowUnderwritingModal(true);
-                          }}
-                        >
-                          <Award size={13} color={colors.primary} />
-                          <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>Credit Score</Text>
-                        </TouchableOpacity>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          {/* EUDR consent state — amber until the grower
+                              has consented to traceability data processing */}
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 4,
+                              paddingHorizontal: 8,
+                              paddingVertical: 4,
+                              borderRadius: 8,
+                              backgroundColor: m.eudrConsentAt
+                                ? 'rgba(34,209,90,0.12)'
+                                : 'rgba(245,158,11,0.12)',
+                            }}
+                          >
+                            {m.eudrConsentAt ? (
+                              <CheckCircle2 size={11} color="#22d15a" />
+                            ) : (
+                              <AlertTriangle size={11} color="#F59E0B" />
+                            )}
+                            <Text
+                              style={{
+                                fontSize: 10,
+                                fontWeight: '700',
+                                color: m.eudrConsentAt ? '#22d15a' : '#F59E0B',
+                              }}
+                            >
+                              {m.eudrConsentAt
+                                ? language === 'sw' ? 'IDHINI EUDR' : 'EUDR CONSENT'
+                                : language === 'sw' ? 'IDHINI INASUBILIWA' : 'CONSENT PENDING'}
+                            </Text>
+                          </View>
+                          {!m.eudrConsentAt && (
+                            <TouchableOpacity
+                              style={{
+                                paddingHorizontal: 10,
+                                paddingVertical: 6,
+                                borderRadius: 8,
+                                borderWidth: 1,
+                                borderColor: 'rgba(245,158,11,0.4)',
+                              }}
+                              onPress={() => {
+                                recordMemberConsent(m.memberNumber);
+                                void pushCoopMember(m.memberNumber).catch(() => {});
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Record EUDR consent for ${m.name}`}
+                            >
+                              <Text style={{ fontSize: 10, fontWeight: '700', color: '#F59E0B' }}>
+                                {language === 'sw' ? 'Rekodi Idhini' : 'Record Consent'}
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                          <TouchableOpacity
+                            style={[styles.creditPassportBtn, { backgroundColor: colors.primaryLight }]}
+                            onPress={() => {
+                              setSelectedGrowerForCredit(m);
+                              setShowUnderwritingModal(true);
+                            }}
+                          >
+                            <Award size={13} color={colors.primary} />
+                            <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>Credit Score</Text>
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     </GlassCard>
                   ))}

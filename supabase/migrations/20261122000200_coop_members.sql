@@ -17,6 +17,9 @@ create table if not exists public.co_op_members (
   tree_count              integer not null default 0 check (tree_count >= 0),
   primary_variety         text,
   registered_factory_id   uuid references public.organizations (id) on delete set null,
+  -- Timestamp the grower consented to EUDR traceability data processing.
+  -- Feeds eudr_lots.members_consented aggregates; null = consent pending.
+  eudr_consent_at         timestamptz,
   status                  text not null default 'active' check (status in ('active', 'inactive')),
   created_at              timestamptz not null default now(),
   updated_at              timestamptz not null default now(),
