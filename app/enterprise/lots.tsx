@@ -305,6 +305,21 @@ export default function EnterpriseLotsScreen() {
       lng: '36.9453',
     });
 
+  // Advance a lot through its lifecycle. Status moves are local-truth +
+  // best-effort server push — the same sync contract as intake.
+  const NEXT_STATUS: Partial<Record<LotStatus, { to: LotStatus; en: string; sw: string }>> = {
+    registered: { to: 'processing', en: 'Start Tracing', sw: 'Anza Ufuatiliaji' },
+    processing: { to: 'cupped', en: 'Mark Cupped', sw: 'Weka Alama ya Cupping' },
+    cupped: { to: 'ready_for_export', en: 'Mark Ready', sw: 'Weka Tayari' },
+  };
+  const handleAdvanceStatus = (lot: SourcedLot) => {
+    const next = NEXT_STATUS[lot.status];
+    if (!next) return;
+    Haptics.selectionAsync();
+    updateLotStatus(lot.id, next.to);
+    void pushEudrLot(lot.lotNumber).catch(() => {});
+  };
+
   const handleCreateLot = () => {
     const coop = organizations.find((o) => o.id === form.coopId);
     if (!coop) {
@@ -786,8 +801,32 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                 </View>
 
-                {/* Actions: Radar Audit & Certificate */}
+                {/* Actions: Status advance, Radar Audit & Certificate */}
                 <View style={styles.lotActionsCol}>
+                  {NEXT_STATUS[lot.status] ? (
+                    <TouchableOpacity
+                      style={[
+                        styles.viewCertBtn,
+                        {
+                          backgroundColor: isDark
+                            ? 'rgba(245,158,11,0.1)'
+                            : 'rgba(245,158,11,0.08)',
+                          borderColor: 'rgba(245,158,11,0.35)',
+                        },
+                      ]}
+                      onPress={() => handleAdvanceStatus(lot)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${NEXT_STATUS[lot.status]!.en} ${lot.lotNumber}`}
+                      testID={`advance-status-${lot.id}`}
+                    >
+                      <CheckCircle2 size={16} color="#F59E0B" />
+                      <Text style={[styles.viewCertBtnText, { color: '#F59E0B' }]}>
+                        {language === 'sw'
+                          ? NEXT_STATUS[lot.status]!.sw
+                          : NEXT_STATUS[lot.status]!.en}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                   <TouchableOpacity
                     style={[
                       styles.radarAuditBtn,
