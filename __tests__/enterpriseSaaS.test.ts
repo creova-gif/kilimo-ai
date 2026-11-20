@@ -230,23 +230,26 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
   });
 
   // =========================================================================
-  // 3. 1-Click M-Pesa B2C Batch Disbursement Execution & Idempotency
+  // 3. Payout Batch Instruction Recording & Idempotency
   // =========================================================================
-  describe('1-Click M-Pesa B2C Batch Disbursement', () => {
-    test('executes batch payout and creates valid batchCode format MPESA-B2C-YYYYMMDD-XXXX', () => {
+  describe('Payout Batch Instruction Recording', () => {
+    test('records a pending payout batch — never marks disbursed without a provider', () => {
       const store = useEnterpriseStore.getState();
       const initialBatchCount = store.payoutBatches.length;
 
       const record = store.executeBatchPayout('org-coop-01');
 
-      // Verify batch format: MPESA-B2C-YYYYMMDD-XXXX
-      const batchCodeRegex = /^MPESA-B2C-\d{8}-[A-Z0-9]{4}$/;
+      // Verify batch format: PAYOUT-YYYYMMDD-XXXX (no M-Pesa claim)
+      const batchCodeRegex = /^PAYOUT-\d{8}-[0-9A-F]{4}$/;
       expect(record.batchCode).toMatch(batchCodeRegex);
 
       expect(record.organizationId).toBe('org-coop-01');
       expect(record.totalKes).toBe(26565.0);
       expect(record.recipientCount).toBe(3);
-      expect(record.status).toBe('disbursed');
+      // Honest contract: a local instruction record is 'pending' until a
+      // real provider dispatch marks it 'disbursed'.
+      expect(record.status).toBe('pending');
+      expect(record.disbursedAt).toBeUndefined();
       expect(record.idempotencyHash.length).toBeGreaterThan(6);
 
       // Verify store payout batches ledger was updated
@@ -280,7 +283,7 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       const record = store.executeBatchPayout('org-coop-02');
       expect(record.totalKes).toBe(0);
       expect(record.recipientCount).toBe(0);
-      expect(record.status).toBe('disbursed');
+      expect(record.status).toBe('pending');
     });
   });
 

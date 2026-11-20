@@ -314,24 +314,22 @@ describe('Cooperative Reconciliation Review Card', () => {
 
     expect(getByTestId('upload-statement-modal')).toBeTruthy();
     expect(getByText('Ingest Telco / Bank Statement')).toBeTruthy();
-    expect(getByText('Safaricom_MPESA_B2C_Nov2026.csv')).toBeTruthy();
+    // Honest contract: no canned statement files — the user must pick a
+    // real file, and ingest stays disabled until one is selected.
+    expect(getByText('Bofya kuchagua faili (CSV / Excel)')).toBeTruthy();
 
-    // 4. Ingest & Reconcile statement
+    // 4. Ingest without a selected file is a no-op: float stays critical,
+    //    no discrepancies auto-resolve, no fake "reconciled" state.
     const ingestBtn = getByTestId('statement-ingest-btn');
     expect(ingestBtn).toBeTruthy();
 
     jest.useFakeTimers();
     fireEvent.press(ingestBtn);
-
-    // Fast-forward simulated statement parsing
     act(() => {
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(2000);
     });
 
-    // Post-ingestion: Float topped up above 50k KES, float status changes to Adequate
-    await waitFor(() => {
-      expect(getByText('Adequate')).toBeTruthy();
-    });
+    expect(getByText('Critical Float < 50k KES')).toBeTruthy();
 
     jest.useRealTimers();
   });

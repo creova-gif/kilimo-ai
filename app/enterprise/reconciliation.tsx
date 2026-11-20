@@ -46,13 +46,17 @@ import {
   Lock,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
   StaffRole,
   CoffeeGrade,
+  PayoutBatchRecord,
 } from '../../store/useEnterpriseStore';
+import { requestApproval } from '../../lib/enterprise/approvals';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
@@ -72,6 +76,7 @@ export default function EnterpriseReconciliationScreen() {
   const deliveries = useEnterpriseStore((s) => s.deliveries);
   const payoutBatches = useEnterpriseStore((s) => s.payoutBatches);
   const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
+  const executeBatchPayout = useEnterpriseStore((s) => s.executeBatchPayout);
   const activeRole = useEnterpriseStore((s) => s.activeRole);
   const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
   const isExporter = activeRole === 'exporter_staff';
@@ -80,15 +85,25 @@ export default function EnterpriseReconciliationScreen() {
   const [selectedGradeFilter, setSelectedGradeFilter] = useState<'all' | CoffeeGrade>('all');
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [isDisbursing, setIsDisbursing] = useState(false);
-  const [payoutDisbursed, setPayoutDisbursed] = useState(false);
+  // A payout request records a pending batch + treasurer approval — it is
+  // NOT a disbursement. Funds move only via a real provider dispatch.
+  const [payoutRequested, setPayoutRequested] = useState(false);
+  const [payoutBatch, setPayoutBatch] = useState<PayoutBatchRecord | null>(null);
 
   // Wet Mill Accountant Reconciliation & Statement Ingestion State
   const [treasurerTab, setTreasurerTab] = useState<'reconciliation' | 'tickets'>('reconciliation');
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [isUploadingStatement, setIsUploadingStatement] = useState(false);
-  const [statementUploaded, setStatementUploaded] = useState(false);
-  const [selectedStatementFile, setSelectedStatementFile] = useState('Safaricom_MPESA_B2C_Nov2026.csv');
-  const [floatBalanceKes, setFloatBalanceKes] = useState(48200); // Initial low float to showcase warning/critical state
+  const [statementParsed, setStatementParsed] = useState(false);
+  const [selectedStatement, setSelectedStatement] = useState<{ name: string; uri: string } | null>(null);
+  const [statementResult, setStatementResult] = useState<{
+    fileName: string;
+    rowsParsed: number;
+    totalAmount: number;
+  } | null>(null);
+  // Seeded sample figure — the MFANO banner discloses it. There is no real
+  // float ledger yet, so nothing here may claim a live balance.
+  const [floatBalanceKes] = useState(48200);
 
   // Discrepancy Queue state
   const [discrepancies, setDiscrepancies] = useState<DiscrepancyItem[]>([
@@ -172,7 +187,7 @@ export default function EnterpriseReconciliationScreen() {
     }, 0);
     const latestBatch = disbursedBatches
       .slice()
-      .sort((a, b) => b.disbursedAt.localeCompare(a.disbursedAt))[0];
+      .sort((a, b) => (b.disbursedAt ?? '').localeCompare(a.disbursedAt ?? ''))[0];
 
     return {
       totalDisbursed,
@@ -225,46 +240,99 @@ export default function EnterpriseReconciliationScreen() {
     setShowStatementModal(true);
   };
 
-  const handleProcessStatementIngestion = () => {
+  const handlePickStatementFile = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          'text/csv',
+          'text/comma-separated-values',
+          'text/plain',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ],
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      setSelectedStatement({ name: asset.name, uri: asset.uri });
+    } catch {
+      Alert.alert('Hitilafu', 'Faili haikuchaguliwa.');
+    }
+  };
+
+  // Reads the picked statement file and reports what it actually contains.
+  // It does NOT reconcile: discrepancies stay open and the float balance is
+  // untouched until a real settlement feed exists to compare against.
+  const handleProcessStatementIngestion = async () => {
+    if (!selectedStatement) return;
     setIsUploadingStatement(true);
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-
-    setTimeout(() => {
-      setIsUploadingStatement(false);
-      setStatementUploaded(true);
-      setShowStatementModal(false);
-      // Top up float balance post-ingestion to show adequate status
-      setFloatBalanceKes(240000);
-
-      // Auto-resolve missing statement entry
-      setDiscrepancies((prev) =>
-        prev.map((d) =>
-          d.discrepancyType === 'MISSING_STATEMENT'
-            ? { ...d, actualAmount: d.expectedAmount, variance: 0, status: 'RESOLVED', resolvedAction: 'APPROVE_ADJUSTMENT' }
-            : d
-        )
+    try {
+      const text = await FileSystem.readAsStringAsync(selectedStatement.uri);
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      // Transaction rows contain digits; the header row typically does not.
+      const dataLines = lines.filter((l) => /\d/.test(l));
+      const amounts = dataLines.flatMap((l) =>
+        (l.match(/\d[\d,]*\.?\d*/g) ?? [])
+          .map((m) => parseFloat(m.replace(/,/g, '')))
+          .filter((n) => !Number.isNaN(n) && n > 0 && n < 10_000_000)
       );
-
+      setStatementResult({
+        fileName: selectedStatement.name,
+        rowsParsed: Math.max(0, dataLines.length - 1),
+        totalAmount: amounts.reduce((a, b) => a + b, 0),
+      });
+      setStatementParsed(true);
+      setShowStatementModal(false);
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-    }, 900);
+    } catch {
+      Alert.alert(
+        'Hitilafu ya Usomaji',
+        'Faili haikusomeka kama maandishi. Tumia CSV ya M-Pesa au statement ya benki.'
+      );
+    } finally {
+      setIsUploadingStatement(false);
+    }
   };
 
+  // Records a pending payout batch and routes it to treasurer approval.
+  // No mobile-money provider is called — the batch stays 'pending' until a
+  // real dispatch path marks it 'disbursed'.
   const handleExecutePayout = () => {
     setIsDisbursing(true);
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
-    setTimeout(() => {
-      setIsDisbursing(false);
-      setPayoutDisbursed(true);
+    try {
+      const batch = executeBatchPayout(activeOrgId);
+      setPayoutBatch(batch);
+      setPayoutRequested(true);
+      void requestApproval({
+        kind: 'payout_batch',
+        title: `Payout batch ${batch.batchCode}`,
+        summary: `KES ${batch.totalKes.toLocaleString()} to ${batch.recipientCount} growers — pending treasurer approval and provider dispatch.`,
+        subjectType: 'payout_batch',
+        subjectId: batch.id,
+        requiredRole: 'treasurer',
+        payload: {
+          batchCode: batch.batchCode,
+          totalKes: batch.totalKes,
+          recipientCount: batch.recipientCount,
+        },
+      }).catch(() => {});
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-    }, 1200);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Hitilafu ya utumaji';
+      Alert.alert('Hitilafu ya Malimo', msg);
+    } finally {
+      setIsDisbursing(false);
+    }
   };
 
   return (
@@ -507,10 +575,16 @@ export default function EnterpriseReconciliationScreen() {
                       Telco Status
                     </Text>
                     <Text style={[styles.ledgerMetricValue, { color: colors.text }]}>
-                      {statementUploaded ? 'Statement Reconciled' : 'Live Sync Active'}
+                      {statementParsed ? 'Statement Parsed — Review Needed' : 'No Statement Connected'}
                     </Text>
                   </View>
                 </View>
+                {statementResult && (
+                  <Text style={[styles.ingestionNoteText, { marginTop: 10 }]}>
+                    {statementResult.fileName}: {statementResult.rowsParsed} transactions, KES{' '}
+                    {statementResult.totalAmount.toLocaleString()} found in file — unverified, manual review required.
+                  </Text>
+                )}
               </GlassCard>
 
               {/* Cooperative Reconciliation Review Card */}
@@ -549,23 +623,23 @@ export default function EnterpriseReconciliationScreen() {
             <TouchableOpacity
               style={[
                 styles.payoutTriggerBtn,
-                payoutDisbursed && styles.payoutTriggerBtnSuccess,
+                payoutRequested && styles.payoutTriggerBtnSuccess,
               ]}
               onPress={() => setShowPayoutModal(true)}
               activeOpacity={0.8}
             >
-              {payoutDisbursed ? (
+              {payoutRequested ? (
                 <>
                   <CheckCircle2 size={18} color="#080A08" />
                   <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw' ? 'Malipo Yameidhinishwa (M-Pesa Batch)' : 'Batch Disbursed via M-Pesa'}
+                    {language === 'sw' ? 'Ombi la Malipo Limewekwa (Inasubiri Idhini)' : 'Payout Request Recorded (Pending Approval)'}
                   </Text>
                 </>
               ) : (
                 <>
                   <Zap size={18} color="#080A08" />
                   <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw' ? 'Lipa Malipo ya Awali kwa M-Pesa (1-Click Payout)' : '1-Click M-Pesa B2C Advance Payout'}
+                    {language === 'sw' ? 'Omba Malipo ya Awali ya M-Pesa' : 'Request M-Pesa Advance Payout'}
                   </Text>
                 </>
               )}
@@ -712,40 +786,32 @@ export default function EnterpriseReconciliationScreen() {
               </View>
 
               <View style={styles.statementSelectionBox}>
-                <Text style={styles.statementSectionLabel}>Select Statement File to Ingest:</Text>
-                {[
-                  'Safaricom_MPESA_B2C_Nov2026.csv',
-                  'EquityBank_Settlement_Audit.csv',
-                  'Airtel_Money_Batch_Nov2026.xlsx',
-                ].map((fileName) => {
-                  const isSelected = selectedStatementFile === fileName;
-                  return (
-                    <TouchableOpacity
-                      key={fileName}
-                      style={[
-                        styles.fileOptionRow,
-                        isSelected && styles.fileOptionRowSelected,
-                      ]}
-                      onPress={() => setSelectedStatementFile(fileName)}
-                    >
-                      <FileSpreadsheet size={16} color={isSelected ? '#22d15a' : '#9CA3AF'} />
-                      <Text
-                        style={[
-                          styles.fileOptionText,
-                          { color: isSelected ? '#FCFBF7' : '#9CA3AF' },
-                        ]}
-                      >
-                        {fileName}
-                      </Text>
-                      {isSelected && <Check size={14} color="#22d15a" />}
-                    </TouchableOpacity>
-                  );
-                })}
+                <Text style={styles.statementSectionLabel}>Chagua Faili la Statement Halisi:</Text>
+                <TouchableOpacity
+                  style={[
+                    styles.fileOptionRow,
+                    selectedStatement && styles.fileOptionRowSelected,
+                  ]}
+                  onPress={handlePickStatementFile}
+                  disabled={isUploadingStatement}
+                >
+                  <FileSpreadsheet size={16} color={selectedStatement ? '#22d15a' : '#9CA3AF'} />
+                  <Text
+                    style={[
+                      styles.fileOptionText,
+                      { color: selectedStatement ? '#FCFBF7' : '#9CA3AF' },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {selectedStatement ? selectedStatement.name : 'Bofya kuchagua faili (CSV / Excel)'}
+                  </Text>
+                  {selectedStatement && <Check size={14} color="#22d15a" />}
+                </TouchableOpacity>
               </View>
 
               <View style={styles.ingestionSummaryNote}>
                 <Text style={styles.ingestionNoteText}>
-                  Ingestion will parse transaction IDs, phone numbers, and actual settlement amounts to match against weighbridge scale records.
+                  Faili itasomwa na kuhesabu idadi ya muamala na kiasi kilichoandikwa. Utolinganishaji na hati za growers unahitaji kiunganishi cha malipo halisi — takwimu zilizopatikana zinahitaji ukaguzi wa mfanyakazi.
                 </Text>
               </View>
 
@@ -760,9 +826,9 @@ export default function EnterpriseReconciliationScreen() {
 
                 <TouchableOpacity
                   testID="statement-ingest-btn"
-                  style={[styles.modalConfirmBtn, isUploadingStatement && styles.modalConfirmBtnDisabled]}
+                  style={[styles.modalConfirmBtn, (isUploadingStatement || !selectedStatement) && styles.modalConfirmBtnDisabled]}
                   onPress={handleProcessStatementIngestion}
-                  disabled={isUploadingStatement}
+                  disabled={isUploadingStatement || !selectedStatement}
                 >
                   {isUploadingStatement ? (
                     <ActivityIndicator size="small" color="#080A08" />
@@ -790,10 +856,10 @@ export default function EnterpriseReconciliationScreen() {
               <View style={styles.modalHeader}>
                 <ShieldCheck size={28} color="#22d15a" />
                 <Text style={styles.modalTitle}>
-                  {payoutDisbursed ? 'Malipo Yamekamilika!' : 'Uidhinisho wa Malipo ya M-Pesa'}
+                  {payoutRequested ? 'Ombi la Malipo Limewekwa' : 'Ombi la Malipo ya M-Pesa'}
                 </Text>
                 <Text style={styles.modalSubTitle}>
-                  {activeOrg.name} • Daraja B2C Gateway
+                  {activeOrg.name} • Inasubiri idhini ya treasurer
                 </Text>
               </View>
 
@@ -813,23 +879,23 @@ export default function EnterpriseReconciliationScreen() {
                   </Text>
                 </View>
                 <View style={styles.modalRow}>
-                  <Text style={styles.modalRowLabel}>Idempotency Hash:</Text>
+                  <Text style={styles.modalRowLabel}>Batch Code:</Text>
                   <Text style={[styles.modalRowVal, { fontSize: 10, color: '#9CA3AF' }]}>
-                    MPESA-B2C-BATCH-2026-94A1
+                    {payoutBatch?.batchCode ?? '—'}
                   </Text>
                 </View>
               </View>
 
-              {payoutDisbursed ? (
+              {payoutRequested ? (
                 <View style={styles.successBannerBox}>
                   <CheckCircle2 size={18} color="#22d15a" />
                   <Text style={styles.successBannerText}>
-                    Disbursement batch ya KES {summary.totalAdvanceLiabilityKes.toLocaleString()} imetumwa moja kwa moja kwenye namba za simu za wakulima kupitia Vodacom M-Pesa.
+                    Batch {payoutBatch?.batchCode} ya KES {summary.totalAdvanceLiabilityKes.toLocaleString()} imewekwa kwenye folio la idhini. Malipo hayatatumwa hadi treasurer aidhinishe na muunganisho wa provider wa malipo ukamilike.
                   </Text>
                 </View>
               ) : (
                 <Text style={styles.treasurerWarning}>
-                  KUMBUKA: Kiasi hiki kitahamishwa kutoka akaunti ya ushirika na kuingizwa moja kwa moja kwenye namba za M-Pesa za wakulima walioidhinishwa. Hatua hii haiwezi kubadilishwa baada ya kuanza.
+                  Hii inarekodi ombi la malipo ya awali pekee kwa wakulima walioidhinishwa —-fedha hazitahamishwa sasa. Ombi litaenda kwa treasurer kwa idhini, na utumaji wa kweli utahitaji muunganisho wa M-Pesa/PawaPay.
                 </Text>
               )}
 
@@ -839,11 +905,11 @@ export default function EnterpriseReconciliationScreen() {
                   onPress={() => setShowPayoutModal(false)}
                 >
                   <Text style={styles.modalCancelText}>
-                    {payoutDisbursed ? 'Funga' : 'Ghairi'}
+                    {payoutRequested ? 'Funga' : 'Ghairi'}
                   </Text>
                 </TouchableOpacity>
 
-                {!payoutDisbursed && (
+                {!payoutRequested && (
                   <TouchableOpacity
                     style={[styles.modalConfirmBtn, isDisbursing && styles.modalConfirmBtnDisabled]}
                     onPress={handleExecutePayout}
@@ -851,7 +917,7 @@ export default function EnterpriseReconciliationScreen() {
                   >
                     <Zap size={16} color="#080A08" />
                     <Text style={styles.modalConfirmText}>
-                      {isDisbursing ? 'Inalipa M-Pesa...' : 'Thibitisha na Ulipe'}
+                      {isDisbursing ? 'Inarekodi ombi...' : 'Thibitisha na Tuma Ombi'}
                     </Text>
                   </TouchableOpacity>
                 )}

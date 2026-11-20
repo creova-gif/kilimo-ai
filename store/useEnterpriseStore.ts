@@ -131,7 +131,8 @@ export interface PayoutBatchRecord {
   recipientCount: number;
   idempotencyHash: string;
   status: 'disbursed' | 'pending' | 'failed';
-  disbursedAt: string;
+  /** Set only when funds actually left via a payout provider. */
+  disbursedAt?: string;
 }
 
 export interface EudrLocation {
@@ -1238,12 +1239,15 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         const yyyymmdd = now.slice(0, 10).replace(/-/g, '');
         // 4 uppercase alphanumeric characters: e.g. 94A1
         const randomHex = Math.floor(0x1000 + Math.random() * 0xefff).toString(16).toUpperCase();
-        const batchCode = `MPESA-B2C-${yyyymmdd}-${randomHex}`;
+        const batchCode = `PAYOUT-${yyyymmdd}-${randomHex}`;
         const id = `batch-${Date.now()}`;
         const idempotencyHash =
           customIdempotencyKey ||
-          generateReceiptChecksum(`MPESA_B2C:${targetOrg}:${summary.totalAdvanceLiabilityKes}:${batchCode}`);
+          generateReceiptChecksum(`PAYOUT_BATCH:${targetOrg}:${summary.totalAdvanceLiabilityKes}:${batchCode}`);
 
+        // This records a payout *instruction*, not a disbursement: no
+        // mobile-money provider is called here, so the batch stays
+        // 'pending' until a real dispatch path marks it 'disbursed'.
         const record: PayoutBatchRecord = {
           id,
           batchCode,
@@ -1251,8 +1255,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
           totalKes: summary.totalAdvanceLiabilityKes,
           recipientCount: summary.totalDeliveriesCount,
           idempotencyHash,
-          status: 'disbursed',
-          disbursedAt: now,
+          status: 'pending',
         };
 
         set((state) => ({

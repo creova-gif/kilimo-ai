@@ -74,7 +74,7 @@ import {
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
-import { useApprovalsStore } from '../../lib/enterprise/approvals';
+import { useApprovalsStore, requestApproval } from '../../lib/enterprise/approvals';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 
@@ -306,20 +306,36 @@ export default function EnterpriseSaaSWebScreen() {
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     }
-    setTimeout(() => {
-      try {
-        const batch = executeBatchPayout(activeOrgId);
-        setIsDisbursing(false);
-        setPayoutDisbursedNotice(`Batch ${batch.batchCode} ya KES ${batch.totalKes.toLocaleString()} imetumwa M-Pesa kwa wakulima ${batch.recipientCount}.`);
-        if (Platform.OS !== 'web') {
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
-      } catch (err: unknown) {
-        setIsDisbursing(false);
-        const msg = err instanceof Error ? err.message : 'Hitilafu ya utumaji';
-        Alert.alert('Hitilafu ya Malipo', msg);
+    // Records a pending batch instruction and routes it to the treasurer
+    // approval queue. No mobile-money provider is called — funds only
+    // move when a real dispatch path marks the batch disbursed.
+    try {
+      const batch = executeBatchPayout(activeOrgId);
+      setIsDisbursing(false);
+      void requestApproval({
+        kind: 'payout_batch',
+        title: `Payout batch ${batch.batchCode}`,
+        summary: `KES ${batch.totalKes.toLocaleString()} to ${batch.recipientCount} growers — pending treasurer approval and provider dispatch.`,
+        subjectType: 'payout_batch',
+        subjectId: batch.id,
+        requiredRole: 'treasurer',
+        payload: {
+          batchCode: batch.batchCode,
+          totalKes: batch.totalKes,
+          recipientCount: batch.recipientCount,
+        },
+      }).catch(() => {});
+      setPayoutDisbursedNotice(
+        `Batch ${batch.batchCode} ya KES ${batch.totalKes.toLocaleString()} imewekwa kwenye folio la idhini (hawajatumwa — kusubiri idhini ya treasurer na muunganisho wa malipo).`
+      );
+      if (Platform.OS !== 'web') {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-    }, 1200);
+    } catch (err: unknown) {
+      setIsDisbursing(false);
+      const msg = err instanceof Error ? err.message : 'Hitilafu ya utumaji';
+      Alert.alert('Hitilafu ya Malipo', msg);
+    }
   };
 
   // CSV Export Handler
@@ -1059,7 +1075,7 @@ export default function EnterpriseSaaSWebScreen() {
                 {/* Payout Batch History */}
                 <View style={styles.tableHeaderRow}>
                   <Text style={[styles.sectionHeading, { color: colors.text }]}>Historical Disbursement Batches</Text>
-                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>Daraja B2C Gateway Audit Logs</Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>Payout batch register — disbursed only via mobile-money provider</Text>
                 </View>
 
                 <View style={{ gap: 10 }}>
@@ -1069,16 +1085,39 @@ export default function EnterpriseSaaSWebScreen() {
                         <View>
                           <Text style={[styles.batchCode, { color: colors.text }]}>{batch.batchCode}</Text>
                           <Text style={[styles.batchMeta, { color: colors.textMute }]}>
-                            {batch.recipientCount} wakulima • {new Date(batch.disbursedAt).toLocaleDateString()}
+                            {batch.recipientCount} wakulima
+                            {batch.disbursedAt
+                              ? ` • ${new Date(batch.disbursedAt).toLocaleDateString()}`
+                              : ' • pending dispatch'}
                           </Text>
                         </View>
                         <Text style={styles.batchAmount}>KES {batch.totalKes.toLocaleString()}</Text>
                       </View>
                       <View style={styles.batchBottomRow}>
                         <Text style={styles.idempotencyHash}>IDEMPOTENCY HASH: #{batch.idempotencyHash}</Text>
-                        <View style={[styles.disbursedBadge, { backgroundColor: colors.primaryLight }]}>
-                          <Check size={10} color={colors.primary} />
-                          <Text style={[styles.disbursedBadgeText, { color: colors.primary }]}>DISBURSED</Text>
+                        <View
+                          style={[
+                            styles.disbursedBadge,
+                            {
+                              backgroundColor:
+                                batch.status === 'disbursed'
+                                  ? colors.primaryLight
+                                  : 'rgba(245,158,11,0.12)',
+                            },
+                          ]}
+                        >
+                          <Check
+                            size={10}
+                            color={batch.status === 'disbursed' ? colors.primary : '#F59E0B'}
+                          />
+                          <Text
+                            style={[
+                              styles.disbursedBadgeText,
+                              { color: batch.status === 'disbursed' ? colors.primary : '#F59E0B' },
+                            ]}
+                          >
+                            {batch.status === 'disbursed' ? 'DISBURSED' : batch.status.toUpperCase()}
+                          </Text>
                         </View>
                       </View>
                     </GlassCard>
