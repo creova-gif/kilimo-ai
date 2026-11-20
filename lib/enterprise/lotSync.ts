@@ -52,8 +52,9 @@ function lotToRow(lot: SourcedLot, orgUuid: string, exporterUuid: string | null)
     plots_geolocated: lot.eudrLocation?.polygonCoordinates?.length ? 1 : 0,
     members_consented: 0,
     deforestation_clear: lot.eudrLocation?.verifiedDeforestationFree ?? null,
-    child_labor_clear: null,
-    gap_reasons: [],
+    child_labor_clear: lot.childLaborClear ?? null,
+    // gap_reasons is server-owned (audit pipeline computes it); omitting it
+    // from the upsert preserves existing values instead of wiping them.
     notes: `grade:${lot.grade} bags:${lot.bagCount} moisture:${lot.moisturePct} polygon:${lot.eudrLocation?.polygonId ?? ''}`,
     updated_at: new Date().toISOString(),
   };
@@ -89,6 +90,11 @@ function rowToLot(r: any, store: ReturnType<typeof useEnterpriseStore.getState>)
     },
     certificateOfOriginChecksum: '',
     createdAt: r.created_at,
+    eudrGaps: Array.isArray(r.gap_reasons) ? r.gap_reasons : [],
+    plotsTotal: r.plots_total ?? 0,
+    plotsGeolocated: r.plots_geolocated ?? 0,
+    membersConsented: r.members_consented ?? 0,
+    childLaborClear: r.child_labor_clear ?? null,
   };
 }
 
@@ -142,8 +148,47 @@ export async function hydrateEudrLots(): Promise<number> {
     .filter((r: any) => !localNumbers.has(r.lot_number))
     .map((r: any) => rowToLot(r, state))
     .filter(Boolean) as SourcedLot[];
-  if (fresh.length) {
-    useEnterpriseStore.setState((s) => ({ lots: [...fresh, ...s.lots] }));
+
+  // Server-owned EUDR evidence (gap_reasons, consent/plot aggregates) must
+  // reach lots this device already has — merge those fields onto the local
+  // copy without touching richer client-side detail.
+  const serverByNumber = new Map<string, any>(data.map((r: any) => [r.lot_number, r]));
+  const merged = state.lots.map((lot) => {
+    const r = serverByNumber.get(lot.lotNumber);
+    if (!r) return lot;
+    const eudrGaps = Array.isArray(r.gap_reasons) ? r.gap_reasons : lot.eudrGaps;
+    const plotsTotal = r.plots_total ?? lot.plotsTotal;
+    const plotsGeolocated = r.plots_geolocated ?? lot.plotsGeolocated;
+    const membersConsented = r.members_consented ?? lot.membersConsented;
+    const childLaborClear = r.child_labor_clear ?? lot.childLaborClear;
+    const deforestationClear = r.deforestation_clear;
+    if (
+      eudrGaps === lot.eudrGaps &&
+      plotsTotal === lot.plotsTotal &&
+      plotsGeolocated === lot.plotsGeolocated &&
+      membersConsented === lot.membersConsented &&
+      childLaborClear === lot.childLaborClear &&
+      (deforestationClear === null || deforestationClear === undefined ||
+        deforestationClear === lot.eudrLocation.verifiedDeforestationFree)
+    ) {
+      return lot;
+    }
+    return {
+      ...lot,
+      eudrGaps,
+      plotsTotal,
+      plotsGeolocated,
+      membersConsented,
+      childLaborClear,
+      eudrLocation:
+        deforestationClear === null || deforestationClear === undefined
+          ? lot.eudrLocation
+          : { ...lot.eudrLocation, verifiedDeforestationFree: deforestationClear },
+    };
+  });
+
+  if (fresh.length || merged.some((l, i) => l !== state.lots[i])) {
+    useEnterpriseStore.setState((s) => ({ lots: [...fresh, ...merged] }));
   }
   return fresh.length;
 }

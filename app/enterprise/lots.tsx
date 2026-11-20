@@ -34,6 +34,7 @@ import {
   X,
   Radio,
   Plus,
+  AlertTriangle,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
@@ -799,6 +800,44 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {lot.eudrLocation.centroidLongitude.toFixed(4)}° E ·{' '}
                     {lot.eudrLocation.assessmentAuthority}
                   </Text>
+                  {(lot.plotsTotal !== undefined || (lot.eudrGaps?.length ?? 0) > 0) && (
+                    <Text style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 6 }]}>
+                      {language === 'sw' ? 'Alama' : 'Evidence'}:{' '}
+                      {lot.plotsGeolocated ?? 0}/{lot.plotsTotal ?? 0}{' '}
+                      {language === 'sw' ? 'viwanja zenye GPS' : 'plots geolocated'} ·{' '}
+                      {lot.membersConsented ?? 0}{' '}
+                      {language === 'sw' ? 'wanachama walikubali' : 'members consented'}
+                      {lot.childLaborClear === true
+                        ? ` · ${language === 'sw' ? 'kushirikisha watoto: safi' : 'child labor: clear'}`
+                        : lot.childLaborClear === false
+                          ? ` · ${language === 'sw' ? 'kushirikisha watoto: pengo' : 'child labor: gap'}`
+                          : ''}
+                    </Text>
+                  )}
+                  {(lot.eudrGaps?.length ?? 0) > 0 && (
+                    <View style={{ marginTop: 8, gap: 4 }}>
+                      {lot.eudrGaps!.map((gap) => (
+                        <View
+                          key={gap}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'flex-start',
+                            gap: 6,
+                          }}
+                        >
+                          <AlertTriangle size={11} color="#f59e0b" style={{ marginTop: 2 }} />
+                          <Text
+                            style={[
+                              styles.eudrCoordinatesText,
+                              { color: '#f59e0b', flex: 1 },
+                            ]}
+                          >
+                            {gap}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                 </View>
 
                 {/* Actions: Status advance, Radar Audit & Certificate */}

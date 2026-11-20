@@ -233,6 +233,12 @@ export interface SourcedLot {
   eudrLocation: EudrLocation;
   certificateOfOriginChecksum: string;
   createdAt: string;
+  /** Server-computed EUDR evidence aggregates (hydrated from eudr_lots). */
+  eudrGaps?: string[];
+  plotsTotal?: number;
+  plotsGeolocated?: number;
+  membersConsented?: number;
+  childLaborClear?: boolean | null;
 }
 
 export interface EnterpriseOrg {
