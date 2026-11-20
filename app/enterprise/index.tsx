@@ -59,6 +59,7 @@ import {
   FlaskConical,
   Bug,
   Sprout,
+  ClipboardCheck,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -73,6 +74,7 @@ import {
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
+import { useApprovalsStore } from '../../lib/enterprise/approvals';
 
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
@@ -84,6 +86,9 @@ export default function EnterpriseSaaSWebScreen() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 860;
   const language = useKilimoStore((s) => s.language);
+  const pendingApprovals = useApprovalsStore(
+    (s) => s.approvals.filter((a) => a.status === 'pending').length
+  );
 
   // Enterprise Store State
   const organizations = useEnterpriseStore((s) => s.organizations);
@@ -497,6 +502,23 @@ export default function EnterpriseSaaSWebScreen() {
                   {activeRole.toUpperCase()}
                 </Text>
               </View>
+
+              {/* Approvals Inbox */}
+              <TouchableOpacity
+                style={[
+                  styles.topActionBtn,
+                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+                  pendingApprovals > 0 && { borderColor: colors.warning ?? '#D9A441' },
+                ]}
+                onPress={() => router.push('/enterprise/approvals')}
+                accessibilityRole="button"
+                accessibilityLabel={`Approvals, ${pendingApprovals} pending`}
+              >
+                <ClipboardCheck size={14} color={colors.text} />
+                <Text style={[styles.topActionBtnText, { color: colors.text }]}>
+                  {pendingApprovals > 0 ? `Approvals ${pendingApprovals}` : 'Approvals'}
+                </Text>
+              </TouchableOpacity>
 
               {/* CSV Audit Button */}
               <TouchableOpacity

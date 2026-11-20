@@ -27,6 +27,7 @@ export default function EnterpriseLayout() {
       <Stack.Screen name="intake" />
       <Stack.Screen name="lots" />
       <Stack.Screen name="reconciliation" />
+      <Stack.Screen name="approvals" />
     </Stack>
   );
 }
