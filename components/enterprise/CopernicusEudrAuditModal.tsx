@@ -145,7 +145,7 @@ export function buildTracesPackageForLot(
 
   return {
     reference_number: `TRACES-KE-${lot.lotNumber.replace(/[^A-Za-z0-9]/g, '-')}`,
-    operator_eori: 'KE-EXP-2026-009182',
+    operator_eori: 'EORI-PENDING-REGISTRATION',
     commodity_code: '09011100',
     commodity_name: `Green Coffee Beans (${lot.variety || 'Arabica'})`,
     net_mass_kg: lot.netParchmentWeightKg,
@@ -161,8 +161,17 @@ export function buildTracesPackageForLot(
           auditReport?.auditTimestamp ||
           lot.eudrLocation.assessmentDate ||
           new Date().toISOString(),
-        canopy_loss_percent: auditReport?.metrics.canopyLossPct ?? 0.8,
-        sentinel2_tile_ref: auditReport?.sensor.tileRef || 'T37MBV_20261101',
+        // Satellite metrics only when an audit report actually ran —
+        // the deterministic engine's output is disclosed as indicative,
+        // and no fallback tile ref or canopy figure is invented.
+        ...(auditReport
+          ? {
+              canopy_loss_percent: auditReport.metrics.canopyLossPct,
+              ...(auditReport.sensor.tileRef
+                ? { sentinel2_tile_ref: auditReport.sensor.tileRef }
+                : {}),
+            }
+          : {}),
       },
     ],
   };
@@ -254,7 +263,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
 
     const report = generateSatelliteAuditReport({
       parcelId: lot.eudrLocation.polygonId,
-      operatorEori: 'KE-EXP-2026-009182',
+      operatorEori: 'EORI-PENDING-REGISTRATION',
       coordinates: normalized,
       baselineObservation: {
         date: '2020-12-31T10:00:00Z',

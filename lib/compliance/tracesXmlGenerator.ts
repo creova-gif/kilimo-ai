@@ -10,8 +10,11 @@ export interface ProductionPlot {
   polygon: GeoCoordinate[]; // minimum 4 points (closed ring: first == last)
   deforestation_free_status: 'VERIFIED_COMPLIANT' | 'AUDIT_REQUIRED' | 'NON_COMPLIANT';
   satellite_audit_timestamp: string; // ISO 8601
-  canopy_loss_percent: number; // percentage loss post Dec 31, 2020
-  sentinel2_tile_ref: string; // e.g. 'T37MBV_20261101'
+  // Satellite-derived fields are optional: emit them only when a real
+  // assessment produced them. Never fabricate canopy loss or tile refs —
+  // a missing value must stay missing in the XML, not become a silent 0.0.
+  canopy_loss_percent?: number; // percentage loss post Dec 31, 2020
+  sentinel2_tile_ref?: string; // e.g. 'T37MBV_20261101'
 }
 
 export interface TracesDdsPackage {
@@ -122,9 +125,17 @@ export function generateTracesDdsXml(dds: TracesDdsPackage): string {
     xmlParts.push(`      <Country>${escapeXml(plot.country)}</Country>`);
     xmlParts.push(`      <Region>${escapeXml(plot.region)}</Region>`);
     xmlParts.push(`      <DeforestationFreeStatus>${plot.deforestation_free_status}</DeforestationFreeStatus>`);
-    xmlParts.push(`      <CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>`);
-    xmlParts.push(`      <CanopyLossPercent>${plot.canopy_loss_percent.toFixed(2)}</CanopyLossPercent>`);
-    xmlParts.push(`      <Sentinel2TileRef>${escapeXml(plot.sentinel2_tile_ref)}</Sentinel2TileRef>`);
+    xmlParts.push(
+      plot.deforestation_free_status === 'VERIFIED_COMPLIANT'
+        ? '      <CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
+        : '      <CutOffDateCompliance>ASSESSMENT_PENDING</CutOffDateCompliance>'
+    );
+    if (plot.canopy_loss_percent !== undefined) {
+      xmlParts.push(`      <CanopyLossPercent>${plot.canopy_loss_percent.toFixed(2)}</CanopyLossPercent>`);
+    }
+    if (plot.sentinel2_tile_ref) {
+      xmlParts.push(`      <Sentinel2TileRef>${escapeXml(plot.sentinel2_tile_ref)}</Sentinel2TileRef>`);
+    }
     xmlParts.push(`      <SatelliteAuditTimestamp>${escapeXml(plot.satellite_audit_timestamp)}</SatelliteAuditTimestamp>`);
     xmlParts.push('      <Polygon>');
 

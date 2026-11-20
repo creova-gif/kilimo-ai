@@ -50,8 +50,9 @@ import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import {
   CopernicusEudrAuditModal,
   buildTracesPackageForLot,
+  calculatePolygonAreaHectares,
 } from '../../components/enterprise/CopernicusEudrAuditModal';
-import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
+import { generateTracesNtXml, validatePlotPolygon } from '../../lib/compliance/tracesXmlGenerator';
 import { pushEudrLot } from '../../lib/enterprise/lotSync';
 import { EUDR_GAPS, isKnownEudrGap } from '../../lib/enterprise/eudrGaps';
 import { requestApproval } from '../../lib/enterprise/approvals';
@@ -289,6 +290,7 @@ export default function EnterpriseLotsScreen() {
     polygonId: '',
     lat: '-0.5528',
     lng: '36.9453',
+    boundary: '',
   });
   const setF = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -307,6 +309,7 @@ export default function EnterpriseLotsScreen() {
       polygonId: '',
       lat: '-0.5528',
       lng: '36.9453',
+      boundary: '',
     });
 
   // Advance a lot through its lifecycle. Status moves are local-truth +
@@ -369,6 +372,52 @@ export default function EnterpriseLotsScreen() {
       );
       return;
     }
+
+    // Optional plot boundary: one "lat,lng" pair per line, captured by
+    // walking the plot perimeter. Empty = centroid-only lot, which keeps
+    // the PLOT_POLYGON_INCOMPLETE gap instead of inventing geometry.
+    let polygonCoordinates: [number, number][] | undefined;
+    const boundaryLines = form.boundary
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (boundaryLines.length > 0) {
+      const parsed: [number, number][] = [];
+      let invalid = false;
+      for (const line of boundaryLines) {
+        const parts = line.split(',').map((p) => parseFloat(p.trim()));
+        if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) {
+          invalid = true;
+          break;
+        }
+        parsed.push([parts[0], parts[1]]);
+      }
+      // Auto-close the ring: TRACES-NT requires first == last vertex.
+      if (
+        !invalid &&
+        parsed.length >= 3 &&
+        (parsed[0][0] !== parsed[parsed.length - 1][0] ||
+          parsed[0][1] !== parsed[parsed.length - 1][1])
+      ) {
+        parsed.push([...parsed[0]]);
+      }
+      try {
+        validatePlotPolygon(parsed.map(([plat, plng]) => ({ lat: plat, lon: plng })));
+        polygonCoordinates = parsed;
+      } catch {
+        invalid = true;
+      }
+      if (invalid || !polygonCoordinates) {
+        Alert.alert(
+          language === 'sw' ? 'Kosa' : 'Invalid boundary',
+          language === 'sw'
+            ? 'Weka kila mstari kama lat,lng na angalau point 4 zinazofunga duara.'
+            : 'Enter each vertex as lat,lng — at least 4 points forming a closed ring.'
+        );
+        return;
+      }
+    }
+
     const newLot = createLot({
       lotNumber,
       exporterOrgId: activeOrgId,
@@ -388,6 +437,7 @@ export default function EnterpriseLotsScreen() {
         polygonId: form.polygonId.trim().toUpperCase(),
         centroidLatitude: lat,
         centroidLongitude: lng,
+        polygonCoordinates,
         verifiedDeforestationFree: false,
         assessmentDate: new Date().toISOString().slice(0, 10),
         assessmentAuthority: 'Pending Sentinel-2 audit',
@@ -403,13 +453,28 @@ export default function EnterpriseLotsScreen() {
 
   const handleExportTracesXml = (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    // TRACES-NT is a legal geolocation document: without a real captured
+    // plot boundary there is nothing honest to submit. Centroid-only
+    // lots must complete field survey first (PLOT_POLYGON_INCOMPLETE).
+    const boundary = lot.eudrLocation.polygonCoordinates;
+    if (!boundary || boundary.length < 3) {
+      Alert.alert(
+        language === 'sw' ? 'Eneo halijasahili' : 'Boundary required',
+        language === 'sw'
+          ? 'Kamwea mpaka wa kiwanja (polygonCoordinates) kabla ya kutuma TRACES-NT.'
+          : 'Capture the plot boundary polygon before submitting a TRACES-NT dossier.'
+      );
+      return;
+    }
+
     try {
-      const lat = lot.eudrLocation.centroidLatitude;
-      const lon = lot.eudrLocation.centroidLongitude;
+      const exporterOrg = organizations.find((o) => o.id === lot.exporterOrgId);
+      const plotPolygon = boundary.map(([plat, plng]) => ({ lat: plat, lon: plng }));
       const ddsResult = packageIntakeBatchForEudr({
         ddsReference: `DDS-${lot.lotNumber}`,
         batchId: lot.id,
-        operatorEori: 'KE1234567890123',
+        operatorEori: 'EORI-PENDING-REGISTRATION',
         cooperative: {
           cooperativeId: lot.coopOrgId,
           cooperativeName: lot.coopName,
@@ -431,15 +496,9 @@ export default function EnterpriseLotsScreen() {
             plotId: lot.eudrLocation.polygonId,
             farmerAgroId: `AGRO-${lot.eudrLocation.polygonId}`,
             country: 'KE',
-            region: 'Nyeri',
-            polygon: [
-              { lat, lon },
-              { lat: lat + 0.001, lon },
-              { lat: lat + 0.001, lon: lon + 0.001 },
-              { lat, lon: lon + 0.001 },
-              { lat, lon },
-            ],
-            areaHectares: 3.5,
+            region: exporterOrg?.region || 'UNSPECIFIED',
+            polygon: plotPolygon,
+            areaHectares: calculatePolygonAreaHectares(boundary),
           },
         ],
       });
@@ -473,7 +532,9 @@ Grade: ${lot.grade} · Variety: ${lot.variety}
 Volume: ${lot.bagCount} bags (60kg) | ${lot.netParchmentWeightKg} kg
 Cherry Equiv: ${lot.cherryEquivalentKg} kg (5.5:1 Outturn)
 Cupping Score: ${lot.cuppingScore || 'N/A'} pts
-EUDR Status: VERIFIED DEFORESTATION-FREE (Polygon: ${lot.eudrLocation.polygonId})
+EUDR Status: ${lot.eudrLocation.verifiedDeforestationFree
+      ? 'DEFORESTATION-FREE (admin-approved assessment)'
+      : 'ASSESSMENT PENDING — not yet verified'} (Polygon: ${lot.eudrLocation.polygonId})
 Centroid: ${lot.eudrLocation.centroidLatitude}, ${lot.eudrLocation.centroidLongitude}
 Ledger Hash: ${lot.certificateOfOriginChecksum}
 Authority: ${lot.eudrLocation.assessmentAuthority}
@@ -1213,8 +1274,20 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     <Text style={[styles.certFieldKey, { color: colors.textMute }]}>
                       Deforestation Check:
                     </Text>
-                    <Text style={[styles.certFieldVal, { color: '#22d15a', fontWeight: '800' }]}>
-                      VERIFIED DEFORESTATION-FREE
+                    <Text
+                      style={[
+                        styles.certFieldVal,
+                        {
+                          color: selectedLotForCert.eudrLocation.verifiedDeforestationFree
+                            ? '#22d15a'
+                            : '#f59e0b',
+                          fontWeight: '800',
+                        },
+                      ]}
+                    >
+                      {selectedLotForCert.eudrLocation.verifiedDeforestationFree
+                        ? 'DEFORESTATION-FREE'
+                        : 'ASSESSMENT PENDING'}
                     </Text>
                   </View>
 
@@ -1537,6 +1610,34 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                   />
                 </View>
               </View>
+
+              <Text style={[styles.formLabel, { color: colors.textMute }]}>
+                {language === 'sw'
+                  ? 'Mipaka ya kiwanja (hiari) — lat,lng kila mstari'
+                  : 'Plot boundary (optional) — one lat,lng per line'}
+              </Text>
+              <TextInput
+                style={[
+                  styles.formInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                    minHeight: 72,
+                    textAlignVertical: 'top',
+                  },
+                ]}
+                value={form.boundary}
+                onChangeText={setF('boundary')}
+                placeholder={'-0.5530, 36.9460\n-0.5530, 36.9480\n-0.5510, 36.9480\n-0.5510, 36.9460'}
+                placeholderTextColor={colors.textMute}
+                multiline
+                autoCapitalize="none"
+              />
+              <Text style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 4 }]}>
+                {language === 'sw'
+                  ? 'Kata mstari wa mpaka wa kiwanja na uingize point za GPS. Ukiacha wazi, kiwanja kitawekwa kama kinachohitaji GPS.'
+                  : 'Walk the plot perimeter and enter each GPS fix. Leave empty for a centroid-only lot flagged for field survey.'}
+              </Text>
             </ScrollView>
 
             <View style={styles.certModalFooter}>

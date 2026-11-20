@@ -1447,31 +1447,26 @@ ${polygonPoints}
           get().organizations.find((o) => o.id === lot.exporterOrgId) ||
           get().organizations[0];
 
-        // Format WGS84 polygon
-        let polygon: GeoCoordinate[] = (lot.eudrLocation.polygonCoordinates || []).map(
+        // No synthetic polygon: lots without captured boundary
+        // coordinates produce an empty polygon, which the TRACES-NT
+        // validator rejects — an honest failure instead of a fabricated
+        // ~200m square emitted as a legal geolocation claim.
+        const polygon: GeoCoordinate[] = (lot.eudrLocation.polygonCoordinates || []).map(
           ([lat, lon]) => ({ lat, lon })
         );
 
-        if (polygon.length < 3) {
-          const cLat = lot.eudrLocation.centroidLatitude;
-          const cLon = lot.eudrLocation.centroidLongitude;
-          polygon = [
-            { lat: cLat - 0.001, lon: cLon - 0.001 },
-            { lat: cLat + 0.001, lon: cLon - 0.001 },
-            { lat: cLat + 0.001, lon: cLon + 0.001 },
-            { lat: cLat - 0.001, lon: cLon + 0.001 },
-            { lat: cLat - 0.001, lon: cLon - 0.001 },
-          ];
-        }
-
         // Ensure closed ring (first vertex == last vertex)
-        const first = polygon[0];
-        const last = polygon[polygon.length - 1];
-        if (Math.hypot(first.lat - last.lat, first.lon - last.lon) > 0.00001) {
-          polygon.push({ lat: first.lat, lon: first.lon });
+        if (polygon.length > 0) {
+          const first = polygon[0];
+          const last = polygon[polygon.length - 1];
+          if (Math.hypot(first.lat - last.lat, first.lon - last.lon) > 0.00001) {
+            polygon.push({ lat: first.lat, lon: first.lon });
+          }
         }
 
-        const eori = operatorEori || `NL${org.code.replace(/[^A-Z0-9]/g, '')}01`;
+        // No invented EORI: callers must supply the operator's real
+        // registration or the document carries an explicit pending marker.
+        const eori = operatorEori || 'EORI-PENDING-REGISTRATION';
 
         const dds: TracesDdsPackage = {
           reference_number: `EUDR-DDS-${lot.lotNumber}`,
@@ -1490,8 +1485,8 @@ ${polygonPoints}
                 ? 'VERIFIED_COMPLIANT'
                 : 'AUDIT_REQUIRED',
               satellite_audit_timestamp: new Date(lot.eudrLocation.assessmentDate).toISOString(),
-              canopy_loss_percent: 0.0,
-              sentinel2_tile_ref: 'T37MBV_20261101',
+              // No satellite fields: canopy loss and tile refs are only
+              // emitted when a real assessment produced them.
             },
           ],
         };

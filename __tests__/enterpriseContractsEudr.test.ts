@@ -218,8 +218,10 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
       // Compliance flags
       expect(xml).toContain('<DeforestationFreeStatus>VERIFIED_COMPLIANT</DeforestationFreeStatus>');
       expect(xml).toContain('<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>');
-      expect(xml).toContain('<CanopyLossPercent>0.00</CanopyLossPercent>');
-      expect(xml).toContain('<Sentinel2TileRef>T37MBV_20261101</Sentinel2TileRef>');
+      // Satellite fields are omitted unless a real assessment produced
+      // them — no fabricated canopy loss or tile reference may appear.
+      expect(xml).not.toContain('<CanopyLossPercent>');
+      expect(xml).not.toContain('<Sentinel2TileRef>');
 
       // WGS84 Polygon coordinates format (6-decimal precision)
       expect(xml).toContain('<Polygon>');
