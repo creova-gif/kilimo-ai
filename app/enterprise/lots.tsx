@@ -77,6 +77,8 @@ export default function EnterpriseLotsScreen() {
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const updateLotStatus = useEnterpriseStore((s) => s.updateLotStatus);
   const createLot = useEnterpriseStore((s) => s.createLot);
+  const activeRole = useEnterpriseStore((s) => s.activeRole);
+  const attestChildLaborClear = useEnterpriseStore((s) => s.attestChildLaborClear);
 
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'all' | LotStatus>('all');
   const [selectedLotForCert, setSelectedLotForCert] = useState<SourcedLot | null>(null);
@@ -319,6 +321,15 @@ export default function EnterpriseLotsScreen() {
     if (!next) return;
     Haptics.selectionAsync();
     updateLotStatus(lot.id, next.to);
+    void pushEudrLot(lot.lotNumber).catch(() => {});
+  };
+
+  // Compliance-officer attestation for the child-labor gap. Admin and
+  // treasurer only — same roles the approvals table gates decisions to.
+  const canAttestChildLabor = activeRole === 'admin' || activeRole === 'treasurer';
+  const handleAttestChildLabor = (lot: SourcedLot) => {
+    Haptics.selectionAsync();
+    attestChildLaborClear(lot.id);
     void pushEudrLot(lot.lotNumber).catch(() => {});
   };
 
@@ -835,6 +846,24 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                           >
                             {isKnownEudrGap(gap) ? EUDR_GAPS[gap] : gap}
                           </Text>
+                          {gap === 'CHILD_LABOR_UNVERIFIED' && canAttestChildLabor && (
+                            <TouchableOpacity
+                              onPress={() => handleAttestChildLabor(lot)}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Attest child-labor-free for ${lot.lotNumber}`}
+                              style={{
+                                paddingHorizontal: 8,
+                                paddingVertical: 3,
+                                borderRadius: 6,
+                                borderWidth: 1,
+                                borderColor: 'rgba(34,209,90,0.4)',
+                              }}
+                            >
+                              <Text style={{ fontSize: 10, fontWeight: '700', color: '#22d15a' }}>
+                                {language === 'sw' ? 'Thibitisha' : 'Attest'}
+                              </Text>
+                            </TouchableOpacity>
+                          )}
                         </View>
                       ))}
                     </View>

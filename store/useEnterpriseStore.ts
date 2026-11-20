@@ -871,6 +871,8 @@ interface EnterpriseState {
     lotId: string,
     assessment: Partial<EudrLocation>
   ) => void;
+  /** Record a compliance officer's child-labor-free attestation on a lot. */
+  attestChildLaborClear: (lotId: string) => void;
 
   executeBatchPayout: (orgId?: string, idempotencyKey?: string) => PayoutBatchRecord;
   generateEudrDiligenceStatement: (lotId: string) => EudrDiligenceStatement;
@@ -1119,6 +1121,23 @@ export const useEnterpriseStore = create<EnterpriseState>()(
               ? {
                   ...l,
                   eudrLocation: { ...l.eudrLocation, ...assessment },
+                }
+              : l
+          ),
+        }));
+      },
+
+      // Cooperative compliance officer attests the lot's supply chain is
+      // child-labor-free. This is a human attestation recorded on the
+      // lot — it does not assert independent verification.
+      attestChildLaborClear: (lotId) => {
+        set((state) => ({
+          lots: state.lots.map((l) =>
+            l.id === lotId
+              ? {
+                  ...l,
+                  childLaborClear: true,
+                  eudrGaps: l.eudrGaps?.filter((g) => g !== 'CHILD_LABOR_UNVERIFIED'),
                 }
               : l
           ),
