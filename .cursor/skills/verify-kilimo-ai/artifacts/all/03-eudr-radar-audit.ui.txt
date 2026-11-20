@@ -71,13 +71,13 @@ Centroid:
 Kenya Forestry Service / EUDR Registry
 Ukaguzi wa Satelaiti EUDR
 Angalia Cheti cha Asili & EUDR
-ORD-TRADE-2026-4965
+ORD-TRADE-2026-6865
 ·
 SETTLED RELEASED
 USD
 12,330
 · DDS:
-sha256_0000000051c133fb
+sha256_0000000045ff56a8
 LOT-2026-NYERI-PB-03
 Othaya Farmers Cooperative Society
 ·
@@ -176,7 +176,7 @@ Kiwango cha Sheria: ≤10%
 Uthibitisho wa Kidijitali (Cryptographic Provenance)
 SHA-256 Tamper-Evident Report Hash:
 Nakili
-2242e67680a8bd093ae7fb23210fd0832846d4ffde1a18be11852e8be86e1060
+430c49b8e43530173c14346bd510e0ecec6869b25a0a86f1eb2cfa49804fe871
 Mamlaka ya Ukaguzi:
 ESA Copernicus Data Space Ecosystem / Sentinel-2 L2A
 Sajili ya Nchi:

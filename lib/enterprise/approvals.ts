@@ -19,6 +19,7 @@ import { resolveOrgUuid } from './deliverySync';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
 import { pushEudrLot } from './lotSync';
+import { dispatchApprovedPayoutBatch } from '../payments/payoutDispatch';
 
 export type ApprovalKind =
   | 'input_advance'
@@ -246,6 +247,15 @@ function applyApprovalOutcome(
   a: Approval,
   decision: 'approved' | 'declined'
 ): void {
+  // An approved payout_batch dispatches the pending batch through the
+  // mobile-money-payout edge function. subjectId is the batch id (set by
+  // the request producers). Declines and missing batches are no-ops.
+  if (a.kind === 'payout_batch') {
+    if (decision === 'approved' && a.subjectId) {
+      void dispatchApprovedPayoutBatch(a.subjectId).catch(() => {});
+    }
+    return;
+  }
   if (a.kind !== 'eudr_lot_review' || decision !== 'approved') return;
   if (a.payload?.auditStatus !== 'VERIFIED_COMPLIANT') return;
   const ent = useEnterpriseStore.getState();

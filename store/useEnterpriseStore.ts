@@ -876,6 +876,15 @@ interface EnterpriseState {
   attestChildLaborClear: (lotId: string) => void;
 
   executeBatchPayout: (orgId?: string, idempotencyKey?: string) => PayoutBatchRecord;
+  /**
+   * Update a batch's lifecycle status. 'disbursed' requires disbursedAt and
+   * must only be set after a provider-accepted dispatch — never locally.
+   */
+  markPayoutBatchStatus: (
+    batchId: string,
+    status: PayoutBatchRecord['status'],
+    disbursedAt?: string
+  ) => void;
   generateEudrDiligenceStatement: (lotId: string) => EudrDiligenceStatement;
   generateEudrDiligenceXml: (lotId: string) => string;
   generateTracesNtSubmissionXml: (lotId: string, operatorEori?: string) => string;
@@ -1263,6 +1272,20 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         }));
 
         return record;
+      },
+
+      markPayoutBatchStatus: (batchId, status, disbursedAt) => {
+        set((state) => ({
+          payoutBatches: (state.payoutBatches || []).map((b) =>
+            b.id === batchId
+              ? {
+                  ...b,
+                  status,
+                  disbursedAt: status === 'disbursed' ? disbursedAt ?? b.disbursedAt : b.disbursedAt,
+                }
+              : b
+          ),
+        }));
       },
 
       generateEudrDiligenceStatement: (lotId: string): EudrDiligenceStatement => {

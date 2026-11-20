@@ -18,10 +18,10 @@ Inatarajiwa:
 Imewekwa
 Inasafirishwa
 Imefika
-PO-TZ-2026-3314
+PO-TZ-2026-9561
 PO RECORDED
 NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)
-505804
+392220
 Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
 Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
 Thibitisha Kuchukua Dukani (Weka OTP)
