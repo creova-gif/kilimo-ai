@@ -7,6 +7,7 @@ import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
 import { syncEnterpriseDelivery, hydrateEnterpriseDeliveries } from './enterprise/deliverySync';
 import { processSokoSyncItem, hydrateSoko } from './soko/sync';
 import { pushCoopMember, hydrateCoopMembers } from './enterprise/memberSync';
+import { pushEudrLot, hydrateEudrLots } from './enterprise/lotSync';
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
 export const globalSyncWorker = new ResilientSyncWorker();
@@ -57,6 +58,7 @@ export function initializeOfflineManager() {
           if (hasServerOrg) {
             await hydrateCoopMembers().catch(() => {});
             await hydrateEnterpriseDeliveries().catch(() => {});
+            await hydrateEudrLots().catch(() => {});
           }
         })();
       }
@@ -176,6 +178,11 @@ export async function processSyncQueue() {
         const payload = item.payload as { memberNumber: string };
         const ok = await pushCoopMember(payload.memberNumber);
         if (!ok) throw new Error(`coop_member sync failed: ${payload.memberNumber}`);
+      } else if (item.type === 'eudr_lot') {
+        // Real sync: EUDR lots whose push failed retry here on reconnect.
+        const payload = item.payload as { lotNumber: string };
+        const ok = await pushEudrLot(payload.lotNumber);
+        if (!ok) throw new Error(`eudr_lot sync failed: ${payload.lotNumber}`);
       } else if (item.type === 'soko_sync') {
         // Real sync: marketplace listings/offers/fulfillments whose push
         // failed (offline, RLS, transient error) retry here on reconnect.

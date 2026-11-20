@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { hydrateEnterpriseOrgs } from '../../lib/enterprise/orgHydration';
 import { hydrateCoopMembers } from '../../lib/enterprise/memberSync';
 import { hydrateEnterpriseDeliveries } from '../../lib/enterprise/deliverySync';
+import { hydrateEudrLots } from '../../lib/enterprise/lotSync';
 
 export default function EnterpriseLayout() {
   useEffect(() => {
@@ -12,6 +13,7 @@ export default function EnterpriseLayout() {
     hydrateEnterpriseOrgs()
       .then(() => hydrateCoopMembers())
       .then(() => hydrateEnterpriseDeliveries())
+      .then(() => hydrateEudrLots())
       .catch(() => {});
   }, []);
 

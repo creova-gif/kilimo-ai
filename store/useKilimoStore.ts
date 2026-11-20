@@ -49,7 +49,8 @@ export interface SyncQueueItem {
     | 'b2c_payout'
     | 'intake_receipt_notification'
     | 'soko_sync'
-    | 'coop_member';
+    | 'coop_member'
+    | 'eudr_lot';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;
