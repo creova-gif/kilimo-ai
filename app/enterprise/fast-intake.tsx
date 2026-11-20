@@ -54,6 +54,7 @@ import { ThermalPrinterDriver, PaperWidth } from '../../lib/hardware/thermalPrin
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import MobileMoneyPayoutModal, { DeliveryPayoutData } from '../../components/payments/MobileMoneyPayoutModal';
 import { B2CPaymentRecord } from '../../lib/payments/mobileMoneyGateway';
+import { requestApproval } from '../../lib/enterprise/approvals';
 
 export const SCALE_TERMINALS = [
   { id: 'STA', label: 'Scale A (STA)', code: 'STA' },
@@ -250,6 +251,19 @@ export default function FastIntakeScreen() {
       }
     } catch {
       setSmsStatus('Imehifadhiwa Nje ya Mtandao');
+    }
+
+    // Deterministic anomaly rule (>200kg, same as reconciliation): route
+    // oversized deliveries to the approvals inbox for clerk verification.
+    if (delivery.netWeightKg > 200) {
+      void requestApproval({
+        kind: 'member_exception',
+        title: `Weight anomaly · ${delivery.farmerName}`,
+        summary: `${delivery.netWeightKg.toFixed(1)} kg net (${delivery.grade}) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
+        subjectType: 'enterprise_delivery',
+        subjectId: delivery.id,
+        requiredRole: 'clerk',
+      }).catch(() => {});
     }
 
     // Reset gross weight for next farmer

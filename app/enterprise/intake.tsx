@@ -54,6 +54,7 @@ import {
 } from '../../store/useEnterpriseStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
+import { requestApproval } from '../../lib/enterprise/approvals';
 import {
   parseAS7265xSpectralVector,
   analyzeGrainSample,
@@ -225,6 +226,19 @@ export default function EnterpriseClerkIntakeScreen() {
         receiptChecksum: saved.receiptChecksum,
       },
     });
+
+    // Deterministic anomaly rule (same >200kg threshold as reconciliation):
+    // oversized deliveries route to the approvals inbox for verification.
+    if (saved.netWeightKg > 200) {
+      void requestApproval({
+        kind: 'member_exception',
+        title: `Weight anomaly · ${saved.farmerName}`,
+        summary: `${saved.netWeightKg.toFixed(1)} kg net (${saved.grade}) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
+        subjectType: 'enterprise_delivery',
+        subjectId: saved.id,
+        requiredRole: 'clerk',
+      }).catch(() => {});
+    }
 
     setGrossWeight('');
   };

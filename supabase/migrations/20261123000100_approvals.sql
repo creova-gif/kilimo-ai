@@ -23,6 +23,10 @@ create table if not exists public.approvals (
   -- hard FK so heterogeneous kinds can share the queue.
   subject_type        text,
   subject_id          text,
+  -- Client-generated dedupe key: local approvals carry their device id here
+  -- so offline retries and re-pushes upsert instead of duplicating, and
+  -- hydration can match server rows back to local ones.
+  client_ref          text,
   requested_by        uuid references auth.users (id) on delete set null,
   required_role       text not null default 'admin'
                       check (required_role in ('clerk', 'treasurer', 'admin')),
@@ -34,6 +38,10 @@ create table if not exists public.approvals (
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now()
 );
+
+create unique index if not exists approvals_org_client_ref_key
+  on public.approvals (organization_id, client_ref)
+  where client_ref is not null;
 
 create index if not exists approvals_org_status_idx
   on public.approvals (organization_id, status, required_role);

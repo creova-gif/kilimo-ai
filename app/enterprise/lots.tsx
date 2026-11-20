@@ -45,6 +45,7 @@ import {
 } from '../../components/enterprise/CopernicusEudrAuditModal';
 import { generateTracesNtXml } from '../../lib/compliance/tracesXmlGenerator';
 import { pushEudrLot } from '../../lib/enterprise/lotSync';
+import { requestApproval } from '../../lib/enterprise/approvals';
 import {
   packageIntakeBatchForEudr,
   generateTracesNtPacketFile,
@@ -130,6 +131,16 @@ export default function EnterpriseLotsScreen() {
       // Publishing is a real lifecycle event — persist the lot server-side.
       // Best-effort: failures enqueue an 'eudr_lot' outbox retry.
       void pushEudrLot(lot.lotNumber).catch(() => {});
+      // Route the lot through the unified approvals inbox for admin
+      // traceability sign-off before export clearance.
+      void requestApproval({
+        kind: 'eudr_lot_review',
+        title: `EUDR lot review · ${lot.lotNumber}`,
+        summary: `${lot.commodity ?? 'Coffee'} · ${lot.netParchmentWeightKg?.toLocaleString() ?? '—'} kg parchment · cupping ${lot.cuppingScore ?? '—'}`,
+        subjectType: 'eudr_lot',
+        subjectId: lot.lotNumber,
+        requiredRole: 'admin',
+      }).catch(() => {});
 
       Alert.alert(
         language === 'sw'
