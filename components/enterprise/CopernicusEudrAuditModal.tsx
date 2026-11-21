@@ -47,6 +47,7 @@ import {
   evaluateEudrCanopyLoss,
   SatelliteAuditReport,
 } from '../../lib/compliance/copernicusService';
+import { fetchLiveCopernicusStats, CopernicusLiveStats } from '../../lib/compliance/copernicusClient';
 import {
   generateTracesNtXml,
   TracesDdsPackage,
@@ -188,6 +189,9 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const [copiedHash, setCopiedHash] = useState(false);
+  const [liveStats, setLiveStats] = useState<CopernicusLiveStats | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
   const copyTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
@@ -234,14 +238,22 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
       lot.eudrLocation.polygonId.toLowerCase().includes('review') ||
       lot.eudrLocation.polygonId.toLowerCase().includes('anomaly');
 
+    // Live Sentinel-2 stats (when the edge function is configured) override
+    // the deterministic baseline/current observations below.
+    const liveBaseline = liveStats?.baseline ?? null;
+    const liveCurrent = liveStats?.current ?? null;
+
     // Baseline: Dec 31, 2020 Statutory EUDR Cutoff
-    const baselineCanopyCoverPct = 84.5;
-    const baselineNdvi = 0.785;
+    const baselineCanopyCoverPct = liveBaseline?.canopyCoverPct ?? 84.5;
+    const baselineNdvi = liveBaseline?.ndvi ?? 0.785;
 
     let currentCanopyCoverPct: number;
     let currentNdvi: number;
 
-    if (isNonCompliantLot) {
+    if (liveCurrent) {
+      currentCanopyCoverPct = liveCurrent.canopyCoverPct;
+      currentNdvi = liveCurrent.ndvi;
+    } else if (isNonCompliantLot) {
       // Severe canopy loss > 10%
       currentCanopyCoverPct = 66.0; // 18.5% loss
       currentNdvi = 0.565;
@@ -266,18 +278,17 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
       operatorEori: 'EORI-PENDING-REGISTRATION',
       coordinates: normalized,
       baselineObservation: {
-        date: '2020-12-31T10:00:00Z',
+        date: liveBaseline?.date ?? '2020-12-31T10:00:00Z',
         canopyCoverPct: baselineCanopyCoverPct,
         ndvi: baselineNdvi,
-        cloudCoverPct: 1.2,
+        cloudCoverPct: liveBaseline?.cloudCoverPct ?? 1.2,
       },
       currentObservation: {
-        date: '2026-11-01T10:00:00Z',
+        date: liveCurrent?.date ?? '2026-11-01T10:00:00Z',
         canopyCoverPct: currentCanopyCoverPct,
         ndvi: currentNdvi,
-        cloudCoverPct: 0.8,
+        cloudCoverPct: liveCurrent?.cloudCoverPct ?? 0.8,
       },
-      tileRef: 'T37MBV_20261101',
       auditTimestamp: lot.eudrLocation.assessmentDate || '2026-11-01T10:00:00Z',
     });
 
@@ -296,8 +307,9 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
       isCompliant: evaluation.status === 'VERIFIED_COMPLIANT',
       isNonCompliant: evaluation.status === 'EUDR_NON_COMPLIANT',
       isManualReview: evaluation.status === 'NEEDS_MANUAL_REVIEW',
+      dataSource: liveStats ? ('COPERNICUS_API' as const) : ('DETERMINISTIC_FALLBACK' as const),
     };
-  }, [lot]);
+  }, [lot, liveStats]);
 
   if (!lot || !auditData) return null;
 
@@ -314,7 +326,33 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
     isCompliant,
     isNonCompliant,
     isManualReview,
+    dataSource,
   } = auditData;
+
+  const handleFetchLiveStats = async () => {
+    if (!lot || liveLoading) return;
+    setLiveLoading(true);
+    setLiveError(null);
+    Haptics.selectionAsync();
+    try {
+      // Polygon coordinates are stored as [lat, lng] — the edge function
+      // expects the same order and converts to GeoJSON [lng, lat] itself.
+      const coords = auditData.coordinates.map(
+        ([lat, lng]) => [lat, lng] as [number, number]
+      );
+      const result = await fetchLiveCopernicusStats(coords, lot.eudrLocation.polygonId);
+      if (result.status === 'live') {
+        setLiveStats(result.stats);
+      } else if (result.status === 'error') {
+        setLiveError(result.message);
+      }
+      // 'unconfigured' is silent — the indicative banner already says why.
+    } catch {
+      setLiveError('request_failed');
+    } finally {
+      setLiveLoading(false);
+    }
+  };
 
   const handleCopyHash = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -420,9 +458,9 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {/* Honesty disclosure — the canopy/NDVI figures are
-                deterministic estimates pending live Copernicus raster
-                access; compliance is only granted via admin approval. */}
+            {/* Honesty disclosure — canopy/NDVI are either live Copernicus
+                zonal statistics or clearly-labelled deterministic estimates;
+                compliance is only granted via admin approval. */}
             <View
               style={[
                 styles.reviewBanner,
@@ -433,11 +471,43 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               ]}
             >
               <Text style={[styles.reviewBannerText, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Tathmini yaSatellite — metrics za Ngozi/NDVI ni makadirio ya mfano hadi ufikiaji wa data ya Sentinel-2. Uthibitisho wa EUDR hufanyika baada ya idhini ya msimamizi.'
-                  : 'Indicative satellite evaluation — canopy/NDVI figures are sample estimates until live Sentinel-2 raster access is configured. EUDR verification is only granted after admin approval.'}
+                {dataSource === 'COPERNICUS_API'
+                  ? (language === 'sw'
+                      ? 'Takwimu za Sentinel-2 halisi zimepatikana — canopy/NDVI ni takwimu za eneo nzima (hakuna raster ghafi). Uthibitisho wa EUDR bado unahitaji idhini ya msimamizi.'
+                      : 'Live Sentinel-2 zonal statistics retrieved — canopy/NDVI are polygon-level means (no raw raster). EUDR verification still requires admin approval.')
+                  : (language === 'sw'
+                      ? 'Tathmini yaSatellite — metrics za Ngozi/NDVI ni makadirio ya mfano hadi ufikiaji wa data ya Sentinel-2. Uthibitisho wa EUDR hufanyika baada ya idhini ya msimamizi.'
+                      : 'Indicative satellite evaluation — canopy/NDVI figures are sample estimates until live Sentinel-2 access is configured. EUDR verification is only granted after admin approval.')}
               </Text>
             </View>
+
+            {/* Live stats fetch — only meaningful when a real polygon exists */}
+            <TouchableOpacity
+              style={[
+                styles.liveFetchButton,
+                { borderColor: isDark ? 'rgba(34,209,90,0.4)' : 'rgba(46,111,64,0.35)' },
+                liveLoading && { opacity: 0.6 },
+              ]}
+              onPress={handleFetchLiveStats}
+              disabled={liveLoading || !coordinates || coordinates.length < 3}
+              accessibilityRole="button"
+              testID="fetch-live-stats-btn"
+            >
+              <Text style={{ color: '#22d15a', fontWeight: '700', fontSize: 13 }}>
+                {liveLoading
+                  ? (language === 'sw' ? 'Inapata takwimu…' : 'Fetching stats…')
+                  : dataSource === 'COPERNICUS_API'
+                    ? (language === 'sw' ? 'Onyesha Source: Copernicus API' : 'Data source: Copernicus API ✓')
+                    : (language === 'sw' ? 'Pata Takwimu Halisi za Sentinel-2' : 'Fetch live Sentinel-2 stats')}
+              </Text>
+            </TouchableOpacity>
+            {liveError ? (
+              <Text style={[styles.liveErrorText, { color: '#F59E0B' }]} testID="live-stats-error">
+                {language === 'sw'
+                  ? `Takwimu za moja kwa moja hazijapatikana (${liveError}). INADUMISHAIDO makadirio.`
+                  : `Live stats unavailable (${liveError}). Staying on indicative estimates.`}
+              </Text>
+            ) : null}
 
             {/* Compliance Status Banner */}
             <View
@@ -1001,6 +1071,19 @@ const styles = StyleSheet.create({
   reviewBannerText: {
     fontSize: 11,
     lineHeight: 16,
+    fontWeight: '500',
+  },
+  liveFetchButton: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    marginTop: 8,
+  },
+  liveErrorText: {
+    fontSize: 11,
+    marginTop: 6,
     fontWeight: '500',
   },
   card: {

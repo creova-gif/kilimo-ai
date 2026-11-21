@@ -321,7 +321,10 @@ export function generateSatelliteAuditReport(
       resolutionMeters: 10,
       bands: ['B02', 'B03', 'B04', 'B08'],
       provider: 'Copernicus Data Space Ecosystem',
-      tileRef: params.tileRef ?? 'T37MBV_20261101',
+      // No fabricated tile reference — tileRef is only populated when a
+      // real provider response supplies one (Sentinel Hub statistics are
+      // polygon-scoped and do not emit tile refs).
+      ...(params.tileRef ? { tileRef: params.tileRef } : {}),
     },
     polygon: {
       coordinates: validation.normalizedCoordinates,
@@ -382,7 +385,6 @@ export async function fetchCopernicusObservation(
     resolutionMeters: 10,
     bands: ['B02', 'B03', 'B04', 'B08'],
     provider: 'Copernicus Data Space Ecosystem',
-    tileRef: 'T37MBV_20261101',
   };
 
   // Determine if offline fallback or mock mode is requested

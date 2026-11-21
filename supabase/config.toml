@@ -51,3 +51,8 @@ verify_jwt = true
 # function by the BETA_ADMIN_EMAILS secret, not by JWT alone.
 [functions.beta-admin]
 verify_jwt = true
+
+# Authenticated: Sentinel-2 zonal statistics proxy (CDSE credentials are
+# server-side secrets; returns aggregate stats only, never rasters).
+[functions.copernicus-statistics]
+verify_jwt = true
