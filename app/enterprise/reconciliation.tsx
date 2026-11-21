@@ -58,6 +58,12 @@ import {
 } from '../../store/useEnterpriseStore';
 import { requestApproval } from '../../lib/enterprise/approvals';
 import { refreshPendingPayoutBatches } from '../../lib/payments/payoutDispatch';
+import { listPayoutRecords } from '../../lib/payments/payoutClient';
+import { resolveOrgUuid } from '../../lib/enterprise/deliverySync';
+import {
+  parseStatementText,
+  reconcileStatement,
+} from '../../lib/finance/statementReconciliation';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
@@ -101,6 +107,10 @@ export default function EnterpriseReconciliationScreen() {
     fileName: string;
     rowsParsed: number;
     totalAmount: number;
+    matchedCount: number;
+    unmatchedCount: number;
+    missingCount: number;
+    unparsedRows: number;
   } | null>(null);
   // Seeded sample figure — the MFANO banner discloses it. There is no real
   // float ledger yet, so nothing here may claim a live balance.
@@ -278,18 +288,26 @@ export default function EnterpriseReconciliationScreen() {
     }
     try {
       const text = await FileSystem.readAsStringAsync(selectedStatement.uri);
-      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      // Transaction rows contain digits; the header row typically does not.
-      const dataLines = lines.filter((l) => /\d/.test(l));
-      const amounts = dataLines.flatMap((l) =>
-        (l.match(/\d[\d,]*\.?\d*/g) ?? [])
-          .map((m) => parseFloat(m.replace(/,/g, '')))
-          .filter((n) => !Number.isNaN(n) && n > 0 && n < 10_000_000)
-      );
+      const { txns, unparsedRows } = parseStatementText(text);
+
+      // Match against authoritative b2c_payments rows for this org.
+      const organizationUuid = await resolveOrgUuid(activeOrgId);
+      const { ok, records } = await listPayoutRecords({
+        organizationId: organizationUuid ?? undefined,
+        coopId: organizationUuid ? undefined : activeOrgId,
+      });
+      const outcome = ok
+        ? reconcileStatement(txns, records as Parameters<typeof reconcileStatement>[1])
+        : null;
+
       setStatementResult({
         fileName: selectedStatement.name,
-        rowsParsed: Math.max(0, dataLines.length - 1),
-        totalAmount: amounts.reduce((a, b) => a + b, 0),
+        rowsParsed: txns.length,
+        totalAmount: txns.reduce((a, t) => a + t.amount, 0),
+        matchedCount: outcome?.matchedCount ?? 0,
+        unmatchedCount: outcome?.unmatchedStatementCount ?? txns.length,
+        missingCount: outcome?.missingPaymentCount ?? 0,
+        unparsedRows,
       });
       setStatementParsed(true);
       setShowStatementModal(false);
@@ -588,8 +606,19 @@ export default function EnterpriseReconciliationScreen() {
                 </View>
                 {statementResult && (
                   <Text style={[styles.ingestionNoteText, { marginTop: 10 }]}>
-                    {statementResult.fileName}: {statementResult.rowsParsed} transactions, KES{' '}
-                    {statementResult.totalAmount.toLocaleString()} found in file — unverified, manual review required.
+                    {statementResult.fileName}: {statementResult.rowsParsed} transactions
+                    {statementResult.unparsedRows > 0
+                      ? ` (${statementResult.unparsedRows} rows unparsed)`
+                      : ''}
+                    {' — '}
+                    {statementResult.matchedCount} matched to payout records
+                    {statementResult.unmatchedCount > 0
+                      ? `, ${statementResult.unmatchedCount} unmatched`
+                      : ''}
+                    {statementResult.missingCount > 0
+                      ? `, ${statementResult.missingCount} payouts missing from statement`
+                      : ''}
+                    . Manual review required for unmatched rows.
                   </Text>
                 )}
               </GlassCard>
