@@ -17,7 +17,11 @@ export interface PayoutDispatchResult {
   dispatched: boolean;
   /** True when the server recorded the payout but no live provider is configured. */
   simulated: boolean;
-  record?: Partial<B2CPaymentRecord> & { status?: string };
+  record?: Partial<B2CPaymentRecord> & {
+    status?: string;
+    /** Server b2c_payments.metadata — carries batchId/batchCode for batch rollups. */
+    metadata?: Record<string, unknown>;
+  };
   error?: string;
 }
 
@@ -57,6 +61,19 @@ export async function dispatchPayout(request: {
     simulated: payload.simulated === true,
     record: payload.record,
   };
+}
+
+export async function listPayoutRecords(filter: {
+  organizationId?: string;
+  coopId?: string;
+  limit?: number;
+}): Promise<{ ok: boolean; records: PayoutDispatchResult['record'][]; error?: string }> {
+  const { data, error } = await invokeAuthedFunction('mobile-money-payout', {
+    body: { action: 'list', ...filter },
+  });
+  if (error) return { ok: false, records: [], error: error.message ?? 'invoke_failed' };
+  const payload = data as { records?: PayoutDispatchResult['record'][] } | null;
+  return { ok: true, records: payload?.records ?? [] };
 }
 
 export async function fetchPayoutStatus(paymentId: string): Promise<{

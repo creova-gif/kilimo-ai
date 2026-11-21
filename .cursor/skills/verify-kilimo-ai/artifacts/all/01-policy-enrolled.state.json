@@ -10,17 +10,17 @@
     "payoutMaxTZS": 1200000,
     "termMonths": 6,
     "status": "active",
-    "parametricPolicyId": "POL_1795214444365_f68z",
-    "statutoryPolicyNumber": "KILIMO-TZ-Q-4XAAXS",
+    "parametricPolicyId": "POL_1795221243110_fjn4",
+    "statutoryPolicyNumber": "KILIMO-TZ-Q-TDIR4G",
     "satelliteRiskScore": 60,
     "triggerThresholdMm": 50,
-    "startedAt": "2026-11-20T22:40:44.448Z",
-    "expiresAt": "2027-05-19T22:40:44.448Z"
+    "startedAt": "2026-11-21T00:34:03.140Z",
+    "expiresAt": "2027-05-20T00:34:03.140Z"
   },
   "alerts": [
     {
       "title": "Sera Imewashwa Kikamilifu",
-      "message": "Nambari ya Sera: KILIMO-TZ-Q-4XAAXS\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
+      "message": "Nambari ya Sera: KILIMO-TZ-Q-TDIR4G\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <50mm (CHIRPS).\nUko chini ya bima ya Britam."
     }
   ]
 }

@@ -133,6 +133,8 @@ export interface PayoutBatchRecord {
   status: 'disbursed' | 'pending' | 'failed';
   /** Set only when funds actually left via a payout provider. */
   disbursedAt?: string;
+  /** Seed/demo records carry no provider backing — UI must badge them. */
+  isSample?: boolean;
 }
 
 export interface EudrLocation {
@@ -554,6 +556,7 @@ export const INITIAL_BATCHES: PayoutBatchRecord[] = [
     idempotencyHash: 'E8D19F23BA4',
     status: 'disbursed',
     disbursedAt: '2026-10-22T10:00:00.000Z',
+    isSample: true,
   },
 ];
 

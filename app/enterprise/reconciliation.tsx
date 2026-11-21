@@ -12,7 +12,7 @@
  *   - Exporter multi-cooperative sourcing view
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -57,6 +57,7 @@ import {
   PayoutBatchRecord,
 } from '../../store/useEnterpriseStore';
 import { requestApproval } from '../../lib/enterprise/approvals';
+import { refreshPendingPayoutBatches } from '../../lib/payments/payoutDispatch';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
@@ -154,6 +155,12 @@ export default function EnterpriseReconciliationScreen() {
   );
 
   const summary = useMemo(() => getCoopSummary(activeOrgId), [getCoopSummary, activeOrgId, deliveries]);
+
+  // Pull authoritative b2c_payments statuses into pending/disbursed batches
+  // on mount — webhook updates reach this screen without a manual refresh.
+  useEffect(() => {
+    if (activeOrgId) void refreshPendingPayoutBatches(activeOrgId);
+  }, [activeOrgId]);
 
   const filteredDeliveries = useMemo(() => {
     return deliveries.filter((d) => {

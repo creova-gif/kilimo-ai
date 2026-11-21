@@ -18,7 +18,7 @@
  */
 
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
-import { dispatchPayout } from './payoutClient';
+import { dispatchPayout, listPayoutRecords } from './payoutClient';
 import { resolveOrgUuid } from '../enterprise/deliverySync';
 
 export async function dispatchApprovedPayoutBatch(batchId: string): Promise<void> {
@@ -72,4 +72,57 @@ export async function dispatchApprovedPayoutBatch(batchId: string): Promise<void
       nextStatus,
       nextStatus === 'disbursed' ? new Date().toISOString() : undefined
     );
+}
+
+// Payment statuses written by mobile-money-payout + pawapay-webhook.
+const PAYOUT_SUCCESS = new Set(['DISPATCHED', 'PROCESSING', 'COMPLETED']);
+const PAYOUT_FAILED = new Set(['FAILED', 'REVERSED']);
+
+/**
+ * Recompute a batch's status from the authoritative b2c_payments rows.
+ * This is how webhook/provider updates (COMPLETED, REVERSED, …) flow back
+ * into the local batch register — the batch itself is never trusted over
+ * the per-payment records.
+ */
+export async function refreshPayoutBatchStatus(batchId: string): Promise<void> {
+  const ent = useEnterpriseStore.getState();
+  const batch = (ent.payoutBatches || []).find((b) => b.id === batchId);
+  if (!batch || (batch.status !== 'pending' && batch.status !== 'disbursed')) return;
+
+  const organizationUuid = await resolveOrgUuid(batch.organizationId);
+  const { ok, records } = await listPayoutRecords({
+    organizationId: organizationUuid ?? undefined,
+    coopId: organizationUuid ? undefined : batch.organizationId,
+  });
+  if (!ok) return;
+
+  const batchPayments = records.filter(
+    (r) => r?.metadata?.batchId === batchId
+  );
+  if (batchPayments.length === 0) return;
+
+  const statuses = batchPayments.map((r) => String(r?.status ?? ''));
+  const anyFailed = statuses.some((s) => PAYOUT_FAILED.has(s));
+  const allSuccess = statuses.every((s) => PAYOUT_SUCCESS.has(s));
+
+  const nextStatus = anyFailed ? 'failed' : allSuccess ? 'disbursed' : 'pending';
+  if (nextStatus === batch.status) return;
+
+  useEnterpriseStore
+    .getState()
+    .markPayoutBatchStatus(
+      batch.id,
+      nextStatus,
+      nextStatus === 'disbursed' ? batch.disbursedAt ?? new Date().toISOString() : undefined
+    );
+}
+
+/** Refresh every refreshable batch belonging to an org (mount/focus path). */
+export async function refreshPendingPayoutBatches(orgId: string): Promise<void> {
+  const batches = (useEnterpriseStore.getState().payoutBatches || []).filter(
+    (b) => b.organizationId === orgId && (b.status === 'pending' || b.status === 'disbursed')
+  );
+  for (const b of batches) {
+    await refreshPayoutBatchStatus(b.id).catch(() => {});
+  }
 }

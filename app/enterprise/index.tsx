@@ -75,6 +75,7 @@ import {
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { InputSupplierOrchestrator } from '../../lib/supply/inputSupplierOrchestrator';
 import { useApprovalsStore, requestApproval } from '../../lib/enterprise/approvals';
+import { refreshPendingPayoutBatches } from '../../lib/payments/payoutDispatch';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 
@@ -276,6 +277,13 @@ export default function EnterpriseSaaSWebScreen() {
       setActiveTab('overview');
     }
   }, [visibleTabs, activeTab]);
+
+  // Refresh payout batch statuses from authoritative b2c_payments rows —
+  // webhook/provider updates (COMPLETED, REVERSED) flow back into the
+  // local register on mount.
+  useEffect(() => {
+    if (activeOrgId) void refreshPendingPayoutBatches(activeOrgId);
+  }, [activeOrgId]);
 
   const exportSummary = useMemo(
     () => getExportLotsSummary(activeOrg.type === 'exporter' ? activeOrgId : 'org-exp-01'),
@@ -1100,7 +1108,7 @@ export default function EnterpriseSaaSWebScreen() {
                             styles.disbursedBadge,
                             {
                               backgroundColor:
-                                batch.status === 'disbursed'
+                                batch.status === 'disbursed' && !batch.isSample
                                   ? colors.primaryLight
                                   : 'rgba(245,158,11,0.12)',
                             },
@@ -1108,15 +1116,19 @@ export default function EnterpriseSaaSWebScreen() {
                         >
                           <Check
                             size={10}
-                            color={batch.status === 'disbursed' ? colors.primary : '#F59E0B'}
+                            color={batch.status === 'disbursed' && !batch.isSample ? colors.primary : '#F59E0B'}
                           />
                           <Text
                             style={[
                               styles.disbursedBadgeText,
-                              { color: batch.status === 'disbursed' ? colors.primary : '#F59E0B' },
+                              { color: batch.status === 'disbursed' && !batch.isSample ? colors.primary : '#F59E0B' },
                             ]}
                           >
-                            {batch.status === 'disbursed' ? 'DISBURSED' : batch.status.toUpperCase()}
+                            {batch.isSample
+                              ? 'SAMPLE'
+                              : batch.status === 'disbursed'
+                                ? 'DISBURSED'
+                                : batch.status.toUpperCase()}
                           </Text>
                         </View>
                       </View>

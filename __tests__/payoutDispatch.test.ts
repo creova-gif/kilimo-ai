@@ -21,7 +21,10 @@ jest.mock('../lib/enterprise/deliverySync', () => ({
 
 import { invokeAuthedFunction } from '../lib/supabase';
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
-import { dispatchApprovedPayoutBatch } from '../lib/payments/payoutDispatch';
+import {
+  dispatchApprovedPayoutBatch,
+  refreshPayoutBatchStatus,
+} from '../lib/payments/payoutDispatch';
 
 const invoke = invokeAuthedFunction as jest.Mock;
 
@@ -103,5 +106,68 @@ describe('dispatchApprovedPayoutBatch', () => {
     const after = useEnterpriseStore.getState().payoutBatches.find((b) => b.id === batch.id);
     expect(after?.status).toBe('failed');
     expect(after?.disbursedAt).toBeUndefined();
+  });
+});
+
+function mockListRecords(records: Array<Record<string, unknown>>) {
+  invoke.mockImplementation(async (_fn: string, opts: { body: Record<string, unknown> }) => {
+    if (opts.body.action === 'list') {
+      return { data: { records }, error: null };
+    }
+    return { data: { record: { paymentId: 'x' } }, error: null };
+  });
+}
+
+describe('refreshPayoutBatchStatus', () => {
+  it('keeps pending while payments are still queued', async () => {
+    const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
+    mockListRecords([
+      { payment_id: 'p1', status: 'QUEUED', metadata: { batchId: batch.id } },
+      { payment_id: 'p2', status: 'DISPATCHED', metadata: { batchId: batch.id } },
+      { payment_id: 'other', status: 'COMPLETED', metadata: { batchId: 'batch-other' } },
+    ]);
+
+    await refreshPayoutBatchStatus(batch.id);
+
+    const after = useEnterpriseStore.getState().payoutBatches.find((b) => b.id === batch.id);
+    expect(after?.status).toBe('pending');
+  });
+
+  it('marks disbursed once every payment is provider-accepted or settled', async () => {
+    const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
+    mockListRecords([
+      { payment_id: 'p1', status: 'COMPLETED', metadata: { batchId: batch.id } },
+      { payment_id: 'p2', status: 'DISPATCHED', metadata: { batchId: batch.id } },
+    ]);
+
+    await refreshPayoutBatchStatus(batch.id);
+
+    const after = useEnterpriseStore.getState().payoutBatches.find((b) => b.id === batch.id);
+    expect(after?.status).toBe('disbursed');
+    expect(after?.disbursedAt).toBeTruthy();
+  });
+
+  it('regresses a disbursed batch to failed when a payment reverses', async () => {
+    const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
+    useEnterpriseStore.getState().markPayoutBatchStatus(batch.id, 'disbursed', new Date().toISOString());
+    mockListRecords([
+      { payment_id: 'p1', status: 'COMPLETED', metadata: { batchId: batch.id } },
+      { payment_id: 'p2', status: 'REVERSED', metadata: { batchId: batch.id } },
+    ]);
+
+    await refreshPayoutBatchStatus(batch.id);
+
+    const after = useEnterpriseStore.getState().payoutBatches.find((b) => b.id === batch.id);
+    expect(after?.status).toBe('failed');
+  });
+
+  it('leaves the batch untouched when no payment rows reference it', async () => {
+    const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
+    mockListRecords([{ payment_id: 'p9', status: 'COMPLETED', metadata: { batchId: 'batch-x' } }]);
+
+    await refreshPayoutBatchStatus(batch.id);
+
+    const after = useEnterpriseStore.getState().payoutBatches.find((b) => b.id === batch.id);
+    expect(after?.status).toBe('pending');
   });
 });
