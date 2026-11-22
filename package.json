@@ -22,7 +22,8 @@
     "eas:submit:android": "eas submit --platform android",
     "eas:submit:ios": "eas submit --platform ios",
     "eas-build-pre-install": "node scripts/assert-credit-real-data-off.js",
-    "check:credit-hold": "node scripts/assert-credit-real-data-off.js"
+    "check:credit-hold": "node scripts/assert-credit-real-data-off.js",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo-google-fonts/instrument-sans": "^0.4.2",
@@ -99,6 +100,7 @@
     "expo-module-scripts": "~5.0.8",
     "jest": "^29.7.0",
     "jest-expo": "~54.0.0",
+    "patch-package": "^8.0.1",
     "prettier": "^3.8.3",
     "react-test-renderer": "^19.1.0",
     "ts-jest": "^29.4.11",
@@ -108,7 +110,7 @@
     "postcss": ">=8.5.10",
     "uuid": ">=11.1.1",
     "decode-uri-component": "0.5.1",
-    "image-size": "2.0.4",
+    "image-size": "2.1.0",
     "minimatch@>=7.0.0 <11.0.1": "11.0.9",
     "glob@>=9.0.0 <=14.0.1": "14.0.6"
   }
