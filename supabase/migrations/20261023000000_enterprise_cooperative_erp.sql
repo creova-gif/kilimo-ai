@@ -80,10 +80,12 @@ alter table public.enterprise_deliveries enable row level security;
 -- Security Policies
 
 -- Organizations: Anyone authenticated can view active organizations (for picker/onboarding)
+drop policy if exists "organizations: read authenticated" on public.organizations;
 create policy "organizations: read authenticated" on public.organizations
   for select using (auth.role() = 'authenticated');
 
 -- Memberships: Staff can view memberships in their organization
+drop policy if exists "memberships: read own or same org" on public.organization_memberships;
 create policy "memberships: read own or same org" on public.organization_memberships
   for select using (
     auth.uid() = user_id
@@ -96,6 +98,7 @@ create policy "memberships: read own or same org" on public.organization_members
   );
 
 -- Relationships: Exporter staff and cooperative admins can view their linkages
+drop policy if exists "relationships: read authorized" on public.organization_relationships;
 create policy "relationships: read authorized" on public.organization_relationships
   for select using (
     exists (
@@ -107,6 +110,7 @@ create policy "relationships: read authorized" on public.organization_relationsh
   );
 
 -- Deliveries: Co-op and factory staff can select deliveries in their organization
+drop policy if exists "deliveries: select org staff" on public.enterprise_deliveries;
 create policy "deliveries: select org staff" on public.enterprise_deliveries
   for select using (
     exists (
@@ -127,6 +131,7 @@ create policy "deliveries: select org staff" on public.enterprise_deliveries
   );
 
 -- Deliveries: Factory clerks and admins can insert deliveries
+drop policy if exists "deliveries: insert authorized clerk" on public.enterprise_deliveries;
 create policy "deliveries: insert authorized clerk" on public.enterprise_deliveries
   for insert with check (
     exists (

@@ -53,6 +53,7 @@ create index if not exists approvals_org_status_idx
 alter table public.approvals enable row level security;
 
 -- Org staff can see approvals addressed to their role or below.
+drop policy if exists "approvals: read org staff" on public.approvals;
 create policy "approvals: read org staff" on public.approvals
   for select using (
     exists (
@@ -69,6 +70,7 @@ create policy "approvals: read org staff" on public.approvals
   );
 
 -- Any active staff member can raise an approval request.
+drop policy if exists "approvals: insert org staff" on public.approvals;
 create policy "approvals: insert org staff" on public.approvals
   for insert with check (
     exists (
@@ -80,6 +82,7 @@ create policy "approvals: insert org staff" on public.approvals
   );
 
 -- Only a member whose role satisfies required_role can decide.
+drop policy if exists "approvals: decide authorized role" on public.approvals;
 create policy "approvals: decide authorized role" on public.approvals
   for update using (
     exists (

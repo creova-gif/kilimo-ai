@@ -102,27 +102,37 @@ alter table public.soko_offers enable row level security;
 alter table public.soko_fulfillments enable row level security;
 
 -- Listings: browsable by any authenticated user; writable only by owner.
+drop policy if exists "soko_listings: read (authenticated)" on public.soko_listings;
 create policy "soko_listings: read (authenticated)" on public.soko_listings
   for select to authenticated using (true);
+drop policy if exists "soko_listings: insert own" on public.soko_listings;
 create policy "soko_listings: insert own" on public.soko_listings
   for insert to authenticated with check (seller_id = auth.uid() and source = 'user');
+drop policy if exists "soko_listings: update own" on public.soko_listings;
 create policy "soko_listings: update own" on public.soko_listings
   for update to authenticated using (seller_id = auth.uid());
+drop policy if exists "soko_listings: delete own" on public.soko_listings;
 create policy "soko_listings: delete own" on public.soko_listings
   for delete to authenticated using (seller_id = auth.uid());
 
 -- Offers: readable and writable by either party only.
+drop policy if exists "soko_offers: read parties" on public.soko_offers;
 create policy "soko_offers: read parties" on public.soko_offers
   for select to authenticated using (buyer_user_id = auth.uid() or seller_user_id = auth.uid());
+drop policy if exists "soko_offers: insert buyer" on public.soko_offers;
 create policy "soko_offers: insert buyer" on public.soko_offers
   for insert to authenticated with check (buyer_user_id = auth.uid());
+drop policy if exists "soko_offers: update parties" on public.soko_offers;
 create policy "soko_offers: update parties" on public.soko_offers
   for update to authenticated using (buyer_user_id = auth.uid() or seller_user_id = auth.uid());
 
 -- Fulfillments: readable and writable by either party only.
+drop policy if exists "soko_fulfillments: read parties" on public.soko_fulfillments;
 create policy "soko_fulfillments: read parties" on public.soko_fulfillments
   for select to authenticated using (buyer_user_id = auth.uid() or seller_user_id = auth.uid());
+drop policy if exists "soko_fulfillments: insert parties" on public.soko_fulfillments;
 create policy "soko_fulfillments: insert parties" on public.soko_fulfillments
   for insert to authenticated with check (buyer_user_id = auth.uid() or seller_user_id = auth.uid());
+drop policy if exists "soko_fulfillments: update parties" on public.soko_fulfillments;
 create policy "soko_fulfillments: update parties" on public.soko_fulfillments
   for update to authenticated using (buyer_user_id = auth.uid() or seller_user_id = auth.uid());

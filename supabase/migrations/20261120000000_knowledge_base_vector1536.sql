@@ -20,11 +20,11 @@ alter table public.knowledge_base
   drop column embedding;
 
 alter table public.knowledge_base
-  add column embedding vector(1536);
+  add column embedding extensions.vector(1536);
 
 create index knowledge_base_embedding_idx
   on public.knowledge_base
-  using hnsw (embedding vector_cosine_ops);
+  using hnsw (embedding extensions.vector_cosine_ops);
 
 -- Lightweight geography extension: `region` already existed for
 -- Tanzania-region tagging; `country` lets future non-Tanzania content
@@ -38,10 +38,10 @@ alter table public.knowledge_base
 -- Drop first rather than CREATE OR REPLACE: keeps the type change
 -- unambiguous. search_path includes extensions because the vector type
 -- and operators live in the extensions schema on Supabase.
-drop function if exists public.match_knowledge(vector, float, int);
+drop function if exists public.match_knowledge(extensions.vector, float, int);
 
 create function public.match_knowledge(
-  query_embedding vector(1536),
+  query_embedding extensions.vector(1536),
   match_threshold float,
   match_count int
 )

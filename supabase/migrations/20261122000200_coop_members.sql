@@ -31,6 +31,7 @@ create index if not exists co_op_members_org_idx on public.co_op_members (organi
 alter table public.co_op_members enable row level security;
 
 -- Org staff (any active membership in the org) can read the member registry.
+drop policy if exists "co_op_members: read org staff" on public.co_op_members;
 create policy "co_op_members: read org staff" on public.co_op_members
   for select using (
     exists (
@@ -42,6 +43,7 @@ create policy "co_op_members: read org staff" on public.co_op_members
   );
 
 -- Clerks/admins/treasurers register and maintain members.
+drop policy if exists "co_op_members: write authorized staff" on public.co_op_members;
 create policy "co_op_members: write authorized staff" on public.co_op_members
   for insert with check (
     exists (
@@ -53,6 +55,7 @@ create policy "co_op_members: write authorized staff" on public.co_op_members
     )
   );
 
+drop policy if exists "co_op_members: update authorized staff" on public.co_op_members;
 create policy "co_op_members: update authorized staff" on public.co_op_members
   for update using (
     exists (
@@ -64,6 +67,7 @@ create policy "co_op_members: update authorized staff" on public.co_op_members
     )
   );
 
+drop policy if exists "co_op_members: delete authorized staff" on public.co_op_members;
 create policy "co_op_members: delete authorized staff" on public.co_op_members
   for delete using (
     exists (

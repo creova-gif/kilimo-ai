@@ -33,7 +33,7 @@ Kizuizi cha PHI kinazingatiwa
 COOPERATIVE BULK PROCUREMENT TENDER
 Othaya Farmers Cooperative Society
 Tender #
-TND-COOP-OTHAYA-MWPPS809
+TND-COOP-OTHAYA-MWSGHQEQ
 • Mashamba
 4
 (Ha
@@ -265,11 +265,11 @@ Caused by Colletotrichum kahawae. SL28 and SL34 require preventive copper fungic
 Optimal soil pH for Arabica coffee is 5.3 – 6.0. Soils below pH 5.0 require agricultural lime (CaCO3) at 500g per tree to prevent aluminum toxicity and unlock phosphorus uptake.
 Zabuni ya Pamoja ya Mbolea & Chokaa
 Tender #
-TND-COOP-OTHAYA-MWPPS809
+TND-COOP-OTHAYA-MWSGHQEQ
 •
 Othaya Farmers Cooperative Society
 (
-2026-11-21
+2026-11-22
 )
 DAP (18-46-0) High Phosphorus Basal Fertilizer
 Root establishment and early vegetative vigor for Arabica coffee and intercropped legumes.
@@ -337,7 +337,7 @@ KES
 Jumla ya Akiba ya Ushirika:
 KES
 68,100
-✓ Tender Fulfilled & OTP Verified: PO-TZ-2026-2866 · Moshi Kilimanjaro Farmers Hub Ltd
+✓ Tender Fulfilled & OTP Verified: PO-TZ-2026-2807 · Moshi Kilimanjaro Farmers Hub Ltd
 Sajili PO kwa Muuzaji
 Shiriki Zabuni
 Funga

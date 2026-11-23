@@ -35,6 +35,7 @@ create index if not exists eudr_lots_org_idx on public.eudr_lots (organization_i
 alter table public.eudr_lots enable row level security;
 
 -- Any active org member can read lots (clerks need them at the gate).
+drop policy if exists "eudr_lots: read org staff" on public.eudr_lots;
 create policy "eudr_lots: read org staff" on public.eudr_lots
   for select using (
     exists (
@@ -46,6 +47,7 @@ create policy "eudr_lots: read org staff" on public.eudr_lots
   );
 
 -- Same write roles as the member registry.
+drop policy if exists "eudr_lots: insert authorized staff" on public.eudr_lots;
 create policy "eudr_lots: insert authorized staff" on public.eudr_lots
   for insert with check (
     exists (
@@ -57,6 +59,7 @@ create policy "eudr_lots: insert authorized staff" on public.eudr_lots
     )
   );
 
+drop policy if exists "eudr_lots: update authorized staff" on public.eudr_lots;
 create policy "eudr_lots: update authorized staff" on public.eudr_lots
   for update using (
     exists (
@@ -68,6 +71,7 @@ create policy "eudr_lots: update authorized staff" on public.eudr_lots
     )
   );
 
+drop policy if exists "eudr_lots: delete admin only" on public.eudr_lots;
 create policy "eudr_lots: delete admin only" on public.eudr_lots
   for delete using (
     exists (

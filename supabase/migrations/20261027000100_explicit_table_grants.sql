@@ -30,6 +30,7 @@ grant select, insert, update on public.user_notification_preferences to authenti
 
 -- useNotifications upserts the caller's own preferences row; only select and
 -- update policies existed, so the first save was refused.
+drop policy if exists "Users can insert their own preferences" on public.user_notification_preferences;
 create policy "Users can insert their own preferences" on public.user_notification_preferences
   for insert to authenticated with check (auth.uid() = user_id);
 grant select, update, delete on public.user_notifications to authenticated;
