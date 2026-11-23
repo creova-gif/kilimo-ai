@@ -98,7 +98,7 @@ export class MobileMoneyGateway {
    * Normalizes regional telephone numbers to international E.164 MSISDN format without leading +.
    */
   public normalizePhoneNumber(phone: string, defaultCountry: 'KE' | 'TZ' | 'UG' | 'GH' | 'NG' = 'KE'): string {
-    const cleaned = phone.replace(/[\s\-\(\)\+]/g, '');
+    const cleaned = phone.replace(/[\s\-()+]/g, '');
 
     // Kenya (+254)
     if (cleaned.startsWith('254') && cleaned.length === 12) return cleaned;

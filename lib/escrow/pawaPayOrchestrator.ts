@@ -167,7 +167,7 @@ export function processDepositCallback(
   secretKey: string,
   rawPayload?: string
 ): { verified: boolean; contractId: string; amount: number; isFunded: boolean } {
-  let isVerified = false;
+  let isVerified: boolean;
 
   if (rawPayload) {
     isVerified = verifyPawaPayWebhookSignature(rawPayload, callback.signature, secretKey);

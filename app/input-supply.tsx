@@ -712,7 +712,7 @@ export default function InputSupplyScreen() {
       ? orderModalSupplier.id
       : 'SUP-TZ-ARU-001';
 
-    let orchestratorPo: PurchaseOrder | null = null;
+    let orchestratorPo: PurchaseOrder | null;
     try {
       const created = orchestrator.createPurchaseOrder({
         buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',

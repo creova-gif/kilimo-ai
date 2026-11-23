@@ -109,8 +109,10 @@ export class ScaleStreamParser {
     const readings: ScaleReading[] = [];
 
     // Split on STX/ETX or carriage return / line feed
-    // STX = \x02, ETX = \x03
-    const normalized = this.buffer.replace(/\x02/g, '\n').replace(/\x03/g, '\n');
+    // STX = 0x02, ETX = 0x03
+    const normalized = this.buffer
+      .replaceAll(String.fromCharCode(0x02), '\n')
+      .replaceAll(String.fromCharCode(0x03), '\n');
     const splitLines = normalized.split(/\r?\n|\r/);
 
     // Keep incomplete trailing segment in buffer

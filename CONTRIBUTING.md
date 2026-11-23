@@ -5,8 +5,8 @@ Thanks for contributing. This doc covers what you need to get set up and how to 
 ## Getting Started
 
 ```bash
-git clone https://github.com/creova-gif/Kilimoai.git
-cd Kilimoai
+git clone https://github.com/creova-solutions/kilimo-ai.git
+cd kilimo-ai
 npm install
 npm run dev
 ```

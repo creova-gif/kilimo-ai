@@ -558,7 +558,7 @@ export function evaluatePlotSatelliteCompliance(
   // Case 3: Explicit compliance status provided without detailed observations
   if (audit?.status) {
     let status: EudrComplianceStatus;
-    let canopyLossPct = 0;
+    let canopyLossPct: number;
 
     if (audit.status === 'EUDR_NON_COMPLIANT' || audit.status === 'NON_COMPLIANT') {
       status = 'NON_COMPLIANT';

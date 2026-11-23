@@ -548,8 +548,8 @@ export function computeNdviAndNdre(bands: MultispectralBands): NdviResult {
   const roundedNdvi = Number(ndvi.toFixed(3));
   const roundedNdre = Number(ndre.toFixed(3));
 
-  let canopyVigorClass: CanopyVigorClassification = 'MODERATE';
-  let interpretation = 'Moderate vegetation canopy cover';
+  let canopyVigorClass: CanopyVigorClassification;
+  let interpretation: string;
 
   if (roundedNdvi < 0.1) {
     canopyVigorClass = 'WATER_SOIL';
@@ -867,7 +867,7 @@ export interface OledDisplayPayload {
 export function parseAS7265xSpectralVector(
   rawVector: number[] | string
 ): AS7265xChannels {
-  let values: number[] = [];
+  let values: number[];
   if (typeof rawVector === 'string') {
     values = rawVector
       .split(/[,;\s]+/)
@@ -958,8 +958,8 @@ export function analyzeGrainSample(
 
   const exceedsRegulatory = calculatedPpb > 10.0;
 
-  let recommendationSw = '';
-  let recommendationEn = '';
+  let recommendationSw: string;
+  let recommendationEn: string;
 
   if (exceedsRegulatory) {
     recommendationSw = `IMEKATALIWA: Sumukuvu (Aflatoxin) imezidi kiwango cha KEBS (${calculatedPpb} ppb > 10 ppb). Hatari kwa chakula.`;

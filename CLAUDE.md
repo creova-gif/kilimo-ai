@@ -42,7 +42,7 @@ Always follow the established architectural guidelines in [`.agents/memory/`](fi
 
 ## Development Workflow
 
-`feature/* → dev → staging → main`, both protected, CI (`npm run test` via vitest + build) required to pass.
+`feature/* → dev → staging → main`, both protected, CI (`npm run lint`, `npm run typecheck`, `npm run test` via Jest, and `npx expo export --platform web --clear`) required to pass.
 
 ## Database
 
@@ -61,7 +61,7 @@ Real tables: `agro_ledger` (+ `agro_ledger_summary` view, `security_invoker`), `
 
 ## Definition of Done
 
-Tests (vitest) and build pass. New tables have real RLS policies, not `ENABLE ROW LEVEL SECURITY` with zero policies. No new ambiguous shared status variables across distinct workflows.
+Tests (Jest + `control-kilimo` verification harness), ESLint, TypeScript (`tsc --noEmit`), and Expo web build pass. New tables have real RLS policies, not `ENABLE ROW LEVEL SECURITY` with zero policies. No new ambiguous shared status variables across distinct workflows.
 
 ## gstack (REQUIRED — global install)
 
