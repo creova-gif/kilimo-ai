@@ -33,8 +33,8 @@ import {
   Droplets,
   Zap,
   ShieldAlert,
-  CheckCircle2,
-  Calendar,
+  CheckCircle2 as _CheckCircle2,
+  Calendar as _Calendar,
   Smartphone,
   X,
 } from 'lucide-react-native';
@@ -61,7 +61,7 @@ import { GlassCard, EmptyState } from '../components/PageScaffold';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
 
-const { width: SW } = Dimensions.get('window');
+const { width: _SW } = Dimensions.get('window');
 
 const INVOICE_GENERATION_LIVE = true;
 
@@ -310,8 +310,7 @@ export default function FinanceScreen() {
     [entries]
   );
   const totalExpense = useMemo(
-    () =>
-      entries.filter((e) => e.amountTZS < 0).reduce((a, b) => a + Math.abs(b.amountTZS), 0),
+    () => entries.filter((e) => e.amountTZS < 0).reduce((a, b) => a + Math.abs(b.amountTZS), 0),
     [entries]
   );
   const profit = totalIncome - totalExpense;
@@ -323,7 +322,9 @@ export default function FinanceScreen() {
       .filter((e) => {
         const d = new Date(e.date);
         return (
-          e.amountTZS < 0 && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+          e.amountTZS < 0 &&
+          d.getMonth() === now.getMonth() &&
+          d.getFullYear() === now.getFullYear()
         );
       })
       .reduce((a, b) => a + Math.abs(b.amountTZS), 0);
@@ -354,7 +355,20 @@ export default function FinanceScreen() {
   // the last 6 months — replaces a previous version that generated a
   // sine/cosine "trend" with no relationship to any real transaction.
   const months = useMemo(() => {
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'];
+    const labels = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
     const now = new Date();
     const buckets: { label: string; income: number; expense: number }[] = [];
     for (let i = 5; i >= 0; i--) {
@@ -638,9 +652,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
           >
             <GlassCard style={{ padding: 16, gap: 10 }}>
               <Text style={[s.chartTitle, { color: colors.text }]}>
-                {language === 'sw'
-                  ? 'Akaunti za Mobile Money'
-                  : 'Mobile Money Integrations'}
+                {language === 'sw' ? 'Akaunti za Mobile Money' : 'Mobile Money Integrations'}
               </Text>
               <View style={s.syncRow}>
                 <Smartphone size={16} color={colors.textMute} />
@@ -1005,9 +1017,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         </Text>
                       </View>
                     </View>
-                    <Text
-                      style={[s.entryAmt, { color: isIncome ? colors.primary : '#ef4444' }]}
-                    >
+                    <Text style={[s.entryAmt, { color: isIncome ? colors.primary : '#ef4444' }]}>
                       {isIncome ? '+' : '-'}
                       {fmtTZS(Math.abs(e.amountTZS))}
                     </Text>

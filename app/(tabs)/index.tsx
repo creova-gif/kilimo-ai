@@ -48,10 +48,10 @@ import {
   ArrowDownLeft,
   WifiOff,
   ArrowRight,
-  RefreshCw,
+  RefreshCw as _RefreshCw,
   Lightbulb,
   MapPin,
-  ChevronDown,
+  ChevronDown as _ChevronDown,
   MoreHorizontal,
   Search,
   X,
@@ -63,9 +63,9 @@ import {
   CloudRain,
   ChevronRight,
   Thermometer,
-  Wind,
+  Wind as _Wind,
   ChevronLeft,
-  Calendar,
+  Calendar as _Calendar,
   Scale,
   Zap,
   Users,
@@ -74,10 +74,10 @@ import {
   Package,
   Mic,
   DollarSign,
-  Sliders,
+  Sliders as _Sliders,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
+import { BlurView as _BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Svg, {
@@ -140,7 +140,7 @@ const GROWTH_DATA = [
 ];
 
 // Pulsing indicator for "🔴 Live" crop telemetry
-const PulsingDot = () => {
+const _PulsingDot = () => {
   const scale = useSharedValue(0.8);
   const opacity = useSharedValue(1);
 
@@ -171,7 +171,7 @@ const PulsingDot = () => {
 };
 
 // Horizontal stepper timeline component — redesigned
-const TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
+const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
   const records = language === 'sw' ? TRACK_RECORDS_DATA.sw : TRACK_RECORDS_DATA.en;
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const routerInner = useRouter();
@@ -476,7 +476,7 @@ const CROP_PLANTS_HA: Record<string, number> = {
 };
 
 // ─── Crop Value Card — inspired by Nogyo "Bell Pepper / Pumpkin Field" cards ──
-const CropValueCard = ({ colors, isDark, language }: any) => {
+const _CropValueCard = ({ colors, isDark, language }: any) => {
   const routerInner = useRouter();
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
@@ -935,7 +935,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
 };
 
 // Growth Rates vertical bar chart component
-const GrowthChart = ({ colors, isDark, language }: any) => {
+const _GrowthChart = ({ colors, isDark, language }: any) => {
   const [selectedRange, setSelectedRange] = useState('M');
   // Dimensions.get('window').width can read 0 on first web hydration (before
   // the window is measured). 0 is never a real device width, so fall back to
@@ -957,7 +957,7 @@ const GrowthChart = ({ colors, isDark, language }: any) => {
       `;
       const { uri } = await Print.printToFileAsync({ html });
       await Sharing.shareAsync(uri);
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to export report');
     }
   };
@@ -1610,14 +1610,25 @@ const getCropMetadata = (cropName: string, language: 'en' | 'sw') => {
 };
 
 // ─── Weather Widget Card ──────────────────────────────────────────────────────
-function WeatherWidget({ weather, language, colors, isDark, router }: any) {
+function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: any) {
   if (!weather.configured || !weather.current) {
     return (
-      <Animated.View entering={FadeInDown.delay(50).duration(500).springify()} style={{ marginVertical: 8 }}>
-        <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4, marginBottom: 8 }]}>
+      <Animated.View
+        entering={FadeInDown.delay(50).duration(500).springify()}
+        style={{ marginVertical: 8 }}
+      >
+        <Text
+          style={[
+            styles.bentoSectionTitle,
+            { color: colors.textMute, marginLeft: 4, marginBottom: 8 },
+          ]}
+        >
           {language === 'sw' ? 'HALI YA HEWA' : 'WEATHER'}
         </Text>
-        <Card variant="solid" style={[styles.wxCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Card
+          variant="solid"
+          style={[styles.wxCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+        >
           <Text style={[styles.wxCond, { color: colors.textMute }]}>
             {language === 'sw'
               ? 'Data ya hali ya hewa haipatikani kwa sasa.'
@@ -2218,7 +2229,7 @@ export default function HomeScreen() {
             source: 'Kilimo AI',
           });
         }
-      } catch (err) {
+      } catch {
         if (active) {
           setWeeklyInsight({
             title: language === 'sw' ? 'Dhibiti Unyevu wa Udongo' : 'Manage Soil Moisture',
@@ -2571,45 +2582,58 @@ export default function HomeScreen() {
             {/* Farmer Persona Switcher & Hero Bar */}
             <View style={styles.personaHeroContainer}>
               <View style={styles.personaSwitcherTrack} accessibilityRole="tablist">
-                {(['smallholder', 'commercial', 'cooperative_clerk'] as FarmerPersona[]).map((pKey) => {
-                  const pMeta = FARMER_PERSONAS[pKey];
-                  const isSelected = farmerPersona === pKey;
-                  return (
-                    <TouchableOpacity
-                      key={pKey}
-                      testID={`persona-switcher-${pKey}`}
-                      onPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                        setFarmerPersona(pKey);
-                      }}
-                      activeOpacity={0.8}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: isSelected }}
-                      accessibilityLabel={language === 'sw' ? pMeta.titleSw : pMeta.titleEn}
-                      style={[
-                        styles.personaTabBtn,
-                        isSelected && styles.personaTabBtnActive,
-                      ]}
-                    >
-                      {pKey === 'smallholder' ? (
-                        <Leaf size={14} color={isSelected ? '#041C0B' : '#FCFBF7'} strokeWidth={2.4} />
-                      ) : pKey === 'commercial' ? (
-                        <Layers size={14} color={isSelected ? '#041C0B' : '#FCFBF7'} strokeWidth={2.4} />
-                      ) : (
-                        <Scale size={14} color={isSelected ? '#041C0B' : '#FCFBF7'} strokeWidth={2.4} />
-                      )}
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.personaTabText,
-                          isSelected ? styles.personaTabTextActive : styles.personaTabTextInactive,
-                        ]}
+                {(['smallholder', 'commercial', 'cooperative_clerk'] as FarmerPersona[]).map(
+                  (pKey) => {
+                    const pMeta = FARMER_PERSONAS[pKey];
+                    const isSelected = farmerPersona === pKey;
+                    return (
+                      <TouchableOpacity
+                        key={pKey}
+                        testID={`persona-switcher-${pKey}`}
+                        onPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                          setFarmerPersona(pKey);
+                        }}
+                        activeOpacity={0.8}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: isSelected }}
+                        accessibilityLabel={language === 'sw' ? pMeta.titleSw : pMeta.titleEn}
+                        style={[styles.personaTabBtn, isSelected && styles.personaTabBtnActive]}
                       >
-                        {language === 'sw' ? pMeta.shortLabelSw : pMeta.shortLabelEn}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                        {pKey === 'smallholder' ? (
+                          <Leaf
+                            size={14}
+                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            strokeWidth={2.4}
+                          />
+                        ) : pKey === 'commercial' ? (
+                          <Layers
+                            size={14}
+                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            strokeWidth={2.4}
+                          />
+                        ) : (
+                          <Scale
+                            size={14}
+                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            strokeWidth={2.4}
+                          />
+                        )}
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.personaTabText,
+                            isSelected
+                              ? styles.personaTabTextActive
+                              : styles.personaTabTextInactive,
+                          ]}
+                        >
+                          {language === 'sw' ? pMeta.shortLabelSw : pMeta.shortLabelEn}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                )}
               </View>
 
               {/* Contextual Persona Tagline Bar */}
@@ -2727,7 +2751,9 @@ export default function HomeScreen() {
                       },
                     ]}
                   >
-                    <Text style={styles.liveText}>{language === 'sw' ? 'DATA YA APP' : 'APP DATA'}</Text>
+                    <Text style={styles.liveText}>
+                      {language === 'sw' ? 'DATA YA APP' : 'APP DATA'}
+                    </Text>
                   </View>
                 </View>
 
@@ -3016,13 +3042,29 @@ export default function HomeScreen() {
 
           {/* Quick Actions — compact icon-tile grid adapted to Farmer Persona */}
           <View style={{ marginVertical: 12 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 8,
+              }}
+            >
               <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
                 {language === 'sw' ? 'NJIA ZA HARAKA' : 'QUICK ACTIONS'}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 4 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: activePersonaMeta.primaryColor }} />
-                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.textMute }}>
+                <View
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: activePersonaMeta.primaryColor,
+                  }}
+                />
+                <Text
+                  style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.textMute }}
+                >
                   {activePersonaMeta.shortLabel}
                 </Text>
               </View>
@@ -3046,7 +3088,12 @@ export default function HomeScreen() {
                   accessibilityLabel={`${action.label}. ${action.desc}`}
                   accessibilityRole="button"
                 >
-                  <View style={[styles.tileIcon, { backgroundColor: action.color + '1F', minWidth: 48, minHeight: 48 }]}>
+                  <View
+                    style={[
+                      styles.tileIcon,
+                      { backgroundColor: action.color + '1F', minWidth: 48, minHeight: 48 },
+                    ]}
+                  >
                     {renderActionIcon(action.iconName, action.color)}
                   </View>
                   <Text style={[styles.tileLabel, { color: colors.text }]} numberOfLines={1}>
@@ -3069,14 +3116,26 @@ export default function HomeScreen() {
               testID="module-smallholder-spotlight"
               style={{ marginVertical: 8 }}
             >
-              <View style={[styles.personaModuleCard, { backgroundColor: '#071A0D', borderColor: colors.primary + '55' }]}>
+              <View
+                style={[
+                  styles.personaModuleCard,
+                  { backgroundColor: '#071A0D', borderColor: colors.primary + '55' },
+                ]}
+              >
                 <View style={styles.personaModuleHeader}>
-                  <View style={[styles.personaModuleIconCircle, { backgroundColor: colors.primary + '22' }]}>
+                  <View
+                    style={[
+                      styles.personaModuleIconCircle,
+                      { backgroundColor: colors.primary + '22' },
+                    ]}
+                  >
                     <Sparkles size={18} color={colors.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
-                      {language === 'sw' ? 'Daktari wa Sauti & Utambuzi wa Magonjwa' : 'Voice & Visual Crop Doctor'}
+                      {language === 'sw'
+                        ? 'Daktari wa Sauti & Utambuzi wa Magonjwa'
+                        : 'Voice & Visual Crop Doctor'}
                     </Text>
                     <Text style={styles.personaModuleSub}>
                       {language === 'sw'
@@ -3096,7 +3155,9 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: colors.primary }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Ongea na Daktari wa Sauti' : 'Voice Ag Doctor'}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Ongea na Daktari wa Sauti' : 'Voice Ag Doctor'
+                    }
                   >
                     <Mic size={18} color="#041C0B" />
                     <Text style={[styles.personaPrimaryBtnText, { color: '#041C0B' }]}>
@@ -3113,7 +3174,9 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Piga Picha Ugonjwa' : 'Photo Pest Scan'}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Piga Picha Ugonjwa' : 'Photo Pest Scan'
+                    }
                   >
                     <Camera size={18} color={colors.primary} />
                     <Text style={styles.personaSecondaryBtnText}>
@@ -3158,14 +3221,21 @@ export default function HomeScreen() {
               testID="module-commercial-operations"
               style={{ marginVertical: 8 }}
             >
-              <View style={[styles.personaModuleCard, { backgroundColor: '#04180F', borderColor: '#05966966' }]}>
+              <View
+                style={[
+                  styles.personaModuleCard,
+                  { backgroundColor: '#04180F', borderColor: '#05966966' },
+                ]}
+              >
                 <View style={styles.personaModuleHeader}>
                   <View style={[styles.personaModuleIconCircle, { backgroundColor: '#05966926' }]}>
                     <Layers size={18} color="#34D399" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
-                      {language === 'sw' ? 'Usimamizi wa Shamba Mkuu & Vitalu' : 'Commercial Estate & Parcel Fleet'}
+                      {language === 'sw'
+                        ? 'Usimamizi wa Shamba Mkuu & Vitalu'
+                        : 'Commercial Estate & Parcel Fleet'}
                     </Text>
                     <Text style={styles.personaModuleSub}>
                       {language === 'sw'
@@ -3206,7 +3276,9 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: '#059669' }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Ramani ya Vitalu' : 'Field Satellite Map'}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Ramani ya Vitalu' : 'Field Satellite Map'
+                    }
                   >
                     <Layers size={18} color="#FCFBF7" />
                     <Text style={[styles.personaPrimaryBtnText, { color: '#FCFBF7' }]}>
@@ -3236,7 +3308,9 @@ export default function HomeScreen() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
                     <BarChart3 size={16} color="#34D399" />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
-                      {language === 'sw' ? 'Mikataba 2 ya Kahawa Inasubiri' : '2 Forward Contracts Active'}
+                      {language === 'sw'
+                        ? 'Mikataba 2 ya Kahawa Inasubiri'
+                        : '2 Forward Contracts Active'}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -3266,14 +3340,21 @@ export default function HomeScreen() {
               testID="module-cooperative-clerk"
               style={{ marginVertical: 8 }}
             >
-              <View style={[styles.personaModuleCard, { backgroundColor: '#031726', borderColor: '#0284C788' }]}>
+              <View
+                style={[
+                  styles.personaModuleCard,
+                  { backgroundColor: '#031726', borderColor: '#0284C788' },
+                ]}
+              >
                 <View style={styles.personaModuleHeader}>
                   <View style={[styles.personaModuleIconCircle, { backgroundColor: '#0284C726' }]}>
                     <Scale size={18} color="#38BDF8" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
-                      {language === 'sw' ? 'Mizani ya Ushirika & Sekunde 8 Fast-Intake' : 'Co-op Wet Mill 8-Sec Fast-Intake'}
+                      {language === 'sw'
+                        ? 'Mizani ya Ushirika & Sekunde 8 Fast-Intake'
+                        : 'Co-op Wet Mill 8-Sec Fast-Intake'}
                     </Text>
                     <Text style={styles.personaModuleSub}>
                       {language === 'sw'
@@ -3293,15 +3374,21 @@ export default function HomeScreen() {
                   }}
                   style={[styles.fastIntakeHeroBtn, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Fungua Kipimo cha Sekunde 8' : 'Launch 8-Sec Fast Intake'}
+                  accessibilityLabel={
+                    language === 'sw' ? 'Fungua Kipimo cha Sekunde 8' : 'Launch 8-Sec Fast Intake'
+                  }
                 >
                   <Zap size={22} color="#041C0B" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.fastIntakeHeroBtnTitle}>
-                      {language === 'sw' ? 'FUNGUA MIZANI YA SEKUNDE 8' : 'LAUNCH 8-SECOND FAST INTAKE'}
+                      {language === 'sw'
+                        ? 'FUNGUA MIZANI YA SEKUNDE 8'
+                        : 'LAUNCH 8-SECOND FAST INTAKE'}
                     </Text>
                     <Text style={styles.fastIntakeHeroBtnSub}>
-                      {language === 'sw' ? 'Upimaji wa Cherry, Tare & Stakabadhi ya SMS' : 'Cherry Scale, Tare Math & SMS Receipt'}
+                      {language === 'sw'
+                        ? 'Upimaji wa Cherry, Tare & Stakabadhi ya SMS'
+                        : 'Cherry Scale, Tare Math & SMS Receipt'}
                     </Text>
                   </View>
                   <ArrowRight size={20} color="#041C0B" />
@@ -3329,7 +3416,9 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: '#0284C7' }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Fungua ERP ya Ushirika' : 'Open Enterprise SaaS'}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Fungua ERP ya Ushirika' : 'Open Enterprise SaaS'
+                    }
                   >
                     <Building size={18} color="#FCFBF7" />
                     <Text style={[styles.personaPrimaryBtnText, { color: '#FCFBF7' }]}>

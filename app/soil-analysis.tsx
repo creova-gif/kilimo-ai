@@ -14,10 +14,10 @@ import {
   ChevronLeft,
   Info,
   Sprout,
-  ArrowUpRight,
-  AlertTriangle,
+  ArrowUpRight as _ArrowUpRight,
+  AlertTriangle as _AlertTriangle,
   ShieldAlert,
-  BookOpen,
+  BookOpen as _BookOpen,
   FlaskConical,
   ChevronRight,
   Cpu,
@@ -160,7 +160,10 @@ export default function SoilAnalysis() {
                 </Text>
                 <View style={styles.statusRow}>
                   <Text
-                    style={[styles.statusMain, { color: isOffOptimal ? '#ef4444' : colors.primary }]}
+                    style={[
+                      styles.statusMain,
+                      { color: isOffOptimal ? '#ef4444' : colors.primary },
+                    ]}
                   >
                     {isAcidic
                       ? language === 'sw'
@@ -189,9 +192,7 @@ export default function SoilAnalysis() {
                 {soilPh.toFixed(1)}
               </Text>
               <Text style={[styles.phReadingLabel, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'pH ya sasa · lengo 6.0–7.0'
-                  : 'current pH · target 6.0–7.0'}
+                {language === 'sw' ? 'pH ya sasa · lengo 6.0–7.0' : 'current pH · target 6.0–7.0'}
               </Text>
             </View>
 
@@ -446,7 +447,10 @@ export default function SoilAnalysis() {
 
           {!isOffOptimal && (
             <View
-              style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[
+                styles.chartCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
             >
               <Text
                 style={{

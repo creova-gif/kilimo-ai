@@ -26,9 +26,9 @@ import {
   getDefaultCreditProfile,
 } from '../lib/agroid/scoreEngine';
 import {
-  LENDER_REGISTRY,
-  LOAN_PRODUCTS,
-  underwriteLoanApplication,
+  LENDER_REGISTRY as _LENDER_REGISTRY,
+  LOAN_PRODUCTS as _LOAN_PRODUCTS,
+  underwriteLoanApplication as _underwriteLoanApplication,
 } from '../lib/credit/saccoUnderwriter';
 import { SaccoPreQualificationModal } from '../components/agroid/SaccoPreQualificationModal';
 import AgroIdScreen from '../app/agroid/index';
@@ -53,7 +53,14 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   const defaultProfileD: FarmerCreditProfile = {
     farmer_id: 'FARM-KE-DEFAULT-D',
     deliveries: [
-      { delivery_id: 'd-1', timestamp: Date.now() - 86400000, net_kg: 50, tare_kg: 1.5, standard_tare_kg: 1.5, grade: 'C' },
+      {
+        delivery_id: 'd-1',
+        timestamp: Date.now() - 86400000,
+        net_kg: 50,
+        tare_kg: 1.5,
+        standard_tare_kg: 1.5,
+        grade: 'C',
+      },
     ],
     farm_capital: {
       verified_parcel: false,
@@ -181,7 +188,11 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Instant Loan Evaluation (Approved Outcome)', () => {
     it('underwrites and approves full 1,000,000 TZS seasonal inputs loan for Tier AA farmer', () => {
-      const { getByTestId, queryByTestId, getByText } = render(
+      const {
+        getByTestId,
+        queryByTestId,
+        getByText: _getByText,
+      } = render(
         <SaccoPreQualificationModal
           visible={true}
           onClose={jest.fn()}
@@ -266,7 +277,7 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Off-taker Seasonal Repayment Schedule', () => {
     it('visualizes 0 TZS payments during vegetative grace months and deductions at harvest', () => {
-      const { getByTestId, getAllByText } = render(
+      const { getByTestId, getAllByText: _getAllByText } = render(
         <SaccoPreQualificationModal
           visible={true}
           onClose={jest.fn()}
@@ -305,9 +316,9 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Cryptographic Credit Passport Token Display & Copy', () => {
     it('displays SHA-256 sealed badge, integrity hash, and handles token copy action', async () => {
-      const shareSpy = jest.spyOn(Share, 'share').mockImplementation(
-        jest.fn().mockResolvedValue({ action: 'sharedAction' })
-      );
+      const shareSpy = jest
+        .spyOn(Share, 'share')
+        .mockImplementation(jest.fn().mockResolvedValue({ action: 'sharedAction' }));
 
       const { getByTestId, getByText } = render(
         <SaccoPreQualificationModal
@@ -376,7 +387,7 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Agro-ID Main Screen CTA Integration', () => {
     it('renders the SACCO Pre-Qualification CTA card and opens the modal on click', async () => {
-      const { getByTestId, queryByTestId } = render(<AgroIdScreen />);
+      const { getByTestId, queryByTestId: _queryByTestId } = render(<AgroIdScreen />);
 
       // Verify the CTA card is rendered
       const ctaBtn = getByTestId('sacco-prequalification-cta-btn');

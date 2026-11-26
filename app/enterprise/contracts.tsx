@@ -28,24 +28,24 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  DollarSign,
-  Building,
+  DollarSign as _DollarSign,
+  Building as _Building,
   ShieldCheck,
   CheckCircle2,
   AlertTriangle,
-  ArrowRight,
+  ArrowRight as _ArrowRight,
   ChevronLeft,
-  RefreshCw,
+  RefreshCw as _RefreshCw,
   Lock,
-  Unlock,
-  FileText,
+  Unlock as _Unlock,
+  FileText as _FileText,
   Zap,
   Package,
   Scale,
-  Award,
+  Award as _Award,
   Plus,
-  X,
-  Download,
+  X as _X,
+  Download as _Download,
   Copy,
   Check,
 } from 'lucide-react-native';
@@ -154,7 +154,8 @@ export default function EnterpriseContractsScreen() {
   const [deliveredKgInput, setDeliveredKgInput] = useState('');
   const [inspectedGrade, setInspectedGrade] = useState<'AA' | 'A' | 'B'>('AA');
   const [showPayoutModal, setShowPayoutModal] = useState(false);
-  const [selectedContractForSettlement, setSelectedContractForSettlement] = useState<EscrowContract | null>(null);
+  const [selectedContractForSettlement, setSelectedContractForSettlement] =
+    useState<EscrowContract | null>(null);
   const [showSettlementDispatchModal, setShowSettlementDispatchModal] = useState(false);
   const [beneficiaryAcc, setBeneficiaryAcc] = useState('014098231001');
   const [beneficiaryName, setBeneficiaryName] = useState('Othaya Farmers Cooperative Society');
@@ -164,7 +165,7 @@ export default function EnterpriseContractsScreen() {
   const [disputeReason, setDisputeReason] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newBuyerId, setNewBuyerId] = useState('buyer_antwerp_coffee_importers');
-  const [newCrop, setNewCrop] = useState('coffee_arabica');
+  const [newCrop, _setNewCrop] = useState('coffee_arabica');
   const [newGrade, setNewGrade] = useState<'AA' | 'A' | 'B'>('AA');
   const [newKg, setNewKg] = useState('18000');
   const [newPrice, setNewPrice] = useState('7500');
@@ -194,7 +195,12 @@ export default function EnterpriseContractsScreen() {
 
     for (const c of escrowContracts) {
       totalVolumeKg += c.total_kg;
-      if (c.state === 'FUNDED' || c.state === 'IN_TRANSIT' || c.state === 'DELIVERED' || c.state === 'INSPECTION_PASSED') {
+      if (
+        c.state === 'FUNDED' ||
+        c.state === 'IN_TRANSIT' ||
+        c.state === 'DELIVERED' ||
+        c.state === 'INSPECTION_PASSED'
+      ) {
         totalEscrowAmountTzs += c.total_amount_tzs;
         activeSecuredCount++;
       }
@@ -214,7 +220,9 @@ export default function EnterpriseContractsScreen() {
   // Handlers
   const handleOpenFund = (c: EscrowContract) => {
     setSelectedContract(c);
-    setFundBankRef(`${c.bank_partner.split('_')[0]}_DEP_${Math.floor(10000 + Math.random() * 90000)}`);
+    setFundBankRef(
+      `${c.bank_partner.split('_')[0]}_DEP_${Math.floor(10000 + Math.random() * 90000)}`
+    );
     setShowFundModal(true);
   };
 
@@ -226,7 +234,10 @@ export default function EnterpriseContractsScreen() {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       setShowFundModal(false);
-      Alert.alert('Escrow Funded', `Contract ${selectedContract.contract_id} funded with ref ${fundBankRef}.`);
+      Alert.alert(
+        'Escrow Funded',
+        `Contract ${selectedContract.contract_id} funded with ref ${fundBankRef}.`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Funding failed';
       Alert.alert('Funding Error', msg);
@@ -253,14 +264,17 @@ export default function EnterpriseContractsScreen() {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       setShowVerifyModal(false);
-      Alert.alert('Delivery Verified', `Delivered ${kg} kg graded ${inspectedGrade}. Ready for bank payout.`);
+      Alert.alert(
+        'Delivery Verified',
+        `Delivered ${kg} kg graded ${inspectedGrade}. Ready for bank payout.`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Verification failed';
       Alert.alert('Verification Error', msg);
     }
   };
 
-  const handleOpenPayout = (c: EscrowContract) => {
+  const _handleOpenPayout = (c: EscrowContract) => {
     setSelectedContract(c);
     const sellerOrg = organizations.find((o) => o.id === c.seller_id);
     if (sellerOrg) {
@@ -297,11 +311,16 @@ export default function EnterpriseContractsScreen() {
   const handleSettlementDispatched = (instruction: CombinedBankSettlementInstruction) => {
     if (selectedContractForSettlement) {
       try {
-        const sellerOrg = organizations.find((o) => o.id === selectedContractForSettlement.seller_id);
+        const sellerOrg = organizations.find(
+          (o) => o.id === selectedContractForSettlement.seller_id
+        );
         const res = disburseEscrowPayout(
           selectedContractForSettlement.contract_id,
           instruction.beneficiaryAccountNumber || instruction.beneficiary_account || '014098231001',
-          instruction.beneficiaryName || instruction.beneficiary_name || sellerOrg?.name || 'Seller Cooperative'
+          instruction.beneficiaryName ||
+            instruction.beneficiary_name ||
+            sellerOrg?.name ||
+            'Seller Cooperative'
         );
         setLastInstruction(res.instruction);
       } catch {
@@ -324,7 +343,10 @@ export default function EnterpriseContractsScreen() {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       }
       setShowDisputeModal(false);
-      Alert.alert('Dispute Registered', `Contract ${selectedContract.contract_id} marked as DISPUTED.`);
+      Alert.alert(
+        'Dispute Registered',
+        `Contract ${selectedContract.contract_id} marked as DISPUTED.`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Dispute failed';
       Alert.alert('Dispute Error', msg);
@@ -378,10 +400,18 @@ export default function EnterpriseContractsScreen() {
     <PageScaffold title="" scroll={false}>
       <View style={styles.container}>
         {/* TOP COMMAND BAR */}
-        <View style={[styles.topBar, { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
+        <View
+          style={[
+            styles.topBar,
+            { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+          ]}
+        >
           <View style={styles.topBarLeft}>
             <TouchableOpacity
-              style={[styles.backBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+              style={[
+                styles.backBtn,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              ]}
               onPress={() => router.push('/enterprise' as any)}
             >
               <ChevronLeft size={20} color={colors.text} />
@@ -411,7 +441,10 @@ export default function EnterpriseContractsScreen() {
         {/* CONTENT SCROLL */}
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={[styles.contentContainer, isDesktop && styles.contentContainerDesktop]}
+          contentContainerStyle={[
+            styles.contentContainer,
+            isDesktop && styles.contentContainerDesktop,
+          ]}
           showsVerticalScrollIndicator={false}
         >
           {/* STATS OVERVIEW CARDS */}
@@ -420,7 +453,9 @@ export default function EnterpriseContractsScreen() {
               <View style={styles.kpiIconWrap}>
                 <Lock size={16} color="#3B82F6" />
               </View>
-              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>ACTIVE TRUST DEPOSITS</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+                ACTIVE TRUST DEPOSITS
+              </Text>
               <Text style={[styles.kpiVal, { color: '#3B82F6' }]}>
                 TZS {(metrics.totalEscrowAmountTzs / 1_000_000).toFixed(1)}M
               </Text>
@@ -433,7 +468,9 @@ export default function EnterpriseContractsScreen() {
               <View style={styles.kpiIconWrap}>
                 <Scale size={16} color="#10B981" />
               </View>
-              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>COMMITTED HARVEST VOLUME</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
+                COMMITTED HARVEST VOLUME
+              </Text>
               <Text style={[styles.kpiVal, { color: colors.text }]}>
                 {(metrics.totalVolumeKg / 1000).toFixed(1)} MT
               </Text>
@@ -458,7 +495,12 @@ export default function EnterpriseContractsScreen() {
 
           {/* SEARCH & STATUS FILTER STRIP */}
           <View style={styles.filterSection}>
-            <View style={[styles.searchBox, { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}>
+            <View
+              style={[
+                styles.searchBox,
+                { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+              ]}
+            >
               <TextInput
                 style={[styles.searchInput, { color: colors.text }]}
                 placeholder="Search contract ID, buyer, seller, bank ref..."
@@ -468,32 +510,48 @@ export default function EnterpriseContractsScreen() {
               />
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterPills}>
-              {(['all', 'DRAFT', 'FUNDED', 'IN_TRANSIT', 'DELIVERED', 'INSPECTION_PASSED', 'SETTLED', 'DISPUTED'] as const).map(
-                (status) => {
-                  const isSelected = statusFilter === status;
-                  return (
-                    <TouchableOpacity
-                      key={status}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterPills}
+            >
+              {(
+                [
+                  'all',
+                  'DRAFT',
+                  'FUNDED',
+                  'IN_TRANSIT',
+                  'DELIVERED',
+                  'INSPECTION_PASSED',
+                  'SETTLED',
+                  'DISPUTED',
+                ] as const
+              ).map((status) => {
+                const isSelected = statusFilter === status;
+                return (
+                  <TouchableOpacity
+                    key={status}
+                    style={[
+                      styles.filterPill,
+                      isSelected && {
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
+                      },
+                      { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                    ]}
+                    onPress={() => setStatusFilter(status)}
+                  >
+                    <Text
                       style={[
-                        styles.filterPill,
-                        isSelected && { backgroundColor: colors.primary, borderColor: colors.primary },
-                        { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                        styles.filterPillText,
+                        { color: isSelected ? '#080A08' : colors.textMute },
                       ]}
-                      onPress={() => setStatusFilter(status)}
                     >
-                      <Text
-                        style={[
-                          styles.filterPillText,
-                          { color: isSelected ? '#080A08' : colors.textMute },
-                        ]}
-                      >
-                        {status === 'all' ? 'All Contracts' : STATE_CONFIG[status]?.label || status}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                }
-              )}
+                      {status === 'all' ? 'All Contracts' : STATE_CONFIG[status]?.label || status}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </ScrollView>
           </View>
 
@@ -501,8 +559,14 @@ export default function EnterpriseContractsScreen() {
           <View style={{ gap: 14 }}>
             {filteredContracts.length === 0 ? (
               <GlassCard style={styles.emptyCard}>
-                <Package size={32} color={colors.textMute} style={{ alignSelf: 'center', marginBottom: 8 }} />
-                <Text style={[styles.emptyTitle, { color: colors.text }]}>No Escrow Contracts Found</Text>
+                <Package
+                  size={32}
+                  color={colors.textMute}
+                  style={{ alignSelf: 'center', marginBottom: 8 }}
+                />
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                  No Escrow Contracts Found
+                </Text>
                 <Text style={[styles.emptySub, { color: colors.textMute }]}>
                   Try adjusting your search query or status filter.
                 </Text>
@@ -510,7 +574,10 @@ export default function EnterpriseContractsScreen() {
             ) : (
               filteredContracts.map((c) => {
                 const stateCfg = STATE_CONFIG[c.state] || STATE_CONFIG.DRAFT;
-                const buyerOrgName = c.buyer_id.replace(/^buyer_/, '').replace(/_/g, ' ').toUpperCase();
+                const buyerOrgName = c.buyer_id
+                  .replace(/^buyer_/, '')
+                  .replace(/_/g, ' ')
+                  .toUpperCase();
                 const sellerOrg = organizations.find((o) => o.id === c.seller_id);
                 const sellerOrgName = sellerOrg?.name || c.seller_id;
 
@@ -523,7 +590,15 @@ export default function EnterpriseContractsScreen() {
                           <Text style={[styles.contractId, { color: colors.text }]}>
                             {c.contract_id.toUpperCase()}
                           </Text>
-                          <View style={[styles.stateBadge, { backgroundColor: `${stateCfg.color}20`, borderColor: stateCfg.color }]}>
+                          <View
+                            style={[
+                              styles.stateBadge,
+                              {
+                                backgroundColor: `${stateCfg.color}20`,
+                                borderColor: stateCfg.color,
+                              },
+                            ]}
+                          >
                             <Text style={[styles.stateBadgeText, { color: stateCfg.color }]}>
                               {stateCfg.label}
                             </Text>
@@ -547,74 +622,110 @@ export default function EnterpriseContractsScreen() {
                     {/* Step Progress Track */}
                     <View style={styles.stepTrackWrap}>
                       <View style={styles.stepTrack}>
-                        {(['DRAFT', 'FUNDED', 'IN_TRANSIT', 'DELIVERED', 'INSPECTION_PASSED', 'SETTLED'] as EscrowState[]).map(
-                          (stepState, idx) => {
-                            const stepCfg = STATE_CONFIG[stepState];
-                            const isCurrent = c.state === stepState;
-                            const isPast = stateCfg.step > stepCfg.step && c.state !== 'DISPUTED';
-                            return (
-                              <View key={stepState} style={styles.stepNode}>
+                        {(
+                          [
+                            'DRAFT',
+                            'FUNDED',
+                            'IN_TRANSIT',
+                            'DELIVERED',
+                            'INSPECTION_PASSED',
+                            'SETTLED',
+                          ] as EscrowState[]
+                        ).map((stepState, idx) => {
+                          const stepCfg = STATE_CONFIG[stepState];
+                          const isCurrent = c.state === stepState;
+                          const isPast = stateCfg.step > stepCfg.step && c.state !== 'DISPUTED';
+                          return (
+                            <View key={stepState} style={styles.stepNode}>
+                              <View
+                                style={[
+                                  styles.stepDot,
+                                  isPast && { backgroundColor: '#22d15a', borderColor: '#22d15a' },
+                                  isCurrent && {
+                                    backgroundColor: stepCfg.color,
+                                    borderColor: stepCfg.color,
+                                  },
+                                  !isPast &&
+                                    !isCurrent && {
+                                      backgroundColor: 'transparent',
+                                      borderColor: isDark
+                                        ? 'rgba(255,255,255,0.2)'
+                                        : 'rgba(0,0,0,0.2)',
+                                    },
+                                ]}
+                              >
+                                {isPast && <Check size={10} color="#080A08" />}
+                              </View>
+                              {idx < 5 && (
                                 <View
                                   style={[
-                                    styles.stepDot,
-                                    isPast && { backgroundColor: '#22d15a', borderColor: '#22d15a' },
-                                    isCurrent && { backgroundColor: stepCfg.color, borderColor: stepCfg.color },
-                                    !isPast && !isCurrent && { backgroundColor: 'transparent', borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.2)' },
+                                    styles.stepLine,
+                                    isPast && { backgroundColor: '#22d15a' },
+                                    !isPast && {
+                                      backgroundColor: isDark
+                                        ? 'rgba(255,255,255,0.08)'
+                                        : 'rgba(0,0,0,0.08)',
+                                    },
                                   ]}
-                                >
-                                  {isPast && <Check size={10} color="#080A08" />}
-                                </View>
-                                {idx < 5 && (
-                                  <View
-                                    style={[
-                                      styles.stepLine,
-                                      isPast && { backgroundColor: '#22d15a' },
-                                      !isPast && { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
-                                    ]}
-                                  />
-                                )}
-                              </View>
-                            );
-                          }
-                        )}
+                                />
+                              )}
+                            </View>
+                          );
+                        })}
                       </View>
                     </View>
 
                     {/* Specs & Bank Reference Grid */}
                     <View style={styles.specsRow}>
                       <View style={styles.specItem}>
-                        <Text style={[styles.specLabel, { color: colors.textMute }]}>COMMODITY / GRADE</Text>
+                        <Text style={[styles.specLabel, { color: colors.textMute }]}>
+                          COMMODITY / GRADE
+                        </Text>
                         <Text style={[styles.specVal, { color: colors.text }]}>
                           {c.crop.replace(/_/g, ' ')} • Grade {c.agreed_grade}
                         </Text>
                       </View>
 
                       <View style={styles.specItem}>
-                        <Text style={[styles.specLabel, { color: colors.textMute }]}>BANK TRUST PARTNER</Text>
+                        <Text style={[styles.specLabel, { color: colors.textMute }]}>
+                          BANK TRUST PARTNER
+                        </Text>
                         <Text style={[styles.specVal, { color: colors.text }]}>
                           {c.bank_partner.replace(/_/g, ' ')}
                         </Text>
                       </View>
 
                       <View style={styles.specItem}>
-                        <Text style={[styles.specLabel, { color: colors.textMute }]}>BANK DEPOSIT REF</Text>
-                        <Text style={[styles.specVal, { color: c.bank_reference ? colors.text : colors.textMute }]}>
+                        <Text style={[styles.specLabel, { color: colors.textMute }]}>
+                          BANK DEPOSIT REF
+                        </Text>
+                        <Text
+                          style={[
+                            styles.specVal,
+                            { color: c.bank_reference ? colors.text : colors.textMute },
+                          ]}
+                        >
                           {c.bank_reference || 'PENDING DEPOSIT'}
                         </Text>
                       </View>
 
                       {c.delivered_kg && (
                         <View style={styles.specItem}>
-                          <Text style={[styles.specLabel, { color: colors.textMute }]}>DELIVERED / INSPECTED</Text>
+                          <Text style={[styles.specLabel, { color: colors.textMute }]}>
+                            DELIVERED / INSPECTED
+                          </Text>
                           <Text style={[styles.specVal, { color: '#10B981' }]}>
-                            {c.delivered_kg.toLocaleString()} kg ({c.inspected_grade || c.agreed_grade})
+                            {c.delivered_kg.toLocaleString()} kg (
+                            {c.inspected_grade || c.agreed_grade})
                           </Text>
                         </View>
                       )}
 
                       {c.dispute_reason && (
                         <View style={[styles.specItem, { flex: 2 }]}>
-                          <Text style={[styles.specLabel, { color: '#EF4444' }]}>DISPUTE REASON</Text>
+                          <Text style={[styles.specLabel, { color: '#EF4444' }]}>
+                            DISPUTE REASON
+                          </Text>
                           <Text style={[styles.specVal, { color: '#EF4444' }]} numberOfLines={2}>
                             {c.dispute_reason}
                           </Text>
@@ -666,7 +777,12 @@ export default function EnterpriseContractsScreen() {
                             testID={`dispatch-settlement-btn-${c.contract_id}`}
                           >
                             <Zap size={14} color="#080A08" />
-                            <Text style={[styles.primaryActionBtnText, { color: '#080A08', fontWeight: '800' }]}>
+                            <Text
+                              style={[
+                                styles.primaryActionBtnText,
+                                { color: '#080A08', fontWeight: '800' },
+                              ]}
+                            >
                               {language === 'sw'
                                 ? 'Tengeneza Maagizo ya Malipo'
                                 : 'Generate Payment Instruction'}
@@ -702,18 +818,33 @@ export default function EnterpriseContractsScreen() {
         </ScrollView>
 
         {/* MODAL 1: FUND ESCROW */}
-        <Modal visible={showFundModal} transparent animationType="fade" onRequestClose={() => setShowFundModal(false)}>
+        <Modal
+          visible={showFundModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowFundModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Lock size={24} color="#3B82F6" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Fund Escrow Trust Account</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Fund Escrow Trust Account
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
-                  {selectedContract?.contract_id} • Deposit Amount: TZS {selectedContract?.total_amount_tzs.toLocaleString()}
+                  {selectedContract?.contract_id} • Deposit Amount: TZS{' '}
+                  {selectedContract?.total_amount_tzs.toLocaleString()}
                 </Text>
               </View>
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Partner Bank Deposit Reference</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Partner Bank Deposit Reference
+              </Text>
               <TextInput
                 style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
                 value={fundBankRef}
@@ -723,10 +854,16 @@ export default function EnterpriseContractsScreen() {
               />
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowFundModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowFundModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: '#3B82F6' }]} onPress={handleConfirmFund}>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#3B82F6' }]}
+                  onPress={handleConfirmFund}
+                >
                   <Text style={styles.modalConfirmBtnText}>Confirm Trust Deposit</Text>
                 </TouchableOpacity>
               </View>
@@ -735,18 +872,34 @@ export default function EnterpriseContractsScreen() {
         </Modal>
 
         {/* MODAL 2: CONFIRM DELIVERY & GRADE */}
-        <Modal visible={showVerifyModal} transparent animationType="fade" onRequestClose={() => setShowVerifyModal(false)}>
+        <Modal
+          visible={showVerifyModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowVerifyModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Scale size={24} color="#10B981" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Confirm Physical Delivery & Grading</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Confirm Physical Delivery & Grading
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
-                  {selectedContract?.contract_id} • Contract Target: {selectedContract?.total_kg.toLocaleString()} kg ({selectedContract?.agreed_grade})
+                  {selectedContract?.contract_id} • Contract Target:{' '}
+                  {selectedContract?.total_kg.toLocaleString()} kg ({selectedContract?.agreed_grade}
+                  )
                 </Text>
               </View>
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Delivered Net Weight (kg)</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Delivered Net Weight (kg)
+              </Text>
               <TextInput
                 style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
                 value={deliveredKgInput}
@@ -756,19 +909,29 @@ export default function EnterpriseContractsScreen() {
                 placeholderTextColor={colors.textMute}
               />
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Inspected Grade Standard</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Inspected Grade Standard
+              </Text>
               <View style={{ flexDirection: 'row', gap: 10, marginVertical: 8 }}>
                 {(['AA', 'A', 'B'] as const).map((grade) => (
                   <TouchableOpacity
                     key={grade}
                     style={[
                       styles.gradeSelectPill,
-                      inspectedGrade === grade && { backgroundColor: '#10B981', borderColor: '#10B981' },
+                      inspectedGrade === grade && {
+                        backgroundColor: '#10B981',
+                        borderColor: '#10B981',
+                      },
                       { borderColor: colors.border },
                     ]}
                     onPress={() => setInspectedGrade(grade)}
                   >
-                    <Text style={{ fontWeight: '700', color: inspectedGrade === grade ? '#080A08' : colors.text }}>
+                    <Text
+                      style={{
+                        fontWeight: '700',
+                        color: inspectedGrade === grade ? '#080A08' : colors.text,
+                      }}
+                    >
                       Grade {grade}
                     </Text>
                   </TouchableOpacity>
@@ -776,11 +939,19 @@ export default function EnterpriseContractsScreen() {
               </View>
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowVerifyModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowVerifyModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: '#10B981' }]} onPress={handleConfirmVerify}>
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>Pass Inspection</Text>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#10B981' }]}
+                  onPress={handleConfirmVerify}
+                >
+                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                    Pass Inspection
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -788,18 +959,33 @@ export default function EnterpriseContractsScreen() {
         </Modal>
 
         {/* MODAL 3: DISBURSE SETTLEMENT PAYOUT */}
-        <Modal visible={showPayoutModal} transparent animationType="fade" onRequestClose={() => setShowPayoutModal(false)}>
+        <Modal
+          visible={showPayoutModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowPayoutModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Zap size={24} color="#22d15a" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Authorize Bank Settlement Payout</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Authorize Bank Settlement Payout
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
-                  {selectedContract?.contract_id} • Amount: TZS {selectedContract?.total_amount_tzs.toLocaleString()}
+                  {selectedContract?.contract_id} • Amount: TZS{' '}
+                  {selectedContract?.total_amount_tzs.toLocaleString()}
                 </Text>
               </View>
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Beneficiary Account / IBAN</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Beneficiary Account / IBAN
+              </Text>
               <TextInput
                 style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
                 value={beneficiaryAcc}
@@ -818,11 +1004,19 @@ export default function EnterpriseContractsScreen() {
               />
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowPayoutModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowPayoutModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]} onPress={handleConfirmPayout}>
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>Authorize Settlement</Text>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]}
+                  onPress={handleConfirmPayout}
+                >
+                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                    Authorize Settlement
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -830,19 +1024,36 @@ export default function EnterpriseContractsScreen() {
         </Modal>
 
         {/* MODAL 4: SIGNED BANK INSTRUCTION PAYLOAD */}
-        <Modal visible={showInstructionModal} transparent animationType="fade" onRequestClose={() => setShowInstructionModal(false)}>
+        <Modal
+          visible={showInstructionModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowInstructionModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <ShieldCheck size={28} color="#22d15a" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Signed Bank Settlement Instruction</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Signed Bank Settlement Instruction
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   Generated for {lastInstruction?.bank_partner} • Ready for Gateway Ingestion
                 </Text>
               </View>
 
               {lastInstruction && (
-                <ScrollView style={[styles.instructionBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.05)' }]}>
+                <ScrollView
+                  style={[
+                    styles.instructionBox,
+                    { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.05)' },
+                  ]}
+                >
                   <Text style={styles.instructionText}>
                     {JSON.stringify(lastInstruction, null, 2)}
                   </Text>
@@ -850,12 +1061,20 @@ export default function EnterpriseContractsScreen() {
               )}
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowInstructionModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowInstructionModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Close</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]} onPress={handleCopyInstruction}>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]}
+                  onPress={handleCopyInstruction}
+                >
                   <Copy size={15} color="#080A08" />
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>Copy Payload</Text>
+                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                    Copy Payload
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -863,20 +1082,37 @@ export default function EnterpriseContractsScreen() {
         </Modal>
 
         {/* MODAL 5: DISPUTE ESCROW */}
-        <Modal visible={showDisputeModal} transparent animationType="fade" onRequestClose={() => setShowDisputeModal(false)}>
+        <Modal
+          visible={showDisputeModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowDisputeModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <AlertTriangle size={24} color="#EF4444" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Open Escrow Contract Dispute</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Open Escrow Contract Dispute
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedContract?.contract_id} • Freezes fund release pending arbitrator review
                 </Text>
               </View>
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Dispute Reason / Defect Specification</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Dispute Reason / Defect Specification
+              </Text>
               <TextInput
-                style={[styles.textInput, { color: colors.text, borderColor: colors.border, height: 70 }]}
+                style={[
+                  styles.textInput,
+                  { color: colors.text, borderColor: colors.border, height: 70 },
+                ]}
                 value={disputeReason}
                 onChangeText={setDisputeReason}
                 multiline
@@ -885,10 +1121,16 @@ export default function EnterpriseContractsScreen() {
               />
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowDisputeModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowDisputeModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: '#EF4444' }]} onPress={handleConfirmDispute}>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: '#EF4444' }]}
+                  onPress={handleConfirmDispute}
+                >
                   <Text style={styles.modalConfirmBtnText}>Freeze & Dispute</Text>
                 </TouchableOpacity>
               </View>
@@ -897,12 +1139,24 @@ export default function EnterpriseContractsScreen() {
         </Modal>
 
         {/* MODAL 6: DRAFT NEW FORWARD CONTRACT */}
-        <Modal visible={showCreateModal} transparent animationType="fade" onRequestClose={() => setShowCreateModal(false)}>
+        <Modal
+          visible={showCreateModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowCreateModal(false)}
+        >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Plus size={24} color={colors.primary} />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Draft Forward Harvest Contract</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Draft Forward Harvest Contract
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   Seller: {organizations.find((o) => o.id === activeOrgId)?.name || activeOrgId}
                 </Text>
@@ -927,7 +1181,9 @@ export default function EnterpriseContractsScreen() {
                 placeholderTextColor={colors.textMute}
               />
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Price per kg (TZS)</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Price per kg (TZS)
+              </Text>
               <TextInput
                 style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
                 value={newPrice}
@@ -944,31 +1200,48 @@ export default function EnterpriseContractsScreen() {
                     key={g}
                     style={[
                       styles.gradeSelectPill,
-                      newGrade === g && { backgroundColor: colors.primary, borderColor: colors.primary },
+                      newGrade === g && {
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
+                      },
                       { borderColor: colors.border },
                     ]}
                     onPress={() => setNewGrade(g)}
                   >
-                    <Text style={{ fontWeight: '700', color: newGrade === g ? '#080A08' : colors.text }}>
+                    <Text
+                      style={{ fontWeight: '700', color: newGrade === g ? '#080A08' : colors.text }}
+                    >
                       Grade {g}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
-              <Text style={[styles.inputLabel, { color: colors.textMute }]}>Partner Bank Escrow</Text>
+              <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                Partner Bank Escrow
+              </Text>
               <View style={{ flexDirection: 'row', gap: 8, marginVertical: 6 }}>
                 {(['STANBIC_TZ', 'KCB_TZ', 'PAWAPAY_ESCROW'] as const).map((b) => (
                   <TouchableOpacity
                     key={b}
                     style={[
                       styles.gradeSelectPill,
-                      newBank === b && { backgroundColor: colors.primary, borderColor: colors.primary },
+                      newBank === b && {
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
+                      },
                       { borderColor: colors.border, flex: 1 },
                     ]}
                     onPress={() => setNewBank(b)}
                   >
-                    <Text style={{ fontSize: 11, fontWeight: '700', color: newBank === b ? '#080A08' : colors.text }} numberOfLines={1}>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '700',
+                        color: newBank === b ? '#080A08' : colors.text,
+                      }}
+                      numberOfLines={1}
+                    >
                       {b.replace('_TZ', '')}
                     </Text>
                   </TouchableOpacity>
@@ -976,11 +1249,19 @@ export default function EnterpriseContractsScreen() {
               </View>
 
               <View style={styles.modalBtnRow}>
-                <TouchableOpacity style={[styles.modalCancelBtn, { borderColor: colors.border }]} onPress={() => setShowCreateModal(false)}>
+                <TouchableOpacity
+                  style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowCreateModal(false)}
+                >
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalConfirmBtn, { backgroundColor: colors.primary }]} onPress={handleCreateContract}>
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>Draft Contract</Text>
+                <TouchableOpacity
+                  style={[styles.modalConfirmBtn, { backgroundColor: colors.primary }]}
+                  onPress={handleCreateContract}
+                >
+                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                    Draft Contract
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>

@@ -15,7 +15,7 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
-  Platform,
+  Platform as _Platform,
 } from 'react-native';
 import {
   Shield,
@@ -25,7 +25,7 @@ import {
   AlertTriangle,
   ChevronRight,
   Camera,
-  Image as ImageIcon,
+  Image as _ImageIcon,
   Check,
   User,
   Phone,
@@ -33,9 +33,9 @@ import {
   X,
   Sparkles,
   Satellite,
-  CloudRain,
-  Radio,
-  Zap,
+  CloudRain as _CloudRain,
+  Radio as _Radio,
+  Zap as _Zap,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
@@ -45,7 +45,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
 import {
   ParametricInsuranceGateway,
-  ParametricPolicy,
+  ParametricPolicy as _ParametricPolicy,
   RiskIntelligenceAssessment,
 } from '../lib/insurance/parametricInsuranceGateway';
 
@@ -523,21 +523,15 @@ export default function InsuranceScreen() {
               }}
             >
               <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}
-                >
+                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}>
                   SATELLITE DATA
                 </Text>
-                <Text
-                  style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}
-                >
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
                   CHIRPS + Sentinel-2
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}
-                >
+                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}>
                   RATE BENCHMARK
                 </Text>
                 <Text
@@ -551,14 +545,10 @@ export default function InsuranceScreen() {
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}
-                >
+                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.textMute }}>
                   BROKER MODEL
                 </Text>
-                <Text
-                  style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}
-                >
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
                   Partner-led
                 </Text>
               </View>
@@ -1703,7 +1693,14 @@ function PolicyCard({
       <Text style={[s.provider, { color: colors.textMute }]}>{p.provider}</Text>
 
       {p.statutoryPolicyNumber && (
-        <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.primary, marginTop: 4 }}>
+        <Text
+          style={{
+            fontSize: 11,
+            fontFamily: 'Inter_600SemiBold',
+            color: colors.primary,
+            marginTop: 4,
+          }}
+        >
           Sera No: {p.statutoryPolicyNumber}
         </Text>
       )}
@@ -1756,7 +1753,9 @@ function PolicyCard({
           )}
 
           <TouchableOpacity onPress={onClaim} style={[s.claimBtn, { borderColor: colors.primary }]}>
-            <Text style={[s.claimBtnText, { color: colors.primary }]}>Omba Fidia ya Kawaida · File Claim</Text>
+            <Text style={[s.claimBtnText, { color: colors.primary }]}>
+              Omba Fidia ya Kawaida · File Claim
+            </Text>
           </TouchableOpacity>
         </View>
       ) : null}

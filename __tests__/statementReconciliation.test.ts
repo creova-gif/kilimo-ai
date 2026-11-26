@@ -1,7 +1,4 @@
-import {
-  parseStatementText,
-  reconcileStatement,
-} from '../lib/finance/statementReconciliation';
+import { parseStatementText, reconcileStatement } from '../lib/finance/statementReconciliation';
 
 describe('parseStatementText', () => {
   it('extracts phone + amount from M-Pesa-style CSV rows', () => {
@@ -74,10 +71,7 @@ describe('reconcileStatement', () => {
   });
 
   it('does not match on phone alone when amounts differ', () => {
-    const outcome = reconcileStatement(
-      [{ phone: '254712345678', amount: 4200 }],
-      payments
-    );
+    const outcome = reconcileStatement([{ phone: '254712345678', amount: 4200 }], payments);
     expect(outcome.matchedCount).toBe(0);
     expect(outcome.unmatchedStatementCount).toBe(1);
     expect(outcome.missingPaymentCount).toBe(2);

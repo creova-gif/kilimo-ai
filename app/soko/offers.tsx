@@ -15,7 +15,7 @@ import {
   Alert,
   Modal,
   TextInput,
-  Platform,
+  Platform as _Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -25,10 +25,10 @@ import {
   FileSignature,
   ArrowRight,
   TrendingUp,
-  Tag,
-  ShieldCheck,
+  Tag as _Tag,
+  ShieldCheck as _ShieldCheck,
   PackageCheck,
-  RefreshCw,
+  RefreshCw as _RefreshCw,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -58,7 +58,7 @@ export default function SokoOffersHubScreen() {
   const [counterPrice, setCounterPrice] = useState('');
   const [counterNotes, setCounterNotes] = useState('');
 
-  const filteredOffers = offers.filter((o) => {
+  const filteredOffers = offers.filter((_o) => {
     if (activeTab === 'sent') return true; // Show user's active offers
     return true; // For demonstration, both views are accessible
   });
@@ -92,7 +92,9 @@ export default function SokoOffersHubScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Alert.alert(
       language === 'sw' ? 'Kataa Ofa' : 'Decline Offer',
-      language === 'sw' ? 'Una uhakika unataka kukataa ofa hii?' : 'Are you sure you want to decline this offer?',
+      language === 'sw'
+        ? 'Una uhakika unataka kukataa ofa hii?'
+        : 'Are you sure you want to decline this offer?',
       [
         { text: 'Hapana (Cancel)', style: 'cancel' },
         {
@@ -169,10 +171,7 @@ export default function SokoOffersHubScreen() {
               Haptics.selectionAsync();
               setActiveTab('sent');
             }}
-            style={[
-              styles.tabBtn,
-              activeTab === 'sent' && { backgroundColor: colors.primary },
-            ]}
+            style={[styles.tabBtn, activeTab === 'sent' && { backgroundColor: colors.primary }]}
             accessibilityRole="tab"
             accessibilityLabel="Ofa Nilizotuma"
           >
@@ -191,10 +190,7 @@ export default function SokoOffersHubScreen() {
               Haptics.selectionAsync();
               setActiveTab('received');
             }}
-            style={[
-              styles.tabBtn,
-              activeTab === 'received' && { backgroundColor: colors.primary },
-            ]}
+            style={[styles.tabBtn, activeTab === 'received' && { backgroundColor: colors.primary }]}
             accessibilityRole="tab"
             accessibilityLabel="Ofa Nilizopokea"
           >
@@ -209,10 +205,7 @@ export default function SokoOffersHubScreen() {
           </TouchableOpacity>
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.scrollList}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView contentContainerStyle={styles.scrollList} showsVerticalScrollIndicator={false}>
           {filteredOffers.length === 0 ? (
             <GlassCard style={styles.emptyCard}>
               <Clock size={36} color={colors.textMute} />
@@ -249,7 +242,9 @@ export default function SokoOffersHubScreen() {
                         {offer.listingTitle}
                       </Text>
                       <Text style={{ fontSize: 12, color: colors.textMute }}>
-                        {activeTab === 'sent' ? `Muuzaji: ${offer.sellerName}` : `Mnunuzi: ${offer.buyerName}`}
+                        {activeTab === 'sent'
+                          ? `Muuzaji: ${offer.sellerName}`
+                          : `Mnunuzi: ${offer.buyerName}`}
                       </Text>
                     </View>
 
@@ -260,10 +255,10 @@ export default function SokoOffersHubScreen() {
                           backgroundColor: isAccepted
                             ? 'rgba(34, 197, 94, 0.15)'
                             : isCountered
-                            ? 'rgba(59, 130, 246, 0.15)'
-                            : isPending
-                            ? 'rgba(245, 158, 11, 0.15)'
-                            : 'rgba(239, 68, 68, 0.15)',
+                              ? 'rgba(59, 130, 246, 0.15)'
+                              : isPending
+                                ? 'rgba(245, 158, 11, 0.15)'
+                                : 'rgba(239, 68, 68, 0.15)',
                         },
                       ]}
                     >
@@ -274,20 +269,20 @@ export default function SokoOffersHubScreen() {
                             color: isAccepted
                               ? '#22c55e'
                               : isCountered
-                              ? '#3b82f6'
-                              : isPending
-                              ? '#F59E0B'
-                              : '#ef4444',
+                                ? '#3b82f6'
+                                : isPending
+                                  ? '#F59E0B'
+                                  : '#ef4444',
                           },
                         ]}
                       >
                         {isAccepted
                           ? 'IMEKUBALIWA'
                           : isCountered
-                          ? 'OFA MBADALA'
-                          : isPending
-                          ? 'INASUBIRI'
-                          : 'IMEKATALIWA'}
+                            ? 'OFA MBADALA'
+                            : isPending
+                              ? 'INASUBIRI'
+                              : 'IMEKATALIWA'}
                       </Text>
                     </View>
                   </View>
@@ -295,7 +290,9 @@ export default function SokoOffersHubScreen() {
                   {/* Quantity & Offer Price */}
                   <View style={[styles.pricingBox, { backgroundColor: colors.card }]}>
                     <View>
-                      <Text style={{ fontSize: 11, color: colors.textMute }}>Kiasi & Bei ya Ofa</Text>
+                      <Text style={{ fontSize: 11, color: colors.textMute }}>
+                        Kiasi & Bei ya Ofa
+                      </Text>
                       <Text style={[styles.priceNumber, { color: colors.primary }]}>
                         TSh {offer.totalAmount.toLocaleString()}
                       </Text>
@@ -303,7 +300,8 @@ export default function SokoOffersHubScreen() {
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={{ fontSize: 11, color: colors.textMute }}>Bei kwa Kizio</Text>
                       <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>
-                        TSh {offer.offeredPricePerUnit.toLocaleString()} ({offer.requestedQty} vitengo)
+                        TSh {offer.offeredPricePerUnit.toLocaleString()} ({offer.requestedQty}{' '}
+                        vitengo)
                       </Text>
                     </View>
                   </View>
@@ -314,7 +312,8 @@ export default function SokoOffersHubScreen() {
                       <TrendingUp size={16} color="#3b82f6" />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
-                          Ofa Mbadala: TSh {offer.counterOffer.counterPricePerUnit.toLocaleString()} / kitengo
+                          Ofa Mbadala: TSh {offer.counterOffer.counterPricePerUnit.toLocaleString()}{' '}
+                          / kitengo
                         </Text>
                         <Text style={{ fontSize: 12, color: colors.textMute }}>
                           {offer.counterOffer.counterNotes}
@@ -354,7 +353,10 @@ export default function SokoOffersHubScreen() {
 
                         <TouchableOpacity
                           onPress={() => handleReject(offer.id)}
-                          style={[styles.actionBtnDecline, { borderColor: 'rgba(239, 68, 68, 0.3)' }]}
+                          style={[
+                            styles.actionBtnDecline,
+                            { borderColor: 'rgba(239, 68, 68, 0.3)' },
+                          ]}
                         >
                           <XCircle size={16} color="#ef4444" />
                         </TouchableOpacity>

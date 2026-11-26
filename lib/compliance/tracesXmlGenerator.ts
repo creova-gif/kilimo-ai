@@ -68,14 +68,23 @@ export function validatePlotPolygon(coordinates: GeoCoordinate[]): void {
 
   for (let i = 0; i < coordinates.length; i++) {
     const pt = coordinates[i];
-    if (typeof pt.lat !== 'number' || typeof pt.lon !== 'number' || isNaN(pt.lat) || isNaN(pt.lon)) {
+    if (
+      typeof pt.lat !== 'number' ||
+      typeof pt.lon !== 'number' ||
+      isNaN(pt.lat) ||
+      isNaN(pt.lon)
+    ) {
       throw new InvalidGeometryError(`Vertex at index ${i} has invalid or non-numeric coordinates`);
     }
     if (pt.lat < -90 || pt.lat > 90) {
-      throw new InvalidGeometryError(`Latitude ${pt.lat} at index ${i} is outside valid WGS84 range [-90, 90]`);
+      throw new InvalidGeometryError(
+        `Latitude ${pt.lat} at index ${i} is outside valid WGS84 range [-90, 90]`
+      );
     }
     if (pt.lon < -180 || pt.lon > 180) {
-      throw new InvalidGeometryError(`Longitude ${pt.lon} at index ${i} is outside valid WGS84 range [-180, 180]`);
+      throw new InvalidGeometryError(
+        `Longitude ${pt.lon} at index ${i} is outside valid WGS84 range [-180, 180]`
+      );
     }
   }
 
@@ -124,19 +133,27 @@ export function generateTracesDdsXml(dds: TracesDdsPackage): string {
     xmlParts.push(`      <PlotId>${escapeXml(plot.plot_id)}</PlotId>`);
     xmlParts.push(`      <Country>${escapeXml(plot.country)}</Country>`);
     xmlParts.push(`      <Region>${escapeXml(plot.region)}</Region>`);
-    xmlParts.push(`      <DeforestationFreeStatus>${plot.deforestation_free_status}</DeforestationFreeStatus>`);
+    xmlParts.push(
+      `      <DeforestationFreeStatus>${plot.deforestation_free_status}</DeforestationFreeStatus>`
+    );
     xmlParts.push(
       plot.deforestation_free_status === 'VERIFIED_COMPLIANT'
         ? '      <CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
         : '      <CutOffDateCompliance>ASSESSMENT_PENDING</CutOffDateCompliance>'
     );
     if (plot.canopy_loss_percent !== undefined) {
-      xmlParts.push(`      <CanopyLossPercent>${plot.canopy_loss_percent.toFixed(2)}</CanopyLossPercent>`);
+      xmlParts.push(
+        `      <CanopyLossPercent>${plot.canopy_loss_percent.toFixed(2)}</CanopyLossPercent>`
+      );
     }
     if (plot.sentinel2_tile_ref) {
-      xmlParts.push(`      <Sentinel2TileRef>${escapeXml(plot.sentinel2_tile_ref)}</Sentinel2TileRef>`);
+      xmlParts.push(
+        `      <Sentinel2TileRef>${escapeXml(plot.sentinel2_tile_ref)}</Sentinel2TileRef>`
+      );
     }
-    xmlParts.push(`      <SatelliteAuditTimestamp>${escapeXml(plot.satellite_audit_timestamp)}</SatelliteAuditTimestamp>`);
+    xmlParts.push(
+      `      <SatelliteAuditTimestamp>${escapeXml(plot.satellite_audit_timestamp)}</SatelliteAuditTimestamp>`
+    );
     xmlParts.push('      <Polygon>');
 
     for (const pt of plot.polygon) {

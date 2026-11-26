@@ -13,7 +13,11 @@
 import { supabase } from '../supabase';
 import { resolveOrgUuid } from './deliverySync';
 import { useKilimoStore } from '../../store/useKilimoStore';
-import { useEnterpriseStore, type SourcedLot, type LotStatus } from '../../store/useEnterpriseStore';
+import {
+  useEnterpriseStore,
+  type SourcedLot,
+  type LotStatus,
+} from '../../store/useEnterpriseStore';
 
 const STORE_TO_SERVER_STATUS: Record<LotStatus, string> = {
   registered: 'intake',
@@ -60,14 +64,18 @@ function lotToRow(lot: SourcedLot, orgUuid: string, exporterUuid: string | null)
   };
 }
 
-function rowToLot(r: any, store: ReturnType<typeof useEnterpriseStore.getState>): SourcedLot | null {
+function rowToLot(
+  r: any,
+  store: ReturnType<typeof useEnterpriseStore.getState>
+): SourcedLot | null {
   // Hydrated lots can't reconstruct the full client shape (cupping scores,
   // checksums) — minimal honest fields; full detail loads when the owning
   // device syncs its richer local copy.
   return {
     id: `srv-${r.id}`,
     lotNumber: r.lot_number,
-    exporterOrgId: store.organizations.find((o) => o.id === r.organization_id)?.id ?? r.organization_id,
+    exporterOrgId:
+      store.organizations.find((o) => o.id === r.organization_id)?.id ?? r.organization_id,
     coopOrgId: r.organization_id,
     wetMillId: '',
     coopName: '',
@@ -168,7 +176,8 @@ export async function hydrateEudrLots(): Promise<number> {
       plotsGeolocated === lot.plotsGeolocated &&
       membersConsented === lot.membersConsented &&
       childLaborClear === lot.childLaborClear &&
-      (deforestationClear === null || deforestationClear === undefined ||
+      (deforestationClear === null ||
+        deforestationClear === undefined ||
         deforestationClear === lot.eudrLocation.verifiedDeforestationFree)
     ) {
       return lot;
@@ -188,7 +197,7 @@ export async function hydrateEudrLots(): Promise<number> {
   });
 
   if (fresh.length || merged.some((l, i) => l !== state.lots[i])) {
-    useEnterpriseStore.setState((s) => ({ lots: [...fresh, ...merged] }));
+    useEnterpriseStore.setState((_s) => ({ lots: [...fresh, ...merged] }));
   }
   return fresh.length;
 }

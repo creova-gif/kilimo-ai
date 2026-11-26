@@ -12,7 +12,7 @@ interface CardProps extends ViewProps {
 
 export function Card({
   variant = 'glass',
-  intensity = 20,
+  intensity: _intensity = 20,
   tint,
   style,
   children,

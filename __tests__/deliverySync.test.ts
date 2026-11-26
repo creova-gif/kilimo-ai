@@ -46,7 +46,7 @@ import {
   hydrateEnterpriseDeliveries,
   clearOrgUuidCache,
 } from '../lib/enterprise/deliverySync';
-import { supabase } from '../lib/supabase';
+import { supabase as _supabase } from '../lib/supabase';
 
 describe('syncEnterpriseDelivery', () => {
   beforeEach(() => {
@@ -87,9 +87,7 @@ describe('syncEnterpriseDelivery', () => {
     expect(row.clerk_user_id).toBe('clerk-uuid');
     expect(opts).toEqual({ onConflict: 'organization_id,client_id' });
 
-    const after = useEnterpriseStore
-      .getState()
-      .deliveries.find((d) => d.id === delivery.id);
+    const after = useEnterpriseStore.getState().deliveries.find((d) => d.id === delivery.id);
     expect(after?.syncStatus).toBe('synced');
   });
 
@@ -114,7 +112,9 @@ describe('syncEnterpriseDelivery', () => {
 
   it('propagates server/RLS errors so the outbox item is retained', async () => {
     const delivery = recordSample();
-    mockUpsert.mockResolvedValue({ error: { message: 'new row violates row-level security policy' } });
+    mockUpsert.mockResolvedValue({
+      error: { message: 'new row violates row-level security policy' },
+    });
 
     const res = await syncEnterpriseDelivery(delivery.id);
     expect(res.ok).toBe(false);
@@ -168,9 +168,7 @@ describe('hydrateEnterpriseDeliveries', () => {
     const count = await hydrateEnterpriseDeliveries();
     expect(count).toBe(1);
 
-    const d = useEnterpriseStore
-      .getState()
-      .deliveries.find((x) => x.clientId === 'cli-server-1');
+    const d = useEnterpriseStore.getState().deliveries.find((x) => x.clientId === 'cli-server-1');
     expect(d).toBeDefined();
     expect(d?.id).toBe('srv-cli-server-1');
     expect(d?.farmerName).toBe('Neema Mushi');
@@ -208,8 +206,8 @@ describe('hydrateEnterpriseDeliveries', () => {
   it('returns 0 and touches nothing on query error or empty org', async () => {
     mockLimit.mockResolvedValue({ data: null, error: { message: 'rls denied' } });
     expect(await hydrateEnterpriseDeliveries()).toBe(0);
-    expect(
-      useEnterpriseStore.getState().deliveries.some((d) => d.id.startsWith('srv-'))
-    ).toBe(false);
+    expect(useEnterpriseStore.getState().deliveries.some((d) => d.id.startsWith('srv-'))).toBe(
+      false
+    );
   });
 });

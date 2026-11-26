@@ -24,12 +24,12 @@ import {
 import {
   ShieldCheck,
   AlertTriangle,
-  CheckCircle2,
+  CheckCircle2 as _CheckCircle2,
   X,
   Share2,
   Download,
   MapPin,
-  Sparkles,
+  Sparkles as _Sparkles,
   Lock,
   Copy,
   Check,
@@ -47,7 +47,10 @@ import {
   evaluateEudrCanopyLoss,
   SatelliteAuditReport,
 } from '../../lib/compliance/copernicusService';
-import { fetchLiveCopernicusStats, CopernicusLiveStats } from '../../lib/compliance/copernicusClient';
+import {
+  fetchLiveCopernicusStats,
+  CopernicusLiveStats,
+} from '../../lib/compliance/copernicusClient';
 import {
   generateTracesNtXml,
   TracesDdsPackage,
@@ -325,7 +328,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
     canopyDeltaPct,
     isCompliant,
     isNonCompliant,
-    isManualReview,
+    isManualReview: _isManualReview,
     dataSource,
   } = auditData;
 
@@ -337,9 +340,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
     try {
       // Polygon coordinates are stored as [lat, lng] — the edge function
       // expects the same order and converts to GeoJSON [lng, lat] itself.
-      const coords = auditData.coordinates.map(
-        ([lat, lng]) => [lat, lng] as [number, number]
-      );
+      const coords = auditData.coordinates.map(([lat, lng]) => [lat, lng] as [number, number]);
       const result = await fetchLiveCopernicusStats(coords, lot.eudrLocation.polygonId);
       if (result.status === 'live') {
         setLiveStats(result.stats);
@@ -472,12 +473,12 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
             >
               <Text style={[styles.reviewBannerText, { color: colors.textMute }]}>
                 {dataSource === 'COPERNICUS_API'
-                  ? (language === 'sw'
-                      ? 'Takwimu za Sentinel-2 halisi zimepatikana — canopy/NDVI ni takwimu za eneo nzima (hakuna raster ghafi). Uthibitisho wa EUDR bado unahitaji idhini ya msimamizi.'
-                      : 'Live Sentinel-2 zonal statistics retrieved — canopy/NDVI are polygon-level means (no raw raster). EUDR verification still requires admin approval.')
-                  : (language === 'sw'
-                      ? 'Tathmini yaSatellite — metrics za Ngozi/NDVI ni makadirio ya mfano hadi ufikiaji wa data ya Sentinel-2. Uthibitisho wa EUDR hufanyika baada ya idhini ya msimamizi.'
-                      : 'Indicative satellite evaluation — canopy/NDVI figures are sample estimates until live Sentinel-2 access is configured. EUDR verification is only granted after admin approval.')}
+                  ? language === 'sw'
+                    ? 'Takwimu za Sentinel-2 halisi zimepatikana — canopy/NDVI ni takwimu za eneo nzima (hakuna raster ghafi). Uthibitisho wa EUDR bado unahitaji idhini ya msimamizi.'
+                    : 'Live Sentinel-2 zonal statistics retrieved — canopy/NDVI are polygon-level means (no raw raster). EUDR verification still requires admin approval.'
+                  : language === 'sw'
+                    ? 'Tathmini yaSatellite — metrics za Ngozi/NDVI ni makadirio ya mfano hadi ufikiaji wa data ya Sentinel-2. Uthibitisho wa EUDR hufanyika baada ya idhini ya msimamizi.'
+                    : 'Indicative satellite evaluation — canopy/NDVI figures are sample estimates until live Sentinel-2 access is configured. EUDR verification is only granted after admin approval.'}
               </Text>
             </View>
 
@@ -495,10 +496,16 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
             >
               <Text style={{ color: '#22d15a', fontWeight: '700', fontSize: 13 }}>
                 {liveLoading
-                  ? (language === 'sw' ? 'Inapata takwimu…' : 'Fetching stats…')
+                  ? language === 'sw'
+                    ? 'Inapata takwimu…'
+                    : 'Fetching stats…'
                   : dataSource === 'COPERNICUS_API'
-                    ? (language === 'sw' ? 'Onyesha Source: Copernicus API' : 'Data source: Copernicus API ✓')
-                    : (language === 'sw' ? 'Pata Takwimu Halisi za Sentinel-2' : 'Fetch live Sentinel-2 stats')}
+                    ? language === 'sw'
+                      ? 'Onyesha Source: Copernicus API'
+                      : 'Data source: Copernicus API ✓'
+                    : language === 'sw'
+                      ? 'Pata Takwimu Halisi za Sentinel-2'
+                      : 'Fetch live Sentinel-2 stats'}
               </Text>
             </TouchableOpacity>
             {liveError ? (
@@ -543,11 +550,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                     style={[
                       styles.statusBadgeText,
                       {
-                        color: isCompliant
-                          ? '#22d15a'
-                          : isNonCompliant
-                            ? '#ef4444'
-                            : '#F59E0B',
+                        color: isCompliant ? '#22d15a' : isNonCompliant ? '#ef4444' : '#F59E0B',
                       },
                     ]}
                   >
@@ -577,7 +580,9 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               <View style={styles.cardHeader}>
                 <MapPin size={16} color="#22d15a" />
                 <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Muhtasari wa Kitalu & Eneo' : 'Parcel & Geolocation Overview'}
+                  {language === 'sw'
+                    ? 'Muhtasari wa Kitalu & Eneo'
+                    : 'Parcel & Geolocation Overview'}
                 </Text>
               </View>
 
@@ -596,10 +601,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   <Text style={[styles.specLabel, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Kituo cha Kati (Centroid)' : 'Centroid Lat / Lon'}
                   </Text>
-                  <Text
-                    testID="parcel-centroid"
-                    style={[styles.specValue, { color: colors.text }]}
-                  >
+                  <Text testID="parcel-centroid" style={[styles.specValue, { color: colors.text }]}>
                     {`${lot.eudrLocation.centroidLatitude.toFixed(4)}°, ${lot.eudrLocation.centroidLongitude.toFixed(4)}°`}
                   </Text>
                 </View>
@@ -617,10 +619,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   <Text style={[styles.specLabel, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Vipeo vya WGS84' : 'WGS84 Vertices'}
                   </Text>
-                  <Text
-                    testID="vertex-count"
-                    style={[styles.specValue, { color: colors.text }]}
-                  >
+                  <Text testID="vertex-count" style={[styles.specValue, { color: colors.text }]}>
                     {`${coordinates.length} ${language === 'sw' ? 'vipeo (polygon)' : 'vertices (closed)'}`}
                   </Text>
                 </View>
@@ -640,12 +639,8 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                       style={[
                         styles.vertexChip,
                         {
-                          backgroundColor: isDark
-                            ? 'rgba(34,209,90,0.08)'
-                            : 'rgba(46,111,64,0.06)',
-                          borderColor: isDark
-                            ? 'rgba(34,209,90,0.2)'
-                            : 'rgba(46,111,64,0.15)',
+                          backgroundColor: isDark ? 'rgba(34,209,90,0.08)' : 'rgba(46,111,64,0.06)',
+                          borderColor: isDark ? 'rgba(34,209,90,0.2)' : 'rgba(46,111,64,0.15)',
                         },
                       ]}
                     >
@@ -659,9 +654,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                       style={[
                         styles.vertexChip,
                         {
-                          backgroundColor: isDark
-                            ? 'rgba(255,255,255,0.05)'
-                            : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
                         },
                       ]}
                     >
@@ -734,10 +727,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                   <Text
                     testID="current-canopy-pct"
-                    style={[
-                      styles.temporalBoxVal,
-                      { color: isCompliant ? '#22d15a' : '#ef4444' },
-                    ]}
+                    style={[styles.temporalBoxVal, { color: isCompliant ? '#22d15a' : '#ef4444' }]}
                   >
                     {`${currentCanopyCoverPct.toFixed(1)}%`}
                   </Text>
@@ -761,10 +751,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                   <Text
                     testID="canopy-delta-pct"
-                    style={[
-                      styles.temporalBoxVal,
-                      { color: isCompliant ? '#22d15a' : '#ef4444' },
-                    ]}
+                    style={[styles.temporalBoxVal, { color: isCompliant ? '#22d15a' : '#ef4444' }]}
                   >
                     {`${canopyDeltaPct > 0 ? `+${canopyDeltaPct}` : canopyDeltaPct}%`}
                   </Text>
@@ -903,9 +890,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               >
                 <Download size={18} color="#080A08" />
                 <Text style={styles.primaryActionBtnText}>
-                  {language === 'sw'
-                    ? 'Hamisha XML ya TRACES-NT'
-                    : 'Export TRACES-NT XML'}
+                  {language === 'sw' ? 'Hamisha XML ya TRACES-NT' : 'Export TRACES-NT XML'}
                 </Text>
               </TouchableOpacity>
 
@@ -924,9 +909,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               >
                 <Share2 size={18} color="#22d15a" />
                 <Text style={styles.secondaryActionBtnText}>
-                  {language === 'sw'
-                    ? 'Shiriki Ripoti ya Satelaiti'
-                    : 'Share Audit Package'}
+                  {language === 'sw' ? 'Shiriki Ripoti ya Satelaiti' : 'Share Audit Package'}
                 </Text>
               </TouchableOpacity>
 

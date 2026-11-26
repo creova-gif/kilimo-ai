@@ -13,7 +13,7 @@ import {
   StatusBar,
   Platform,
   Modal,
-  TextInput,
+  TextInput as _TextInput,
   Alert,
 } from 'react-native';
 import {
@@ -21,16 +21,16 @@ import {
   Star,
   ShieldCheck,
   Truck,
-  Package,
+  Package as _Package,
   MapPin,
   AlertTriangle,
   ChevronLeft,
   Plus,
-  Filter,
+  Filter as _Filter,
   Zap,
   CheckCircle2,
   Clock,
-  XCircle,
+  XCircle as _XCircle,
   ShoppingCart,
   Leaf,
   FlaskConical,
@@ -52,15 +52,15 @@ import { useFarmDataStore, InputOrder, InputSupplier } from '../store/useFarmDat
 import { useKilimoStore } from '../store/useKilimoStore';
 import {
   InputSupplierOrchestrator,
-  AgroSupplier,
-  SupplierCatalogueItem,
+  AgroSupplier as _AgroSupplier,
+  SupplierCatalogueItem as _SupplierCatalogueItem,
   PurchaseOrder,
 } from '../lib/supply/inputSupplierOrchestrator';
 
 // Phase 1 verified regional agro-dealer ordering records POs locally with
 // 6-digit OTP verification. WhatsApp Business Cloud API dispatch is NOT yet
 // connected — UI copy must not claim messages were sent until it is.
-const SUPPLIER_ORDERING_LIVE = true;
+const _SUPPLIER_ORDERING_LIVE = true;
 
 const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
 
@@ -142,7 +142,7 @@ const tl = StyleSheet.create({
 // ─── Order card ───────────────────────────────────────────────────────────────
 function OrderCard({
   order,
-  index,
+  index: _index,
   onAdvance,
   onCascadeTimeout,
 }: {
@@ -154,7 +154,7 @@ function OrderCard({
   const { colors, isDark } = useTheme();
   const meta = ORDER_STATUS[order.status];
   const isCancelled = order.status === 'cancelled';
-  const canConfirm = order.status === 'dispatched';
+  const _canConfirm = order.status === 'dispatched';
 
   const dueStr = order.expectedDelivery
     ? new Date(order.expectedDelivery).toLocaleDateString('sw-TZ', {
@@ -243,7 +243,9 @@ function OrderCard({
                 <View style={{ flex: 1 }}>
                   <Text style={oc.otpHeaderTitle}>NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)</Text>
                   <Text style={oc.otpDisplayCode}>{order.pickupVerificationCode}</Text>
-                  <Text style={oc.otpHint}>Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo</Text>
+                  <Text style={oc.otpHint}>
+                    Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
+                  </Text>
                 </View>
               </View>
             )}
@@ -447,7 +449,7 @@ const oc = StyleSheet.create({
 // ─── Supplier card ────────────────────────────────────────────────────────────
 function SupplierCard({
   supplier,
-  index,
+  index: _index,
   onOrder,
 }: {
   supplier: InputSupplier;
@@ -708,9 +710,10 @@ export default function InputSupplyScreen() {
   async function handleConfirmOrder() {
     if (!orderModalSupplier) return;
     const selectedItem = availableCatalogue[selectedItemIndex] || availableCatalogue[0];
-    const resolvedSupplierId = orchestrator.getCatalogue(orderModalSupplier.id).length > 0
-      ? orderModalSupplier.id
-      : 'SUP-TZ-ARU-001';
+    const resolvedSupplierId =
+      orchestrator.getCatalogue(orderModalSupplier.id).length > 0
+        ? orderModalSupplier.id
+        : 'SUP-TZ-ARU-001';
 
     let orchestratorPo: PurchaseOrder | null;
     try {
@@ -808,7 +811,9 @@ export default function InputSupplyScreen() {
     } else if (outcome.status === 'CANCELLED_NO_BACKUP_STOCK') {
       advanceOrder(order.id, 'cancelled');
       Alert.alert(
-        language === 'sw' ? 'Oda Imesitishwa (Hakuna Akiba Mbadala)' : 'Order Cancelled (No Backup Stock)',
+        language === 'sw'
+          ? 'Oda Imesitishwa (Hakuna Akiba Mbadala)'
+          : 'Order Cancelled (No Backup Stock)',
         language === 'sw'
           ? 'Hakuna muuzaji mbadala mwenye akiba ya kutosha kwa sasa. Oda imefutwa.'
           : 'No backup agro-dealer had sufficient stock. The order has been cancelled.'
@@ -1099,9 +1104,9 @@ export default function InputSupplyScreen() {
                     <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
                   </View>
                   <Text style={modalStyles.waDesc}>
-                    Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa
-                    kwenye mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani.
-                    Utapokea taarifa unapokuwa mtandaoni.
+                    Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa kwenye
+                    mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani. Utapokea
+                    taarifa unapokuwa mtandaoni.
                   </Text>
                 </View>
 

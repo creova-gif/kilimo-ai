@@ -173,20 +173,24 @@ export class OnDeviceModelOrchestrator {
     const startTime = Date.now();
 
     // 1. Simulate on-device MobileNetV4 INT8 inference execution
-    const isOffline = params.hwProfile.networkConnectivity === 'OFFLINE' || params.hwProfile.networkConnectivity === '2G_EDGE';
+    const isOffline =
+      params.hwProfile.networkConnectivity === 'OFFLINE' ||
+      params.hwProfile.networkConnectivity === '2G_EDGE';
 
     // Mock local INT8 inference output based on crop pathology classes
     let rawConfidence = 0.88;
     let diseaseKey = 'coffee_berry_disease';
     let diseaseNameSw = 'Ugonjwa wa Matunda ya Kahawa (CBD)';
     let diseaseNameEn = 'Coffee Berry Disease';
-    let treatmentSw = 'Punguza matawi ili kuruhusu hewa na mwanga. Nyunyizia dawa ya shaba (Copper Fungicide) kila baada ya wiki 3.';
+    let treatmentSw =
+      'Punguza matawi ili kuruhusu hewa na mwanga. Nyunyizia dawa ya shaba (Copper Fungicide) kila baada ya wiki 3.';
 
     if (params.cropHint.toLowerCase().includes('maize')) {
       diseaseKey = 'fall_armyworm';
       diseaseNameSw = 'Kiwavi Jeshi Vamizi (Fall Armyworm)';
       diseaseNameEn = 'Fall Armyworm Infestation';
-      treatmentSw = 'Weka mchanga safi au majivu kwenye sehemu ya katikati ya mmea, au tumia dawa ya asili ya mwarobaini.';
+      treatmentSw =
+        'Weka mchanga safi au majivu kwenye sehemu ya katikati ya mmea, au tumia dawa ya asili ya mwarobaini.';
       rawConfidence = 0.92;
     }
 

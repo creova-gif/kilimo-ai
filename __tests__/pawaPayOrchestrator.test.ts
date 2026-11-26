@@ -51,7 +51,11 @@ describe('PawaPay / Bank Trust Non-Custodial Escrow Orchestration', () => {
         .digest('hex');
 
       const tamperedPayload = rawPayload.replace('144000000', '1000000');
-      const isValid = verifyPawaPayWebhookSignature(tamperedPayload, validSignature, TEST_SECRET_KEY);
+      const isValid = verifyPawaPayWebhookSignature(
+        tamperedPayload,
+        validSignature,
+        TEST_SECRET_KEY
+      );
       expect(isValid).toBe(false);
     });
 
@@ -68,7 +72,9 @@ describe('PawaPay / Bank Trust Non-Custodial Escrow Orchestration', () => {
     it('returns false safely when signature or payload is empty or invalid hex', () => {
       expect(verifyPawaPayWebhookSignature('', 'abcd', TEST_SECRET_KEY)).toBe(false);
       expect(verifyPawaPayWebhookSignature(rawPayload, '', TEST_SECRET_KEY)).toBe(false);
-      expect(verifyPawaPayWebhookSignature(rawPayload, 'not-valid-hex-gg', TEST_SECRET_KEY)).toBe(false);
+      expect(verifyPawaPayWebhookSignature(rawPayload, 'not-valid-hex-gg', TEST_SECRET_KEY)).toBe(
+        false
+      );
       expect(verifyPawaPayWebhookSignature(rawPayload, '1234', TEST_SECRET_KEY)).toBe(false);
     });
   });

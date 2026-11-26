@@ -87,9 +87,9 @@ export interface ChirpStackUplinkWebhook {
 
 export const AGRONOMIC_THRESHOLDS = {
   WILTING_POINT_MOISTURE_PCT: 18.0, // Permanent Wilting Point for typical soils
-  HIGH_SALINITY_EC_DSM: 2.0,        // Electrical Conductivity threshold (>2.0 dS/m indicates saline stress)
-  BATTERY_LOW_VOLTS: 2.8,           // Li-SOCl2 sensor cell replacement threshold
-  HEAT_STRESS_TEMP_C: 35.0,         // Root zone thermal stress threshold
+  HIGH_SALINITY_EC_DSM: 2.0, // Electrical Conductivity threshold (>2.0 dS/m indicates saline stress)
+  BATTERY_LOW_VOLTS: 2.8, // Li-SOCl2 sensor cell replacement threshold
+  HEAT_STRESS_TEMP_C: 35.0, // Root zone thermal stress threshold
 } as const;
 
 // 15-minute aggregation interval in milliseconds (900,000 ms)
@@ -155,7 +155,12 @@ export function normalizeToHex(data: string): string {
 
   // Standard hex payload lengths for soil sensors: 16 (8B), 20 (10B), 22 (11B), 24 (12B)
   if (/^[0-9a-fA-F]+$/.test(trimmed) && trimmed.length % 2 === 0) {
-    if (trimmed.length === 16 || trimmed.length === 20 || trimmed.length === 22 || trimmed.length === 24) {
+    if (
+      trimmed.length === 16 ||
+      trimmed.length === 20 ||
+      trimmed.length === 22 ||
+      trimmed.length === 24
+    ) {
       return trimmed.toLowerCase();
     }
   }
@@ -511,7 +516,8 @@ export function detectAgronomicAnomalies(sample: SoilTelemetrySample): Agronomic
       type: 'HEAT_STRESS',
       messageSw:
         'Joto la udongo limezidi 35°C (Msongo wa Joto). Weka matandazo (mulching) kupunguza joto.',
-      messageEn: 'Soil temperature exceeds 35°C (Heat Stress). Apply organic mulch to cool root zone.',
+      messageEn:
+        'Soil temperature exceeds 35°C (Heat Stress). Apply organic mulch to cool root zone.',
       recommendedAction:
         'Apply organic mulching layer and irrigate during cooler evening hours to cool root zone.',
     });

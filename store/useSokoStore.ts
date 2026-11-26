@@ -198,7 +198,8 @@ export const INITIAL_LISTINGS: SokoListing[] = [
     category: 'inputs',
     titleSw: 'Mbolea ya Kupandia (YaraMila Otrun 50kg)',
     titleEn: 'Planting Fertilizer (YaraMila Otrun 50kg)',
-    descriptionSw: 'Mbolea halisi iliyoidhinishwa na TFRA, yenye virutubisho kamili vya fosiforasi na naitrojeni.',
+    descriptionSw:
+      'Mbolea halisi iliyoidhinishwa na TFRA, yenye virutubisho kamili vya fosiforasi na naitrojeni.',
     descriptionEn: 'Certified genuine TFRA fertilizer with balanced phosphate and nitrogen.',
     quantity: 600,
     unitSw: 'Mifuko (50kg)',
@@ -226,7 +227,9 @@ interface SokoState {
   setSelectedCategory: (cat: SokoCategory) => void;
   setSearchQuery: (query: string) => void;
 
-  addListing: (listing: Omit<SokoListing, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => SokoListing;
+  addListing: (
+    listing: Omit<SokoListing, 'id' | 'createdAt' | 'updatedAt' | 'status'>
+  ) => SokoListing;
   updateListingStatus: (id: string, status: 'active' | 'sold_out' | 'paused') => void;
 
   makeOffer: (offer: Omit<SokoOffer, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => SokoOffer;
@@ -237,11 +240,7 @@ interface SokoState {
   ) => void;
 
   escalateOfferToContract: (offerId: string) => string | null;
-  updateFulfillmentStep: (
-    fulfillmentId: string,
-    step: FulfillmentStep,
-    notes?: string
-  ) => void;
+  updateFulfillmentStep: (fulfillmentId: string, step: FulfillmentStep, notes?: string) => void;
 
   resetToDefaults: () => void;
 }
@@ -340,9 +339,7 @@ export const useSokoStore = create<SokoState>()(
 
           set((state) => ({
             offers: state.offers.map((o) =>
-              o.id === offerId
-                ? { ...o, status: 'accepted', fulfillmentId, updatedAt: now }
-                : o
+              o.id === offerId ? { ...o, status: 'accepted', fulfillmentId, updatedAt: now } : o
             ),
             fulfillments: [newFulfillment, ...state.fulfillments],
           }));
@@ -407,9 +404,7 @@ export const useSokoStore = create<SokoState>()(
 
         // Link contract to offer
         set((state) => ({
-          offers: state.offers.map((o) =>
-            o.id === offerId ? { ...o, contractId } : o
-          ),
+          offers: state.offers.map((o) => (o.id === offerId ? { ...o, contractId } : o)),
         }));
 
         return contractId;

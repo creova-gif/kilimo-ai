@@ -52,7 +52,8 @@ export async function askAgriExpert(
   query: string,
   opts: { language?: 'sw' | 'en' } = {}
 ): Promise<AgriAdvice> {
-  if (!aiConfigured() || !getSupabase()) throw new AIError('AI backend not configured', 'not_configured');
+  if (!aiConfigured() || !getSupabase())
+    throw new AIError('AI backend not configured', 'not_configured');
 
   const { data, error } = await invokeAuthedFunction<any>(AGRI_FN, {
     body: { query, language: opts.language },

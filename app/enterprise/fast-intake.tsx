@@ -52,7 +52,9 @@ import {
 } from '../../lib/enterprise/multiTerminalSequencer';
 import { ThermalPrinterDriver, PaperWidth } from '../../lib/hardware/thermalPrinter';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
-import MobileMoneyPayoutModal, { DeliveryPayoutData } from '../../components/payments/MobileMoneyPayoutModal';
+import MobileMoneyPayoutModal, {
+  DeliveryPayoutData,
+} from '../../components/payments/MobileMoneyPayoutModal';
 import { B2CPaymentRecord } from '../../lib/payments/mobileMoneyGateway';
 import { requestApproval } from '../../lib/enterprise/approvals';
 import SyncBadge from '../../components/enterprise/SyncBadge';
@@ -170,7 +172,9 @@ export default function FastIntakeScreen() {
     }
     setTimeout(() => {
       // Pick next member in sequence
-      const currentIndex = members.findIndex((m) => m.memberNumber === selectedMember?.memberNumber);
+      const currentIndex = members.findIndex(
+        (m) => m.memberNumber === selectedMember?.memberNumber
+      );
       const nextMember = members[(currentIndex + 1) % members.length] || members[0];
       setSelectedMember(nextMember);
       setIsScanning(false);
@@ -273,7 +277,8 @@ export default function FastIntakeScreen() {
 
   const handleShareReceipt = async () => {
     if (!lastSavedDelivery) return;
-    const stationLabel = SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId;
+    const stationLabel =
+      SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId;
     try {
       await Share.share({
         message: `KILIMO AI — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
@@ -340,7 +345,10 @@ export default function FastIntakeScreen() {
         {/* Top Operational Bar */}
         <View style={styles.headerBar}>
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+            style={[
+              styles.iconBtn,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+            ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
@@ -351,7 +359,9 @@ export default function FastIntakeScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.modeBadge, { backgroundColor: colors.primaryLight }]}>
                 <Zap size={11} color={colors.primary} />
-                <Text style={[styles.modeBadgeText, { color: colors.primary }]}>8-SEC FAST INTAKE</Text>
+                <Text style={[styles.modeBadgeText, { color: colors.primary }]}>
+                  8-SEC FAST INTAKE
+                </Text>
               </View>
               <Text style={[styles.orgLabel, { color: colors.textMute }]} numberOfLines={1}>
                 {activeOrg.name}
@@ -362,7 +372,10 @@ export default function FastIntakeScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <SyncBadge />
             <TouchableOpacity
-              style={[styles.standardModeBtn, { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}
+              style={[
+                styles.standardModeBtn,
+                { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+              ]}
               onPress={() => router.push('/enterprise/intake')}
             >
               <Text style={[styles.standardModeText, { color: colors.textMute }]}>Kawaida</Text>
@@ -381,7 +394,9 @@ export default function FastIntakeScreen() {
             <View style={styles.stationHeaderRow}>
               <View style={styles.stationTitleWrap}>
                 <Text style={[styles.stationSectionLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'MIZANI INAYOTUMIKA (SCALE TERMINAL)' : 'ACTIVE SCALE TERMINAL'}
+                  {language === 'sw'
+                    ? 'MIZANI INAYOTUMIKA (SCALE TERMINAL)'
+                    : 'ACTIVE SCALE TERMINAL'}
                 </Text>
                 <Text style={[styles.activeStationTitle, { color: colors.text }]}>
                   {activeStation.label}
@@ -409,13 +424,13 @@ export default function FastIntakeScreen() {
                         backgroundColor: isSelected
                           ? colors.primaryLight
                           : isDark
-                          ? 'rgba(255,255,255,0.04)'
-                          : 'rgba(0,0,0,0.03)',
+                            ? 'rgba(255,255,255,0.04)'
+                            : 'rgba(0,0,0,0.03)',
                         borderColor: isSelected
                           ? colors.primary
                           : isDark
-                          ? 'rgba(255,255,255,0.12)'
-                          : 'rgba(0,0,0,0.08)',
+                            ? 'rgba(255,255,255,0.12)'
+                            : 'rgba(0,0,0,0.08)',
                       },
                     ]}
                     onPress={() => {
@@ -433,8 +448,8 @@ export default function FastIntakeScreen() {
                           backgroundColor: isSelected
                             ? colors.primary
                             : isDark
-                            ? 'rgba(255,255,255,0.2)'
-                            : 'rgba(0,0,0,0.2)',
+                              ? 'rgba(255,255,255,0.2)'
+                              : 'rgba(0,0,0,0.2)',
                         },
                       ]}
                     />
@@ -465,13 +480,18 @@ export default function FastIntakeScreen() {
                 </Text>
                 <View style={styles.farmerMetaRow}>
                   <Text style={[styles.farmerMeta, { color: colors.textMute }]}>
-                    #{selectedMember?.memberNumber || '---'} • {selectedMember?.phone || 'Hakuna Nambari'}
+                    #{selectedMember?.memberNumber || '---'} •{' '}
+                    {selectedMember?.phone || 'Hakuna Nambari'}
                   </Text>
                 </View>
               </View>
 
               <TouchableOpacity
-                style={[styles.qrScanBtn, { backgroundColor: colors.primary }, isScanning && styles.qrScanBtnActive]}
+                style={[
+                  styles.qrScanBtn,
+                  { backgroundColor: colors.primary },
+                  isScanning && styles.qrScanBtnActive,
+                ]}
                 onPress={handleSimulateScan}
                 activeOpacity={0.75}
               >
@@ -482,11 +502,16 @@ export default function FastIntakeScreen() {
 
             <View style={styles.farmerActionsRow}>
               <TouchableOpacity
-                style={[styles.subActionBtn, { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' }]}
+                style={[
+                  styles.subActionBtn,
+                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' },
+                ]}
                 onPress={() => setShowMemberSearch(true)}
               >
                 <Search size={14} color={colors.textMute} />
-                <Text style={[styles.subActionText, { color: colors.textMute }]}>Tafuta kwa Jina</Text>
+                <Text style={[styles.subActionText, { color: colors.textMute }]}>
+                  Tafuta kwa Jina
+                </Text>
               </TouchableOpacity>
               <View style={styles.stationBadgePill}>
                 <ShieldCheck size={12} color={colors.primary} />
@@ -519,9 +544,13 @@ export default function FastIntakeScreen() {
                       backgroundColor: isSelected
                         ? colors.primaryLight
                         : isDark
-                        ? 'rgba(255,255,255,0.04)'
-                        : 'rgba(0,0,0,0.03)',
-                      borderColor: isSelected ? colors.primary : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                          ? 'rgba(255,255,255,0.04)'
+                          : 'rgba(0,0,0,0.03)',
+                      borderColor: isSelected
+                        ? colors.primary
+                        : isDark
+                          ? 'rgba(255,255,255,0.1)'
+                          : 'rgba(0,0,0,0.08)',
                     },
                   ]}
                   onPress={() => handleSelectPreset(preset)}
@@ -550,9 +579,17 @@ export default function FastIntakeScreen() {
 
           {selectedPreset === 'custom' && (
             <View style={styles.customTareInputRow}>
-              <Text style={[styles.customTareLabel, { color: colors.textMute }]}>Weka uzito wa chombo:</Text>
+              <Text style={[styles.customTareLabel, { color: colors.textMute }]}>
+                Weka uzito wa chombo:
+              </Text>
               <TextInput
-                style={[styles.customTareInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)' }]}
+                style={[
+                  styles.customTareInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
+                  },
+                ]}
                 keyboardType="decimal-pad"
                 value={tareWeight}
                 onChangeText={setTareWeight}
@@ -600,11 +637,15 @@ export default function FastIntakeScreen() {
               <Text style={styles.equationSign}>-</Text>
               <View style={styles.equationCol}>
                 <Text style={styles.equationLabel}>Chombo (Tare)</Text>
-                <Text style={[styles.equationVal, { color: '#F59E0B' }]}>{numTare.toFixed(1)} kg</Text>
+                <Text style={[styles.equationVal, { color: '#F59E0B' }]}>
+                  {numTare.toFixed(1)} kg
+                </Text>
               </View>
               <Text style={styles.equationSign}>=</Text>
               <View style={styles.equationCol}>
-                <Text style={[styles.equationLabel, { color: colors.primary }]}>Halisi (Net Weight)</Text>
+                <Text style={[styles.equationLabel, { color: colors.primary }]}>
+                  Halisi (Net Weight)
+                </Text>
                 <Text style={[styles.equationVal, { color: colors.primary, fontWeight: '800' }]}>
                   {netWeight.toFixed(1)} kg
                 </Text>
@@ -615,7 +656,8 @@ export default function FastIntakeScreen() {
             <View style={styles.advanceRow}>
               <View>
                 <Text style={[styles.advanceRateText, { color: colors.textMute }]}>
-                  Kiwango cha Malipo: KES {advanceRateKes}/kg ({selectedGrade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'})
+                  Kiwango cha Malipo: KES {advanceRateKes}/kg (
+                  {selectedGrade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'})
                 </Text>
                 <Text style={[styles.advanceTotalText, { color: colors.primary }]}>
                   KES {estimatedAdvanceKes.toLocaleString()}
@@ -629,7 +671,9 @@ export default function FastIntakeScreen() {
                   selectedGrade === 'grade_1_cherry' ? styles.grade1Btn : styles.buniBtn,
                 ]}
                 onPress={() => {
-                  setSelectedGrade((prev) => (prev === 'grade_1_cherry' ? 'buni' : 'grade_1_cherry'));
+                  setSelectedGrade((prev) =>
+                    prev === 'grade_1_cherry' ? 'buni' : 'grade_1_cherry'
+                  );
                 }}
               >
                 <Text style={styles.gradeToggleText}>
@@ -653,7 +697,9 @@ export default function FastIntakeScreen() {
           >
             <CheckCircle2 size={24} color="#FFFFFF" />
             <Text style={styles.submitBtnText}>
-              {language === 'sw' ? 'Kamilisha Upimaji & Tuma Risiti' : 'Commit Ticket & Dispatch SMS'}
+              {language === 'sw'
+                ? 'Kamilisha Upimaji & Tuma Risiti'
+                : 'Commit Ticket & Dispatch SMS'}
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -667,9 +713,17 @@ export default function FastIntakeScreen() {
         >
           <View style={styles.modalOverlay}>
             <View style={[styles.modalCard, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>Tafuta Mkulima (Agro-ID)</Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                Tafuta Mkulima (Agro-ID)
+              </Text>
               <TextInput
-                style={[styles.searchInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}
+                style={[
+                  styles.searchInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
+                  },
+                ]}
                 placeholder="Andika jina au nambari..."
                 placeholderTextColor={colors.textMute}
                 value={searchQuery}
@@ -680,7 +734,10 @@ export default function FastIntakeScreen() {
                 {filteredMembers.map((m) => (
                   <TouchableOpacity
                     key={m.memberNumber}
-                    style={[styles.memberItemRow, { borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }]}
+                    style={[
+                      styles.memberItemRow,
+                      { borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                    ]}
                     onPress={() => {
                       setSelectedMember(m);
                       setShowMemberSearch(false);
@@ -689,7 +746,9 @@ export default function FastIntakeScreen() {
                   >
                     <View>
                       <Text style={[styles.memberItemName, { color: colors.text }]}>{m.name}</Text>
-                      <Text style={[styles.memberItemMeta, { color: colors.textMute }]}>#{m.memberNumber} • {m.phone}</Text>
+                      <Text style={[styles.memberItemMeta, { color: colors.textMute }]}>
+                        #{m.memberNumber} • {m.phone}
+                      </Text>
                     </View>
                     <UserCheck size={18} color={colors.primary} />
                   </TouchableOpacity>
@@ -713,56 +772,90 @@ export default function FastIntakeScreen() {
           onRequestClose={() => setShowReceiptModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.receiptCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.primary }]}>
+            <View
+              style={[
+                styles.receiptCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.primary },
+              ]}
+            >
               <View style={styles.receiptHeader}>
                 <CheckCircle2 size={32} color={colors.primary} />
-                <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>Upimaji Umekamilika!</Text>
-                <Text style={styles.receiptTicketCode}>
-                  TIKETI: {lastTicketNumber || `STA-${lastSavedDelivery?.receiptChecksum?.slice(0, 8).toUpperCase() || '---'}`}
+                <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>
+                  Upimaji Umekamilika!
                 </Text>
-                <View style={[styles.receiptStationBadge, { backgroundColor: colors.primaryLight }]}>
+                <Text style={styles.receiptTicketCode}>
+                  TIKETI:{' '}
+                  {lastTicketNumber ||
+                    `STA-${lastSavedDelivery?.receiptChecksum?.slice(0, 8).toUpperCase() || '---'}`}
+                </Text>
+                <View
+                  style={[styles.receiptStationBadge, { backgroundColor: colors.primaryLight }]}
+                >
                   <Text style={[styles.receiptStationBadgeText, { color: colors.primary }]}>
                     {SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId}
                   </Text>
                 </View>
               </View>
 
-              <View style={[styles.receiptDetailsBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
+              <View
+                style={[
+                  styles.receiptDetailsBox,
+                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                ]}
+              >
                 <View style={styles.receiptRow}>
-                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Mizani (Terminal):</Text>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                    Mizani (Terminal):
+                  </Text>
                   <Text style={[styles.receiptRowVal, { color: colors.text }]}>
                     {SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId}
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Nambari ya Tiketi:</Text>
-                  <Text style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                    Nambari ya Tiketi:
+                  </Text>
+                  <Text
+                    style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}
+                  >
                     {lastTicketNumber}
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
                   <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Mkulima:</Text>
-                  <Text style={[styles.receiptRowVal, { color: colors.text }]}>{lastSavedDelivery?.farmerName}</Text>
+                  <Text style={[styles.receiptRowVal, { color: colors.text }]}>
+                    {lastSavedDelivery?.farmerName}
+                  </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Uzito Halisi (Net):</Text>
-                  <Text style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                    Uzito Halisi (Net):
+                  </Text>
+                  <Text
+                    style={[styles.receiptRowVal, { color: colors.primary, fontWeight: '800' }]}
+                  >
                     {lastSavedDelivery?.netWeightKg.toFixed(1)} kg
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Malipo ya Awali:</Text>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                    Malipo ya Awali:
+                  </Text>
                   <Text style={[styles.receiptRowVal, { color: colors.primary }]}>
                     KES {Math.round(lastSavedDelivery?.totalAdvanceKes || 0).toLocaleString()}
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
-                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya SMS:</Text>
+                  <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                    Hali ya SMS:
+                  </Text>
                   <Text style={[styles.receiptRowVal, { color: '#F59E0B' }]}>{smsStatus}</Text>
                 </View>
                 {payoutRecord && (
                   <View style={styles.receiptRow}>
-                    <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>Hali ya M-Pesa / MoMo:</Text>
+                    <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
+                      Hali ya M-Pesa / MoMo:
+                    </Text>
                     <Text style={[styles.receiptRowVal, { color: '#10B981', fontWeight: '800' }]}>
                       {payoutRecord.status === 'COMPLETED' || payoutRecord.status === 'SETTLED'
                         ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
@@ -809,14 +902,19 @@ export default function FastIntakeScreen() {
               {/* Bluetooth Thermal Printer Section */}
               <View style={styles.thermalPrinterSection}>
                 <View style={styles.paperWidthSelector}>
-                  <Text style={[styles.paperWidthLabel, { color: colors.textMute }]}>Upana wa Karatasi:</Text>
+                  <Text style={[styles.paperWidthLabel, { color: colors.textMute }]}>
+                    Upana wa Karatasi:
+                  </Text>
                   <View style={styles.paperWidthPills}>
                     {(['58mm', '80mm'] as PaperWidth[]).map((w) => (
                       <TouchableOpacity
                         key={w}
                         style={[
                           styles.paperWidthPill,
-                          paperWidth === w && { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+                          paperWidth === w && {
+                            backgroundColor: colors.primaryLight,
+                            borderColor: colors.primary,
+                          },
                         ]}
                         onPress={() => setPaperWidth(w)}
                       >
@@ -865,7 +963,9 @@ export default function FastIntakeScreen() {
                   onPress={handleShareReceipt}
                 >
                   <Share2 size={16} color={colors.text} />
-                  <Text style={[styles.receiptShareBtnText, { color: colors.text }]}>Shiriki Risiti</Text>
+                  <Text style={[styles.receiptShareBtnText, { color: colors.text }]}>
+                    Shiriki Risiti
+                  </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

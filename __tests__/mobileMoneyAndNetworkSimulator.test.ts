@@ -1,5 +1,8 @@
 import { MobileMoneyGateway, B2CPaymentRequest } from '../lib/payments/mobileMoneyGateway';
-import { FieldNetworkSimulator, NETWORK_PROFILES } from '../lib/network/fieldNetworkSimulator';
+import {
+  FieldNetworkSimulator,
+  NETWORK_PROFILES as _NETWORK_PROFILES,
+} from '../lib/network/fieldNetworkSimulator';
 
 describe('Unified Sub-Saharan Africa Mobile Money Gateway', () => {
   let gateway: MobileMoneyGateway;

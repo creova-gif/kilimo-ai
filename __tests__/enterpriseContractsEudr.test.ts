@@ -12,10 +12,10 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 import {
   useEnterpriseStore,
-  EscrowContract,
+  EscrowContract as _EscrowContract,
   InvalidStateTransitionError,
-  validatePlotPolygon,
-  InvalidGeometryError,
+  validatePlotPolygon as _validatePlotPolygon,
+  InvalidGeometryError as _InvalidGeometryError,
 } from '../store/useEnterpriseStore';
 
 describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () => {
@@ -65,9 +65,9 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
       expect(newContract.created_at).toBeGreaterThan(0);
 
       // Verify contract exists in store
-      const inStore = useEnterpriseStore.getState().escrowContracts.find(
-        (c) => c.contract_id === 'escrow_cff_2026_custom_001'
-      );
+      const inStore = useEnterpriseStore
+        .getState()
+        .escrowContracts.find((c) => c.contract_id === 'escrow_cff_2026_custom_001');
       expect(inStore).toBeDefined();
       expect(inStore?.state).toBe('DRAFT');
     });
@@ -170,11 +170,9 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
 
       // Attempting to disburse funds while in dispute must fail
       expect(() =>
-        useEnterpriseStore.getState().disburseEscrowPayout(
-          contract.contract_id,
-          '014098231001',
-          'Beneficiary Name'
-        )
+        useEnterpriseStore
+          .getState()
+          .disburseEscrowPayout(contract.contract_id, '014098231001', 'Beneficiary Name')
       ).toThrow(InvalidStateTransitionError);
     });
   });
@@ -212,12 +210,18 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
 
       // Commodity code for coffee
       expect(xml).toContain('<CommodityCode>09011100</CommodityCode>');
-      expect(xml).toContain('<CommodityName>Coffee, not roasted, not decaffeinated</CommodityName>');
+      expect(xml).toContain(
+        '<CommodityName>Coffee, not roasted, not decaffeinated</CommodityName>'
+      );
       expect(xml).toContain(`<NetMassKg>${lot.netParchmentWeightKg.toFixed(2)}</NetMassKg>`);
 
       // Compliance flags
-      expect(xml).toContain('<DeforestationFreeStatus>VERIFIED_COMPLIANT</DeforestationFreeStatus>');
-      expect(xml).toContain('<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>');
+      expect(xml).toContain(
+        '<DeforestationFreeStatus>VERIFIED_COMPLIANT</DeforestationFreeStatus>'
+      );
+      expect(xml).toContain(
+        '<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
+      );
       // Satellite fields are omitted unless a real assessment produced
       // them — no fabricated canopy loss or tile reference may appear.
       expect(xml).not.toContain('<CanopyLossPercent>');
@@ -249,14 +253,14 @@ describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () 
         status: 'ready_for_export',
         eudrLocation: {
           polygonId: 'KE-NYE-TEST-999',
-          centroidLatitude: -0.5530,
-          centroidLongitude: 36.9460,
+          centroidLatitude: -0.553,
+          centroidLongitude: 36.946,
           polygonCoordinates: [
-            [-0.5540, 36.9450],
-            [-0.5540, 36.9470],
-            [-0.5520, 36.9470],
-            [-0.5520, 36.9450],
-            [-0.5540, 36.9450],
+            [-0.554, 36.945],
+            [-0.554, 36.947],
+            [-0.552, 36.947],
+            [-0.552, 36.945],
+            [-0.554, 36.945],
           ],
           verifiedDeforestationFree: true,
           assessmentDate: '2026-04-15',

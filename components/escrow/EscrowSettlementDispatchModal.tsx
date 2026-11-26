@@ -27,7 +27,7 @@ import {
   ShieldCheck,
   Building,
   CheckCircle2,
-  AlertTriangle,
+  AlertTriangle as _AlertTriangle,
   Zap,
   Lock,
   Copy,
@@ -35,9 +35,9 @@ import {
   Share2,
   X,
   FileText,
-  Scale,
-  ArrowRight,
-  RefreshCw,
+  Scale as _Scale,
+  ArrowRight as _ArrowRight,
+  RefreshCw as _RefreshCw,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -47,14 +47,14 @@ import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   EscrowContract,
-  BankSettlementInstruction,
+  BankSettlementInstruction as _BankSettlementInstruction,
 } from '../../lib/escrow/nonCustodialEscrowMachine';
 import {
   buildBankSettlementInstruction,
   BankSettlementWireInstruction,
   TrustBankPartner,
   Currency,
-  TRUST_ACCOUNTS,
+  TRUST_ACCOUNTS as _TRUST_ACCOUNTS,
 } from '../../lib/escrow/pawaPayOrchestrator';
 
 export interface CombinedBankSettlementInstruction extends BankSettlementWireInstruction {
@@ -152,7 +152,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
   const [beneficiaryAccount, setBeneficiaryAccount] = useState('014098231001');
   const [beneficiaryBankCode, setBeneficiaryBankCode] = useState('STANBIC_TZ');
   const [isDispatching, setIsDispatching] = useState(false);
-  const [dispatchedReceipt, setDispatchedReceipt] = useState<CombinedBankSettlementInstruction | null>(null);
+  const [dispatchedReceipt, setDispatchedReceipt] =
+    useState<CombinedBankSettlementInstruction | null>(null);
   const [copied, setCopied] = useState(false);
   const [showRawJson, setShowRawJson] = useState(false);
 
@@ -197,7 +198,15 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
   }, [selectedBank]);
 
   // Financial calculations
-  const { grossAmount, feeAmount, netPayoutAmount, currency, waybillId, idempotencyKey, waybillSigHex } = useMemo(() => {
+  const {
+    grossAmount,
+    feeAmount,
+    netPayoutAmount,
+    currency,
+    waybillId,
+    idempotencyKey,
+    waybillSigHex,
+  } = useMemo(() => {
     if (!contract) {
       return {
         grossAmount: 0,
@@ -264,7 +273,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
       });
 
       // Compute tamper-evident SHA-256 seal
-      const integrityHash = computeWireIntegrityHash(wireInstruction as unknown as Record<string, unknown>);
+      const integrityHash = computeWireIntegrityHash(
+        wireInstruction as unknown as Record<string, unknown>
+      );
 
       // Combine into comprehensive instruction satisfying both interfaces
       const combined: CombinedBankSettlementInstruction = {
@@ -327,7 +338,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
   // Share receipt
   const handleShareReceipt = async () => {
     if (!dispatchedReceipt) return;
-    const text = `KILIMO AI — BANK SETTLEMENT WIRE RECEIPT\n` +
+    const text =
+      `KILIMO AI — BANK SETTLEMENT WIRE RECEIPT\n` +
       `-------------------------------------------\n` +
       `Contract: ${dispatchedReceipt.contractId}\n` +
       `Wire Reference: ${dispatchedReceipt.instructionId}\n` +
@@ -375,7 +387,12 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
             ]}
           >
             <View style={styles.headerLeft}>
-              <View style={[styles.headerIconWrap, { backgroundColor: isDark ? 'rgba(34, 209, 90, 0.15)' : '#EAF3EC' }]}>
+              <View
+                style={[
+                  styles.headerIconWrap,
+                  { backgroundColor: isDark ? 'rgba(34, 209, 90, 0.15)' : '#EAF3EC' },
+                ]}
+              >
                 <ShieldCheck size={24} color="#22d15a" />
               </View>
               <View>
@@ -391,7 +408,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
             </View>
 
             <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+              style={[
+                styles.closeBtn,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              ]}
               onPress={onClose}
               accessibilityLabel="Close"
               testID="close-dispatch-modal-btn"
@@ -459,7 +479,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                         {sw ? 'Mnunuzi' : 'Buyer Enterprise'}
                       </Text>
                       <Text style={[styles.summaryVal, { color: colors.text }]}>
-                        {contract.buyer_id.replace(/^buyer_/, '').replace(/_/g, ' ').toUpperCase()}
+                        {contract.buyer_id
+                          .replace(/^buyer_/, '')
+                          .replace(/_/g, ' ')
+                          .toUpperCase()}
                       </Text>
                     </View>
 
@@ -558,11 +581,15 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     ]}
                   >
                     <View>
-                      <Text style={[styles.netPayoutLabel, { color: isDark ? '#9CA3AF' : '#1C4A29' }]}>
+                      <Text
+                        style={[styles.netPayoutLabel, { color: isDark ? '#9CA3AF' : '#1C4A29' }]}
+                      >
                         {sw ? 'Kiasi Halisi cha Kulipwa Ushirika' : 'Net Co-op Payout Disbursement'}
                       </Text>
                       <Text style={styles.netPayoutSub}>
-                        {sw ? 'Maagizo ya malipo kwa akaunti ya ushirika' : 'Payment instruction for the cooperative account'}
+                        {sw
+                          ? 'Maagizo ya malipo kwa akaunti ya ushirika'
+                          : 'Payment instruction for the cooperative account'}
                       </Text>
                     </View>
                     <Text
@@ -586,7 +613,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   testID="trustee-bank-routing-selector"
                 >
                   <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                    {sw ? 'Chagua Benki Teule ya Amana (Trustee Routing)' : 'Trustee Bank Routing Selector'}
+                    {sw
+                      ? 'Chagua Benki Teule ya Amana (Trustee Routing)'
+                      : 'Trustee Bank Routing Selector'}
                   </Text>
                   <Text style={[styles.sectionSubHeading, { color: colors.textMute }]}>
                     {sw
@@ -604,9 +633,17 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                             styles.bankChoiceCard,
                             {
                               backgroundColor: isSelected
-                                ? isDark ? 'rgba(58, 141, 82, 0.20)' : '#EAF3EC'
-                                : isDark ? '#101410' : '#FFFFFF',
-                              borderColor: isSelected ? '#22d15a' : isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+                                ? isDark
+                                  ? 'rgba(58, 141, 82, 0.20)'
+                                  : '#EAF3EC'
+                                : isDark
+                                  ? '#101410'
+                                  : '#FFFFFF',
+                              borderColor: isSelected
+                                ? '#22d15a'
+                                : isDark
+                                  ? 'rgba(255,255,255,0.1)'
+                                  : '#E5E7EB',
                             },
                           ]}
                           onPress={() => setSelectedBank(choice.id)}
@@ -648,7 +685,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   ]}
                 >
                   <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                    {sw ? 'Maelezo ya Akaunti ya Muuzaji (Beneficiary)' : 'Beneficiary Seller Account Details'}
+                    {sw
+                      ? 'Maelezo ya Akaunti ya Muuzaji (Beneficiary)'
+                      : 'Beneficiary Seller Account Details'}
                   </Text>
 
                   <Text style={[styles.inputLabel, { color: colors.textMute }]}>
@@ -657,7 +696,11 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   <TextInput
                     style={[
                       styles.textInput,
-                      { color: colors.text, borderColor: colors.border, backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF' },
+                      {
+                        color: colors.text,
+                        borderColor: colors.border,
+                        backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF',
+                      },
                     ]}
                     value={beneficiaryName}
                     onChangeText={setBeneficiaryName}
@@ -672,7 +715,11 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   <TextInput
                     style={[
                       styles.textInput,
-                      { color: colors.text, borderColor: colors.border, backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF' },
+                      {
+                        color: colors.text,
+                        borderColor: colors.border,
+                        backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF',
+                      },
                     ]}
                     value={beneficiaryAccount}
                     onChangeText={setBeneficiaryAccount}
@@ -706,14 +753,17 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <View style={styles.badgeTopRow}>
                       <ShieldCheck size={16} color="#22d15a" />
                       <Text style={styles.badgeTitle}>
-                        {sw ? 'Uthibitisho wa Waybill ya Ed25519' : 'Ed25519 Verified Waybill Arrival'}
+                        {sw
+                          ? 'Uthibitisho wa Waybill ya Ed25519'
+                          : 'Ed25519 Verified Waybill Arrival'}
                       </Text>
                       <View style={styles.badgeSealPill}>
                         <Text style={styles.badgeSealText}>SIGNATURE VERIFIED</Text>
                       </View>
                     </View>
                     <Text style={[styles.badgeCodeText, { color: colors.textMute }]}>
-                      Waybill ID: <Text style={{ color: colors.text, fontWeight: '700' }}>{waybillId}</Text>
+                      Waybill ID:{' '}
+                      <Text style={{ color: colors.text, fontWeight: '700' }}>{waybillId}</Text>
                     </Text>
                     <Text style={[styles.badgeSubText, { color: colors.textMute }]}>
                       Sig: {waybillSigHex}
@@ -735,7 +785,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <View style={styles.badgeTopRow}>
                       <Lock size={16} color="#3B82F6" />
                       <Text style={[styles.badgeTitle, { color: isDark ? '#93C5FD' : '#1D4ED8' }]}>
-                        {sw ? 'Muhuri wa Idempotency (Kuzuia Malipo Maradufu)' : 'Deterministic Idempotency Key'}
+                        {sw
+                          ? 'Muhuri wa Idempotency (Kuzuia Malipo Maradufu)'
+                          : 'Deterministic Idempotency Key'}
                       </Text>
                       <View style={[styles.badgeSealPill, { backgroundColor: '#3B82F6' }]}>
                         <Text style={styles.badgeSealText}>EXACTLY-ONCE WIRE</Text>
@@ -769,9 +821,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       <>
                         <Zap size={18} color="#080A08" />
                         <Text style={styles.dispatchBtnText}>
-                          {sw
-                            ? 'Tengeneza Maagizo ya Malipo'
-                            : 'Generate Settlement Instruction'}
+                          {sw ? 'Tengeneza Maagizo ya Malipo' : 'Generate Settlement Instruction'}
                         </Text>
                       </>
                     )}
@@ -786,9 +836,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <CheckCircle2 size={36} color="#22d15a" />
                   </View>
                   <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>
-                    {sw
-                      ? 'Maagizo ya Malipo Yameandaliwa!'
-                      : 'Settlement Instruction Generated!'}
+                    {sw ? 'Maagizo ya Malipo Yameandaliwa!' : 'Settlement Instruction Generated!'}
                   </Text>
                   <Text style={[styles.receiptSuccessSub, { color: colors.textMute }]}>
                     {sw
@@ -839,7 +887,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       {sw ? 'Mlipwaji (Beneficiary)' : 'Beneficiary'}
                     </Text>
                     <Text style={[styles.receiptVal, { color: colors.text }]}>
-                      {dispatchedReceipt.beneficiaryName} ({dispatchedReceipt.beneficiaryAccountNumber})
+                      {dispatchedReceipt.beneficiaryName} (
+                      {dispatchedReceipt.beneficiaryAccountNumber})
                     </Text>
                   </View>
 
@@ -861,12 +910,27 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     </Text>
                   </View>
 
-                  <View style={[styles.receiptRow, { borderTopWidth: 1, borderTopColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB', paddingTop: 10 }]}>
+                  <View
+                    style={[
+                      styles.receiptRow,
+                      {
+                        borderTopWidth: 1,
+                        borderTopColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+                        paddingTop: 10,
+                      },
+                    ]}
+                  >
                     <Text style={[styles.receiptLabel, { color: colors.text, fontWeight: '700' }]}>
                       {sw ? 'Kiasi Kilicholipwa (Net)' : 'Net Payout Disbursed'}
                     </Text>
-                    <Text style={[styles.receiptVal, { color: '#22d15a', fontWeight: '800', fontSize: 16 }]}>
-                      {dispatchedReceipt.netPayoutAmount.toLocaleString()} {dispatchedReceipt.currency}
+                    <Text
+                      style={[
+                        styles.receiptVal,
+                        { color: '#22d15a', fontWeight: '800', fontSize: 16 },
+                      ]}
+                    >
+                      {dispatchedReceipt.netPayoutAmount.toLocaleString()}{' '}
+                      {dispatchedReceipt.currency}
                     </Text>
                   </View>
 
@@ -903,7 +967,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   <View style={styles.sealHeaderRow}>
                     <Lock size={16} color="#22d15a" />
                     <Text style={styles.sealTitle}>
-                      {sw ? 'Muhuri wa Usalama wa SHA-256 (Tamper-Evident Seal)' : 'Tamper-Evident SHA-256 Seal'}
+                      {sw
+                        ? 'Muhuri wa Usalama wa SHA-256 (Tamper-Evident Seal)'
+                        : 'Tamper-Evident SHA-256 Seal'}
                     </Text>
                     <View style={styles.sealVerifiedPill}>
                       <Text style={styles.sealVerifiedText}>AUTHENTICATED</Text>
@@ -928,17 +994,18 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   <FileText size={14} color={colors.textMute} />
                   <Text style={[styles.toggleJsonText, { color: colors.textMute }]}>
                     {showRawJson
-                      ? sw ? 'Ficha Maagizo ya JSON' : 'Hide JSON Wire Payload'
-                      : sw ? 'Tazama Maagizo ya JSON ya Benki' : 'View Raw Bank Wire Payload'}
+                      ? sw
+                        ? 'Ficha Maagizo ya JSON'
+                        : 'Hide JSON Wire Payload'
+                      : sw
+                        ? 'Tazama Maagizo ya JSON ya Benki'
+                        : 'View Raw Bank Wire Payload'}
                   </Text>
                 </TouchableOpacity>
 
                 {showRawJson && (
                   <View
-                    style={[
-                      styles.rawJsonBox,
-                      { backgroundColor: isDark ? '#080A08' : '#F3F4F6' },
-                    ]}
+                    style={[styles.rawJsonBox, { backgroundColor: isDark ? '#080A08' : '#F3F4F6' }]}
                   >
                     <Text style={[styles.rawJsonText, { color: isDark ? '#A9CFA8' : '#1C4A29' }]}>
                       {JSON.stringify(dispatchedReceipt, null, 2)}
@@ -949,24 +1016,27 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                 {/* RECEIPT ACTIONS */}
                 <View style={styles.receiptActionRow}>
                   <TouchableOpacity
-                    style={[
-                      styles.secondaryReceiptBtn,
-                      { borderColor: colors.border },
-                    ]}
+                    style={[styles.secondaryReceiptBtn, { borderColor: colors.border }]}
                     onPress={handleCopyReceipt}
                     testID="receipt-copy-btn"
                   >
-                    {copied ? <Check size={16} color="#22d15a" /> : <Copy size={16} color={colors.text} />}
-                    <Text style={[styles.secondaryReceiptBtnText, { color: copied ? '#22d15a' : colors.text }]}>
-                      {copied ? (sw ? 'Imenakiliwa!' : 'Copied!') : (sw ? 'Nakili Risiti' : 'Copy')}
+                    {copied ? (
+                      <Check size={16} color="#22d15a" />
+                    ) : (
+                      <Copy size={16} color={colors.text} />
+                    )}
+                    <Text
+                      style={[
+                        styles.secondaryReceiptBtnText,
+                        { color: copied ? '#22d15a' : colors.text },
+                      ]}
+                    >
+                      {copied ? (sw ? 'Imenakiliwa!' : 'Copied!') : sw ? 'Nakili Risiti' : 'Copy'}
                     </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[
-                      styles.secondaryReceiptBtn,
-                      { borderColor: colors.border },
-                    ]}
+                    style={[styles.secondaryReceiptBtn, { borderColor: colors.border }]}
                     onPress={handleShareReceipt}
                     testID="receipt-share-btn"
                   >
@@ -981,9 +1051,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     onPress={onClose}
                     testID="receipt-done-btn"
                   >
-                    <Text style={styles.primaryReceiptBtnText}>
-                      {sw ? 'Imekamilika' : 'Done'}
-                    </Text>
+                    <Text style={styles.primaryReceiptBtnText}>{sw ? 'Imekamilika' : 'Done'}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

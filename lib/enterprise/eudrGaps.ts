@@ -10,10 +10,8 @@
 export const EUDR_GAPS = {
   PLOT_POLYGON_INCOMPLETE:
     'Plot boundary polygon not captured — centroid only, TRACES-NT polygon pending field survey',
-  MEMBER_CONSENT_PENDING:
-    'Grower data-processing consent not recorded for EUDR traceability',
-  CHILD_LABOR_UNVERIFIED:
-    'Child-labor-free status not attested by cooperative compliance officer',
+  MEMBER_CONSENT_PENDING: 'Grower data-processing consent not recorded for EUDR traceability',
+  CHILD_LABOR_UNVERIFIED: 'Child-labor-free status not attested by cooperative compliance officer',
   DEFORESTATION_AUDIT_PENDING:
     'Deforestation assessment pending — submit satellite audit for admin review',
 } as const;

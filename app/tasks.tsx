@@ -6,7 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
-  Dimensions,
+  Dimensions as _Dimensions,
   StatusBar,
   Platform,
   TextInput,
@@ -25,7 +25,7 @@ import {
   Target,
   LayoutGrid,
   WifiOff,
-  CloudLightning,
+  CloudLightning as _CloudLightning,
   Users,
   X,
   Droplets,
@@ -40,7 +40,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
-import Animated, { FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn as _FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useTasks, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
 import { GlassCard } from '../components/PageScaffold';
@@ -781,7 +781,7 @@ export default function TasksScreen() {
               const catColor = CAT_COLOR[task.category] ?? '#94a3b8';
               const statusColor = STATUS_COLOR[task.status] ?? '#94a3b8';
               const isDone = task.status === 'done';
-              const isProgress = task.status === 'in_progress';
+              const _isProgress = task.status === 'in_progress';
 
               const roleColor =
                 task.assignedRole === 'vet'

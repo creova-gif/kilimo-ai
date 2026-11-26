@@ -26,30 +26,30 @@ import {
   Sparkles,
   Zap,
   MoreVertical,
-  Cpu,
-  MicOff,
+  Cpu as _Cpu,
+  MicOff as _MicOff,
   CloudOff,
   MessageSquare,
   FileSpreadsheet,
   Trash2,
-  FileText,
-  Check,
+  FileText as _FileText,
+  Check as _Check,
   Leaf,
   Camera,
-  Info,
-  Fingerprint,
+  Info as _Info,
+  Fingerprint as _Fingerprint,
   ArrowRight,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
+import { BlurView as _BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
 import Animated, {
-  FadeIn,
+  FadeIn as _FadeIn,
   FadeOut,
   FadeInDown,
-  FadeInUp,
+  FadeInUp as _FadeInUp,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -78,7 +78,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { parseExcelBase64 } from '../../lib/excelParser';
 import DiseaseModal from '../../components/diseaseModal';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
 
 const SUGGESTED_PROMPTS = [
   'Angalia afya ya mazao yangu',
@@ -101,7 +101,7 @@ type VoiceState = 'IDLE' | 'LISTENING' | 'PROCESSING' | 'SPEAKING';
 
 export default function SankofaScreen() {
   const router = useRouter();
-  const { colors, spacing, radius, isDark } = useTheme();
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
 
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -322,7 +322,7 @@ export default function SankofaScreen() {
       recorder.record();
       setVoiceState('LISTENING');
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch (err) {
+    } catch {
       addNotification({
         title: 'Sankofa AI',
         body: 'Kipaza sauti hakikuanzishwa.',
@@ -481,472 +481,455 @@ export default function SankofaScreen() {
   };
 
   return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-        {/* Ambient background glows */}
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <View style={styles.glowTR} />
-          <View style={styles.glowBL} />
-        </View>
+      {/* Ambient background glows */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <View style={styles.glowTR} />
+        <View style={styles.glowBL} />
+      </View>
 
-        <SafeAreaView style={styles.safeArea}>
-          {/* ── Header ── */}
-          <Animated.View entering={FadeInDown} style={styles.header}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={styles.iconBtn}
-            >
-              <ChevronLeft size={22} color="rgba(255,255,255,0.8)" />
-            </TouchableOpacity>
+      <SafeAreaView style={styles.safeArea}>
+        {/* ── Header ── */}
+        <Animated.View entering={FadeInDown} style={styles.header}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            style={styles.iconBtn}
+          >
+            <ChevronLeft size={22} color="rgba(255,255,255,0.8)" />
+          </TouchableOpacity>
 
-            <View style={styles.headerCenter}>
+          <View style={styles.headerCenter}>
+            <View style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+              <LinearGradient colors={['#112519', '#060e08']} style={styles.aiAvatar}>
+                <BrainCircuit size={19} color={colors.primary} />
+              </LinearGradient>
               <View
-                style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}
-              >
-                <LinearGradient colors={['#112519', '#060e08']} style={styles.aiAvatar}>
-                  <BrainCircuit size={19} color={colors.primary} />
-                </LinearGradient>
+                style={[
+                  styles.avatarRing,
+                  { borderColor: isOffline ? 'rgba(239,68,68,0.55)' : colors.primary + '80' },
+                ]}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                <Text style={styles.headerTitle}>Sankofa AI</Text>
+                <View style={styles.engineBadge}>
+                  <Text style={styles.engineBadgeText}>v2.1</Text>
+                </View>
+              </View>
+              <View style={styles.statusRow}>
                 <View
                   style={[
-                    styles.avatarRing,
-                    { borderColor: isOffline ? 'rgba(239,68,68,0.55)' : colors.primary + '80' },
+                    styles.statusDot,
+                    {
+                      backgroundColor: isOffline
+                        ? '#ef4444'
+                        : !aiConfigured()
+                          ? '#f59e0b'
+                          : colors.primary,
+                    },
                   ]}
                 />
+                <Text style={styles.statusLabel}>
+                  {isOffline
+                    ? 'SMS Fallback'
+                    : !aiConfigured()
+                      ? language === 'sw'
+                        ? 'Hali ya Onyesho'
+                        : 'Demo Mode'
+                      : 'Neural Link Active'}
+                </Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                  <Text style={styles.headerTitle}>Sankofa AI</Text>
-                  <View style={styles.engineBadge}>
-                    <Text style={styles.engineBadgeText}>v2.1</Text>
-                  </View>
-                </View>
-                <View style={styles.statusRow}>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setOffline(!isOffline);
+            }}
+            style={styles.iconBtn}
+          >
+            {isOffline ? (
+              <CloudOff size={20} color="#ef4444" />
+            ) : (
+              <MoreVertical size={20} color="rgba(255,255,255,0.4)" />
+            )}
+          </TouchableOpacity>
+        </Animated.View>
+
+        {/* ── Chat / Voice ── */}
+        {!isVoiceMode ? (
+          <Animated.View
+            key="text"
+            entering={FadeInDown}
+            exiting={FadeOut}
+            style={styles.chatContent}
+          >
+            <FlatList
+              ref={flatListRef}
+              data={messages}
+              renderItem={({ item, index }) => (
+                <ChatMessage
+                  item={item}
+                  index={index}
+                  language={language}
+                  activeExcelData={activeExcelData}
+                  setActiveExcelData={setActiveExcelData}
+                  onShortcut={handleShortcut}
+                />
+              )}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.listPadding}
+              showsVerticalScrollIndicator={false}
+              ListFooterComponent={
+                isTyping ? (
+                  <Animated.View entering={FadeInDown} exiting={FadeOut}>
+                    <TypingIndicator />
+                  </Animated.View>
+                ) : null
+              }
+            />
+          </Animated.View>
+        ) : (
+          <Animated.View
+            key="voice"
+            entering={FadeInDown}
+            exiting={FadeOut}
+            style={styles.voiceModeContainer}
+          >
+            <View style={styles.voiceHeader}>
+              <Text style={[styles.voicePhaseText, { color: colors.text }]}>
+                {voiceState === 'IDLE' && 'Gusa kuongea na Sankofa'}
+                {voiceState === 'LISTENING' && 'Sankofa anakusikiliza…'}
+                {voiceState === 'PROCESSING' && 'Inachanganua sauti…'}
+                {voiceState === 'SPEAKING' && 'Sankofa anajibu'}
+              </Text>
+              {voiceState === 'SPEAKING' && !!voiceReply && (
+                <Animated.Text
+                  entering={FadeInDown}
+                  style={[styles.voiceTranscript, { color: colors.textMute }]}
+                >
+                  {voiceReply}
+                </Animated.Text>
+              )}
+            </View>
+
+            <View style={styles.voiceOrbWrapper}>
+              <TouchableOpacity
+                onPress={handleVoiceInteraction}
+                activeOpacity={0.85}
+                style={styles.voiceOrbButton}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  voiceState === 'LISTENING'
+                    ? language === 'sw'
+                      ? 'Acha kurekodi sauti'
+                      : 'Stop voice recording'
+                    : voiceState === 'PROCESSING'
+                      ? language === 'sw'
+                        ? 'Inatafakari sauti'
+                        : 'Processing voice'
+                      : language === 'sw'
+                        ? 'Anza kurekodi sauti'
+                        : 'Start voice recording'
+                }
+              >
+                {[140, 170, 200].map((sz, i) => (
                   <View
+                    key={i}
                     style={[
-                      styles.statusDot,
+                      styles.voiceRipple,
                       {
-                        backgroundColor: isOffline
-                          ? '#ef4444'
-                          : !aiConfigured()
-                            ? '#f59e0b'
-                            : colors.primary,
+                        width: sz,
+                        height: sz,
+                        borderRadius: sz / 2,
+                        borderColor:
+                          voiceState === 'LISTENING'
+                            ? `rgba(46, 111, 64,${0.4 - i * 0.12})`
+                            : voiceState === 'PROCESSING'
+                              ? `rgba(139,92,246,${0.4 - i * 0.12})`
+                              : `rgba(46, 111, 64,${0.15 - i * 0.04})`,
                       },
                     ]}
                   />
-                  <Text style={styles.statusLabel}>
-                    {isOffline
-                      ? 'SMS Fallback'
-                      : !aiConfigured()
-                        ? language === 'sw'
-                          ? 'Hali ya Onyesho'
-                          : 'Demo Mode'
-                        : 'Neural Link Active'}
-                  </Text>
-                </View>
-              </View>
+                ))}
+                <LinearGradient
+                  colors={
+                    voiceState === 'LISTENING'
+                      ? [colors.primary, '#3A8D52']
+                      : voiceState === 'PROCESSING'
+                        ? ['rgba(139,92,246,0.4)', 'rgba(139,92,246,0.1)']
+                        : [colors.primary + '33', colors.primary + '0D']
+                  }
+                  style={styles.voiceOrbCore}
+                >
+                  {voiceState === 'PROCESSING' ? (
+                    <BrainCircuit size={44} color="#a78bfa" />
+                  ) : voiceState === 'SPEAKING' ? (
+                    <Zap size={44} color={colors.primary} />
+                  ) : (
+                    <Mic size={44} color={voiceState === 'LISTENING' ? '#fff' : colors.primary} />
+                  )}
+                </LinearGradient>
+              </TouchableOpacity>
             </View>
 
             <TouchableOpacity
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setOffline(!isOffline);
-              }}
-              style={styles.iconBtn}
+              style={[
+                styles.exitVoiceBtn,
+                {
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card,
+                  borderColor: colors.border,
+                },
+              ]}
+              onPress={toggleVoiceMode}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'sw' ? 'Rudi kwenye maandishi' : 'Switch to Text'}
             >
-              {isOffline ? (
-                <CloudOff size={20} color="#ef4444" />
-              ) : (
-                <MoreVertical size={20} color="rgba(255,255,255,0.4)" />
-              )}
+              <MessageSquare size={16} color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute} />
+              <Text style={[styles.exitVoiceText, { color: colors.textMute }]}>Rudi maandishi</Text>
             </TouchableOpacity>
           </Animated.View>
+        )}
 
-          {/* ── Chat / Voice ── */}
-          {!isVoiceMode ? (
-            <Animated.View
-              key="text"
-              entering={FadeInDown}
-              exiting={FadeOut}
-              style={styles.chatContent}
-            >
-              <FlatList
-                ref={flatListRef}
-                data={messages}
-                renderItem={({ item, index }) => (
-                  <ChatMessage
-                    item={item}
-                    index={index}
-                    language={language}
-                    activeExcelData={activeExcelData}
-                    setActiveExcelData={setActiveExcelData}
-                    onShortcut={handleShortcut}
-                  />
-                )}
-                keyExtractor={(item) => item.id}
-                contentContainerStyle={styles.listPadding}
-                showsVerticalScrollIndicator={false}
-                ListFooterComponent={
-                  isTyping ? (
-                    <Animated.View entering={FadeInDown} exiting={FadeOut}>
-                      <TypingIndicator />
-                    </Animated.View>
-                  ) : null
-                }
-              />
-            </Animated.View>
-          ) : (
-            <Animated.View
-              key="voice"
-              entering={FadeInDown}
-              exiting={FadeOut}
-              style={styles.voiceModeContainer}
-            >
-              <View style={styles.voiceHeader}>
-                <Text style={[styles.voicePhaseText, { color: colors.text }]}>
-                  {voiceState === 'IDLE' && 'Gusa kuongea na Sankofa'}
-                  {voiceState === 'LISTENING' && 'Sankofa anakusikiliza…'}
-                  {voiceState === 'PROCESSING' && 'Inachanganua sauti…'}
-                  {voiceState === 'SPEAKING' && 'Sankofa anajibu'}
-                </Text>
-                {voiceState === 'SPEAKING' && !!voiceReply && (
-                  <Animated.Text
-                    entering={FadeInDown}
-                    style={[styles.voiceTranscript, { color: colors.textMute }]}
-                  >
-                    {voiceReply}
-                  </Animated.Text>
-                )}
-              </View>
-
-              <View style={styles.voiceOrbWrapper}>
-                <TouchableOpacity
-                  onPress={handleVoiceInteraction}
-                  activeOpacity={0.85}
-                  style={styles.voiceOrbButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    voiceState === 'LISTENING'
-                      ? language === 'sw'
-                        ? 'Acha kurekodi sauti'
-                        : 'Stop voice recording'
-                      : voiceState === 'PROCESSING'
-                        ? language === 'sw'
-                          ? 'Inatafakari sauti'
-                          : 'Processing voice'
-                        : language === 'sw'
-                          ? 'Anza kurekodi sauti'
-                          : 'Start voice recording'
-                  }
+        {/* ── Input Area ── */}
+        {!isVoiceMode && (
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={{ marginBottom: Platform.OS === 'ios' ? 96 : 82 }}
+          >
+            {!isTyping && messages.length < 3 && (
+              <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.suggestionBox}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.suggestionScroll}
                 >
-                  {[140, 170, 200].map((sz, i) => (
-                    <View
+                  {SUGGESTED_PROMPTS.map((prompt, i) => (
+                    <TouchableOpacity
                       key={i}
                       style={[
-                        styles.voiceRipple,
+                        styles.suggestionBtn,
+                        { backgroundColor: isDark ? colors.primary + '12' : colors.card },
+                      ]}
+                      onPress={() => {
+                        setInputText(prompt);
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        language === 'sw'
+                          ? `Uliza pendekezo: ${prompt}`
+                          : `Ask suggestion: ${prompt}`
+                      }
+                    >
+                      <Sparkles size={11} color={colors.primary} style={{ marginRight: 5 }} />
+                      <Text style={[styles.suggestionText, { color: colors.text }]}>{prompt}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </Animated.View>
+            )}
+
+            <View
+              style={[
+                styles.inputArea,
+                { backgroundColor: isDark ? 'rgba(10,18,10,0.97)' : colors.card },
+              ]}
+            >
+              <View style={styles.inputRow}>
+                <TouchableOpacity
+                  style={[
+                    styles.plusBtn,
+                    {
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    setAttachmentMenuVisible(true);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    language === 'sw' ? 'Fungua zana za ziada' : 'Open additional tools'
+                  }
+                >
+                  <Plus size={20} color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute} />
+                </TouchableOpacity>
+
+                <View
+                  style={[
+                    styles.inputContainer,
+                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card },
+                  ]}
+                >
+                  <TextInput
+                    style={[styles.input, { color: colors.text }]}
+                    placeholder={isOffline ? 'Tuma SMS...' : 'Uliza Sankofa...'}
+                    placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : colors.textMute}
+                    value={inputText}
+                    onChangeText={setInputText}
+                    multiline
+                    onFocus={() => Haptics.selectionAsync()}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Uwanja wa swali' : 'Question input field'
+                    }
+                    accessibilityHint={
+                      language === 'sw' ? 'Weka ujumbe wako hapa' : 'Type your message here'
+                    }
+                  />
+                  <View style={styles.inputActions}>
+                    <TouchableOpacity
+                      style={styles.actionBtn}
+                      onPress={toggleVoiceMode}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        language === 'sw' ? 'Washa kurekodi sauti' : 'Enable voice recording'
+                      }
+                    >
+                      <Mic size={19} color={isDark ? 'rgba(255,255,255,0.4)' : colors.textMute} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.sendBtn,
                         {
-                          width: sz,
-                          height: sz,
-                          borderRadius: sz / 2,
-                          borderColor:
-                            voiceState === 'LISTENING'
-                              ? `rgba(46, 111, 64,${0.4 - i * 0.12})`
-                              : voiceState === 'PROCESSING'
-                                ? `rgba(139,92,246,${0.4 - i * 0.12})`
-                                : `rgba(46, 111, 64,${0.15 - i * 0.04})`,
+                          backgroundColor:
+                            inputText.trim() && !isTyping
+                              ? colors.primary
+                              : isDark
+                                ? 'rgba(255,255,255,0.1)'
+                                : colors.border,
                         },
                       ]}
-                    />
-                  ))}
-                  <LinearGradient
-                    colors={
-                      voiceState === 'LISTENING'
-                        ? [colors.primary, '#3A8D52']
-                        : voiceState === 'PROCESSING'
-                          ? ['rgba(139,92,246,0.4)', 'rgba(139,92,246,0.1)']
-                          : [colors.primary + '33', colors.primary + '0D']
-                    }
-                    style={styles.voiceOrbCore}
-                  >
-                    {voiceState === 'PROCESSING' ? (
-                      <BrainCircuit size={44} color="#a78bfa" />
-                    ) : voiceState === 'SPEAKING' ? (
-                      <Zap size={44} color={colors.primary} />
-                    ) : (
-                      <Mic size={44} color={voiceState === 'LISTENING' ? '#fff' : colors.primary} />
-                    )}
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity
-                style={[
-                  styles.exitVoiceBtn,
-                  {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card,
-                    borderColor: colors.border,
-                  },
-                ]}
-                onPress={toggleVoiceMode}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Rudi kwenye maandishi' : 'Switch to Text'}
-              >
-                <MessageSquare
-                  size={16}
-                  color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute}
-                />
-                <Text style={[styles.exitVoiceText, { color: colors.textMute }]}>
-                  Rudi maandishi
-                </Text>
-              </TouchableOpacity>
-            </Animated.View>
-          )}
-
-          {/* ── Input Area ── */}
-          {!isVoiceMode && (
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              style={{ marginBottom: Platform.OS === 'ios' ? 96 : 82 }}
-            >
-              {!isTyping && messages.length < 3 && (
-                <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.suggestionBox}>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.suggestionScroll}
-                  >
-                    {SUGGESTED_PROMPTS.map((prompt, i) => (
-                      <TouchableOpacity
-                        key={i}
-                        style={[
-                          styles.suggestionBtn,
-                          { backgroundColor: isDark ? colors.primary + '12' : colors.card },
-                        ]}
-                        onPress={() => {
-                          setInputText(prompt);
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw'
-                            ? `Uliza pendekezo: ${prompt}`
-                            : `Ask suggestion: ${prompt}`
-                        }
-                      >
-                        <Sparkles size={11} color={colors.primary} style={{ marginRight: 5 }} />
-                        <Text style={[styles.suggestionText, { color: colors.text }]}>
-                          {prompt}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </Animated.View>
-              )}
-
-              <View
-                style={[
-                  styles.inputArea,
-                  { backgroundColor: isDark ? 'rgba(10,18,10,0.97)' : colors.card },
-                ]}
-              >
-                <View style={styles.inputRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.plusBtn,
-                      {
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      setAttachmentMenuVisible(true);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Fungua zana za ziada' : 'Open additional tools'
-                    }
-                  >
-                    <Plus size={20} color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute} />
-                  </TouchableOpacity>
-
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card },
-                    ]}
-                  >
-                    <TextInput
-                      style={[styles.input, { color: colors.text }]}
-                      placeholder={isOffline ? 'Tuma SMS...' : 'Uliza Sankofa...'}
-                      placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : colors.textMute}
-                      value={inputText}
-                      onChangeText={setInputText}
-                      multiline
-                      onFocus={() => Haptics.selectionAsync()}
+                      onPress={handleSend}
+                      disabled={!inputText.trim() || isTyping}
+                      accessibilityRole="button"
                       accessibilityLabel={
-                        language === 'sw' ? 'Uwanja wa swali' : 'Question input field'
+                        language === 'sw' ? 'Tuma ujumbe sasa' : 'Send message now'
                       }
-                      accessibilityHint={
-                        language === 'sw' ? 'Weka ujumbe wako hapa' : 'Type your message here'
-                      }
-                    />
-                    <View style={styles.inputActions}>
-                      <TouchableOpacity
-                        style={styles.actionBtn}
-                        onPress={toggleVoiceMode}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw' ? 'Washa kurekodi sauti' : 'Enable voice recording'
+                    >
+                      <Send
+                        size={15}
+                        color={
+                          inputText.trim()
+                            ? '#fff'
+                            : isDark
+                              ? 'rgba(255,255,255,0.3)'
+                              : colors.textMute
                         }
-                      >
-                        <Mic size={19} color={isDark ? 'rgba(255,255,255,0.4)' : colors.textMute} />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={[
-                          styles.sendBtn,
-                          {
-                            backgroundColor:
-                              inputText.trim() && !isTyping
-                                ? colors.primary
-                                : isDark
-                                  ? 'rgba(255,255,255,0.1)'
-                                  : colors.border,
-                          },
-                        ]}
-                        onPress={handleSend}
-                        disabled={!inputText.trim() || isTyping}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw' ? 'Tuma ujumbe sasa' : 'Send message now'
-                        }
-                      >
-                        <Send
-                          size={15}
-                          color={
-                            inputText.trim()
-                              ? '#fff'
-                              : isDark
-                                ? 'rgba(255,255,255,0.3)'
-                                : colors.textMute
-                          }
-                        />
-                      </TouchableOpacity>
-                    </View>
+                      />
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>
-            </KeyboardAvoidingView>
-          )}
-        </SafeAreaView>
+            </View>
+          </KeyboardAvoidingView>
+        )}
+      </SafeAreaView>
 
-        {/* ── Attachment Modal ── */}
-        <Modal
-          visible={attachmentMenuVisible}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setAttachmentMenuVisible(false)}
+      {/* ── Attachment Modal ── */}
+      <Modal
+        visible={attachmentMenuVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setAttachmentMenuVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setAttachmentMenuVisible(false)}
         >
-          <TouchableOpacity
-            style={styles.modalOverlay}
-            activeOpacity={1}
-            onPress={() => setAttachmentMenuVisible(false)}
+          <View
+            style={[styles.attachmentSheet, { backgroundColor: isDark ? '#111a10' : colors.card }]}
           >
             <View
               style={[
-                styles.attachmentSheet,
-                { backgroundColor: isDark ? '#111a10' : colors.card },
+                styles.sheetHandle,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : colors.border },
               ]}
-            >
-              <View
-                style={[
-                  styles.sheetHandle,
-                  { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : colors.border },
-                ]}
-              />
-              <Text style={[styles.sheetTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Zana za Sankofa' : 'Sankofa Tools'}
-              </Text>
+            />
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>
+              {language === 'sw' ? 'Zana za Sankofa' : 'Sankofa Tools'}
+            </Text>
 
-              {[
-                {
-                  icon: <FileSpreadsheet size={22} color={colors.primary} />,
-                  title: language === 'sw' ? 'Pakia Lahajedwali' : 'Upload Spreadsheet',
-                  sub: 'Excel / CSV → Q&A',
-                  onPress: handleExcelPick,
+            {[
+              {
+                icon: <FileSpreadsheet size={22} color={colors.primary} />,
+                title: language === 'sw' ? 'Pakia Lahajedwali' : 'Upload Spreadsheet',
+                sub: 'Excel / CSV → Q&A',
+                onPress: handleExcelPick,
+              },
+              {
+                icon: <Leaf size={22} color={colors.primary} />,
+                title: language === 'sw' ? 'Tathmini ya Mazao' : 'Crop Assessment',
+                sub: language === 'sw' ? 'Kamera / dalili' : 'Camera / checklist',
+                onPress: () => {
+                  setAttachmentMenuVisible(false);
+                  setDiseaseModalVisible(true);
                 },
-                {
-                  icon: <Leaf size={22} color={colors.primary} />,
-                  title: language === 'sw' ? 'Tathmini ya Mazao' : 'Crop Assessment',
-                  sub: language === 'sw' ? 'Kamera / dalili' : 'Camera / checklist',
-                  onPress: () => {
-                    setAttachmentMenuVisible(false);
-                    setDiseaseModalVisible(true);
-                  },
+              },
+              {
+                icon: <Camera size={22} color={colors.primary} />,
+                title: language === 'sw' ? 'Kamera ya AI' : 'AI Vision Scanner',
+                sub: language === 'sw' ? 'Changanua majani' : 'Scan plant leaves',
+                onPress: () => {
+                  setAttachmentMenuVisible(false);
+                  router.push('/scan' as any);
                 },
-                {
-                  icon: <Camera size={22} color={colors.primary} />,
-                  title: language === 'sw' ? 'Kamera ya AI' : 'AI Vision Scanner',
-                  sub: language === 'sw' ? 'Changanua majani' : 'Scan plant leaves',
-                  onPress: () => {
-                    setAttachmentMenuVisible(false);
-                    router.push('/scan' as any);
-                  },
-                },
-              ].map((item, i) => (
-                <TouchableOpacity
-                  key={i}
-                  style={[styles.sheetOption, i < 2 && { borderBottomColor: colors.border }]}
-                  onPress={item.onPress}
-                >
-                  <View style={styles.sheetIconWrap}>{item.icon}</View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.sheetOptionTitle, { color: colors.text }]}>
-                      {item.title}
-                    </Text>
-                    <Text style={[styles.sheetOptionSub, { color: colors.textMute }]}>
-                      {item.sub}
-                    </Text>
-                  </View>
-                  <ArrowRight
-                    size={16}
-                    color={isDark ? 'rgba(255,255,255,0.2)' : colors.textMute}
-                  />
-                </TouchableOpacity>
-              ))}
-
+              },
+            ].map((item, i) => (
               <TouchableOpacity
-                style={[
-                  styles.sheetCancel,
-                  { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card },
-                ]}
-                onPress={() => setAttachmentMenuVisible(false)}
+                key={i}
+                style={[styles.sheetOption, i < 2 && { borderBottomColor: colors.border }]}
+                onPress={item.onPress}
               >
-                <Text style={[styles.sheetCancelText, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Ghairi' : 'Cancel'}
-                </Text>
+                <View style={styles.sheetIconWrap}>{item.icon}</View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.sheetOptionTitle, { color: colors.text }]}>
+                    {item.title}
+                  </Text>
+                  <Text style={[styles.sheetOptionSub, { color: colors.textMute }]}>
+                    {item.sub}
+                  </Text>
+                </View>
+                <ArrowRight size={16} color={isDark ? 'rgba(255,255,255,0.2)' : colors.textMute} />
               </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        </Modal>
+            ))}
 
-        <DiseaseModal visible={diseaseModalVisible} onClose={() => setDiseaseModalVisible(false)} />
-
-        {isParsingExcel && (
-          <View style={styles.loaderOverlay}>
-            <View
-              style={[styles.loaderCard, { backgroundColor: isDark ? '#111a10' : colors.card }]}
+            <TouchableOpacity
+              style={[
+                styles.sheetCancel,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card },
+              ]}
+              onPress={() => setAttachmentMenuVisible(false)}
             >
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={[styles.loaderText, { color: colors.text }]}>
-                {language === 'sw' ? 'Inasoma lahajedwali…' : 'Parsing spreadsheet…'}
+              <Text style={[styles.sheetCancelText, { color: colors.textMute }]}>
+                {language === 'sw' ? 'Ghairi' : 'Cancel'}
               </Text>
-            </View>
+            </TouchableOpacity>
           </View>
-        )}
-      </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <DiseaseModal visible={diseaseModalVisible} onClose={() => setDiseaseModalVisible(false)} />
+
+      {isParsingExcel && (
+        <View style={styles.loaderOverlay}>
+          <View style={[styles.loaderCard, { backgroundColor: isDark ? '#111a10' : colors.card }]}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.loaderText, { color: colors.text }]}>
+              {language === 'sw' ? 'Inasoma lahajedwali…' : 'Parsing spreadsheet…'}
+            </Text>
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -956,7 +939,7 @@ export default function SankofaScreen() {
 
 function ChatMessage({
   item,
-  index,
+  index: _index,
   language,
   activeExcelData,
   setActiveExcelData,

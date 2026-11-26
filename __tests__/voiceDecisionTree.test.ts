@@ -405,10 +405,7 @@ describe('Voice Agronomy Decision Tree & Audio Prompt Engine', () => {
       expect(nextNode?.id).toBe('maize_leaf_symptoms');
 
       // Step 2: select ragged holes & sawdust
-      const terminalNode = session.answerQuestion(
-        'maize_leaf_symptoms',
-        'ragged_holes_sawdust'
-      );
+      const terminalNode = session.answerQuestion('maize_leaf_symptoms', 'ragged_holes_sawdust');
       expect(terminalNode).toBeNull(); // Reached terminal diagnosis
 
       // Evaluate

@@ -1,6 +1,4 @@
-import {
-  UnifiedMarketplaceEngine,
-} from '../lib/marketplace/unifiedMarketplaceEngine';
+import { UnifiedMarketplaceEngine } from '../lib/marketplace/unifiedMarketplaceEngine';
 
 describe('Unified Agricultural Marketplace Engine', () => {
   let engine: UnifiedMarketplaceEngine;

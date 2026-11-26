@@ -32,7 +32,7 @@ import {
 } from './tracesXmlGenerator';
 import {
   evaluateEudrCanopyLoss,
-  validatePolygonWgs84,
+  validatePolygonWgs84 as _validatePolygonWgs84,
   ComplianceStatus as CopernicusComplianceStatus,
 } from './copernicusService';
 
@@ -297,7 +297,10 @@ export function getHsCommodityCode(
     };
   }
 
-  const normalized = commodity.toLowerCase().trim().replace(/[\s-]+/g, '_');
+  const normalized = commodity
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, '_');
   const directMatch = EUDR_HS_COMMODITY_CODES[normalized];
   if (directMatch) {
     return {
@@ -338,7 +341,9 @@ export function getHsCommodityCode(
 export function normalizeCoordinate(pt: CoordinateInput, index: number): GeoCoordinate {
   if (Array.isArray(pt)) {
     if (pt.length < 2) {
-      throw new InvalidGeometryError(`Coordinate at index ${index} must contain at least 2 values [lat, lon]`);
+      throw new InvalidGeometryError(
+        `Coordinate at index ${index} must contain at least 2 values [lat, lon]`
+      );
     }
     return { lat: pt[0], lon: pt[1] };
   }
@@ -349,8 +354,8 @@ export function normalizeCoordinate(pt: CoordinateInput, index: number): GeoCoor
       'lon' in pt
         ? (pt as { lon: number }).lon
         : 'lng' in pt
-        ? (pt as { lng: number }).lng
-        : (pt as { longitude: number }).longitude;
+          ? (pt as { lng: number }).lng
+          : (pt as { longitude: number }).longitude;
     return { lat, lon };
   }
 
@@ -386,16 +391,27 @@ export function validateEudrPolygonRing(coordinates: CoordinateInput[]): GeoCoor
     const raw = normalizeCoordinate(coordinates[i], i);
     const { lat, lon } = raw;
 
-    if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon) || isNaN(lat) || isNaN(lon)) {
+    if (
+      typeof lat !== 'number' ||
+      typeof lon !== 'number' ||
+      !isFinite(lat) ||
+      !isFinite(lon) ||
+      isNaN(lat) ||
+      isNaN(lon)
+    ) {
       throw new InvalidGeometryError(`Vertex at index ${i} has invalid or non-numeric coordinates`);
     }
 
     if (lat < -90 || lat > 90) {
-      throw new InvalidGeometryError(`Latitude ${lat} at index ${i} is outside valid WGS84 range [-90, 90]`);
+      throw new InvalidGeometryError(
+        `Latitude ${lat} at index ${i} is outside valid WGS84 range [-90, 90]`
+      );
     }
 
     if (lon < -180 || lon > 180) {
-      throw new InvalidGeometryError(`Longitude ${lon} at index ${i} is outside valid WGS84 range [-180, 180]`);
+      throw new InvalidGeometryError(
+        `Longitude ${lon} at index ${i} is outside valid WGS84 range [-180, 180]`
+      );
     }
 
     normalized.push({
@@ -551,7 +567,9 @@ export function evaluatePlotSatelliteCompliance(
       canopyLossPct: loss,
       sentinel2TileRef: tileRef,
       auditTimestamp: timestamp,
-      reason: audit.reason || `Canopy loss of ${loss.toFixed(2)}% is within compliant EUDR limits (<=10.0%)`,
+      reason:
+        audit.reason ||
+        `Canopy loss of ${loss.toFixed(2)}% is within compliant EUDR limits (<=10.0%)`,
     };
   }
 
@@ -630,11 +648,13 @@ export function computeEudrBatchIntegrityHash(payload: unknown): string {
 /**
  * Verifies whether an EUDR TRACES-NT XML packet string matches its expected SHA-256 checksum.
  */
-export function validateEudrPacketIntegrity(
-  xmlString: string,
-  expectedChecksum: string
-): boolean {
-  if (!xmlString || typeof xmlString !== 'string' || !expectedChecksum || typeof expectedChecksum !== 'string') {
+export function validateEudrPacketIntegrity(xmlString: string, expectedChecksum: string): boolean {
+  if (
+    !xmlString ||
+    typeof xmlString !== 'string' ||
+    !expectedChecksum ||
+    typeof expectedChecksum !== 'string'
+  ) {
     return false;
   }
   const actual = computeStringSha256(xmlString);
@@ -684,18 +704,30 @@ export function verifyEudrDdsResultIntegrity(result: EudrDdsResult): boolean {
  */
 export function packageIntakeBatchForEudr(params: EudrBatchPackagingParams): EudrDdsResult {
   // 1. Validate Operator EORI
-  if (!params.operatorEori || typeof params.operatorEori !== 'string' || params.operatorEori.trim().length === 0) {
+  if (
+    !params.operatorEori ||
+    typeof params.operatorEori !== 'string' ||
+    params.operatorEori.trim().length === 0
+  ) {
     throw new Error('Operator EORI is required (e.g. KE1234567890123 / exporter registration)');
   }
   const operatorEori = params.operatorEori.trim();
 
   // 2. Validate Cooperative / Wet Mill Identification
-  if (!params.cooperative || !params.cooperative.cooperativeName || !params.cooperative.wetMillName) {
+  if (
+    !params.cooperative ||
+    !params.cooperative.cooperativeName ||
+    !params.cooperative.wetMillName
+  ) {
     throw new Error('Wet mill society / cooperative identification is required');
   }
 
   // 3. Validate Intake Tickets
-  if (!params.intakeTickets || !Array.isArray(params.intakeTickets) || params.intakeTickets.length === 0) {
+  if (
+    !params.intakeTickets ||
+    !Array.isArray(params.intakeTickets) ||
+    params.intakeTickets.length === 0
+  ) {
     throw new Error('At least one intake ticket is required to package an EUDR DDS');
   }
 
@@ -745,7 +777,9 @@ export function packageIntakeBatchForEudr(params: EudrBatchPackagingParams): Eud
     }
 
     if (typeof net !== 'number' || isNaN(net) || net <= 0) {
-      throw new Error(`Intake ticket ${t.ticketId} has invalid or non-positive net weight (${net} kg)`);
+      throw new Error(
+        `Intake ticket ${t.ticketId} has invalid or non-positive net weight (${net} kg)`
+      );
     }
 
     const roundedNet = Number(net.toFixed(2));

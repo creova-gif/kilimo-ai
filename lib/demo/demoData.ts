@@ -88,8 +88,34 @@ export function buildDemoWeather(language: 'sw' | 'en'): CurrentWeather {
 
 const SW_DAYS = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
 const EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SW_MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'];
-const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SW_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mac',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+const EN_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 const DEMO_FORECAST_PATTERN: ReadonlyArray<{
   high: number;
@@ -99,11 +125,46 @@ const DEMO_FORECAST_PATTERN: ReadonlyArray<{
   sw: string;
   en: string;
 }> = [
-  { high: 26, low: 19, condition: 'cloud', pop: 20, sw: 'Hali nzuri kwa kupanda.', en: 'Good planting conditions.' },
-  { high: 24, low: 18, condition: 'rain', pop: 70, sw: 'Mvua — ahirisha kunyunyizia.', en: 'Rain — delay spraying.' },
-  { high: 23, low: 17, condition: 'rain', pop: 60, sw: 'Mvua kidogo — hakuna haja ya kumwagilia.', en: 'Light rain — skip irrigation.' },
-  { high: 25, low: 18, condition: 'cloud', pop: 30, sw: 'Mawingu — kagua mazao.', en: 'Overcast — scout the crops.' },
-  { high: 27, low: 19, condition: 'sun', pop: 10, sw: 'Jua — mwagilia asubuhi mapema.', en: 'Sunny — irrigate early morning.' },
+  {
+    high: 26,
+    low: 19,
+    condition: 'cloud',
+    pop: 20,
+    sw: 'Hali nzuri kwa kupanda.',
+    en: 'Good planting conditions.',
+  },
+  {
+    high: 24,
+    low: 18,
+    condition: 'rain',
+    pop: 70,
+    sw: 'Mvua — ahirisha kunyunyizia.',
+    en: 'Rain — delay spraying.',
+  },
+  {
+    high: 23,
+    low: 17,
+    condition: 'rain',
+    pop: 60,
+    sw: 'Mvua kidogo — hakuna haja ya kumwagilia.',
+    en: 'Light rain — skip irrigation.',
+  },
+  {
+    high: 25,
+    low: 18,
+    condition: 'cloud',
+    pop: 30,
+    sw: 'Mawingu — kagua mazao.',
+    en: 'Overcast — scout the crops.',
+  },
+  {
+    high: 27,
+    low: 19,
+    condition: 'sun',
+    pop: 10,
+    sw: 'Jua — mwagilia asubuhi mapema.',
+    en: 'Sunny — irrigate early morning.',
+  },
 ];
 
 /** Five-day sample forecast starting from `now`. Deterministic for a given date. */

@@ -23,20 +23,20 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  ChevronLeft,
+  ChevronLeft as _ChevronLeft,
   Share2,
   ShieldCheck,
   Star,
   MapPin,
-  Calendar,
+  Calendar as _Calendar,
   Check,
   Plus,
   Minus,
-  MessageSquare,
+  MessageSquare as _MessageSquare,
   Phone,
   ArrowRight,
   X,
-  FileCheck2,
+  FileCheck2 as _FileCheck2,
   Tag,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -47,7 +47,7 @@ import { pushSokoOffer } from '../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import RemoteImage from '../../components/RemoteImage';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function SokoProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,9 +66,11 @@ export default function SokoProductDetailScreen() {
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [offerPrice, setOfferPrice] = useState(listing ? String(listing.pricePerUnit) : '80000');
   const [offerQty, setOfferQty] = useState(listing ? listing.minOrderQty : 5);
-  const [deliveryMethod, setDeliveryMethod] = useState<'pickup' | 'seller_delivery' | 'coop_depot'>('seller_delivery');
+  const [deliveryMethod, _setDeliveryMethod] = useState<
+    'pickup' | 'seller_delivery' | 'coop_depot'
+  >('seller_delivery');
   const [deliveryLoc, setDeliveryLoc] = useState('Dar es Salaam');
-  const [offerNotes, setOfferNotes] = useState('');
+  const [offerNotes, _setOfferNotes] = useState('');
 
   if (!listing) {
     return (
@@ -221,9 +223,7 @@ export default function SokoProductDetailScreen() {
 
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={[styles.sellerName, { color: colors.text }]}>
-                {listing.sellerName}
-              </Text>
+              <Text style={[styles.sellerName, { color: colors.text }]}>{listing.sellerName}</Text>
               {listing.isAgroIdVerified && listing.source !== 'sample' && (
                 <ShieldCheck size={16} color={colors.primary} />
               )}
@@ -254,9 +254,7 @@ export default function SokoProductDetailScreen() {
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
               <MapPin size={13} color={colors.textMute} />
-              <Text style={{ fontSize: 12, color: colors.textMute }}>
-                {listing.location}
-              </Text>
+              <Text style={{ fontSize: 12, color: colors.textMute }}>{listing.location}</Text>
             </View>
           </View>
 
@@ -374,9 +372,7 @@ export default function SokoProductDetailScreen() {
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   {language === 'sw' ? 'Toa Ofa Yako' : 'Submit Counter Offer'}
                 </Text>
-                <Text style={{ fontSize: 13, color: colors.textMute }}>
-                  {listing.titleSw}
-                </Text>
+                <Text style={{ fontSize: 13, color: colors.textMute }}>{listing.titleSw}</Text>
               </View>
 
               <TouchableOpacity
@@ -431,7 +427,9 @@ export default function SokoProductDetailScreen() {
               <View style={styles.modalInputSection}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={[styles.modalInputLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Bei Unayopendekeza kwa Gunia (TSh)' : 'Proposed Unit Price'}
+                    {language === 'sw'
+                      ? 'Bei Unayopendekeza kwa Gunia (TSh)'
+                      : 'Proposed Unit Price'}
                   </Text>
                   <Text style={{ fontSize: 12, color: colors.primary, fontWeight: '600' }}>
                     Bei ya Awali: TSh {listing.pricePerUnit.toLocaleString()}

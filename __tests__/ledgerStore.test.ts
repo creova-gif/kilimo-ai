@@ -549,9 +549,7 @@ describe('Kilimo Cooperative Ledger — Double-Entry Accounting Engine', () => {
         balances.MOBILE_MONEY_FLOAT +
         balances.BANK_SETTLEMENT_RECEIVABLE;
       const liabilities =
-        balances.FARMER_PAYABLE +
-        balances.CESS_PAYABLE +
-        balances.SOCIETY_COMMISSION_PAYABLE;
+        balances.FARMER_PAYABLE + balances.CESS_PAYABLE + balances.SOCIETY_COMMISSION_PAYABLE;
       const equity = balances.MEMBER_EQUITY;
       const expenses = balances.MNO_TRANSACTION_FEES + balances.ADVANCE_PAYOUT_EXPENSE;
 

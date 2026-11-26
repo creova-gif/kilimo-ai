@@ -138,7 +138,7 @@ export function useAgroAuth() {
         if (!mockAuthAllowed(__DEV__)) {
           throw new Error('Authentication is not configured');
         }
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_phone', phone);
         const { Alert } = require('react-native');
@@ -158,21 +158,21 @@ export function useAgroAuth() {
     }
   }, []);
   const signInWithEmail = useCallback(async (email: string) => {
-    if (__DEV__) console.log('[AgroAuth] signInWithEmail starting for:', email);
+    if (__DEV__) console.info('[AgroAuth] signInWithEmail starting for:', email);
     setLoading(true);
     try {
       if (!supabase) {
         if (!mockAuthAllowed(__DEV__)) {
           throw new Error('Authentication is not configured');
         }
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating email OTP send for:', email);
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating email OTP send for:', email);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_email', email);
         const { Alert } = require('react-native');
         Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('email'));
         return { success: true };
       }
-      if (__DEV__) console.log('[AgroAuth] Calling Supabase signInWithOtp for email...');
+      if (__DEV__) console.info('[AgroAuth] Calling Supabase signInWithOtp for email...');
       const { error } = await supabase.auth.signInWithOtp({
         email,
       });
@@ -201,7 +201,7 @@ export function useAgroAuth() {
             throw new Error('Authentication is not configured');
           }
           if (__DEV__)
-            console.log(
+            console.info(
               '[AgroAuth MOCK] Simulating OTP verification for:',
               normalized,
               'token:',

@@ -35,18 +35,18 @@ import {
   Layers,
   Calendar,
   DollarSign,
-  TrendingUp,
-  Percent,
+  TrendingUp as _TrendingUp,
+  Percent as _Percent,
   Copy,
   Check,
-  ChevronRight,
+  ChevronRight as _ChevronRight,
   Clock,
   Sprout,
   Scale,
   Lock,
-  ArrowRight,
-  Info,
-  Share2,
+  ArrowRight as _ArrowRight,
+  Info as _Info,
+  Share2 as _Share2,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -56,13 +56,13 @@ import {
   LOAN_PRODUCTS,
   LoanProductCategory,
   SupportedCrop,
-  LenderProfile,
-  LoanProductConfig,
+  LenderProfile as _LenderProfile,
+  LoanProductConfig as _LoanProductConfig,
   CooperativeOfftakerAgreement,
   UnderwritingResult,
   underwriteLoanApplication,
-  RepaymentSchedule,
-  CreditPassportToken,
+  RepaymentSchedule as _RepaymentSchedule,
+  CreditPassportToken as _CreditPassportToken,
 } from '../../lib/credit/saccoUnderwriter';
 import {
   FarmerCreditProfile,
@@ -106,18 +106,19 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
   language: propLanguage,
   testID = 'sacco-pre-qualification-modal',
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const storeLanguage = useKilimoStore((s) => s.language);
   const language = propLanguage || storeLanguage || 'en';
   const sw = language === 'sw';
 
   // State
   const [selectedLenderId, setSelectedLenderId] = useState<string>(initialLenderId);
-  const [selectedProduct, setSelectedProduct] = useState<LoanProductCategory>(initialProductCategory);
+  const [selectedProduct, setSelectedProduct] =
+    useState<LoanProductCategory>(initialProductCategory);
   const [requestedAmountTzs, setRequestedAmountTzs] = useState<number>(initialAmountTzs);
   const [selectedTenureMonths, setSelectedTenureMonths] = useState<number>(initialTenureMonths);
   const [underwritingResult, setUnderwritingResult] = useState<UnderwritingResult | null>(null);
-  const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
+  const [_isEvaluating, setIsEvaluating] = useState<boolean>(false);
   const [tokenCopied, setTokenCopied] = useState<boolean>(false);
 
   // Fallback / derived score
@@ -348,10 +349,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       testID={`lender-chip-${lender.id}`}
                       onPress={() => handleSelectLender(lender.id)}
                       activeOpacity={0.8}
-                      style={[
-                        styles.lenderCard,
-                        isSelected && styles.lenderCardSelected,
-                      ]}
+                      style={[styles.lenderCard, isSelected && styles.lenderCardSelected]}
                       accessibilityRole="button"
                       accessibilityLabel={lender.name}
                     >
@@ -380,10 +378,16 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       </View>
                       <View style={styles.lenderMetaRow}>
                         <Text style={styles.lenderMetaText}>
-                          APR: <Text style={styles.lenderMetaHighlight}>{lender.policy.baseAprPercentage}%</Text>
+                          APR:{' '}
+                          <Text style={styles.lenderMetaHighlight}>
+                            {lender.policy.baseAprPercentage}%
+                          </Text>
                         </Text>
                         <Text style={styles.lenderMetaText}>
-                          Max: <Text style={styles.lenderMetaHighlight}>{(lender.policy.maxTicketSizeTzs / 1_000_000).toFixed(1)}M</Text>
+                          Max:{' '}
+                          <Text style={styles.lenderMetaHighlight}>
+                            {(lender.policy.maxTicketSizeTzs / 1_000_000).toFixed(1)}M
+                          </Text>
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -436,10 +440,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         {isSelected && <CheckCircle2 size={16} color="#22d15a" />}
                       </View>
                       <Text
-                        style={[
-                          styles.productDesc,
-                          !isSupported && styles.productDescDisabled,
-                        ]}
+                        style={[styles.productDesc, !isSupported && styles.productDescDisabled]}
                         numberOfLines={2}
                       >
                         {prod.description}
@@ -449,7 +450,8 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                           {prod.minTenureMonths}-{prod.maxTenureMonths} {sw ? 'Miezi' : 'Months'}
                         </Text>
                         <Text style={styles.productLimitText}>
-                          {(prod.minAmountTzs / 1_000_000).toFixed(1)}M - {(prod.maxAmountTzs / 1_000_000).toFixed(1)}M TZS
+                          {(prod.minAmountTzs / 1_000_000).toFixed(1)}M -{' '}
+                          {(prod.maxAmountTzs / 1_000_000).toFixed(1)}M TZS
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -504,10 +506,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       key={chip.label}
                       testID={chip.testID}
                       onPress={() => handleSelectAmount(chip.value)}
-                      style={[
-                        styles.quickAmountChip,
-                        isSelected && styles.quickAmountChipSelected,
-                      ]}
+                      style={[styles.quickAmountChip, isSelected && styles.quickAmountChipSelected]}
                       accessibilityRole="button"
                       accessibilityLabel={`Chagua TZS ${chip.label}`}
                     >
@@ -545,19 +544,11 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                         setSelectedTenureMonths(months);
                       }}
-                      style={[
-                        styles.tenureChip,
-                        isSelected && styles.tenureChipSelected,
-                      ]}
+                      style={[styles.tenureChip, isSelected && styles.tenureChipSelected]}
                       accessibilityRole="button"
                       accessibilityLabel={`${months} miezi`}
                     >
-                      <Text
-                        style={[
-                          styles.tenureText,
-                          isSelected && styles.tenureTextSelected,
-                        ]}
-                      >
+                      <Text style={[styles.tenureText, isSelected && styles.tenureTextSelected]}>
                         {months} {sw ? 'Miezi' : 'Mos'}
                       </Text>
                     </TouchableOpacity>
@@ -677,46 +668,59 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                   underwritingResult.decision === 'APPROVED_CAPPED') && (
                   <View style={styles.termsGrid}>
                     <View style={styles.termBox}>
-                      <Text style={styles.termLabel}>{sw ? 'Kiasi Kilichoidhinishwa' : 'Approved Amount'}</Text>
+                      <Text style={styles.termLabel}>
+                        {sw ? 'Kiasi Kilichoidhinishwa' : 'Approved Amount'}
+                      </Text>
                       <Text testID="approved-amount-display" style={styles.termValueLarge}>
                         TZS {underwritingResult.approvedAmountTzs.toLocaleString()}
                       </Text>
                       {underwritingResult.decision === 'APPROVED_CAPPED' && (
                         <Text style={styles.termSubText}>
-                          {sw ? 'Ombi:' : 'Requested:'} TZS {underwritingResult.requestedAmountTzs.toLocaleString()}
+                          {sw ? 'Ombi:' : 'Requested:'} TZS{' '}
+                          {underwritingResult.requestedAmountTzs.toLocaleString()}
                         </Text>
                       )}
                     </View>
 
                     <View style={styles.termBox}>
-                      <Text style={styles.termLabel}>{sw ? 'Riba Maalumu (APR)' : 'Risk-Adjusted APR'}</Text>
+                      <Text style={styles.termLabel}>
+                        {sw ? 'Riba Maalumu (APR)' : 'Risk-Adjusted APR'}
+                      </Text>
                       <Text testID="applied-apr-display" style={styles.termValueLarge}>
                         {`${underwritingResult.appliedAprPercentage.toFixed(1)}%`}
                       </Text>
-                      <Text style={styles.termSubText}>
-                        {underwritingResult.lender.shortName}
-                      </Text>
+                      <Text style={styles.termSubText}>{underwritingResult.lender.shortName}</Text>
                     </View>
 
                     <View style={styles.termBox}>
-                      <Text style={styles.termLabel}>{sw ? 'Ada ya Usindikaji' : 'Processing Fee'}</Text>
+                      <Text style={styles.termLabel}>
+                        {sw ? 'Ada ya Usindikaji' : 'Processing Fee'}
+                      </Text>
                       <Text style={styles.termValueLarge}>
                         TZS {underwritingResult.processingFeeTzs.toLocaleString()}
                       </Text>
                       <Text style={styles.termSubText}>
-                        {underwritingResult.lender.policy.processingFeePercentage}% {sw ? 'ya mkopo' : 'origination'}
+                        {underwritingResult.lender.policy.processingFeePercentage}%{' '}
+                        {sw ? 'ya mkopo' : 'origination'}
                       </Text>
                     </View>
 
                     <View style={styles.termBox}>
-                      <Text style={styles.termLabel}>{sw ? 'Muda wa Mkopo' : 'Tenure Duration'}</Text>
+                      <Text style={styles.termLabel}>
+                        {sw ? 'Muda wa Mkopo' : 'Tenure Duration'}
+                      </Text>
                       <Text style={styles.termValueLarge}>
                         {underwritingResult.tenureMonths} {sw ? 'Miezi' : 'Months'}
                       </Text>
                       <Text style={styles.termSubText}>
-                        {underwritingResult.product.repaymentStructure === 'HARVEST_BULLET_DEDUCTION'
-                          ? (sw ? 'Makato ya Mavuno' : 'Harvest Deduction')
-                          : (sw ? 'Msimu 2/Mwaka' : 'Biannual Split')}
+                        {underwritingResult.product.repaymentStructure ===
+                        'HARVEST_BULLET_DEDUCTION'
+                          ? sw
+                            ? 'Makato ya Mavuno'
+                            : 'Harvest Deduction'
+                          : sw
+                            ? 'Msimu 2/Mwaka'
+                            : 'Biannual Split'}
                       </Text>
                     </View>
                   </View>
@@ -728,11 +732,13 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                     <Scale size={18} color="#22d15a" />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.dprTitle}>
-                        {sw ? 'Uwiano wa Madeni na Uzalishaji (DPR)' : 'Debt-to-Production Ratio (DPR)'}
+                        {sw
+                          ? 'Uwiano wa Madeni na Uzalishaji (DPR)'
+                          : 'Debt-to-Production Ratio (DPR)'}
                       </Text>
                       <Text style={styles.dprSub}>
-                        {underwritingResult.dprEvaluation.verifiedAcreage} {sw ? 'Ekari za' : 'Acres of'}{' '}
-                        {underwritingResult.dprEvaluation.crop}
+                        {underwritingResult.dprEvaluation.verifiedAcreage}{' '}
+                        {sw ? 'Ekari za' : 'Acres of'} {underwritingResult.dprEvaluation.crop}
                       </Text>
                     </View>
                     <View
@@ -750,29 +756,40 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                     >
                       <Text style={styles.dprStatusText}>
                         {underwritingResult.dprEvaluation.isWithinDprLimit
-                          ? (sw ? '≤ 30% KIKOMO' : 'SAFE ≤ 30%')
-                          : (sw ? '> 30% KIMEZIDI' : 'CAPPED')}
+                          ? sw
+                            ? '≤ 30% KIKOMO'
+                            : 'SAFE ≤ 30%'
+                          : sw
+                            ? '> 30% KIMEZIDI'
+                            : 'CAPPED'}
                       </Text>
                     </View>
                   </View>
 
                   <View style={styles.dprMetricsRow}>
                     <View style={styles.dprMetricCol}>
-                      <Text style={styles.dprMetricLabel}>{sw ? 'Makadirio ya Mapato' : 'Projected Crop Rev'}</Text>
+                      <Text style={styles.dprMetricLabel}>
+                        {sw ? 'Makadirio ya Mapato' : 'Projected Crop Rev'}
+                      </Text>
                       <Text style={styles.dprMetricValue}>
-                        TZS {underwritingResult.dprEvaluation.projectedGrossRevenueTzs.toLocaleString()}
+                        TZS{' '}
+                        {underwritingResult.dprEvaluation.projectedGrossRevenueTzs.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.dprDivider} />
                     <View style={styles.dprMetricCol}>
-                      <Text style={styles.dprMetricLabel}>{sw ? 'Kiwango Salama (30%)' : 'Max Safe Debt (30%)'}</Text>
+                      <Text style={styles.dprMetricLabel}>
+                        {sw ? 'Kiwango Salama (30%)' : 'Max Safe Debt (30%)'}
+                      </Text>
                       <Text style={styles.dprMetricValueHighlight}>
                         TZS {underwritingResult.dprEvaluation.maxAllowableDebtTzs.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.dprDivider} />
                     <View style={styles.dprMetricCol}>
-                      <Text style={styles.dprMetricLabel}>{sw ? 'Uwiano Halisi' : 'DPR Ratio'}</Text>
+                      <Text style={styles.dprMetricLabel}>
+                        {sw ? 'Uwiano Halisi' : 'DPR Ratio'}
+                      </Text>
                       <Text style={styles.dprMetricValue}>
                         {Number.isFinite(underwritingResult.dprEvaluation.dprRatio)
                           ? `${(underwritingResult.dprEvaluation.dprRatio * 100).toFixed(1)}%`
@@ -789,7 +806,9 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       <Sprout size={18} color="#22d15a" />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.scheduleTitle}>
-                          {sw ? 'Ratiba ya Makato ya Mavuno Kiwandani' : 'Off-taker Seasonal Repayment Schedule'}
+                          {sw
+                            ? 'Ratiba ya Makato ya Mavuno Kiwandani'
+                            : 'Off-taker Seasonal Repayment Schedule'}
                         </Text>
                         <Text style={styles.scheduleSub}>
                           {sw
@@ -802,21 +821,30 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                     {/* Schedule Overview Chips */}
                     <View style={styles.scheduleSummaryRow}>
                       <View style={styles.scheduleSummaryChip}>
-                        <Text style={styles.scheduleSummaryLabel}>{sw ? 'Kipindi cha Ukuaji' : 'Vegetative Grace'}</Text>
+                        <Text style={styles.scheduleSummaryLabel}>
+                          {sw ? 'Kipindi cha Ukuaji' : 'Vegetative Grace'}
+                        </Text>
                         <Text style={styles.scheduleSummaryValue}>
-                          {underwritingResult.repaymentSchedule.gracePeriodMonths} {sw ? 'Miezi (0 TZS)' : 'Mos (0 TZS)'}
+                          {underwritingResult.repaymentSchedule.gracePeriodMonths}{' '}
+                          {sw ? 'Miezi (0 TZS)' : 'Mos (0 TZS)'}
                         </Text>
                       </View>
                       <View style={styles.scheduleSummaryChip}>
-                        <Text style={styles.scheduleSummaryLabel}>{sw ? 'Miezi ya Makato' : 'Harvest Deductions'}</Text>
+                        <Text style={styles.scheduleSummaryLabel}>
+                          {sw ? 'Miezi ya Makato' : 'Harvest Deductions'}
+                        </Text>
                         <Text style={styles.scheduleSummaryValue}>
-                          {underwritingResult.repaymentSchedule.activeHarvestDeductionMonths} {sw ? 'Miezi' : 'Mos'}
+                          {underwritingResult.repaymentSchedule.activeHarvestDeductionMonths}{' '}
+                          {sw ? 'Miezi' : 'Mos'}
                         </Text>
                       </View>
                       <View style={styles.scheduleSummaryChip}>
-                        <Text style={styles.scheduleSummaryLabel}>{sw ? 'Jumla ya Marejesho' : 'Total Repayment'}</Text>
+                        <Text style={styles.scheduleSummaryLabel}>
+                          {sw ? 'Jumla ya Marejesho' : 'Total Repayment'}
+                        </Text>
                         <Text style={styles.scheduleSummaryValueHighlight}>
-                          TZS {underwritingResult.repaymentSchedule.totalRepaymentTzs.toLocaleString()}
+                          TZS{' '}
+                          {underwritingResult.repaymentSchedule.totalRepaymentTzs.toLocaleString()}
                         </Text>
                       </View>
                     </View>
@@ -829,15 +857,12 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                           <View
                             key={inst.installmentNumber}
                             testID={`installment-row-${inst.installmentNumber}`}
-                            style={[
-                              styles.installmentRow,
-                              isGrace && styles.installmentRowGrace,
-                            ]}
+                            style={[styles.installmentRow, isGrace && styles.installmentRowGrace]}
                           >
                             <View style={styles.instMonthBox}>
                               <Text style={styles.instMonthNumber}>M{inst.month}</Text>
                               <Text style={styles.instMonthType}>
-                                {isGrace ? (sw ? 'Ukuaji' : 'Grace') : (sw ? 'Mavuno' : 'Harvest')}
+                                {isGrace ? (sw ? 'Ukuaji' : 'Grace') : sw ? 'Mavuno' : 'Harvest'}
                               </Text>
                             </View>
 
@@ -847,7 +872,8 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                                   TZS {inst.scheduledDeductionTzs.toLocaleString()}
                                 </Text>
                                 <Text style={styles.instRemainingBalance}>
-                                  {sw ? 'Baki:' : 'Bal:'} TZS {inst.remainingBalanceTzs.toLocaleString()}
+                                  {sw ? 'Baki:' : 'Bal:'} TZS{' '}
+                                  {inst.remainingBalanceTzs.toLocaleString()}
                                 </Text>
                               </View>
                               <Text style={styles.instNotesText} numberOfLines={1}>
@@ -868,7 +894,9 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       <ShieldCheck size={20} color="#22d15a" />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.tokenCardTitle}>
-                          {sw ? 'Tokeni ya Pasipoti ya Mkopo (SHA-256)' : 'Agro-ID Credit Passport Token'}
+                          {sw
+                            ? 'Tokeni ya Pasipoti ya Mkopo (SHA-256)'
+                            : 'Agro-ID Credit Passport Token'}
                         </Text>
                         <Text style={styles.tokenCardSub}>
                           {sw
@@ -913,10 +941,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         handleCopyToken(underwritingResult.creditPassportToken!.tokenString)
                       }
                       activeOpacity={0.8}
-                      style={[
-                        styles.copyTokenBtn,
-                        tokenCopied && styles.copyTokenBtnCopied,
-                      ]}
+                      style={[styles.copyTokenBtn, tokenCopied && styles.copyTokenBtnCopied]}
                       accessibilityRole="button"
                       accessibilityLabel="Nakili Tokeni ya Mkopo"
                     >
@@ -931,7 +956,9 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         <>
                           <Copy size={16} color="#22d15a" />
                           <Text style={styles.copyTokenBtnText}>
-                            {sw ? 'Nakili Tokeni ya Pasipoti ya Mkopo' : 'Copy Sealed Credit Passport Token'}
+                            {sw
+                              ? 'Nakili Tokeni ya Pasipoti ya Mkopo'
+                              : 'Copy Sealed Credit Passport Token'}
                           </Text>
                         </>
                       )}

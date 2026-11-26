@@ -109,7 +109,11 @@ describe('Mobile Precision Agronomy & VRA Suite', () => {
     it('renders block title, acidic pH status, and lime requirement alert when pH < 5.3', () => {
       const onShareMock = jest.fn();
 
-      const { getByTestId, getByText, queryByTestId } = render(
+      const {
+        getByTestId,
+        getByText: _getByText,
+        queryByTestId,
+      } = render(
         <VraPrescriptionCard
           blockName="Block A · SL28 Arabica"
           soilPh={4.8}
@@ -173,9 +177,11 @@ describe('Mobile Precision Agronomy & VRA Suite', () => {
   // ─── 4. PrecisionAgronomyScreen Route & Block Switching ─────────────────────
   describe('PrecisionAgronomyScreen Route', () => {
     it('renders block selector and updates prescription when switching blocks', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
-        <PrecisionAgronomyScreen />
-      );
+      const {
+        getByTestId,
+        getByText: _getByText,
+        queryByTestId,
+      } = render(<PrecisionAgronomyScreen />);
 
       expect(getByTestId('precision-vra-screen')).toBeTruthy();
       expect(getByTestId('block-tab-block_a')).toBeTruthy();

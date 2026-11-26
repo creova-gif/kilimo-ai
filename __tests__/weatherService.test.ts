@@ -1,9 +1,4 @@
-import {
-  fetchCurrent,
-  fetchForecast,
-  weatherConfigured,
-  WeatherError,
-} from '../lib/weather';
+import { fetchCurrent, fetchForecast, weatherConfigured, WeatherError } from '../lib/weather';
 
 describe('Weather Service (lib/weather.ts)', () => {
   const originalEnv = process.env.EXPO_PUBLIC_OPENWEATHER_API_KEY;

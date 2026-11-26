@@ -14,22 +14,22 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
-  Platform,
-  Dimensions,
+  ScrollView as _ScrollView,
+  Platform as _Platform,
+  Dimensions as _Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   FileText,
-  ShieldCheck,
-  Award,
-  TrendingUp,
-  Scale,
-  DollarSign,
+  ShieldCheck as _ShieldCheck,
+  Award as _Award,
+  TrendingUp as _TrendingUp,
+  Scale as _Scale,
+  DollarSign as _DollarSign,
   ChevronRight,
-  Sparkles,
-  QrCode,
-  Layers,
+  Sparkles as _Sparkles,
+  QrCode as _QrCode,
+  Layers as _Layers,
   CheckCircle2,
   Lock,
   Building2,
@@ -42,25 +42,20 @@ import PageScaffold from '../../components/PageScaffold';
 import { AgroIdPassportCard } from '../../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../../components/waybill/WaybillVerificationModal';
 import { SaccoPreQualificationModal } from '../../components/agroid/SaccoPreQualificationModal';
-import {
-  calculateAgroIdScore,
-  getDefaultCreditProfile,
-} from '../../lib/agroid/scoreEngine';
+import { calculateAgroIdScore, getDefaultCreditProfile } from '../../lib/agroid/scoreEngine';
 import {
   WaybillPayload,
   SignedWaybill,
   signWaybill,
-  canonicalizePayload,
+  canonicalizePayload as _canonicalizePayload,
 } from '../../lib/crypto/waybillSigner';
 
-const DEMO_DISPATCHER_PRIVKEY =
-  '01da8793c8c126778fcb1830bd11ab1521945e3fb58642e6a9ae31dd7765a2dd';
-const DEMO_DISPATCHER_PUBKEY =
-  '8856269a420582f9ed2afcb605772f6e4bc9be14ce1a2a06e4a461a4100c3b42';
+const DEMO_DISPATCHER_PRIVKEY = '01da8793c8c126778fcb1830bd11ab1521945e3fb58642e6a9ae31dd7765a2dd';
+const DEMO_DISPATCHER_PUBKEY = '8856269a420582f9ed2afcb605772f6e4bc9be14ce1a2a06e4a461a4100c3b42';
 
 export default function AgroIdScreen() {
-  const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const _router = useRouter();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmerPersona = useKilimoStore((s) => s.farmerPersona);
@@ -164,9 +159,7 @@ export default function AgroIdScreen() {
     <PageScaffold
       title={sw ? 'Pasipoti ya Agro-ID' : 'Agro-ID Credit Passport'}
       subtitle={
-        sw
-          ? 'Leja ya Mikopo & Waybill za Kidijitali'
-          : 'Underwriting Passport & Digital Waybills'
+        sw ? 'Leja ya Mikopo & Waybill za Kidijitali' : 'Underwriting Passport & Digital Waybills'
       }
       badge="ED25519 VERIFIED"
     >
@@ -291,24 +284,28 @@ export default function AgroIdScreen() {
                     </View>
                     <View style={styles.disbursedChip}>
                       <CheckCircle2 size={11} color="#041C0B" />
-                      <Text style={styles.disbursedChipText}>
-                        {sw ? 'IMELIPWA' : 'DISBURSED'}
-                      </Text>
+                      <Text style={styles.disbursedChipText}>{sw ? 'IMELIPWA' : 'DISBURSED'}</Text>
                     </View>
                   </View>
 
                   {/* Weights & Yield Breakdown */}
                   <View style={styles.waybillMetricsRow}>
                     <View style={styles.waybillMetricBox}>
-                      <Text style={styles.metricLabelSmall}>{sw ? 'Uzito Halisi' : 'Net Weight'}</Text>
+                      <Text style={styles.metricLabelSmall}>
+                        {sw ? 'Uzito Halisi' : 'Net Weight'}
+                      </Text>
                       <Text style={styles.metricValueLarge}>{netWeight.toLocaleString()} kg</Text>
                     </View>
 
                     <View style={styles.metricDivider} />
 
                     <View style={styles.waybillMetricBox}>
-                      <Text style={styles.metricLabelSmall}>{sw ? 'Parchment (5.5x)' : 'Parchment Yield'}</Text>
-                      <Text style={styles.metricValueLarge}>{parchmentEquivalent.toLocaleString()} kg</Text>
+                      <Text style={styles.metricLabelSmall}>
+                        {sw ? 'Parchment (5.5x)' : 'Parchment Yield'}
+                      </Text>
+                      <Text style={styles.metricValueLarge}>
+                        {parchmentEquivalent.toLocaleString()} kg
+                      </Text>
                     </View>
 
                     <View style={styles.metricDivider} />

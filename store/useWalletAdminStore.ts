@@ -84,7 +84,7 @@ export interface Member {
 // payouts.tsx, transactions.tsx) already has an honest empty state for
 // zero members/transactions/payouts.
 const now = () => new Date().toISOString();
-const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+const _daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 
 // ─── Store interface ─────────────────────────────────────────────────────────
 

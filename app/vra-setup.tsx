@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Share } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Dimensions,
+  Share,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Droplets, Target, Combine, Check, ShieldAlert } from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
@@ -11,7 +19,7 @@ import Animated from 'react-native-reanimated';
 import Slider from '@react-native-community/slider';
 import { generateVraPrescription, GridSample } from '../lib/precision/vraEngine';
 
-const { width: SW } = Dimensions.get('window');
+const { width: _SW } = Dimensions.get('window');
 
 const INPUT_TYPES = [
   { id: 'fertilizer', labelEn: 'Fertilizer', labelSw: 'Mbolea', icon: Target },
@@ -22,7 +30,7 @@ const INPUT_TYPES = [
 export default function VRASetupScreen() {
   const { zoneId } = useLocalSearchParams();
   const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const addNotification = useKilimoStore((s) => s.addNotification);
 

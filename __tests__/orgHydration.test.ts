@@ -41,7 +41,6 @@ jest.mock('../lib/supabase', () => {
   };
 });
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { __mocks } = jest.requireMock('../lib/supabase') as {
   __mocks: { membershipsEq: jest.Mock; orgsIn: jest.Mock; authGetUser: jest.Mock };
 };

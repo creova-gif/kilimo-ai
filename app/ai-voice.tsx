@@ -37,7 +37,7 @@ import Animated, {
   Easing,
   FadeInDown,
   FadeInUp,
-  interpolate,
+  interpolate as _interpolate,
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -181,7 +181,7 @@ function WaveBar({ index, active }: { index: number; active: boolean }) {
 }
 
 // ─── Idle orb inner shimmer ───────────────────────────────────────────────────
-function OrbShimmer({ colors, isDark }: { colors: any; isDark: boolean }) {
+function OrbShimmer({ colors: _colors, isDark: _isDark }: { colors: any; isDark: boolean }) {
   const rotate = useSharedValue(0);
   useEffect(() => {
     rotate.value = withRepeat(withTiming(1, { duration: 8000, easing: Easing.linear }), -1, false);
@@ -205,7 +205,15 @@ function OrbShimmer({ colors, isDark }: { colors: any; isDark: boolean }) {
 }
 
 // ─── Message bubble ───────────────────────────────────────────────────────────
-function MessageBubble({ m, colors, isDark }: { m: Message; colors: any; isDark: boolean }) {
+function MessageBubble({
+  m,
+  colors,
+  isDark: _isDark,
+}: {
+  m: Message;
+  colors: any;
+  isDark: boolean;
+}) {
   if (m.role === 'user') {
     return (
       <Animated.View entering={FadeInDown.springify().damping(18)} style={S.msgUserRow}>
@@ -341,7 +349,10 @@ export default function AiVoiceScreen() {
     await voiceModelOrchestrator.downloadOnDemandPack('SW_SPEECH_WHISPER_TINY_INT8');
     setWhisperPackReady(true);
     addNotification({
-      title: language === 'sw' ? 'Whisper-Tiny INT8 (Kiswahili) Tayari' : 'Whisper-Tiny INT8 (Swahili) Active',
+      title:
+        language === 'sw'
+          ? 'Whisper-Tiny INT8 (Kiswahili) Tayari'
+          : 'Whisper-Tiny INT8 (Swahili) Active',
       body:
         language === 'sw'
           ? 'Kifurushi cha sauti cha Kiswahili (24.5 MB INT8) kimewashwa kwa matumizi ya nje ya mtandao.'
@@ -393,7 +404,9 @@ export default function AiVoiceScreen() {
       }
       appendExchange(
         question,
-        aiConfigured() ? answer : `${answer}\n\n${language === 'sw' ? '(Hali ya Onyesho)' : '(Demo Mode)'}`
+        aiConfigured()
+          ? answer
+          : `${answer}\n\n${language === 'sw' ? '(Hali ya Onyesho)' : '(Demo Mode)'}`
       );
     } catch (err) {
       const e = err as AIError;
@@ -444,7 +457,8 @@ export default function AiVoiceScreen() {
     } catch {
       addNotification({
         title: 'Sauti AI',
-        body: language === 'sw' ? 'Kipaza sauti hakikuanzishwa.' : 'Could not start the microphone.',
+        body:
+          language === 'sw' ? 'Kipaza sauti hakikuanzishwa.' : 'Could not start the microphone.',
         type: 'warning',
       });
       setVoiceState('IDLE');
@@ -649,17 +663,13 @@ export default function AiVoiceScreen() {
             ]}
             accessibilityRole="button"
             accessibilityLabel={
-              language === 'sw'
-                ? 'Utambuzi wa Wadudu Nje ya Mtandao'
-                : 'Offline Pest Diagnosis'
+              language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'
             }
           >
             <View style={S.offlineBtnLeft}>
               <Bug size={14} color={PRIMARY} />
               <Text style={[S.offlineBtnText, { color: colors.text }]}>
-                {language === 'sw'
-                  ? 'Utambuzi wa Wadudu Nje ya Mtandao'
-                  : 'Offline Pest Diagnosis'}
+                {language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'}
               </Text>
             </View>
             <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>

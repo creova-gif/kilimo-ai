@@ -17,25 +17,19 @@
  */
 
 import React, { useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import {
   ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   UploadCloud,
   TrendingUp,
-  RefreshCw,
+  RefreshCw as _RefreshCw,
   Scale,
   FileCheck,
   RotateCcw,
   Flag,
-  ArrowRight,
+  ArrowRight as _ArrowRight,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -82,10 +76,7 @@ export interface DiscrepancyItem {
 export interface ReconciliationReviewCardProps {
   reconciliationReport: ReconciliationReportMetrics;
   discrepancies: DiscrepancyItem[];
-  onResolveDiscrepancy: (
-    discrepancyId: string,
-    resolution: DiscrepancyResolution
-  ) => void;
+  onResolveDiscrepancy: (discrepancyId: string, resolution: DiscrepancyResolution) => void;
   onUploadStatement?: () => void;
   testID?: string;
 }
@@ -129,7 +120,10 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
     if (isFloatCritical) {
       return 'Critical Float < 50k KES';
     }
-    if (reconciliationReport.floatStatus === 'ADEQUATE' || reconciliationReport.floatStatus === 'HEALTHY') {
+    if (
+      reconciliationReport.floatStatus === 'ADEQUATE' ||
+      reconciliationReport.floatStatus === 'HEALTHY'
+    ) {
       return 'Adequate';
     }
     return reconciliationReport.floatStatus || 'Adequate';
@@ -141,16 +135,13 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
         style === 'heavy'
           ? Haptics.ImpactFeedbackStyle.Heavy
           : style === 'medium'
-          ? Haptics.ImpactFeedbackStyle.Medium
-          : Haptics.ImpactFeedbackStyle.Light;
+            ? Haptics.ImpactFeedbackStyle.Medium
+            : Haptics.ImpactFeedbackStyle.Light;
       void Haptics.impactAsync(feedback);
     }
   };
 
-  const handleAction = (
-    itemId: string,
-    resolution: DiscrepancyResolution
-  ) => {
+  const handleAction = (itemId: string, resolution: DiscrepancyResolution) => {
     triggerHaptic(resolution === 'FLAG_FOR_AUDIT' ? 'heavy' : 'medium');
     onResolveDiscrepancy(itemId, resolution);
   };
@@ -167,9 +158,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
               <Text style={styles.reconciledPillText}>Telco Verified</Text>
             </View>
           </View>
-          <Text style={styles.cardSubTitle}>
-            Weighbridge Intake vs. M-Pesa B2C Bank Dispatches
-          </Text>
+          <Text style={styles.cardSubTitle}>Weighbridge Intake vs. M-Pesa B2C Bank Dispatches</Text>
         </View>
 
         {onUploadStatement && (
@@ -290,9 +279,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
               <Text style={styles.countBadgeText}>{discrepancies.length}</Text>
             </View>
           </View>
-          <Text style={styles.sectionSubText}>
-            Audit trail & instant settlement adjustments
-          </Text>
+          <Text style={styles.sectionSubText}>Audit trail & instant settlement adjustments</Text>
         </View>
 
         {discrepancies.length === 0 ? (
@@ -321,10 +308,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
                 <View
                   key={itemId}
                   testID={`discrepancy-item-${itemId}`}
-                  style={[
-                    styles.discrepancyCard,
-                    isResolved && styles.discrepancyCardResolved,
-                  ]}
+                  style={[styles.discrepancyCard, isResolved && styles.discrepancyCardResolved]}
                 >
                   {/* Top Row: Ticket Number & Status Pill */}
                   <View style={styles.itemTopRow}>

@@ -12,8 +12,8 @@
  */
 
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { Share, Platform } from 'react-native';
+import { render, fireEvent, waitFor as _waitFor } from '@testing-library/react-native';
+import { Share, Platform as _Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -35,7 +35,7 @@ jest.mock('expo-router', () => ({
 import {
   EscrowSettlementDispatchModal,
   computeWireIntegrityHash,
-  BANK_ROUTING_CHOICES,
+  BANK_ROUTING_CHOICES as _BANK_ROUTING_CHOICES,
   CombinedBankSettlementInstruction,
 } from '../components/escrow/EscrowSettlementDispatchModal';
 import EnterpriseContractsScreen from '../app/enterprise/contracts';
@@ -86,7 +86,9 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
     jest.clearAllMocks();
     useEnterpriseStore.getState().resetToDefaults();
     useKilimoStore.setState({ language: 'sw' });
-    jest.spyOn(Share, 'share').mockImplementation(jest.fn().mockResolvedValue({ action: 'sharedAction' }));
+    jest
+      .spyOn(Share, 'share')
+      .mockImplementation(jest.fn().mockResolvedValue({ action: 'sharedAction' }));
   });
 
   // =========================================================================
@@ -130,7 +132,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
   // =========================================================================
   describe('Financial Settlement Ledger & 1.5% Fee Calculation', () => {
     it('calculates 1.5% fee and net co-op payout accurately for 5,400,000 TZS contract', () => {
-      const { getByTestId, getByText } = render(
+      const { getByTestId, getByText: _getByText } = render(
         <EscrowSettlementDispatchModal
           visible={true}
           onClose={jest.fn()}
@@ -211,7 +213,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
     });
 
     it('allows switching from Stanbic to KCB Bank Kenya', () => {
-      const { getByTestId, getByText } = render(
+      const { getByTestId, getByText: _getByText } = render(
         <EscrowSettlementDispatchModal
           visible={true}
           onClose={jest.fn()}
@@ -261,7 +263,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
       const idempBox = getByTestId('idempotency-key-preview');
       expect(idempBox).toBeTruthy();
 
-      const expectedKey = `wire_idemp_escrow_cff_2026_093_wb_01j8a2k4m9p3q7r`;
+      const _expectedKey = `wire_idemp_escrow_cff_2026_093_wb_01j8a2k4m9p3q7r`;
       expect(idempBox.props.children).toBeDefined();
     });
 
@@ -286,7 +288,11 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
     it('dispatches wire instruction, triggers haptics, invokes callback, and displays signed receipt', async () => {
       const dispatchCallback = jest.fn();
 
-      const { getByTestId, findByTestId, queryByTestId } = render(
+      const {
+        getByTestId,
+        findByTestId,
+        queryByTestId: _queryByTestId,
+      } = render(
         <EscrowSettlementDispatchModal
           visible={true}
           onClose={jest.fn()}
@@ -379,7 +385,9 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
       );
 
       expect(getByText('Maagizo ya Malipo ya Benki')).toBeTruthy();
-      expect(getByText(/Trustee Bank Protected \(Fedha Ziko Kwenye Akaunti ya Amana ya Benki\)/i)).toBeTruthy();
+      expect(
+        getByText(/Trustee Bank Protected \(Fedha Ziko Kwenye Akaunti ya Amana ya Benki\)/i)
+      ).toBeTruthy();
       expect(getAllByText(/Tengeneza Maagizo ya Malipo/i).length).toBeGreaterThan(0);
     });
 

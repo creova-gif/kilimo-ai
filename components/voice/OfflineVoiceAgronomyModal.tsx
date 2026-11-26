@@ -18,8 +18,8 @@ import {
   TouchableOpacity,
   Modal,
   ScrollView,
-  Platform,
-  ActivityIndicator,
+  Platform as _Platform,
+  ActivityIndicator as _ActivityIndicator,
 } from 'react-native';
 import {
   Bug,
@@ -30,7 +30,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   AlertOctagon,
-  ShieldAlert,
+  ShieldAlert as _ShieldAlert,
   ShieldCheck,
   Leaf,
   FlaskConical,
@@ -38,15 +38,15 @@ import {
   UserCheck,
   X,
   ChevronRight,
-  Info,
-  Sparkles,
+  Info as _Info,
+  Sparkles as _Sparkles,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   StapleCrop,
-  PlantPart,
+  PlantPart as _PlantPart,
   DecisionNode,
   DecisionOption,
   EvaluationResult,
@@ -54,7 +54,7 @@ import {
   DecisionTreeSession,
   generateOfflineDecisionCard,
   getVoicePrompt,
-  VOICE_PROMPT_CATALOG,
+  VOICE_PROMPT_CATALOG as _VOICE_PROMPT_CATALOG,
 } from '../../lib/agro/voiceDecisionTree';
 
 export interface OfflineVoiceAgronomyModalProps {
@@ -90,7 +90,7 @@ export function OfflineVoiceAgronomyModal({
   initialCropId,
   testID = 'offline-voice-modal',
 }: OfflineVoiceAgronomyModalProps) {
-  const { colors, isDark, spacing, radius, shadows } = useTheme();
+  const { colors, isDark, spacing: _spacing, radius: _radius, shadows: _shadows } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const sw = language === 'sw';
 
@@ -103,8 +103,12 @@ export function OfflineVoiceAgronomyModal({
   }, [initialCropId]);
 
   const [selectedCrop, setSelectedCrop] = useState<StapleCrop>(defaultCrop);
-  const [session, setSession] = useState<DecisionTreeSession>(() => new DecisionTreeSession(defaultCrop));
-  const [currentNode, setCurrentNode] = useState<DecisionNode | null>(() => session.getCurrentNode());
+  const [session, setSession] = useState<DecisionTreeSession>(
+    () => new DecisionTreeSession(defaultCrop)
+  );
+  const [currentNode, setCurrentNode] = useState<DecisionNode | null>(() =>
+    session.getCurrentNode()
+  );
   const [decisionCard, setDecisionCard] = useState<OfflineDecisionCard | null>(null);
   const [activeAudioPromptId, setActiveAudioPromptId] = useState<string | null>(null);
   const audioTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -150,9 +154,12 @@ export function OfflineVoiceAgronomyModal({
 
     if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
     setActiveAudioPromptId(promptId);
-    audioTimerRef.current = setTimeout(() => {
-      setActiveAudioPromptId(null);
-    }, Math.min(durationSec * 1000, 4500));
+    audioTimerRef.current = setTimeout(
+      () => {
+        setActiveAudioPromptId(null);
+      },
+      Math.min(durationSec * 1000, 4500)
+    );
   };
 
   // Handle answering option
@@ -299,16 +306,17 @@ export function OfflineVoiceAgronomyModal({
                 </View>
               </View>
               <Text style={[S.headerTitle, { color: colors.text }]}>
-                {sw
-                  ? 'Utambuzi wa Wadudu Nje ya Mtandao'
-                  : 'Offline Voice Agronomy Decision Tree'}
+                {sw ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Voice Agronomy Decision Tree'}
               </Text>
             </View>
 
             <TouchableOpacity
               testID="close-offline-modal-btn"
               onPress={onClose}
-              style={[S.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }]}
+              style={[
+                S.closeBtn,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+              ]}
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Funga Dirisha' : 'Close Modal'}
             >
@@ -350,12 +358,7 @@ export function OfflineVoiceAgronomyModal({
                     accessibilityLabel={sw ? c.nameSw : c.nameEn}
                   >
                     <Text style={S.cropIcon}>{c.icon}</Text>
-                    <Text
-                      style={[
-                        S.cropPillText,
-                        { color: isSelected ? '#FFFFFF' : colors.text },
-                      ]}
-                    >
+                    <Text style={[S.cropPillText, { color: isSelected ? '#FFFFFF' : colors.text }]}>
                       {sw ? c.nameSw : c.nameEn}
                     </Text>
                   </TouchableOpacity>
@@ -468,8 +471,7 @@ export function OfflineVoiceAgronomyModal({
                         S.audioPlayCardBtn,
                         {
                           backgroundColor:
-                            activeAudioPromptId ===
-                            decisionCard.audioPlayerPayload.audioPromptId
+                            activeAudioPromptId === decisionCard.audioPlayerPayload.audioPromptId
                               ? colors.primary
                               : `${colors.primary}15`,
                           borderColor: colors.primary,
@@ -478,8 +480,7 @@ export function OfflineVoiceAgronomyModal({
                       accessibilityRole="button"
                       accessibilityLabel="Sikiliza Maelekezo ya Sauti"
                     >
-                      {activeAudioPromptId ===
-                      decisionCard.audioPlayerPayload.audioPromptId ? (
+                      {activeAudioPromptId === decisionCard.audioPlayerPayload.audioPromptId ? (
                         <VolumeX size={18} color="#FFFFFF" />
                       ) : (
                         <Volume2 size={18} color={colors.primary} />
@@ -497,8 +498,7 @@ export function OfflineVoiceAgronomyModal({
                             },
                           ]}
                         >
-                          {activeAudioPromptId ===
-                          decisionCard.audioPlayerPayload.audioPromptId
+                          {activeAudioPromptId === decisionCard.audioPlayerPayload.audioPromptId
                             ? sw
                               ? 'Inacheza Maelekezo ya Sauti...'
                               : 'Playing Voice Instructions...'
@@ -534,17 +534,14 @@ export function OfflineVoiceAgronomyModal({
                         {sw ? 'Hatua za Haraka Kwenye Shamba' : 'Immediate Field Action Checklist'}
                       </Text>
                     </View>
-                    {(sw
-                      ? decisionCard.actionChecklistSw
-                      : decisionCard.actionChecklistEn
-                    ).map((action, idx) => (
-                      <View key={idx} style={S.actionRow}>
-                        <View style={[S.actionDot, { backgroundColor: colors.primary }]} />
-                        <Text style={[S.actionText, { color: colors.text }]}>
-                          {action}
-                        </Text>
-                      </View>
-                    ))}
+                    {(sw ? decisionCard.actionChecklistSw : decisionCard.actionChecklistEn).map(
+                      (action, idx) => (
+                        <View key={idx} style={S.actionRow}>
+                          <View style={[S.actionDot, { backgroundColor: colors.primary }]} />
+                          <Text style={[S.actionText, { color: colors.text }]}>{action}</Text>
+                        </View>
+                      )
+                    )}
                   </View>
                 )}
 
@@ -564,7 +561,9 @@ export function OfflineVoiceAgronomyModal({
                   <View style={S.sectionHeadingRow}>
                     <Leaf size={16} color={COLORS.success} />
                     <Text style={[S.sectionHeadingTitle, { color: COLORS.success }]}>
-                      {sw ? 'Tiba ya Asili / Isiyo na Sumu (Organic Control)' : 'Organic & Biological Remedies'}
+                      {sw
+                        ? 'Tiba ya Asili / Isiyo na Sumu (Organic Control)'
+                        : 'Organic & Biological Remedies'}
                     </Text>
                   </View>
                   <Text style={[S.remedyBodyText, { color: colors.text }]}>
@@ -609,18 +608,14 @@ export function OfflineVoiceAgronomyModal({
                               ? `${COLORS.warning}22`
                               : `${COLORS.info}22`,
                           borderColor:
-                            decisionCard.chemicalRemedy.phiDays > 7
-                              ? COLORS.warning
-                              : COLORS.info,
+                            decisionCard.chemicalRemedy.phiDays > 7 ? COLORS.warning : COLORS.info,
                         },
                       ]}
                     >
                       <Clock
                         size={13}
                         color={
-                          decisionCard.chemicalRemedy.phiDays > 7
-                            ? COLORS.warning
-                            : COLORS.info
+                          decisionCard.chemicalRemedy.phiDays > 7 ? COLORS.warning : COLORS.info
                         }
                       />
                       <Text
@@ -842,10 +837,7 @@ export function OfflineVoiceAgronomyModal({
               <TouchableOpacity
                 testID="diagnose-again-btn"
                 onPress={handleReset}
-                style={[
-                  S.primaryFooterBtn,
-                  { backgroundColor: colors.primary },
-                ]}
+                style={[S.primaryFooterBtn, { backgroundColor: colors.primary }]}
                 accessibilityRole="button"
                 accessibilityLabel="Chunguza Tena"
               >
@@ -879,10 +871,7 @@ export function OfflineVoiceAgronomyModal({
                 <TouchableOpacity
                   testID="reset-tree-btn"
                   onPress={handleReset}
-                  style={[
-                    S.secondaryFooterBtn,
-                    { borderColor: colors.border },
-                  ]}
+                  style={[S.secondaryFooterBtn, { borderColor: colors.border }]}
                   accessibilityRole="button"
                   accessibilityLabel="Anza Upya"
                 >

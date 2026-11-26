@@ -237,7 +237,7 @@ interface KilimoState {
 
 export const useKilimoStore = create<KilimoState>()(
   persist(
-    (set, get) => ({
+    (set, _get) => ({
       // ── Initial State ──────────────────────────────────────────
       // Fresh-install defaults — wizard creates real agroId + profile on completion.
       // Existing users hydrate previously-persisted values from AsyncStorage.

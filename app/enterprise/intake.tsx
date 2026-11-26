@@ -28,17 +28,17 @@ import {
   Scale,
   ShieldCheck,
   CheckCircle2,
-  Clock,
+  Clock as _Clock,
   User,
   Search,
   Plus,
-  QrCode,
+  QrCode as _QrCode,
   Share2,
   Tag,
   ArrowRight,
-  Sparkles,
-  WifiOff,
-  Wifi,
+  Sparkles as _Sparkles,
+  WifiOff as _WifiOff,
+  Wifi as _Wifi,
   FileCheck2,
   Zap,
 } from 'lucide-react-native';
@@ -68,7 +68,7 @@ export default function EnterpriseClerkIntakeScreen() {
   const language = useKilimoStore((s) => s.language);
 
   const members = useEnterpriseStore((s) => s.members);
-  const deliveries = useEnterpriseStore((s) => s.deliveries);
+  const _deliveries = useEnterpriseStore((s) => s.deliveries);
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const activeFactoryId = useEnterpriseStore((s) => s.activeFactoryId);
   const organizations = useEnterpriseStore((s) => s.organizations);
@@ -125,7 +125,8 @@ export default function EnterpriseClerkIntakeScreen() {
   const orgMembers = useMemo(
     () =>
       members.filter(
-        (m) => m.organizationId === activeOrg.id || (!m.organizationId && activeOrg.id === 'org-coop-01')
+        (m) =>
+          m.organizationId === activeOrg.id || (!m.organizationId && activeOrg.id === 'org-coop-01')
       ),
     [members, activeOrg.id]
   );
@@ -143,7 +144,7 @@ export default function EnterpriseClerkIntakeScreen() {
     setSelectedMember((cur) =>
       cur && orgMembers.some((m) => m.memberNumber === cur.memberNumber)
         ? cur
-        : orgMembers[0] ?? null
+        : (orgMembers[0] ?? null)
     );
   }, [orgMembers]);
 
@@ -261,7 +262,10 @@ export default function EnterpriseClerkIntakeScreen() {
         {/* Top Header */}
         <View style={styles.headerBar}>
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+            style={[
+              styles.iconBtn,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+            ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
@@ -309,9 +313,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 onPress={() => setShowNewMemberModal(true)}
               >
                 <Plus size={14} color="#080A08" />
-                <Text style={styles.quickAddText}>
-                  {language === 'sw' ? 'Mpya' : 'New Member'}
-                </Text>
+                <Text style={styles.quickAddText}>{language === 'sw' ? 'Mpya' : 'New Member'}</Text>
               </TouchableOpacity>
             </View>
 
@@ -354,7 +356,11 @@ export default function EnterpriseClerkIntakeScreen() {
             </View>
 
             {/* Member Chips */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.memberChipsRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.memberChipsRow}
+            >
               {filteredMembers.map((m) => {
                 const isSelected = selectedMember?.memberNumber === m.memberNumber;
                 return (
@@ -363,7 +369,9 @@ export default function EnterpriseClerkIntakeScreen() {
                     style={[
                       styles.memberChip,
                       {
-                        backgroundColor: isSelected ? 'rgba(34,209,90,0.15)' : 'rgba(255,255,255,0.05)',
+                        backgroundColor: isSelected
+                          ? 'rgba(34,209,90,0.15)'
+                          : 'rgba(255,255,255,0.05)',
                         borderColor: isSelected ? '#22d15a' : colors.border,
                       },
                     ]}
@@ -467,10 +475,7 @@ export default function EnterpriseClerkIntakeScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[
-                  styles.gradeBtn,
-                  selectedGrade === 'buni' && styles.gradeBtnActive,
-                ]}
+                style={[styles.gradeBtn, selectedGrade === 'buni' && styles.gradeBtnActive]}
                 onPress={() => {
                   Haptics.selectionAsync();
                   setSelectedGrade('buni');
@@ -496,21 +501,34 @@ export default function EnterpriseClerkIntakeScreen() {
                 <Text style={[styles.advanceBannerLabel, { color: colors.textMute }]}>
                   {language === 'sw' ? 'Kadirio la Malipo ya Awali' : 'Estimated Advance Payment'}
                 </Text>
-                <Text style={styles.advanceBannerVal}>
-                  KES {totalAdvanceKes.toLocaleString()}
-                </Text>
+                <Text style={styles.advanceBannerVal}>KES {totalAdvanceKes.toLocaleString()}</Text>
               </View>
               <ShieldCheck size={24} color="#22d15a" />
             </View>
 
             {/* Handheld AS7265x UV/NIR Spectrometer BLE Hopper Probe */}
-            <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View
+              style={{
+                marginTop: 12,
+                paddingTop: 12,
+                borderTopWidth: 1,
+                borderTopColor: colors.border,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <View style={{ flex: 1, marginRight: 8 }}>
                   <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
                     AS7265x UV/NIR Hopper Spectrometer (BLE)
                   </Text>
-                  <Text style={{ fontSize: 11, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
+                  <Text
+                    style={{ fontSize: 11, fontFamily: 'Inter_500Medium', color: colors.textMute }}
+                  >
                     18-channel 410–940nm moisture & aflatoxin screening
                   </Text>
                 </View>
@@ -527,7 +545,9 @@ export default function EnterpriseClerkIntakeScreen() {
                   }}
                 >
                   <Zap size={13} color="#080A08" />
-                  <Text style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#080A08' }}>
+                  <Text
+                    style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#080A08' }}
+                  >
                     {language === 'sw' ? 'Pima Unyevu/NIR' : 'Scan NIR'}
                   </Text>
                 </TouchableOpacity>
@@ -544,16 +564,40 @@ export default function EnterpriseClerkIntakeScreen() {
                     borderColor: '#22d15a',
                   }}
                 >
-                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#22d15a' }}>
+                  <Text
+                    style={{
+                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                      fontSize: 11,
+                      color: '#22d15a',
+                    }}
+                  >
                     {spectrometerOled.line1}
                   </Text>
-                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#22d15a' }}>
+                  <Text
+                    style={{
+                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                      fontSize: 11,
+                      color: '#22d15a',
+                    }}
+                  >
                     {spectrometerOled.line2}
                   </Text>
-                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 11, color: '#a7f3d0' }}>
+                  <Text
+                    style={{
+                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                      fontSize: 11,
+                      color: '#a7f3d0',
+                    }}
+                  >
                     {spectrometerOled.line3}
                   </Text>
-                  <Text style={{ fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 10, color: '#6ee7b7' }}>
+                  <Text
+                    style={{
+                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                      fontSize: 10,
+                      color: '#6ee7b7',
+                    }}
+                  >
                     {spectrometerOled.line4}
                   </Text>
                 </View>
@@ -569,7 +613,9 @@ export default function EnterpriseClerkIntakeScreen() {
           >
             <FileCheck2 size={20} color="#080A08" />
             <Text style={styles.submitIntakeText}>
-              {language === 'sw' ? 'Thibitisha Upimaji & Toa Risiti' : 'Record Delivery & Print Receipt'}
+              {language === 'sw'
+                ? 'Thibitisha Upimaji & Toa Risiti'
+                : 'Record Delivery & Print Receipt'}
             </Text>
             <ArrowRight size={20} color="#080A08" />
           </TouchableOpacity>
@@ -593,9 +639,7 @@ export default function EnterpriseClerkIntakeScreen() {
                   <Text style={[styles.receiptOrgName, { color: colors.text }]}>
                     {activeOrg.name.toUpperCase()}
                   </Text>
-                  <Text style={styles.receiptTypeTag}>
-                    FACTORY INTAKE TICKET • GATUGI
-                  </Text>
+                  <Text style={styles.receiptTypeTag}>FACTORY INTAKE TICKET • GATUGI</Text>
                 </View>
               </View>
 
@@ -630,21 +674,28 @@ export default function EnterpriseClerkIntakeScreen() {
                   </View>
 
                   <View style={styles.receiptRow}>
-                    <Text style={[styles.receiptKey, { color: colors.textMute }]}>Daraja & Aina</Text>
+                    <Text style={[styles.receiptKey, { color: colors.textMute }]}>
+                      Daraja & Aina
+                    </Text>
                     <Text style={[styles.receiptVal, { color: colors.text }]}>
-                      {lastSavedDelivery.grade === 'buni' ? 'Mbuni / Buni' : 'Grade 1 Cherry'} ({lastSavedDelivery.variety})
+                      {lastSavedDelivery.grade === 'buni' ? 'Mbuni / Buni' : 'Grade 1 Cherry'} (
+                      {lastSavedDelivery.variety})
                     </Text>
                   </View>
 
                   <View style={styles.receiptRow}>
-                    <Text style={[styles.receiptKey, { color: colors.textMute }]}>Uzito Halisi</Text>
+                    <Text style={[styles.receiptKey, { color: colors.textMute }]}>
+                      Uzito Halisi
+                    </Text>
                     <Text style={[styles.receiptVal, { color: colors.text, fontWeight: '700' }]}>
                       {lastSavedDelivery.netWeightKg} kg
                     </Text>
                   </View>
 
                   <View style={styles.receiptTotalRow}>
-                    <Text style={[styles.receiptTotalKey, { color: colors.textMute }]}>Kadirio la Awali</Text>
+                    <Text style={[styles.receiptTotalKey, { color: colors.textMute }]}>
+                      Kadirio la Awali
+                    </Text>
                     <Text style={styles.receiptTotalVal}>
                       KES {lastSavedDelivery.totalAdvanceKes.toLocaleString()}
                     </Text>
@@ -689,7 +740,9 @@ export default function EnterpriseClerkIntakeScreen() {
           onRequestClose={() => setShowNewMemberModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.newMemberSheet, { backgroundColor: isDark ? '#141A14' : '#FFFFFF' }]}>
+            <View
+              style={[styles.newMemberSheet, { backgroundColor: isDark ? '#141A14' : '#FFFFFF' }]}
+            >
               <Text style={[styles.sheetTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Sajili Mwanachama Mpya' : 'Register New Co-op Member'}
               </Text>
@@ -736,10 +789,7 @@ export default function EnterpriseClerkIntakeScreen() {
                   <Text style={{ color: colors.textMute, fontWeight: '600' }}>Ghairi</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={styles.sheetSaveBtn}
-                  onPress={handleCreateNewMember}
-                >
+                <TouchableOpacity style={styles.sheetSaveBtn} onPress={handleCreateNewMember}>
                   <Text style={styles.sheetSaveBtnText}>Hifadhi Mwanachama</Text>
                 </TouchableOpacity>
               </View>

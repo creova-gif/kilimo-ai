@@ -70,7 +70,7 @@ const CHART_H = 54;
 // rather than presented as this user's real activity.
 const ACTIVITY_VALS = [42, 61, 55, 78, 65, 85, 74];
 
-function ActivitySparkline({ isDark }: { isDark: boolean }) {
+function ActivitySparkline({ isDark: _isDark }: { isDark: boolean }) {
   const max = Math.max(...ACTIVITY_VALS);
   const min = Math.min(...ACTIVITY_VALS);
   const range = max - min || 1;

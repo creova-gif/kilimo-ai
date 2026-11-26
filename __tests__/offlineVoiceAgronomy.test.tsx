@@ -13,7 +13,7 @@
  */
 
 import React from 'react';
-import { render, fireEvent, act, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, act as _act, waitFor as _waitFor } from '@testing-library/react-native';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -94,19 +94,13 @@ describe('Offline Voice Agronomy Decision Modal Suite', () => {
     });
 
     it('honors initialCropId prop when provided', () => {
-      const { getByTestId, getByText } = render(
-        <OfflineVoiceAgronomyModal
-          visible={true}
-          onClose={jest.fn()}
-          initialCropId="coffee"
-        />
+      const { getByTestId: _getByTestId, getByText } = render(
+        <OfflineVoiceAgronomyModal visible={true} onClose={jest.fn()} initialCropId="coffee" />
       );
 
       // Should initialize to Coffee and show coffee-specific part question
       expect(getByText('COFFEE')).toBeTruthy();
-      expect(
-        getByText('Ni sehemu gani ya mti wa kahawa imeathirika zaidi?')
-      ).toBeTruthy();
+      expect(getByText('Ni sehemu gani ya mti wa kahawa imeathirika zaidi?')).toBeTruthy();
     });
 
     it('allows switching crop and triggers haptic feedback', () => {
@@ -123,9 +117,7 @@ describe('Offline Voice Agronomy Decision Modal Suite', () => {
 
       // Now shows Cassava question
       expect(getByText('CASSAVA')).toBeTruthy();
-      expect(
-        getByText('Ni sehemu gani ya mmea wa muhogo imeathirika?')
-      ).toBeTruthy();
+      expect(getByText('Ni sehemu gani ya mmea wa muhogo imeathirika?')).toBeTruthy();
     });
 
     it('triggers onClose when close button is tapped', () => {
@@ -202,11 +194,7 @@ describe('Offline Voice Agronomy Decision Modal Suite', () => {
   describe('Multiple Crop Traversal Pathways', () => {
     it('diagnoses Coffee Berry Borer when selecting Coffee and berry pinhole symptoms', () => {
       const { getByTestId, getByText, getAllByText } = render(
-        <OfflineVoiceAgronomyModal
-          visible={true}
-          onClose={jest.fn()}
-          initialCropId="coffee"
-        />
+        <OfflineVoiceAgronomyModal visible={true} onClose={jest.fn()} initialCropId="coffee" />
       );
 
       // Select Cob/Fruit (Berry)
@@ -224,11 +212,7 @@ describe('Offline Voice Agronomy Decision Modal Suite', () => {
 
     it('diagnoses Tomato Late Blight when selecting Tomato and leaf lesions', () => {
       const { getByTestId, getByText } = render(
-        <OfflineVoiceAgronomyModal
-          visible={true}
-          onClose={jest.fn()}
-          initialCropId="tomato"
-        />
+        <OfflineVoiceAgronomyModal visible={true} onClose={jest.fn()} initialCropId="tomato" />
       );
 
       // Select Leaf
@@ -268,9 +252,11 @@ describe('Offline Voice Agronomy Decision Modal Suite', () => {
   // ─── 4. Audio Simulation & Haptics ─────────────────────────────────────────
   describe('Audio Prompt Playback Simulation', () => {
     it('triggers audio playback simulation on question node and toggles off on second tap', () => {
-      const { getByTestId, getByText, queryByText } = render(
-        <OfflineVoiceAgronomyModal visible={true} onClose={jest.fn()} />
-      );
+      const {
+        getByTestId,
+        getByText,
+        queryByText: _queryByText,
+      } = render(<OfflineVoiceAgronomyModal visible={true} onClose={jest.fn()} />);
 
       const audioBtn = getByTestId('audio-prompt-btn');
       expect(getByText('Sikiliza Swali kwa Sauti')).toBeTruthy();

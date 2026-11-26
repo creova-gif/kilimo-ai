@@ -317,11 +317,20 @@ export async function hydrateSoko(): Promise<{
   const me = await authUserId();
   if (!me) return empty;
 
-  const store = useSokoStore.getState();
+  const _store = useSokoStore.getState();
 
   const [listingsRes, offersRes, fulfillmentsRes] = await Promise.all([
-    supabase.from('soko_listings').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(200),
-    supabase.from('soko_offers').select('*').or(`buyer_user_id.eq.${me},seller_user_id.eq.${me}`).limit(200),
+    supabase
+      .from('soko_listings')
+      .select('*')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false })
+      .limit(200),
+    supabase
+      .from('soko_offers')
+      .select('*')
+      .or(`buyer_user_id.eq.${me},seller_user_id.eq.${me}`)
+      .limit(200),
     supabase
       .from('soko_fulfillments')
       .select('*')

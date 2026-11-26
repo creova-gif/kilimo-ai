@@ -43,7 +43,9 @@ describe('EUDR TRACES-NT XML Generator & Schema Validator', () => {
     expect(xml).toContain('<OperatorEORI>NL123456789</OperatorEORI>');
     expect(xml).toContain('<CommodityCode>09011100</CommodityCode>');
     expect(xml).toContain('<NetMassKg>19200.00</NetMassKg>');
-    expect(xml).toContain('<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>');
+    expect(xml).toContain(
+      '<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
+    );
     expect(xml).toContain('<Point><Lat>-3.316400</Lat><Lon>37.348200</Lon></Point>');
   });
 

@@ -19,7 +19,10 @@ export interface ReceiptDispatchResult {
  * Normalizes East African phone numbers (Tanzania +255, Kenya +254, Uganda +256, Rwanda +250)
  * to E.164 format.
  */
-export function sanitizeEastAfricaPhone(raw: string, defaultCountryPrefix: '+255' | '+254' = '+255'): string {
+export function sanitizeEastAfricaPhone(
+  raw: string,
+  defaultCountryPrefix: '+255' | '+254' = '+255'
+): string {
   const cleaned = raw.replace(/[^0-9+]/g, '');
   if (cleaned.startsWith('+')) {
     return cleaned;
@@ -27,7 +30,12 @@ export function sanitizeEastAfricaPhone(raw: string, defaultCountryPrefix: '+255
   if (cleaned.startsWith('0')) {
     return `${defaultCountryPrefix}${cleaned.slice(1)}`;
   }
-  if (cleaned.startsWith('255') || cleaned.startsWith('254') || cleaned.startsWith('256') || cleaned.startsWith('250')) {
+  if (
+    cleaned.startsWith('255') ||
+    cleaned.startsWith('254') ||
+    cleaned.startsWith('256') ||
+    cleaned.startsWith('250')
+  ) {
     return `+${cleaned}`;
   }
   return `${defaultCountryPrefix}${cleaned}`;
@@ -41,7 +49,9 @@ export function formatReceiptSms(
   coopName = 'Ushirika',
   language: 'sw' | 'en' = 'sw'
 ): string {
-  const shortTicket = delivery.receiptChecksum ? delivery.receiptChecksum.slice(0, 8).toUpperCase() : delivery.id.slice(0, 8);
+  const shortTicket = delivery.receiptChecksum
+    ? delivery.receiptChecksum.slice(0, 8).toUpperCase()
+    : delivery.id.slice(0, 8);
   const netKg = delivery.netWeightKg.toFixed(1);
   const grossKg = delivery.grossWeightKg.toFixed(1);
   const tareKg = delivery.tareWeightKg.toFixed(1);

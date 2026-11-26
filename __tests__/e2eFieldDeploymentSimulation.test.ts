@@ -20,7 +20,9 @@ jest.mock('../lib/supabase', () => ({
         return {
           select: jest.fn(() => ({
             eq: jest.fn(() => ({
-              maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null }),
+              maybeSingle: jest
+                .fn()
+                .mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null }),
             })),
           })),
         };
@@ -46,19 +48,19 @@ import {
 } from '../lib/enterprise/multiTerminalSequencer';
 import { formatReceipt58mm, sliceEscPosChunks } from '../lib/hardware/thermalPrinter';
 import {
-  defaultMobileMoneyGateway,
+  defaultMobileMoneyGateway as _defaultMobileMoneyGateway,
   MobileMoneyGateway,
 } from '../lib/payments/mobileMoneyGateway';
 import {
   dispatchIntakeReceiptNotification,
   formatReceiptForSmsGsm7,
-  formatReceiptForWhatsApp,
+  formatReceiptForWhatsApp as _formatReceiptForWhatsApp,
 } from '../lib/comms/intakeReceiptComms';
 import {
   verifyBandwidthBudget,
   benchmarkOutboxSync,
   measurePayloadSizeBytes,
-  MAX_2G_BANDWIDTH_BUDGET_BYTES,
+  MAX_2G_BANDWIDTH_BUDGET_BYTES as _MAX_2G_BANDWIDTH_BUDGET_BYTES,
 } from '../lib/network/outboxProfiler';
 import { processSyncQueue } from '../lib/offline';
 

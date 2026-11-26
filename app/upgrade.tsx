@@ -19,7 +19,16 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { ChevronLeft, Check, Zap, Star, Building2, Lock, Smartphone, ShieldCheck } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  Check,
+  Zap,
+  Star,
+  Building2,
+  Lock,
+  Smartphone,
+  ShieldCheck,
+} from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore } from '../store/useFarmDataStore';
@@ -177,9 +186,7 @@ export default function UpgradeScreen() {
     updateAgroId({ tier: selected });
     addNotification({
       title: isSw ? 'Kiwango Kimebadilishwa' : 'Tier Updated',
-      body: isSw
-        ? `Umebadilisha kwa ${selected}.`
-        : `Switched to ${selected}.`,
+      body: isSw ? `Umebadilisha kwa ${selected}.` : `Switched to ${selected}.`,
       type: 'success',
     });
     if (router.canGoBack()) router.back();
@@ -421,7 +428,9 @@ export default function UpgradeScreen() {
           onRequestClose={() => setShowStkModal(false)}
         >
           <View style={s.modalOverlay}>
-            <View style={[s.modalSheet, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View
+              style={[s.modalSheet, { backgroundColor: colors.card, borderColor: colors.border }]}
+            >
               <View style={s.modalHeader}>
                 <Smartphone size={22} color="#2E6F40" />
                 <Text style={[s.modalTitle, { color: colors.text }]}>
@@ -442,7 +451,11 @@ export default function UpgradeScreen() {
                 keyboardType="phone-pad"
                 style={[
                   s.phoneInput,
-                  { color: colors.text, borderColor: colors.border, backgroundColor: colors.background },
+                  {
+                    color: colors.text,
+                    borderColor: colors.border,
+                    backgroundColor: colors.background,
+                  },
                 ]}
               />
 

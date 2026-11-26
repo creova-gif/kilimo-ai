@@ -35,7 +35,7 @@ import {
   X,
   QrCode,
   CheckCircle2,
-  AlertTriangle,
+  AlertTriangle as _AlertTriangle,
   Cpu,
   Tv,
   ShieldCheck,
@@ -45,7 +45,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
 import {
   parseHerdTagLoraPayload,
-  evaluateHerdTagAlerts,
+  evaluateHerdTagAlerts as _evaluateHerdTagAlerts,
   evaluateRfidGateSorting,
   calculateSprayingSwath,
   computeNdviAndNdre,
@@ -59,7 +59,7 @@ import {
 import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
 import Animated, {
-  FadeIn,
+  FadeIn as _FadeIn,
   FadeInDown,
   FadeInUp,
   useSharedValue,
@@ -68,7 +68,7 @@ import Animated, {
   withTiming,
   withSequence,
 } from 'react-native-reanimated';
-import { GlassCard } from '../components/PageScaffold';
+import { GlassCard as _GlassCard } from '../components/PageScaffold';
 import { IotTelemetryRollupCard } from '../components/iot/IotTelemetryRollupCard';
 
 interface IoTDevice {
@@ -86,7 +86,7 @@ interface IoTDevice {
   agroIdLinked: string | null;
 }
 
-const INITIAL_DEVICES: IoTDevice[] = [
+const _INITIAL_DEVICES: IoTDevice[] = [
   {
     id: 'RIFT-AGRI-1',
     name: 'RIFT Agri-Hexacopter AD-40',
@@ -1367,1363 +1367,1320 @@ export default function IOTSystems() {
         </View>
       }
     >
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ImageBackground
-        source={require('../assets/images/welcome_bg.png')}
-        style={StyleSheet.absoluteFillObject}
-      >
-        <LinearGradient
-          colors={[
-            isDark ? 'rgba(18,26,15,0.85)' : 'rgba(255,255,255,0.7)',
-            isDark ? '#121A0F' : '#FCFBF7',
-          ]}
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <ImageBackground
+          source={require('../assets/images/welcome_bg.png')}
           style={StyleSheet.absoluteFillObject}
-          locations={[0, 0.45]}
-        />
-      </ImageBackground>
-
-      <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            style={[
-              styles.iconButton,
-              { backgroundColor: colors.card, borderColor: colors.border },
+        >
+          <LinearGradient
+            colors={[
+              isDark ? 'rgba(18,26,15,0.85)' : 'rgba(255,255,255,0.7)',
+              isDark ? '#121A0F' : '#FCFBF7',
             ]}
-            accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
-          >
-            <ChevronLeft size={24} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
-            {language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems'}
-          </Text>
-          <TouchableOpacity
-            style={[
-              styles.iconButton,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-            accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Mipangilio' : 'Settings'}
-          >
-            <Settings size={22} color={colors.text} />
-          </TouchableOpacity>
-        </View>
+            style={StyleSheet.absoluteFillObject}
+            locations={[0, 0.45]}
+          />
+        </ImageBackground>
 
-        {/* Prototype notice — the Drone Control, Smart Irrigation, Field
+        <SafeAreaView style={styles.safeArea}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={[
+                styles.iconButton,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+            >
+              <ChevronLeft size={24} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
+              {language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems'}
+            </Text>
+            <TouchableOpacity
+              style={[
+                styles.iconButton,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'sw' ? 'Mipangilio' : 'Settings'}
+            >
+              <Settings size={22} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Prototype notice — the Drone Control, Smart Irrigation, Field
             Sensors, and RIFT HerdTag panels below simulate hardware you
             don't yet own (no BLE/MQTT pairing or IoT backend exists in this
             codebase). Toggling them changes only local screen state, not
             any real device. Real hardware integration is a separate
             architectural decision (device shadow service, broker, drone
             flight-control API) — flagged, not invented here. */}
-        <View
-          style={[
-            styles.protoBanner,
-            { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' },
-          ]}
-        >
-          <Text style={[styles.protoBannerText, { color: '#b45309' }]}>
-            {language === 'sw'
-              ? 'ONYESHO LA MFANO — vidhibiti hapa chini ni onyesho tu, hakuna maunzi halisi yaliyounganishwa.'
-              : 'PROTOTYPE — the controls below are a simulation; no real hardware is connected.'}
-          </Text>
-        </View>
+          <View
+            style={[styles.protoBanner, { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' }]}
+          >
+            <Text style={[styles.protoBannerText, { color: '#b45309' }]}>
+              {language === 'sw'
+                ? 'ONYESHO LA MFANO — vidhibiti hapa chini ni onyesho tu, hakuna maunzi halisi yaliyounganishwa.'
+                : 'PROTOTYPE — the controls below are a simulation; no real hardware is connected.'}
+            </Text>
+          </View>
 
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Physical Pilot Hardware Calibration & Telemetry Bench */}
-          <Animated.View entering={FadeInUp.delay(25).springify()} style={{ marginBottom: 14 }}>
-            <View
-              style={[
-                styles.deviceHubBanner,
-                { backgroundColor: colors.card, borderColor: colors.border, padding: 14 },
-              ]}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <Radio size={16} color={colors.primary} />
-                <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                  {language === 'sw'
-                    ? 'Uhakiki wa Vifaa vya Majaribio (Pilot Telemetry)'
-                    : 'Pilot Hardware Telemetry & Calibration'}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {[
-                  { id: 'HERDTAG_LORA', label: 'HerdTag LoRa + RFID' },
-                  { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
-                  { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
-                  { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
-                ].map((btn) => (
-                  <TouchableOpacity
-                    key={btn.id}
-                    onPress={() => runPilotHardwareCalibration(btn.id as any)}
-                    style={{
-                      backgroundColor: colors.primary + '18',
-                      borderColor: colors.primary + '45',
-                      borderWidth: 1,
-                      paddingHorizontal: 10,
-                      paddingVertical: 6,
-                      borderRadius: 8,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_700Bold',
-                        fontSize: 11,
-                        color: colors.primary,
-                      }}
-                    >
-                      {btn.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              {pilotDiagLog ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Physical Pilot Hardware Calibration & Telemetry Bench */}
+            <Animated.View entering={FadeInUp.delay(25).springify()} style={{ marginBottom: 14 }}>
+              <View
+                style={[
+                  styles.deviceHubBanner,
+                  { backgroundColor: colors.card, borderColor: colors.border, padding: 14 },
+                ]}
+              >
                 <View
-                  style={{
-                    marginTop: 10,
-                    padding: 10,
-                    borderRadius: 8,
-                    backgroundColor: isDark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.04)',
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                  }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}
                 >
-                  <Text
-                    style={{
-                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-                      fontSize: 11,
-                      color: colors.text,
-                      lineHeight: 16,
-                    }}
-                  >
-                    {pilotDiagLog}
+                  <Radio size={16} color={colors.primary} />
+                  <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
+                    {language === 'sw'
+                      ? 'Uhakiki wa Vifaa vya Majaribio (Pilot Telemetry)'
+                      : 'Pilot Hardware Telemetry & Calibration'}
                   </Text>
                 </View>
-              ) : null}
-            </View>
-          </Animated.View>
-
-          {/* Device Hub — Connection Status */}
-          <Animated.View entering={FadeInUp.delay(50).springify()}>
-            <View
-              style={[
-                styles.deviceHubBanner,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-            >
-              <View style={[styles.deviceHubHeader, { backgroundColor: colors.primary + '0F' }]}>
-                <View style={styles.deviceHubTitleRow}>
-                  <Animated.View
-                    style={[
-                      styles.searchingDot,
-                      animatedPulse,
-                      { backgroundColor: colors.primary },
-                    ]}
-                  />
-                  <Text style={[styles.deviceHubTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'KITUO CHA VIFAA' : 'DEVICE HUB'}
-                  </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {[
+                    { id: 'HERDTAG_LORA', label: 'HerdTag LoRa + RFID' },
+                    { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
+                    { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
+                    { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
+                  ].map((btn) => (
+                    <TouchableOpacity
+                      key={btn.id}
+                      onPress={() => runPilotHardwareCalibration(btn.id as any)}
+                      style={{
+                        backgroundColor: colors.primary + '18',
+                        borderColor: colors.primary + '45',
+                        borderWidth: 1,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_700Bold',
+                          fontSize: 11,
+                          color: colors.primary,
+                        }}
+                      >
+                        {btn.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                {pilotDiagLog ? (
                   <View
                     style={{
-                      paddingHorizontal: 7,
-                      paddingVertical: 2,
+                      marginTop: 10,
+                      padding: 10,
                       borderRadius: 8,
-                      backgroundColor: colors.primary + '26',
-                      marginLeft: 6,
+                      backgroundColor: isDark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.04)',
+                      borderWidth: 1,
+                      borderColor: colors.border,
                     }}
                   >
                     <Text
                       style={{
-                        fontSize: 9,
-                        fontFamily: 'Inter_800ExtraBold',
-                        color: colors.primary,
+                        fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                        fontSize: 11,
+                        color: colors.text,
+                        lineHeight: 16,
                       }}
                     >
-                      {devices.length} ONLINE
+                      {pilotDiagLog}
                     </Text>
                   </View>
-                </View>
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    // Device provisioning is not live — no device registry or
-                    // broker exists yet, so registering here would only create
-                    // a fake local entry. Explain instead of pretending.
-                    Alert.alert(
-                      language === 'sw' ? 'Usajili wa Vifaa Bado' : 'Device Registration Pending',
-                      language === 'sw'
-                        ? 'Usajili wa vifaa halisi bado haujawezeshwa — hakuna usajili wa vifaa (device registry) uliounganishwa. Kifaa kitapokelewa baada ya miundombinu ya IoT kuanzishwa.'
-                        : 'Real device provisioning is not live yet — no device registry is connected. Devices will be onboarded once the IoT backend ships.'
-                    );
-                  }}
-                  style={styles.registerFab}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Sajili kifaa kipya' : 'Register new device'
-                  }
-                >
-                  <Plus size={12} color="#fff" />
-                  <Text style={styles.registerFabText}>
-                    {language === 'sw' ? 'Sajili' : 'Register'}
-                  </Text>
-                </TouchableOpacity>
+                ) : null}
               </View>
+            </Animated.View>
 
-              {devices.length === 0 && (
-                <View style={{ padding: 24, alignItems: 'center', gap: 8 }}>
-                  <Radio size={28} color={colors.textMute} />
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontFamily: 'Inter_600SemiBold',
-                      color: colors.text,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {language === 'sw' ? 'Hakuna Kifaa Bado' : 'No Devices Yet'}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: 'Inter_500Medium',
-                      color: colors.textMute,
-                      textAlign: 'center',
-                    }}
-                  >
-                    {language === 'sw'
-                      ? 'Bonyeza "Sajili" hapo juu kuongeza kifaa chako cha kwanza.'
-                      : 'Tap "Register" above to add your first device.'}
-                  </Text>
-                </View>
-              )}
-
-              {devices.map((device, i) => {
-                const color = getDeviceColor(device.type);
-                const batColor =
-                  device.battery > 60
-                    ? colors.primary
-                    : device.battery > 30
-                      ? '#f59e0b'
-                      : '#ef4444';
-                const typeLabelMap: Record<string, string> = {
-                  DRONE: 'DRONE',
-                  SENSOR: 'SENSOR',
-                  WEATHER: 'WEATHER',
-                  IRRIGATION: 'IRRIG',
-                  GATE: 'GATE',
-                  WATER: 'MAJI',
-                };
-                const typeLabel = typeLabelMap[device.type] ?? device.type;
-                return (
-                  <TouchableOpacity
-                    key={device.id}
-                    onPress={() => handleDevicePress(device)}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw'
-                        ? `Fungua maelezo ya ${device.nameSw}`
-                        : `Open details for ${device.name}`
-                    }
-                    style={{
-                      borderTopWidth: StyleSheet.hairlineWidth,
-                      borderTopColor: colors.border,
-                    }}
-                  >
-                    <Animated.View
-                      entering={FadeInDown.delay(80 + i * 50).springify()}
-                      style={[styles.deviceRow, { borderTopWidth: 0 }]}
-                    >
-                      <View style={[styles.deviceIconBox, { backgroundColor: color + '18' }]}>
-                        {getDeviceIcon(device.iconName, color)}
-                      </View>
-                      <View style={[styles.deviceInfo, { gap: 5 }]}>
-                        {/* Name + type pill */}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          <Text
-                            style={[styles.deviceName, { color: colors.text, flex: 1 }]}
-                            numberOfLines={1}
-                          >
-                            {language === 'sw' ? device.nameSw : device.name}
-                          </Text>
-                          <View
-                            style={{
-                              paddingHorizontal: 5,
-                              paddingVertical: 2,
-                              borderRadius: 5,
-                              backgroundColor: color + '18',
-                            }}
-                          >
-                            <Text
-                              style={{
-                                fontSize: 8,
-                                fontFamily: 'Inter_700Bold',
-                                color,
-                                letterSpacing: 0.6,
-                              }}
-                            >
-                              {typeLabel}
-                            </Text>
-                          </View>
-                        </View>
-                        {/* Telemetry strip */}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                          {getDeviceBatBar(device.battery)}
-                          <Text
-                            style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: batColor }}
-                          >
-                            {device.battery}%
-                          </Text>
-                          <View
-                            style={{
-                              width: 1,
-                              height: 9,
-                              backgroundColor: colors.border,
-                              marginHorizontal: 1,
-                            }}
-                          />
-                          {getSignalBars(device.latency, color)}
-                          <Text style={{ flex: 1 }} />
-                          <Text
-                            style={{
-                              fontSize: 9,
-                              fontFamily: 'Inter_500Medium',
-                              color: colors.textMute,
-                            }}
-                          >
-                            {language === 'sw' ? device.lastSeenSw : device.lastSeen}
-                          </Text>
-                        </View>
-                      </View>
-                      <Animated.View
-                        style={[
-                          { width: 8, height: 8, borderRadius: 4, marginLeft: 10 },
-                          animatedPulse,
-                          {
-                            backgroundColor:
-                              device.status === 'active' ? colors.primary : '#94a3b8',
-                          },
-                        ]}
-                      />
-                    </Animated.View>
-                  </TouchableOpacity>
-                );
-              })}
-
-              <View style={[styles.deviceHubFooter, { borderTopColor: colors.border }]}>
-                <Animated.View
-                  style={[
-                    { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
-                    animatedPulse,
-                  ]}
-                />
-                <Text style={[styles.deviceHubFooterText, { color: colors.textMute }]}>
-                  {devices.length > 0
-                    ? language === 'sw'
-                      ? 'Salama · LoRaWAN + 4G LTE · Vifaa vyote vinajibu'
-                      : 'Encrypted · LoRaWAN + 4G LTE · All nodes responding'
-                    : language === 'sw'
-                      ? 'Hakuna kifaa kilichosajiliwa'
-                      : 'No devices registered'}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Drone Control Panel — simulation only, no drone is linked */}
-          <Animated.View entering={FadeInDown.delay(100).springify()}>
-            <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'DRONE CONTROL · MFANO' : 'DRONE CONTROL · DEMO'}
-            </Text>
-
-            <View
-              style={[
-                styles.glassCard,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.cardHeader}>
-                <View style={styles.cardTitleRow}>
-                  <View style={[styles.iconBadge, { backgroundColor: 'rgba(59,130,246,0.1)' }]}>
-                    <Target size={20} color="#3b82f6" />
-                  </View>
-                  <View>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      AD-40 AgriDrone{' '}
-                      <Text style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
-                        (mfano)
-                      </Text>
-                    </Text>
-                    <Text style={[styles.cardSubtitle, { color: '#3b82f6' }]}>
-                      {droneActive
-                        ? language === 'sw'
-                          ? 'Iko Hewani'
-                          : 'In Flight'
-                        : language === 'sw'
-                          ? 'Ipo Kituoni'
-                          : 'Standby'}
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={droneActive}
-                  onValueChange={handleDroneToggle}
-                  trackColor={{ false: colors.border, true: '#3b82f6' }}
-                  thumbColor="#fff"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Washa au zima drone' : 'Toggle agricultural drone'
-                  }
-                />
-              </View>
-
-              <View style={styles.statsRow}>
-                <View style={styles.statBox}>
-                  <BatteryCharging size={18} color="#22c55e" />
-                  <Text
-                    style={[
-                      styles.statValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    84%
-                  </Text>
-                  <Text style={[styles.statLabel, { color: colors.textMute }]}>BATTERY</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Wifi size={18} color="#3b82f6" />
-                  <Text
-                    style={[
-                      styles.statValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    92 ms
-                  </Text>
-                  <Text style={[styles.statLabel, { color: colors.textMute }]}>LATENCY</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Droplets size={18} color="#0ea5e9" />
-                  <Text
-                    style={[
-                      styles.statValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    12 L
-                  </Text>
-                  <Text style={[styles.statLabel, { color: colors.textMute }]}>PAYLOAD</Text>
-                </View>
-              </View>
-
-              <View style={styles.droneActions}>
-                <TouchableOpacity
-                  style={[
-                    styles.actionBtn,
-                    { backgroundColor: droneActive ? '#ef4444' : colors.primary },
-                  ]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    setDroneActive(!droneActive);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    droneActive
-                      ? language === 'sw'
-                        ? 'Tua drone sasa'
-                        : 'Land agricultural drone now'
-                      : language === 'sw'
-                        ? 'Rusha drone sasa'
-                        : 'Launch agricultural drone now'
-                  }
-                >
-                  {droneActive ? (
-                    <PlaneLanding size={18} color="#fff" />
-                  ) : (
-                    <PlaneTakeoff size={18} color={isDark ? '#000' : '#fff'} />
-                  )}
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      { color: droneActive ? '#fff' : isDark ? '#000' : '#fff' },
-                    ]}
-                  >
-                    {droneActive
-                      ? language === 'sw'
-                        ? 'Tua Sasa'
-                        : 'Land Now'
-                      : language === 'sw'
-                        ? 'Rusha Drone'
-                        : 'Launch Drone'}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.actionBtnSecondary, { borderColor: colors.border }]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setShowWaypointModal(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Chora au panga njia ya drone' : 'Plan drone waypoints'
-                  }
-                >
-                  <Map size={18} color={colors.text} />
-                  <Text style={[styles.actionBtnTextSecondary, { color: colors.text }]}>
-                    {language === 'sw' ? 'Chora Njia' : 'Waypoints'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Premium Subscription Module */}
-          <Animated.View entering={FadeInDown.delay(180).springify()}>
-            <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'PREMIUM CARE' : 'PREMIUM CARE'}
-            </Text>
-
-            <View
-              style={[
-                styles.glassCard,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-            >
-              <View style={{ gap: 4, marginBottom: 12 }}>
-                <Text style={[styles.subTitleText, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'KilimoAI Premium IoT Subscription'
-                    : 'KilimoAI Premium IoT Subscription'}
-                </Text>
-                <Text style={[styles.subBodyText, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Pata huduma ya saa 24, mafundi shamba nyumbani kwako ndani ya masaa 12, na kubadilishiwa kifaa kikiharibika.'
-                    : 'Get 24/7 remote monitoring, field technicians on-site within 12 hours, and replacement parts warranty.'}
-                </Text>
-              </View>
-
-              <View style={styles.subTierRow}>
-                <TouchableOpacity
-                  onPress={() => handleSubscribe('monthly')}
-                  style={[
-                    styles.subTierBox,
-                    {
-                      borderColor: selectedSubTier === 'monthly' ? colors.primary : colors.border,
-                      backgroundColor:
-                        selectedSubTier === 'monthly' ? colors.primary + '0F' : 'transparent',
-                    },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw'
-                      ? 'Kifurushi cha Kila Mwezi, TSh 15,000 kwa mwezi'
-                      : 'Monthly tier, 15,000 Shillings per month'
-                  }
-                  accessibilityState={{ selected: selectedSubTier === 'monthly' }}
-                >
-                  <Text style={[styles.subTierName, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kila Mwezi' : 'Monthly'}
-                  </Text>
-                  <Text style={[styles.subTierPrice, { color: colors.primary }]}>TSh 15,000</Text>
-                  <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwezi</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => handleSubscribe('yearly')}
-                  style={[
-                    styles.subTierBox,
-                    {
-                      borderColor: selectedSubTier === 'yearly' ? colors.primary : colors.border,
-                      backgroundColor:
-                        selectedSubTier === 'yearly' ? colors.primary + '0F' : 'transparent',
-                    },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw'
-                      ? 'Kifurushi cha Kila Mwaka, TSh 150,000 kwa mwaka'
-                      : 'Annual tier, 150,000 Shillings per year'
-                  }
-                  accessibilityState={{ selected: selectedSubTier === 'yearly' }}
-                >
-                  <Text style={[styles.subTierName, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kila Mwaka' : 'Annual'}
-                  </Text>
-                  <Text style={[styles.subTierPrice, { color: colors.primary }]}>TSh 150,000</Text>
-                  <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwaka</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Smart Irrigation — simulation only, no valve is linked */}
-          <Animated.View entering={FadeInDown.delay(220).springify()}>
-            <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'SMART IRRIGATION · MFANO' : 'SMART IRRIGATION · DEMO'}
-            </Text>
-
-            <View
-              style={[
-                styles.glassCard,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.cardHeader}>
-                <View style={styles.cardTitleRow}>
-                  <Animated.View
-                    style={[
-                      styles.iconBadge,
-                      { backgroundColor: 'rgba(14,165,233,0.1)' },
-                      irrigationActive && animatedPulse,
-                    ]}
-                  >
-                    <CloudRain size={20} color="#0ea5e9" />
-                  </Animated.View>
-                  <View>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}{' '}
-                      <Text style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
-                        (mfano)
-                      </Text>
-                    </Text>
-                    <Text
-                      style={[
-                        styles.cardSubtitle,
-                        { color: irrigationActive ? '#0ea5e9' : colors.textMute },
-                      ]}
-                    >
-                      {irrigationActive
-                        ? language === 'sw'
-                          ? 'Inamwagilia (2.4L/s)'
-                          : 'Active (2.4L/s)'
-                        : language === 'sw'
-                          ? 'Imezimwa'
-                          : 'Inactive'}
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={irrigationActive}
-                  onValueChange={handleIrrigationToggle}
-                  trackColor={{ false: colors.border, true: '#0ea5e9' }}
-                  thumbColor="#fff"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Washa au zima umwagiliaji' : 'Toggle smart irrigation'
-                  }
-                />
-              </View>
-
-              <View style={styles.irrigationStats}>
-                <View style={styles.iStat}>
-                  <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Unyevu wa Udongo' : 'Soil Moisture'}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.iStatValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    42%{' '}
-                    <Text
-                      style={{ color: '#ef4444', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}
-                    >
-                      LOW
-                    </Text>
-                  </Text>
-                  <View style={styles.progressBarBg}>
-                    <View
-                      style={[styles.progressBarFill, { width: '42%', backgroundColor: '#ef4444' }]}
-                    />
-                  </View>
-                </View>
-                <View style={styles.iStat}>
-                  <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Lengo la Unyevu' : 'Target Moisture'}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.iStatValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    65%
-                  </Text>
-                  <View style={styles.progressBarBg}>
-                    <View
-                      style={[styles.progressBarFill, { width: '65%', backgroundColor: '#22c55e' }]}
-                    />
-                  </View>
-                </View>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Environmental Sensors — hardcoded sample readings, no live feed */}
-          <Animated.View entering={FadeInDown.delay(300).springify()}>
-            <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'FIELD SENSORS · MFANO' : 'FIELD SENSORS · SAMPLE'}
-            </Text>
-
-            <View style={styles.sensorsGrid}>
-              {(
-                [
-                  {
-                    icon: <Wind size={22} color="#a855f7" />,
-                    label: language === 'sw' ? 'Upepo' : 'Wind Speed',
-                    value: '14 km/h',
-                    trend: '↑ +2',
-                    trendColor: '#f59e0b',
-                    color: '#a855f7',
-                  },
-                  {
-                    icon: <Zap size={22} color="#f59e0b" />,
-                    label: language === 'sw' ? 'Joto la Udongo' : 'Soil Temp',
-                    value: '24°C',
-                    trend: language === 'sw' ? '→ Imara' : '→ Stable',
-                    trendColor: colors.primary,
-                    color: '#f59e0b',
-                  },
-                  {
-                    icon: <Droplets size={22} color="#3b82f6" />,
-                    label: 'pH Level',
-                    value: '6.4',
-                    trend: '↑ Optimal',
-                    trendColor: colors.primary,
-                    color: '#3b82f6',
-                  },
-                  {
-                    icon: <Target size={22} color="#22c55e" />,
-                    label: 'N · P · K',
-                    value: language === 'sw' ? 'Bora' : 'Optimal',
-                    trend: language === 'sw' ? '✓ Sawa' : '✓ Balanced',
-                    trendColor: colors.primary,
-                    color: '#22c55e',
-                  },
-                ] as {
-                  icon: React.ReactNode;
-                  label: string;
-                  value: string;
-                  trend: string;
-                  trendColor: string;
-                  color: string;
-                }[]
-              ).map((s, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.sensorCard,
-                    { backgroundColor: colors.card, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={[styles.sensorIcon, { backgroundColor: s.color + '15' }]}>
-                    {s.icon}
-                  </View>
-                  <Text
-                    style={[
-                      styles.sensorValue,
-                      { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                    ]}
-                  >
-                    {s.value}
-                  </Text>
-                  <Text style={[styles.sensorLabel, { color: colors.textMute }]}>{s.label}</Text>
-                  <Text
-                    style={{
-                      fontSize: 9,
-                      fontFamily: 'Inter_600SemiBold',
-                      color: s.trendColor,
-                      marginTop: 5,
-                    }}
-                  >
-                    {s.trend}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            {/* LoRaWAN 15-Minute Telemetry Rollup & Agronomic Anomaly Monitor */}
-            <View style={{ marginTop: 14 }}>
-              <IotTelemetryRollupCard
-                deviceId="DRAGINO-LSE01-01"
-                deviceName={
-                  language === 'sw'
-                    ? 'Shamba A · Kihisi cha Udongo (LSE01)'
-                    : 'Block A · Soil Moisture & Temp (LSE01)'
-                }
-              />
-            </View>
-          </Animated.View>
-          {/* RIFT HerdTag Section */}
-          <Animated.View entering={FadeInDown.delay(350).springify()}>
-            <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw'
-                ? 'RIFT HerdTag™ · Ufuatiliaji wa Mifugo'
-                : 'RIFT HerdTag™ · Livestock Tracking'}
-            </Text>
-            <View
-              style={[
-                styles.glassCard,
-                { backgroundColor: colors.card, borderColor: '#2E6F4030', borderWidth: 1.5 },
-              ]}
-            >
-              {/* Header */}
-              <View style={styles.cardHeader}>
-                <View style={styles.cardTitleRow}>
-                  <View style={[styles.iconBadge, { backgroundColor: colors.primary + '1A' }]}>
-                    <Target size={20} color={colors.primary} />
-                  </View>
-                  <View>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>RIFT HerdTag™</Text>
-                    <Text style={[styles.cardSubtitle, { color: colors.primary }]}>
-                      {language === 'sw'
-                        ? 'Masikio Smart · 4G + BLE + GPS'
-                        : 'Smart Ear Tag · 4G + BLE + GPS'}
-                    </Text>
-                  </View>
-                </View>
-                <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            {/* Device Hub — Connection Status */}
+            <Animated.View entering={FadeInUp.delay(50).springify()}>
+              <View
+                style={[
+                  styles.deviceHubBanner,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+              >
+                <View style={[styles.deviceHubHeader, { backgroundColor: colors.primary + '0F' }]}>
+                  <View style={styles.deviceHubTitleRow}>
                     <Animated.View
                       style={[
-                        styles.statusPulseDot,
+                        styles.searchingDot,
                         animatedPulse,
                         { backgroundColor: colors.primary },
                       ]}
                     />
-                    <Text
-                      style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.primary }}
+                    <Text style={[styles.deviceHubTitle, { color: colors.text }]}>
+                      {language === 'sw' ? 'KITUO CHA VIFAA' : 'DEVICE HUB'}
+                    </Text>
+                    <View
+                      style={{
+                        paddingHorizontal: 7,
+                        paddingVertical: 2,
+                        borderRadius: 8,
+                        backgroundColor: colors.primary + '26',
+                        marginLeft: 6,
+                      }}
                     >
-                      {language === 'sw' ? '1 IMESAJILIWA' : '1 REGISTERED'}
+                      <Text
+                        style={{
+                          fontSize: 9,
+                          fontFamily: 'Inter_800ExtraBold',
+                          color: colors.primary,
+                        }}
+                      >
+                        {devices.length} ONLINE
+                      </Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      // Device provisioning is not live — no device registry or
+                      // broker exists yet, so registering here would only create
+                      // a fake local entry. Explain instead of pretending.
+                      Alert.alert(
+                        language === 'sw' ? 'Usajili wa Vifaa Bado' : 'Device Registration Pending',
+                        language === 'sw'
+                          ? 'Usajili wa vifaa halisi bado haujawezeshwa — hakuna usajili wa vifaa (device registry) uliounganishwa. Kifaa kitapokelewa baada ya miundombinu ya IoT kuanzishwa.'
+                          : 'Real device provisioning is not live yet — no device registry is connected. Devices will be onboarded once the IoT backend ships.'
+                      );
+                    }}
+                    style={styles.registerFab}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Sajili kifaa kipya' : 'Register new device'
+                    }
+                  >
+                    <Plus size={12} color="#fff" />
+                    <Text style={styles.registerFabText}>
+                      {language === 'sw' ? 'Sajili' : 'Register'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {devices.length === 0 && (
+                  <View style={{ padding: 24, alignItems: 'center', gap: 8 }}>
+                    <Radio size={28} color={colors.textMute} />
+                    <Text
+                      style={{
+                        fontSize: 13,
+                        fontFamily: 'Inter_600SemiBold',
+                        color: colors.text,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {language === 'sw' ? 'Hakuna Kifaa Bado' : 'No Devices Yet'}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontFamily: 'Inter_500Medium',
+                        color: colors.textMute,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {language === 'sw'
+                        ? 'Bonyeza "Sajili" hapo juu kuongeza kifaa chako cha kwanza.'
+                        : 'Tap "Register" above to add your first device.'}
                     </Text>
                   </View>
-                </View>
-              </View>
+                )}
 
-              {/* Tag metrics */}
-              <View style={[styles.statsRow, { marginTop: 0, marginBottom: 16 }]}>
-                {[
-                  { label: language === 'sw' ? 'Wanyama' : 'Animals', value: '3' },
-                  { label: language === 'sw' ? 'Tag Hai' : 'Tags Active', value: '1' },
-                  { label: language === 'sw' ? 'Maonyo' : 'Alerts', value: '0' },
-                ].map((s) => (
-                  <View key={s.label} style={styles.statBox}>
-                    <Text style={[styles.statValue, { color: colors.text }]}>{s.value}</Text>
-                    <Text style={[styles.statLabel, { color: colors.textMute }]}>{s.label}</Text>
-                  </View>
-                ))}
-              </View>
-
-              {/* Registered tag */}
-              <View style={{ gap: 8 }}>
-                {[
-                  {
-                    tag: 'TZ-0421',
-                    species: language === 'sw' ? "Ng'ombe" : 'Cattle',
-                    name: 'Sita',
-                    lat: -3.3869,
-                    lng: 36.683,
-                    heartRate: 68,
-                    temp: 38.2,
-                    battery: 87,
-                    active: true,
-                  },
-                  {
-                    tag: 'TZ-0422',
-                    species: language === 'sw' ? "Ng'ombe" : 'Cattle',
-                    name: 'Bahati',
-                    lat: -3.3871,
-                    lng: 36.6832,
-                    heartRate: 72,
-                    temp: 38.5,
-                    battery: 72,
-                    active: false,
-                  },
-                  {
-                    tag: 'GT-118',
-                    species: language === 'sw' ? 'Mbuzi' : 'Goat',
-                    name: '—',
-                    lat: -3.3875,
-                    lng: 36.6828,
-                    heartRate: 82,
-                    temp: 39.1,
-                    battery: 95,
-                    active: false,
-                  },
-                ].map((a) => (
-                  <View
-                    key={a.tag}
-                    style={[
-                      {
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        padding: 12,
-                        borderRadius: 14,
-                        borderWidth: 1,
-                        backgroundColor: a.active ? colors.primary + '0D' : 'rgba(0,0,0,0.02)',
-                        borderColor: a.active ? '#2E6F4040' : colors.border,
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.deviceIconBox,
-                        { backgroundColor: a.active ? '#2E6F4018' : colors.background },
-                      ]}
+                {devices.map((device, i) => {
+                  const color = getDeviceColor(device.type);
+                  const batColor =
+                    device.battery > 60
+                      ? colors.primary
+                      : device.battery > 30
+                        ? '#f59e0b'
+                        : '#ef4444';
+                  const typeLabelMap: Record<string, string> = {
+                    DRONE: 'DRONE',
+                    SENSOR: 'SENSOR',
+                    WEATHER: 'WEATHER',
+                    IRRIGATION: 'IRRIG',
+                    GATE: 'GATE',
+                    WATER: 'MAJI',
+                  };
+                  const typeLabel = typeLabelMap[device.type] ?? device.type;
+                  return (
+                    <TouchableOpacity
+                      key={device.id}
+                      onPress={() => handleDevicePress(device)}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        language === 'sw'
+                          ? `Fungua maelezo ya ${device.nameSw}`
+                          : `Open details for ${device.name}`
+                      }
+                      style={{
+                        borderTopWidth: StyleSheet.hairlineWidth,
+                        borderTopColor: colors.border,
+                      }}
                     >
-                      <BatteryCharging
-                        size={16}
-                        color={a.active ? colors.primary : colors.textMute}
-                      />
-                    </View>
-                    <View style={{ flex: 1, marginLeft: 10 }}>
-                      <Text style={[styles.deviceName, { color: colors.text }]}>
-                        {a.tag} · {a.name} ({a.species})
-                      </Text>
-                      {a.active ? (
-                        <View
-                          style={{ flexDirection: 'row', gap: 5, marginTop: 4, flexWrap: 'wrap' }}
-                        >
-                          <View
-                            style={{
-                              paddingHorizontal: 6,
-                              paddingVertical: 2,
-                              borderRadius: 6,
-                              backgroundColor: 'rgba(239,68,68,0.1)',
-                            }}
-                          >
+                      <Animated.View
+                        entering={FadeInDown.delay(80 + i * 50).springify()}
+                        style={[styles.deviceRow, { borderTopWidth: 0 }]}
+                      >
+                        <View style={[styles.deviceIconBox, { backgroundColor: color + '18' }]}>
+                          {getDeviceIcon(device.iconName, color)}
+                        </View>
+                        <View style={[styles.deviceInfo, { gap: 5 }]}>
+                          {/* Name + type pill */}
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             <Text
-                              style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#ef4444' }}
+                              style={[styles.deviceName, { color: colors.text, flex: 1 }]}
+                              numberOfLines={1}
                             >
-                              {a.heartRate} bpm
+                              {language === 'sw' ? device.nameSw : device.name}
                             </Text>
+                            <View
+                              style={{
+                                paddingHorizontal: 5,
+                                paddingVertical: 2,
+                                borderRadius: 5,
+                                backgroundColor: color + '18',
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  fontSize: 8,
+                                  fontFamily: 'Inter_700Bold',
+                                  color,
+                                  letterSpacing: 0.6,
+                                }}
+                              >
+                                {typeLabel}
+                              </Text>
+                            </View>
                           </View>
-                          <View
-                            style={{
-                              paddingHorizontal: 6,
-                              paddingVertical: 2,
-                              borderRadius: 6,
-                              backgroundColor: 'rgba(245,158,11,0.1)',
-                            }}
-                          >
+                          {/* Telemetry strip */}
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            {getDeviceBatBar(device.battery)}
                             <Text
-                              style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}
+                              style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: batColor }}
                             >
-                              {a.temp}°C
+                              {device.battery}%
                             </Text>
-                          </View>
-                          <View
-                            style={{
-                              paddingHorizontal: 6,
-                              paddingVertical: 2,
-                              borderRadius: 6,
-                              backgroundColor: colors.primary + '1A',
-                            }}
-                          >
+                            <View
+                              style={{
+                                width: 1,
+                                height: 9,
+                                backgroundColor: colors.border,
+                                marginHorizontal: 1,
+                              }}
+                            />
+                            {getSignalBars(device.latency, color)}
+                            <Text style={{ flex: 1 }} />
                             <Text
                               style={{
                                 fontSize: 9,
-                                fontFamily: 'Inter_700Bold',
-                                color: colors.primary,
+                                fontFamily: 'Inter_500Medium',
+                                color: colors.textMute,
                               }}
                             >
-                              {a.battery}%
+                              {language === 'sw' ? device.lastSeenSw : device.lastSeen}
                             </Text>
                           </View>
                         </View>
-                      ) : (
-                        <Text style={[styles.deviceType, { color: colors.textMute }]}>
-                          {language === 'sw' ? 'Haijasajiliwa bado' : 'Not registered yet'}
-                        </Text>
-                      )}
+                        <Animated.View
+                          style={[
+                            { width: 8, height: 8, borderRadius: 4, marginLeft: 10 },
+                            animatedPulse,
+                            {
+                              backgroundColor:
+                                device.status === 'active' ? colors.primary : '#94a3b8',
+                            },
+                          ]}
+                        />
+                      </Animated.View>
+                    </TouchableOpacity>
+                  );
+                })}
+
+                <View style={[styles.deviceHubFooter, { borderTopColor: colors.border }]}>
+                  <Animated.View
+                    style={[
+                      { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+                      animatedPulse,
+                    ]}
+                  />
+                  <Text style={[styles.deviceHubFooterText, { color: colors.textMute }]}>
+                    {devices.length > 0
+                      ? language === 'sw'
+                        ? 'Salama · LoRaWAN + 4G LTE · Vifaa vyote vinajibu'
+                        : 'Encrypted · LoRaWAN + 4G LTE · All nodes responding'
+                      : language === 'sw'
+                        ? 'Hakuna kifaa kilichosajiliwa'
+                        : 'No devices registered'}
+                  </Text>
+                </View>
+              </View>
+            </Animated.View>
+
+            {/* Drone Control Panel — simulation only, no drone is linked */}
+            <Animated.View entering={FadeInDown.delay(100).springify()}>
+              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                {language === 'sw' ? 'DRONE CONTROL · MFANO' : 'DRONE CONTROL · DEMO'}
+              </Text>
+
+              <View
+                style={[
+                  styles.glassCard,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.cardHeader}>
+                  <View style={styles.cardTitleRow}>
+                    <View style={[styles.iconBadge, { backgroundColor: 'rgba(59,130,246,0.1)' }]}>
+                      <Target size={20} color="#3b82f6" />
                     </View>
-                    <View style={[styles.deviceStatusRow]}>
-                      <View
-                        style={[
-                          styles.statusPulseDot,
-                          { backgroundColor: a.active ? colors.primary : '#94a3b8' },
-                        ]}
-                      />
-                      <Text
-                        style={[
-                          styles.deviceStatusText,
-                          { color: a.active ? colors.primary : '#94a3b8' },
-                        ]}
-                      >
-                        {a.active
+                    <View>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>
+                        AD-40 AgriDrone{' '}
+                        <Text
+                          style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}
+                        >
+                          (mfano)
+                        </Text>
+                      </Text>
+                      <Text style={[styles.cardSubtitle, { color: '#3b82f6' }]}>
+                        {droneActive
                           ? language === 'sw'
-                            ? 'Hai'
-                            : 'Live'
+                            ? 'Iko Hewani'
+                            : 'In Flight'
                           : language === 'sw'
-                            ? 'Tumisha'
-                            : 'Activate'}
+                            ? 'Ipo Kituoni'
+                            : 'Standby'}
                       </Text>
                     </View>
+                  </View>
+                  <Switch
+                    value={droneActive}
+                    onValueChange={handleDroneToggle}
+                    trackColor={{ false: colors.border, true: '#3b82f6' }}
+                    thumbColor="#fff"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Washa au zima drone' : 'Toggle agricultural drone'
+                    }
+                  />
+                </View>
+
+                <View style={styles.statsRow}>
+                  <View style={styles.statBox}>
+                    <BatteryCharging size={18} color="#22c55e" />
+                    <Text
+                      style={[
+                        styles.statValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      84%
+                    </Text>
+                    <Text style={[styles.statLabel, { color: colors.textMute }]}>BATTERY</Text>
+                  </View>
+                  <View style={styles.statBox}>
+                    <Wifi size={18} color="#3b82f6" />
+                    <Text
+                      style={[
+                        styles.statValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      92 ms
+                    </Text>
+                    <Text style={[styles.statLabel, { color: colors.textMute }]}>LATENCY</Text>
+                  </View>
+                  <View style={styles.statBox}>
+                    <Droplets size={18} color="#0ea5e9" />
+                    <Text
+                      style={[
+                        styles.statValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      12 L
+                    </Text>
+                    <Text style={[styles.statLabel, { color: colors.textMute }]}>PAYLOAD</Text>
+                  </View>
+                </View>
+
+                <View style={styles.droneActions}>
+                  <TouchableOpacity
+                    style={[
+                      styles.actionBtn,
+                      { backgroundColor: droneActive ? '#ef4444' : colors.primary },
+                    ]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      setDroneActive(!droneActive);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      droneActive
+                        ? language === 'sw'
+                          ? 'Tua drone sasa'
+                          : 'Land agricultural drone now'
+                        : language === 'sw'
+                          ? 'Rusha drone sasa'
+                          : 'Launch agricultural drone now'
+                    }
+                  >
+                    {droneActive ? (
+                      <PlaneLanding size={18} color="#fff" />
+                    ) : (
+                      <PlaneTakeoff size={18} color={isDark ? '#000' : '#fff'} />
+                    )}
+                    <Text
+                      style={[
+                        styles.actionBtnText,
+                        { color: droneActive ? '#fff' : isDark ? '#000' : '#fff' },
+                      ]}
+                    >
+                      {droneActive
+                        ? language === 'sw'
+                          ? 'Tua Sasa'
+                          : 'Land Now'
+                        : language === 'sw'
+                          ? 'Rusha Drone'
+                          : 'Launch Drone'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.actionBtnSecondary, { borderColor: colors.border }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setShowWaypointModal(true);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Chora au panga njia ya drone' : 'Plan drone waypoints'
+                    }
+                  >
+                    <Map size={18} color={colors.text} />
+                    <Text style={[styles.actionBtnTextSecondary, { color: colors.text }]}>
+                      {language === 'sw' ? 'Chora Njia' : 'Waypoints'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Animated.View>
+
+            {/* Premium Subscription Module */}
+            <Animated.View entering={FadeInDown.delay(180).springify()}>
+              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                {language === 'sw' ? 'PREMIUM CARE' : 'PREMIUM CARE'}
+              </Text>
+
+              <View
+                style={[
+                  styles.glassCard,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+              >
+                <View style={{ gap: 4, marginBottom: 12 }}>
+                  <Text style={[styles.subTitleText, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? 'KilimoAI Premium IoT Subscription'
+                      : 'KilimoAI Premium IoT Subscription'}
+                  </Text>
+                  <Text style={[styles.subBodyText, { color: colors.textMute }]}>
+                    {language === 'sw'
+                      ? 'Pata huduma ya saa 24, mafundi shamba nyumbani kwako ndani ya masaa 12, na kubadilishiwa kifaa kikiharibika.'
+                      : 'Get 24/7 remote monitoring, field technicians on-site within 12 hours, and replacement parts warranty.'}
+                  </Text>
+                </View>
+
+                <View style={styles.subTierRow}>
+                  <TouchableOpacity
+                    onPress={() => handleSubscribe('monthly')}
+                    style={[
+                      styles.subTierBox,
+                      {
+                        borderColor: selectedSubTier === 'monthly' ? colors.primary : colors.border,
+                        backgroundColor:
+                          selectedSubTier === 'monthly' ? colors.primary + '0F' : 'transparent',
+                      },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw'
+                        ? 'Kifurushi cha Kila Mwezi, TSh 15,000 kwa mwezi'
+                        : 'Monthly tier, 15,000 Shillings per month'
+                    }
+                    accessibilityState={{ selected: selectedSubTier === 'monthly' }}
+                  >
+                    <Text style={[styles.subTierName, { color: colors.text }]}>
+                      {language === 'sw' ? 'Kila Mwezi' : 'Monthly'}
+                    </Text>
+                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>TSh 15,000</Text>
+                    <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwezi</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => handleSubscribe('yearly')}
+                    style={[
+                      styles.subTierBox,
+                      {
+                        borderColor: selectedSubTier === 'yearly' ? colors.primary : colors.border,
+                        backgroundColor:
+                          selectedSubTier === 'yearly' ? colors.primary + '0F' : 'transparent',
+                      },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw'
+                        ? 'Kifurushi cha Kila Mwaka, TSh 150,000 kwa mwaka'
+                        : 'Annual tier, 150,000 Shillings per year'
+                    }
+                    accessibilityState={{ selected: selectedSubTier === 'yearly' }}
+                  >
+                    <Text style={[styles.subTierName, { color: colors.text }]}>
+                      {language === 'sw' ? 'Kila Mwaka' : 'Annual'}
+                    </Text>
+                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>
+                      TSh 150,000
+                    </Text>
+                    <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwaka</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Animated.View>
+
+            {/* Smart Irrigation — simulation only, no valve is linked */}
+            <Animated.View entering={FadeInDown.delay(220).springify()}>
+              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                {language === 'sw' ? 'SMART IRRIGATION · MFANO' : 'SMART IRRIGATION · DEMO'}
+              </Text>
+
+              <View
+                style={[
+                  styles.glassCard,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+              >
+                <View style={styles.cardHeader}>
+                  <View style={styles.cardTitleRow}>
+                    <Animated.View
+                      style={[
+                        styles.iconBadge,
+                        { backgroundColor: 'rgba(14,165,233,0.1)' },
+                        irrigationActive && animatedPulse,
+                      ]}
+                    >
+                      <CloudRain size={20} color="#0ea5e9" />
+                    </Animated.View>
+                    <View>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>
+                        {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}{' '}
+                        <Text
+                          style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}
+                        >
+                          (mfano)
+                        </Text>
+                      </Text>
+                      <Text
+                        style={[
+                          styles.cardSubtitle,
+                          { color: irrigationActive ? '#0ea5e9' : colors.textMute },
+                        ]}
+                      >
+                        {irrigationActive
+                          ? language === 'sw'
+                            ? 'Inamwagilia (2.4L/s)'
+                            : 'Active (2.4L/s)'
+                          : language === 'sw'
+                            ? 'Imezimwa'
+                            : 'Inactive'}
+                      </Text>
+                    </View>
+                  </View>
+                  <Switch
+                    value={irrigationActive}
+                    onValueChange={handleIrrigationToggle}
+                    trackColor={{ false: colors.border, true: '#0ea5e9' }}
+                    thumbColor="#fff"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Washa au zima umwagiliaji' : 'Toggle smart irrigation'
+                    }
+                  />
+                </View>
+
+                <View style={styles.irrigationStats}>
+                  <View style={styles.iStat}>
+                    <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Unyevu wa Udongo' : 'Soil Moisture'}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.iStatValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      42%{' '}
+                      <Text
+                        style={{ color: '#ef4444', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}
+                      >
+                        LOW
+                      </Text>
+                    </Text>
+                    <View style={styles.progressBarBg}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          { width: '42%', backgroundColor: '#ef4444' },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.iStat}>
+                    <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Lengo la Unyevu' : 'Target Moisture'}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.iStatValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      65%
+                    </Text>
+                    <View style={styles.progressBarBg}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          { width: '65%', backgroundColor: '#22c55e' },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </Animated.View>
+
+            {/* Environmental Sensors — hardcoded sample readings, no live feed */}
+            <Animated.View entering={FadeInDown.delay(300).springify()}>
+              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                {language === 'sw' ? 'FIELD SENSORS · MFANO' : 'FIELD SENSORS · SAMPLE'}
+              </Text>
+
+              <View style={styles.sensorsGrid}>
+                {(
+                  [
+                    {
+                      icon: <Wind size={22} color="#a855f7" />,
+                      label: language === 'sw' ? 'Upepo' : 'Wind Speed',
+                      value: '14 km/h',
+                      trend: '↑ +2',
+                      trendColor: '#f59e0b',
+                      color: '#a855f7',
+                    },
+                    {
+                      icon: <Zap size={22} color="#f59e0b" />,
+                      label: language === 'sw' ? 'Joto la Udongo' : 'Soil Temp',
+                      value: '24°C',
+                      trend: language === 'sw' ? '→ Imara' : '→ Stable',
+                      trendColor: colors.primary,
+                      color: '#f59e0b',
+                    },
+                    {
+                      icon: <Droplets size={22} color="#3b82f6" />,
+                      label: 'pH Level',
+                      value: '6.4',
+                      trend: '↑ Optimal',
+                      trendColor: colors.primary,
+                      color: '#3b82f6',
+                    },
+                    {
+                      icon: <Target size={22} color="#22c55e" />,
+                      label: 'N · P · K',
+                      value: language === 'sw' ? 'Bora' : 'Optimal',
+                      trend: language === 'sw' ? '✓ Sawa' : '✓ Balanced',
+                      trendColor: colors.primary,
+                      color: '#22c55e',
+                    },
+                  ] as {
+                    icon: React.ReactNode;
+                    label: string;
+                    value: string;
+                    trend: string;
+                    trendColor: string;
+                    color: string;
+                  }[]
+                ).map((s, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.sensorCard,
+                      { backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                  >
+                    <View style={[styles.sensorIcon, { backgroundColor: s.color + '15' }]}>
+                      {s.icon}
+                    </View>
+                    <Text
+                      style={[
+                        styles.sensorValue,
+                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                      ]}
+                    >
+                      {s.value}
+                    </Text>
+                    <Text style={[styles.sensorLabel, { color: colors.textMute }]}>{s.label}</Text>
+                    <Text
+                      style={{
+                        fontSize: 9,
+                        fontFamily: 'Inter_600SemiBold',
+                        color: s.trendColor,
+                        marginTop: 5,
+                      }}
+                    >
+                      {s.trend}
+                    </Text>
                   </View>
                 ))}
               </View>
 
-              {/* CTA */}
-              <TouchableOpacity
-                onPress={() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)}
-                style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 14 }]}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Ona ramani ya mifugo' : 'View Herd Map'}
-              >
-                <Map size={16} color="#fff" />
-                <Text style={[styles.actionBtnText, { color: '#fff' }]}>
-                  {language === 'sw' ? 'Ona Ramani ya Mifugo' : 'View Herd Map'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-
-          <View style={{ height: 40 }} />
-        </ScrollView>
-      </SafeAreaView>
-
-      {/* Waypoints Planning Modal */}
-      <Modal
-        visible={showWaypointModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowWaypointModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <BlurView
-            intensity={isDark ? 40 : 60}
-            tint={isDark ? 'dark' : 'light'}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Njia ya Ndege (Waypoints)' : 'Flight Waypoints'}
+              {/* LoRaWAN 15-Minute Telemetry Rollup & Agronomic Anomaly Monitor */}
+              <View style={{ marginTop: 14 }}>
+                <IotTelemetryRollupCard
+                  deviceId="DRAGINO-LSE01-01"
+                  deviceName={
+                    language === 'sw'
+                      ? 'Shamba A · Kihisi cha Udongo (LSE01)'
+                      : 'Block A · Soil Moisture & Temp (LSE01)'
+                  }
+                />
+              </View>
+            </Animated.View>
+            {/* RIFT HerdTag Section */}
+            <Animated.View entering={FadeInDown.delay(350).springify()}>
+              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                {language === 'sw'
+                  ? 'RIFT HerdTag™ · Ufuatiliaji wa Mifugo'
+                  : 'RIFT HerdTag™ · Livestock Tracking'}
               </Text>
-              <TouchableOpacity
-                onPress={() => setShowWaypointModal(false)}
-                style={styles.closeBtn}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
-              >
-                <X size={20} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 8 }}>
-              {waypoints.map((pt, idx) => (
-                <View key={idx} style={[styles.waypointRow, { borderColor: colors.border }]}>
-                  <Text style={[styles.waypointText, { color: colors.text }]}>{pt}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveWaypoint(idx)}
-                    accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Ondoa waypoint' : 'Remove waypoint'}
-                  >
-                    <X size={16} color="#ef4444" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </ScrollView>
-
-            <View style={styles.waypointInputRow}>
-              <TextInput
-                value={newWaypoint}
-                onChangeText={setNewWaypoint}
-                placeholder="e.g. -6.7952, 39.2100"
-                placeholderTextColor={colors.textMute}
-                style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                accessibilityLabel={language === 'sw' ? 'Njia mpya ya drone' : 'New waypoint'}
-                accessibilityHint={
-                  language === 'sw' ? 'Weka viwianishi vya eneo' : 'Enter location coordinates'
-                }
-              />
-              <TouchableOpacity
-                onPress={handleAddWaypoint}
-                style={[styles.addWaypointBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Ongeza njia' : 'Add waypoint'}
-              >
-                <Plus size={16} color="#000" />
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                setShowWaypointModal(false);
-                Alert.alert(
-                  language === 'sw' ? 'Njia Imetumwa!' : 'Path Uploaded!',
-                  language === 'sw'
-                    ? 'Gridi ya usambazaji imehamishiwa kwenye Drone.'
-                    : 'Waypoints grid path uploaded to drone flight deck.'
-                );
-              }}
-              style={[styles.saveBtn, { backgroundColor: colors.primary }]}
-              accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
-            >
-              <Text style={styles.saveBtnText}>
-                {language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Device Details Modal */}
-      <Modal
-        visible={showDetailsModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowDetailsModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <BlurView
-            intensity={isDark ? 40 : 60}
-            tint={isDark ? 'dark' : 'light'}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.modalSheet, { backgroundColor: colors.card, maxHeight: '85%' }]}>
-            <View style={styles.modalHeader}>
-              <Text
+              <View
                 style={[
-                  styles.modalTitle,
-                  { color: colors.text, fontFamily: 'InstrumentSerif_400Regular', fontSize: 24 },
+                  styles.glassCard,
+                  { backgroundColor: colors.card, borderColor: '#2E6F4030', borderWidth: 1.5 },
                 ]}
-                numberOfLines={1}
               >
-                {selectedDevice
-                  ? language === 'sw'
-                    ? selectedDevice.nameSw
-                    : selectedDevice.name
-                  : ''}
-              </Text>
-              <TouchableOpacity
-                onPress={() => setShowDetailsModal(false)}
-                style={styles.closeBtn}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
-              >
-                <X size={20} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            {/* Tab Switcher */}
-            <View style={styles.detailTabRow}>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setActiveDetailsTab('specs');
-                }}
-                style={[
-                  styles.detailTabButton,
-                  activeDetailsTab === 'specs' && {
-                    borderBottomColor: colors.primary,
-                    borderBottomWidth: 2,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Vipimo' : 'Specifications'}
-                accessibilityState={{ selected: activeDetailsTab === 'specs' }}
-              >
-                <Text
-                  style={[
-                    styles.detailTabButtonText,
-                    { color: activeDetailsTab === 'specs' ? colors.primary : colors.textMute },
-                  ]}
-                >
-                  {language === 'sw' ? 'Vipimo' : 'Specifications'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setActiveDetailsTab('guide');
-                }}
-                style={[
-                  styles.detailTabButton,
-                  activeDetailsTab === 'guide' && {
-                    borderBottomColor: colors.primary,
-                    borderBottomWidth: 2,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
-                accessibilityState={{ selected: activeDetailsTab === 'guide' }}
-              >
-                <Text
-                  style={[
-                    styles.detailTabButtonText,
-                    { color: activeDetailsTab === 'guide' ? colors.primary : colors.textMute },
-                  ]}
-                >
-                  {language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              contentContainerStyle={{ paddingBottom: 24, gap: 16 }}
-              showsVerticalScrollIndicator={false}
-            >
-              {selectedDeviceData ? (
-                activeDetailsTab === 'specs' ? (
-                  /* Specs Tab */
-                  <View style={{ gap: 16 }}>
-                    {selectedDeviceData.specs.map((spec, index) => (
-                      <View
-                        key={index}
-                        style={[styles.specItemCard, { borderColor: colors.border }]}
-                      >
-                        <View style={{ flex: 1, gap: 4 }}>
-                          <Text style={[styles.specName, { color: colors.text }]}>
-                            {language === 'sw' ? spec.nameSw : spec.name}
-                          </Text>
-                          <Text style={[styles.specProduct, { color: colors.textMute }]}>
-                            {spec.product}
-                          </Text>
-                          <Text style={[styles.specDesc, { color: colors.textMute }]}>
-                            {language === 'sw' ? spec.descSw : spec.desc}
-                          </Text>
-                        </View>
-                        <View style={{ alignItems: 'flex-end', gap: 8, minWidth: 90 }}>
-                          <Text style={[styles.specCost, { color: colors.text }]}>
-                            {language === 'sw' ? spec.costSw : spec.cost}
-                          </Text>
-                          {spec.url && (
-                            <TouchableOpacity
-                              onPress={() => Linking.openURL(spec.url!)}
-                              style={[styles.buyBtn, { backgroundColor: colors.primary }]}
-                              accessibilityRole="button"
-                              accessibilityLabel={
-                                language === 'sw' ? `Nunua ${spec.name}` : `Buy ${spec.name}`
-                              }
-                            >
-                              <Text style={styles.buyBtnText}>
-                                {language === 'sw' ? 'Nunua' : 'Buy'}
-                              </Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      </View>
-                    ))}
-
-                    {/* Tools Card */}
-                    <View style={[styles.toolsCard, { borderColor: colors.border }]}>
-                      <Text style={[styles.toolsTitle, { color: colors.text }]}>
-                        {language === 'sw' ? 'Vifaa Vinavyohitajika' : 'Required Assembly Tools'}
-                      </Text>
-                      {(language === 'sw'
-                        ? selectedDeviceData.toolsSw
-                        : selectedDeviceData.tools
-                      ).map((tool, index) => (
-                        <Text key={index} style={[styles.toolBullet, { color: colors.text }]}>
-                          • {tool}
-                        </Text>
-                      ))}
+                {/* Header */}
+                <View style={styles.cardHeader}>
+                  <View style={styles.cardTitleRow}>
+                    <View style={[styles.iconBadge, { backgroundColor: colors.primary + '1A' }]}>
+                      <Target size={20} color={colors.primary} />
                     </View>
-
-                    {/* Assumptions Card */}
-                    <View style={[styles.assumptionsCard, { borderColor: colors.border }]}>
-                      <Text style={[styles.assumptionsTitle, { color: colors.text }]}>
+                    <View>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>RIFT HerdTag™</Text>
+                      <Text style={[styles.cardSubtitle, { color: colors.primary }]}>
                         {language === 'sw'
-                          ? 'Prerequisites na Kudhania'
-                          : 'Prerequisites & Assumptions'}
+                          ? 'Masikio Smart · 4G + BLE + GPS'
+                          : 'Smart Ear Tag · 4G + BLE + GPS'}
                       </Text>
-                      {(language === 'sw'
-                        ? selectedDeviceData.assumptionsSw
-                        : selectedDeviceData.assumptions
-                      ).map((asm, index) => (
-                        <Text key={index} style={[styles.assumptionBullet, { color: colors.text }]}>
-                          • {asm}
-                        </Text>
-                      ))}
                     </View>
                   </View>
-                ) : (
-                  /* Guide Tab */
-                  <View style={{ gap: 20 }}>
-                    {/* Assembly Section */}
-                    {selectedDeviceData.assembly && selectedDeviceData.assembly.length > 0 && (
-                      <View style={styles.guideSectionCard}>
-                        <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                          {language === 'sw'
-                            ? '1. Uunganishaji (Assembly)'
-                            : '1. Physical Assembly'}
+                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Animated.View
+                        style={[
+                          styles.statusPulseDot,
+                          animatedPulse,
+                          { backgroundColor: colors.primary },
+                        ]}
+                      />
+                      <Text
+                        style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.primary }}
+                      >
+                        {language === 'sw' ? '1 IMESAJILIWA' : '1 REGISTERED'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Tag metrics */}
+                <View style={[styles.statsRow, { marginTop: 0, marginBottom: 16 }]}>
+                  {[
+                    { label: language === 'sw' ? 'Wanyama' : 'Animals', value: '3' },
+                    { label: language === 'sw' ? 'Tag Hai' : 'Tags Active', value: '1' },
+                    { label: language === 'sw' ? 'Maonyo' : 'Alerts', value: '0' },
+                  ].map((s) => (
+                    <View key={s.label} style={styles.statBox}>
+                      <Text style={[styles.statValue, { color: colors.text }]}>{s.value}</Text>
+                      <Text style={[styles.statLabel, { color: colors.textMute }]}>{s.label}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                {/* Registered tag */}
+                <View style={{ gap: 8 }}>
+                  {[
+                    {
+                      tag: 'TZ-0421',
+                      species: language === 'sw' ? "Ng'ombe" : 'Cattle',
+                      name: 'Sita',
+                      lat: -3.3869,
+                      lng: 36.683,
+                      heartRate: 68,
+                      temp: 38.2,
+                      battery: 87,
+                      active: true,
+                    },
+                    {
+                      tag: 'TZ-0422',
+                      species: language === 'sw' ? "Ng'ombe" : 'Cattle',
+                      name: 'Bahati',
+                      lat: -3.3871,
+                      lng: 36.6832,
+                      heartRate: 72,
+                      temp: 38.5,
+                      battery: 72,
+                      active: false,
+                    },
+                    {
+                      tag: 'GT-118',
+                      species: language === 'sw' ? 'Mbuzi' : 'Goat',
+                      name: '—',
+                      lat: -3.3875,
+                      lng: 36.6828,
+                      heartRate: 82,
+                      temp: 39.1,
+                      battery: 95,
+                      active: false,
+                    },
+                  ].map((a) => (
+                    <View
+                      key={a.tag}
+                      style={[
+                        {
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          padding: 12,
+                          borderRadius: 14,
+                          borderWidth: 1,
+                          backgroundColor: a.active ? colors.primary + '0D' : 'rgba(0,0,0,0.02)',
+                          borderColor: a.active ? '#2E6F4040' : colors.border,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.deviceIconBox,
+                          { backgroundColor: a.active ? '#2E6F4018' : colors.background },
+                        ]}
+                      >
+                        <BatteryCharging
+                          size={16}
+                          color={a.active ? colors.primary : colors.textMute}
+                        />
+                      </View>
+                      <View style={{ flex: 1, marginLeft: 10 }}>
+                        <Text style={[styles.deviceName, { color: colors.text }]}>
+                          {a.tag} · {a.name} ({a.species})
                         </Text>
-                        {selectedDeviceData.assembly.map((step, idx) => (
+                        {a.active ? (
                           <View
-                            key={idx}
-                            style={[styles.stepItemCard, { borderColor: colors.border }]}
+                            style={{ flexDirection: 'row', gap: 5, marginTop: 4, flexWrap: 'wrap' }}
                           >
-                            <View style={[styles.stepItemNum, { backgroundColor: colors.primary }]}>
+                            <View
+                              style={{
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: 6,
+                                backgroundColor: 'rgba(239,68,68,0.1)',
+                              }}
+                            >
                               <Text
-                                style={{ color: '#000', fontFamily: 'Inter_700Bold', fontSize: 12 }}
+                                style={{
+                                  fontSize: 9,
+                                  fontFamily: 'Inter_700Bold',
+                                  color: '#ef4444',
+                                }}
                               >
-                                {idx + 1}
+                                {a.heartRate} bpm
                               </Text>
                             </View>
-                            <View style={{ flex: 1, gap: 2 }}>
-                              <Text style={[styles.stepItemTitle, { color: colors.text }]}>
-                                {language === 'sw' ? step.titleSw : step.title}
+                            <View
+                              style={{
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: 6,
+                                backgroundColor: 'rgba(245,158,11,0.1)',
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  fontSize: 9,
+                                  fontFamily: 'Inter_700Bold',
+                                  color: '#f59e0b',
+                                }}
+                              >
+                                {a.temp}°C
                               </Text>
-                              <Text style={[styles.stepItemText, { color: colors.textMute }]}>
-                                {language === 'sw' ? step.descSw : step.desc}
+                            </View>
+                            <View
+                              style={{
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: 6,
+                                backgroundColor: colors.primary + '1A',
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  fontSize: 9,
+                                  fontFamily: 'Inter_700Bold',
+                                  color: colors.primary,
+                                }}
+                              >
+                                {a.battery}%
                               </Text>
                             </View>
                           </View>
-                        ))}
+                        ) : (
+                          <Text style={[styles.deviceType, { color: colors.textMute }]}>
+                            {language === 'sw' ? 'Haijasajiliwa bado' : 'Not registered yet'}
+                          </Text>
+                        )}
                       </View>
-                    )}
-
-                    {/* Wiring Section */}
-                    {selectedDeviceData.wiring && selectedDeviceData.wiring.length > 0 && (
-                      <View style={styles.guideSectionCard}>
-                        <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                          {language === 'sw'
-                            ? '2. Uunganishaji Waya (Wiring)'
-                            : '2. Electrical Wiring'}
+                      <View style={[styles.deviceStatusRow]}>
+                        <View
+                          style={[
+                            styles.statusPulseDot,
+                            { backgroundColor: a.active ? colors.primary : '#94a3b8' },
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.deviceStatusText,
+                            { color: a.active ? colors.primary : '#94a3b8' },
+                          ]}
+                        >
+                          {a.active
+                            ? language === 'sw'
+                              ? 'Hai'
+                              : 'Live'
+                            : language === 'sw'
+                              ? 'Tumisha'
+                              : 'Activate'}
                         </Text>
-                        {selectedDeviceData.wiring.map((step, idx) => (
-                          <View
-                            key={idx}
-                            style={[styles.stepItemCard, { borderColor: colors.border }]}
-                          >
-                            <View style={[styles.stepItemNum, { backgroundColor: colors.primary }]}>
-                              <Text
-                                style={{ color: '#000', fontFamily: 'Inter_700Bold', fontSize: 12 }}
-                              >
-                                {idx + 1}
-                              </Text>
-                            </View>
-                            <View style={{ flex: 1, gap: 2 }}>
-                              <Text style={[styles.stepItemTitle, { color: colors.text }]}>
-                                {language === 'sw' ? step.titleSw : step.title}
-                              </Text>
-                              <Text style={[styles.stepItemText, { color: colors.textMute }]}>
-                                {language === 'sw' ? step.descSw : step.desc}
-                              </Text>
-                            </View>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                {/* CTA */}
+                <TouchableOpacity
+                  onPress={() =>
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+                  }
+                  style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 14 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Ona ramani ya mifugo' : 'View Herd Map'}
+                >
+                  <Map size={16} color="#fff" />
+                  <Text style={[styles.actionBtnText, { color: '#fff' }]}>
+                    {language === 'sw' ? 'Ona Ramani ya Mifugo' : 'View Herd Map'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+
+            <View style={{ height: 40 }} />
+          </ScrollView>
+        </SafeAreaView>
+
+        {/* Waypoints Planning Modal */}
+        <Modal
+          visible={showWaypointModal}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setShowWaypointModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <BlurView
+              intensity={isDark ? 40 : 60}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+              <View style={styles.modalHeader}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {language === 'sw' ? 'Njia ya Ndege (Waypoints)' : 'Flight Waypoints'}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowWaypointModal(false)}
+                  style={styles.closeBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                >
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 8 }}>
+                {waypoints.map((pt, idx) => (
+                  <View key={idx} style={[styles.waypointRow, { borderColor: colors.border }]}>
+                    <Text style={[styles.waypointText, { color: colors.text }]}>{pt}</Text>
+                    <TouchableOpacity
+                      onPress={() => handleRemoveWaypoint(idx)}
+                      accessibilityRole="button"
+                      accessibilityLabel={language === 'sw' ? 'Ondoa waypoint' : 'Remove waypoint'}
+                    >
+                      <X size={16} color="#ef4444" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </ScrollView>
+
+              <View style={styles.waypointInputRow}>
+                <TextInput
+                  value={newWaypoint}
+                  onChangeText={setNewWaypoint}
+                  placeholder="e.g. -6.7952, 39.2100"
+                  placeholderTextColor={colors.textMute}
+                  style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
+                  accessibilityLabel={language === 'sw' ? 'Njia mpya ya drone' : 'New waypoint'}
+                  accessibilityHint={
+                    language === 'sw' ? 'Weka viwianishi vya eneo' : 'Enter location coordinates'
+                  }
+                />
+                <TouchableOpacity
+                  onPress={handleAddWaypoint}
+                  style={[styles.addWaypointBtn, { backgroundColor: colors.primary }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Ongeza njia' : 'Add waypoint'}
+                >
+                  <Plus size={16} color="#000" />
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  setShowWaypointModal(false);
+                  Alert.alert(
+                    language === 'sw' ? 'Njia Imetumwa!' : 'Path Uploaded!',
+                    language === 'sw'
+                      ? 'Gridi ya usambazaji imehamishiwa kwenye Drone.'
+                      : 'Waypoints grid path uploaded to drone flight deck.'
+                  );
+                }}
+                style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
+              >
+                <Text style={styles.saveBtnText}>
+                  {language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Device Details Modal */}
+        <Modal
+          visible={showDetailsModal}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setShowDetailsModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <BlurView
+              intensity={isDark ? 40 : 60}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[styles.modalSheet, { backgroundColor: colors.card, maxHeight: '85%' }]}>
+              <View style={styles.modalHeader}>
+                <Text
+                  style={[
+                    styles.modalTitle,
+                    { color: colors.text, fontFamily: 'InstrumentSerif_400Regular', fontSize: 24 },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {selectedDevice
+                    ? language === 'sw'
+                      ? selectedDevice.nameSw
+                      : selectedDevice.name
+                    : ''}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowDetailsModal(false)}
+                  style={styles.closeBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                >
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              {/* Tab Switcher */}
+              <View style={styles.detailTabRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setActiveDetailsTab('specs');
+                  }}
+                  style={[
+                    styles.detailTabButton,
+                    activeDetailsTab === 'specs' && {
+                      borderBottomColor: colors.primary,
+                      borderBottomWidth: 2,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Vipimo' : 'Specifications'}
+                  accessibilityState={{ selected: activeDetailsTab === 'specs' }}
+                >
+                  <Text
+                    style={[
+                      styles.detailTabButtonText,
+                      { color: activeDetailsTab === 'specs' ? colors.primary : colors.textMute },
+                    ]}
+                  >
+                    {language === 'sw' ? 'Vipimo' : 'Specifications'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setActiveDetailsTab('guide');
+                  }}
+                  style={[
+                    styles.detailTabButton,
+                    activeDetailsTab === 'guide' && {
+                      borderBottomColor: colors.primary,
+                      borderBottomWidth: 2,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
+                  accessibilityState={{ selected: activeDetailsTab === 'guide' }}
+                >
+                  <Text
+                    style={[
+                      styles.detailTabButtonText,
+                      { color: activeDetailsTab === 'guide' ? colors.primary : colors.textMute },
+                    ]}
+                  >
+                    {language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                contentContainerStyle={{ paddingBottom: 24, gap: 16 }}
+                showsVerticalScrollIndicator={false}
+              >
+                {selectedDeviceData ? (
+                  activeDetailsTab === 'specs' ? (
+                    /* Specs Tab */
+                    <View style={{ gap: 16 }}>
+                      {selectedDeviceData.specs.map((spec, index) => (
+                        <View
+                          key={index}
+                          style={[styles.specItemCard, { borderColor: colors.border }]}
+                        >
+                          <View style={{ flex: 1, gap: 4 }}>
+                            <Text style={[styles.specName, { color: colors.text }]}>
+                              {language === 'sw' ? spec.nameSw : spec.name}
+                            </Text>
+                            <Text style={[styles.specProduct, { color: colors.textMute }]}>
+                              {spec.product}
+                            </Text>
+                            <Text style={[styles.specDesc, { color: colors.textMute }]}>
+                              {language === 'sw' ? spec.descSw : spec.desc}
+                            </Text>
                           </View>
+                          <View style={{ alignItems: 'flex-end', gap: 8, minWidth: 90 }}>
+                            <Text style={[styles.specCost, { color: colors.text }]}>
+                              {language === 'sw' ? spec.costSw : spec.cost}
+                            </Text>
+                            {spec.url && (
+                              <TouchableOpacity
+                                onPress={() => Linking.openURL(spec.url!)}
+                                style={[styles.buyBtn, { backgroundColor: colors.primary }]}
+                                accessibilityRole="button"
+                                accessibilityLabel={
+                                  language === 'sw' ? `Nunua ${spec.name}` : `Buy ${spec.name}`
+                                }
+                              >
+                                <Text style={styles.buyBtnText}>
+                                  {language === 'sw' ? 'Nunua' : 'Buy'}
+                                </Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        </View>
+                      ))}
+
+                      {/* Tools Card */}
+                      <View style={[styles.toolsCard, { borderColor: colors.border }]}>
+                        <Text style={[styles.toolsTitle, { color: colors.text }]}>
+                          {language === 'sw' ? 'Vifaa Vinavyohitajika' : 'Required Assembly Tools'}
+                        </Text>
+                        {(language === 'sw'
+                          ? selectedDeviceData.toolsSw
+                          : selectedDeviceData.tools
+                        ).map((tool, index) => (
+                          <Text key={index} style={[styles.toolBullet, { color: colors.text }]}>
+                            • {tool}
+                          </Text>
                         ))}
                       </View>
-                    )}
 
-                    {/* Fabrication Section */}
-                    {selectedDeviceData.fabrication &&
-                      selectedDeviceData.fabrication.length > 0 && (
+                      {/* Assumptions Card */}
+                      <View style={[styles.assumptionsCard, { borderColor: colors.border }]}>
+                        <Text style={[styles.assumptionsTitle, { color: colors.text }]}>
+                          {language === 'sw'
+                            ? 'Prerequisites na Kudhania'
+                            : 'Prerequisites & Assumptions'}
+                        </Text>
+                        {(language === 'sw'
+                          ? selectedDeviceData.assumptionsSw
+                          : selectedDeviceData.assumptions
+                        ).map((asm, index) => (
+                          <Text
+                            key={index}
+                            style={[styles.assumptionBullet, { color: colors.text }]}
+                          >
+                            • {asm}
+                          </Text>
+                        ))}
+                      </View>
+                    </View>
+                  ) : (
+                    /* Guide Tab */
+                    <View style={{ gap: 20 }}>
+                      {/* Assembly Section */}
+                      {selectedDeviceData.assembly && selectedDeviceData.assembly.length > 0 && (
                         <View style={styles.guideSectionCard}>
                           <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
                             {language === 'sw'
-                              ? '3. Kazi za Viwanda (Fabrication)'
-                              : '3. Custom Fabrication'}
+                              ? '1. Uunganishaji (Assembly)'
+                              : '1. Physical Assembly'}
                           </Text>
-                          {selectedDeviceData.fabrication.map((step, idx) => (
+                          {selectedDeviceData.assembly.map((step, idx) => (
                             <View
                               key={idx}
                               style={[styles.stepItemCard, { borderColor: colors.border }]}
@@ -2754,245 +2711,332 @@ export default function IOTSystems() {
                         </View>
                       )}
 
-                    {/* Bring-up Section */}
-                    {selectedDeviceData.bringup && selectedDeviceData.bringup.length > 0 && (
-                      <View style={styles.guideSectionCard}>
-                        <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                          {language === 'sw'
-                            ? '4. Uwashaji wa Mwanzo (Bring-Up)'
-                            : '4. Initial Bring-Up & Calibration'}
-                        </Text>
-                        {selectedDeviceData.bringup.map((step, idx) => (
-                          <View
-                            key={idx}
-                            style={[styles.stepItemCard, { borderColor: colors.border }]}
-                          >
-                            <View style={[styles.stepItemNum, { backgroundColor: colors.primary }]}>
-                              <Text
-                                style={{ color: '#000', fontFamily: 'Inter_700Bold', fontSize: 12 }}
+                      {/* Wiring Section */}
+                      {selectedDeviceData.wiring && selectedDeviceData.wiring.length > 0 && (
+                        <View style={styles.guideSectionCard}>
+                          <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
+                            {language === 'sw'
+                              ? '2. Uunganishaji Waya (Wiring)'
+                              : '2. Electrical Wiring'}
+                          </Text>
+                          {selectedDeviceData.wiring.map((step, idx) => (
+                            <View
+                              key={idx}
+                              style={[styles.stepItemCard, { borderColor: colors.border }]}
+                            >
+                              <View
+                                style={[styles.stepItemNum, { backgroundColor: colors.primary }]}
                               >
-                                {idx + 1}
-                              </Text>
+                                <Text
+                                  style={{
+                                    color: '#000',
+                                    fontFamily: 'Inter_700Bold',
+                                    fontSize: 12,
+                                  }}
+                                >
+                                  {idx + 1}
+                                </Text>
+                              </View>
+                              <View style={{ flex: 1, gap: 2 }}>
+                                <Text style={[styles.stepItemTitle, { color: colors.text }]}>
+                                  {language === 'sw' ? step.titleSw : step.title}
+                                </Text>
+                                <Text style={[styles.stepItemText, { color: colors.textMute }]}>
+                                  {language === 'sw' ? step.descSw : step.desc}
+                                </Text>
+                              </View>
                             </View>
-                            <View style={{ flex: 1, gap: 2 }}>
-                              <Text style={[styles.stepItemTitle, { color: colors.text }]}>
-                                {language === 'sw' ? step.titleSw : step.title}
-                              </Text>
-                              <Text style={[styles.stepItemText, { color: colors.textMute }]}>
-                                {language === 'sw' ? step.descSw : step.desc}
-                              </Text>
-                            </View>
+                          ))}
+                        </View>
+                      )}
+
+                      {/* Fabrication Section */}
+                      {selectedDeviceData.fabrication &&
+                        selectedDeviceData.fabrication.length > 0 && (
+                          <View style={styles.guideSectionCard}>
+                            <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
+                              {language === 'sw'
+                                ? '3. Kazi za Viwanda (Fabrication)'
+                                : '3. Custom Fabrication'}
+                            </Text>
+                            {selectedDeviceData.fabrication.map((step, idx) => (
+                              <View
+                                key={idx}
+                                style={[styles.stepItemCard, { borderColor: colors.border }]}
+                              >
+                                <View
+                                  style={[styles.stepItemNum, { backgroundColor: colors.primary }]}
+                                >
+                                  <Text
+                                    style={{
+                                      color: '#000',
+                                      fontFamily: 'Inter_700Bold',
+                                      fontSize: 12,
+                                    }}
+                                  >
+                                    {idx + 1}
+                                  </Text>
+                                </View>
+                                <View style={{ flex: 1, gap: 2 }}>
+                                  <Text style={[styles.stepItemTitle, { color: colors.text }]}>
+                                    {language === 'sw' ? step.titleSw : step.title}
+                                  </Text>
+                                  <Text style={[styles.stepItemText, { color: colors.textMute }]}>
+                                    {language === 'sw' ? step.descSw : step.desc}
+                                  </Text>
+                                </View>
+                              </View>
+                            ))}
                           </View>
-                        ))}
-                      </View>
-                    )}
+                        )}
+
+                      {/* Bring-up Section */}
+                      {selectedDeviceData.bringup && selectedDeviceData.bringup.length > 0 && (
+                        <View style={styles.guideSectionCard}>
+                          <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
+                            {language === 'sw'
+                              ? '4. Uwashaji wa Mwanzo (Bring-Up)'
+                              : '4. Initial Bring-Up & Calibration'}
+                          </Text>
+                          {selectedDeviceData.bringup.map((step, idx) => (
+                            <View
+                              key={idx}
+                              style={[styles.stepItemCard, { borderColor: colors.border }]}
+                            >
+                              <View
+                                style={[styles.stepItemNum, { backgroundColor: colors.primary }]}
+                              >
+                                <Text
+                                  style={{
+                                    color: '#000',
+                                    fontFamily: 'Inter_700Bold',
+                                    fontSize: 12,
+                                  }}
+                                >
+                                  {idx + 1}
+                                </Text>
+                              </View>
+                              <View style={{ flex: 1, gap: 2 }}>
+                                <Text style={[styles.stepItemTitle, { color: colors.text }]}>
+                                  {language === 'sw' ? step.titleSw : step.title}
+                                </Text>
+                                <Text style={[styles.stepItemText, { color: colors.textMute }]}>
+                                  {language === 'sw' ? step.descSw : step.desc}
+                                </Text>
+                              </View>
+                            </View>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  )
+                ) : (
+                  <View style={{ padding: 24, alignItems: 'center' }}>
+                    <Text
+                      style={{
+                        color: colors.textMute,
+                        textAlign: 'center',
+                        fontFamily: 'Inter_600SemiBold',
+                        fontSize: 14,
+                      }}
+                    >
+                      {language === 'sw'
+                        ? 'Hakuna maelezo ya kina ya kifaa hiki cha kienyeji/manually.'
+                        : 'No build specifications available for manually added hardware.'}
+                    </Text>
                   </View>
-                )
-              ) : (
-                <View style={{ padding: 24, alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      color: colors.textMute,
-                      textAlign: 'center',
-                      fontFamily: 'Inter_600SemiBold',
-                      fontSize: 14,
-                    }}
+                )}
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
+        {/* QR Registration Modal */}
+        <Modal
+          visible={showRegModal}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setShowRegModal(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <BlurView
+              intensity={isDark ? 40 : 60}
+              tint={isDark ? 'dark' : 'light'}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+              <View style={styles.modalHeader}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {language === 'sw' ? 'Sajili Kifaa Mpya' : 'Register New Device'}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowRegModal(false)}
+                  style={styles.closeBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                >
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              {regStep === 'scan' && (
+                <View style={styles.scannerWrapper}>
+                  <View style={styles.cameraBox}>
+                    <QrCode size={120} color={colors.textMute} strokeWidth={1} />
+                    <Animated.View style={[styles.scannerLaser, { borderColor: colors.primary }]} />
+                    <Text style={[styles.scannerDescText, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? 'Sogeza QR Code karibu na Kamera'
+                        : 'Align QR Code within the frame'}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={startManualRegistration}
+                    style={[styles.manualBtn, { borderColor: colors.border }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw'
+                        ? 'Weka namba ya utambulisho kwa mkono'
+                        : 'Enter serial number manually'
+                    }
                   >
-                    {language === 'sw'
-                      ? 'Hakuna maelezo ya kina ya kifaa hiki cha kienyeji/manually.'
-                      : 'No build specifications available for manually added hardware.'}
-                  </Text>
+                    <Text style={[styles.manualBtnText, { color: colors.text }]}>
+                      {language === 'sw'
+                        ? 'Weka Serial Number kwa Mkono'
+                        : 'Enter Serial Number Manually'}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
 
-      {/* QR Registration Modal */}
-      <Modal
-        visible={showRegModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowRegModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <BlurView
-            intensity={isDark ? 40 : 60}
-            tint={isDark ? 'dark' : 'light'}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Sajili Kifaa Mpya' : 'Register New Device'}
-              </Text>
-              <TouchableOpacity
-                onPress={() => setShowRegModal(false)}
-                style={styles.closeBtn}
-                accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
-              >
-                <X size={20} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            {regStep === 'scan' && (
-              <View style={styles.scannerWrapper}>
-                <View style={styles.cameraBox}>
-                  <QrCode size={120} color={colors.textMute} strokeWidth={1} />
-                  <Animated.View style={[styles.scannerLaser, { borderColor: colors.primary }]} />
-                  <Text style={[styles.scannerDescText, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Sogeza QR Code karibu na Kamera'
-                      : 'Align QR Code within the frame'}
+              {regStep === 'form' && (
+                <ScrollView contentContainerStyle={{ gap: 14 }}>
+                  <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'AINA YA KIFAA' : 'DEVICE TYPE'}
                   </Text>
-                </View>
-
-                <TouchableOpacity
-                  onPress={startManualRegistration}
-                  style={[styles.manualBtn, { borderColor: colors.border }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw'
-                      ? 'Weka namba ya utambulisho kwa mkono'
-                      : 'Enter serial number manually'
-                  }
-                >
-                  <Text style={[styles.manualBtnText, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Weka Serial Number kwa Mkono'
-                      : 'Enter Serial Number Manually'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {regStep === 'form' && (
-              <ScrollView contentContainerStyle={{ gap: 14 }}>
-                <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'AINA YA KIFAA' : 'DEVICE TYPE'}
-                </Text>
-                <View style={styles.typeOptionRow}>
-                  {(['SENSOR', 'GATE', 'WATER'] as const).map((type) => (
-                    <TouchableOpacity
-                      key={type}
-                      onPress={() => setDeviceTypeInput(type)}
-                      style={[
-                        styles.typeOptionBox,
-                        {
-                          borderColor: deviceTypeInput === type ? colors.primary : colors.border,
-                          backgroundColor:
-                            deviceTypeInput === type ? colors.primary + '14' : 'transparent',
-                        },
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel={type}
-                      accessibilityState={{ selected: deviceTypeInput === type }}
-                    >
-                      <Text
+                  <View style={styles.typeOptionRow}>
+                    {(['SENSOR', 'GATE', 'WATER'] as const).map((type) => (
+                      <TouchableOpacity
+                        key={type}
+                        onPress={() => setDeviceTypeInput(type)}
                         style={[
-                          styles.typeOptionText,
-                          { color: deviceTypeInput === type ? colors.primary : colors.textMute },
+                          styles.typeOptionBox,
+                          {
+                            borderColor: deviceTypeInput === type ? colors.primary : colors.border,
+                            backgroundColor:
+                              deviceTypeInput === type ? colors.primary + '14' : 'transparent',
+                          },
                         ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={type}
+                        accessibilityState={{ selected: deviceTypeInput === type }}
                       >
-                        {type}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                        <Text
+                          style={[
+                            styles.typeOptionText,
+                            { color: deviceTypeInput === type ? colors.primary : colors.textMute },
+                          ]}
+                        >
+                          {type}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
 
-                <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'JINA LA KIFAA' : 'DEVICE NAME'}
-                </Text>
-                <TextInput
-                  value={deviceNameInput}
-                  onChangeText={setDeviceNameInput}
-                  placeholder="e.g. Sensori ya Udongo Mashariki"
-                  placeholderTextColor={colors.textMute}
-                  style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                  accessibilityLabel={language === 'sw' ? 'Jina la kifaa' : 'Device name'}
-                  accessibilityHint={
-                    language === 'sw' ? 'Weka jina la kifaa chako' : 'Enter name for your device'
-                  }
-                />
+                  <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'JINA LA KIFAA' : 'DEVICE NAME'}
+                  </Text>
+                  <TextInput
+                    value={deviceNameInput}
+                    onChangeText={setDeviceNameInput}
+                    placeholder="e.g. Sensori ya Udongo Mashariki"
+                    placeholderTextColor={colors.textMute}
+                    style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
+                    accessibilityLabel={language === 'sw' ? 'Jina la kifaa' : 'Device name'}
+                    accessibilityHint={
+                      language === 'sw' ? 'Weka jina la kifaa chako' : 'Enter name for your device'
+                    }
+                  />
 
-                <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'NAMBA YA KITAMBULISHO (S/N)' : 'SERIAL NUMBER (S/N)'}
-                </Text>
-                <TextInput
-                  value={serialInput}
-                  onChangeText={setSerialInput}
-                  placeholder="e.g. RIFT-SM-9041"
-                  placeholderTextColor={colors.textMute}
-                  style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                  accessibilityLabel={language === 'sw' ? 'Namba ya utambulisho' : 'Serial number'}
-                  accessibilityHint={
-                    language === 'sw'
-                      ? 'Weka namba ya utambulisho ya kifaa'
-                      : 'Enter device serial number'
-                  }
-                />
+                  <Text style={[styles.inputLabel, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'NAMBA YA KITAMBULISHO (S/N)' : 'SERIAL NUMBER (S/N)'}
+                  </Text>
+                  <TextInput
+                    value={serialInput}
+                    onChangeText={setSerialInput}
+                    placeholder="e.g. RIFT-SM-9041"
+                    placeholderTextColor={colors.textMute}
+                    style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Namba ya utambulisho' : 'Serial number'
+                    }
+                    accessibilityHint={
+                      language === 'sw'
+                        ? 'Weka namba ya utambulisho ya kifaa'
+                        : 'Enter device serial number'
+                    }
+                  />
 
-                <View style={styles.linkAlert}>
-                  <CheckCircle2 size={16} color={colors.primary} />
-                  <Text style={[styles.linkAlertText, { color: colors.textMute }]}>
+                  <View style={styles.linkAlert}>
+                    <CheckCircle2 size={16} color={colors.primary} />
+                    <Text style={[styles.linkAlertText, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? 'Justin Mafie'}`
+                        : `This device will link automatically to your Agro ID: ${agroId?.name ?? 'Justin Mafie'}`}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={handleRegisterDevice}
+                    style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Sajili kifaa sasa' : 'Register device now'
+                    }
+                  >
+                    <Text style={styles.saveBtnText}>
+                      {language === 'sw' ? 'Sajili Kifaa' : 'Register Device'}
+                    </Text>
+                  </TouchableOpacity>
+                </ScrollView>
+              )}
+
+              {regStep === 'success' && (
+                <View style={styles.successWrapper}>
+                  <CheckCircle2 size={64} color={colors.primary} />
+                  <Text style={[styles.successTitle, { color: colors.text }]}>
+                    {language === 'sw' ? 'Kifaa Kimeongezwa!' : 'Device Added!'}
+                  </Text>
+                  <Text style={[styles.successDesc, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? `Kifaa hiki kitaunganishwa kiotomatiki na Agro ID yako: ${agroId?.name ?? 'Justin Mafie'}`
-                      : `This device will link automatically to your Agro ID: ${agroId?.name ?? 'Justin Mafie'}`}
+                      ? 'Kifaa chako kimeongezwa kwenye orodha yako. Hii ni onyesho la mfano — hakuna muunganisho wa kweli wa maunzi bado.'
+                      : 'Your device has been added to your list. This is a prototype interface — there is no real hardware connection yet.'}
                   </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setShowRegModal(false);
+                      setRegStep('scan');
+                    }}
+                    style={[
+                      styles.saveBtn,
+                      { backgroundColor: colors.primary, width: '100%', marginTop: 24 },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      language === 'sw' ? 'Kamilisha usajili' : 'Finish registration'
+                    }
+                  >
+                    <Text style={styles.saveBtnText}>
+                      {language === 'sw' ? 'Kamilisha' : 'Finish'}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
-
-                <TouchableOpacity
-                  onPress={handleRegisterDevice}
-                  style={[styles.saveBtn, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Sajili kifaa sasa' : 'Register device now'
-                  }
-                >
-                  <Text style={styles.saveBtnText}>
-                    {language === 'sw' ? 'Sajili Kifaa' : 'Register Device'}
-                  </Text>
-                </TouchableOpacity>
-              </ScrollView>
-            )}
-
-            {regStep === 'success' && (
-              <View style={styles.successWrapper}>
-                <CheckCircle2 size={64} color={colors.primary} />
-                <Text style={[styles.successTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Kifaa Kimeongezwa!' : 'Device Added!'}
-                </Text>
-                <Text style={[styles.successDesc, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Kifaa chako kimeongezwa kwenye orodha yako. Hii ni onyesho la mfano — hakuna muunganisho wa kweli wa maunzi bado.'
-                    : 'Your device has been added to your list. This is a prototype interface — there is no real hardware connection yet.'}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setShowRegModal(false);
-                    setRegStep('scan');
-                  }}
-                  style={[
-                    styles.saveBtn,
-                    { backgroundColor: colors.primary, width: '100%', marginTop: 24 },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Kamilisha usajili' : 'Finish registration'
-                  }
-                >
-                  <Text style={styles.saveBtnText}>
-                    {language === 'sw' ? 'Kamilisha' : 'Finish'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
+              )}
+            </View>
           </View>
-        </View>
-      </Modal>
-    </View>
+        </Modal>
+      </View>
     </Gate>
   );
 }

@@ -12,7 +12,7 @@
  */
 
 import React from 'react';
-import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
+import { render, fireEvent, waitFor as _waitFor, act } from '@testing-library/react-native';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -36,7 +36,7 @@ import {
   DiscrepancyItem,
 } from '../components/finance/ReconciliationReviewCard';
 import EnterpriseReconciliationScreen from '../app/enterprise/reconciliation';
-import { useEnterpriseStore } from '../store/useEnterpriseStore';
+import { useEnterpriseStore as _useEnterpriseStore } from '../store/useEnterpriseStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 
 describe('Cooperative Reconciliation Review Card', () => {
@@ -292,9 +292,11 @@ describe('Cooperative Reconciliation Review Card', () => {
   });
 
   it('integrates with EnterpriseReconciliationScreen: ledger status, reconciliation card, and statement ingestion modal', async () => {
-    const { getByTestId, getByText, queryByTestId } = render(
-      <EnterpriseReconciliationScreen />
-    );
+    const {
+      getByTestId,
+      getByText,
+      queryByTestId: _queryByTestId,
+    } = render(<EnterpriseReconciliationScreen />);
 
     // 1. Cooperative Ledger Status Card is rendered
     expect(getByTestId('cooperative-ledger-status')).toBeTruthy();
@@ -335,9 +337,7 @@ describe('Cooperative Reconciliation Review Card', () => {
   });
 
   it('updates discrepancy status and ledger state when discrepancy is resolved in EnterpriseReconciliationScreen', () => {
-    const { getByTestId, queryByText } = render(
-      <EnterpriseReconciliationScreen />
-    );
+    const { getByTestId, queryByText: _queryByText } = render(<EnterpriseReconciliationScreen />);
 
     // Initial alert count should show 3 alerts
     expect(getByTestId('unresolved-discrepancies-kpi')).toBeTruthy();
@@ -351,9 +351,11 @@ describe('Cooperative Reconciliation Review Card', () => {
   });
 
   it('switches between RECONCILIATION & LEDGER and INTAKE TICKETS sub-tabs', () => {
-    const { getByText, getByTestId, queryByTestId } = render(
-      <EnterpriseReconciliationScreen />
-    );
+    const {
+      getByText,
+      getByTestId,
+      queryByTestId: _queryByTestId,
+    } = render(<EnterpriseReconciliationScreen />);
 
     // Initially on Reconciliation tab
     expect(getByTestId('reconciliation-card')).toBeTruthy();

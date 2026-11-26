@@ -17,7 +17,9 @@ const USER_ID = 'buyer-uuid-1234';
 const mockUpsert = jest.fn().mockResolvedValue({ error: null });
 const mockLimit = jest.fn();
 const mockOr = jest.fn(() => ({ limit: mockLimit }));
-const mockOrder = jest.fn(() => ({ limit: jest.fn().mockResolvedValue({ data: [], error: null }) }));
+const mockOrder = jest.fn(() => ({
+  limit: jest.fn().mockResolvedValue({ data: [], error: null }),
+}));
 const mockEqStatus = jest.fn(() => ({ order: mockOrder }));
 const mockSelect = jest.fn(() => ({
   eq: mockEqStatus,
@@ -218,9 +220,9 @@ describe('soko offline retry queue', () => {
     useSokoStore.setState({ listings: [listing] });
     mockUpsert.mockResolvedValue({ error: { message: 'still offline' } });
 
-    await expect(
-      processSokoSyncItem({ entity: 'listing', id: 'soko-retry-1' })
-    ).rejects.toThrow('soko_sync failed');
+    await expect(processSokoSyncItem({ entity: 'listing', id: 'soko-retry-1' })).rejects.toThrow(
+      'soko_sync failed'
+    );
     // Item remains queued for the next reconnect.
     expect(queuedSokoItems().length).toBeGreaterThanOrEqual(1);
   });

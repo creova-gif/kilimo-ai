@@ -3,7 +3,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { supabase } from './supabase';
 import { listingToDbRow } from '../hooks/useMarketIntelligence';
 import { diagnoseCropPhoto, aiConfigured } from './ai';
-import { ResilientSyncWorker, SyncQueueItem } from './offline/syncWorker';
+import { ResilientSyncWorker, SyncQueueItem as _SyncQueueItem } from './offline/syncWorker';
 import { syncEnterpriseDelivery, hydrateEnterpriseDeliveries } from './enterprise/deliverySync';
 import { processSokoSyncItem, hydrateSoko } from './soko/sync';
 import { pushCoopMember, hydrateCoopMembers } from './enterprise/memberSync';
@@ -26,7 +26,7 @@ globalSyncWorker.registerHandler('enterprise_delivery', async (item) => {
 });
 
 export function initializeOfflineManager() {
-  if (__DEV__) console.log('[OfflineManager] Initializing network listener...');
+  if (__DEV__) console.info('[OfflineManager] Initializing network listener...');
 
   const unsubscribe = NetInfo.addEventListener((state) => {
     const isOnline = !!state.isConnected && !!state.isInternetReachable;
@@ -35,7 +35,7 @@ export function initializeOfflineManager() {
     // Only trigger status change if different
     if (store.isOnline !== isOnline) {
       if (__DEV__)
-        console.log(`[OfflineManager] Network status changed: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
+        console.info(`[OfflineManager] Network status changed: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
       store.setOnlineStatus(isOnline);
       // We also update isOffline for backward compatibility with the existing property
       store.setOffline(!isOnline);
@@ -75,11 +75,11 @@ export async function processSyncQueue() {
   if (store.syncQueue.length === 0 || !store.isOnline) return;
 
   if (__DEV__)
-    console.log(`[OfflineManager] Processing sync queue (${store.syncQueue.length} items)...`);
+    console.info(`[OfflineManager] Processing sync queue (${store.syncQueue.length} items)...`);
 
   for (const item of store.syncQueue) {
     try {
-      if (__DEV__) console.log(`[OfflineManager] Syncing item: ${item.type} [${item.id}]`);
+      if (__DEV__) console.info(`[OfflineManager] Syncing item: ${item.type} [${item.id}]`);
 
       if (item.type === 'market_order') {
         // Real sync: market_order queue items back a farmer's crop listing
@@ -140,7 +140,8 @@ export async function processSyncQueue() {
         };
         const diagnosis = await diagnoseCropPhoto(payload.base64, { mimeType: payload.mimeType });
         const sw = payload.language === 'sw';
-        const disease = diagnosis.disease ?? (sw ? 'Tatizo halijatambulika' : 'Issue not identified');
+        const disease =
+          diagnosis.disease ?? (sw ? 'Tatizo halijatambulika' : 'Issue not identified');
 
         // Persisted so the farmer can find the answer later, not just in a
         // transient notification (components/diseaseModal.tsx already uses
@@ -228,5 +229,5 @@ export async function processSyncQueue() {
   }
 
   store.setLastSyncedAt(new Date().toISOString());
-  if (__DEV__) console.log('[OfflineManager] Sync queue processing complete.');
+  if (__DEV__) console.info('[OfflineManager] Sync queue processing complete.');
 }

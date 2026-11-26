@@ -49,7 +49,7 @@ export function parseExcelBase64(base64Data: string, fileName: string): ExcelPar
   }
 
   // 3. Map rows to objects for easy querying
-  const allMappedRows = dataRows.map((row, idx) => {
+  const allMappedRows = dataRows.map((row, _idx) => {
     const obj: Record<string, any> = {};
     headers.forEach((h, colIdx) => {
       obj[h || `Col_${colIdx + 1}`] = row[colIdx] !== undefined ? row[colIdx] : '';
@@ -60,7 +60,7 @@ export function parseExcelBase64(base64Data: string, fileName: string): ExcelPar
   // Preview is first 5 rows
   const previewRows = allMappedRows.slice(0, 5);
   // Keep up to 100 rows for AI Q&A context (to avoid exceeding token caps while allowing deep Q&A)
-  const rowsForContext = allMappedRows.slice(0, 100);
+  const _rowsForContext = allMappedRows.slice(0, 100);
 
   // 4. Compute statistics for numeric columns
   const numericSummaries: string[] = [];
@@ -80,8 +80,8 @@ export function parseExcelBase64(base64Data: string, fileName: string): ExcelPar
       const min = Math.min(...values);
       const max = Math.max(...values);
 
-      const isYield = h.toLowerCase().includes('yield') || h.toLowerCase().includes('mavuno');
-      const isNitrogen = h.toLowerCase().includes('nitro') || h.toLowerCase().includes('n');
+      const _isYield = h.toLowerCase().includes('yield') || h.toLowerCase().includes('mavuno');
+      const _isNitrogen = h.toLowerCase().includes('nitro') || h.toLowerCase().includes('n');
 
       numericSummaries.push(
         `- **${h}**: Min=${min.toFixed(1)}, Max=${max.toFixed(1)}, Wastani (Average)=${avg.toFixed(1)}`

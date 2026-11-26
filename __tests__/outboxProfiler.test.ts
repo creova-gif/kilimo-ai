@@ -17,7 +17,7 @@ import {
 } from '../lib/network/outboxProfiler';
 import {
   FieldNetworkSimulator,
-  NETWORK_PROFILES,
+  NETWORK_PROFILES as _NETWORK_PROFILES,
 } from '../lib/network/fieldNetworkSimulator';
 
 describe('Outbox Profiler — Payload Size Measurement', () => {
@@ -55,7 +55,10 @@ describe('Outbox Profiler — Payload Size Measurement', () => {
     expect(scanBytes).toBeLessThan(2500);
 
     // Verify stringify equivalence
-    const manualTicketBytes = Buffer.byteLength(JSON.stringify(SAMPLE_SCALE_TICKET_PAYLOAD), 'utf8');
+    const manualTicketBytes = Buffer.byteLength(
+      JSON.stringify(SAMPLE_SCALE_TICKET_PAYLOAD),
+      'utf8'
+    );
     expect(ticketBytes).toBe(manualTicketBytes);
   });
 
@@ -176,9 +179,9 @@ describe('Outbox Profiler — Benchmark Outbox Sync Simulation', () => {
     const customSim = new FieldNetworkSimulator('2G_EDGE');
     // Mock executeRequest to fail once with drop, then succeed
     let callCount = 0;
-    const originalExecute = customSim.executeRequest.bind(customSim);
+    const _originalExecute = customSim.executeRequest.bind(customSim);
 
-    jest.spyOn(customSim, 'executeRequest').mockImplementation(async (reqFn, bytes) => {
+    jest.spyOn(customSim, 'executeRequest').mockImplementation(async (reqFn, _bytes) => {
       callCount++;
       if (callCount === 1) {
         return {

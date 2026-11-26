@@ -13,7 +13,7 @@ import {
   evaluateEudrCanopyLoss,
   generateSatelliteAuditReport,
   verifySatelliteAuditReport,
-  computeReportChecksum,
+  computeReportChecksum as _computeReportChecksum,
   fetchCopernicusObservation,
 } from '../lib/compliance/copernicusService';
 
@@ -146,7 +146,7 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
 
     it('returns VERIFIED_COMPLIANT at the exact boundary condition of 10.0% canopy loss', () => {
       // Baseline 80.0% canopy, Current 70.0% canopy -> exactly 10.0% loss
-      const evaluation = evaluateEudrCanopyLoss(80.0, 70.0, 0.75, 0.70);
+      const evaluation = evaluateEudrCanopyLoss(80.0, 70.0, 0.75, 0.7);
 
       expect(evaluation.status).toBe('VERIFIED_COMPLIANT');
       expect(evaluation.canopyLossPct).toBe(10.0);
@@ -284,7 +284,11 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
         ...report,
         polygon: {
           ...report.polygon,
-          coordinates: [[0, 0], [1, 1], [0, 1]] as [number, number][],
+          coordinates: [
+            [0, 0],
+            [1, 1],
+            [0, 1],
+          ] as [number, number][],
         },
       };
       expect(verifySatelliteAuditReport(tamperedCoords)).toBe(false);
@@ -307,7 +311,7 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
         baselineObservation: {
           date: '2020-11-20T09:30:00Z',
           canopyCoverPct: 85.0,
-          ndvi: 0.80,
+          ndvi: 0.8,
         },
         currentObservation: {
           date: '2026-11-05T09:30:00Z',
@@ -329,10 +333,7 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
   // ==========================================================================
   describe('fetchCopernicusObservation', () => {
     it('returns deterministic offline fallback when no API key is provided', async () => {
-      const result = await fetchCopernicusObservation(
-        'parcel_coffee_arusha_01',
-        sampleValidPlot
-      );
+      const result = await fetchCopernicusObservation('parcel_coffee_arusha_01', sampleValidPlot);
 
       expect(result.parcelId).toBe('parcel_coffee_arusha_01');
       expect(result.source).toBe('DETERMINISTIC_FALLBACK');
@@ -350,11 +351,9 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
     });
 
     it('returns MOCK observation when mockFallback option is enabled', async () => {
-      const result = await fetchCopernicusObservation(
-        'parcel_test_mock_123',
-        sampleValidPlot,
-        { mockFallback: true }
-      );
+      const result = await fetchCopernicusObservation('parcel_test_mock_123', sampleValidPlot, {
+        mockFallback: true,
+      });
 
       expect(result.source).toBe('MOCK');
       expect(result.rawRasterDownloaded).toBe(false);
@@ -408,9 +407,9 @@ describe('Copernicus / Sentinel-2 Earth Observation Service', () => {
         [-3.31, 37.34], // only 1 vertex
       ];
 
-      await expect(
-        fetchCopernicusObservation('parcel_bad_coords', badCoordinates)
-      ).rejects.toThrow(/Invalid polygon coordinates/i);
+      await expect(fetchCopernicusObservation('parcel_bad_coords', badCoordinates)).rejects.toThrow(
+        /Invalid polygon coordinates/i
+      );
     });
   });
 });

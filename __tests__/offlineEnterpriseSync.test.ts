@@ -19,7 +19,9 @@ jest.mock('../lib/supabase', () => ({
         return {
           select: jest.fn(() => ({
             eq: jest.fn(() => ({
-              maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null }),
+              maybeSingle: jest
+                .fn()
+                .mockResolvedValue({ data: { id: 'org-uuid-0001' }, error: null }),
             })),
           })),
         };

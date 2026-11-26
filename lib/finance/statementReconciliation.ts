@@ -88,9 +88,7 @@ export function reconcileStatement(
   txns: StatementTxn[],
   payments: PaymentRow[]
 ): ReconciliationOutcome {
-  const eligible = payments.filter((p) =>
-    MATCHABLE_PAYMENT_STATUSES.has(String(p.status ?? ''))
-  );
+  const eligible = payments.filter((p) => MATCHABLE_PAYMENT_STATUSES.has(String(p.status ?? '')));
   const consumed = new Set<number>();
   let matchedCount = 0;
   let matchedAmount = 0;

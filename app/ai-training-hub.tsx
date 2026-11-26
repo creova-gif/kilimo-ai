@@ -9,8 +9,8 @@ import {
   Dimensions,
   SafeAreaView,
   StatusBar,
-  Platform,
-  Alert,
+  Platform as _Platform,
+  Alert as _Alert,
 } from 'react-native';
 import {
   Award,
@@ -25,11 +25,11 @@ import {
   Brain,
   ShieldAlert,
   ArrowLeft,
-  ChevronRight,
+  ChevronRight as _ChevronRight,
   Bot,
-  GraduationCap,
+  GraduationCap as _GraduationCap,
   Play,
-  RotateCcw,
+  RotateCcw as _RotateCcw,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -38,11 +38,11 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
 import Animated, {
   FadeIn,
-  FadeOut,
+  FadeOut as _FadeOut,
   SlideInRight,
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  withSpring as _withSpring,
   withSequence,
   withTiming,
   withRepeat,
@@ -51,7 +51,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ─── Module Data ─────────────────────────────────────────────────────────────
 interface Module {
@@ -205,7 +205,7 @@ export default function AITrainingHubScreen() {
   const language = useKilimoStore((s) => s.language);
   const completedModules = useKilimoStore((s) => s.completedModules);
   const completeModuleAction = useKilimoStore((s) => s.completeModule);
-  const aiCertified = useKilimoStore((s) => s.aiCertified);
+  const _aiCertified = useKilimoStore((s) => s.aiCertified);
 
   const modules = MODULES_DATA(colors);
 

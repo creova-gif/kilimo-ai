@@ -53,7 +53,9 @@ beforeEach(() => {
 describe('dispatchApprovedPayoutBatch', () => {
   it('ignores non-pending batches and unknown ids', async () => {
     const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
-    useEnterpriseStore.getState().markPayoutBatchStatus(batch.id, 'disbursed', new Date().toISOString());
+    useEnterpriseStore
+      .getState()
+      .markPayoutBatchStatus(batch.id, 'disbursed', new Date().toISOString());
     await dispatchApprovedPayoutBatch(batch.id);
     await dispatchApprovedPayoutBatch('batch-does-not-exist');
     expect(invoke).not.toHaveBeenCalled();
@@ -70,9 +72,9 @@ describe('dispatchApprovedPayoutBatch', () => {
     expect(after?.status).toBe('pending');
     expect(after?.disbursedAt).toBeUndefined();
     // One idempotent call per delivery with a batch-scoped paymentId.
-    const deliveries = useEnterpriseStore.getState().deliveries.filter(
-      (d) => d.organizationId === 'org-coop-01' && d.totalAdvanceKes > 0
-    );
+    const deliveries = useEnterpriseStore
+      .getState()
+      .deliveries.filter((d) => d.organizationId === 'org-coop-01' && d.totalAdvanceKes > 0);
     expect(invoke).toHaveBeenCalledTimes(deliveries.length);
     expect(invoke).toHaveBeenCalledWith(
       'mobile-money-payout',
@@ -149,7 +151,9 @@ describe('refreshPayoutBatchStatus', () => {
 
   it('regresses a disbursed batch to failed when a payment reverses', async () => {
     const batch = useEnterpriseStore.getState().executeBatchPayout('org-coop-01');
-    useEnterpriseStore.getState().markPayoutBatchStatus(batch.id, 'disbursed', new Date().toISOString());
+    useEnterpriseStore
+      .getState()
+      .markPayoutBatchStatus(batch.id, 'disbursed', new Date().toISOString());
     mockListRecords([
       { payment_id: 'p1', status: 'COMPLETED', metadata: { batchId: batch.id } },
       { payment_id: 'p2', status: 'REVERSED', metadata: { batchId: batch.id } },

@@ -1,7 +1,4 @@
-import {
-  generateVraPrescription,
-  GridSample,
-} from '../lib/precision/vraEngine';
+import { generateVraPrescription, GridSample } from '../lib/precision/vraEngine';
 
 describe('Variable Rate Application (VRA) Fertilizer Engine', () => {
   const sampleGrid: GridSample[] = [

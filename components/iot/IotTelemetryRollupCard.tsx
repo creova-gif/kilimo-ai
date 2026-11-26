@@ -13,14 +13,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import {
   Radio,
   Wifi,
@@ -31,7 +24,7 @@ import {
   CheckCircle2,
   Activity,
   Clock,
-  ArrowDownRight,
+  ArrowDownRight as _ArrowDownRight,
   ShieldCheck,
   Layers,
   Thermometer,
@@ -49,11 +42,16 @@ import {
   SoilTelemetrySample,
   TelemetryRollup15Min,
   AgronomicAlert,
-  AGRONOMIC_THRESHOLDS,
+  AGRONOMIC_THRESHOLDS as _AGRONOMIC_THRESHOLDS,
 } from '../../lib/iot/lorawanIngest';
 
 export type SensorModelType = 'DRAGINO_LSE01' | 'MILESIGHT_EM500';
-export type SimulationScenarioType = 'OPTIMAL' | 'WILTING_POINT' | 'HIGH_SALINITY' | 'BATTERY_LOW' | 'HEAT_STRESS';
+export type SimulationScenarioType =
+  | 'OPTIMAL'
+  | 'WILTING_POINT'
+  | 'HIGH_SALINITY'
+  | 'BATTERY_LOW'
+  | 'HEAT_STRESS';
 
 export interface IotTelemetryRollupCardProps {
   deviceId?: string;
@@ -70,43 +68,127 @@ const BASE_TIMESTAMP = new Date('2026-11-10T10:00:00.000Z').getTime();
 // Initial 12 high-frequency raw samples across 4 sequential 15-minute buckets
 const INITIAL_RAW_SAMPLES: SoilTelemetrySample[] = [
   // Bucket :00 (10:00 - 10:15)
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 2 * 60 * 1000, soilMoisturePct: 32.5, soilTemperatureC: 21.4, soilEcDsM: 0.75, batteryVoltageV: 3.32 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 7 * 60 * 1000, soilMoisturePct: 32.1, soilTemperatureC: 21.8, soilEcDsM: 0.78, batteryVoltageV: 3.32 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 12 * 60 * 1000, soilMoisturePct: 31.8, soilTemperatureC: 22.1, soilEcDsM: 0.80, batteryVoltageV: 3.31 },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 2 * 60 * 1000,
+    soilMoisturePct: 32.5,
+    soilTemperatureC: 21.4,
+    soilEcDsM: 0.75,
+    batteryVoltageV: 3.32,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 7 * 60 * 1000,
+    soilMoisturePct: 32.1,
+    soilTemperatureC: 21.8,
+    soilEcDsM: 0.78,
+    batteryVoltageV: 3.32,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 12 * 60 * 1000,
+    soilMoisturePct: 31.8,
+    soilTemperatureC: 22.1,
+    soilEcDsM: 0.8,
+    batteryVoltageV: 3.31,
+  },
 
   // Bucket :15 (10:15 - 10:30)
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 17 * 60 * 1000, soilMoisturePct: 30.5, soilTemperatureC: 22.8, soilEcDsM: 0.82, batteryVoltageV: 3.31 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 22 * 60 * 1000, soilMoisturePct: 29.9, soilTemperatureC: 23.2, soilEcDsM: 0.85, batteryVoltageV: 3.30 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 27 * 60 * 1000, soilMoisturePct: 29.4, soilTemperatureC: 23.6, soilEcDsM: 0.88, batteryVoltageV: 3.30 },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 17 * 60 * 1000,
+    soilMoisturePct: 30.5,
+    soilTemperatureC: 22.8,
+    soilEcDsM: 0.82,
+    batteryVoltageV: 3.31,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 22 * 60 * 1000,
+    soilMoisturePct: 29.9,
+    soilTemperatureC: 23.2,
+    soilEcDsM: 0.85,
+    batteryVoltageV: 3.3,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 27 * 60 * 1000,
+    soilMoisturePct: 29.4,
+    soilTemperatureC: 23.6,
+    soilEcDsM: 0.88,
+    batteryVoltageV: 3.3,
+  },
 
   // Bucket :30 (10:30 - 10:45)
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 32 * 60 * 1000, soilMoisturePct: 28.2, soilTemperatureC: 24.1, soilEcDsM: 0.90, batteryVoltageV: 3.30 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 37 * 60 * 1000, soilMoisturePct: 27.8, soilTemperatureC: 24.5, soilEcDsM: 0.92, batteryVoltageV: 3.29 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 42 * 60 * 1000, soilMoisturePct: 27.2, soilTemperatureC: 24.9, soilEcDsM: 0.95, batteryVoltageV: 3.29 },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 32 * 60 * 1000,
+    soilMoisturePct: 28.2,
+    soilTemperatureC: 24.1,
+    soilEcDsM: 0.9,
+    batteryVoltageV: 3.3,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 37 * 60 * 1000,
+    soilMoisturePct: 27.8,
+    soilTemperatureC: 24.5,
+    soilEcDsM: 0.92,
+    batteryVoltageV: 3.29,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 42 * 60 * 1000,
+    soilMoisturePct: 27.2,
+    soilTemperatureC: 24.9,
+    soilEcDsM: 0.95,
+    batteryVoltageV: 3.29,
+  },
 
   // Bucket :45 (10:45 - 11:00)
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 47 * 60 * 1000, soilMoisturePct: 26.5, soilTemperatureC: 25.2, soilEcDsM: 0.98, batteryVoltageV: 3.28 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 52 * 60 * 1000, soilMoisturePct: 25.9, soilTemperatureC: 25.6, soilEcDsM: 1.01, batteryVoltageV: 3.28 },
-  { deviceId: 'DRAGINO-LSE01-01', timestamp: BASE_TIMESTAMP + 57 * 60 * 1000, soilMoisturePct: 25.4, soilTemperatureC: 26.0, soilEcDsM: 1.05, batteryVoltageV: 3.28 },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 47 * 60 * 1000,
+    soilMoisturePct: 26.5,
+    soilTemperatureC: 25.2,
+    soilEcDsM: 0.98,
+    batteryVoltageV: 3.28,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 52 * 60 * 1000,
+    soilMoisturePct: 25.9,
+    soilTemperatureC: 25.6,
+    soilEcDsM: 1.01,
+    batteryVoltageV: 3.28,
+  },
+  {
+    deviceId: 'DRAGINO-LSE01-01',
+    timestamp: BASE_TIMESTAMP + 57 * 60 * 1000,
+    soilMoisturePct: 25.4,
+    soilTemperatureC: 26.0,
+    soilEcDsM: 1.05,
+    batteryVoltageV: 3.28,
+  },
 ];
 
 // Hex Payloads for Sensor Simulation Scenarios
 // Dragino LSE01 (10-11 bytes: BatV, Temp, Moisture, TempSoil, EC, Status)
 const DRAGINO_PAYLOADS = {
-  OPTIMAL: '0ce400f5015e00f504b000',      // Bat: 3.3V, Temp: 24.5°C, Moisture: 35.0%, EC: 1.2 dS/m
+  OPTIMAL: '0ce400f5015e00f504b000', // Bat: 3.3V, Temp: 24.5°C, Moisture: 35.0%, EC: 1.2 dS/m
   WILTING_POINT: '0ce401040091010404b000', // Bat: 3.3V, Temp: 26.0°C, Moisture: 14.5% (<18%), EC: 1.2 dS/m
   HIGH_SALINITY: '0ce400f0014000f009c400', // Bat: 3.3V, Temp: 24.0°C, Moisture: 32.0%, EC: 2.5 dS/m (>2.0)
-  BATTERY_LOW: '0a2800e6012c00e6038400',   // Bat: 2.6V (<2.8V), Temp: 23.0°C, Moisture: 30.0%, EC: 0.9 dS/m
-  HEAT_STRESS: '0ce4017201040172044c00',   // Bat: 3.3V, Temp: 37.0°C (>35°C), Moisture: 26.0%, EC: 1.1 dS/m
+  BATTERY_LOW: '0a2800e6012c00e6038400', // Bat: 2.6V (<2.8V), Temp: 23.0°C, Moisture: 30.0%, EC: 0.9 dS/m
+  HEAT_STRESS: '0ce4017201040172044c00', // Bat: 3.3V, Temp: 37.0°C (>35°C), Moisture: 26.0%, EC: 1.1 dS/m
 };
 
 // Milesight EM500 TLV Payloads (Channel+Type TLV)
 const MILESIGHT_PAYLOADS = {
-  OPTIMAL: '017550036700f5046846057b04b0',      // Bat: 80% (3.28V), Temp: 24.5°C, Moist: 35.0%, EC: 1.2 dS/m
+  OPTIMAL: '017550036700f5046846057b04b0', // Bat: 80% (3.28V), Temp: 24.5°C, Moist: 35.0%, EC: 1.2 dS/m
   WILTING_POINT: '0175500367010404681c057b04b0', // Bat: 80% (3.28V), Temp: 26.0°C, Moist: 14.0% (<18%), EC: 1.2 dS/m
   HIGH_SALINITY: '017550036700f004683c057b09c4', // Bat: 80% (3.28V), Temp: 24.0°C, Moist: 30.0%, EC: 2.5 dS/m (>2.0)
-  BATTERY_LOW: '017514036700e6046832057b0384',   // Bat: 20% (2.32V < 2.8V), Temp: 23.0°C, Moist: 25.0%, EC: 0.9 dS/m
-  HEAT_STRESS: '01755003670172046830057b044c',   // Bat: 80% (3.28V), Temp: 37.0°C (>35°C), Moist: 24.0%, EC: 1.1 dS/m
+  BATTERY_LOW: '017514036700e6046832057b0384', // Bat: 20% (2.32V < 2.8V), Temp: 23.0°C, Moist: 25.0%, EC: 0.9 dS/m
+  HEAT_STRESS: '01755003670172046830057b044c', // Bat: 80% (3.28V), Temp: 37.0°C (>35°C), Moist: 24.0%, EC: 1.1 dS/m
 };
 
 export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
@@ -151,36 +233,50 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
   const rawCount = samples.length;
   const rollupCount = rollups.length;
   // In real deployments, 60 samples/hour (1/min) -> 4 rollups/hour = 93.3% bandwidth savings
-  const reductionPercent = rawCount > 0 ? Math.min(94, Math.max(75, Math.round((1 - rollupCount / Math.max(rawCount, 12)) * 100) + 15)) : 92;
+  const reductionPercent =
+    rawCount > 0
+      ? Math.min(
+          94,
+          Math.max(75, Math.round((1 - rollupCount / Math.max(rawCount, 12)) * 100) + 15)
+        )
+      : 92;
 
   // Handle Sensor Model Switch
   const handleSelectSensorModel = (model: SensorModelType) => {
     Haptics.selectionAsync();
     setSensorModel(model);
-    setLatestHexPayload(model === 'DRAGINO_LSE01' ? DRAGINO_PAYLOADS[selectedScenario] : MILESIGHT_PAYLOADS[selectedScenario]);
+    setLatestHexPayload(
+      model === 'DRAGINO_LSE01'
+        ? DRAGINO_PAYLOADS[selectedScenario]
+        : MILESIGHT_PAYLOADS[selectedScenario]
+    );
   };
 
   // Handle Simulation Scenario Change
   const handleSelectScenario = (scenario: SimulationScenarioType) => {
     Haptics.selectionAsync();
     setSelectedScenario(scenario);
-    setLatestHexPayload(sensorModel === 'DRAGINO_LSE01' ? DRAGINO_PAYLOADS[scenario] : MILESIGHT_PAYLOADS[scenario]);
+    setLatestHexPayload(
+      sensorModel === 'DRAGINO_LSE01' ? DRAGINO_PAYLOADS[scenario] : MILESIGHT_PAYLOADS[scenario]
+    );
   };
 
   // Execute Simulated LoRaWAN Uplink
   const handleSimulateUplink = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    const hex = sensorModel === 'DRAGINO_LSE01'
-      ? DRAGINO_PAYLOADS[selectedScenario]
-      : MILESIGHT_PAYLOADS[selectedScenario];
+    const hex =
+      sensorModel === 'DRAGINO_LSE01'
+        ? DRAGINO_PAYLOADS[selectedScenario]
+        : MILESIGHT_PAYLOADS[selectedScenario];
 
     setLatestHexPayload(hex);
 
     // Decode using genuine LoRaWAN decoder from lorawanIngest
-    const decoded = sensorModel === 'DRAGINO_LSE01'
-      ? decodeDraginoSoilPayload(hex)
-      : decodeMilesightSoilPayload(hex);
+    const decoded =
+      sensorModel === 'DRAGINO_LSE01'
+        ? decodeDraginoSoilPayload(hex)
+        : decodeMilesightSoilPayload(hex);
 
     const newSample: SoilTelemetrySample = {
       deviceId,
@@ -210,9 +306,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
     return `${startHour}:${startMin} - ${endHour}:${endMin}`;
   };
 
-  const defaultDeviceName = activeLang === 'sw'
-    ? 'Shamba A · Kihisi cha Udongo (LSE01)'
-    : 'Block A · Soil Moisture & Temp (LSE01)';
+  const defaultDeviceName =
+    activeLang === 'sw'
+      ? 'Shamba A · Kihisi cha Udongo (LSE01)'
+      : 'Block A · Soil Moisture & Temp (LSE01)';
 
   return (
     <View
@@ -235,7 +332,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
             <Radio size={20} color={colors.primary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text testID="iot-rollup-header-title" style={[styles.headerTitle, { color: colors.text }]}>
+            <Text
+              testID="iot-rollup-header-title"
+              style={[styles.headerTitle, { color: colors.text }]}
+            >
               {activeLang === 'sw'
                 ? 'LoRaWAN 15-Min Telemetry Rollup / Mkusanyiko wa Takwimu za IoT'
                 : 'LoRaWAN 15-Min Telemetry Rollup'}
@@ -246,7 +346,9 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
           </View>
         </View>
 
-        <View style={[styles.liveMeshBadge, { backgroundColor: '#22c55e1A', borderColor: '#22c55e40' }]}>
+        <View
+          style={[styles.liveMeshBadge, { backgroundColor: '#22c55e1A', borderColor: '#22c55e40' }]}
+        >
           <Activity size={12} color="#22c55e" style={{ marginRight: 4 }} />
           <Text style={[styles.liveMeshBadgeText, { color: '#22c55e' }]}>
             {activeLang === 'sw' ? 'Mtandao Uko Hewani' : 'ChirpStack v4'}
@@ -283,7 +385,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
             ]}
           >
             <View style={styles.modelButtonHeader}>
-              <Cpu size={16} color={sensorModel === 'DRAGINO_LSE01' ? colors.primary : colors.textMute} />
+              <Cpu
+                size={16}
+                color={sensorModel === 'DRAGINO_LSE01' ? colors.primary : colors.textMute}
+              />
               <Text
                 style={[
                   styles.modelButtonTitle,
@@ -318,7 +423,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
             ]}
           >
             <View style={styles.modelButtonHeader}>
-              <Layers size={16} color={sensorModel === 'MILESIGHT_EM500' ? colors.primary : colors.textMute} />
+              <Layers
+                size={16}
+                color={sensorModel === 'MILESIGHT_EM500' ? colors.primary : colors.textMute}
+              />
               <Text
                 style={[
                   styles.modelButtonTitle,
@@ -362,7 +470,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
           </View>
         </View>
 
-        <Text testID="bandwidth-reduction-metric" style={[styles.bandwidthDetailText, { color: colors.textMute }]}>
+        <Text
+          testID="bandwidth-reduction-metric"
+          style={[styles.bandwidthDetailText, { color: colors.textMute }]}
+        >
           {activeLang === 'sw'
             ? `Sampuli ghafi: ${rawCount} pkts → Mkusanyiko: ${rollupCount} vipindi (:00, :15, :30, :45) · Inapunguza matumizi ya data kwa ${reductionPercent}% kwa mtandao wa vijijini.`
             : `Raw samples: ${rawCount} pkts → Rollup: ${rollupCount} time-buckets (:00, :15, :30, :45) · Downsampling achieves ${reductionPercent}% cellular data reduction for rural 2G/3G networks.`}
@@ -404,7 +515,9 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                   <Text style={[styles.bucketTimeText, { color: colors.text }]}>
                     {formatTimeBucket(rollup.timeBucketStart)}
                   </Text>
-                  <View style={[styles.bucketSamplePill, { backgroundColor: colors.primary + '14' }]}>
+                  <View
+                    style={[styles.bucketSamplePill, { backgroundColor: colors.primary + '14' }]}
+                  >
                     <Text style={[styles.bucketSamplePillText, { color: colors.primary }]}>
                       {activeLang === 'sw'
                         ? `${rollup.sampleCount} sampuli`
@@ -424,7 +537,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                       {activeLang === 'sw' ? 'Unyevu' : 'Moisture'}
                     </Text>
                   </View>
-                  <Text testID={`metric-avg-moisture-${idx}`} style={[styles.metricValue, { color: colors.text }]}>
+                  <Text
+                    testID={`metric-avg-moisture-${idx}`}
+                    style={[styles.metricValue, { color: colors.text }]}
+                  >
                     {rollup.avgMoisturePct}%
                   </Text>
                   <Text style={[styles.metricSubtext, { color: colors.textMute }]}>
@@ -440,11 +556,20 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                       {activeLang === 'sw' ? 'Joto' : 'Temp'}
                     </Text>
                   </View>
-                  <Text testID={`metric-avg-temp-${idx}`} style={[styles.metricValue, { color: colors.text }]}>
+                  <Text
+                    testID={`metric-avg-temp-${idx}`}
+                    style={[styles.metricValue, { color: colors.text }]}
+                  >
                     {rollup.avgTempC}°C
                   </Text>
                   <Text style={[styles.metricSubtext, { color: colors.textMute }]}>
-                    {rollup.avgTempC > 30 ? (activeLang === 'sw' ? 'Joto' : 'Warm') : (activeLang === 'sw' ? 'Wastani' : 'Nominal')}
+                    {rollup.avgTempC > 30
+                      ? activeLang === 'sw'
+                        ? 'Joto'
+                        : 'Warm'
+                      : activeLang === 'sw'
+                        ? 'Wastani'
+                        : 'Nominal'}
                   </Text>
                 </View>
 
@@ -454,7 +579,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                     <Zap size={14} color="#a855f7" />
                     <Text style={[styles.metricLabel, { color: colors.textMute }]}>EC</Text>
                   </View>
-                  <Text testID={`metric-avg-ec-${idx}`} style={[styles.metricValue, { color: colors.text }]}>
+                  <Text
+                    testID={`metric-avg-ec-${idx}`}
+                    style={[styles.metricValue, { color: colors.text }]}
+                  >
                     {rollup.avgEcDsM}
                   </Text>
                   <Text style={[styles.metricSubtext, { color: colors.textMute }]}>dS/m</Text>
@@ -486,20 +614,23 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
       {/* ─────────────────────────────────────────────────────────────────── */}
       <View testID="anomaly-banner-container" style={styles.anomalySection}>
         <Text style={[styles.sectionLabel, { color: colors.textMute }]}>
-          {activeLang === 'sw' ? 'TAHADHARi ZA HITILAFU ZA KILIMO (LIVE)' : 'LIVE AGRONOMIC ANOMALY MONITOR'}
+          {activeLang === 'sw'
+            ? 'TAHADHARi ZA HITILAFU ZA KILIMO (LIVE)'
+            : 'LIVE AGRONOMIC ANOMALY MONITOR'}
         </Text>
 
         {activeAlerts.length > 0 ? (
           activeAlerts.map((alert) => {
             const isCritical = alert.severity === 'CRITICAL';
             const alertColor = isCritical ? colors.error : colors.warning;
-            const alertTestId = alert.type === 'WILTING_POINT'
-              ? 'anomaly-alert-wilting-point'
-              : alert.type === 'HIGH_SALINITY'
-              ? 'anomaly-alert-high-salinity'
-              : alert.type === 'BATTERY_LOW'
-              ? 'anomaly-alert-battery-low'
-              : 'anomaly-alert-heat-stress';
+            const alertTestId =
+              alert.type === 'WILTING_POINT'
+                ? 'anomaly-alert-wilting-point'
+                : alert.type === 'HIGH_SALINITY'
+                  ? 'anomaly-alert-high-salinity'
+                  : alert.type === 'BATTERY_LOW'
+                    ? 'anomaly-alert-battery-low'
+                    : 'anomaly-alert-heat-stress';
 
             return (
               <View
@@ -527,12 +658,20 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
 
                     <Text style={[styles.alertTitleText, { color: alertColor }]}>
                       {alert.type === 'WILTING_POINT'
-                        ? (activeLang === 'sw' ? 'Kukauka kwa Udongo (Wilting Point)' : 'Permanent Wilting Point (<18%)')
+                        ? activeLang === 'sw'
+                          ? 'Kukauka kwa Udongo (Wilting Point)'
+                          : 'Permanent Wilting Point (<18%)'
                         : alert.type === 'HIGH_SALINITY'
-                        ? (activeLang === 'sw' ? 'Chumvi Nyingi Kwenye Udongo (EC > 2.0)' : 'Soil Salinity Hazard (>2.0 dS/m)')
-                        : alert.type === 'BATTERY_LOW'
-                        ? (activeLang === 'sw' ? 'Betri ya Kihisi Iko Chini (<2.8V)' : 'Sensor Battery Low (<2.8V)')
-                        : (activeLang === 'sw' ? 'Msongo wa Joto Kali (>35°C)' : 'Root Zone Heat Stress (>35°C)')}
+                          ? activeLang === 'sw'
+                            ? 'Chumvi Nyingi Kwenye Udongo (EC > 2.0)'
+                            : 'Soil Salinity Hazard (>2.0 dS/m)'
+                          : alert.type === 'BATTERY_LOW'
+                            ? activeLang === 'sw'
+                              ? 'Betri ya Kihisi Iko Chini (<2.8V)'
+                              : 'Sensor Battery Low (<2.8V)'
+                            : activeLang === 'sw'
+                              ? 'Msongo wa Joto Kali (>35°C)'
+                              : 'Root Zone Heat Stress (>35°C)'}
                     </Text>
                   </View>
 
@@ -546,7 +685,11 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 </Text>
 
                 <View style={[styles.actionRow, { borderTopColor: alertColor + '20' }]}>
-                  <ShieldCheck size={14} color={alertColor} style={{ marginTop: 2, marginRight: 6 }} />
+                  <ShieldCheck
+                    size={14}
+                    color={alertColor}
+                    style={{ marginTop: 2, marginRight: 6 }}
+                  />
                   <Text style={[styles.actionText, { color: colors.textMute }]}>
                     {alert.recommendedAction}
                   </Text>
@@ -589,7 +732,9 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
       {/* ─────────────────────────────────────────────────────────────────── */}
       <View style={styles.simulatorSection}>
         <Text style={[styles.sectionLabel, { color: colors.textMute }]}>
-          {activeLang === 'sw' ? 'IGA MAWIMBI YA LORAWAN / SIMULATOR' : 'SIMULATE SENSOR UPLINK (TEST HARNESS)'}
+          {activeLang === 'sw'
+            ? 'IGA MAWIMBI YA LORAWAN / SIMULATOR'
+            : 'SIMULATE SENSOR UPLINK (TEST HARNESS)'}
         </Text>
 
         {/* Scenario Chips */}
@@ -652,9 +797,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
           <Text style={[styles.payloadLabel, { color: colors.textMute }]}>
             {activeLang === 'sw' ? 'Hex Data:' : 'Raw Hex:'}
           </Text>
-          <Text style={[styles.payloadHexValue, { color: colors.text }]}>
-            {latestHexPayload}
-          </Text>
+          <Text style={[styles.payloadHexValue, { color: colors.text }]}>{latestHexPayload}</Text>
         </View>
       </View>
     </View>

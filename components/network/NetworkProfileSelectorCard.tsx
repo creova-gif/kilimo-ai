@@ -5,14 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Switch,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch, ActivityIndicator } from 'react-native';
 import {
   Wifi,
   WifiOff,
@@ -21,9 +14,9 @@ import {
   Clock,
   AlertTriangle,
   CheckCircle2,
-  RefreshCw,
+  RefreshCw as _RefreshCw,
   Coins,
-  HardDrive,
+  HardDrive as _HardDrive,
   Radio,
   Sliders,
   Sparkles,
@@ -404,7 +397,9 @@ export function NetworkProfileSelectorCard({
                   { color: testPayloadMode === 'live' ? '#FFF' : colors.textMute },
                 ]}
               >
-                {language === 'sw' ? `Halisi (${syncQueue.length})` : `Live Queue (${syncQueue.length})`}
+                {language === 'sw'
+                  ? `Halisi (${syncQueue.length})`
+                  : `Live Queue (${syncQueue.length})`}
               </Text>
             </TouchableOpacity>
           )}
@@ -516,7 +511,8 @@ export function NetworkProfileSelectorCard({
                   : `${benchmarkResult.totalDurationMs}ms`}
               </Text>
               <Text style={[styles.metricSub, { color: colors.textMute }]}>
-                {benchmarkResult.totalTransferTimeMs}ms wire / {benchmarkResult.totalLatencyMs}ms rtt
+                {benchmarkResult.totalTransferTimeMs}ms wire / {benchmarkResult.totalLatencyMs}ms
+                rtt
               </Text>
             </View>
 

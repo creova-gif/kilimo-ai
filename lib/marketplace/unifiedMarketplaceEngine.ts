@@ -23,7 +23,14 @@ export type MarketplaceRole =
   | 'LOGISTICS_PROVIDER'
   | 'SACCO_OFFICER';
 
-export type CommodityType = 'COFFEE_ARABICA' | 'COFFEE_ROBUSTA' | 'MAIZE_WHITE' | 'SOYBEANS' | 'TEA' | 'AVOCADO_HASS' | 'BEANS';
+export type CommodityType =
+  | 'COFFEE_ARABICA'
+  | 'COFFEE_ROBUSTA'
+  | 'MAIZE_WHITE'
+  | 'SOYBEANS'
+  | 'TEA'
+  | 'AVOCADO_HASS'
+  | 'BEANS';
 
 export interface ProduceLotTraceability {
   lotId: string;
@@ -191,7 +198,9 @@ export class UnifiedMarketplaceEngine {
     if (!listing) throw new Error(`Listing ${params.listingId} not found`);
 
     if (listing.availableWeightKg < params.orderWeightKg) {
-      throw new Error(`Insufficient produce weight available. Requested: ${params.orderWeightKg}kg, available: ${listing.availableWeightKg}kg`);
+      throw new Error(
+        `Insufficient produce weight available. Requested: ${params.orderWeightKg}kg, available: ${listing.availableWeightKg}kg`
+      );
     }
 
     const totalAmount = params.orderWeightKg * listing.pricePerKg;
@@ -236,7 +245,11 @@ export class UnifiedMarketplaceEngine {
   /**
    * Advances escrow order status upon buyer payment lock, weighbridge inspection, or delivery.
    */
-  public advanceOrderStatus(orderId: string, nextStatus: MarketplaceOrderStatus, notes?: string): MarketplaceOrder {
+  public advanceOrderStatus(
+    orderId: string,
+    nextStatus: MarketplaceOrderStatus,
+    _notes?: string
+  ): MarketplaceOrder {
     const order = this.marketplaceOrders.get(orderId);
     if (!order) throw new Error(`Order ${orderId} not found`);
 
@@ -255,6 +268,8 @@ export class UnifiedMarketplaceEngine {
   }
 
   public listAvailableProduce(): ProduceListing[] {
-    return Array.from(this.produceListings.values()).filter((l) => l.status === 'AVAILABLE' || l.status === 'UNDER_CONTRACT');
+    return Array.from(this.produceListings.values()).filter(
+      (l) => l.status === 'AVAILABLE' || l.status === 'UNDER_CONTRACT'
+    );
   }
 }

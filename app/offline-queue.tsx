@@ -32,7 +32,7 @@ import Animated, {
   useAnimatedStyle,
   withRepeat,
   withTiming,
-  withSequence,
+  withSequence as _withSequence,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -45,16 +45,6 @@ import {
   ModelPackageDescriptor,
   DeviceHardwareProfile,
 } from '../lib/ai/onDeviceModelOrchestrator';
-
-type QueueItem = {
-  id: string;
-  type: 'scan' | 'message' | 'order' | 'task' | 'price_check';
-  label: string;
-  sub: string;
-  sizeKB: number;
-  ts: number;
-  retries: number;
-};
 
 // Removed INITIAL_QUEUE mock
 
@@ -117,7 +107,10 @@ export default function OfflineQueueScreen() {
 
   // On-Device AI Model Orchestrator & RAM Governor
   const orchestrator = React.useMemo(() => new OnDeviceModelOrchestrator(), []);
-  const apkFootprint = React.useMemo(() => orchestrator.getInitialApkDownloadFootprint(), [orchestrator]);
+  const apkFootprint = React.useMemo(
+    () => orchestrator.getInitialApkDownloadFootprint(),
+    [orchestrator]
+  );
   const [lowRamDeviceMode, setLowRamDeviceMode] = useState(true);
   const [availablePacks, setAvailablePacks] = useState<ModelPackageDescriptor[]>(() =>
     orchestrator.getAvailablePacks()
@@ -467,13 +460,22 @@ export default function OfflineQueueScreen() {
                 },
               ]}
             >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
                 <View>
                   <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
                     {language === 'sw' ? 'Ukubwa wa APK ya Msingi' : 'Initial APK Download Budget'}
                   </Text>
-                  <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}>
-                    Core {apkFootprint.coreRuntimeMb} MB + Vision INT8 {apkFootprint.bundledModelsMb} MB
+                  <Text
+                    style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}
+                  >
+                    Core {apkFootprint.coreRuntimeMb} MB + Vision INT8{' '}
+                    {apkFootprint.bundledModelsMb} MB
                   </Text>
                 </View>
                 <View
@@ -484,7 +486,9 @@ export default function OfflineQueueScreen() {
                     borderRadius: 8,
                   }}
                 >
-                  <Text style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: '#2E6F40' }}>
+                  <Text
+                    style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: '#2E6F40' }}
+                  >
                     {apkFootprint.totalInitialDownloadMb} MB / 75 MB
                   </Text>
                 </View>
@@ -499,8 +503,12 @@ export default function OfflineQueueScreen() {
                   borderTopColor: colors.border,
                 }}
               >
-                <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: colors.textMute }}>
-                  {language === 'sw' ? 'Mfumo wa Kumbukumbu (RAM Governor):' : 'RAM Execution Governor:'}
+                <Text
+                  style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: colors.textMute }}
+                >
+                  {language === 'sw'
+                    ? 'Mfumo wa Kumbukumbu (RAM Governor):'
+                    : 'RAM Execution Governor:'}
                 </Text>
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 11, color: colors.primary }}>
                   {executionProfile.executionMode} (Batch: {executionProfile.maxInferenceBatchSize})
@@ -523,8 +531,15 @@ export default function OfflineQueueScreen() {
                     <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
                       {pack.modelName}
                     </Text>
-                    <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}>
-                      {pack.quantization} · {pack.fileSizeMb} MB · SHA-256: {pack.sha256Checksum.slice(0, 10)}...
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_500Medium',
+                        fontSize: 11,
+                        color: colors.textMute,
+                      }}
+                    >
+                      {pack.quantization} · {pack.fileSizeMb} MB · SHA-256:{' '}
+                      {pack.sha256Checksum.slice(0, 10)}...
                     </Text>
                   </View>
                   {pack.isDownloadedLocally ? (

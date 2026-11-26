@@ -28,18 +28,20 @@ export default function SyncBadge({ types, onPress }: SyncBadgeProps) {
   const count = types ? queue.filter((i) => types.includes(i.type)).length : queue.length;
 
   const pending = count > 0;
-  const fg = pending ? '#B45309' : colors.success ?? '#166534';
+  const fg = pending ? '#B45309' : (colors.success ?? '#166534');
   const bg = pending
-    ? isDark ? 'rgba(217,164,65,0.14)' : 'rgba(217,164,65,0.10)'
-    : isDark ? 'rgba(34,197,94,0.12)' : 'rgba(34,197,94,0.10)';
+    ? isDark
+      ? 'rgba(217,164,65,0.14)'
+      : 'rgba(217,164,65,0.10)'
+    : isDark
+      ? 'rgba(34,197,94,0.12)'
+      : 'rgba(34,197,94,0.10)';
   const Icon = pending ? CloudOff : Cloud;
 
   const content = (
     <>
       <Icon size={12} color={fg} />
-      <Text style={[styles.label, { color: fg }]}>
-        {pending ? `${count} queued` : 'Synced'}
-      </Text>
+      <Text style={[styles.label, { color: fg }]}>{pending ? `${count} queued` : 'Synced'}</Text>
     </>
   );
 

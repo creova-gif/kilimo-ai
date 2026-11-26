@@ -10,7 +10,10 @@
  */
 
 import { supabase } from '../supabase';
-import { useEnterpriseStore, type EnterpriseDelivery } from '../../store/useEnterpriseStore';
+import {
+  useEnterpriseStore,
+  type EnterpriseDelivery as _EnterpriseDelivery,
+} from '../../store/useEnterpriseStore';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const orgUuidCache = new Map<string, string>();
@@ -40,7 +43,9 @@ export async function resolveOrgUuid(orgSlug: string): Promise<string | null> {
   return data.id;
 }
 
-export async function syncEnterpriseDelivery(deliveryId: string): Promise<{ ok: boolean; error?: string }> {
+export async function syncEnterpriseDelivery(
+  deliveryId: string
+): Promise<{ ok: boolean; error?: string }> {
   if (!supabase) return { ok: false, error: 'supabase_not_configured' };
 
   const delivery = useEnterpriseStore

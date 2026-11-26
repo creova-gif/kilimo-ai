@@ -69,7 +69,7 @@ import {
 } from '../../lib/marketplace/unifiedMarketplaceEngine';
 
 export default function EnterpriseLotsScreen() {
-  const router = useRouter();
+  const _router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
 
@@ -212,10 +212,7 @@ export default function EnterpriseLotsScreen() {
   // co-op sees lots sourced from it. Without this every org saw the same
   // seed lots regardless of who was signed in.
   const tenantLots = useMemo(
-    () =>
-      lots.filter(
-        (l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId
-      ),
+    () => lots.filter((l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId),
     [lots, activeOrgId]
   );
 
@@ -341,9 +338,7 @@ export default function EnterpriseLotsScreen() {
     if (!coop) {
       Alert.alert(
         language === 'sw' ? 'Kosa' : 'Missing',
-        language === 'sw'
-          ? 'Chagua chama cha ushirika.'
-          : 'Select a cooperative source.'
+        language === 'sw' ? 'Chagua chama cha ushirika.' : 'Select a cooperative source.'
       );
       return;
     }
@@ -354,7 +349,17 @@ export default function EnterpriseLotsScreen() {
     const moisture = parseFloat(form.moisture);
     const lat = parseFloat(form.lat);
     const lng = parseFloat(form.lng);
-    if (!form.lotNumber.trim() || !form.polygonId.trim() || !Number.isFinite(netKg) || netKg <= 0 || !Number.isFinite(bags) || bags <= 0 || !Number.isFinite(moisture) || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+    if (
+      !form.lotNumber.trim() ||
+      !form.polygonId.trim() ||
+      !Number.isFinite(netKg) ||
+      netKg <= 0 ||
+      !Number.isFinite(bags) ||
+      bags <= 0 ||
+      !Number.isFinite(moisture) ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng)
+    ) {
       Alert.alert(
         language === 'sw' ? 'Kosa' : 'Invalid input',
         language === 'sw'
@@ -532,9 +537,11 @@ Grade: ${lot.grade} · Variety: ${lot.variety}
 Volume: ${lot.bagCount} bags (60kg) | ${lot.netParchmentWeightKg} kg
 Cherry Equiv: ${lot.cherryEquivalentKg} kg (5.5:1 Outturn)
 Cupping Score: ${lot.cuppingScore || 'N/A'} pts
-EUDR Status: ${lot.eudrLocation.verifiedDeforestationFree
-      ? 'DEFORESTATION-FREE (admin-approved assessment)'
-      : 'ASSESSMENT PENDING — not yet verified'} (Polygon: ${lot.eudrLocation.polygonId})
+EUDR Status: ${
+      lot.eudrLocation.verifiedDeforestationFree
+        ? 'DEFORESTATION-FREE (admin-approved assessment)'
+        : 'ASSESSMENT PENDING — not yet verified'
+    } (Polygon: ${lot.eudrLocation.polygonId})
 Centroid: ${lot.eudrLocation.centroidLatitude}, ${lot.eudrLocation.centroidLongitude}
 Ledger Hash: ${lot.certificateOfOriginChecksum}
 Authority: ${lot.eudrLocation.assessmentAuthority}
@@ -874,9 +881,11 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {lot.eudrLocation.assessmentAuthority}
                   </Text>
                   {(lot.plotsTotal !== undefined || (lot.eudrGaps?.length ?? 0) > 0) && (
-                    <Text style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 6 }]}>
-                      {language === 'sw' ? 'Alama' : 'Evidence'}:{' '}
-                      {lot.plotsGeolocated ?? 0}/{lot.plotsTotal ?? 0}{' '}
+                    <Text
+                      style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 6 }]}
+                    >
+                      {language === 'sw' ? 'Alama' : 'Evidence'}: {lot.plotsGeolocated ?? 0}/
+                      {lot.plotsTotal ?? 0}{' '}
                       {language === 'sw' ? 'viwanja zenye GPS' : 'plots geolocated'} ·{' '}
                       {lot.membersConsented ?? 0}{' '}
                       {language === 'sw' ? 'wanachama walikubali' : 'members consented'}
@@ -899,12 +908,7 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                           }}
                         >
                           <AlertTriangle size={11} color="#f59e0b" style={{ marginTop: 2 }} />
-                          <Text
-                            style={[
-                              styles.eudrCoordinatesText,
-                              { color: '#f59e0b', flex: 1 },
-                            ]}
-                          >
+                          <Text style={[styles.eudrCoordinatesText, { color: '#f59e0b', flex: 1 }]}>
                             {isKnownEudrGap(gap) ? EUDR_GAPS[gap] : gap}
                           </Text>
                           {gap === 'CHILD_LABOR_UNVERIFIED' && canAttestChildLabor && (
@@ -969,18 +973,14 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                       setSelectedLotForAudit(lot);
                     }}
                     accessibilityLabel={
-                      language === 'sw'
-                        ? 'Ukaguzi wa Satelaiti EUDR'
-                        : 'Sentinel-2 Radar Audit'
+                      language === 'sw' ? 'Ukaguzi wa Satelaiti EUDR' : 'Sentinel-2 Radar Audit'
                     }
                     accessibilityRole="button"
                     testID={`radar-audit-btn-${lot.id}`}
                   >
                     <Radio size={16} color="#080A08" />
                     <Text style={styles.radarAuditBtnText}>
-                      {language === 'sw'
-                        ? 'Ukaguzi wa Satelaiti EUDR'
-                        : 'Sentinel-2 Radar Audit'}
+                      {language === 'sw' ? 'Ukaguzi wa Satelaiti EUDR' : 'Sentinel-2 Radar Audit'}
                     </Text>
                   </TouchableOpacity>
 
@@ -1415,7 +1415,9 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     <Text
                       style={[
                         styles.chipText,
-                        form.coopId === o.id ? { color: '#080A08', fontWeight: '800' } : { color: colors.textMute },
+                        form.coopId === o.id
+                          ? { color: '#080A08', fontWeight: '800' }
+                          : { color: colors.textMute },
                       ]}
                       numberOfLines={1}
                     >
@@ -1440,7 +1442,9 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                           form.wetMillId === m.id
                             ? { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }
                             : {
-                                backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                                backgroundColor: isDark
+                                  ? 'rgba(255,255,255,0.05)'
+                                  : 'rgba(0,0,0,0.04)',
                                 borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
                               },
                         ]}
@@ -1449,7 +1453,9 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                         <Text
                           style={[
                             styles.chipText,
-                            form.wetMillId === m.id ? { color: '#fff', fontWeight: '800' } : { color: colors.textMute },
+                            form.wetMillId === m.id
+                              ? { color: '#fff', fontWeight: '800' }
+                              : { color: colors.textMute },
                           ]}
                           numberOfLines={1}
                         >
@@ -1466,7 +1472,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {language === 'sw' ? 'Jina la Kiwanda (hiari)' : 'Wet Mill Name (optional)'}
                   </Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.wetMillNameManual}
                     onChangeText={setF('wetMillNameManual')}
                     placeholder={language === 'sw' ? 'Kiwanda cha unyevu' : 'Wet mill station'}
@@ -1479,7 +1491,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 {language === 'sw' ? 'Namba ya Shehena' : 'Lot Number'}
               </Text>
               <TextInput
-                style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                style={[
+                  styles.formInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                  },
+                ]}
                 value={form.lotNumber}
                 onChangeText={setF('lotNumber')}
                 placeholder="LOT-2026-XXX-01"
@@ -1508,7 +1526,9 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     <Text
                       style={[
                         styles.chipText,
-                        form.grade === g ? { color: '#080A08', fontWeight: '800' } : { color: colors.textMute },
+                        form.grade === g
+                          ? { color: '#080A08', fontWeight: '800' }
+                          : { color: colors.textMute },
                       ]}
                     >
                       {g}
@@ -1521,7 +1541,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 {language === 'sw' ? 'Aina ya Kahawa' : 'Variety'}
               </Text>
               <TextInput
-                style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                style={[
+                  styles.formInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                  },
+                ]}
                 value={form.variety}
                 onChangeText={setF('variety')}
               />
@@ -1532,7 +1558,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {language === 'sw' ? 'Magunia (60kg)' : 'Bags (60kg)'}
                   </Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.bagCount}
                     onChangeText={setF('bagCount')}
                     keyboardType="number-pad"
@@ -1543,7 +1575,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {language === 'sw' ? 'Uzito (kg)' : 'Net Weight (kg)'}
                   </Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.netKg}
                     onChangeText={setF('netKg')}
                     keyboardType="decimal-pad"
@@ -1557,7 +1595,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {language === 'sw' ? 'Unyevu %' : 'Moisture %'}
                   </Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.moisture}
                     onChangeText={setF('moisture')}
                     keyboardType="decimal-pad"
@@ -1568,7 +1612,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                     {language === 'sw' ? 'Cupping (hiari)' : 'Cupping (optional)'}
                   </Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.cupping}
                     onChangeText={setF('cupping')}
                     keyboardType="decimal-pad"
@@ -1582,7 +1632,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 {language === 'sw' ? 'ID ya Polygon EUDR' : 'EUDR Polygon ID'}
               </Text>
               <TextInput
-                style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                style={[
+                  styles.formInput,
+                  {
+                    color: colors.text,
+                    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                  },
+                ]}
                 value={form.polygonId}
                 onChangeText={setF('polygonId')}
                 placeholder="KE-NYE-GAT-093"
@@ -1594,7 +1650,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>Latitude</Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.lat}
                     onChangeText={setF('lat')}
                     keyboardType="decimal-pad"
@@ -1603,7 +1665,13 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>Longitude</Text>
                   <TextInput
-                    style={[styles.formInput, { color: colors.text, borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)' }]}
+                    style={[
+                      styles.formInput,
+                      {
+                        color: colors.text,
+                        borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                      },
+                    ]}
                     value={form.lng}
                     onChangeText={setF('lng')}
                     keyboardType="decimal-pad"
@@ -1628,7 +1696,9 @@ Verified via Kilimo AI Enterprise Agricultural OS.`;
                 ]}
                 value={form.boundary}
                 onChangeText={setF('boundary')}
-                placeholder={'-0.5530, 36.9460\n-0.5530, 36.9480\n-0.5510, 36.9480\n-0.5510, 36.9460'}
+                placeholder={
+                  '-0.5530, 36.9460\n-0.5530, 36.9480\n-0.5510, 36.9480\n-0.5510, 36.9460'
+                }
                 placeholderTextColor={colors.textMute}
                 multiline
                 autoCapitalize="none"

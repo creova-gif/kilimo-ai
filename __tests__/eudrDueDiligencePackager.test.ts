@@ -124,7 +124,9 @@ describe('EUDR Satellite Due Diligence Packager', () => {
       oversizedPolygon.push({ ...oversizedPolygon[0] });
 
       expect(() => validateEudrPolygonRing(oversizedPolygon)).toThrow(InvalidGeometryError);
-      expect(() => validateEudrPolygonRing(oversizedPolygon)).toThrow(/exceeds TRACES-NT vertex limit/);
+      expect(() => validateEudrPolygonRing(oversizedPolygon)).toThrow(
+        /exceeds TRACES-NT vertex limit/
+      );
     });
 
     it('rejects coordinates with latitudes outside [-90, +90] or longitudes outside [-180, +180]', () => {
@@ -134,7 +136,9 @@ describe('EUDR Satellite Due Diligence Packager', () => {
         { lat: -0.43, lon: 36.94 },
         { lat: 95.0, lon: 36.95 },
       ];
-      expect(() => validateEudrPolygonRing(outOfBoundsLat)).toThrow(/outside valid WGS84 range \[-90, 90\]/);
+      expect(() => validateEudrPolygonRing(outOfBoundsLat)).toThrow(
+        /outside valid WGS84 range \[-90, 90\]/
+      );
 
       const outOfBoundsLon = [
         { lat: -0.42, lon: 185.0 },
@@ -142,7 +146,9 @@ describe('EUDR Satellite Due Diligence Packager', () => {
         { lat: -0.43, lon: 36.94 },
         { lat: -0.42, lon: 185.0 },
       ];
-      expect(() => validateEudrPolygonRing(outOfBoundsLon)).toThrow(/outside valid WGS84 range \[-180, 180\]/);
+      expect(() => validateEudrPolygonRing(outOfBoundsLon)).toThrow(
+        /outside valid WGS84 range \[-180, 180\]/
+      );
     });
 
     it('calculates polygon area in hectares correctly for typical smallholder farms', () => {
@@ -581,11 +587,17 @@ describe('EUDR Satellite Due Diligence Packager', () => {
       expect(xml).toContain('<PlotId>plot-nyeri-01</PlotId>');
       expect(xml).toContain('<Country>KE</Country>');
       expect(xml).toContain('<Region>Nyeri County</Region>');
-      expect(xml).toContain('<DeforestationFreeStatus>VERIFIED_COMPLIANT</DeforestationFreeStatus>');
-      expect(xml).toContain('<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>');
+      expect(xml).toContain(
+        '<DeforestationFreeStatus>VERIFIED_COMPLIANT</DeforestationFreeStatus>'
+      );
+      expect(xml).toContain(
+        '<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
+      );
       expect(xml).toContain('<CanopyLossPercent>0.45</CanopyLossPercent>');
       expect(xml).toContain('<Sentinel2TileRef>T37MBV_20261101</Sentinel2TileRef>');
-      expect(xml).toContain('<SatelliteAuditTimestamp>2026-11-10T12:00:00Z</SatelliteAuditTimestamp>');
+      expect(xml).toContain(
+        '<SatelliteAuditTimestamp>2026-11-10T12:00:00Z</SatelliteAuditTimestamp>'
+      );
       expect(xml).toContain('<Point><Lat>-0.421500</Lat><Lon>36.951200</Lon></Point>');
     });
 

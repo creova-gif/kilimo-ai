@@ -13,14 +13,18 @@ import {
   Dimensions,
   StatusBar,
   Platform,
-  Alert,
+  Alert as _Alert,
 } from 'react-native';
-import Animated, { FadeInDown, FadeOut, FadeInRight } from 'react-native-reanimated';
+import Animated, {
+  FadeInDown,
+  FadeOut,
+  FadeInRight as _FadeInRight,
+} from 'react-native-reanimated';
 import {
   ChevronLeft,
   Sparkles,
   Leaf,
-  Droplets,
+  Droplets as _Droplets,
   CheckCircle2,
   Plus,
   TrendingUp,
@@ -32,9 +36,9 @@ import {
   ArrowRight,
   Zap,
   BarChart3,
-  Clock,
-  MapPin,
-  Wheat,
+  Clock as _Clock,
+  MapPin as _MapPin,
+  Wheat as _Wheat,
   Info,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -44,7 +48,7 @@ import { useTheme } from '../constants/Theme';
 import { useTasks } from '../hooks/useTasks';
 import { useKilimoStore } from '../store/useKilimoStore';
 
-const { width: W } = Dimensions.get('window');
+const { width: _W } = Dimensions.get('window');
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Season = 'masika' | 'vuli' | 'kiangazi';
@@ -553,7 +557,7 @@ export default function CropPlanningScreen() {
   const router = useRouter();
   const { createTask } = useTasks();
   const addNotification = useKilimoStore((s) => s.addNotification);
-  const language = useKilimoStore((s) => s.language);
+  const _language = useKilimoStore((s) => s.language);
 
   const [season, setSeason] = useState<Season>('masika');
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -707,8 +711,8 @@ export default function CropPlanningScreen() {
           >
             <Info size={16} color="#d97706" />
             <Text style={[st.referenceNoticeText, { color: colors.textMute }]}>
-              Hii ni kielelezo cha msimu. Mavuno, bei na vidokezo si mpango maalum wa shamba
-              lako — thibitisha bei na ushauri wa eneo lako kabla ya kupanga kazi.
+              Hii ni kielelezo cha msimu. Mavuno, bei na vidokezo si mpango maalum wa shamba lako —
+              thibitisha bei na ushauri wa eneo lako kabla ya kupanga kazi.
             </Text>
           </View>
 
@@ -762,7 +766,9 @@ export default function CropPlanningScreen() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}
               >
                 <BarChart3 size={16} color="#2E6F40" />
-                <Text style={[st.chartTitle, { color: colors.text }]}>Ulinganisho wa Mavuno ya Kielelezo</Text>
+                <Text style={[st.chartTitle, { color: colors.text }]}>
+                  Ulinganisho wa Mavuno ya Kielelezo
+                </Text>
                 <Text style={[st.chartSub, { color: colors.textMute }]}>tani/eka</Text>
               </View>
               <YieldChart crops={crops} />

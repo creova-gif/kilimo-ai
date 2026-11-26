@@ -102,16 +102,9 @@ export interface EvaluationResult {
   matchedSymptoms: string[];
 }
 
-export type ConnectivityState =
-  | 'offline'
-  | '2g_low_bandwidth'
-  | '3g_cellular'
-  | '4g_wifi';
+export type ConnectivityState = 'offline' | '2g_low_bandwidth' | '3g_cellular' | '4g_wifi';
 
-export type InferenceStrategy =
-  | 'LOCAL_DECISION_TREE'
-  | 'HYBRID_COMPRESSED'
-  | 'CLOUD_MULTIMODAL';
+export type InferenceStrategy = 'LOCAL_DECISION_TREE' | 'HYBRID_COMPRESSED' | 'CLOUD_MULTIMODAL';
 
 export interface AgronomyInferenceRouting {
   strategy: InferenceStrategy;
@@ -177,8 +170,10 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   prompt_select_crop: {
     id: 'prompt_select_crop',
     fileId: 'nav_select_crop.aac',
-    swText: 'Chagua zao lako kuu: Mahindi, Kahawa, Muhogo, Nyanya, Ndizi, Viazi, Mpunga, Maharage, Chai, au Mtama.',
-    enText: 'Select your crop: Maize, Coffee, Cassava, Tomato, Banana, Potato, Rice, Beans, Tea, or Sorghum.',
+    swText:
+      'Chagua zao lako kuu: Mahindi, Kahawa, Muhogo, Nyanya, Ndizi, Viazi, Mpunga, Maharage, Chai, au Mtama.',
+    enText:
+      'Select your crop: Maize, Coffee, Cassava, Tomato, Banana, Potato, Rice, Beans, Tea, or Sorghum.',
     durationSec: 5.2,
     category: 'navigation',
   },
@@ -209,16 +204,20 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   prompt_fallback_extension: {
     id: 'prompt_fallback_extension',
     fileId: 'sys_fallback_extension.aac',
-    swText: 'Dalili hazikutosha kufanya utambuzi sahihi. Tafadhali wasiliana na afisa ugani wa eneo lako kwa usaidizi zaidi.',
-    enText: 'Symptoms were inconclusive. Please consult your local agricultural extension officer for professional inspection.',
+    swText:
+      'Dalili hazikutosha kufanya utambuzi sahihi. Tafadhali wasiliana na afisa ugani wa eneo lako kwa usaidizi zaidi.',
+    enText:
+      'Symptoms were inconclusive. Please consult your local agricultural extension officer for professional inspection.',
     durationSec: 5.5,
     category: 'system',
   },
   prompt_emergency_quarantine: {
     id: 'prompt_emergency_quarantine',
     fileId: 'sys_emergency_quarantine.aac',
-    swText: 'Onyo la dharura! Mmea wako una dalili za ugonjwa unaoangamiza haraka. Zuia usafirishaji wa miche au mbegu mara moja.',
-    enText: 'Emergency warning! Your plant shows signs of a rapid quarantine pathogen. Halt all movement of planting material immediately.',
+    swText:
+      'Onyo la dharura! Mmea wako una dalili za ugonjwa unaoangamiza haraka. Zuia usafirishaji wa miche au mbegu mara moja.',
+    enText:
+      'Emergency warning! Your plant shows signs of a rapid quarantine pathogen. Halt all movement of planting material immediately.',
     durationSec: 6.2,
     category: 'system',
   },
@@ -235,40 +234,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_maize_fall_armyworm: {
     id: 'sauti_maize_fall_armyworm',
     fileId: 'remedy_maize_fall_armyworm.aac',
-    swText: 'Huyu ni funza wa jeshi. Weka majivu au mchanga kwenye kiini cha jani, au nyunyiza Emamectin Benzoate jioni.',
-    enText: 'This is Fall Armyworm. Apply wood ash or sand into the whorl, or spray Emamectin Benzoate during late evening.',
+    swText:
+      'Huyu ni funza wa jeshi. Weka majivu au mchanga kwenye kiini cha jani, au nyunyiza Emamectin Benzoate jioni.',
+    enText:
+      'This is Fall Armyworm. Apply wood ash or sand into the whorl, or spray Emamectin Benzoate during late evening.',
     durationSec: 6.0,
     category: 'remedy',
   },
   sauti_maize_lethal_necrosis: {
     id: 'sauti_maize_lethal_necrosis',
     fileId: 'remedy_maize_lethal_necrosis.aac',
-    swText: 'Ugonjwa hatari wa unyaufu wa mahindi. Ng’oa na choma moto mimea yote iliyoathirika mara moja.',
-    enText: 'Maize Lethal Necrosis Disease. Rogue and burn all infected plants immediately to prevent regional devastation.',
+    swText:
+      'Ugonjwa hatari wa unyaufu wa mahindi. Ng’oa na choma moto mimea yote iliyoathirika mara moja.',
+    enText:
+      'Maize Lethal Necrosis Disease. Rogue and burn all infected plants immediately to prevent regional devastation.',
     durationSec: 6.5,
     category: 'remedy',
   },
   sauti_maize_stem_borer: {
     id: 'sauti_maize_stem_borer',
     fileId: 'remedy_maize_stem_borer.aac',
-    swText: 'Kipekecha shina la mahindi. Tumia teknolojia ya push-pull kwa kupanda Desmodium au tumia Deltamethrin.',
-    enText: 'Maize Stem Borer. Intercrop with Desmodium under push-pull system or apply Deltamethrin granules.',
+    swText:
+      'Kipekecha shina la mahindi. Tumia teknolojia ya push-pull kwa kupanda Desmodium au tumia Deltamethrin.',
+    enText:
+      'Maize Stem Borer. Intercrop with Desmodium under push-pull system or apply Deltamethrin granules.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_maize_gray_leaf_spot: {
     id: 'sauti_maize_gray_leaf_spot',
     fileId: 'remedy_maize_gray_leaf_spot.aac',
-    swText: 'Madoa ya kijivu ya majani. Fanya mzunguko wa mazao na nyunyiza dawa ya Azoxystrobin kabla ya kutoa mbelewele.',
-    enText: 'Gray Leaf Spot. Practice crop rotation and apply Azoxystrobin fungicide prior to silking.',
+    swText:
+      'Madoa ya kijivu ya majani. Fanya mzunguko wa mazao na nyunyiza dawa ya Azoxystrobin kabla ya kutoa mbelewele.',
+    enText:
+      'Gray Leaf Spot. Practice crop rotation and apply Azoxystrobin fungicide prior to silking.',
     durationSec: 5.4,
     category: 'remedy',
   },
   sauti_maize_streak_virus: {
     id: 'sauti_maize_streak_virus',
     fileId: 'remedy_maize_streak_virus.aac',
-    swText: 'Virusi vya michirizi ya mahindi huenezwa na wadudu warukao. Panda mbegu zilizoidhinishwa na tibu mbegu.',
-    enText: 'Maize Streak Virus is transmitted by leafhoppers. Plant certified tolerant seed and apply seed dressing.',
+    swText:
+      'Virusi vya michirizi ya mahindi huenezwa na wadudu warukao. Panda mbegu zilizoidhinishwa na tibu mbegu.',
+    enText:
+      'Maize Streak Virus is transmitted by leafhoppers. Plant certified tolerant seed and apply seed dressing.',
     durationSec: 5.7,
     category: 'remedy',
   },
@@ -277,40 +286,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_coffee_berry_borer: {
     id: 'sauti_coffee_berry_borer',
     fileId: 'remedy_coffee_berry_borer.aac',
-    swText: 'Kipekecha beri za kahawa. Kusanya na choma beri zote zilizoanguka ardhini na tumia mitego ya pombe.',
-    enText: 'Coffee Berry Borer. Strip all remaining cherries, collect ground berries, and deploy Brocap alcohol traps.',
+    swText:
+      'Kipekecha beri za kahawa. Kusanya na choma beri zote zilizoanguka ardhini na tumia mitego ya pombe.',
+    enText:
+      'Coffee Berry Borer. Strip all remaining cherries, collect ground berries, and deploy Brocap alcohol traps.',
     durationSec: 6.1,
     category: 'remedy',
   },
   sauti_coffee_leaf_rust: {
     id: 'sauti_coffee_leaf_rust',
     fileId: 'remedy_coffee_leaf_rust.aac',
-    swText: 'Kutu ya majani ya kahawa. Punguza matawi ili kuruhusu hewa na nyunyiza dawa ya shaba kabla ya mvua kuanza.',
-    enText: 'Coffee Leaf Rust. Prune canopy for aeration and spray Copper Oxychloride before seasonal rains.',
+    swText:
+      'Kutu ya majani ya kahawa. Punguza matawi ili kuruhusu hewa na nyunyiza dawa ya shaba kabla ya mvua kuanza.',
+    enText:
+      'Coffee Leaf Rust. Prune canopy for aeration and spray Copper Oxychloride before seasonal rains.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_coffee_wilt_disease: {
     id: 'sauti_coffee_wilt_disease',
     fileId: 'remedy_coffee_wilt_disease.aac',
-    swText: 'Mnyauko wa kahawa hauna tiba. Ng’oa mti, choma mizizi yote, na disinfecting zana za kukatia matawi.',
-    enText: 'Coffee Wilt Disease has no chemical cure. Uproot and burn the tree, and sterilize all cutting tools.',
+    swText:
+      'Mnyauko wa kahawa hauna tiba. Ng’oa mti, choma mizizi yote, na disinfecting zana za kukatia matawi.',
+    enText:
+      'Coffee Wilt Disease has no chemical cure. Uproot and burn the tree, and sterilize all cutting tools.',
     durationSec: 6.4,
     category: 'remedy',
   },
   sauti_coffee_berry_disease: {
     id: 'sauti_coffee_berry_disease',
     fileId: 'remedy_coffee_berry_disease.aac',
-    swText: 'Chule ya kahawa hushambulia beri changa. Tumia dawa ya shaba na Tebuconazole mara baada ya maua kutunga.',
-    enText: 'Coffee Berry Disease attacks young green berries. Apply copper fungicide combined with Tebuconazole.',
+    swText:
+      'Chule ya kahawa hushambulia beri changa. Tumia dawa ya shaba na Tebuconazole mara baada ya maua kutunga.',
+    enText:
+      'Coffee Berry Disease attacks young green berries. Apply copper fungicide combined with Tebuconazole.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_coffee_antestia_bug: {
     id: 'sauti_coffee_antestia_bug',
     fileId: 'remedy_coffee_antestia_bug.aac',
-    swText: 'Kunguni wa kahawa husababisha beri kuwa na doa jeusi ndani. Punguza matawi na tumia dawa ya pyrethrum.',
-    enText: 'Antestia bug causes black potato flavor defect. Prune open branches and spray botanical pyrethrum.',
+    swText:
+      'Kunguni wa kahawa husababisha beri kuwa na doa jeusi ndani. Punguza matawi na tumia dawa ya pyrethrum.',
+    enText:
+      'Antestia bug causes black potato flavor defect. Prune open branches and spray botanical pyrethrum.',
     durationSec: 5.5,
     category: 'remedy',
   },
@@ -319,40 +338,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_cassava_brown_streak: {
     id: 'sauti_cassava_brown_streak',
     fileId: 'remedy_cassava_brown_streak.aac',
-    swText: 'Michirizi ya kahawia ya muhogo huoza mizizi. Tumia vipandikizi safi vilivyoidhinishwa pekee.',
-    enText: 'Cassava Brown Streak Disease causes root rot necrosis. Use only clean, certified tolerant stem cuttings.',
+    swText:
+      'Michirizi ya kahawia ya muhogo huoza mizizi. Tumia vipandikizi safi vilivyoidhinishwa pekee.',
+    enText:
+      'Cassava Brown Streak Disease causes root rot necrosis. Use only clean, certified tolerant stem cuttings.',
     durationSec: 6.0,
     category: 'remedy',
   },
   sauti_cassava_mosaic_disease: {
     id: 'sauti_cassava_mosaic_disease',
     fileId: 'remedy_cassava_mosaic_disease.aac',
-    swText: 'Magonjwa ya chule ya muhogo. Ng’oa mimea yenye majani yaliyosinyaa na panda aina kinzani kama Kiroba.',
-    enText: 'Cassava Mosaic Disease. Rogue stunted mosaic plants and plant resistant clones such as Kiroba.',
+    swText:
+      'Magonjwa ya chule ya muhogo. Ng’oa mimea yenye majani yaliyosinyaa na panda aina kinzani kama Kiroba.',
+    enText:
+      'Cassava Mosaic Disease. Rogue stunted mosaic plants and plant resistant clones such as Kiroba.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_cassava_bacterial_blight: {
     id: 'sauti_cassava_bacterial_blight',
     fileId: 'remedy_cassava_bacterial_blight.aac',
-    swText: 'Kipupwe cha bakteria ya muhogo. Kata na choma sehemu zilizonyauka na dhibiti wadudu shambani.',
-    enText: 'Cassava Bacterial Blight. Prune and destroy blighted stems and disinfect knives between cuts.',
+    swText:
+      'Kipupwe cha bakteria ya muhogo. Kata na choma sehemu zilizonyauka na dhibiti wadudu shambani.',
+    enText:
+      'Cassava Bacterial Blight. Prune and destroy blighted stems and disinfect knives between cuts.',
     durationSec: 5.3,
     category: 'remedy',
   },
   sauti_cassava_green_mite: {
     id: 'sauti_cassava_green_mite',
     fileId: 'remedy_cassava_green_mite.aac',
-    swText: 'Utitiri wa kijani wa muhogo. Nyunyiza maji yenye sabuni hafifu au mafuta ya mwarobaini chini ya majani.',
-    enText: 'Cassava Green Mite. Spray neem seed extract or release predatory mites on leaf undersides.',
+    swText:
+      'Utitiri wa kijani wa muhogo. Nyunyiza maji yenye sabuni hafifu au mafuta ya mwarobaini chini ya majani.',
+    enText:
+      'Cassava Green Mite. Spray neem seed extract or release predatory mites on leaf undersides.',
     durationSec: 5.6,
     category: 'remedy',
   },
   sauti_cassava_mealybug: {
     id: 'sauti_cassava_mealybug',
     fileId: 'remedy_cassava_mealybug.aac',
-    swText: 'Vidukari vya muhogo hufunika kilele kwa unga mweupe. Tumia nyigu rafiki wa Anagyrus au piga maji kwa shinikizo.',
-    enText: 'Cassava Mealybug produces white waxy bunches on tips. Conserve Anagyrus parasitoid wasps.',
+    swText:
+      'Vidukari vya muhogo hufunika kilele kwa unga mweupe. Tumia nyigu rafiki wa Anagyrus au piga maji kwa shinikizo.',
+    enText:
+      'Cassava Mealybug produces white waxy bunches on tips. Conserve Anagyrus parasitoid wasps.',
     durationSec: 5.9,
     category: 'remedy',
   },
@@ -361,40 +390,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_tomato_late_blight: {
     id: 'sauti_tomato_late_blight',
     fileId: 'remedy_tomato_late_blight.aac',
-    swText: 'Kipupwe kikavu cha nyanya. Nyunyiza Metalaxyl na Mancozeb mara moja, epuka kumwagilia majani maji juu.',
-    enText: 'Tomato Late Blight. Apply Metalaxyl plus Mancozeb immediately; avoid overhead sprinkler irrigation.',
+    swText:
+      'Kipupwe kikavu cha nyanya. Nyunyiza Metalaxyl na Mancozeb mara moja, epuka kumwagilia majani maji juu.',
+    enText:
+      'Tomato Late Blight. Apply Metalaxyl plus Mancozeb immediately; avoid overhead sprinkler irrigation.',
     durationSec: 6.1,
     category: 'remedy',
   },
   sauti_tomato_tuta_absoluta: {
     id: 'sauti_tomato_tuta_absoluta',
     fileId: 'remedy_tomato_tuta_absoluta.aac',
-    swText: 'Kipekecha nyanya Tuta Absoluta. Weka mitego ya taa au pheromone na nyunyiza Chlorantraniliprole.',
-    enText: 'Tomato Leafminer Tuta Absoluta. Install pheromone traps and spray Chlorantraniliprole.',
+    swText:
+      'Kipekecha nyanya Tuta Absoluta. Weka mitego ya taa au pheromone na nyunyiza Chlorantraniliprole.',
+    enText:
+      'Tomato Leafminer Tuta Absoluta. Install pheromone traps and spray Chlorantraniliprole.',
     durationSec: 5.7,
     category: 'remedy',
   },
   sauti_tomato_bacterial_wilt: {
     id: 'sauti_tomato_bacterial_wilt',
     fileId: 'remedy_tomato_bacterial_wilt.aac',
-    swText: 'Mnyauko wa bakteria kwenye udongo hauna dawa. Ng’oa mmea na fanya mzunguko na mahindi au nyasi.',
-    enText: 'Bacterial Wilt is soil-borne with no cure. Remove wilted plant and rotate fields with non-solanaceous crops.',
+    swText:
+      'Mnyauko wa bakteria kwenye udongo hauna dawa. Ng’oa mmea na fanya mzunguko na mahindi au nyasi.',
+    enText:
+      'Bacterial Wilt is soil-borne with no cure. Remove wilted plant and rotate fields with non-solanaceous crops.',
     durationSec: 6.2,
     category: 'remedy',
   },
   sauti_tomato_yellow_leaf_curl: {
     id: 'sauti_tomato_yellow_leaf_curl',
     fileId: 'remedy_tomato_yellow_leaf_curl.aac',
-    swText: 'Kujikunja majani ya njano huenezwa na nzi weupe. Tumia mitego ya njano na nyunyiza Acetamiprid.',
-    enText: 'Tomato Yellow Leaf Curl Virus is vectored by whiteflies. Use yellow sticky sheets and Acetamiprid.',
+    swText:
+      'Kujikunja majani ya njano huenezwa na nzi weupe. Tumia mitego ya njano na nyunyiza Acetamiprid.',
+    enText:
+      'Tomato Yellow Leaf Curl Virus is vectored by whiteflies. Use yellow sticky sheets and Acetamiprid.',
     durationSec: 5.5,
     category: 'remedy',
   },
   sauti_tomato_early_blight: {
     id: 'sauti_tomato_early_blight',
     fileId: 'remedy_tomato_early_blight.aac',
-    swText: 'Kipupwe cha mapema chenye pete za duara. Weka matandazo kuzuia udongo kurukia majani na nyunyiza Mancozeb.',
-    enText: 'Early Blight shows concentric target spots. Mulch soil to prevent rain splash and apply Mancozeb.',
+    swText:
+      'Kipupwe cha mapema chenye pete za duara. Weka matandazo kuzuia udongo kurukia majani na nyunyiza Mancozeb.',
+    enText:
+      'Early Blight shows concentric target spots. Mulch soil to prevent rain splash and apply Mancozeb.',
     durationSec: 5.4,
     category: 'remedy',
   },
@@ -403,40 +442,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_banana_xanthomonas_wilt: {
     id: 'sauti_banana_xanthomonas_wilt',
     fileId: 'remedy_banana_xanthomonas_wilt.aac',
-    swText: 'Mnyauko wa bakteria wa ndizi. Kata kigogo kimoja kilichoathirika, ondoa nundu kwa mti wenye panda, choma moto.',
-    enText: 'Banana Xanthomonas Wilt. Practice Single Diseased Stem Removal (SDSR), debud with forked stick, sterilize tools.',
+    swText:
+      'Mnyauko wa bakteria wa ndizi. Kata kigogo kimoja kilichoathirika, ondoa nundu kwa mti wenye panda, choma moto.',
+    enText:
+      'Banana Xanthomonas Wilt. Practice Single Diseased Stem Removal (SDSR), debud with forked stick, sterilize tools.',
     durationSec: 6.3,
     category: 'remedy',
   },
   sauti_banana_black_sigatoka: {
     id: 'sauti_banana_black_sigatoka',
     fileId: 'remedy_banana_black_sigatoka.aac',
-    swText: 'Sigatoka nyeusi ya ndizi. Kata majani yaliyoathirika na fukia chini, boresha mifereji ya maji bustanini.',
-    enText: 'Black Sigatoka. De-leaf severely spotted leaves and bury them; improve drainage between mats.',
+    swText:
+      'Sigatoka nyeusi ya ndizi. Kata majani yaliyoathirika na fukia chini, boresha mifereji ya maji bustanini.',
+    enText:
+      'Black Sigatoka. De-leaf severely spotted leaves and bury them; improve drainage between mats.',
     durationSec: 5.6,
     category: 'remedy',
   },
   sauti_banana_fusarium_wilt_panama: {
     id: 'sauti_banana_fusarium_wilt_panama',
     fileId: 'remedy_banana_fusarium_wilt_panama.aac',
-    swText: 'Mnyauko wa Panama huishi ardhini kwa miaka. Weka karantini, usichukue machipukizi kutoka shamba lenye ugonjwa.',
-    enText: 'Panama Fusarium Wilt survives in soil for decades. Quarantine mat; never transplant suckers from infected zones.',
+    swText:
+      'Mnyauko wa Panama huishi ardhini kwa miaka. Weka karantini, usichukue machipukizi kutoka shamba lenye ugonjwa.',
+    enText:
+      'Panama Fusarium Wilt survives in soil for decades. Quarantine mat; never transplant suckers from infected zones.',
     durationSec: 6.4,
     category: 'remedy',
   },
   sauti_banana_bunchy_top: {
     id: 'sauti_banana_bunchy_top',
     fileId: 'remedy_banana_bunchy_top.aac',
-    swText: 'Kilele cha ndizi huenezwa na vidukari. Nyunyiza mafuta ya taa au dawa ya wadudu kuua vidukari kisha ng’oa shina.',
-    enText: 'Banana Bunchy Top Virus. Kill aphid vectors before digging out the entire diseased stool.',
+    swText:
+      'Kilele cha ndizi huenezwa na vidukari. Nyunyiza mafuta ya taa au dawa ya wadudu kuua vidukari kisha ng’oa shina.',
+    enText:
+      'Banana Bunchy Top Virus. Kill aphid vectors before digging out the entire diseased stool.',
     durationSec: 6.0,
     category: 'remedy',
   },
   sauti_banana_weevil: {
     id: 'sauti_banana_weevil',
     fileId: 'remedy_banana_weevil.aac',
-    swText: 'Mundu wa ndizi hutoboa corm chini. Weka mitego ya magogo ya migomba iliyokatwa nusu na unga wa mwarobaini.',
-    enText: 'Banana Weevil bores into the corm. Set split pseudostem traps and apply neem powder at the base.',
+    swText:
+      'Mundu wa ndizi hutoboa corm chini. Weka mitego ya magogo ya migomba iliyokatwa nusu na unga wa mwarobaini.',
+    enText:
+      'Banana Weevil bores into the corm. Set split pseudostem traps and apply neem powder at the base.',
     durationSec: 5.7,
     category: 'remedy',
   },
@@ -445,40 +494,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_potato_late_blight: {
     id: 'sauti_potato_late_blight',
     fileId: 'remedy_potato_late_blight.aac',
-    swText: 'Ukungu wa viazi mviringo. Inua matuta kwa udongo wa kutosha na nyunyiza Cymoxanil kabla ya kuanza kuoza.',
-    enText: 'Potato Late Blight. Hill up soil ridges deeply over tubers and apply Cymoxanil plus Mancozeb.',
+    swText:
+      'Ukungu wa viazi mviringo. Inua matuta kwa udongo wa kutosha na nyunyiza Cymoxanil kabla ya kuanza kuoza.',
+    enText:
+      'Potato Late Blight. Hill up soil ridges deeply over tubers and apply Cymoxanil plus Mancozeb.',
     durationSec: 5.7,
     category: 'remedy',
   },
   sauti_potato_bacterial_ring_rot: {
     id: 'sauti_potato_bacterial_ring_rot',
     fileId: 'remedy_potato_bacterial_ring_rot.aac',
-    swText: 'Kuoza kwa duara la viazi. Panda viazi mbegu vilivyothibitishwa na disinfecting visu vya kukatia.',
-    enText: 'Bacterial Ring Rot. Plant certified disease-free tubers and disinfect seed-cutting blades with bleach.',
+    swText:
+      'Kuoza kwa duara la viazi. Panda viazi mbegu vilivyothibitishwa na disinfecting visu vya kukatia.',
+    enText:
+      'Bacterial Ring Rot. Plant certified disease-free tubers and disinfect seed-cutting blades with bleach.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_potato_tuber_moth: {
     id: 'sauti_potato_tuber_moth',
     fileId: 'remedy_potato_tuber_moth.aac',
-    swText: 'Nondo wa viazi hutaga mayai kwenye viazi vilivyo wazi. Funika kwa majani ya mkaratusi ghala na fanya matuta marefu.',
-    enText: 'Potato Tuber Moth. Maintain high ridges in field and cover stored tubers with dry Eucalyptus leaves.',
+    swText:
+      'Nondo wa viazi hutaga mayai kwenye viazi vilivyo wazi. Funika kwa majani ya mkaratusi ghala na fanya matuta marefu.',
+    enText:
+      'Potato Tuber Moth. Maintain high ridges in field and cover stored tubers with dry Eucalyptus leaves.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_potato_cyst_nematode: {
     id: 'sauti_potato_cyst_nematode',
     fileId: 'remedy_potato_cyst_nematode.aac',
-    swText: 'Minyoo ya vivimbe vya viazi. Fanya mzunguko wa miaka mitano bila viazi au nyanya, weka mbolea ya samadi.',
-    enText: 'Potato Cyst Nematode. Rotate non-solanaceous crops for 5 years and incorporate heavy organic compost.',
+    swText:
+      'Minyoo ya vivimbe vya viazi. Fanya mzunguko wa miaka mitano bila viazi au nyanya, weka mbolea ya samadi.',
+    enText:
+      'Potato Cyst Nematode. Rotate non-solanaceous crops for 5 years and incorporate heavy organic compost.',
     durationSec: 6.0,
     category: 'remedy',
   },
   sauti_potato_blackleg_soft_rot: {
     id: 'sauti_potato_blackleg_soft_rot',
     fileId: 'remedy_potato_blackleg_soft_rot.aac',
-    swText: 'Mguu mweusi wa viazi huanzia kwenye mbegu iliyo na unyevu. Panda mbegu nzima zisizokatwa na rekebisha mfereji.',
-    enText: 'Potato Blackleg Soft Rot. Plant whole uncut seed tubers and avoid planting in waterlogged soils.',
+    swText:
+      'Mguu mweusi wa viazi huanzia kwenye mbegu iliyo na unyevu. Panda mbegu nzima zisizokatwa na rekebisha mfereji.',
+    enText:
+      'Potato Blackleg Soft Rot. Plant whole uncut seed tubers and avoid planting in waterlogged soils.',
     durationSec: 5.8,
     category: 'remedy',
   },
@@ -487,40 +546,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_rice_blast: {
     id: 'sauti_rice_blast',
     fileId: 'remedy_rice_blast.aac',
-    swText: 'Kipupwe cha mpunga. Epuka mbolea ya urea iliyozidi, weka mbolea ya silikoni na nyunyiza Tricyclazole.',
-    enText: 'Rice Blast. Avoid excessive nitrogen fertilizer, apply silicon nutrients, and spray Tricyclazole.',
+    swText:
+      'Kipupwe cha mpunga. Epuka mbolea ya urea iliyozidi, weka mbolea ya silikoni na nyunyiza Tricyclazole.',
+    enText:
+      'Rice Blast. Avoid excessive nitrogen fertilizer, apply silicon nutrients, and spray Tricyclazole.',
     durationSec: 5.6,
     category: 'remedy',
   },
   sauti_rice_bacterial_leaf_blight: {
     id: 'sauti_rice_bacterial_leaf_blight',
     fileId: 'remedy_rice_bacterial_leaf_blight.aac',
-    swText: 'Ugonjwa wa bakteria wa majani ya mpunga. Kausha shamba kwa siku chache na tumia dawa ya shaba.',
-    enText: 'Bacterial Leaf Blight of Rice. Drain the paddy intermittently for aeration and apply copper hydroxide.',
+    swText:
+      'Ugonjwa wa bakteria wa majani ya mpunga. Kausha shamba kwa siku chache na tumia dawa ya shaba.',
+    enText:
+      'Bacterial Leaf Blight of Rice. Drain the paddy intermittently for aeration and apply copper hydroxide.',
     durationSec: 5.5,
     category: 'remedy',
   },
   sauti_rice_yellow_mottle: {
     id: 'sauti_rice_yellow_mottle',
     fileId: 'remedy_rice_yellow_mottle.aac',
-    swText: 'Virusi vya madoa ya njano ya mpunga. Ng’oa miche ya kwanza yenye madoa na safisha nyasi kando ya mifereji.',
-    enText: 'Rice Yellow Mottle Virus. Rogue infected seedlings immediately and eradicate grassy weed hosts along bunds.',
+    swText:
+      'Virusi vya madoa ya njano ya mpunga. Ng’oa miche ya kwanza yenye madoa na safisha nyasi kando ya mifereji.',
+    enText:
+      'Rice Yellow Mottle Virus. Rogue infected seedlings immediately and eradicate grassy weed hosts along bunds.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_rice_african_rice_gall_midge: {
     id: 'sauti_rice_african_rice_gall_midge',
     fileId: 'remedy_rice_african_rice_gall_midge.aac',
-    swText: 'Inzi wa vivimbe vya mpunga hufanya majani kuwa kama kitunguu. Panda mapema na linda nyigu wa asili.',
-    enText: 'African Rice Gall Midge causes silver onion shoot galls. Plant synchronously early in rainy season.',
+    swText:
+      'Inzi wa vivimbe vya mpunga hufanya majani kuwa kama kitunguu. Panda mapema na linda nyigu wa asili.',
+    enText:
+      'African Rice Gall Midge causes silver onion shoot galls. Plant synchronously early in rainy season.',
     durationSec: 5.7,
     category: 'remedy',
   },
   sauti_rice_stem_borer: {
     id: 'sauti_rice_stem_borer',
     fileId: 'remedy_rice_stem_borer.aac',
-    swText: 'Kipekecha shina la mpunga husababisha panikoli kuwa nyeupe tupu. Jaza shamba maji baada ya kuvuna kuua funza.',
-    enText: 'Rice Stem Borer causes whiteheads. Submerge stubble under water post-harvest to drown larvae.',
+    swText:
+      'Kipekecha shina la mpunga husababisha panikoli kuwa nyeupe tupu. Jaza shamba maji baada ya kuvuna kuua funza.',
+    enText:
+      'Rice Stem Borer causes whiteheads. Submerge stubble under water post-harvest to drown larvae.',
     durationSec: 5.8,
     category: 'remedy',
   },
@@ -529,40 +598,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_beans_bean_anthracnose: {
     id: 'sauti_beans_bean_anthracnose',
     fileId: 'remedy_beans_bean_anthracnose.aac',
-    swText: 'Kimeta cha maharage huonyesha madoa meusi chini ya majani. Usipalilie kukiwa na umande na nyunyiza Mancozeb.',
-    enText: 'Bean Anthracnose forms dark sunken vein lesions. Never weed when foliage is wet; apply Mancozeb.',
+    swText:
+      'Kimeta cha maharage huonyesha madoa meusi chini ya majani. Usipalilie kukiwa na umande na nyunyiza Mancozeb.',
+    enText:
+      'Bean Anthracnose forms dark sunken vein lesions. Never weed when foliage is wet; apply Mancozeb.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_beans_angular_leaf_spot: {
     id: 'sauti_beans_angular_leaf_spot',
     fileId: 'remedy_beans_angular_leaf_spot.aac',
-    swText: 'Madoa ya pembe ya majani ya maharage. Panda mbegu safi, fanya mzunguko na mahindi na nyunyiza Azoxystrobin.',
-    enText: 'Angular Leaf Spot in beans. Use certified clean seed, rotate with maize, and spray Azoxystrobin.',
+    swText:
+      'Madoa ya pembe ya majani ya maharage. Panda mbegu safi, fanya mzunguko na mahindi na nyunyiza Azoxystrobin.',
+    enText:
+      'Angular Leaf Spot in beans. Use certified clean seed, rotate with maize, and spray Azoxystrobin.',
     durationSec: 5.7,
     category: 'remedy',
   },
   sauti_beans_bean_fly_stem_maggot: {
     id: 'sauti_beans_bean_fly_stem_maggot',
     fileId: 'remedy_beans_bean_fly_stem_maggot.aac',
-    swText: 'Inzi wa shina la maharage hupasua shina chini. Inua udongo kufunika shina kusaidia kutoa mizizi mipya.',
-    enText: 'Bean Fly Stem Maggot cracks the lower collar. Mound moist soil around stem bases to stimulate new roots.',
+    swText:
+      'Inzi wa shina la maharage hupasua shina chini. Inua udongo kufunika shina kusaidia kutoa mizizi mipya.',
+    enText:
+      'Bean Fly Stem Maggot cracks the lower collar. Mound moist soil around stem bases to stimulate new roots.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_beans_bean_common_mosaic: {
     id: 'sauti_beans_bean_common_mosaic',
     fileId: 'remedy_beans_bean_common_mosaic.aac',
-    swText: 'Virusi vya chule ya maharage. Dhibiti vidukari kwa sabuni ya mimea na usipande mbegu kutoka mmea mgonjwa.',
-    enText: 'Bean Common Mosaic Virus. Suppress aphid vectors with potassium soap and rogue mottled plants.',
+    swText:
+      'Virusi vya chule ya maharage. Dhibiti vidukari kwa sabuni ya mimea na usipande mbegu kutoka mmea mgonjwa.',
+    enText:
+      'Bean Common Mosaic Virus. Suppress aphid vectors with potassium soap and rogue mottled plants.',
     durationSec: 5.5,
     category: 'remedy',
   },
   sauti_beans_bean_rust: {
     id: 'sauti_beans_bean_rust',
     fileId: 'remedy_beans_bean_rust.aac',
-    swText: 'Kutu ya maharage hutokeza unga wa kahawia chini ya jani. Nyunyiza Tebuconazole au unga wa kiberiti.',
-    enText: 'Bean Rust causes brown powdery pustules. Spray wettable sulfur powder or systemic Tebuconazole.',
+    swText:
+      'Kutu ya maharage hutokeza unga wa kahawia chini ya jani. Nyunyiza Tebuconazole au unga wa kiberiti.',
+    enText:
+      'Bean Rust causes brown powdery pustules. Spray wettable sulfur powder or systemic Tebuconazole.',
     durationSec: 5.6,
     category: 'remedy',
   },
@@ -571,40 +650,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_tea_tea_red_spider_mite: {
     id: 'sauti_tea_tea_red_spider_mite',
     fileId: 'remedy_tea_tea_red_spider_mite.aac',
-    swText: 'Utitiri mwekundu wa chai hufanya majani kuwa ya shaba. Nyunyiza maji yenye shinikizo kubwa au mafuta ya mwarobaini.',
-    enText: 'Tea Red Spider Mite causes bronzing. Spray high pressure cold water mist or botanical neem extract.',
+    swText:
+      'Utitiri mwekundu wa chai hufanya majani kuwa ya shaba. Nyunyiza maji yenye shinikizo kubwa au mafuta ya mwarobaini.',
+    enText:
+      'Tea Red Spider Mite causes bronzing. Spray high pressure cold water mist or botanical neem extract.',
     durationSec: 5.7,
     category: 'remedy',
   },
   sauti_tea_blister_blight: {
     id: 'sauti_tea_blister_blight',
     fileId: 'remedy_tea_blister_blight.aac',
-    swText: 'Kipupwe cha malengelenge ya chai. Punguza vivuli vya miti ili jua la asubuhi lipige vichaka, nyunyiza shaba.',
-    enText: 'Tea Blister Blight. Thin shade trees for morning sunlight penetration; spray copper oxychloride after plucking.',
+    swText:
+      'Kipupwe cha malengelenge ya chai. Punguza vivuli vya miti ili jua la asubuhi lipige vichaka, nyunyiza shaba.',
+    enText:
+      'Tea Blister Blight. Thin shade trees for morning sunlight penetration; spray copper oxychloride after plucking.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_tea_black_rot: {
     id: 'sauti_tea_black_rot',
     fileId: 'remedy_tea_black_rot.aac',
-    swText: 'Kuoza kweusi kwa majani ya chai. Kata na choma matawi yaliyosononeka na boresha mifereji ya maji.',
-    enText: 'Black Rot in tea mats leaves together. Prune out infected branchlets and improve field air drainage.',
+    swText:
+      'Kuoza kweusi kwa majani ya chai. Kata na choma matawi yaliyosononeka na boresha mifereji ya maji.',
+    enText:
+      'Black Rot in tea mats leaves together. Prune out infected branchlets and improve field air drainage.',
     durationSec: 5.5,
     category: 'remedy',
   },
   sauti_tea_tea_mosquito_bug: {
     id: 'sauti_tea_tea_mosquito_bug',
     fileId: 'remedy_tea_tea_mosquito_bug.aac',
-    swText: 'Kunguni wa chai hutoboa machipukizi machanga. Vuna chai kwa mzunguko wa siku 7 hadi 10 ili kuondoa mayai.',
-    enText: 'Tea Mosquito Bug punctures fresh shoots. Maintain strict 7-day plucking rounds to disrupt egg cycles.',
+    swText:
+      'Kunguni wa chai hutoboa machipukizi machanga. Vuna chai kwa mzunguko wa siku 7 hadi 10 ili kuondoa mayai.',
+    enText:
+      'Tea Mosquito Bug punctures fresh shoots. Maintain strict 7-day plucking rounds to disrupt egg cycles.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_tea_grey_blight: {
     id: 'sauti_tea_grey_blight',
     fileId: 'remedy_tea_grey_blight.aac',
-    swText: 'Kipupwe cha kijivu cha chai hushambulia majani yaliyojeruhiwa. Kuwa mwangalifu wakati wa kuchuma na nyunyiza Carbendazim.',
-    enText: 'Tea Grey Blight invades mechanically damaged leaves. Minimize plucking wounds and maintain bush nutrition.',
+    swText:
+      'Kipupwe cha kijivu cha chai hushambulia majani yaliyojeruhiwa. Kuwa mwangalifu wakati wa kuchuma na nyunyiza Carbendazim.',
+    enText:
+      'Tea Grey Blight invades mechanically damaged leaves. Minimize plucking wounds and maintain bush nutrition.',
     durationSec: 5.7,
     category: 'remedy',
   },
@@ -613,40 +702,50 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   sauti_sorghum_sorghum_head_smut: {
     id: 'sauti_sorghum_sorghum_head_smut',
     fileId: 'remedy_sorghum_sorghum_head_smut.aac',
-    swText: 'Koga la kichwa cha mtama hufunika ushungi mzima kwa unga mweusi. Weka mfuko kichwani kabla ya kukata na choma moto.',
-    enText: 'Sorghum Head Smut transforms heads into black spore masses. Bag infected heads before cutting to prevent spore spread.',
+    swText:
+      'Koga la kichwa cha mtama hufunika ushungi mzima kwa unga mweusi. Weka mfuko kichwani kabla ya kukata na choma moto.',
+    enText:
+      'Sorghum Head Smut transforms heads into black spore masses. Bag infected heads before cutting to prevent spore spread.',
     durationSec: 6.2,
     category: 'remedy',
   },
   sauti_sorghum_sorghum_anthracnose: {
     id: 'sauti_sorghum_sorghum_anthracnose',
     fileId: 'remedy_sorghum_sorghum_anthracnose.aac',
-    swText: 'Kimeta cha mtama huonyesha madoa ya duara na uwekundu katikati ya jani. Panda aina kinzani kama Macia au Gadam.',
-    enText: 'Sorghum Anthracnose causes circular leaf lesions with red midribs. Plant resistant varieties like Macia or Gadam.',
+    swText:
+      'Kimeta cha mtama huonyesha madoa ya duara na uwekundu katikati ya jani. Panda aina kinzani kama Macia au Gadam.',
+    enText:
+      'Sorghum Anthracnose causes circular leaf lesions with red midribs. Plant resistant varieties like Macia or Gadam.',
     durationSec: 5.9,
     category: 'remedy',
   },
   sauti_sorghum_sorghum_shoot_fly: {
     id: 'sauti_sorghum_sorghum_shoot_fly',
     fileId: 'remedy_sorghum_sorghum_shoot_fly.aac',
-    swText: 'Inzi wa chipukizi la mtama huua jani la kati. Panda mapema mwanzoni kabisa mwa mvua na tibu mbegu kabla ya kupanda.',
-    enText: 'Sorghum Shoot Fly causes deadheart in seedlings. Sow early at rain onset and use insecticidal seed dressing.',
+    swText:
+      'Inzi wa chipukizi la mtama huua jani la kati. Panda mapema mwanzoni kabisa mwa mvua na tibu mbegu kabla ya kupanda.',
+    enText:
+      'Sorghum Shoot Fly causes deadheart in seedlings. Sow early at rain onset and use insecticidal seed dressing.',
     durationSec: 5.8,
     category: 'remedy',
   },
   sauti_sorghum_striga_weed_parasite: {
     id: 'sauti_sorghum_striga_weed_parasite',
     fileId: 'remedy_sorghum_striga_weed_parasite.aac',
-    swText: 'Kwekwe vimelea cha kidozi Striga hunyonya mizizi ya mtama. Panda zao la Desmodium katikati na ng’oa kwekwe kabla ya kutoa mbegu.',
-    enText: 'Striga witchweed parasitizes sorghum roots. Intercrop with Desmodium under push-pull and pull striga before flowering.',
+    swText:
+      'Kwekwe vimelea cha kidozi Striga hunyonya mizizi ya mtama. Panda zao la Desmodium katikati na ng’oa kwekwe kabla ya kutoa mbegu.',
+    enText:
+      'Striga witchweed parasitizes sorghum roots. Intercrop with Desmodium under push-pull and pull striga before flowering.',
     durationSec: 6.3,
     category: 'remedy',
   },
   sauti_sorghum_sorghum_ergot: {
     id: 'sauti_sorghum_sorghum_ergot',
     fileId: 'remedy_sorghum_sorghum_ergot.aac',
-    swText: 'Ugonjwa wa asali ya mtama hutiririsha utomvu mtamu kisha kuwa miili migumu meusi. Epuka kupanda kwa kuchelewa.',
-    enText: 'Sorghum Ergot exudes sticky sweet honeydew. Synchronize planting to avoid cool rainy weather during flowering.',
+    swText:
+      'Ugonjwa wa asali ya mtama hutiririsha utomvu mtamu kisha kuwa miili migumu meusi. Epuka kupanda kwa kuchelewa.',
+    enText:
+      'Sorghum Ergot exudes sticky sweet honeydew. Synchronize planting to avoid cool rainy weather during flowering.',
     durationSec: 5.9,
     category: 'remedy',
   },
@@ -667,12 +766,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Spodoptera frugiperda',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'cob_fruit', 'stem'],
-      primarySymptoms: [
-        'ragged_holes',
-        'sawdust_frass',
-        'leaf_whorl_damage',
-        'ear_rot',
-      ],
+      primarySymptoms: ['ragged_holes', 'sawdust_frass', 'leaf_whorl_damage', 'ear_rot'],
       organicControlSw:
         'Weka majivu safi ya jiko au mchanga kwenye kiini cha majani (whorl). Tumia mafuta ya mwarobaini au dondoo ya pilipili.',
       organicControlEn:
@@ -738,11 +832,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Busseola fusca',
       urgency: 'MEDIUM',
       affectedParts: ['stem', 'leaf'],
-      primarySymptoms: [
-        'stem_bore_holes',
-        'deadheart_wilting',
-        'internal_stem_frass',
-      ],
+      primarySymptoms: ['stem_bore_holes', 'deadheart_wilting', 'internal_stem_frass'],
       organicControlSw:
         'Teknolojia ya Push-Pull: panda Desmodium katikati ya mistari na nyasi za tembo (Napier) kingazoni.',
       organicControlEn:
@@ -772,11 +862,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Cercospora zeae-maydis',
       urgency: 'MEDIUM',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'rectangular_spots',
-        'gray_leaf_blight',
-        'vein_bounded_lesions',
-      ],
+      primarySymptoms: ['rectangular_spots', 'gray_leaf_blight', 'vein_bounded_lesions'],
       organicControlSw:
         'Fukia mabaki ya mazao ardhini baada ya kuvuna. Panda aina za mbegu zenye ustahimilivu na fanya mzunguko na mikunde.',
       organicControlEn:
@@ -790,8 +876,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         enText:
           'Apply strobilurin/triazole fungicide at the first sign of lower canopy lesions prior to tasseling.',
         precautionsSw: 'Vaa miwani ya usalama na glavu kuzuia kero ya macho.',
-        precautionsEn:
-          'Wear eye protection and nitrile gloves to prevent irritation.',
+        precautionsEn: 'Wear eye protection and nitrile gloves to prevent irritation.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -805,12 +890,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Maize streak virus (MSV)',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'chlorotic_streaks',
-        'stunting',
-        'yellow_stripes',
-        'small_ears',
-      ],
+      primarySymptoms: ['chlorotic_streaks', 'stunting', 'yellow_stripes', 'small_ears'],
       organicControlSw:
         'Panda mapema mara tu mvua inapoanza. Ng’oa magugu yote jamii ya nyasi karibu na shamba.',
       organicControlEn:
@@ -823,10 +903,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Tibu mbegu kabla ya kupanda ili kuua wadudu warukao (Cicadulina) wanaosambaza virusi.',
         enText:
           'Dress seed with systemic neonicotinoid to protect young shoots from leafhopper feeding.',
-        precautionsSw:
-          'Kamwe usitumie mbegu zilizotiwa dawa kwa chakula cha binadamu au mifugo.',
-        precautionsEn:
-          'Treated seed is poisonous; strictly forbid human and animal consumption.',
+        precautionsSw: 'Kamwe usitumie mbegu zilizotiwa dawa kwa chakula cha binadamu au mifugo.',
+        precautionsEn: 'Treated seed is poisonous; strictly forbid human and animal consumption.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -844,12 +922,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Hypothenemus hampei',
       urgency: 'HIGH',
       affectedParts: ['cob_fruit'],
-      primarySymptoms: [
-        'berry_hole',
-        'tunneling',
-        'premature_drop',
-        'blackened_beans',
-      ],
+      primarySymptoms: ['berry_hole', 'tunneling', 'premature_drop', 'blackened_beans'],
       organicControlSw:
         'Kusanya beri zote zilizoanguka ardhini (usafi wa shamba). Weka mitego ya Brocap yenye mchanganyiko wa pombe.',
       organicControlEn:
@@ -879,12 +952,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Hemileia vastatrix',
       urgency: 'HIGH',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'orange_rust_powder',
-        'leaf_drop',
-        'yellow_leaf_spots',
-        'defoliation',
-      ],
+      primarySymptoms: ['orange_rust_powder', 'leaf_drop', 'yellow_leaf_spots', 'defoliation'],
       organicControlSw:
         'Punguza matawi ili kuruhusu mwanga na hewa. Nyunyiza mchanganyiko wa shaba na chokaa (Bordeaux mixture).',
       organicControlEn:
@@ -893,14 +961,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Copper Oxychloride 50% WP / Triadimefon',
         tradeNameExample: 'Kocide 2000 / Bayleton',
         phiDays: 21,
-        swText:
-          'Nyunyiza dawa ya shaba kabla ya kuanza kwa msimu wa mvua ili kuzuia viini kuota.',
-        enText:
-          'Apply preventive Copper Oxychloride prior to the onset of the seasonal rains.',
-        precautionsSw:
-          'Zuia kuvuta vumbi la shaba; tumia barakoa ya kuzuia vumbi.',
-        precautionsEn:
-          'Do not inhale copper dust; respirator mask required during mixing.',
+        swText: 'Nyunyiza dawa ya shaba kabla ya kuanza kwa msimu wa mvua ili kuzuia viini kuota.',
+        enText: 'Apply preventive Copper Oxychloride prior to the onset of the seasonal rains.',
+        precautionsSw: 'Zuia kuvuta vumbi la shaba; tumia barakoa ya kuzuia vumbi.',
+        precautionsEn: 'Do not inhale copper dust; respirator mask required during mixing.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -914,12 +978,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Gibberella xylarioides',
       urgency: 'EMERGENCY',
       affectedParts: ['stem', 'leaf', 'root'],
-      primarySymptoms: [
-        'vascular_staining',
-        'sudden_wilting',
-        'dieback',
-        'blue_black_wood_stain',
-      ],
+      primarySymptoms: ['vascular_staining', 'sudden_wilting', 'dieback', 'blue_black_wood_stain'],
       organicControlSw:
         'Ng’oa mti wote mzima, choma moto shambani pamoja na mizizi. Disinfect visu na zana zote kwa moto au jiki.',
       organicControlEn:
@@ -932,8 +991,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Hakuna dawa ya kemikali inayoweza kuponya ugonjwa huu. Zuia kueneza kwa zana za kukatia.',
         enText:
           'No chemical cure exists. Prevent cross-contamination by strict farm hygiene and resistant Robusta clones.',
-        precautionsSw:
-          'Usiwahi kusafirisha miche au udongo kutoka shamba lililoambukizwa.',
+        precautionsSw: 'Usiwahi kusafirisha miche au udongo kutoka shamba lililoambukizwa.',
         precautionsEn:
           'Quarantine infected area; never move rootstock or soil out of the farm parcel.',
         toxicToPollinators: false,
@@ -949,11 +1007,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Colletotrichum kahawae',
       urgency: 'HIGH',
       affectedParts: ['cob_fruit', 'flower'],
-      primarySymptoms: [
-        'sunken_anthracnose_lesions',
-        'mummified_berries',
-        'dark_berry_scabs',
-      ],
+      primarySymptoms: ['sunken_anthracnose_lesions', 'mummified_berries', 'dark_berry_scabs'],
       organicControlSw:
         'Punguza matawi yaliyokufa na dhibiti kivuli. Panda aina sugu kama Ruiru 11 au Batian.',
       organicControlEn:
@@ -964,11 +1018,9 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         phiDays: 28,
         swText:
           'Nyunyiza dawa mara tu baada ya maua kupukutika na beri changa zinapoanza kuumbika.',
-        enText:
-          'Commence protective spray program immediately following pinhead cherry formation.',
+        enText: 'Commence protective spray program immediately following pinhead cherry formation.',
         precautionsSw: 'Zingatia muda wa siku 28 kabla ya kuchuma kahawa.',
-        precautionsEn:
-          'Maintain strict 28-day pre-harvest interval before cherry harvesting.',
+        precautionsEn: 'Maintain strict 28-day pre-harvest interval before cherry harvesting.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -982,12 +1034,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Antestiopsis orbitalis',
       urgency: 'MEDIUM',
       affectedParts: ['cob_fruit', 'flower', 'leaf'],
-      primarySymptoms: [
-        'biting_damage',
-        'bean_blackening',
-        'flower_drop',
-        'fan_branching',
-      ],
+      primarySymptoms: ['biting_damage', 'bean_blackening', 'flower_drop', 'fan_branching'],
       organicControlSw:
         'Punguza matawi ya ndani ya mti ili kuingiza jua. Fuga kuku shambani au tumia dondoo ya pareto.',
       organicControlEn:
@@ -996,8 +1043,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Lambda-cyhalothrin 5% EC',
         tradeNameExample: 'Karate 5 EC',
         phiDays: 14,
-        swText:
-          'Nyunyiza Lambda-cyhalothrin iwapo hesabu inazidi kunguni 2 kwa kila mti.',
+        swText: 'Nyunyiza Lambda-cyhalothrin iwapo hesabu inazidi kunguni 2 kwa kila mti.',
         enText:
           'Apply Lambda-cyhalothrin when scouting exceeds threshold of 2 bugs per coffee tree.',
         precautionsSw: 'Hatari kubwa kwa nyuki. Nyunyiza wakati nyuki wametulia.',
@@ -1038,8 +1084,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Hakuna dawa ya mizizi ya muhogo. Dhibiti nzi weupe (whiteflies) unaweza kupunguza kuenea.',
         enText:
           'No chemical remedies root necrosis. Targeted whitefly vector suppression reduces field spread.',
-        precautionsSw:
-          'Usiwahi kutumia machipukizi kutoka shamba lililoathirika.',
+        precautionsSw: 'Usiwahi kutumia machipukizi kutoka shamba lililoathirika.',
         precautionsEn:
           'Strictly prohibit sharing of vegetative planting material from infected zones.',
         toxicToPollinators: false,
@@ -1055,12 +1100,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'African cassava mosaic virus (ACMV)',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'mosaic_pattern',
-        'leaf_distortion',
-        'curling',
-        'stunting',
-      ],
+      primarySymptoms: ['mosaic_pattern', 'leaf_distortion', 'curling', 'stunting'],
       organicControlSw:
         'Panda aina sugu zilizoidhinishwa (kama Kiroba, Mkombozi). Ng’oa mara moja miche yote michanga yenye majani yaliyosinyaa.',
       organicControlEn:
@@ -1069,8 +1109,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Potassium salts of fatty acids / Imidacloprid',
         tradeNameExample: 'Savona / Confidor (for whitefly vector)',
         phiDays: 14,
-        swText:
-          'Dhibiti nzi weupe wanaoruka kwa sabuni maalum ya kilimo au Imidacloprid.',
+        swText: 'Dhibiti nzi weupe wanaoruka kwa sabuni maalum ya kilimo au Imidacloprid.',
         enText:
           'Target whitefly vectors on leaf undersides using insecticidal soaps or systemic Imidacloprid.',
         precautionsSw: 'Vaa miwani ya usalama na glavu wakati wa kunyunyiza.',
@@ -1088,12 +1127,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Xanthomonas axonopodis pv. manihotis',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'water_soaked_spots',
-        'leaf_blight',
-        'gum_exudate',
-        'dieback',
-      ],
+      primarySymptoms: ['water_soaked_spots', 'leaf_blight', 'gum_exudate', 'dieback'],
       organicControlSw:
         'Kata sehemu zilizoathirika na choma moto. Fanya mzunguko wa mazao na tumia vipandikizi visivyo na maambukizi.',
       organicControlEn:
@@ -1104,12 +1138,9 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         phiDays: 14,
         swText:
           'Nyunyiza dawa ya shaba kupunguza kasi ya maambukizi ya bakteria wakati wa unyevu mwingi.',
-        enText:
-          'Apply preventive copper-based bactericide during high humidity flush periods.',
-        precautionsSw:
-          'Epuka kunyunyiza kabla ya mvua kubwa ili dawa isisafishwe.',
-        precautionsEn:
-          'Allow adequate drying time before anticipated heavy rainfall.',
+        enText: 'Apply preventive copper-based bactericide during high humidity flush periods.',
+        precautionsSw: 'Epuka kunyunyiza kabla ya mvua kubwa ili dawa isisafishwe.',
+        precautionsEn: 'Allow adequate drying time before anticipated heavy rainfall.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1123,12 +1154,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Mononychellus tanajoa',
       urgency: 'MEDIUM',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'green_mite_speckles',
-        'bronzing',
-        'candle_stick',
-        'leaf_drop',
-      ],
+      primarySymptoms: ['green_mite_speckles', 'bronzing', 'candle_stick', 'leaf_drop'],
       organicControlSw:
         'Nyunyiza dondoo ya mbegu za mwarobaini au sabuni ya asili. Hifadhi adui wa asili wa utitiri.',
       organicControlEn:
@@ -1139,11 +1165,9 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         phiDays: 7,
         swText:
           'Nyunyiza Abamectin chini ya majani wakati wa kiangazi utitiri unapozaliana kwa wingi.',
-        enText:
-          'Apply Abamectin thoroughly to leaf undersides during dry seasonal flare-ups.',
+        enText: 'Apply Abamectin thoroughly to leaf undersides during dry seasonal flare-ups.',
         precautionsSw: 'Hatari kwa viumbe vya majini; usimwage kwenye mifereji.',
-        precautionsEn:
-          'Toxic to fish and aquatic life; do not contaminate irrigation canals.',
+        precautionsEn: 'Toxic to fish and aquatic life; do not contaminate irrigation canals.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1157,12 +1181,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Phenacoccus manihoti',
       urgency: 'MEDIUM',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'white_wax_clusters',
-        'bunchy_top',
-        'stunting',
-        'curled_leaves',
-      ],
+      primarySymptoms: ['white_wax_clusters', 'bunchy_top', 'stunting', 'curled_leaves'],
       organicControlSw:
         'Tumia maji yenye shinikizo kuondoa nta nyeupe. Weka nyigu wa kibaolojia (Anagyrus lopezi).',
       organicControlEn:
@@ -1176,8 +1195,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         enText:
           'Apply synthetic pyrethroid with a non-ionic wetting agent to penetrate waxy secretions.',
         precautionsSw: 'Vaa barakoa na nguo ndefu kuzuia ngozi kuwashwa.',
-        precautionsEn:
-          'Wear protective overalls and mask to avoid cutaneous irritation.',
+        precautionsEn: 'Wear protective overalls and mask to avoid cutaneous irritation.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1214,10 +1232,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Nyunyiza Ridomil Gold mara moja ugonjwa unapoanza, hasa wakati wa mawingu na mvua.',
         enText:
           'Apply systemic Metalaxyl + Mancozeb curative fungicide upon first lesion appearance during cool wet weather.',
-        precautionsSw:
-          'Zingatia siku 7 za usalama kabla ya kuvuna na kuuza sokoni.',
-        precautionsEn:
-          'Observe strict 7-day PHI prior to picking fruit for market.',
+        precautionsSw: 'Zingatia siku 7 za usalama kabla ya kuvuna na kuuza sokoni.',
+        precautionsEn: 'Observe strict 7-day PHI prior to picking fruit for market.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1246,12 +1262,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Chlorantraniliprole 18.5% SC / Spinosad',
         tradeNameExample: 'Coragen 20 SC / Tracer',
         phiDays: 3,
-        swText:
-          'Nyunyiza Coragen au Spinosad mapema asubuhi kabla nondo hawajajificha.',
+        swText: 'Nyunyiza Coragen au Spinosad mapema asubuhi kabla nondo hawajajificha.',
         enText:
           'Spray translaminar Chlorantraniliprole or Spinosad targeting early instar leaf mines.',
-        precautionsSw:
-          'Badilisha kundi la dawa ili kuzuia nondo kuzoea kemikali.',
+        precautionsSw: 'Badilisha kundi la dawa ili kuzuia nondo kuzoea kemikali.',
         precautionsEn:
           'Strictly rotate insecticide IRAC groups to prevent rapid resistance buildup.',
         toxicToPollinators: true,
@@ -1285,10 +1299,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Hakuna dawa ya kemikali ya kumwaga ardhini kuponya. Fanya udongo kuwa na hewa na chokaa.',
         enText:
           'No chemical soil drenches cure Ralstonia. Soil solarization and liming help lower inoculum.',
-        precautionsSw:
-          'Maji ya umwagiliaji yasipite kutoka shamba lenye ugonjwa kwenda lingine.',
-        precautionsEn:
-          'Prevent irrigation runoff from infected parcels into uninfected fields.',
+        precautionsSw: 'Maji ya umwagiliaji yasipite kutoka shamba lenye ugonjwa kwenda lingine.',
+        precautionsEn: 'Prevent irrigation runoff from infected parcels into uninfected fields.',
         toxicToPollinators: false,
         ppeRequired: false,
       },
@@ -1302,12 +1314,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Tomato yellow leaf curl virus',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'yellow_leaf_curl',
-        'upward_cupping',
-        'bushy_growth',
-        'flower_abortion',
-      ],
+      primarySymptoms: ['yellow_leaf_curl', 'upward_cupping', 'bushy_growth', 'flower_abortion'],
       organicControlSw:
         'Weka matandazo ya fedha (reflective mulch) kuzuia nzi weupe kutua. Tumia mitego ya gundi ya rangi ya manjano.',
       organicControlEn:
@@ -1316,13 +1323,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Acetamiprid 20% SP / Imidacloprid',
         tradeNameExample: 'Mospilan 20 SP',
         phiDays: 7,
-        swText:
-          'Nyunyiza Acetamiprid ili kuua nzi weupe wanaobeba virusi hivi.',
-        enText:
-          'Apply systemic neonicotinoid targeting whitefly nymphs under foliage.',
+        swText: 'Nyunyiza Acetamiprid ili kuua nzi weupe wanaobeba virusi hivi.',
+        enText: 'Apply systemic neonicotinoid targeting whitefly nymphs under foliage.',
         precautionsSw: 'Usinyunyize wakati maua yamefunguka na nyuki wanazuru.',
-        precautionsEn:
-          'Do not apply during peak blossom visitation by honeybees.',
+        precautionsEn: 'Do not apply during peak blossom visitation by honeybees.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1336,12 +1340,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Alternaria solani',
       urgency: 'MEDIUM',
       affectedParts: ['leaf', 'stem', 'cob_fruit'],
-      primarySymptoms: [
-        'target_rings',
-        'concentric_circles',
-        'yellow_halo',
-        'stem_cankers',
-      ],
+      primarySymptoms: ['target_rings', 'concentric_circles', 'yellow_halo', 'stem_cankers'],
       organicControlSw:
         'Tandaza nyasi kavu chini ya mimea kuzuia maji ya udongo kurukia majani. Kata majani ya chini yenye madoa.',
       organicControlEn:
@@ -1350,14 +1349,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Mancozeb 80% WP / Chlorothalonil',
         tradeNameExample: 'Dithane M-45',
         phiDays: 7,
-        swText:
-          'Nyunyiza Mancozeb kila baada ya siku 7 hadi 10 wakati wa vipindi vya unyevu.',
-        enText:
-          'Apply protectant Mancozeb on a 7-10 day schedule during humid growth flushes.',
-        precautionsSw:
-          'Vaa barakoa ya kuzuia vumbi wakati wa kuchanganya dawa.',
-        precautionsEn:
-          'Dust mask and goggles required during powder measurement and tank mixing.',
+        swText: 'Nyunyiza Mancozeb kila baada ya siku 7 hadi 10 wakati wa vipindi vya unyevu.',
+        enText: 'Apply protectant Mancozeb on a 7-10 day schedule during humid growth flushes.',
+        precautionsSw: 'Vaa barakoa ya kuzuia vumbi wakati wa kuchanganya dawa.',
+        precautionsEn: 'Dust mask and goggles required during powder measurement and tank mixing.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1396,8 +1391,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'No curative bactericide. Strictly disinfect cutting machetes with sodium hypochlorite (bleach) or flame.',
         precautionsSw:
           'Usiwahi kutumia panga lililokata mgomba mgonjwa kwenye mgomba mzima bila kulisafisha.',
-        precautionsEn:
-          'Never use unsterilized machetes between different banana stools.',
+        precautionsEn: 'Never use unsterilized machetes between different banana stools.',
         toxicToPollinators: false,
         ppeRequired: false,
       },
@@ -1411,12 +1405,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Pseudocercospora fijiensis',
       urgency: 'HIGH',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'black_streaks',
-        'leaf_necrosis',
-        'premature_leaf_death',
-        'leaf_skirt',
-      ],
+      primarySymptoms: ['black_streaks', 'leaf_necrosis', 'premature_leaf_death', 'leaf_skirt'],
       organicControlSw:
         'Kata majani yote yaliyoathirika na fukia chini au tandaza yakauke. Boresha upandaji kwa kuacha nafasi ya mita 3 kwa 3.',
       organicControlEn:
@@ -1429,10 +1418,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Nyunyiza dawa ya kuvu iliyochanganywa na mafuta ya madini (mineral oil) wakati wa majira ya mvua.',
         enText:
           'Apply systemic triazole mixed with agricultural mineral oil during active rainfall flushes.',
-        precautionsSw:
-          'Zingatia usalama wa mikondo ya maji inayopita migombani.',
-        precautionsEn:
-          'Prevent drift into drainage ditches and nearby water sources.',
+        precautionsSw: 'Zingatia usalama wa mikondo ya maji inayopita migombani.',
+        precautionsEn: 'Prevent drift into drainage ditches and nearby water sources.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1460,14 +1447,12 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'None (Soil persistent chlamydospores)',
         tradeNameExample: 'No Chemical Solution',
         phiDays: 0,
-        swText:
-          'Hakuna tiba ya kemikali. Kuvu huishi ardhini zaidi ya miaka 30.',
+        swText: 'Hakuna tiba ya kemikali. Kuvu huishi ardhini zaidi ya miaka 30.',
         enText:
           'No chemical eradication exists; chlamydospores remain viable in field soils for over 30 years.',
         precautionsSw:
           'Usiruhusu mifugo au viatu vyenye tope kutoka shamba hilo kwenda mashamba mengine.',
-        precautionsEn:
-          'Sanitize boots and prevent livestock movement across infested parcels.',
+        precautionsEn: 'Sanitize boots and prevent livestock movement across infested parcels.',
         toxicToPollinators: false,
         ppeRequired: false,
       },
@@ -1495,12 +1480,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Imidacloprid / Dimethoate (for vector aphids)',
         tradeNameExample: 'Rogor 40 EC',
         phiDays: 14,
-        swText:
-          'Choma au nyunyiza dawa ya kuua vidukari vya mgomba (Pentalonia nigronervosa).',
+        swText: 'Choma au nyunyiza dawa ya kuua vidukari vya mgomba (Pentalonia nigronervosa).',
         enText:
           'Inject or drench pseudostem with aphicide targeting Pentalonia nigronervosa colonies.',
-        precautionsSw:
-          'Dawa hii ina sumu kali; tumia glavu na usile chakula ukiwa unafanya kazi.',
+        precautionsSw: 'Dawa hii ina sumu kali; tumia glavu na usile chakula ukiwa unafanya kazi.',
         precautionsEn:
           'Organophosphate/neonicotinoid hazard; wear chemical-resistant rubber gloves.',
         toxicToPollinators: true,
@@ -1516,12 +1499,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Cosmopolites sordidus',
       urgency: 'MEDIUM',
       affectedParts: ['root', 'stem'],
-      primarySymptoms: [
-        'corm_tunneling',
-        'weevil_larvae',
-        'snapping_pseudostem',
-        'yellowing_mat',
-      ],
+      primarySymptoms: ['corm_tunneling', 'weevil_larvae', 'snapping_pseudostem', 'yellowing_mat'],
       organicControlSw:
         'Kata mashina yaliyovunwa vipande vidogo na tandaza kama matandazo yakauke haraka. Weka mitego ya magogo.',
       organicControlEn:
@@ -1587,11 +1565,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Clavibacter sepedonicus',
       urgency: 'HIGH',
       affectedParts: ['root', 'stem'],
-      primarySymptoms: [
-        'vascular_ring_softening',
-        'creamy_ooze_press',
-        'skin_cracking',
-      ],
+      primarySymptoms: ['vascular_ring_softening', 'creamy_ooze_press', 'skin_cracking'],
       organicControlSw:
         'Panda viazi vidogo vizima bila kuvikata. Safisha ghala na kreti kwa dawa ya jiki au maji moto.',
       organicControlEn:
@@ -1604,10 +1578,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Hakuna dawa ya kemikali. Tupa na teketeza viazi vyote vilivyoonyesha dalili za kuoza.',
         enText:
           'No chemical cure available. Discard and burn all symptomatic tubers to stop storage rot spread.',
-        precautionsSw:
-          'Usinunue mbegu kutoka vyanzo visivyothibitishwa kisheria.',
-        precautionsEn:
-          'Never acquire non-certified seed tubers from open unmonitored markets.',
+        precautionsSw: 'Usinunue mbegu kutoka vyanzo visivyothibitishwa kisheria.',
+        precautionsEn: 'Never acquire non-certified seed tubers from open unmonitored markets.',
         toxicToPollinators: false,
         ppeRequired: false,
       },
@@ -1621,12 +1593,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Phthorimaea operculella',
       urgency: 'HIGH',
       affectedParts: ['root', 'leaf'],
-      primarySymptoms: [
-        'tuber_tunnels',
-        'frass_eyes',
-        'wrinkled_tubers',
-        'leaf_mines',
-      ],
+      primarySymptoms: ['tuber_tunnels', 'frass_eyes', 'wrinkled_tubers', 'leaf_mines'],
       organicControlSw:
         'Funika viazi ghalani kwa majani makavu ya mkaratusi au pilipili mtama. Inua matuta shamba lisiwe na nyufa.',
       organicControlEn:
@@ -1640,8 +1607,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         enText:
           'Apply Bt on field foliage or dust Deltamethrin powder on certified SEED potatoes only.',
         precautionsSw: 'Kamwe usitie unga wa kemikali kwenye viazi vya kula.',
-        precautionsEn:
-          'Strictly never apply synthetic dusts to ware potatoes intended for eating.',
+        precautionsEn: 'Strictly never apply synthetic dusts to ware potatoes intended for eating.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1669,8 +1635,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Oxamyl / Fluopyram',
         tradeNameExample: 'Vydate 10G / Velum Prime',
         phiDays: 30,
-        swText:
-          'Weka nematicide wakati wa kupanda viazi kwenye mistari iliyopendekezwa.',
+        swText: 'Weka nematicide wakati wa kupanda viazi kwenye mistari iliyopendekezwa.',
         enText:
           'Incorporate nematicide at furrow planting in accordance with regulatory label guidelines.',
         precautionsSw: 'Sumu kali sana; usitumie bila uangalizi wa kitaalamu.',
@@ -1689,12 +1654,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Pectobacterium atrosepticum',
       urgency: 'HIGH',
       affectedParts: ['stem', 'root'],
-      primarySymptoms: [
-        'inky_black_stem',
-        'hollow_stem',
-        'slimy_decay',
-        'wilting',
-      ],
+      primarySymptoms: ['inky_black_stem', 'hollow_stem', 'slimy_decay', 'wilting'],
       organicControlSw:
         'Vuna wakati ardhi imekauka, epuka kuvuna wakati wa matope. Kausha viazi kivulini kabla ya kuweka ghalani.',
       organicControlEn:
@@ -1703,10 +1663,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Copper Hydroxide (Seed dip)',
         tradeNameExample: 'Champion WP',
         phiDays: 0,
-        swText:
-          'Chovya mbegu kwenye dawa ya shaba kabla ya kuhifadhi au kupanda.',
-        enText:
-          'Dip seed tubers in copper protectant wash to suppress surface bacterial loading.',
+        swText: 'Chovya mbegu kwenye dawa ya shaba kabla ya kuhifadhi au kupanda.',
+        enText: 'Dip seed tubers in copper protectant wash to suppress surface bacterial loading.',
         precautionsSw: 'Hakikisha viazi vimekauka kabisa baada ya kuchovya.',
         precautionsEn: 'Ensure tubers air-dry completely prior to packing.',
         toxicToPollinators: false,
@@ -1726,12 +1684,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Magnaporthe oryzae',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem', 'cob_fruit'],
-      primarySymptoms: [
-        'spindle_shaped_lesions',
-        'diamond_spots',
-        'gray_center',
-        'neck_rot',
-      ],
+      primarySymptoms: ['spindle_shaped_lesions', 'diamond_spots', 'gray_center', 'neck_rot'],
       organicControlSw:
         'Weka mbolea ya samadi na silikoni. Epuka kuzidisha mbolea ya urea (naitrojeni) na choma mabaki ya mpunga uliougua.',
       organicControlEn:
@@ -1740,14 +1693,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Tricyclazole 75% WP / Isoprothiolane',
         tradeNameExample: 'Beam 75 WP / Fuji-One',
         phiDays: 21,
-        swText:
-          'Nyunyiza Tricyclazole kabla ya panikoli kufunguka (booting stage).',
-        enText:
-          'Apply Tricyclazole preventatively at late tillering and early panicle boot stage.',
-        precautionsSw:
-          'Usinyunyize majini iwapo unafuga samaki kwenye mashamba ya mpunga.',
-        precautionsEn:
-          'Highly toxic in integrated rice-fish farming ecosystems.',
+        swText: 'Nyunyiza Tricyclazole kabla ya panikoli kufunguka (booting stage).',
+        enText: 'Apply Tricyclazole preventatively at late tillering and early panicle boot stage.',
+        precautionsSw: 'Usinyunyize majini iwapo unafuga samaki kwenye mashamba ya mpunga.',
+        precautionsEn: 'Highly toxic in integrated rice-fish farming ecosystems.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1761,11 +1710,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Xanthomonas oryzae pv. oryzae',
       urgency: 'HIGH',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'wavy_marginal_stripes',
-        'milky_dew_drops',
-        'straw_colored_drying',
-      ],
+      primarySymptoms: ['wavy_marginal_stripes', 'milky_dew_drops', 'straw_colored_drying'],
       organicControlSw:
         'Kausha shamba kwa siku chache kuruhusu udongo kupumua. Usikate ncha za majani wakati wa kupandikiza.',
       organicControlEn:
@@ -1774,8 +1719,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Copper Hydroxide + Kasugamycin',
         tradeNameExample: 'Kasumin 2L',
         phiDays: 14,
-        swText:
-          'Nyunyiza dawa ya bakteria mapema asubuhi dalili za mwanzo zikionekana.',
+        swText: 'Nyunyiza dawa ya bakteria mapema asubuhi dalili za mwanzo zikionekana.',
         enText:
           'Apply antibiotic/copper bactericide Kasugamycin upon early detection along leaf margins.',
         precautionsSw: 'Vaa vifaa vya kujikinga wakati wa kupuliza.',
@@ -1793,12 +1737,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Rice yellow mottle virus',
       urgency: 'EMERGENCY',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'yellow_orange_streaks',
-        'stunting',
-        'reduced_tillering',
-        'sterility',
-      ],
+      primarySymptoms: ['yellow_orange_streaks', 'stunting', 'reduced_tillering', 'sterility'],
       organicControlSw:
         'Ng’oa na zika miche yote yenye madoa ya njano. Panda kwa wakati mmoja na wakulima wengine bondeni.',
       organicControlEn:
@@ -1811,10 +1750,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Dhibiti mbawakawa (chrysomelid beetles) wanaosambaza virusi kwa kunyunyiza Lambda-cyhalothrin.',
         enText:
           'Suppress beetle vectors (Chaetocnema) along bunds with perimeter pyrethroid barrier sprays.',
-        precautionsSw:
-          'Usiruhusu maji ya shamba lililoambukizwa kuingia kwenye vitalu vipya.',
-        precautionsEn:
-          'Do not direct drainage water from infested plots into nursery beds.',
+        precautionsSw: 'Usiruhusu maji ya shamba lililoambukizwa kuingia kwenye vitalu vipya.',
+        precautionsEn: 'Do not direct drainage water from infested plots into nursery beds.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1837,13 +1774,11 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Chlorpyrifos 10% Granules',
         tradeNameExample: 'Pyrifos 10G',
         phiDays: 14,
-        swText:
-          'Weka chembechembe za dawa kwenye maji ya shamba siku 15-20 baada ya kupandikiza.',
+        swText: 'Weka chembechembe za dawa kwenye maji ya shamba siku 15-20 baada ya kupandikiza.',
         enText:
           'Broadcast granular insecticide in shallow standing water 15-20 days after transplanting.',
         precautionsSw: 'Hatari kubwa kwa samaki na bata wa mpungani.',
-        precautionsEn:
-          'Highly toxic to fish and ducks frequenting irrigation plots.',
+        precautionsEn: 'Highly toxic to fish and ducks frequenting irrigation plots.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1857,11 +1792,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Chilo zacconius',
       urgency: 'MEDIUM',
       affectedParts: ['stem', 'cob_fruit'],
-      primarySymptoms: [
-        'deadheart',
-        'whitehead_empty_panicle',
-        'frass_in_stem',
-      ],
+      primarySymptoms: ['deadheart', 'whitehead_empty_panicle', 'frass_in_stem'],
       organicControlSw:
         'Jaza maji shambani baada ya kuvuna ili kuzamisha na kuua viwavi kwenye mabua. Weka mitego ya taa usiku.',
       organicControlEn:
@@ -1874,10 +1805,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Nyunyiza wakati nondo wanapoanza kutaga mayai kabla ya funza kuingia ndani ya shina.',
         enText:
           'Spray Cartap Hydrochloride during peak moth flight prior to larval boring into stems.',
-        precautionsSw:
-          'Vaa viatu virefu vya mpira (gum boots) na nguo za usalama.',
-        precautionsEn:
-          'Wear tall rubber gumboots and protective gear in wet paddies.',
+        precautionsSw: 'Vaa viatu virefu vya mpira (gum boots) na nguo za usalama.',
+        precautionsEn: 'Wear tall rubber gumboots and protective gear in wet paddies.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1895,11 +1824,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Colletotrichum lindemuthianum',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'cob_fruit', 'stem'],
-      primarySymptoms: [
-        'brick_red_vein_lesions',
-        'sunken_pod_cankers',
-        'pink_spore_masses',
-      ],
+      primarySymptoms: ['brick_red_vein_lesions', 'sunken_pod_cankers', 'pink_spore_masses'],
       organicControlSw:
         'Panda mbegu safi zilizoidhinishwa. Usiingie kupalilia au kuvuna maharage wakati majani yana umande wa asubuhi.',
       organicControlEn:
@@ -1908,13 +1833,11 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Mancozeb 80% WP / Carbendazim',
         tradeNameExample: 'Dithane M-45 / Bavistin',
         phiDays: 14,
-        swText:
-          'Nyunyiza dawa ya kuvu mara tu unapoona madoa mekundu chini ya mishipa ya majani.',
+        swText: 'Nyunyiza dawa ya kuvu mara tu unapoona madoa mekundu chini ya mishipa ya majani.',
         enText:
           'Apply protectant fungicide at the first appearance of reddish-purple vein lesions on leaf undersides.',
         precautionsSw: 'Zingatia siku 14 kabla ya kuvuna mikunde mibichi.',
-        precautionsEn:
-          'Strictly maintain 14-day PHI for green pod harvesting.',
+        precautionsEn: 'Strictly maintain 14-day PHI for green pod harvesting.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -1928,12 +1851,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Pseudocercospora griseola',
       urgency: 'MEDIUM',
       affectedParts: ['leaf', 'cob_fruit', 'stem'],
-      primarySymptoms: [
-        'angular_spots',
-        'vein_limited_lesions',
-        'leaf_drop',
-        'pod_blotches',
-      ],
+      primarySymptoms: ['angular_spots', 'vein_limited_lesions', 'leaf_drop', 'pod_blotches'],
       organicControlSw:
         'Fanya mzunguko wa miaka 2 na mahindi au mtama. Fukia mabaki yote ya maharage baada ya kuvuna.',
       organicControlEn:
@@ -1944,8 +1862,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         phiDays: 14,
         swText:
           'Nyunyiza dawa ya shaba kabla ya kuanza kutoa maua ikiwa hali ya hewa ni ya mvua na upepo.',
-        enText:
-          'Apply copper or azoxystrobin prior to flowering during warm, rainy weather.',
+        enText: 'Apply copper or azoxystrobin prior to flowering during warm, rainy weather.',
         precautionsSw: 'Usivute ukungu wa dawa; vaa barakoa safi.',
         precautionsEn: 'Do not breathe spray mist; wear a fitted particle mask.',
         toxicToPollinators: false,
@@ -1980,8 +1897,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         enText:
           'Dress seed with systemic Thiamethoxam prior to planting for 3-week seedling protection.',
         precautionsSw: 'Mbegu zilizotiwa dawa ni sumu kwa binadamu na kuku.',
-        precautionsEn:
-          'Dressed seed is lethal to birds and humans; wash hands after handling.',
+        precautionsEn: 'Dressed seed is lethal to birds and humans; wash hands after handling.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -1995,12 +1911,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Bean common mosaic virus',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'cob_fruit'],
-      primarySymptoms: [
-        'mosaic_mottling',
-        'leaf_blistering',
-        'downward_cupping',
-        'stunting',
-      ],
+      primarySymptoms: ['mosaic_mottling', 'leaf_blistering', 'downward_cupping', 'stunting'],
       organicControlSw:
         'Panda mbegu zilizothibitishwa pekee. Ng’oa miche yote yenye majani yaliyosinyaa na dhibiti vidukari.',
       organicControlEn:
@@ -2009,14 +1920,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Pirimicarb / Lambda-cyhalothrin (for aphids)',
         tradeNameExample: 'Pirimor 50 WG',
         phiDays: 14,
-        swText:
-          'Nyunyiza dawa ya kuua vidukari ili kuzuia kusambaza virusi kwa mimea mingine.',
-        enText:
-          'Apply selective aphicide Pirimicarb to prevent vector movement between plants.',
-        precautionsSw:
-          'Dawa ya vidukari inapaswa kupulizwa chini ya majani walipojificha.',
-        precautionsEn:
-          'Target aphid colonies concentrated on young shoots and leaf undersides.',
+        swText: 'Nyunyiza dawa ya kuua vidukari ili kuzuia kusambaza virusi kwa mimea mingine.',
+        enText: 'Apply selective aphicide Pirimicarb to prevent vector movement between plants.',
+        precautionsSw: 'Dawa ya vidukari inapaswa kupulizwa chini ya majani walipojificha.',
+        precautionsEn: 'Target aphid colonies concentrated on young shoots and leaf undersides.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -2030,12 +1937,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Uromyces appendiculatus',
       urgency: 'MEDIUM',
       affectedParts: ['leaf', 'cob_fruit'],
-      primarySymptoms: [
-        'reddish_brown_pustules',
-        'yellow_halo',
-        'leaf_scorching',
-        'defoliation',
-      ],
+      primarySymptoms: ['reddish_brown_pustules', 'yellow_halo', 'leaf_scorching', 'defoliation'],
       organicControlSw:
         'Panda nafasi ya kutosha kuruhusu upepo kukauka majani. Nyunyiza unga wa kiberiti (sulfur).',
       organicControlEn:
@@ -2044,10 +1946,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Tebuconazole 250 EC / Mancozeb',
         tradeNameExample: 'Folicur 250 EC',
         phiDays: 14,
-        swText:
-          'Nyunyiza Tebuconazole mara tu vipele vya kwanza vya rangi ya kutu vinapoonekana.',
-        enText:
-          'Apply triazole fungicide Tebuconazole at first observation of rust pustules.',
+        swText: 'Nyunyiza Tebuconazole mara tu vipele vya kwanza vya rangi ya kutu vinapoonekana.',
+        enText: 'Apply triazole fungicide Tebuconazole at first observation of rust pustules.',
         precautionsSw:
           'Usipulize kiberiti wakati joto linapozidi nyuzi 30C kuzuia kuunguza majani.',
         precautionsEn:
@@ -2069,12 +1969,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Oligonychus coffeae',
       urgency: 'MEDIUM',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'bronzing_leaf_surface',
-        'red_mite_specks',
-        'leaf_leathery',
-        'defoliation',
-      ],
+      primarySymptoms: ['bronzing_leaf_surface', 'red_mite_specks', 'leaf_leathery', 'defoliation'],
       organicControlSw:
         'Piga maji baridi kwa shinikizo kubwa chini ya majani. Nyunyiza dondoo ya mafuta ya mwarobaini.',
       organicControlEn:
@@ -2087,8 +1982,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Nyunyiza dawa ya utitiri mara baada ya kuvuna chai ili kuheshimu siku 7 za usalama.',
         enText:
           'Apply selective miticide immediately following a harvest round to honor 7-day PHI.',
-        precautionsSw:
-          'Kamwe usichume majani ya chai kabla ya muda wa siku 7 kuisha.',
+        precautionsSw: 'Kamwe usichume majani ya chai kabla ya muda wa siku 7 kuisha.',
         precautionsEn:
           'Strictly no plucking during 7-day interval following acaricide application.',
         toxicToPollinators: true,
@@ -2117,14 +2011,12 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Copper Oxychloride 50% WP + Nickel Chloride',
         tradeNameExample: 'Cobox 50 WP',
         phiDays: 5,
-        swText:
-          'Nyunyiza dawa ya shaba mara tu baada ya kuchuma chai wakati wa misimu ya ukungu.',
+        swText: 'Nyunyiza dawa ya shaba mara tu baada ya kuchuma chai wakati wa misimu ya ukungu.',
         enText:
           'Apply Copper Oxychloride immediately after each plucking round during overcast misty weather.',
         precautionsSw:
           'Zingatia usalama wa chai inayopelekwa kiwandani kutokuwa na mabaki ya shaba yaliyozidi.',
-        precautionsEn:
-          'Observe factory copper residue threshold standards strictly.',
+        precautionsEn: 'Observe factory copper residue threshold standards strictly.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -2153,12 +2045,9 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         phiDays: 14,
         swText:
           'Nyunyiza dawa ya shaba katikati ya vichaka vya chai kabla ya kuanza kwa msimu wa mvua kubwa.',
-        enText:
-          'Spray copper fungicide thoroughly into the bush frame prior to the long rains.',
-        precautionsSw:
-          'Vaa barakoa ya kuzuia vumbi na miwani wakati wa kupuliza ndani ya vichaka.',
-        precautionsEn:
-          'Protective mask and glasses essential during dense under-bush application.',
+        enText: 'Spray copper fungicide thoroughly into the bush frame prior to the long rains.',
+        precautionsSw: 'Vaa barakoa ya kuzuia vumbi na miwani wakati wa kupuliza ndani ya vichaka.',
+        precautionsEn: 'Protective mask and glasses essential during dense under-bush application.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -2172,11 +2061,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Helopeltis schoutedeni',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'sunken_brown_spots',
-        'curling_young_shoots',
-        'dieback_tips',
-      ],
+      primarySymptoms: ['sunken_brown_spots', 'curling_young_shoots', 'dieback_tips'],
       organicControlSw:
         'Vuna machipukizi yote machanga mara kwa mara kila baada ya siku 7 ili kuondoa mayai yao.',
       organicControlEn:
@@ -2191,8 +2076,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
           'Apply Bifenthrin immediately after plucking when field scouting detects over 5% shoot damage.',
         precautionsSw:
           'Sumu kwa nyuki; nyunyiza jioni au mapema sana kabla ya wadudu rafiki kuanza kuruka.',
-        precautionsEn:
-          'Bee toxicity risk; restrict spraying to late evening twilight hours.',
+        precautionsEn: 'Bee toxicity risk; restrict spraying to late evening twilight hours.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -2206,11 +2090,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Pestalotiopsis theae',
       urgency: 'LOW',
       affectedParts: ['leaf'],
-      primarySymptoms: [
-        'greyish_concentric_patches',
-        'black_tiny_pustules',
-        'scorched_tips',
-      ],
+      primarySymptoms: ['greyish_concentric_patches', 'black_tiny_pustules', 'scorched_tips'],
       organicControlSw:
         'Epuka kuchubua au kukata majani vibaya wakati wa kuchuma. Boresha mbolea ya samadi na madini ya potashi.',
       organicControlEn:
@@ -2243,11 +2123,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Sporisorium reilianum',
       urgency: 'HIGH',
       affectedParts: ['cob_fruit'],
-      primarySymptoms: [
-        'large_smut_gall',
-        'black_sooty_spores',
-        'shredded_vascular_fibers',
-      ],
+      primarySymptoms: ['large_smut_gall', 'black_sooty_spores', 'shredded_vascular_fibers'],
       organicControlSw:
         'Weka mfuko wa karatasi kwenye kichwa kilichoathirika kabla ya kukata na kuchoma ili spora zisisambae upeponi.',
       organicControlEn:
@@ -2256,13 +2132,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Thiram + Carboxin (Seed dressing)',
         tradeNameExample: 'Vitavax 200 FF',
         phiDays: 0,
-        swText:
-          'Tibu mbegu kabla ya kupanda kwa dawa ya kuzuia koga kuota kutoka ardhini.',
-        enText:
-          'Treat seed with systemic Carboxin fungicide dressing before planting.',
+        swText: 'Tibu mbegu kabla ya kupanda kwa dawa ya kuzuia koga kuota kutoka ardhini.',
+        enText: 'Treat seed with systemic Carboxin fungicide dressing before planting.',
         precautionsSw: 'Mbegu zilizotiwa dawa ni hatari kuliwa na mifugo.',
-        precautionsEn:
-          'Dressed seeds are poisonous; strictly do not feed to poultry or livestock.',
+        precautionsEn: 'Dressed seeds are poisonous; strictly do not feed to poultry or livestock.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -2276,11 +2149,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Colletotrichum sublineolum',
       urgency: 'MEDIUM',
       affectedParts: ['leaf', 'stem', 'cob_fruit'],
-      primarySymptoms: [
-        'spindle_shaped_cankers',
-        'black_fruiting_bodies',
-        'midrib_reddening',
-      ],
+      primarySymptoms: ['spindle_shaped_cankers', 'black_fruiting_bodies', 'midrib_reddening'],
       organicControlSw:
         'Panda aina za mtama zenye ustahimilivu kama Macia au Gadam. Fanya mzunguko wa mazao na kunde au njegere.',
       organicControlEn:
@@ -2289,14 +2158,11 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Propiconazole 25% EC / Azoxystrobin',
         tradeNameExample: 'Tilt 250 EC',
         phiDays: 21,
-        swText:
-          'Nyunyiza dawa ya kuvu kabla ya mtama kutoa ushungi iwapo kuna mvua na joto jingi.',
+        swText: 'Nyunyiza dawa ya kuvu kabla ya mtama kutoa ushungi iwapo kuna mvua na joto jingi.',
         enText:
           'Apply triazole/strobilurin fungicide prior to boot emergence during warm, humid spells.',
-        precautionsSw:
-          'Zingatia siku 21 kabla ya kuvuna nafaka kwa chakula au pombe.',
-        precautionsEn:
-          'Maintain 21-day safety interval for grain or malting harvest.',
+        precautionsSw: 'Zingatia siku 21 kabla ya kuvuna nafaka kwa chakula au pombe.',
+        precautionsEn: 'Maintain 21-day safety interval for grain or malting harvest.',
         toxicToPollinators: false,
         ppeRequired: true,
       },
@@ -2310,11 +2176,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Atherigona soccata',
       urgency: 'HIGH',
       affectedParts: ['leaf', 'stem'],
-      primarySymptoms: [
-        'deadheart_seedling',
-        'foul_odor_rotting_shoot',
-        'pinhead_maggot',
-      ],
+      primarySymptoms: ['deadheart_seedling', 'foul_odor_rotting_shoot', 'pinhead_maggot'],
       organicControlSw:
         'Panda mapema sana mara tu matone ya kwanza ya mvua yanapoanza. Pandisha kiwango cha mbegu kisha punguza mimea iliyoathirika.',
       organicControlEn:
@@ -2323,13 +2185,10 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Imidacloprid 600 FS (Seed dressing)',
         tradeNameExample: 'Gaucho 600 FS',
         phiDays: 14,
-        swText:
-          'Tibu mbegu za mtama kwa dawa ya Imidacloprid kabla ya kupanda.',
-        enText:
-          'Apply neonicotinoid seed dressing to protect seedlings during first 4 weeks.',
+        swText: 'Tibu mbegu za mtama kwa dawa ya Imidacloprid kabla ya kupanda.',
+        enText: 'Apply neonicotinoid seed dressing to protect seedlings during first 4 weeks.',
         precautionsSw: 'Vaa glavu wakati wa kuchanganya dawa na mbegu.',
-        precautionsEn:
-          'Rubber gloves and dust mask mandatory when seed dressing.',
+        precautionsEn: 'Rubber gloves and dust mask mandatory when seed dressing.',
         toxicToPollinators: true,
         ppeRequired: true,
       },
@@ -2377,11 +2236,7 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
       scientificName: 'Claviceps africana',
       urgency: 'HIGH',
       affectedParts: ['cob_fruit'],
-      primarySymptoms: [
-        'sticky_honeydew_droplets',
-        'white_milky_ooze',
-        'hard_dark_sclerotia',
-      ],
+      primarySymptoms: ['sticky_honeydew_droplets', 'white_milky_ooze', 'hard_dark_sclerotia'],
       organicControlSw:
         'Panda mbegu kwa wakati mmoja ili kuzuia mtama kuchanua maua wakati wa baridi na mvua nyingi. Vuna kwa wakati.',
       organicControlEn:
@@ -2390,10 +2245,8 @@ export const PEST_KNOWLEDGE_BASE: Record<StapleCrop, PestTarget[]> = {
         activeIngredient: 'Tebuconazole 250 EC',
         tradeNameExample: 'Folicur 250 EC',
         phiDays: 14,
-        swText:
-          'Nyunyiza dawa ya kuvu wakati asilimia 20 hadi 50 ya maua yanapofunguka.',
-        enText:
-          'Apply protective triazole spray during 20% to 50% anthesis (flowering).',
+        swText: 'Nyunyiza dawa ya kuvu wakati asilimia 20 hadi 50 ya maua yanapofunguka.',
+        enText: 'Apply protective triazole spray during 20% to 50% anthesis (flowering).',
         precautionsSw:
           'Asali ya ergot inaweza kugeuka sumu kwa mifugo; usilishe masuke yenye sclerotia.',
         precautionsEn:
@@ -2458,42 +2311,25 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'ragged_holes_sawdust',
               swLabel: 'Matundu makubwa na unga kama wa msumeno (sawdust)',
               enLabel: 'Ragged chewed holes with sawdust-like frass',
-              associatedSymptoms: [
-                'ragged_holes',
-                'sawdust_frass',
-                'leaf_whorl_damage',
-              ],
+              associatedSymptoms: ['ragged_holes', 'sawdust_frass', 'leaf_whorl_damage'],
             },
             {
               id: 'yellow_parallel_streaks',
               swLabel: 'Michirizi ya njano inayofanana pembezoni mwa mishipa',
               enLabel: 'Fine continuous yellow/white chlorotic streaks',
-              associatedSymptoms: [
-                'chlorotic_streaks',
-                'yellow_stripes',
-                'stunting',
-              ],
+              associatedSymptoms: ['chlorotic_streaks', 'yellow_stripes', 'stunting'],
             },
             {
               id: 'rectangular_gray_spots',
               swLabel: 'Madoa ya mstatili ya kijivu yaliyobanwa na mishipa',
               enLabel: 'Rectangular gray lesions bounded by leaf veins',
-              associatedSymptoms: [
-                'rectangular_spots',
-                'gray_leaf_blight',
-                'vein_bounded_lesions',
-              ],
+              associatedSymptoms: ['rectangular_spots', 'gray_leaf_blight', 'vein_bounded_lesions'],
             },
             {
               id: 'bleached_drying_leaves',
-              swLabel:
-                'Majani kugeuka meupe pembezoni na kukauka kwa ghafla (MLND)',
+              swLabel: 'Majani kugeuka meupe pembezoni na kukauka kwa ghafla (MLND)',
               enLabel: 'Bleached leaf margins and extensive drying necrosis',
-              associatedSymptoms: [
-                'bleached_margins',
-                'leaf_necrosis',
-                'severe_stunting',
-              ],
+              associatedSymptoms: ['bleached_margins', 'leaf_necrosis', 'severe_stunting'],
             },
           ],
         },
@@ -2508,11 +2344,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'stem_bore_holes_deadheart',
               swLabel: 'Matundu madogo ya kuingilia na kiini cha juu kukauka',
               enLabel: 'Bore holes on stem and deadheart wilting of whorl',
-              associatedSymptoms: [
-                'stem_bore_holes',
-                'deadheart_wilting',
-                'internal_stem_frass',
-              ],
+              associatedSymptoms: ['stem_bore_holes', 'deadheart_wilting', 'internal_stem_frass'],
             },
             {
               id: 'stem_rot_drying',
@@ -2531,8 +2363,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
           options: [
             {
               id: 'caterpillar_chewing_kernels',
-              swLabel:
-                'Funza kutafuna mbegu na kinyesi chenye unyevu kwenye ncha',
+              swLabel: 'Funza kutafuna mbegu na kinyesi chenye unyevu kwenye ncha',
               enLabel: 'Caterpillar boring into ear tip with moist frass',
               associatedSymptoms: ['ear_rot', 'ragged_holes', 'sawdust_frass'],
             },
@@ -2540,11 +2371,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'barren_stunted_cobs',
               swLabel: 'Gunzi dogo lisilo na mbegu au lililonyauka mapema',
               enLabel: 'Barren, deformed, or prematurely dried cobs',
-              associatedSymptoms: [
-                'barren_cobs',
-                'premature_drying',
-                'severe_stunting',
-              ],
+              associatedSymptoms: ['barren_cobs', 'premature_drying', 'severe_stunting'],
             },
           ],
         },
@@ -2622,12 +2449,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'pinhole_bore_in_berry',
               swLabel: 'Tundu dogo kwenye ncha ya beri na beri kuanguka chini',
               enLabel: 'Round bore hole at the calyx end with premature fruit drop',
-              associatedSymptoms: [
-                'berry_hole',
-                'tunneling',
-                'premature_drop',
-                'blackened_beans',
-              ],
+              associatedSymptoms: ['berry_hole', 'tunneling', 'premature_drop', 'blackened_beans'],
             },
             {
               id: 'dark_sunken_scabs',
@@ -2643,11 +2465,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'biting_flower_drop',
               swLabel: 'Beri zilizobonyea na maua meusi yaliyopukutika',
               enLabel: 'Bitten deformed cherries and blackened dropped flowers',
-              associatedSymptoms: [
-                'biting_damage',
-                'bean_blackening',
-                'flower_drop',
-              ],
+              associatedSymptoms: ['biting_damage', 'bean_blackening', 'flower_drop'],
             },
           ],
         },
@@ -2719,43 +2537,25 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'mosaic_curling',
               swLabel: 'Madoa ya njano na kijani yaliyochanganyika, majani kujikunja',
               enLabel: 'Mosaic yellow/green mottling and severe leaf distortion',
-              associatedSymptoms: [
-                'mosaic_pattern',
-                'leaf_distortion',
-                'curling',
-                'stunting',
-              ],
+              associatedSymptoms: ['mosaic_pattern', 'leaf_distortion', 'curling', 'stunting'],
             },
             {
               id: 'green_mite_specks',
               swLabel: 'Vidoti vya njano kama mchanga, jani kufanana na shaba (bronze)',
               enLabel: 'Yellow speckling, leathery texture, and candlestick shoots',
-              associatedSymptoms: [
-                'green_mite_specks',
-                'bronzing',
-                'candle_stick',
-              ],
+              associatedSymptoms: ['green_mite_specks', 'bronzing', 'candle_stick'],
             },
             {
               id: 'water_soaked_spots_gum',
               swLabel: 'Madoa yenye unyevu yanayotoa utomvu kama gundi',
               enLabel: 'Angular water-soaked spots with bacterial gum exudate',
-              associatedSymptoms: [
-                'water_soaked_spots',
-                'leaf_blight',
-                'gum_exudate',
-                'dieback',
-              ],
+              associatedSymptoms: ['water_soaked_spots', 'leaf_blight', 'gum_exudate', 'dieback'],
             },
             {
               id: 'white_wax_bunchy',
               swLabel: 'Unga mweupe wa nta na ncha za matawi kusinyaa kama rundo',
               enLabel: 'White waxy clusters causing bunchy distorted terminal shoots',
-              associatedSymptoms: [
-                'white_wax_clusters',
-                'bunchy_top',
-                'stunting',
-              ],
+              associatedSymptoms: ['white_wax_clusters', 'bunchy_top', 'stunting'],
             },
           ],
         },
@@ -2770,11 +2570,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'corky_brown_rot',
               swLabel: 'Madoa magumu ya kahawia ndani ya muhogo na harufu mbaya (CBSD)',
               enLabel: 'Hard, dry, corky brown necrotic rot patches inside roots',
-              associatedSymptoms: [
-                'root_corky_necrosis',
-                'brown_stripes_radial',
-                'constriction',
-              ],
+              associatedSymptoms: ['root_corky_necrosis', 'brown_stripes_radial', 'constriction'],
             },
           ],
         },
@@ -2841,41 +2637,25 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'water_soaked_mold',
               swLabel: 'Madoa makubwa yenye majimaji na ukungu mweupe chini ya jani',
               enLabel: 'Water-soaked rapidly expanding lesions with white downy mold',
-              associatedSymptoms: [
-                'water_soaked_blight',
-                'white_fuzzy_mold',
-                'rapid_rot',
-              ],
+              associatedSymptoms: ['water_soaked_blight', 'white_fuzzy_mold', 'rapid_rot'],
             },
             {
               id: 'leaf_mines_frass',
               swLabel: 'Mitaro myembamba meupe ndani ya jani na kinyesi (Tuta)',
               enLabel: 'Transparent blotch mines with dark frass grains inside',
-              associatedSymptoms: [
-                'transparent_leaf_mines',
-                'frass_in_mines',
-                'blotches',
-              ],
+              associatedSymptoms: ['transparent_leaf_mines', 'frass_in_mines', 'blotches'],
             },
             {
               id: 'upward_curl_yellow',
               swLabel: 'Majani kujikunja kama kikombe kuelekea juu na kingo kuwa za manjano',
               enLabel: 'Upward leaf cupping with yellow chlorotic margins',
-              associatedSymptoms: [
-                'yellow_leaf_curl',
-                'upward_cupping',
-                'bushy_growth',
-              ],
+              associatedSymptoms: ['yellow_leaf_curl', 'upward_cupping', 'bushy_growth'],
             },
             {
               id: 'concentric_target_rings',
               swLabel: 'Madoa ya mviringo yenye pete za duara ndani yake (target spots)',
               enLabel: 'Concentric dark target rings with yellow chlorotic halo',
-              associatedSymptoms: [
-                'target_rings',
-                'concentric_circles',
-                'yellow_halo',
-              ],
+              associatedSymptoms: ['target_rings', 'concentric_circles', 'yellow_halo'],
             },
           ],
         },
@@ -2890,11 +2670,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'greasy_firm_rot',
               swLabel: 'Madoa ya kahawia yaliyoshikana kama mafuta (greasy rot)',
               enLabel: 'Large brown greasy firm lesions on green/ripe fruit',
-              associatedSymptoms: [
-                'greasy_fruit_lesions',
-                'brown_fruit_rot',
-                'rapid_rot',
-              ],
+              associatedSymptoms: ['greasy_fruit_lesions', 'brown_fruit_rot', 'rapid_rot'],
             },
             {
               id: 'pinhole_fruit_entry',
@@ -2972,21 +2748,13 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'black_sigatoka_streaks',
               swLabel: 'Michirizi myeusi na kahawia inayokata majani na kukauka mapema',
               enLabel: 'Narrow dark brown/black streaks expanding into dead margins',
-              associatedSymptoms: [
-                'black_streaks',
-                'leaf_necrosis',
-                'premature_leaf_death',
-              ],
+              associatedSymptoms: ['black_streaks', 'leaf_necrosis', 'premature_leaf_death'],
             },
             {
               id: 'lower_leaf_skirt_yellowing',
               swLabel: 'Majani ya chini kugeuka njano na kuvunjika kwenye kikonyo kama sketi',
               enLabel: 'Progressive yellowing of older leaves with petiole buckling (skirt)',
-              associatedSymptoms: [
-                'yellowing_lower_leaves',
-                'petiole_buckling',
-                'leaf_skirt',
-              ],
+              associatedSymptoms: ['yellowing_lower_leaves', 'petiole_buckling', 'leaf_skirt'],
             },
             {
               id: 'bunched_crowded_leaves',
@@ -3012,21 +2780,13 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
               id: 'yellow_bacterial_ooze',
               swLabel: 'Ukimwaga maji au ukikata kigogo unatokwa na ute wa njano (BXW)',
               enLabel: 'Cutting pseudostem yields yellow bacterial ooze drops',
-              associatedSymptoms: [
-                'yellow_bacterial_ooze',
-                'internal_browning',
-                'wilting',
-              ],
+              associatedSymptoms: ['yellow_bacterial_ooze', 'internal_browning', 'wilting'],
             },
             {
               id: 'corm_larval_tunnels',
               swLabel: 'Mitaro na mashimo meusi ndani ya corm chini ya ardhi',
               enLabel: 'Extensive larval tunneling and black decay inside the corm',
-              associatedSymptoms: [
-                'corm_tunneling',
-                'weevil_larvae',
-                'snapping_pseudostem',
-              ],
+              associatedSymptoms: ['corm_tunneling', 'weevil_larvae', 'snapping_pseudostem'],
             },
           ],
         },
@@ -3126,9 +2886,7 @@ export function buildDecisionTreeNodes(cropId: StapleCrop): DecisionNode[] {
           audioPromptId: 'prompt_symptom_detail',
           options: targets
             .filter(
-              (t) =>
-                t.affectedParts.includes('cob_fruit') ||
-                t.affectedParts.includes('root')
+              (t) => t.affectedParts.includes('cob_fruit') || t.affectedParts.includes('root')
             )
             .map((t) => ({
               id: `sym_fruit_${t.id}`,
@@ -3180,11 +2938,7 @@ export function evaluateDecisionTree(
 
   // Also harvest direct symptom inputs if passed as answers
   for (const [key, value] of Object.entries(answers)) {
-    if (
-      key.includes('symptom') ||
-      key.includes('option') ||
-      key.includes('sym')
-    ) {
+    if (key.includes('symptom') || key.includes('option') || key.includes('sym')) {
       collectedSymptoms.push(value);
     }
   }
@@ -3193,10 +2947,8 @@ export function evaluateDecisionTree(
     return {
       confidence: 0,
       fallbackRequired: true,
-      reasonSw:
-        'Tafadhali wasiliana na afisa ugani wa eneo lako kwa usaidizi zaidi.',
-      reasonEn:
-        'Please consult your local extension officer for further assistance.',
+      reasonSw: 'Tafadhali wasiliana na afisa ugani wa eneo lako kwa usaidizi zaidi.',
+      reasonEn: 'Please consult your local extension officer for further assistance.',
       matchedSymptoms: [],
     };
   }
@@ -3289,31 +3041,21 @@ export class DecisionTreeSession {
   }
 
   public getCurrentNode(): DecisionNode | null {
-    if (
-      this.currentNodeIndex < 0 ||
-      this.currentNodeIndex >= this.nodes.length
-    ) {
+    if (this.currentNodeIndex < 0 || this.currentNodeIndex >= this.nodes.length) {
       return null;
     }
     return this.nodes[this.currentNodeIndex];
   }
 
-  public answerQuestion(
-    nodeId: string,
-    optionId: string
-  ): DecisionNode | null {
+  public answerQuestion(nodeId: string, optionId: string): DecisionNode | null {
     const currentNode = this.getCurrentNode();
     if (!currentNode || currentNode.id !== nodeId) {
-      throw new Error(
-        `Invalid step: expected node '${currentNode?.id}', received '${nodeId}'`
-      );
+      throw new Error(`Invalid step: expected node '${currentNode?.id}', received '${nodeId}'`);
     }
 
     const option = currentNode.options.find((opt) => opt.id === optionId);
     if (!option) {
-      throw new Error(
-        `Invalid option '${optionId}' for node '${currentNode.id}'`
-      );
+      throw new Error(`Invalid option '${optionId}' for node '${currentNode.id}'`);
     }
 
     this.answers[nodeId] = optionId;

@@ -79,7 +79,10 @@ export function measurePayloadSizeBytes(payload: any): number {
     return unescape(encodeURIComponent(payload)).length;
   }
 
-  if (payload instanceof Uint8Array || (typeof Buffer !== 'undefined' && Buffer.isBuffer(payload))) {
+  if (
+    payload instanceof Uint8Array ||
+    (typeof Buffer !== 'undefined' && Buffer.isBuffer(payload))
+  ) {
     return payload.byteLength || (payload as any).length || 0;
   }
 

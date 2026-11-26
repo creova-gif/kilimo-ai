@@ -9,7 +9,7 @@ import {
   hexToBase64,
   normalizeToHex,
   SoilTelemetrySample,
-  AGRONOMIC_THRESHOLDS,
+  AGRONOMIC_THRESHOLDS as _AGRONOMIC_THRESHOLDS,
 } from '../lib/iot/lorawanIngest';
 
 describe('LoRaWAN Telemetry Ingest & Agronomic Engine', () => {
@@ -34,7 +34,7 @@ describe('LoRaWAN Telemetry Ingest & Agronomic Engine', () => {
       expect(decoded.soilEcDsM).toBe(1.2);
     });
 
-    it('decodes negative temperatures correctly using two\'s complement', () => {
+    it("decodes negative temperatures correctly using two's complement", () => {
       // BatV: 3000 mV (0x0BB8 -> 3.0V)
       // Temp: -5.0°C (-50 in two's complement = 0xFFCE)
       // Moisture: 28.5% (285 = 0x011D)
@@ -85,8 +85,12 @@ describe('LoRaWAN Telemetry Ingest & Agronomic Engine', () => {
 
     it('throws error on payload that is too short or malformed', () => {
       expect(() => decodeDraginoSoilPayload('0ce400')).toThrow(/Invalid Dragino payload length/);
-      expect(() => decodeDraginoSoilPayload('0ce400f5015e00f504b')).toThrow(/Invalid Dragino payload length/);
-      expect(() => decodeDraginoSoilPayload('0ce400f5015e00f504zz')).toThrow(/Invalid hex character/);
+      expect(() => decodeDraginoSoilPayload('0ce400f5015e00f504b')).toThrow(
+        /Invalid Dragino payload length/
+      );
+      expect(() => decodeDraginoSoilPayload('0ce400f5015e00f504zz')).toThrow(
+        /Invalid hex character/
+      );
     });
   });
 
@@ -333,8 +337,8 @@ describe('LoRaWAN Telemetry Ingest & Agronomic Engine', () => {
         timestamp,
         soilMoisturePct: 12.0, // Wilting point (<18)
         soilTemperatureC: 36.5, // Heat stress (>35)
-        soilEcDsM: 2.8,        // High salinity (>2.0)
-        batteryVoltageV: 2.5,   // Low battery (<2.8)
+        soilEcDsM: 2.8, // High salinity (>2.0)
+        batteryVoltageV: 2.5, // Low battery (<2.8)
       };
 
       const alerts = detectAgronomicAnomalies(criticalSample);

@@ -465,7 +465,7 @@ function ProfitDots({ score }: { score: number }) {
 
 // ─── Crop card ────────────────────────────────────────────────────────────────
 function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress: () => void }) {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
   const isHighProfit = crop.profitScore >= 3;
 
   return (
@@ -586,7 +586,7 @@ const cc = StyleSheet.create({
 export default function CropLibraryScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
+  const _language = useKilimoStore((s) => s.language);
 
   const [catFilter, setCatFilter] = useState('all');
   const [selectedCrop, setSelectedCrop] = useState<any>(null);

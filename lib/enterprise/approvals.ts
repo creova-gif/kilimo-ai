@@ -180,11 +180,7 @@ async function insertApprovalRow(
     client_ref: a.clientRef ?? a.id,
     ...overrides,
   };
-  const { data, error } = await supabase!
-    .from('approvals')
-    .insert(payload)
-    .select('id')
-    .single();
+  const { data, error } = await supabase!.from('approvals').insert(payload).select('id').single();
   if (!error && data?.id) return { id: data.id as string, error: null };
   if ((error as any)?.code === '23505') {
     const { data: existing } = await supabase!
@@ -204,9 +200,9 @@ async function insertApprovalRow(
  */
 export async function pushApproval(approvalId: string): Promise<boolean> {
   if (!supabase) return true;
-  const a = useApprovalsStore.getState().approvals.find(
-    (x) => x.id === approvalId || x.clientRef === approvalId
-  );
+  const a = useApprovalsStore
+    .getState()
+    .approvals.find((x) => x.id === approvalId || x.clientRef === approvalId);
   if (!a || a.status !== 'pending' || !a.organizationId) return true;
 
   const orgUuid = await resolveOrgUuid(a.organizationId);
@@ -243,10 +239,7 @@ export async function pushApproval(approvalId: string): Promise<boolean> {
  * satellite evaluation itself never mutates compliance state — a human
  * approval is the gate.
  */
-function applyApprovalOutcome(
-  a: Approval,
-  decision: 'approved' | 'declined'
-): void {
+function applyApprovalOutcome(a: Approval, decision: 'approved' | 'declined'): void {
   // An approved payout_batch dispatches the pending batch through the
   // mobile-money-payout edge function. subjectId is the batch id (set by
   // the request producers). Declines and missing batches are no-ops.
@@ -279,9 +272,9 @@ export async function decideApproval(
   note?: string
 ): Promise<boolean> {
   if (!supabase) return true;
-  const a = useApprovalsStore.getState().approvals.find(
-    (x) => x.id === approvalId || x.clientRef === approvalId
-  );
+  const a = useApprovalsStore
+    .getState()
+    .approvals.find((x) => x.id === approvalId || x.clientRef === approvalId);
   if (!a) return true;
 
   const decidedAt = new Date().toISOString();
@@ -353,9 +346,9 @@ export async function decideApproval(
  * requests re-push; decided-but-unconfirmed approvals re-decide.
  */
 export async function processApprovalSyncItem(payload: { approvalId: string }): Promise<void> {
-  const a = useApprovalsStore.getState().approvals.find(
-    (x) => x.id === payload.approvalId || x.clientRef === payload.approvalId
-  );
+  const a = useApprovalsStore
+    .getState()
+    .approvals.find((x) => x.id === payload.approvalId || x.clientRef === payload.approvalId);
   if (!a) return;
   if (a.status === 'pending') {
     const ok = await pushApproval(a.id);

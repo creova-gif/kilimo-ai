@@ -19,19 +19,19 @@ import RemoteImage from '../components/RemoteImage';
 import {
   ChevronLeft,
   MapPin,
-  Calendar,
+  Calendar as _Calendar,
   QrCode,
   ShieldCheck,
   Download,
   Plus,
   Info,
   Check,
-  Trash2,
+  Trash2 as _Trash2,
   ArrowUpRight,
   ArrowDownLeft,
-  ChevronRight,
+  ChevronRight as _ChevronRight,
   Layers,
-  AlertCircle,
+  AlertCircle as _AlertCircle,
   X,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -42,7 +42,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { exportPnlPdf, PnlReport } from '../lib/pdf/pnl';
 import { Gate } from '../lib/access';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import _Animated, { FadeInDown as _FadeInDown } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { Card } from '../components/ui/Card';
@@ -51,7 +51,7 @@ import { pushLedgerEntry } from '../lib/credit/ledgerSync';
 import { CREDIT_ALLOW_REAL } from '../lib/credit/realDataFlag';
 import { agroIdSharingAllowed, SHARING_PAUSED_COPY } from '../lib/credit/legalHold';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 
@@ -73,7 +73,7 @@ const TRACK_RECORDS = [
 
 export default function AgroIdScreen() {
   const router = useRouter();
-  const { colors, isDark, radius } = useTheme();
+  const { colors, isDark, radius: _radius } = useTheme();
   const agroId = useKilimoStore((s) => s.agroId);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const ledger = useFarmDataStore((s) => s.ledger);
@@ -92,7 +92,11 @@ export default function AgroIdScreen() {
   const [entryNote, setEntryNote] = useState('');
   const [savingEntry, setSavingEntry] = useState(false);
 
-  const { income, expense, net } = useMemo(() => {
+  const {
+    income: _income,
+    expense: _expense,
+    net,
+  } = useMemo(() => {
     const inc = ledger.filter((e) => e.amountTZS > 0).reduce((s, e) => s + e.amountTZS, 0);
     const exp = ledger
       .filter((e) => e.amountTZS < 0)
@@ -133,7 +137,7 @@ export default function AgroIdScreen() {
       const report: PnlReport = {
         agroId,
         seasonLabel: 'Msimu wa Mvua Ndefu 2026',
-        items: ledger.map(({ id, ...rest }) => ({
+        items: ledger.map(({ id: _id, ...rest }) => ({
           date: rest.date,
           category: rest.category,
           description: rest.description,
@@ -477,7 +481,11 @@ export default function AgroIdScreen() {
                   {sw ? 'HALI YA SOKO' : 'MARKET CONDITIONS'}
                 </Text>
                 <Text
-                  style={{ fontFamily: 'Inter_700Bold', fontSize: 9, color: colors.textMute + '99' }}
+                  style={{
+                    fontFamily: 'Inter_700Bold',
+                    fontSize: 9,
+                    color: colors.textMute + '99',
+                  }}
                 >
                   {sw ? '· MFANO' : '· SAMPLE'}
                 </Text>

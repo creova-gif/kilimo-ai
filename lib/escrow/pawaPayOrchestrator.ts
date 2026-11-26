@@ -184,7 +184,11 @@ export function processDepositCallback(
       for (const k of sortedKeys) {
         sortedObj[k] = (rest as Record<string, unknown>)[k];
       }
-      isVerified = verifyPawaPayWebhookSignature(JSON.stringify(sortedObj), callback.signature, secretKey);
+      isVerified = verifyPawaPayWebhookSignature(
+        JSON.stringify(sortedObj),
+        callback.signature,
+        secretKey
+      );
     }
   }
 
@@ -209,7 +213,8 @@ export function buildBankSettlementInstruction(
     throw new Error('Settlement amount must be greater than zero');
   }
 
-  const feePctParam = params.platformFeePct !== undefined ? params.platformFeePct : DEFAULT_PLATFORM_FEE_PCT;
+  const feePctParam =
+    params.platformFeePct !== undefined ? params.platformFeePct : DEFAULT_PLATFORM_FEE_PCT;
   // If passed as e.g. 1.5, convert to 0.015. If already 0.015, leave as 0.015.
   const effectiveFeePct = feePctParam > 1 ? feePctParam / 100 : feePctParam;
 
@@ -218,7 +223,8 @@ export function buildBankSettlementInstruction(
   const netPayoutAmount = Math.round((params.amount - feeAmount) * 100) / 100;
 
   const trustBank = params.trustBank ?? 'STANBIC';
-  const sourceTrustAccount = params.sourceTrustAccount ?? TRUST_ACCOUNTS[trustBank][params.currency];
+  const sourceTrustAccount =
+    params.sourceTrustAccount ?? TRUST_ACCOUNTS[trustBank][params.currency];
 
   // Deterministic idempotency key ensuring identical instructions for the same contract & waybill
   const idempotencyKey = `wire_idemp_${params.contractId}_${params.waybillId}`;
@@ -252,7 +258,8 @@ export function buildBankSettlementInstruction(
 export function handleWaybillArrivalTrigger(
   params: WaybillArrivalTriggerParams
 ): EscrowOrchestrationResult {
-  const { contractId, currentState, waybillPayload, sellerPayoutDetails, amount, currency } = params;
+  const { contractId, currentState, waybillPayload, sellerPayoutDetails, amount, currency } =
+    params;
 
   // Validation: Check current state eligibility
   if (currentState === 'DRAFT') {
@@ -275,7 +282,8 @@ export function handleWaybillArrivalTrigger(
     return {
       success: false,
       newContractState: 'REFUNDED',
-      error: 'Cannot settle contract in REFUNDED state: Contract funds were already refunded to buyer',
+      error:
+        'Cannot settle contract in REFUNDED state: Contract funds were already refunded to buyer',
     };
   }
 
@@ -323,7 +331,11 @@ export function handleWaybillArrivalTrigger(
   }
 
   // Validation: Seller payout details
-  if (!sellerPayoutDetails?.account || !sellerPayoutDetails?.bankCode || !sellerPayoutDetails?.name) {
+  if (
+    !sellerPayoutDetails?.account ||
+    !sellerPayoutDetails?.bankCode ||
+    !sellerPayoutDetails?.name
+  ) {
     return {
       success: false,
       newContractState: currentState,

@@ -10,8 +10,8 @@ import {
   TextInput,
   ScrollView,
   Alert,
-  Linking,
-  Platform,
+  Linking as _Linking,
+  Platform as _Platform,
 } from 'react-native';
 import {
   Users,
@@ -24,7 +24,7 @@ import {
   Calendar,
   CheckSquare,
   ExternalLink,
-  ChevronRight,
+  ChevronRight as _ChevronRight,
   Sparkles,
   Info,
   Clock,
@@ -117,7 +117,7 @@ const INITIAL_GROUP_EVENTS = [
 ];
 
 export default function PeerGroupsScreen() {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
 
   // Zustand States
   const groups = useFarmDataStore((s) => s.groups);

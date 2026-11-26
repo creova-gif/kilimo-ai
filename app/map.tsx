@@ -28,18 +28,23 @@ import {
   CloudRain,
   ArrowRight,
   Volume2,
-  VolumeX,
+  VolumeX as _VolumeX,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
-import Animated, { FadeIn, FadeOut, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  FadeIn as _FadeIn,
+  FadeOut,
+  FadeInDown,
+  FadeInUp,
+} from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 import MapView from '../components/MapViewWrapper';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
 
 const FIELDS_LIST = [
   { id: '1', title: 'Empty field', area: '15 ha', status: 'Wazi', labelSw: 'Shamba Wazi' },
@@ -239,9 +244,7 @@ export default function MapScreen() {
                   <Text style={styles.detailText}>5 mm Rain</Text>
                 </View>
               </View>
-              <Text style={styles.weatherDemoLabel}>
-                {language === 'sw' ? 'MFANO' : 'EXAMPLE'}
-              </Text>
+              <Text style={styles.weatherDemoLabel}>{language === 'sw' ? 'MFANO' : 'EXAMPLE'}</Text>
             </BlurView>
           </Animated.View>
 

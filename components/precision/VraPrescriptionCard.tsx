@@ -11,25 +11,18 @@
  */
 
 import React, { useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import {
   Sparkles,
   AlertTriangle,
   CheckCircle2,
   Share2,
-  Layers,
+  Layers as _Layers,
   TrendingDown,
-  DollarSign,
-  Scale,
-  Leaf,
-  Info,
+  DollarSign as _DollarSign,
+  Scale as _Scale,
+  Leaf as _Leaf,
+  Info as _Info,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -37,7 +30,7 @@ import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   generateVraPrescription,
   calculateFertilizerBlends,
-  calculateLimeRequirement,
+  calculateLimeRequirement as _calculateLimeRequirement,
   CropVraType,
   GridSample,
   VraPrescriptionSummary,
@@ -83,7 +76,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
   style,
   testID = 'vra-prescription-card',
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const storeLanguage = useKilimoStore((s) => s.language);
   const language = propLanguage || storeLanguage || 'en';
   const sw = language === 'sw';
@@ -124,7 +117,8 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
             {blockName}
           </Text>
           <Text style={styles.blockMeta}>
-            {summary.total_area_hectares} Hectares • {crop.toUpperCase()} • {targetYieldBagsPerHa} {sw ? 'Magunia/Ha' : 'Bags/Ha Target'}
+            {summary.total_area_hectares} Hectares • {crop.toUpperCase()} • {targetYieldBagsPerHa}{' '}
+            {sw ? 'Magunia/Ha' : 'Bags/Ha Target'}
           </Text>
         </View>
 
@@ -160,7 +154,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
                 soilPh < 5.3 ? styles.phStatusTextAcidic : styles.phStatusTextOptimal,
               ]}
             >
-              pH {soilPh} • {soilPh < 5.3 ? (sw ? 'Tindikali' : 'Acidic') : (sw ? 'Safi' : 'Optimal')}
+              pH {soilPh} • {soilPh < 5.3 ? (sw ? 'Tindikali' : 'Acidic') : sw ? 'Safi' : 'Optimal'}
             </Text>
           </View>
         </View>
@@ -189,22 +183,30 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
             {/* Lime Dosage Metrics Grid */}
             <View style={styles.limeMetricsGrid}>
               <View style={styles.limeMetricItem}>
-                <Text style={styles.limeMetricLabel}>{sw ? 'Kiwango kwa Eka/Ha' : 'Application Rate'}</Text>
+                <Text style={styles.limeMetricLabel}>
+                  {sw ? 'Kiwango kwa Eka/Ha' : 'Application Rate'}
+                </Text>
                 <Text testID="lime-rate-per-ha" style={styles.limeMetricVal}>
                   {limeReq.rateKgPerHa.toLocaleString()} kg/ha
                 </Text>
               </View>
               <View style={styles.limeDivider} />
               <View style={styles.limeMetricItem}>
-                <Text style={styles.limeMetricLabel}>{sw ? 'Jumla ya Chokaa' : 'Total Lime Needed'}</Text>
+                <Text style={styles.limeMetricLabel}>
+                  {sw ? 'Jumla ya Chokaa' : 'Total Lime Needed'}
+                </Text>
                 <Text testID="lime-total-dosage" style={styles.limeMetricVal}>
                   {limeReq.totalLimeKg.toLocaleString()} kg
                 </Text>
-                <Text style={styles.limeMetricSub}>({limeReq.bags50kg} {sw ? 'mifuko 50kg' : 'bags'})</Text>
+                <Text style={styles.limeMetricSub}>
+                  ({limeReq.bags50kg} {sw ? 'mifuko 50kg' : 'bags'})
+                </Text>
               </View>
               <View style={styles.limeDivider} />
               <View style={styles.limeMetricItem}>
-                <Text style={styles.limeMetricLabel}>{sw ? 'Gharama ya Chokaa' : 'Est. Lime Cost'}</Text>
+                <Text style={styles.limeMetricLabel}>
+                  {sw ? 'Gharama ya Chokaa' : 'Est. Lime Cost'}
+                </Text>
                 <Text testID="lime-cost-kes" style={styles.limeMetricCost}>
                   KES {limeReq.estimatedCostKes.toLocaleString()}
                 </Text>
@@ -245,14 +247,28 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
             const isMed = zone.vigor_tier === 'MEDIUM';
             const isLow = zone.vigor_tier === 'LOW';
 
-            const tierColor = isHigh ? '#22d15a' : isMed ? '#38bdf8' : isLow ? '#f59e0b' : '#9ca3af';
-            const tierLabel = isHigh
-              ? (sw ? 'Uzalishaji Juu' : 'High Vigor')
+            const tierColor = isHigh
+              ? '#22d15a'
               : isMed
-                ? (sw ? 'Uzalishaji Wastani' : 'Medium Vigor')
+                ? '#38bdf8'
                 : isLow
-                  ? (sw ? 'Uzalishaji Chini' : 'Low Remedial')
-                  : (sw ? 'Sio Shamba' : 'Non-Crop');
+                  ? '#f59e0b'
+                  : '#9ca3af';
+            const tierLabel = isHigh
+              ? sw
+                ? 'Uzalishaji Juu'
+                : 'High Vigor'
+              : isMed
+                ? sw
+                  ? 'Uzalishaji Wastani'
+                  : 'Medium Vigor'
+                : isLow
+                  ? sw
+                    ? 'Uzalishaji Chini'
+                    : 'Low Remedial'
+                  : sw
+                    ? 'Sio Shamba'
+                    : 'Non-Crop';
 
             return (
               <TouchableOpacity
@@ -266,9 +282,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
               >
                 <View style={styles.zoneTileTop}>
                   <View style={[styles.zoneColorDot, { backgroundColor: tierColor }]} />
-                  <Text style={[styles.zoneTierLabel, { color: tierColor }]}>
-                    {tierLabel}
-                  </Text>
+                  <Text style={[styles.zoneTierLabel, { color: tierColor }]}>{tierLabel}</Text>
                 </View>
 
                 <View style={styles.zoneMetricsRow}>
@@ -278,7 +292,9 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
 
                 <View style={styles.zoneRateRow}>
                   <Text style={styles.zoneRateLabel}>N Rate:</Text>
-                  <Text style={styles.zoneRateValue}>{zone.recommended_n_rate_kg_per_ha} kg/ha</Text>
+                  <Text style={styles.zoneRateValue}>
+                    {zone.recommended_n_rate_kg_per_ha} kg/ha
+                  </Text>
                 </View>
               </TouchableOpacity>
             );
@@ -307,7 +323,9 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
       <View style={styles.sectionContainer}>
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>
-            {sw ? 'MBOLEA ZINAZOHITAJIKA & BAJETI (KES)' : 'REQUIRED FERTILIZER BLENDS & BUDGET (KES)'}
+            {sw
+              ? 'MBOLEA ZINAZOHITAJIKA & BAJETI (KES)'
+              : 'REQUIRED FERTILIZER BLENDS & BUDGET (KES)'}
           </Text>
         </View>
 
@@ -321,7 +339,9 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
 
               <View style={styles.blendAmounts}>
                 <Text style={styles.blendKg}>{blend.totalKg.toLocaleString()} kg</Text>
-                <Text style={styles.blendBags}>{blend.bags50kg} {sw ? 'mifuko' : 'bags'}</Text>
+                <Text style={styles.blendBags}>
+                  {blend.bags50kg} {sw ? 'mifuko' : 'bags'}
+                </Text>
               </View>
 
               <View style={styles.blendCostBox}>

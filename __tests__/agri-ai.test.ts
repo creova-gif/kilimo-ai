@@ -38,7 +38,12 @@ describe('parseAgriAdvice', () => {
 describe('formatAgriReply', () => {
   it('returns just the answer when there is nothing else to add', () => {
     const reply = formatAgriReply(
-      { answer: 'Water deeply once a week.', sources: [], hasKnowledge: true, requiresProfessionalConfirmation: false },
+      {
+        answer: 'Water deeply once a week.',
+        sources: [],
+        hasKnowledge: true,
+        requiresProfessionalConfirmation: false,
+      },
       'en'
     );
     expect(reply).toBe('Water deeply once a week.');
@@ -62,7 +67,12 @@ describe('formatAgriReply', () => {
 
   it('warns honestly when no local knowledge matched', () => {
     const reply = formatAgriReply(
-      { answer: 'General answer.', sources: [], hasKnowledge: false, requiresProfessionalConfirmation: false },
+      {
+        answer: 'General answer.',
+        sources: [],
+        hasKnowledge: false,
+        requiresProfessionalConfirmation: false,
+      },
       'en'
     );
     expect(reply).toContain('no local verified knowledge matched');
@@ -70,7 +80,12 @@ describe('formatAgriReply', () => {
 
   it('adds a professional-confirmation warning for chemical questions', () => {
     const reply = formatAgriReply(
-      { answer: 'Apply sparingly.', sources: [], hasKnowledge: true, requiresProfessionalConfirmation: true },
+      {
+        answer: 'Apply sparingly.',
+        sources: [],
+        hasKnowledge: true,
+        requiresProfessionalConfirmation: true,
+      },
       'sw'
     );
     expect(reply).toContain('afisa ugani');

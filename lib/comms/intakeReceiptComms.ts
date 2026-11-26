@@ -108,7 +108,10 @@ export function buildReceiptVerificationUrl(ticketNumber: string, checksum: stri
  */
 export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload): string {
   const cropEmoji = getCropEmoji(payload.crop);
-  const verificationUrl = buildReceiptVerificationUrl(payload.ticketNumber, payload.receiptChecksum);
+  const verificationUrl = buildReceiptVerificationUrl(
+    payload.ticketNumber,
+    payload.receiptChecksum
+  );
   const weightStr = payload.netWeightKg.toLocaleString('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -165,9 +168,7 @@ export function formatSmsReceiptMessage(payload: ReceiptNotificationPayload): st
   const prefix = isSw
     ? `KILIMO AI: Risiti #${payload.ticketNumber}.`
     : `KILIMO AI: Receipt #${payload.ticketNumber}.`;
-  const payment = isSw
-    ? `Malipo KES ${advanceFormatted}.`
-    : `Advance KES ${advanceFormatted}.`;
+  const payment = isSw ? `Malipo KES ${advanceFormatted}.` : `Advance KES ${advanceFormatted}.`;
   const verify = isSw ? `Uthibitisho: ${shortChecksum}.` : `Verify: ${shortChecksum}.`;
   const thanks = isSw ? `Asante!` : `Thanks!`;
 
@@ -231,8 +232,8 @@ export function formatUssdVerificationCode(
  * Simulates WhatsApp Cloud API dispatch for East African mobile numbers.
  */
 export async function simulateWhatsAppApiSend(
-  to: string,
-  body: string
+  _to: string,
+  _body: string
 ): Promise<{ success: boolean; messageId: string }> {
   // In production, this proxies to Meta Cloud API / WhatsApp Business API
   return {
@@ -254,7 +255,10 @@ export async function dispatchIntakeReceiptNotification(
     payload.farmerPhone,
     options?.defaultCountryPrefix ?? '+254'
   );
-  const verificationUrl = buildReceiptVerificationUrl(payload.ticketNumber, payload.receiptChecksum);
+  const verificationUrl = buildReceiptVerificationUrl(
+    payload.ticketNumber,
+    payload.receiptChecksum
+  );
 
   // Determine channel to use
   let channel: 'WHATSAPP' | 'SMS' = 'WHATSAPP';

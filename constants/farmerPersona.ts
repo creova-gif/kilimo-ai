@@ -71,8 +71,10 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
     subtitleEn: '1–5 Acres · Family Farm & Direct Soko',
     heroBadgeSw: 'MKULIMA MDOGO · 1-5 EKARI',
     heroBadgeEn: 'SMALLHOLDER GROWER · 1-5 ACRES',
-    taglineSw: 'Daktari wa sauti, utambuzi wa wadudu, stakabadhi za simu na kuuza sokoni moja kwa moja.',
-    taglineEn: 'Voice ag doctor, camera scan, mobile receipts, direct market sales & micro-credit score.',
+    taglineSw:
+      'Daktari wa sauti, utambuzi wa wadudu, stakabadhi za simu na kuuza sokoni moja kwa moja.',
+    taglineEn:
+      'Voice ag doctor, camera scan, mobile receipts, direct market sales & micro-credit score.',
     acresRange: '1–5',
     iconName: 'Leaf',
     primaryColor: '#22d15a',
@@ -88,8 +90,10 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
     subtitleEn: '10–500+ Acres · Multi-Field & Offtake Contracts',
     heroBadgeSw: 'MKULIMA MKUU · ESTATE FLEET',
     heroBadgeEn: 'COMMERCIAL ESTATE · FLEET',
-    taglineSw: 'Ramani ya vitalu vya mashamba, mikataba ya utoaji, ununuzi wa jumla na pacha wa AI.',
-    taglineEn: 'Multi-field satellite fleet, forward harvest contracts, bulk inputs & digital twin.',
+    taglineSw:
+      'Ramani ya vitalu vya mashamba, mikataba ya utoaji, ununuzi wa jumla na pacha wa AI.',
+    taglineEn:
+      'Multi-field satellite fleet, forward harvest contracts, bulk inputs & digital twin.',
     acresRange: '10–500+',
     iconName: 'Layers',
     primaryColor: '#059669',
@@ -106,7 +110,8 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
     heroBadgeSw: 'AFISA USHIRIKA · WET MILL OPS',
     heroBadgeEn: 'CO-OP FIELD CLERK · WET MILL OPS',
     taglineSw: 'Kipimo cha haraka sekunde 8, makato ya tare, stakabadhi za SMS na ERP ya ushirika.',
-    taglineEn: '8-second high-speed cherry intake, tare deduction presets, SMS receipts & B2B ERP hub.',
+    taglineEn:
+      '8-second high-speed cherry intake, tare deduction presets, SMS receipts & B2B ERP hub.',
     acresRange: 'Factory / Multi-Farmer',
     iconName: 'Scale',
     primaryColor: '#0284C7',

@@ -78,7 +78,9 @@ describe('Non-Custodial Escrow Finite State Machine', () => {
       waybill_id: 'wb_01j7x2k9m4p8q1v',
     });
 
-    const disputed = machine.raiseDispute('Moisture content 15.2% exceeds maximum 12.5% export limit');
+    const disputed = machine.raiseDispute(
+      'Moisture content 15.2% exceeds maximum 12.5% export limit'
+    );
     expect(disputed.state).toBe('DISPUTED');
     expect(disputed.dispute_reason).toContain('Moisture content 15.2%');
 

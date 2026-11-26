@@ -70,7 +70,11 @@ export class NonCustodialEscrowMachine {
    */
   confirmFunding(bankReference: string, timestampSec?: number): EscrowContract {
     if (this.contract.state !== 'DRAFT') {
-      throw new InvalidStateTransitionError(this.contract.state, 'FUNDED', 'Contract is not in DRAFT state');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'FUNDED',
+        'Contract is not in DRAFT state'
+      );
     }
     if (!bankReference) {
       throw new Error('Bank deposit reference is required to verify funding');
@@ -87,7 +91,11 @@ export class NonCustodialEscrowMachine {
    */
   dispatchWaybill(waybillId: string): EscrowContract {
     if (this.contract.state !== 'FUNDED') {
-      throw new InvalidStateTransitionError(this.contract.state, 'IN_TRANSIT', 'Contract must be FUNDED before dispatch');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'IN_TRANSIT',
+        'Contract must be FUNDED before dispatch'
+      );
     }
     if (!waybillId) {
       throw new Error('Valid waybill_id is required for transit authorization');
@@ -103,7 +111,11 @@ export class NonCustodialEscrowMachine {
    */
   confirmDelivery(deliveredKg: number, timestampSec?: number): EscrowContract {
     if (this.contract.state !== 'IN_TRANSIT') {
-      throw new InvalidStateTransitionError(this.contract.state, 'DELIVERED', 'Produce must be IN_TRANSIT before delivery confirmation');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'DELIVERED',
+        'Produce must be IN_TRANSIT before delivery confirmation'
+      );
     }
     if (deliveredKg <= 0) {
       throw new Error('Delivered quantity must be greater than zero');
@@ -120,7 +132,11 @@ export class NonCustodialEscrowMachine {
    */
   passInspection(actualGrade: 'AA' | 'A' | 'B'): EscrowContract {
     if (this.contract.state !== 'DELIVERED') {
-      throw new InvalidStateTransitionError(this.contract.state, 'INSPECTION_PASSED', 'Produce must be DELIVERED before inspection');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'INSPECTION_PASSED',
+        'Produce must be DELIVERED before inspection'
+      );
     }
 
     this.contract.state = 'INSPECTION_PASSED';
@@ -133,7 +149,11 @@ export class NonCustodialEscrowMachine {
    */
   raiseDispute(reason: string): EscrowContract {
     if (this.contract.state !== 'DELIVERED' && this.contract.state !== 'IN_TRANSIT') {
-      throw new InvalidStateTransitionError(this.contract.state, 'DISPUTED', 'Dispute can only be opened during transit or upon delivery');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'DISPUTED',
+        'Dispute can only be opened during transit or upon delivery'
+      );
     }
     if (!reason) {
       throw new Error('A detailed reason is required to dispute escrow funds');
@@ -153,7 +173,11 @@ export class NonCustodialEscrowMachine {
     timestampSec?: number
   ): { contract: EscrowContract; instruction: BankSettlementInstruction } {
     if (this.contract.state !== 'INSPECTION_PASSED') {
-      throw new InvalidStateTransitionError(this.contract.state, 'RELEASE_APPROVED', 'Inspection must pass before release approval');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'RELEASE_APPROVED',
+        'Inspection must pass before release approval'
+      );
     }
 
     this.contract.state = 'RELEASE_APPROVED';
@@ -183,7 +207,11 @@ export class NonCustodialEscrowMachine {
    */
   markSettled(timestampSec?: number): EscrowContract {
     if (this.contract.state !== 'RELEASE_APPROVED') {
-      throw new InvalidStateTransitionError(this.contract.state, 'SETTLED', 'Release must be approved before settlement');
+      throw new InvalidStateTransitionError(
+        this.contract.state,
+        'SETTLED',
+        'Release must be approved before settlement'
+      );
     }
 
     this.contract.state = 'SETTLED';

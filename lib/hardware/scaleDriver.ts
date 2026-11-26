@@ -1,6 +1,6 @@
 /**
  * Kilimo AI - Industrial Wet Mill Scale & Weighbridge Driver
- * 
+ *
  * Supports East African coffee wet mill & collection center scale indicators:
  * - Avery Weigh-Tronix (ZM series / Model 200/300)
  * - Scaletec (Indicator series)
@@ -238,7 +238,7 @@ export class ScaleStreamParser {
     if (unit === 'g') weightKg /= 1000;
 
     const isStable = !stabilityRaw.includes('MOTION') && !stabilityRaw.includes('US');
-    const isNet = modeRaw.includes('NT') || modeRaw.includes('NET');
+    const _isNet = modeRaw.includes('NT') || modeRaw.includes('NET');
 
     return {
       raw: line,
@@ -662,7 +662,8 @@ export class WeighbridgeScaleDriver {
    */
   private applyCalibrationAndOffsets(reading: ScaleReading): ScaleReading {
     // Apply calibration span multiplier and zero offset
-    const calibratedGross = (reading.grossWeightKg - this.zeroOffsetKg) * this.calibration.spanMultiplier;
+    const calibratedGross =
+      (reading.grossWeightKg - this.zeroOffsetKg) * this.calibration.spanMultiplier;
     const finalGrossKg = Number(calibratedGross.toFixed(2));
     const finalNetKg = Number((finalGrossKg - this.tareWeightKg).toFixed(2));
 

@@ -26,17 +26,17 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {
-  ShieldCheck,
+  ShieldCheck as _ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   Zap,
   Phone,
-  ArrowRight,
+  ArrowRight as _ArrowRight,
   MessageSquare,
   Check,
   X,
-  RefreshCw,
-  Wallet,
+  RefreshCw as _RefreshCw,
+  Wallet as _Wallet,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -326,7 +326,9 @@ export function MobileMoneyPayoutModal({
     if (amount <= 0) {
       Alert.alert(
         language === 'sw' ? 'Kiasi Batili' : 'Invalid Amount',
-        language === 'sw' ? 'Tafadhali weka kiasi sahihi cha malipo ya awali.' : 'Please enter a valid advance payout amount.'
+        language === 'sw'
+          ? 'Tafadhali weka kiasi sahihi cha malipo ya awali.'
+          : 'Please enter a valid advance payout amount.'
       );
       return;
     }
@@ -484,16 +486,23 @@ export function MobileMoneyPayoutModal({
               </View>
               <View>
                 <Text style={[styles.headerTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Malipo ya Papo Hapo kwa M-Pesa / MoMo' : 'Mobile Money Advance Payout'}
+                  {language === 'sw'
+                    ? 'Malipo ya Papo Hapo kwa M-Pesa / MoMo'
+                    : 'Mobile Money Advance Payout'}
                 </Text>
                 <Text style={[styles.headerSubtitle, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Malipo ya Moja kwa Moja ya Awali' : 'Instant B2C Wet Mill Payout'}
+                  {language === 'sw'
+                    ? 'Malipo ya Moja kwa Moja ya Awali'
+                    : 'Instant B2C Wet Mill Payout'}
                 </Text>
               </View>
             </View>
 
             <TouchableOpacity
-              style={[styles.closeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+              style={[
+                styles.closeBtn,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              ]}
               onPress={onClose}
               disabled={isSubmitting}
               testID="close-modal-button"
@@ -521,8 +530,8 @@ export function MobileMoneyPayoutModal({
                       ? 'Malipo Yamehifadhiwa Nje ya Mtandao'
                       : 'Payout Queued Offline'
                     : language === 'sw'
-                    ? 'Malipo yamewekwa kwenye foleni'
-                    : 'Payout Queued for Dispatch'}
+                      ? 'Malipo yamewekwa kwenye foleni'
+                      : 'Payout Queued for Dispatch'}
                 </Text>
 
                 {/* Offline Status or Online Status */}
@@ -532,7 +541,10 @@ export function MobileMoneyPayoutModal({
                     <Text style={styles.offlineStatusText}>{offlineStatusText}</Text>
                   </View>
                 ) : (
-                  <View style={[styles.onlineStatusBadge, { backgroundColor: colors.primaryLight }]} testID="online-status-badge">
+                  <View
+                    style={[styles.onlineStatusBadge, { backgroundColor: colors.primaryLight }]}
+                    testID="online-status-badge"
+                  >
                     <Check size={14} color={colors.primary} />
                     <Text style={[styles.onlineStatusText, { color: colors.primary }]}>
                       {language === 'sw'
@@ -550,9 +562,14 @@ export function MobileMoneyPayoutModal({
                   ]}
                 >
                   <Text style={[styles.idempotencyLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Ufunguo wa Muamala (Idempotency Key):' : 'Transaction Idempotency Key:'}
+                    {language === 'sw'
+                      ? 'Ufunguo wa Muamala (Idempotency Key):'
+                      : 'Transaction Idempotency Key:'}
                   </Text>
-                  <Text style={[styles.idempotencyKeyText, { color: colors.primary }]} testID="payout-idempotency-key">
+                  <Text
+                    style={[styles.idempotencyKeyText, { color: colors.primary }]}
+                    testID="payout-idempotency-key"
+                  >
                     {payoutResult.idempotencyKey}
                   </Text>
                 </View>
@@ -613,7 +630,10 @@ export function MobileMoneyPayoutModal({
                     <Text style={[styles.receiptTotalLabel, { color: colors.text }]}>
                       {language === 'sw' ? 'Kiasi cha Mkulima:' : 'Net to Farmer:'}
                     </Text>
-                    <Text style={[styles.receiptTotalVal, { color: colors.primary }]} testID="net-disbursed-amount">
+                    <Text
+                      style={[styles.receiptTotalVal, { color: colors.primary }]}
+                      testID="net-disbursed-amount"
+                    >
                       {currency} {payoutResult.netDisbursed.toLocaleString()}
                     </Text>
                   </View>
@@ -648,7 +668,8 @@ export function MobileMoneyPayoutModal({
                         {deliveryData.farmerName}
                       </Text>
                       <Text style={[styles.farmerMeta, { color: colors.textMute }]}>
-                        {language === 'sw' ? 'Mwanachama' : 'Member'} #{deliveryData.memberNumber} • {deliveryData.crop} ({deliveryData.netWeightKg} kg)
+                        {language === 'sw' ? 'Mwanachama' : 'Member'} #{deliveryData.memberNumber} •{' '}
+                        {deliveryData.crop} ({deliveryData.netWeightKg} kg)
                       </Text>
                     </View>
                     <View style={[styles.advanceBadge, { backgroundColor: colors.primary }]}>
@@ -686,31 +707,28 @@ export function MobileMoneyPayoutModal({
                     />
                     {/* Carrier Badge */}
                     <View
-                      style={[
-                        styles.carrierBadge,
-                        { backgroundColor: providerInfo.badgeBg },
-                      ]}
+                      style={[styles.carrierBadge, { backgroundColor: providerInfo.badgeBg }]}
                       testID="carrier-provider-badge"
                     >
                       <Text
-                        style={[
-                          styles.carrierBadgeText,
-                          { color: providerInfo.badgeTextColor },
-                        ]}
+                        style={[styles.carrierBadgeText, { color: providerInfo.badgeTextColor }]}
                       >
                         {providerInfo.name}
                       </Text>
                     </View>
                   </View>
                   <Text style={[styles.helperMsisdn, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'MSISDN Iliyothibitishwa:' : 'Normalized MSISDN:'} +{normalizedPhone}
+                    {language === 'sw' ? 'MSISDN Iliyothibitishwa:' : 'Normalized MSISDN:'} +
+                    {normalizedPhone}
                   </Text>
                 </View>
 
                 {/* Single-tap Amount Presets */}
                 <View style={styles.sectionWrap}>
                   <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Chagua Kiasi cha Malipo ya Awali' : 'Select Advance Payout Amount'}
+                    {language === 'sw'
+                      ? 'Chagua Kiasi cha Malipo ya Awali'
+                      : 'Select Advance Payout Amount'}
                   </Text>
                   <View style={styles.presetsRow}>
                     {(['100%', '50%', '25%'] as PresetOption[]).map((preset) => {
@@ -719,8 +737,8 @@ export function MobileMoneyPayoutModal({
                         preset === '100%'
                           ? deliveryData.advanceAmountKes
                           : preset === '50%'
-                          ? Math.round(deliveryData.advanceAmountKes * 0.5)
-                          : Math.round(deliveryData.advanceAmountKes * 0.25);
+                            ? Math.round(deliveryData.advanceAmountKes * 0.5)
+                            : Math.round(deliveryData.advanceAmountKes * 0.25);
 
                       return (
                         <TouchableOpacity
@@ -731,8 +749,8 @@ export function MobileMoneyPayoutModal({
                               backgroundColor: isSelected
                                 ? colors.primaryLight
                                 : isDark
-                                ? 'rgba(255,255,255,0.05)'
-                                : '#F3F4F6',
+                                  ? 'rgba(255,255,255,0.05)'
+                                  : '#F3F4F6',
                               borderColor: isSelected ? colors.primary : colors.border,
                             },
                           ]}
@@ -805,7 +823,10 @@ export function MobileMoneyPayoutModal({
                     <Text style={[styles.breakdownLabel, { color: colors.textMute }]}>
                       {language === 'sw' ? 'Kiasi cha Awali (Gross):' : 'Gross Advance Amount:'}
                     </Text>
-                    <Text style={[styles.breakdownVal, { color: colors.text }]} testID="breakdown-gross-amount">
+                    <Text
+                      style={[styles.breakdownVal, { color: colors.text }]}
+                      testID="breakdown-gross-amount"
+                    >
                       {currency} {amount.toLocaleString()}
                     </Text>
                   </View>
@@ -816,16 +837,24 @@ export function MobileMoneyPayoutModal({
                         ? `Ada ya Mtandao (${providerInfo.name}):`
                         : `Carrier Telco Fee (${providerInfo.name}):`}
                     </Text>
-                    <Text style={[styles.breakdownVal, { color: '#DC2626' }]} testID="breakdown-fee-amount">
+                    <Text
+                      style={[styles.breakdownVal, { color: '#DC2626' }]}
+                      testID="breakdown-fee-amount"
+                    >
                       - {currency} {feeAmount.toLocaleString()}
                     </Text>
                   </View>
 
                   <View style={[styles.breakdownRow, styles.breakdownRowDivider]}>
                     <Text style={[styles.breakdownNetLabel, { color: colors.text }]}>
-                      {language === 'sw' ? 'Kiasi Atakachopokea Mkulima (Net):' : 'Net Disbursement to Farmer:'}
+                      {language === 'sw'
+                        ? 'Kiasi Atakachopokea Mkulima (Net):'
+                        : 'Net Disbursement to Farmer:'}
                     </Text>
-                    <Text style={[styles.breakdownNetVal, { color: colors.primary }]} testID="breakdown-net-amount">
+                    <Text
+                      style={[styles.breakdownNetVal, { color: colors.primary }]}
+                      testID="breakdown-net-amount"
+                    >
                       {currency} {netToFarmer.toLocaleString()}
                     </Text>
                   </View>
@@ -837,7 +866,9 @@ export function MobileMoneyPayoutModal({
                     <AlertTriangle size={18} color="#DC2626" />
                     <View style={{ flex: 1, marginLeft: 8 }}>
                       <Text style={styles.circuitWarningTitle}>
-                        {language === 'sw' ? 'Tahadhari ya Kikomo (Circuit Breaker)' : 'Circuit Breaker Warning'}
+                        {language === 'sw'
+                          ? 'Tahadhari ya Kikomo (Circuit Breaker)'
+                          : 'Circuit Breaker Warning'}
                       </Text>
                       <Text style={styles.circuitWarningText}>
                         {circuitBreakerError || circuitWarning}

@@ -8,7 +8,7 @@ import {
   Dimensions,
   SafeAreaView,
   StatusBar,
-  Image,
+  Image as _Image,
   Switch,
   Platform,
 } from 'react-native';
@@ -32,11 +32,16 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
-import Animated, { FadeIn, FadeOut, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  FadeIn as _FadeIn,
+  FadeOut as _FadeOut,
+  FadeInDown as _FadeInDown,
+  FadeInUp as _FadeInUp,
+} from 'react-native-reanimated';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useAgroAuth } from '../../hooks/useAgroAuth';
 import { processSyncQueue } from '../../lib/offline';
-import { ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight as _ArrowUpRight } from 'lucide-react-native';
 import { Alert, AlertButton } from 'react-native';
 
 const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
@@ -49,7 +54,7 @@ const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
   return language === 'sw' ? `Siku ${diffDay} zilizopita` : `${diffDay}d ago`;
 };
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const AGRO_ID_FALLBACK = {
   name: 'Justin Mafie',
@@ -104,7 +109,7 @@ const showSafeAlert = (
 };
 
 export default function ProfileScreen() {
-  const { colors, spacing, radius, isDark } = useTheme();
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const router = useRouter();
   const storedAgroId = useKilimoStore((s) => s.agroId);
   const isOffline = useKilimoStore((s) => s.isOffline);
@@ -115,8 +120,12 @@ export default function ProfileScreen() {
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
   const syncQueue = useKilimoStore((s) => s.syncQueue);
   const lastSyncedAt = useKilimoStore((s) => s.lastSyncedAt);
-  const { deleteAccount, loading: authLoading, biometricAvailable, authenticateWithBiometric } =
-    useAgroAuth();
+  const {
+    deleteAccount,
+    loading: authLoading,
+    biometricAvailable,
+    authenticateWithBiometric,
+  } = useAgroAuth();
   const aiCertified = useKilimoStore((s) => s.aiCertified);
 
   const biometric = storedAgroId?.biometricEnabled ?? false;

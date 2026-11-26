@@ -27,23 +27,23 @@ import {
 import { useRouter } from 'expo-router';
 import {
   ChevronLeft,
-  Scale,
+  Scale as _Scale,
   ShieldCheck,
-  TrendingUp,
+  TrendingUp as _TrendingUp,
   AlertTriangle,
-  ArrowRight,
-  Filter,
+  ArrowRight as _ArrowRight,
+  Filter as _Filter,
   CheckCircle2,
-  Package,
-  Layers,
-  Building,
+  Package as _Package,
+  Layers as _Layers,
+  Building as _Building,
   Plus,
   Zap,
   UploadCloud,
   FileSpreadsheet,
   Check,
   FileCheck,
-  Lock,
+  Lock as _Lock,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import * as DocumentPicker from 'expo-document-picker';
@@ -52,7 +52,7 @@ import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
-  StaffRole,
+  StaffRole as _StaffRole,
   CoffeeGrade,
   PayoutBatchRecord,
 } from '../../store/useEnterpriseStore';
@@ -60,10 +60,7 @@ import { requestApproval } from '../../lib/enterprise/approvals';
 import { refreshPendingPayoutBatches } from '../../lib/payments/payoutDispatch';
 import { listPayoutRecords } from '../../lib/payments/payoutClient';
 import { resolveOrgUuid } from '../../lib/enterprise/deliverySync';
-import {
-  parseStatementText,
-  reconcileStatement,
-} from '../../lib/finance/statementReconciliation';
+import { parseStatementText, reconcileStatement } from '../../lib/finance/statementReconciliation';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
@@ -102,7 +99,9 @@ export default function EnterpriseReconciliationScreen() {
   const [showStatementModal, setShowStatementModal] = useState(false);
   const [isUploadingStatement, setIsUploadingStatement] = useState(false);
   const [statementParsed, setStatementParsed] = useState(false);
-  const [selectedStatement, setSelectedStatement] = useState<{ name: string; uri: string } | null>(null);
+  const [selectedStatement, setSelectedStatement] = useState<{ name: string; uri: string } | null>(
+    null
+  );
   const [statementResult, setStatementResult] = useState<{
     fileName: string;
     rowsParsed: number;
@@ -164,7 +163,10 @@ export default function EnterpriseReconciliationScreen() {
     [organizations, activeOrgId]
   );
 
-  const summary = useMemo(() => getCoopSummary(activeOrgId), [getCoopSummary, activeOrgId, deliveries]);
+  const summary = useMemo(
+    () => getCoopSummary(activeOrgId),
+    [getCoopSummary, activeOrgId, deliveries]
+  );
 
   // Pull authoritative b2c_payments statuses into pending/disbursed batches
   // on mount — webhook updates reach this screen without a manual refresh.
@@ -228,10 +230,7 @@ export default function EnterpriseReconciliationScreen() {
     };
   }, [summary, discrepancies, floatBalanceKes, deliveries, payoutBatches, activeOrgId]);
 
-  const handleResolveDiscrepancy = (
-    discrepancyId: string,
-    resolution: DiscrepancyResolution
-  ) => {
+  const handleResolveDiscrepancy = (discrepancyId: string, resolution: DiscrepancyResolution) => {
     setDiscrepancies((prev) =>
       prev.map((d) => {
         const isMatch =
@@ -366,7 +365,10 @@ export default function EnterpriseReconciliationScreen() {
         {/* Header */}
         <View style={styles.headerBar}>
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+            style={[
+              styles.iconBtn,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+            ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
@@ -375,7 +377,9 @@ export default function EnterpriseReconciliationScreen() {
 
           <View style={styles.headerTitleWrap}>
             <Text style={[styles.headerSubTitle, { color: colors.textMute }]}>
-              {activeRole === 'exporter_staff' ? 'EXPORTER SOURCING PORTAL' : 'COOPERATIVE TREASURY & RECONCILIATION'}
+              {activeRole === 'exporter_staff'
+                ? 'EXPORTER SOURCING PORTAL'
+                : 'COOPERATIVE TREASURY & RECONCILIATION'}
             </Text>
             <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
               {activeOrg.name}
@@ -420,40 +424,28 @@ export default function EnterpriseReconciliationScreen() {
         {/* Role Toggle Switcher: Treasurer vs Exporter */}
         <View style={styles.roleToggleRow}>
           <TouchableOpacity
-            style={[
-              styles.roleToggleTab,
-              isTreasurer && styles.roleToggleTabActive,
-            ]}
+            style={[styles.roleToggleTab, isTreasurer && styles.roleToggleTabActive]}
             onPress={() => {
               Haptics.selectionAsync();
               setActiveRole('treasurer');
             }}
           >
             <Text
-              style={[
-                styles.roleToggleText,
-                { color: isTreasurer ? '#FFFFFF' : colors.textMute },
-              ]}
+              style={[styles.roleToggleText, { color: isTreasurer ? '#FFFFFF' : colors.textMute }]}
             >
               CO-OP TREASURER
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[
-              styles.roleToggleTab,
-              isExporter && styles.roleToggleTabActiveExporter,
-            ]}
+            style={[styles.roleToggleTab, isExporter && styles.roleToggleTabActiveExporter]}
             onPress={() => {
               Haptics.selectionAsync();
               setActiveRole('exporter_staff');
             }}
           >
             <Text
-              style={[
-                styles.roleToggleText,
-                { color: isExporter ? '#080A08' : colors.textMute },
-              ]}
+              style={[styles.roleToggleText, { color: isExporter ? '#080A08' : colors.textMute }]}
             >
               EXPORTER SOURCING
             </Text>
@@ -484,10 +476,7 @@ export default function EnterpriseReconciliationScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[
-                styles.subTabItem,
-                treasurerTab === 'tickets' && styles.subTabItemActive,
-              ]}
+              style={[styles.subTabItem, treasurerTab === 'tickets' && styles.subTabItemActive]}
               onPress={() => {
                 Haptics.selectionAsync();
                 setTreasurerTab('tickets');
@@ -529,7 +518,8 @@ export default function EnterpriseReconciliationScreen() {
                   Ukaguzi wa Mavuno Unahitajika ({anomaliesCount} Deliveries)
                 </Text>
                 <Text style={styles.anomalyAlertSub}>
-                  Mkulima aliyewasilisha zaidi ya kilo 200 za cherry kwa siku anahitaji ukaguzi wa shambani.
+                  Mkulima aliyewasilisha zaidi ya kilo 200 za cherry kwa siku anahitaji ukaguzi wa
+                  shambani.
                 </Text>
               </View>
             </View>
@@ -544,15 +534,15 @@ export default function EnterpriseReconciliationScreen() {
                     <Text style={[styles.ledgerLabel, { color: colors.textMute }]}>
                       COOPERATIVE ESCROW & TELCO FLOAT LEDGER
                     </Text>
-                    <Text style={styles.ledgerAmount}>
-                      KES {floatBalanceKes.toLocaleString()}
-                    </Text>
+                    <Text style={styles.ledgerAmount}>KES {floatBalanceKes.toLocaleString()}</Text>
                   </View>
 
                   <View
                     style={[
                       styles.ledgerStatusPill,
-                      floatBalanceKes < 50000 ? styles.ledgerPillCritical : styles.ledgerPillAdequate,
+                      floatBalanceKes < 50000
+                        ? styles.ledgerPillCritical
+                        : styles.ledgerPillAdequate,
                     ]}
                   >
                     {floatBalanceKes < 50000 ? (
@@ -563,7 +553,9 @@ export default function EnterpriseReconciliationScreen() {
                     <Text
                       style={[
                         styles.ledgerStatusText,
-                        floatBalanceKes < 50000 ? styles.ledgerTextCritical : styles.ledgerTextAdequate,
+                        floatBalanceKes < 50000
+                          ? styles.ledgerTextCritical
+                          : styles.ledgerTextAdequate,
                       ]}
                     >
                       {floatBalanceKes < 50000 ? 'Low Float Balance' : 'Ledger Balanced & Synced'}
@@ -600,7 +592,9 @@ export default function EnterpriseReconciliationScreen() {
                       Telco Status
                     </Text>
                     <Text style={[styles.ledgerMetricValue, { color: colors.text }]}>
-                      {statementParsed ? 'Statement Parsed — Review Needed' : 'No Statement Connected'}
+                      {statementParsed
+                        ? 'Statement Parsed — Review Needed'
+                        : 'No Statement Connected'}
                     </Text>
                   </View>
                 </View>
@@ -638,7 +632,9 @@ export default function EnterpriseReconciliationScreen() {
             <View style={styles.liabilityHeader}>
               <View>
                 <Text style={[styles.liabilityLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Jumla ya Malipo ya Awali (Advance Liability)' : 'Total Advance Payout Batch'}
+                  {language === 'sw'
+                    ? 'Jumla ya Malipo ya Awali (Advance Liability)'
+                    : 'Total Advance Payout Batch'}
                 </Text>
                 <Text style={styles.liabilityAmount}>
                   KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
@@ -657,10 +653,7 @@ export default function EnterpriseReconciliationScreen() {
 
             {/* 1-Click M-Pesa Payout Action */}
             <TouchableOpacity
-              style={[
-                styles.payoutTriggerBtn,
-                payoutRequested && styles.payoutTriggerBtnSuccess,
-              ]}
+              style={[styles.payoutTriggerBtn, payoutRequested && styles.payoutTriggerBtnSuccess]}
               onPress={() => setShowPayoutModal(true)}
               activeOpacity={0.8}
             >
@@ -668,14 +661,18 @@ export default function EnterpriseReconciliationScreen() {
                 <>
                   <CheckCircle2 size={18} color="#080A08" />
                   <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw' ? 'Ombi la Malipo Limewekwa (Inasubiri Idhini)' : 'Payout Request Recorded (Pending Approval)'}
+                    {language === 'sw'
+                      ? 'Ombi la Malipo Limewekwa (Inasubiri Idhini)'
+                      : 'Payout Request Recorded (Pending Approval)'}
                   </Text>
                 </>
               ) : (
                 <>
                   <Zap size={18} color="#080A08" />
                   <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw' ? 'Omba Malipo ya Awali ya M-Pesa' : 'Request M-Pesa Advance Payout'}
+                    {language === 'sw'
+                      ? 'Omba Malipo ya Awali ya M-Pesa'
+                      : 'Request M-Pesa Advance Payout'}
                   </Text>
                 </>
               )}
@@ -693,7 +690,8 @@ export default function EnterpriseReconciliationScreen() {
                     {language === 'sw' ? 'Jumla ya Cherry (kg)' : 'Total Cherry Intake'}
                   </Text>
                   <Text style={[styles.kpiVal, { color: colors.text }]}>
-                    {summary.totalCherryKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
+                    {summary.totalCherryKg.toLocaleString()}{' '}
+                    <Text style={{ fontSize: 14 }}>kg</Text>
                   </Text>
                   <View style={styles.kpiSubRow}>
                     <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
@@ -711,7 +709,8 @@ export default function EnterpriseReconciliationScreen() {
                     {language === 'sw' ? 'Kadirio la Parchment (kg)' : 'Parchment Yield (5.5:1)'}
                   </Text>
                   <Text style={[styles.kpiVal, { color: '#22d15a' }]}>
-                    {summary.estimatedParchmentKg.toLocaleString()} <Text style={{ fontSize: 14 }}>kg</Text>
+                    {summary.estimatedParchmentKg.toLocaleString()}{' '}
+                    <Text style={{ fontSize: 14 }}>kg</Text>
                   </Text>
                   <View style={styles.kpiSubRow}>
                     <Text style={{ fontSize: 11, color: colors.textMute }}>
@@ -723,7 +722,9 @@ export default function EnterpriseReconciliationScreen() {
 
               <View style={styles.logHeaderRow}>
                 <Text style={[styles.logSectionTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Kumbukumbu za Upimaji (Delivery Log)' : 'Intake Tickets Log'}
+                  {language === 'sw'
+                    ? 'Kumbukumbu za Upimaji (Delivery Log)'
+                    : 'Intake Tickets Log'}
                 </Text>
 
                 {/* Filter Pills */}
@@ -734,15 +735,12 @@ export default function EnterpriseReconciliationScreen() {
                       filterKey === 'all'
                         ? 'Yote'
                         : filterKey === 'grade_1_cherry'
-                        ? 'Grade 1'
-                        : 'Buni';
+                          ? 'Grade 1'
+                          : 'Buni';
                     return (
                       <TouchableOpacity
                         key={filterKey}
-                        style={[
-                          styles.filterPill,
-                          isSelected && styles.filterPillActive,
-                        ]}
+                        style={[styles.filterPill, isSelected && styles.filterPillActive]}
                         onPress={() => setSelectedGradeFilter(filterKey)}
                       >
                         <Text
@@ -774,9 +772,7 @@ export default function EnterpriseReconciliationScreen() {
                       </View>
 
                       <View style={styles.ticketWeightPill}>
-                        <Text style={styles.ticketWeightText}>
-                          {item.netWeightKg} kg
-                        </Text>
+                        <Text style={styles.ticketWeightText}>{item.netWeightKg} kg</Text>
                       </View>
                     </View>
 
@@ -810,12 +806,13 @@ export default function EnterpriseReconciliationScreen() {
           onRequestClose={() => setShowStatementModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View testID="upload-statement-modal" style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+            <View
+              testID="upload-statement-modal"
+              style={[styles.modalCard, { backgroundColor: '#101410' }]}
+            >
               <View style={styles.modalHeader}>
                 <UploadCloud size={28} color="#22d15a" />
-                <Text style={styles.modalTitle}>
-                  Ingest Telco / Bank Statement
-                </Text>
+                <Text style={styles.modalTitle}>Ingest Telco / Bank Statement</Text>
                 <Text style={styles.modalSubTitle}>
                   Reconcile M-Pesa B2C, Airtel Money & Bank Bulk Schedules
                 </Text>
@@ -824,10 +821,7 @@ export default function EnterpriseReconciliationScreen() {
               <View style={styles.statementSelectionBox}>
                 <Text style={styles.statementSectionLabel}>Chagua Faili la Statement Halisi:</Text>
                 <TouchableOpacity
-                  style={[
-                    styles.fileOptionRow,
-                    selectedStatement && styles.fileOptionRowSelected,
-                  ]}
+                  style={[styles.fileOptionRow, selectedStatement && styles.fileOptionRowSelected]}
                   onPress={handlePickStatementFile}
                   disabled={isUploadingStatement}
                 >
@@ -839,7 +833,9 @@ export default function EnterpriseReconciliationScreen() {
                     ]}
                     numberOfLines={1}
                   >
-                    {selectedStatement ? selectedStatement.name : 'Bofya kuchagua faili (CSV / Excel)'}
+                    {selectedStatement
+                      ? selectedStatement.name
+                      : 'Bofya kuchagua faili (CSV / Excel)'}
                   </Text>
                   {selectedStatement && <Check size={14} color="#22d15a" />}
                 </TouchableOpacity>
@@ -847,7 +843,9 @@ export default function EnterpriseReconciliationScreen() {
 
               <View style={styles.ingestionSummaryNote}>
                 <Text style={styles.ingestionNoteText}>
-                  Faili itasomwa na kuhesabu idadi ya muamala na kiasi kilichoandikwa. Utolinganishaji na hati za growers unahitaji kiunganishi cha malipo halisi — takwimu zilizopatikana zinahitaji ukaguzi wa mfanyakazi.
+                  Faili itasomwa na kuhesabu idadi ya muamala na kiasi kilichoandikwa.
+                  Utolinganishaji na hati za growers unahitaji kiunganishi cha malipo halisi —
+                  takwimu zilizopatikana zinahitaji ukaguzi wa mfanyakazi.
                 </Text>
               </View>
 
@@ -862,7 +860,10 @@ export default function EnterpriseReconciliationScreen() {
 
                 <TouchableOpacity
                   testID="statement-ingest-btn"
-                  style={[styles.modalConfirmBtn, (isUploadingStatement || !selectedStatement) && styles.modalConfirmBtnDisabled]}
+                  style={[
+                    styles.modalConfirmBtn,
+                    (isUploadingStatement || !selectedStatement) && styles.modalConfirmBtnDisabled,
+                  ]}
                   onPress={handleProcessStatementIngestion}
                   disabled={isUploadingStatement || !selectedStatement}
                 >
@@ -926,12 +927,17 @@ export default function EnterpriseReconciliationScreen() {
                 <View style={styles.successBannerBox}>
                   <CheckCircle2 size={18} color="#22d15a" />
                   <Text style={styles.successBannerText}>
-                    Batch {payoutBatch?.batchCode} ya KES {summary.totalAdvanceLiabilityKes.toLocaleString()} imewekwa kwenye folio la idhini. Malipo hayatatumwa hadi treasurer aidhinishe na muunganisho wa provider wa malipo ukamilike.
+                    Batch {payoutBatch?.batchCode} ya KES{' '}
+                    {summary.totalAdvanceLiabilityKes.toLocaleString()} imewekwa kwenye folio la
+                    idhini. Malipo hayatatumwa hadi treasurer aidhinishe na muunganisho wa provider
+                    wa malipo ukamilike.
                   </Text>
                 </View>
               ) : (
                 <Text style={styles.treasurerWarning}>
-                  Hii inarekodi ombi la malipo ya awali pekee kwa wakulima walioidhinishwa —-fedha hazitahamishwa sasa. Ombi litaenda kwa treasurer kwa idhini, na utumaji wa kweli utahitaji muunganisho wa M-Pesa/PawaPay.
+                  Hii inarekodi ombi la malipo ya awali pekee kwa wakulima walioidhinishwa —-fedha
+                  hazitahamishwa sasa. Ombi litaenda kwa treasurer kwa idhini, na utumaji wa kweli
+                  utahitaji muunganisho wa M-Pesa/PawaPay.
                 </Text>
               )}
 
@@ -940,9 +946,7 @@ export default function EnterpriseReconciliationScreen() {
                   style={styles.modalCancelBtn}
                   onPress={() => setShowPayoutModal(false)}
                 >
-                  <Text style={styles.modalCancelText}>
-                    {payoutRequested ? 'Funga' : 'Ghairi'}
-                  </Text>
+                  <Text style={styles.modalCancelText}>{payoutRequested ? 'Funga' : 'Ghairi'}</Text>
                 </TouchableOpacity>
 
                 {!payoutRequested && (

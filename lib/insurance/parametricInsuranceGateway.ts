@@ -80,21 +80,30 @@ export interface ParametricPolicy {
 export interface InsurancePartnerBrokerAdapter {
   partnerName: string;
   isLicensedBroker: boolean;
-  requestPolicyQuote(profile: FarmRiskProfile, riskAssessment: RiskIntelligenceAssessment): Promise<{
+  requestPolicyQuote(
+    profile: FarmRiskProfile,
+    riskAssessment: RiskIntelligenceAssessment
+  ): Promise<{
     partnerQuoteRef: string;
     premiumAmount: number;
     sumInsured: number;
     currency: 'KES' | 'TZS';
   }>;
-  bindPolicyCertificate(quoteRef: string, farmerAgroId: string): Promise<{
+  bindPolicyCertificate(
+    quoteRef: string,
+    farmerAgroId: string
+  ): Promise<{
     officialPolicyNumber: string;
     certificatePdfUrl?: string;
   }>;
-  notifyTriggerAndInitiateClaim(policy: ParametricPolicy, evidence: {
-    satelliteSource: string;
-    observedValue: number;
-    breachDate: string;
-  }): Promise<{
+  notifyTriggerAndInitiateClaim(
+    policy: ParametricPolicy,
+    evidence: {
+      satelliteSource: string;
+      observedValue: number;
+      breachDate: string;
+    }
+  ): Promise<{
     claimRef: string;
     approvedPayoutAmount: number;
     disbursementMethod: 'PAWAPAY_MOBILE_MONEY' | 'BANK_TRANSFER';
@@ -162,7 +171,10 @@ export class ParametricInsuranceGateway {
     const assessment = this.assessPlotRisk(params.profile);
     const adapter = this.partnerAdapters.get(params.partnerName);
 
-    let premium = params.profile.hectares * assessment.recommendedSumInsuredPerHa * (assessment.benchmarkPremiumRatePct / 100);
+    let premium =
+      params.profile.hectares *
+      assessment.recommendedSumInsuredPerHa *
+      (assessment.benchmarkPremiumRatePct / 100);
     let sumInsured = params.profile.hectares * assessment.recommendedSumInsuredPerHa;
     let quoteRef = `Q-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 

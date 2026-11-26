@@ -16,7 +16,7 @@ import {
   getNextTicketNumber,
   parseTicketNumber,
   formatTicketNumber,
-  formatDateStr,
+  formatDateStr as _formatDateStr,
   resolveServerSyncKey,
   createSignedTareAdjustment,
   verifyTareAdjustmentSignature,
@@ -41,7 +41,9 @@ describe('Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine', () =>
       expect(typeof id).toBe('string');
       expect(id).toHaveLength(36);
       expect(isValidUuidV7(id)).toBe(true);
-      expect(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)).toBe(true);
+      expect(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+      ).toBe(true);
     });
 
     it('embeds version 7 (0b0111) and RFC variant 10xx in the proper bit positions', () => {
@@ -83,7 +85,9 @@ describe('Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine', () =>
       const id2 = generateUuidV7(baseTs - 5000); // 5 seconds backward drift
 
       expect(id2 > id1).toBe(true);
-      expect(extractTimestampFromUuidV7(id2)).toBeGreaterThanOrEqual(extractTimestampFromUuidV7(id1));
+      expect(extractTimestampFromUuidV7(id2)).toBeGreaterThanOrEqual(
+        extractTimestampFromUuidV7(id1)
+      );
     });
 
     it('validates UUIDv7 format correctly and rejects malformed strings', () => {
@@ -370,7 +374,12 @@ describe('Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine', () =>
 
     it('TareAdjustmentJournal records events, rejects unverified events, and filters by ticket', () => {
       const journal = new TareAdjustmentJournal();
-      const ticket = { ticketId: 'del-2001', grossWeightKg: 60.0, originalTareKg: 1.5, originalNetKg: 58.5 };
+      const ticket = {
+        ticketId: 'del-2001',
+        grossWeightKg: 60.0,
+        originalTareKg: 1.5,
+        originalNetKg: 58.5,
+      };
 
       const event = createSignedTareAdjustment(ticket, 2.0, 'sup-01', SECRET_KEY, 'Crate tare');
       journal.record(event, SECRET_KEY);
@@ -383,8 +392,14 @@ describe('Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine', () =>
       expect(effectiveNet).toBe(58.0);
 
       // Attempt to record forged event
-      const forgedEvent: TareAdjustmentEvent = { ...event, adjustmentId: generateUuidV7(), deltaKg: 10.0 };
-      expect(() => journal.record(forgedEvent, SECRET_KEY)).toThrow(/Signature verification failed/);
+      const forgedEvent: TareAdjustmentEvent = {
+        ...event,
+        adjustmentId: generateUuidV7(),
+        deltaKg: 10.0,
+      };
+      expect(() => journal.record(forgedEvent, SECRET_KEY)).toThrow(
+        /Signature verification failed/
+      );
     });
   });
 

@@ -10,7 +10,10 @@
  * enterprise API integrations with major suppliers (YARA, Kenya Seed, Syngenta).
  */
 
-export type SupplierTier = 'VERIFIED_REGIONAL_AGRODEALER' | 'ENTERPRISE_MANUFACTURER' | 'NATIONAL_DISTRIBUTOR';
+export type SupplierTier =
+  | 'VERIFIED_REGIONAL_AGRODEALER'
+  | 'ENTERPRISE_MANUFACTURER'
+  | 'NATIONAL_DISTRIBUTOR';
 export type PurchaseOrderStatus =
   | 'DRAFT'
   | 'DISPATCHED_WHATSAPP'
@@ -147,10 +150,7 @@ export interface WhatsAppOrderTemplatePayload {
   };
   interactiveActions: {
     type: 'button';
-    buttons: [
-      { id: 'CONFIRM_ORDER'; title: string },
-      { id: 'REJECT_ORDER'; title: string }
-    ];
+    buttons: [{ id: 'CONFIRM_ORDER'; title: string }, { id: 'REJECT_ORDER'; title: string }];
   };
 }
 
@@ -160,7 +160,10 @@ export interface WhatsAppOrderTemplatePayload {
  * to share identical transaction and status lifecycles.
  */
 export interface AgroSupplierAdapter {
-  dispatchPurchaseOrder(po: PurchaseOrder, supplier: AgroSupplier): Promise<{
+  dispatchPurchaseOrder(
+    po: PurchaseOrder,
+    supplier: AgroSupplier
+  ): Promise<{
     success: boolean;
     dispatchId: string;
     channelUsed: string;
@@ -471,10 +474,14 @@ export class InputSupplierOrchestrator {
     for (const reqLine of params.lines) {
       const item = catalogue.find((c) => c.id === reqLine.catalogueItemId);
       if (!item) {
-        throw new Error(`Catalogue item ${reqLine.catalogueItemId} not found for supplier ${supplier.name}`);
+        throw new Error(
+          `Catalogue item ${reqLine.catalogueItemId} not found for supplier ${supplier.name}`
+        );
       }
       if (item.inStockQuantity < reqLine.quantity) {
-        throw new Error(`Insufficient stock for ${item.brand}: requested ${reqLine.quantity}, available ${item.inStockQuantity}`);
+        throw new Error(
+          `Insufficient stock for ${item.brand}: requested ${reqLine.quantity}, available ${item.inStockQuantity}`
+        );
       }
 
       const lineTotal = item.priceAmount * reqLine.quantity;
@@ -535,14 +542,20 @@ export class InputSupplierOrchestrator {
     const lang = supplier?.country === 'TZ' ? 'sw' : 'en';
 
     const itemsSummary = po.lines
-      .map((l) => `${l.quantity}x ${l.brand} (${l.packSize}) @ ${l.unitPrice.toLocaleString()} ${po.currency}`)
+      .map(
+        (l) =>
+          `${l.quantity}x ${l.brand} (${l.packSize}) @ ${l.unitPrice.toLocaleString()} ${po.currency}`
+      )
       .join('\n');
 
     return {
       toPhone: po.supplierWhatsapp,
       templateName: 'kilimo_po_dispatch_v1',
       languageCode: lang,
-      headerText: lang === 'sw' ? `Agizo Jipya la Kilimo AI: ${po.poNumber}` : `New Kilimo AI Order: ${po.poNumber}`,
+      headerText:
+        lang === 'sw'
+          ? `Agizo Jipya la Kilimo AI: ${po.poNumber}`
+          : `New Kilimo AI Order: ${po.poNumber}`,
       bodyParameters: {
         supplierName: po.supplierName,
         poNumber: po.poNumber,
@@ -627,7 +640,10 @@ export class InputSupplierOrchestrator {
   /**
    * Farmer pickup / fulfillment verification at dealer depot using the 6-digit code.
    */
-  public verifyPickupAndFulfill(poId: string, inputCode: string): {
+  public verifyPickupAndFulfill(
+    poId: string,
+    inputCode: string
+  ): {
     success: boolean;
     po: PurchaseOrder;
     error?: string;
@@ -674,7 +690,9 @@ export class InputSupplierOrchestrator {
     const primarySupplier = this.suppliers.get(po.supplierId);
     const primaryCatalogue = this.getCatalogue(po.supplierId);
     for (const line of po.lines) {
-      const item = primaryCatalogue.find((c) => c.id === line.catalogueItemId || c.sku === line.sku);
+      const item = primaryCatalogue.find(
+        (c) => c.id === line.catalogueItemId || c.sku === line.sku
+      );
       if (item) {
         item.inStockQuantity += line.quantity;
       }

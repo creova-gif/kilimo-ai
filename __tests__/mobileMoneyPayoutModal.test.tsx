@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import * as Haptics from 'expo-haptics';
+import * as _Haptics from 'expo-haptics';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -192,7 +192,7 @@ describe('Mobile Money B2C Advance Payout Modal', () => {
     const handleClose = jest.fn();
     const handleDispatched = jest.fn();
 
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText: _getByText } = render(
       <MobileMoneyPayoutModal
         visible={true}
         onClose={handleClose}

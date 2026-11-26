@@ -17,7 +17,11 @@
  * AI calls now go through invokeAuthedFunction (JWT-gated). This suite mocks
  * that helper so classification stays independent of auth wiring.
  */
-import { FunctionsFetchError, FunctionsRelayError, FunctionsHttpError } from '@supabase/supabase-js';
+import {
+  FunctionsFetchError,
+  FunctionsRelayError,
+  FunctionsHttpError,
+} from '@supabase/supabase-js';
 
 const mockInvokeAuthed = jest.fn();
 

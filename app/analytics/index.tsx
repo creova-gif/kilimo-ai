@@ -271,9 +271,9 @@ export default function AnalyticsDashboard() {
         >
           <GlassCard style={[s.notice, { borderColor: colors.border }]}>
             <Text style={[s.noticeText, { color: colors.textMute }]}>
-              Haya ni makadirio ya mfano yanayotumia viashiria vya shamba vilivyohifadhiwa kwenye app.
-              Muunganisho wa sensa na data ya bei za soko haujawezeshwa; thibitisha hali ya shamba na
-              bei ya eneo lako kabla ya kufanya maamuzi.
+              Haya ni makadirio ya mfano yanayotumia viashiria vya shamba vilivyohifadhiwa kwenye
+              app. Muunganisho wa sensa na data ya bei za soko haujawezeshwa; thibitisha hali ya
+              shamba na bei ya eneo lako kabla ya kufanya maamuzi.
             </Text>
           </GlassCard>
 
@@ -392,10 +392,12 @@ export default function AnalyticsDashboard() {
           {/* ── 3. PRICE TRENDS ────────────────────────────── */}
           <SectionHeader title="MWELEKEO WA BEI" />
           <GlassCard style={s.unavailableCard}>
-            <Text style={[s.unavailableTitle, { color: colors.text }]}>Data ya bei haipatikani</Text>
+            <Text style={[s.unavailableTitle, { color: colors.text }]}>
+              Data ya bei haipatikani
+            </Text>
             <Text style={[s.unavailableBody, { color: colors.textMute }]}>
-              Kilimo AI bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la
-              kuuza, kusubiri, au kuhifadhi linalotolewa hapa.
+              Kilimo AI bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la kuuza,
+              kusubiri, au kuhifadhi linalotolewa hapa.
             </Text>
           </GlassCard>
 

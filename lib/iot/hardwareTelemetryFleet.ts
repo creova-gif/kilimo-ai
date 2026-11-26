@@ -73,12 +73,7 @@ export interface WaterLevelAlert {
   messageEn: string;
 }
 
-export type RfidSortingLane =
-  | 'PASTURE'
-  | 'MILKING_PARLOR'
-  | 'SICK_BAY'
-  | 'QUARANTINE'
-  | 'GENERAL';
+export type RfidSortingLane = 'PASTURE' | 'MILKING_PARLOR' | 'SICK_BAY' | 'QUARANTINE' | 'GENERAL';
 
 export interface RfidGateTelemetry {
   gateId: string;
@@ -180,10 +175,7 @@ export function evaluateHerdTagAlerts(telemetry: HerdTagTelemetry): HerdTagAlert
   }
 
   // Heat stress index (THI = Temperature-Humidity Index)
-  if (
-    telemetry.ambientTemperatureC !== undefined &&
-    telemetry.ambientHumidityPct !== undefined
-  ) {
+  if (telemetry.ambientTemperatureC !== undefined && telemetry.ambientHumidityPct !== undefined) {
     const t = telemetry.ambientTemperatureC;
     const rh = telemetry.ambientHumidityPct;
     // Standard THI formula for livestock:
@@ -243,9 +235,7 @@ export function evaluateWaterLevel(
   maxCapacityMm: number,
   batteryV: number = 3.7
 ): { telemetry: WaterLevelTelemetry; alert?: WaterLevelAlert } {
-  const percentage = Number(
-    Math.min(100, Math.max(0, (levelMm / maxCapacityMm) * 100)).toFixed(1)
-  );
+  const percentage = Number(Math.min(100, Math.max(0, (levelMm / maxCapacityMm) * 100)).toFixed(1));
   const now = Date.now();
 
   const telemetry: WaterLevelTelemetry = {
@@ -301,7 +291,8 @@ export function evaluateRfidGateSorting(
       reason = `Automated triage: ${hasFever ? 'Fever detected' : 'Low rumination'} (${tagTelemetry.bodyTemperatureC}°C)`;
     } else if (hasEstrus) {
       lane = 'MILKING_PARLOR';
-      reason = 'High agitation / potential estrus cycle detected - flagged for insemination/vet check';
+      reason =
+        'High agitation / potential estrus cycle detected - flagged for insemination/vet check';
     }
   }
 
@@ -327,13 +318,7 @@ export interface BrushlessMotorTelemetry {
   voltageV: number;
 }
 
-export type GpsRtkFixType =
-  | 'NO_FIX'
-  | '2D_FIX'
-  | '3D_FIX'
-  | 'DGPS'
-  | 'RTK_FLOAT'
-  | 'RTK_FIXED';
+export type GpsRtkFixType = 'NO_FIX' | '2D_FIX' | '3D_FIX' | 'DGPS' | 'RTK_FLOAT' | 'RTK_FIXED';
 
 export interface GpsRtkTelemetry {
   fixType: GpsRtkFixType;
@@ -407,9 +392,7 @@ export function calculateSprayingSwath(params: {
   swathWidthMeters: number;
 } {
   const { targetRateLitersPerHa, flightSpeedMps, swathWidthMeters } = params;
-  const coverageHaPerHour = Number(
-    ((flightSpeedMps * 3.6 * swathWidthMeters) / 10).toFixed(2)
-  );
+  const coverageHaPerHour = Number(((flightSpeedMps * 3.6 * swathWidthMeters) / 10).toFixed(2));
   const requiredFlowRateLMin = Number(
     ((targetRateLitersPerHa * flightSpeedMps * swathWidthMeters * 60) / 10000).toFixed(2)
   );
@@ -434,12 +417,16 @@ export function evaluateHexacopterFlightSafety(telemetry: HexacopterTelemetry): 
 
   // 1. RTK Fix precision check
   if (telemetry.rtk.fixType !== 'RTK_FIXED') {
-    alerts.push(`GNSS RTK not locked (Current: ${telemetry.rtk.fixType}). Centimeter spraying disabled.`);
+    alerts.push(
+      `GNSS RTK not locked (Current: ${telemetry.rtk.fixType}). Centimeter spraying disabled.`
+    );
   }
 
   // 2. Battery pack health & weak cell delta check (> 0.05V / 50mV indicates weak cell)
   if (telemetry.battery.cellDeltaV > 0.05) {
-    alerts.push(`Battery cell delta imbalance high: ${(telemetry.battery.cellDeltaV * 1000).toFixed(0)}mV > 50mV threshold`);
+    alerts.push(
+      `Battery cell delta imbalance high: ${(telemetry.battery.cellDeltaV * 1000).toFixed(0)}mV > 50mV threshold`
+    );
   }
 
   if (telemetry.battery.remainingCapacityPct <= 15) {
@@ -504,11 +491,11 @@ export interface MavlinkCompanionLinkState {
 }
 
 export interface MultispectralBands {
-  blue: number;     // ~450nm
-  green: number;    // ~560nm
-  red: number;      // ~660nm
-  redEdge: number;  // ~705nm
-  nir: number;      // ~840nm
+  blue: number; // ~450nm
+  green: number; // ~560nm
+  red: number; // ~660nm
+  redEdge: number; // ~705nm
+  nir: number; // ~840nm
 }
 
 export type CanopyVigorClassification =
@@ -560,7 +547,7 @@ export function computeNdviAndNdre(bands: MultispectralBands): NdviResult {
   } else if (roundedNdvi < 0.45) {
     canopyVigorClass = 'MODERATE';
     interpretation = 'Moderate growth vigor, typical developing vegetative stage';
-  } else if (roundedNdvi < 0.70) {
+  } else if (roundedNdvi < 0.7) {
     canopyVigorClass = 'HEALTHY';
     interpretation = 'Healthy vegetative canopy with robust biomass';
   } else {
@@ -588,22 +575,20 @@ export function estimateSoilMapping(bands: MultispectralBands): SoilMappingEstim
 
   // Moisture correlation via NIR water absorption dip
   const nirAbsorption = Math.max(0, 1.0 - bands.nir);
-  const estimatedMoisturePct = Number(
-    Math.min(45, Math.max(5, nirAbsorption * 35)).toFixed(1)
-  );
+  const estimatedMoisturePct = Number(Math.min(45, Math.max(5, nirAbsorption * 35)).toFixed(1));
 
   // Nitrogen estimate (NDRE and Green band correlation)
   const ndreVal = (bands.nir - bands.redEdge) / Math.max(0.001, bands.nir + bands.redEdge);
-  const nitrogenIndexNNo3Ppm = Number(
-    Math.min(80, Math.max(5, ndreVal * 60 + 15)).toFixed(1)
-  );
+  const nitrogenIndexNNo3Ppm = Number(Math.min(80, Math.max(5, ndreVal * 60 + 15)).toFixed(1));
 
   const recommendations: string[] = [];
   let soilCategory: SoilMappingEstimate['soilCategory'] = 'OPTIMAL_ARABLE';
 
   if (estimatedPh < 5.8) {
     soilCategory = 'ACIDIC_DEFICIENT';
-    recommendations.push(`Soil pH is acidic (${estimatedPh}). Apply agricultural lime (CaCO3) at 1.5 - 2.0 t/ha`);
+    recommendations.push(
+      `Soil pH is acidic (${estimatedPh}). Apply agricultural lime (CaCO3) at 1.5 - 2.0 t/ha`
+    );
   } else if (estimatedPh > 7.8) {
     soilCategory = 'ALKALINE_SALINE';
     recommendations.push(`High alkalinity (${estimatedPh}). Apply gypsum and monitor soil EC.`);
@@ -611,11 +596,15 @@ export function estimateSoilMapping(bands: MultispectralBands): SoilMappingEstim
 
   if (estimatedMoisturePct < 15.0) {
     soilCategory = 'MOISTURE_DEFICIT';
-    recommendations.push(`Soil moisture critically low (${estimatedMoisturePct}%). Trigger micro-irrigation cycle.`);
+    recommendations.push(
+      `Soil moisture critically low (${estimatedMoisturePct}%). Trigger micro-irrigation cycle.`
+    );
   }
 
   if (nitrogenIndexNNo3Ppm < 20.0) {
-    recommendations.push(`Nitrogen deficiency detected (N-NO3: ${nitrogenIndexNNo3Ppm} ppm). Side-dress with CAN or organic compost.`);
+    recommendations.push(
+      `Nitrogen deficiency detected (N-NO3: ${nitrogenIndexNNo3Ppm} ppm). Side-dress with CAN or organic compost.`
+    );
   }
 
   if (recommendations.length === 0) {
@@ -639,7 +628,7 @@ export interface Sdi12ProbeDepth {
   depthCm: 10 | 30 | 60;
   vwcMoisturePct: number; // Volumetric Water Content %
   soilTemperatureC: number;
-  ecDsM: number;          // Electrical Conductivity dS/m
+  ecDsM: number; // Electrical Conductivity dS/m
 }
 
 export interface Sdi12MultiDepthTelemetry {
@@ -652,12 +641,7 @@ export interface Sdi12MultiDepthTelemetry {
   waterloggingRisk: boolean;
 }
 
-export type ZoneValveState =
-  | 'CLOSED'
-  | 'OPEN'
-  | 'MANUAL_OVERRIDE'
-  | 'LEAK_DETECTED'
-  | 'FAULT';
+export type ZoneValveState = 'CLOSED' | 'OPEN' | 'MANUAL_OVERRIDE' | 'LEAK_DETECTED' | 'FAULT';
 
 export interface IrrigationZoneStatus {
   zoneId: 1 | 2;
@@ -749,12 +733,16 @@ export function evaluateDualZoneControls(
   // Unsolicited flow check: flow rate > 0.5 L/min when valve is commanded CLOSED
   if (zone1.state === 'CLOSED' && zone1.flowRateLMin > 0.5) {
     leakDetected = true;
-    safetyActions.push(`Leak detected on Zone 1 (${zone1.flowRateLMin} L/min while CLOSED). Solenoid shutoff engaged.`);
+    safetyActions.push(
+      `Leak detected on Zone 1 (${zone1.flowRateLMin} L/min while CLOSED). Solenoid shutoff engaged.`
+    );
   }
 
   if (zone2.state === 'CLOSED' && zone2.flowRateLMin > 0.5) {
     leakDetected = true;
-    safetyActions.push(`Leak detected on Zone 2 (${zone2.flowRateLMin} L/min while CLOSED). Solenoid shutoff engaged.`);
+    safetyActions.push(
+      `Leak detected on Zone 2 (${zone2.flowRateLMin} L/min while CLOSED). Solenoid shutoff engaged.`
+    );
   }
 
   return { leakDetected, safetyActions };
@@ -777,7 +765,9 @@ export function evaluateEnclosureAndSolar(
   // Internal enclosure moisture ingress check (>85% RH or water sensor)
   if (enclosure.internalRelativeHumidityPct > 85.0 || enclosure.ingressWaterDetected) {
     ingressWarning = true;
-    alerts.push(`IP65 Enclosure seal breach: Internal humidity ${enclosure.internalRelativeHumidityPct}%`);
+    alerts.push(
+      `IP65 Enclosure seal breach: Internal humidity ${enclosure.internalRelativeHumidityPct}%`
+    );
   }
 
   // Battery health check (e.g. 12V LiFePO4 pack: 10.5V cut-off)
@@ -821,12 +811,7 @@ export interface AS7265xChannels {
   ch940nm: number; // L
 }
 
-export type GrainCropType =
-  | 'MAIZE'
-  | 'COFFEE_PARCHMENT'
-  | 'COFFEE_CHERRY'
-  | 'SOYBEAN'
-  | 'SORGHUM';
+export type GrainCropType = 'MAIZE' | 'COFFEE_PARCHMENT' | 'COFFEE_CHERRY' | 'SOYBEAN' | 'SORGHUM';
 
 export type AflatoxinRiskTier = 'LOW' | 'MODERATE' | 'HIGH';
 
@@ -864,9 +849,7 @@ export interface OledDisplayPayload {
 /**
  * Parses 18-channel spectral array into typed AS7265xChannels object.
  */
-export function parseAS7265xSpectralVector(
-  rawVector: number[] | string
-): AS7265xChannels {
+export function parseAS7265xSpectralVector(rawVector: number[] | string): AS7265xChannels {
   let values: number[];
   if (typeof rawVector === 'string') {
     values = rawVector
@@ -945,9 +928,7 @@ export function analyzeGrainSample(
   const fluoRatio = emissionSum / backgroundSum;
 
   // Calibrated ppb model
-  const calculatedPpb = Number(
-    Math.max(0, Math.min(120, (fluoRatio - 0.65) * 22.0)).toFixed(1)
-  );
+  const calculatedPpb = Number(Math.max(0, Math.min(120, (fluoRatio - 0.65) * 22.0)).toFixed(1));
 
   let riskTier: AflatoxinRiskTier = 'LOW';
   if (calculatedPpb > 10.0) {

@@ -102,7 +102,9 @@ export async function hydrateEnterpriseOrgs(): Promise<HydrationResult> {
     const orgRows = orgs as OrganizationRow[];
     const parentIds = [
       ...new Set(
-        orgRows.map((o) => o.parent_org_id).filter((id): id is string => !!id && !orgIds.includes(id))
+        orgRows
+          .map((o) => o.parent_org_id)
+          .filter((id): id is string => !!id && !orgIds.includes(id))
       ),
     ];
     let allRows = orgRows;

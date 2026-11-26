@@ -156,7 +156,9 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       expect(statement.deforestationCompliance).toBeDefined();
       expect(statement.deforestationCompliance.zeroDeforestationCutoffDate).toBe('2020-12-31');
       expect(statement.deforestationCompliance.verifiedDeforestationFree).toBe(true);
-      expect(statement.deforestationCompliance.assessmentAuthority).toContain('Kenya Forestry Service');
+      expect(statement.deforestationCompliance.assessmentAuthority).toContain(
+        'Kenya Forestry Service'
+      );
       expect(statement.deforestationCompliance.satelliteSensorsUsed).toContain('Sentinel-2 MSI');
       expect(statement.deforestationCompliance.canopyLossDetectedPost2020).toBe(false);
 
@@ -187,7 +189,9 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       expect(xml).toContain(`reference="EUDR-DDS-${lot.lotNumber}"`);
       expect(xml).toContain('<HSCode>0901 11 00</HSCode>');
       expect(xml).toContain('<Species>Coffea arabica</Species>');
-      expect(xml).toContain('<ZeroDeforestationCutoffDate>2020-12-31</ZeroDeforestationCutoffDate>');
+      expect(xml).toContain(
+        '<ZeroDeforestationCutoffDate>2020-12-31</ZeroDeforestationCutoffDate>'
+      );
       expect(xml).toContain('<VerifiedDeforestationFree>true</VerifiedDeforestationFree>');
       expect(xml).toContain('<PerimeterCoordinates>');
       expect(xml).toContain('<Point latitude=');
@@ -214,8 +218,8 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
         status: 'ready_for_export',
         eudrLocation: {
           polygonId: 'KE-NYE-TEST-001',
-          centroidLatitude: -0.5510,
-          centroidLongitude: 36.9400,
+          centroidLatitude: -0.551,
+          centroidLongitude: 36.94,
           verifiedDeforestationFree: true,
           assessmentDate: '2026-05-01',
           assessmentAuthority: 'Kenya Forestry Service / EUDR Registry',
@@ -224,8 +228,8 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
 
       const dds = store.generateEudrDiligenceStatement(newLot.id);
       expect(dds.geolocation.polygonCoordinates.length).toBeGreaterThanOrEqual(4);
-      expect(dds.geolocation.polygonCoordinates[0][0]).toBeCloseTo(-0.5510, 2);
-      expect(dds.geolocation.polygonCoordinates[0][1]).toBeCloseTo(36.9400, 2);
+      expect(dds.geolocation.polygonCoordinates[0][0]).toBeCloseTo(-0.551, 2);
+      expect(dds.geolocation.polygonCoordinates[0][1]).toBeCloseTo(36.94, 2);
     });
   });
 
@@ -303,7 +307,7 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       expect(escapeCsvField('Maina "Senior" Ndung\'u')).toBe('"Maina ""Senior"" Ndung\'u"');
 
       // Value with newline
-      expect(escapeCsvField("Line 1\nLine 2")).toBe('"Line 1\nLine 2"');
+      expect(escapeCsvField('Line 1\nLine 2')).toBe('"Line 1\nLine 2"');
 
       // Empty / null / undefined
       expect(escapeCsvField(null)).toBe('');
@@ -421,7 +425,9 @@ describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () =
       expect(activeIncidents.length).toBeGreaterThan(0);
 
       // Verify Pre-Harvest Interval (PHI) compliance tracking
-      const cbdIncident = initialIncidents.find((i) => i.diseaseName.includes('Coffee Berry Disease'));
+      const cbdIncident = initialIncidents.find((i) =>
+        i.diseaseName.includes('Coffee Berry Disease')
+      );
       expect(cbdIncident).toBeDefined();
       expect(cbdIncident?.preHarvestIntervalDays).toBe(14);
       expect(cbdIncident?.chemicalTreatmentProtocol).toContain('Copper Oxychloride');

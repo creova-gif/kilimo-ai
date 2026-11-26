@@ -50,7 +50,8 @@ export const CHART_OF_ACCOUNTS: Record<AccountCode, AccountDefinition> = {
     name: 'Raw Coffee Cherry Inventory',
     category: 'ASSET',
     normalBalance: 'DEBIT',
-    description: 'Valuation of raw coffee cherry received at wet mill factory prior to pulping and drying.',
+    description:
+      'Valuation of raw coffee cherry received at wet mill factory prior to pulping and drying.',
   },
   MOBILE_MONEY_FLOAT: {
     code: 'MOBILE_MONEY_FLOAT',
@@ -64,49 +65,56 @@ export const CHART_OF_ACCOUNTS: Record<AccountCode, AccountDefinition> = {
     name: 'Co-op Bank Settlement Receivable',
     category: 'ASSET',
     normalBalance: 'DEBIT',
-    description: 'Settlement funds due from commercial bank accounts or international buyers escrow.',
+    description:
+      'Settlement funds due from commercial bank accounts or international buyers escrow.',
   },
   FARMER_PAYABLE: {
     code: 'FARMER_PAYABLE',
     name: 'Smallholder Farmer Payable (Retained Balance)',
     category: 'LIABILITY',
     normalBalance: 'CREDIT',
-    description: 'Retained earnings due to cooperative smallholder members after statutory deductions.',
+    description:
+      'Retained earnings due to cooperative smallholder members after statutory deductions.',
   },
   CESS_PAYABLE: {
     code: 'CESS_PAYABLE',
     name: 'County Government Statutory Produce Cess',
     category: 'LIABILITY',
     normalBalance: 'CREDIT',
-    description: 'Statutory 1% agricultural cess levied by County Government on agricultural produce.',
+    description:
+      'Statutory 1% agricultural cess levied by County Government on agricultural produce.',
   },
   SOCIETY_COMMISSION_PAYABLE: {
     code: 'SOCIETY_COMMISSION_PAYABLE',
     name: 'Cooperative Society Operational Commission',
     category: 'LIABILITY',
     normalBalance: 'CREDIT',
-    description: 'Operational deduction retained by the cooperative society for wet mill operations and staff.',
+    description:
+      'Operational deduction retained by the cooperative society for wet mill operations and staff.',
   },
   ADVANCE_PAYOUT_EXPENSE: {
     code: 'ADVANCE_PAYOUT_EXPENSE',
     name: 'Farmer Advance Payout Expense',
     category: 'EXPENSE',
     normalBalance: 'DEBIT',
-    description: 'Operational expense recognizing harvest financing facilities extended to members.',
+    description:
+      'Operational expense recognizing harvest financing facilities extended to members.',
   },
   MNO_TRANSACTION_FEES: {
     code: 'MNO_TRANSACTION_FEES',
     name: 'Mobile Network Operator (MNO) Tariffs & Fees',
     category: 'EXPENSE',
     normalBalance: 'DEBIT',
-    description: 'Transaction and disbursement fees charged by Safaricom M-Pesa, Airtel Money, or aggregators.',
+    description:
+      'Transaction and disbursement fees charged by Safaricom M-Pesa, Airtel Money, or aggregators.',
   },
   MEMBER_EQUITY: {
     code: 'MEMBER_EQUITY',
     name: 'Cooperative Members Equity & Retained Reserves',
     category: 'EQUITY',
     normalBalance: 'CREDIT',
-    description: 'Permanent capital shares, statutory reserves, and retained surplus owned by members.',
+    description:
+      'Permanent capital shares, statutory reserves, and retained surplus owned by members.',
   },
 };
 
@@ -315,7 +323,9 @@ export const useLedgerStore = create<LedgerState>()(
             );
           }
           if (typeof line.debit !== 'number' || typeof line.credit !== 'number') {
-            throw new Error(`Line debit and credit amounts must be numeric. Account: ${line.accountCode}`);
+            throw new Error(
+              `Line debit and credit amounts must be numeric. Account: ${line.accountCode}`
+            );
           }
         }
 
@@ -581,7 +591,8 @@ export const useLedgerStore = create<LedgerState>()(
         return get().postJournalEntry({
           referenceId,
           date: payout.date,
-          description: payout.description || `Farmer payout to ${payout.farmerName} (${payout.memberNumber})`,
+          description:
+            payout.description || `Farmer payout to ${payout.farmerName} (${payout.memberNumber})`,
           lines,
           metadata: {
             type: 'FARMER_PAYOUT',
@@ -622,7 +633,9 @@ export const useLedgerStore = create<LedgerState>()(
 
         return get().postJournalEntry({
           referenceId,
-          description: topup.description || `Float top-up KES ${amount.toLocaleString()} from ${sourceAccount}`,
+          description:
+            topup.description ||
+            `Float top-up KES ${amount.toLocaleString()} from ${sourceAccount}`,
           lines,
           metadata: {
             type: 'FLOAT_TOPUP',
@@ -674,10 +687,20 @@ export const useLedgerStore = create<LedgerState>()(
         > = {
           INVENTORY_CHERRY: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'DEBIT' },
           MOBILE_MONEY_FLOAT: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'DEBIT' },
-          BANK_SETTLEMENT_RECEIVABLE: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'DEBIT' },
+          BANK_SETTLEMENT_RECEIVABLE: {
+            debit: 0,
+            credit: 0,
+            netBalance: 0,
+            normalBalance: 'DEBIT',
+          },
           FARMER_PAYABLE: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'CREDIT' },
           CESS_PAYABLE: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'CREDIT' },
-          SOCIETY_COMMISSION_PAYABLE: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'CREDIT' },
+          SOCIETY_COMMISSION_PAYABLE: {
+            debit: 0,
+            credit: 0,
+            netBalance: 0,
+            normalBalance: 'CREDIT',
+          },
           ADVANCE_PAYOUT_EXPENSE: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'DEBIT' },
           MNO_TRANSACTION_FEES: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'DEBIT' },
           MEMBER_EQUITY: { debit: 0, credit: 0, netBalance: 0, normalBalance: 'CREDIT' },

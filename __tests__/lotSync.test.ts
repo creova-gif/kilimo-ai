@@ -20,7 +20,9 @@ const mockOrder = jest.fn(() => ({ limit: mockLimit }));
 const mockEqOrgLots = jest.fn(() => ({ order: mockOrder }));
 const mockSelectLots = jest.fn(() => ({ eq: mockEqOrgLots }));
 const mockSelectOrgs = jest.fn(() => ({
-  eq: jest.fn(() => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }) })),
+  eq: jest.fn(() => ({
+    maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }),
+  })),
 }));
 
 jest.mock('../lib/supabase', () => ({
@@ -79,7 +81,14 @@ describe('lotSync', () => {
     useEnterpriseStore.setState({
       lots: [{ ...REAL_LOT }],
       organizations: [
-        { id: 'org-coop-01', name: 'Othaya', code: 'COOP-OTHAYA', type: 'cooperative', country: 'KE', region: 'Nyeri' } as any,
+        {
+          id: 'org-coop-01',
+          name: 'Othaya',
+          code: 'COOP-OTHAYA',
+          type: 'cooperative',
+          country: 'KE',
+          region: 'Nyeri',
+        } as any,
       ],
       activeOrgId: 'org-coop-01',
     });
@@ -105,7 +114,9 @@ describe('lotSync', () => {
     expect(items).toHaveLength(1);
     // Second failure does not pile up a duplicate.
     await pushEudrLot('LOT-2026-NYERI-AA-01');
-    expect(useKilimoStore.getState().syncQueue.filter((i) => i.type === 'eudr_lot')).toHaveLength(1);
+    expect(useKilimoStore.getState().syncQueue.filter((i) => i.type === 'eudr_lot')).toHaveLength(
+      1
+    );
   });
 
   it('hydrates server lots without duplicating local lot numbers', async () => {

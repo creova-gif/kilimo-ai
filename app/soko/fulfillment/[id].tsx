@@ -32,26 +32,33 @@ import {
   MapPin,
   Phone,
   ShieldCheck,
-  QrCode,
+  QrCode as _QrCode,
   Share2,
   ArrowRight,
   FileText,
   Copy,
   Check,
-  Building,
+  Building as _Building,
   User,
   Sparkles,
-  ExternalLink,
+  ExternalLink as _ExternalLink,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import Svg, { Rect, Path, G, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
+import Svg, {
+  Rect,
+  Path as _Path,
+  G as _G,
+  Defs as _Defs,
+  LinearGradient as _SvgGradient,
+  Stop as _Stop,
+} from 'react-native-svg';
 import { useTheme } from '../../../constants/Theme';
 import { useKilimoStore } from '../../../store/useKilimoStore';
 import { useSokoStore, FulfillmentStep, SokoFulfillment } from '../../../store/useSokoStore';
 import { pushSokoFulfillment } from '../../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../../components/PageScaffold';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 const TIMELINE_STEPS: {
   key: FulfillmentStep;
@@ -147,8 +154,8 @@ export default function SokoFulfillmentScreen() {
         nextStep === 'dispatched'
           ? 'Gari la usafirishaji linaelekea kituo cha mapokezi.'
           : nextStep === 'delivered'
-          ? 'Mzigo umewasili na kupokelewa kikamilifu.'
-          : undefined
+            ? 'Mzigo umewasili na kupokelewa kikamilifu.'
+            : undefined
       );
       void pushSokoFulfillment(fulfillment.id);
     } else {
@@ -185,7 +192,10 @@ export default function SokoFulfillmentScreen() {
         {/* Header Bar */}
         <View style={styles.headerBar}>
           <TouchableOpacity
-            style={[styles.iconButton, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+            style={[
+              styles.iconButton,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+            ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
@@ -210,9 +220,7 @@ export default function SokoFulfillmentScreen() {
             activeOpacity={0.8}
           >
             <FileText size={16} color="#FFFFFF" />
-            <Text style={styles.receiptBtnText}>
-              {language === 'sw' ? 'Risiti' : 'Receipt'}
-            </Text>
+            <Text style={styles.receiptBtnText}>{language === 'sw' ? 'Risiti' : 'Receipt'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -232,7 +240,11 @@ export default function SokoFulfillmentScreen() {
               </View>
 
               <Text style={[styles.heroDate, { color: colors.textMute }]}>
-                {new Date().toLocaleDateString('sw-TZ', { month: 'short', day: 'numeric', year: 'numeric' })}
+                {new Date().toLocaleDateString('sw-TZ', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
               </Text>
             </View>
 
@@ -311,9 +323,7 @@ export default function SokoFulfillmentScreen() {
                       <View
                         style={[
                           styles.stepConnectorLine,
-                          idx < currentStepIndex
-                            ? styles.connectorPassed
-                            : styles.connectorPending,
+                          idx < currentStepIndex ? styles.connectorPassed : styles.connectorPending,
                         ]}
                       />
                     )}
@@ -376,10 +386,13 @@ export default function SokoFulfillmentScreen() {
                       <View style={styles.timestampRow}>
                         <Clock size={12} color={colors.textMute} />
                         <Text style={[styles.timestampText, { color: colors.textMute }]}>
-                          {new Date(fulfillment.stepTimestamps.dispatchedAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                          {new Date(fulfillment.stepTimestamps.dispatchedAt).toLocaleTimeString(
+                            [],
+                            {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            }
+                          )}
                         </Text>
                       </View>
                     )}
@@ -464,7 +477,9 @@ export default function SokoFulfillmentScreen() {
           onRequestClose={() => setShowReceiptModal(false)}
         >
           <View style={styles.modalBackdrop}>
-            <View style={[styles.receiptSheet, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}>
+            <View
+              style={[styles.receiptSheet, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}
+            >
               {/* Receipt Header Badge */}
               <View style={styles.receiptTopHeader}>
                 <View style={styles.receiptCrestRow}>
@@ -473,9 +488,7 @@ export default function SokoFulfillmentScreen() {
                     <Text style={[styles.receiptBrand, { color: colors.text }]}>
                       KILIMO COMMERCE ENGINE
                     </Text>
-                    <Text style={styles.receiptVerifiedTag}>
-                      CRYPTOGRAPHIC VERIFIED RECEIPT
-                    </Text>
+                    <Text style={styles.receiptVerifiedTag}>CRYPTOGRAPHIC VERIFIED RECEIPT</Text>
                   </View>
                 </View>
 
@@ -520,9 +533,7 @@ export default function SokoFulfillmentScreen() {
                     <Rect x="96" y="96" width="12" height="12" fill="#080A08" />
                     <Rect x="116" y="104" width="12" height="20" fill="#2E6F40" />
                   </Svg>
-                  <Text style={styles.qrLabel}>
-                    Scan to verify on Kilimo Ledger
-                  </Text>
+                  <Text style={styles.qrLabel}>Scan to verify on Kilimo Ledger</Text>
                 </View>
 
                 {/* Amount in InstrumentSerif */}
@@ -596,9 +607,7 @@ export default function SokoFulfillmentScreen() {
                 <View style={styles.checksumBox}>
                   <View style={styles.checksumHeader}>
                     <ShieldCheck size={14} color="#22d15a" />
-                    <Text style={styles.checksumLabel}>
-                      SHA-256 LEDGER CHECKSUM
-                    </Text>
+                    <Text style={styles.checksumLabel}>SHA-256 LEDGER CHECKSUM</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.checksumCodeRow}

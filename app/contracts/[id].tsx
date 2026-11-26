@@ -131,7 +131,7 @@ function SignatureRow({
   label,
   when,
   colors,
-  isDark,
+  isDark: _isDark,
 }: {
   label: string;
   when?: string;

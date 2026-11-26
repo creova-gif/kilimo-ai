@@ -21,7 +21,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  Globe,
+  Globe as _Globe,
   ChevronRight,
   ChevronLeft,
   Check,
@@ -33,12 +33,12 @@ import {
   GraduationCap,
   UserCog,
   Users,
-  MapPin,
-  Zap,
+  MapPin as _MapPin,
+  Zap as _Zap,
   TrendingUp,
   ShieldCheck,
   Sprout,
-  User,
+  User as _User,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -46,12 +46,12 @@ import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeInUp,
   FadeOutUp,
-  useSharedValue,
-  useAnimatedStyle,
-  withRepeat,
-  withTiming,
-  withSequence,
-  Easing,
+  useSharedValue as _useSharedValue,
+  useAnimatedStyle as _useAnimatedStyle,
+  withRepeat as _withRepeat,
+  withTiming as _withTiming,
+  withSequence as _withSequence,
+  Easing as _Easing,
 } from 'react-native-reanimated';
 import { useKilimoStore, FarmProfile, AppLanguage } from '../store/useKilimoStore';
 import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/access';
@@ -66,7 +66,7 @@ const { width: SW } = Dimensions.get('window');
 // style sets width/height, so absoluteFill alone leaves a 1024px box on wide screens.
 const BG_IMAGE_STYLE = { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' } as const;
 
-const LOGO = require('../assets/icon.png');
+const _LOGO = require('../assets/icon.png');
 // Was onboarding_auth.png, whose stock photo showed a phone branded "MAZAO APP"
 // (a competitor/placeholder name). Use a clean field image instead.
 const AUTH_ILLUSTRATION = require('../assets/images/rice-field-bg.png');
@@ -137,7 +137,7 @@ const ROLE_META: Record<CanonicalRole, { icon: React.ReactNode; color: string }>
   extension_officer: { icon: <GraduationCap size={22} color="#a78bfa" />, color: '#a78bfa' },
 };
 
-const FEATURES = [
+const _FEATURES = [
   {
     icon: <Sparkles size={20} color="#2E6F40" />,
     bg: 'rgba(46, 111, 64, 0.12)',
@@ -517,146 +517,148 @@ export default function OnboardingWizard() {
 
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.column}>
-        {/* ── Progress + nav bar ───────── */}
-        <View style={s.topBar}>
-          <TouchableOpacity
-            onPress={back}
-            style={s.backBtn}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <ChevronLeft size={18} color={colors.textMute} />
-            <Text style={[s.backText, { color: colors.textMute }]}>{t.back}</Text>
-          </TouchableOpacity>
-          <View style={s.progressPills}>
-            {([1, 2, 3, 4, 5, 6] as Step[]).map((i) => (
-              <View
-                key={i}
-                style={[
-                  s.progressPill,
-                  { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
-                  i === step && [s.progressActive, { backgroundColor: colors.primary }],
-                  i < step && [s.progressDone, { backgroundColor: colors.primary + '80' }],
-                ]}
-              />
-            ))}
+          {/* ── Progress + nav bar ───────── */}
+          <View style={s.topBar}>
+            <TouchableOpacity
+              onPress={back}
+              style={s.backBtn}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <ChevronLeft size={18} color={colors.textMute} />
+              <Text style={[s.backText, { color: colors.textMute }]}>{t.back}</Text>
+            </TouchableOpacity>
+            <View style={s.progressPills}>
+              {([1, 2, 3, 4, 5, 6] as Step[]).map((i) => (
+                <View
+                  key={i}
+                  style={[
+                    s.progressPill,
+                    { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                    i === step && [s.progressActive, { backgroundColor: colors.primary }],
+                    i < step && [s.progressDone, { backgroundColor: colors.primary + '80' }],
+                  ]}
+                />
+              ))}
+            </View>
+            <Text style={s.stepNum}>{step}/6</Text>
           </View>
-          <Text style={s.stepNum}>{step}/6</Text>
-        </View>
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
-        >
-          <ScrollView
-            contentContainerStyle={s.scroll}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={{ flex: 1 }}
           >
-            <Animated.View
-              key={`step-${step}`}
-              entering={FadeInUp.springify().damping(24).stiffness(200)}
-              exiting={FadeOutUp}
-              style={{ flex: 1 }}
+            <ScrollView
+              contentContainerStyle={s.scroll}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
             >
-              {step === 1 && (
-                <AuthStep
-                  authMethod={authMethod}
-                  setAuthMethod={setAuthMethod}
-                  phone={phone}
-                  setPhone={setPhone}
-                  email={email}
-                  setEmail={setEmail}
-                  password={password}
-                  setPassword={setPassword}
-                  lang={lang}
-                  setUserId={setUserId}
-                  setStep={setStep}
-                  setName={setName}
-                />
-              )}
-              {step === 2 && (
-                <OtpStep
-                  otp={otp}
-                  setOtp={setOtp}
-                  lang={lang}
-                  contact={authMethod === 'email' ? email : phone}
-                  onResend={() => {
-                    if (authMethod === 'email') {
-                      signInWithEmail(email);
-                    } else {
-                      signInWithPhone(phone);
-                    }
-                  }}
-                />
-              )}
-              {step === 3 && <RoleStep t={t.role} role={role} setRole={setRole} />}
-              {step === 4 && (
-                <ProfileStep
-                  t={t.profile}
-                  name={name}
-                  setName={setName}
-                  region={region}
-                  setRegion={setRegion}
-                  crops={crops}
-                  toggleCrop={toggleCrop}
-                  acres={acres}
-                  setAcres={setAcres}
-                  activity={activity}
-                  setActivity={setActivity}
-                  hasLivestock={hasLivestock}
-                  setHasLivestock={setHasLivestock}
-                  hasIrrigation={hasIrrigation}
-                  setHasIrrigation={setHasIrrigation}
-                />
-              )}
-              {step === 5 && (
-                <VerificationStep
-                  lang={lang}
-                  idType={idType}
-                  setIdType={setIdType}
-                  nida={nida}
-                  setNida={setNida}
-                  license={license}
-                  setLicense={setLicense}
-                  tin={tin}
-                  setTin={setTin}
-                />
-              )}
-              {step === 6 && (
-                <DoneStep t={t.done} name={name || 'Mkulima'} role={role} lang={lang} />
-              )}
-            </Animated.View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+              <Animated.View
+                key={`step-${step}`}
+                entering={FadeInUp.springify().damping(24).stiffness(200)}
+                exiting={FadeOutUp}
+                style={{ flex: 1 }}
+              >
+                {step === 1 && (
+                  <AuthStep
+                    authMethod={authMethod}
+                    setAuthMethod={setAuthMethod}
+                    phone={phone}
+                    setPhone={setPhone}
+                    email={email}
+                    setEmail={setEmail}
+                    password={password}
+                    setPassword={setPassword}
+                    lang={lang}
+                    setUserId={setUserId}
+                    setStep={setStep}
+                    setName={setName}
+                  />
+                )}
+                {step === 2 && (
+                  <OtpStep
+                    otp={otp}
+                    setOtp={setOtp}
+                    lang={lang}
+                    contact={authMethod === 'email' ? email : phone}
+                    onResend={() => {
+                      if (authMethod === 'email') {
+                        signInWithEmail(email);
+                      } else {
+                        signInWithPhone(phone);
+                      }
+                    }}
+                  />
+                )}
+                {step === 3 && <RoleStep t={t.role} role={role} setRole={setRole} />}
+                {step === 4 && (
+                  <ProfileStep
+                    t={t.profile}
+                    name={name}
+                    setName={setName}
+                    region={region}
+                    setRegion={setRegion}
+                    crops={crops}
+                    toggleCrop={toggleCrop}
+                    acres={acres}
+                    setAcres={setAcres}
+                    activity={activity}
+                    setActivity={setActivity}
+                    hasLivestock={hasLivestock}
+                    setHasLivestock={setHasLivestock}
+                    hasIrrigation={hasIrrigation}
+                    setHasIrrigation={setHasIrrigation}
+                  />
+                )}
+                {step === 5 && (
+                  <VerificationStep
+                    lang={lang}
+                    idType={idType}
+                    setIdType={setIdType}
+                    nida={nida}
+                    setNida={setNida}
+                    license={license}
+                    setLicense={setLicense}
+                    tin={tin}
+                    setTin={setTin}
+                  />
+                )}
+                {step === 6 && (
+                  <DoneStep t={t.done} name={name || 'Mkulima'} role={role} lang={lang} />
+                )}
+              </Animated.View>
+            </ScrollView>
+          </KeyboardAvoidingView>
 
-        {/* ── Footer CTA ── */}
-        <View style={s.footer}>
-          <TouchableOpacity
-            onPress={step === 6 ? finish : next}
-            disabled={!canContinue || loading || finishing}
-            activeOpacity={0.88}
-            style={[s.ctaWrap, (!canContinue || loading || finishing) && { opacity: 0.38 }]}
-            accessibilityRole="button"
-            accessibilityLabel={loading || finishing ? 'Loading' : step === 6 ? t.done.cta : t.next}
-            accessibilityState={{ disabled: !canContinue || loading || finishing }}
-          >
-            <LinearGradient
-              colors={['#0a3d18', '#163f20']}
-              style={s.ctaGrad}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
+          {/* ── Footer CTA ── */}
+          <View style={s.footer}>
+            <TouchableOpacity
+              onPress={step === 6 ? finish : next}
+              disabled={!canContinue || loading || finishing}
+              activeOpacity={0.88}
+              style={[s.ctaWrap, (!canContinue || loading || finishing) && { opacity: 0.38 }]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                loading || finishing ? 'Loading' : step === 6 ? t.done.cta : t.next
+              }
+              accessibilityState={{ disabled: !canContinue || loading || finishing }}
             >
-              <Text style={s.ctaText}>
-                {loading ? 'Subiri...' : step === 6 ? t.done.cta : t.next}
-              </Text>
-              <View style={s.ctaArrow}>
-                <ChevronRight size={18} color="#0a3d18" strokeWidth={2.5} />
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
+              <LinearGradient
+                colors={['#0a3d18', '#163f20']}
+                style={s.ctaGrad}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+              >
+                <Text style={s.ctaText}>
+                  {loading ? 'Subiri...' : step === 6 ? t.done.cta : t.next}
+                </Text>
+                <View style={s.ctaArrow}>
+                  <ChevronRight size={18} color="#0a3d18" strokeWidth={2.5} />
+                </View>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -758,14 +760,14 @@ function AuthStep({
   email,
   setEmail,
   lang,
-  setUserId,
-  setStep,
-  setName,
+  setUserId: _setUserId,
+  setStep: _setStep,
+  setName: _setName,
 }: any) {
   const { colors, isDark } = useTheme();
   const s = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
-  const isSupabaseConfigured = Boolean(
+  const _isSupabaseConfigured = Boolean(
     process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
   );
 

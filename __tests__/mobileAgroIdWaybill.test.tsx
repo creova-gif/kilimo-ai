@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor as _waitFor } from '@testing-library/react-native';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -77,9 +77,30 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
         farmer_id: 'FARM-FRAUD-003',
         deliveries: [
           // 4kg tare on standard 1.5kg container (>10% anomaly rate)
-          { delivery_id: 'del-01', timestamp: Date.now() - 86400000, net_kg: 200, tare_kg: 4.0, standard_tare_kg: 1.5, grade: 'A' },
-          { delivery_id: 'del-02', timestamp: Date.now() - 172800000, net_kg: 220, tare_kg: 4.5, standard_tare_kg: 1.5, grade: 'A' },
-          { delivery_id: 'del-03', timestamp: Date.now() - 259200000, net_kg: 210, tare_kg: 3.8, standard_tare_kg: 1.5, grade: 'A' },
+          {
+            delivery_id: 'del-01',
+            timestamp: Date.now() - 86400000,
+            net_kg: 200,
+            tare_kg: 4.0,
+            standard_tare_kg: 1.5,
+            grade: 'A',
+          },
+          {
+            delivery_id: 'del-02',
+            timestamp: Date.now() - 172800000,
+            net_kg: 220,
+            tare_kg: 4.5,
+            standard_tare_kg: 1.5,
+            grade: 'A',
+          },
+          {
+            delivery_id: 'del-03',
+            timestamp: Date.now() - 259200000,
+            net_kg: 210,
+            tare_kg: 3.8,
+            standard_tare_kg: 1.5,
+            grade: 'A',
+          },
         ],
         farm_capital: {
           verified_parcel: true,
@@ -163,10 +184,7 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
     it('triggers onPressVerifyWaybill when the action button is pressed', () => {
       const onVerifyMock = jest.fn();
       const { getByTestId } = render(
-        <AgroIdPassportCard
-          farmerId="FARM-TEST-005"
-          onPressVerifyWaybill={onVerifyMock}
-        />
+        <AgroIdPassportCard farmerId="FARM-TEST-005" onPressVerifyWaybill={onVerifyMock} />
       );
 
       const verifyBtn = getByTestId('agroid-inspect-waybill-btn');
@@ -175,9 +193,11 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
     });
 
     it('opens check-in QR modal when QR button is pressed', () => {
-      const { getByTestId, getByText, queryByTestId } = render(
-        <AgroIdPassportCard farmerId="FARM-TEST-006" language="en" />
-      );
+      const {
+        getByTestId,
+        getByText,
+        queryByTestId: _queryByTestId,
+      } = render(<AgroIdPassportCard farmerId="FARM-TEST-006" language="en" />);
 
       const qrBtn = getByTestId('agroid-qr-checkin-btn');
       fireEvent.press(qrBtn);

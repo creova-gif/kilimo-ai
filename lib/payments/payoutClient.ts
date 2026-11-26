@@ -41,7 +41,12 @@ export async function dispatchPayout(request: {
   });
 
   if (error) {
-    return { ok: false, dispatched: false, simulated: false, error: error.message ?? 'invoke_failed' };
+    return {
+      ok: false,
+      dispatched: false,
+      simulated: false,
+      error: error.message ?? 'invoke_failed',
+    };
   }
   const payload = data as {
     record?: PayoutDispatchResult['record'];
@@ -52,7 +57,12 @@ export async function dispatchPayout(request: {
   } | null;
 
   if (!payload?.record) {
-    return { ok: false, dispatched: false, simulated: false, error: payload?.error ?? 'empty_response' };
+    return {
+      ok: false,
+      dispatched: false,
+      simulated: false,
+      error: payload?.error ?? 'empty_response',
+    };
   }
 
   return {

@@ -8,7 +8,15 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  StyleSheet as _StyleSheet,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { TicketCheck } from 'lucide-react-native';
@@ -48,15 +56,28 @@ export default function InviteScreen() {
       const messages: Record<string, [string, string]> = {
         not_authenticated: [
           sw ? 'Ingia kwanza kwenye akaunti yako' : 'Sign in to your account first',
-          sw ? 'Fungua Kilimo AI, ingia, kisha rudi hapa kukamilisha msimbo.' : 'Open Kilimo AI, sign in, then return here to redeem your code.',
+          sw
+            ? 'Fungua Kilimo AI, ingia, kisha rudi hapa kukamilisha msimbo.'
+            : 'Open Kilimo AI, sign in, then return here to redeem your code.',
         ],
         invalid_code: [
           sw ? 'Msimbo si sahihi' : 'Invalid code',
-          sw ? 'Angalia msimbo uliopewa na Kilimo kisha jaribu tena.' : 'Check the code Kilimo gave you and try again.',
+          sw
+            ? 'Angalia msimbo uliopewa na Kilimo kisha jaribu tena.'
+            : 'Check the code Kilimo gave you and try again.',
         ],
-        code_expired: [sw ? 'Msimbo umeisha muda' : 'Code expired', sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.'],
-        code_exhausted: [sw ? 'Msimbo umetumika vyote' : 'Code fully used', sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.'],
-        supabase_not_configured: [sw ? 'Muunganisho haupo' : 'Connection unavailable', sw ? 'Jaribu tena baadaye.' : 'Try again later.'],
+        code_expired: [
+          sw ? 'Msimbo umeisha muda' : 'Code expired',
+          sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.',
+        ],
+        code_exhausted: [
+          sw ? 'Msimbo umetumika vyote' : 'Code fully used',
+          sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.',
+        ],
+        supabase_not_configured: [
+          sw ? 'Muunganisho haupo' : 'Connection unavailable',
+          sw ? 'Jaribu tena baadaye.' : 'Try again later.',
+        ],
       };
       const [title, bodyMsg] = messages[code_err] ?? [
         sw ? 'Imeshindwa kukamilika' : 'Could not redeem',
@@ -73,7 +94,9 @@ export default function InviteScreen() {
     Alert.alert(
       sw ? 'Umejiunga!' : 'Welcome aboard!',
       data.organization?.name
-        ? (sw ? `Umeunganishwa na ${data.organization.name}.` : `You joined ${data.organization.name}.`)
+        ? sw
+          ? `Umeunganishwa na ${data.organization.name}.`
+          : `You joined ${data.organization.name}.`
         : sw
           ? 'Umeunganishwa na shirika lako.'
           : 'You joined your organization.',
@@ -85,13 +108,37 @@ export default function InviteScreen() {
     <PageScaffold title={sw ? 'Msimbo wa Mwaliko' : 'Invite Code'}>
       <View style={{ paddingHorizontal: 20, paddingTop: 24, gap: 16 }}>
         <View style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: 20,
+              backgroundColor: colors.primaryLight,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <TicketCheck size={30} color={colors.primary} />
           </View>
-          <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 18, color: colors.text, textAlign: 'center' }}>
+          <Text
+            style={{
+              fontFamily: 'Inter_700Bold',
+              fontSize: 18,
+              color: colors.text,
+              textAlign: 'center',
+            }}
+          >
             {sw ? 'Ulizo na msimbo wa mwaliko?' : 'Have an invite code?'}
           </Text>
-          <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 13, color: colors.textMute, textAlign: 'center', lineHeight: 19 }}>
+          <Text
+            style={{
+              fontFamily: 'Inter_400Regular',
+              fontSize: 13,
+              color: colors.textMute,
+              textAlign: 'center',
+              lineHeight: 19,
+            }}
+          >
             {sw
               ? 'Weka msimbo wa KIL- uliokupatia Kilimo ili ujiunge na shirika lako la Kilimo Ushirika.'
               : 'Enter the KIL- code Kilimo gave you to join your Kilimo Ushirika organization.'}
@@ -122,7 +169,14 @@ export default function InviteScreen() {
         />
 
         {error ? (
-          <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 12, color: '#ef4444', textAlign: 'center' }}>
+          <Text
+            style={{
+              fontFamily: 'Inter_500Medium',
+              fontSize: 12,
+              color: '#ef4444',
+              textAlign: 'center',
+            }}
+          >
             {error}
           </Text>
         ) : null}
@@ -149,7 +203,10 @@ export default function InviteScreen() {
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.back()} style={{ alignItems: 'center', paddingVertical: 8 }}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{ alignItems: 'center', paddingVertical: 8 }}
+        >
           <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.textMute }}>
             {sw ? 'Rudi nyuma' : 'Go back'}
           </Text>

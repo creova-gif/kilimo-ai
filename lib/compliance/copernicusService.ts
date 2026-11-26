@@ -403,11 +403,10 @@ export async function fetchCopernicusObservation(
       parcelId.toLowerCase().includes('non_compliant') ||
       parcelId.toLowerCase().includes('deforested');
     const isManualReview =
-      parcelId.toLowerCase().includes('review') ||
-      parcelId.toLowerCase().includes('anomaly');
+      parcelId.toLowerCase().includes('review') || parcelId.toLowerCase().includes('anomaly');
 
     const baselineCanopy = 75 + (b0 % 20); // 75.0% - 94.0%
-    const baselineNdvi = 0.70 + (b2 % 20) / 100; // 0.70 - 0.89
+    const baselineNdvi = 0.7 + (b2 % 20) / 100; // 0.70 - 0.89
 
     let currentCanopy: number;
     let currentNdvi: number;
@@ -447,8 +446,7 @@ export async function fetchCopernicusObservation(
 
   // Live cloud-delegated Statistical API request (Copernicus Sentinel Hub REST API)
   try {
-    const endpoint =
-      options?.endpointUrl ?? 'https://sh.dataspace.copernicus.eu/api/v1/statistics';
+    const endpoint = options?.endpointUrl ?? 'https://sh.dataspace.copernicus.eu/api/v1/statistics';
 
     // GeoJSON Polygon payload for Copernicus Statistics API
     // Note: Request asks strictly for statistical summaries (NDVI, Canopy index), NOT raster GeoTIFFs

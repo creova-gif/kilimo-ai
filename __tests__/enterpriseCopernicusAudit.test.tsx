@@ -123,9 +123,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
   // ───────────────────────────────────────────────────────────────────────────
   describe('Geometry & Area Calculations', () => {
     it('calculates polygon surface area in hectares accurately', () => {
-      const area = calculatePolygonAreaHectares(
-        mockCompliantLot.eudrLocation.polygonCoordinates!
-      );
+      const area = calculatePolygonAreaHectares(mockCompliantLot.eudrLocation.polygonCoordinates!);
       expect(area).toBeGreaterThan(0.5);
       expect(area).toBeLessThan(10.0);
     });
@@ -151,7 +149,9 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
       const xml = generateTracesNtXml(pkg);
       expect(xml).toContain('<TracesDDS xmlns="http://ec.europa.eu/tracesnt/eudr/v1">');
       expect(xml).toContain('<PlotId>KE-NYE-GAT-092</PlotId>');
-      expect(xml).toContain('<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>');
+      expect(xml).toContain(
+        '<CutOffDateCompliance>POST_2020_ZERO_DEFORESTATION_CONFIRMED</CutOffDateCompliance>'
+      );
     });
   });
 
@@ -161,11 +161,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
   describe('CopernicusEudrAuditModal — Geolocation & Polygon Overview', () => {
     it('renders modal with title, polygon ID, centroid, and vertices preview', () => {
       const { getByText, getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       // Header title
@@ -184,11 +180,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
       useKilimoStore.setState({ language: 'sw' });
 
       const { getByText } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       expect(getByText('Ukaguzi wa Satelaiti EUDR')).toBeTruthy();
@@ -203,11 +195,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
   describe('Multi-Temporal Canopy Evaluation', () => {
     it('displays EUDR COMPLIANT badge for plot with canopy loss <= 10%', () => {
       const { getByTestId, getByText } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       // Compliance badge
@@ -223,11 +211,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
 
     it('displays EUDR NON-COMPLIANT warning alert for plot with canopy loss > 10%', () => {
       const { getByTestId, getByText } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockNonCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockNonCompliantLot} />
       );
 
       // Warning alert badge
@@ -239,9 +223,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
       expect(getByTestId('canopy-delta-pct').props.children).toBe('-18.5%');
 
       // Reason mentions threshold violation
-      expect(
-        getByText(/exceeds statutory EUDR threshold of 10.0%/i)
-      ).toBeTruthy();
+      expect(getByText(/exceeds statutory EUDR threshold of 10.0%/i)).toBeTruthy();
     });
   });
 
@@ -251,11 +233,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
   describe('Cryptographic Provenance', () => {
     it('renders 64-character SHA-256 tamper-evident hash and authority metadata', () => {
       const { getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       const hashText = getByTestId('sha256-hash-value').props.children;
@@ -269,11 +247,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
 
     it('handles copy hash button press', () => {
       const { getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       const copyBtn = getByTestId('copy-hash-btn');
@@ -307,11 +281,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
       const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
 
       const { getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       const exportBtn = getByTestId('export-traces-xml-btn');
@@ -331,11 +301,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
       const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
 
       const { getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={jest.fn()}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={jest.fn()} lot={mockCompliantLot} />
       );
 
       const shareBtn = getByTestId('share-audit-package-btn');
@@ -354,11 +320,7 @@ describe('Copernicus EUDR Deforestation Radar UI Suite', () => {
     it('calls onClose when close button is pressed', () => {
       const mockClose = jest.fn();
       const { getByTestId } = render(
-        <CopernicusEudrAuditModal
-          visible={true}
-          onClose={mockClose}
-          lot={mockCompliantLot}
-        />
+        <CopernicusEudrAuditModal visible={true} onClose={mockClose} lot={mockCompliantLot} />
       );
 
       const closeBtn = getByTestId('close-modal-btn');

@@ -97,7 +97,10 @@ export class MobileMoneyGateway {
   /**
    * Normalizes regional telephone numbers to international E.164 MSISDN format without leading +.
    */
-  public normalizePhoneNumber(phone: string, defaultCountry: 'KE' | 'TZ' | 'UG' | 'GH' | 'NG' = 'KE'): string {
+  public normalizePhoneNumber(
+    phone: string,
+    defaultCountry: 'KE' | 'TZ' | 'UG' | 'GH' | 'NG' = 'KE'
+  ): string {
     const cleaned = phone.replace(/[\s\-()+]/g, '');
 
     // Kenya (+254)
@@ -105,7 +108,11 @@ export class MobileMoneyGateway {
     if (cleaned.startsWith('0') && cleaned.length === 10 && defaultCountry === 'KE') {
       return `254${cleaned.substring(1)}`;
     }
-    if ((cleaned.startsWith('7') || cleaned.startsWith('1')) && cleaned.length === 9 && defaultCountry === 'KE') {
+    if (
+      (cleaned.startsWith('7') || cleaned.startsWith('1')) &&
+      cleaned.length === 9 &&
+      defaultCountry === 'KE'
+    ) {
       return `254${cleaned}`;
     }
 
@@ -248,7 +255,10 @@ export class MobileMoneyGateway {
     // Circuit Breaker Evaluation
     const cb = this.getCircuitBreaker(request.coopId);
     if (cb.tripped) {
-      return { success: false, error: 'CIRCUIT_BREAKER_TRIPPED: Daily limit exceeded or manual lock' };
+      return {
+        success: false,
+        error: 'CIRCUIT_BREAKER_TRIPPED: Daily limit exceeded or manual lock',
+      };
     }
     if (request.amount > cb.maxSingleTransaction) {
       return {
@@ -326,7 +336,11 @@ export class MobileMoneyGateway {
    * Cryptographically validates inbound provider webhook callback signatures.
    */
   public verifyWebhookSignature(payloadRaw: string, signatureHex: string): boolean {
-    const hmacBytes = hmac(sha256, Buffer.from(this._webhookSecret, 'utf8'), Buffer.from(payloadRaw, 'utf8'));
+    const hmacBytes = hmac(
+      sha256,
+      Buffer.from(this._webhookSecret, 'utf8'),
+      Buffer.from(payloadRaw, 'utf8')
+    );
     const expected = Buffer.from(hmacBytes).toString('hex');
     return expected.toLowerCase() === signatureHex.toLowerCase();
   }
@@ -419,4 +433,3 @@ export class MobileMoneyGateway {
 }
 
 export const defaultMobileMoneyGateway = new MobileMoneyGateway();
-

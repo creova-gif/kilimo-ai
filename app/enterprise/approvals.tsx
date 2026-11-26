@@ -11,7 +11,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform as _Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   ChevronLeft,
@@ -52,7 +52,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 export default function ApprovalsScreen() {
   const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
   const approvals = useApprovalsStore((s) => s.approvals);
   const hydrated = useApprovalsStore((s) => s.hydrated);
 
@@ -80,13 +80,16 @@ export default function ApprovalsScreen() {
     const Icon = meta.icon;
     const isPending = a.status === 'pending';
     const borderColor = isPending
-      ? colors.warning ?? '#D9A441'
+      ? (colors.warning ?? '#D9A441')
       : a.status === 'approved'
-        ? colors.success ?? '#22c55e'
-        : colors.error ?? '#ef4444';
+        ? (colors.success ?? '#22c55e')
+        : (colors.error ?? '#ef4444');
 
     return (
-      <GlassCard key={a.id} style={[styles.card, { borderLeftColor: borderColor, borderLeftWidth: 4 }]}>
+      <GlassCard
+        key={a.id}
+        style={[styles.card, { borderLeftColor: borderColor, borderLeftWidth: 4 }]}
+      >
         <View style={styles.cardHeader}>
           <View style={[styles.kindIcon, { backgroundColor: colors.primaryLight }]}>
             <Icon size={16} color={colors.primary} />
@@ -116,7 +119,7 @@ export default function ApprovalsScreen() {
                 styles.statusText,
                 {
                   color: isPending
-                    ? colors.warning ?? '#B45309'
+                    ? (colors.warning ?? '#B45309')
                     : a.status === 'approved'
                       ? '#166534'
                       : '#991B1B',
@@ -149,13 +152,19 @@ export default function ApprovalsScreen() {
               <Text style={styles.actionBtnText}>Approve</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.actionBtn, styles.declineBtn, { borderColor: colors.error ?? '#ef4444' }]}
+              style={[
+                styles.actionBtn,
+                styles.declineBtn,
+                { borderColor: colors.error ?? '#ef4444' },
+              ]}
               onPress={() => handleDecide(a, 'declined')}
               accessibilityRole="button"
               accessibilityLabel={`Decline ${a.title}`}
             >
               <X size={15} color={colors.error ?? '#ef4444'} />
-              <Text style={[styles.actionBtnText, { color: colors.error ?? '#ef4444' }]}>Decline</Text>
+              <Text style={[styles.actionBtnText, { color: colors.error ?? '#ef4444' }]}>
+                Decline
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -182,9 +191,7 @@ export default function ApprovalsScreen() {
         {!hydrated && approvals.length === 0 ? (
           <GlassCard style={styles.emptyCard}>
             <ClipboardCheck size={28} color={colors.textMute} />
-            <Text style={[styles.emptyText, { color: colors.textMute }]}>
-              Loading approvals…
-            </Text>
+            <Text style={[styles.emptyText, { color: colors.textMute }]}>Loading approvals…</Text>
           </GlassCard>
         ) : pending.length === 0 && decided.length === 0 ? (
           <GlassCard style={styles.emptyCard}>
@@ -203,7 +210,9 @@ export default function ApprovalsScreen() {
             )}
             {decided.length > 0 && (
               <>
-                <Text style={[styles.sectionLabel, { color: colors.textMute, marginTop: 16 }]}>DECIDED</Text>
+                <Text style={[styles.sectionLabel, { color: colors.textMute, marginTop: 16 }]}>
+                  DECIDED
+                </Text>
                 {decided.map(renderItem)}
               </>
             )}

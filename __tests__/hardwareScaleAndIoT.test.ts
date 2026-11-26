@@ -325,8 +325,8 @@ describe('5. Heavy-Lift Hexacopter Precision Agriculture & Spraying', () => {
   test('calculates spraying swath width, coverage and required flow rate', () => {
     const swath = calculateSprayingSwath({
       targetRateLitersPerHa: 20, // 20 L/ha
-      flightSpeedMps: 5.0,       // 5 m/s (~18 km/h)
-      swathWidthMeters: 6.0,     // 6m boom swath
+      flightSpeedMps: 5.0, // 5 m/s (~18 km/h)
+      swathWidthMeters: 6.0, // 6m boom swath
     });
 
     // Coverage (ha/h) = (5.0 * 3.6 * 6.0) / 10 = 10.8 ha/h

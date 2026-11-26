@@ -21,7 +21,9 @@ const mockEqStatus = jest.fn(() => ({ order: mockOrder }));
 const mockEqOrg = jest.fn(() => ({ eq: mockEqStatus }));
 const mockSelectMembers = jest.fn(() => ({ eq: mockEqOrg }));
 const mockSelectOrgs = jest.fn(() => ({
-  eq: jest.fn(() => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }) })),
+  eq: jest.fn(() => ({
+    maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }),
+  })),
 }));
 
 jest.mock('../lib/supabase', () => ({
@@ -60,16 +62,19 @@ describe('memberSync', () => {
     useEnterpriseStore.setState({
       members: [{ ...REAL_MEMBER }],
       organizations: [
-        { id: 'org-coop-01', name: 'Othaya', code: 'COOP-OTHAYA', type: 'cooperative', country: 'KE', region: 'Nyeri' } as any,
+        {
+          id: 'org-coop-01',
+          name: 'Othaya',
+          code: 'COOP-OTHAYA',
+          type: 'cooperative',
+          country: 'KE',
+          region: 'Nyeri',
+        } as any,
       ],
       activeOrgId: 'org-coop-01',
     });
     useKilimoStore.setState({ syncQueue: [] });
   });
-
-  function queuedMemberItems() {
-    return useKilimoStore.getState().syncQueue.filter((i) => i.type === 'coop_member');
-  }
 
   it('pushes a real member upserted on (organization_id, member_number)', async () => {
     await pushCoopMember('MBR-9001');
@@ -83,7 +88,9 @@ describe('memberSync', () => {
 
   it('never pushes sample members', async () => {
     useEnterpriseStore.setState({
-      members: [{ ...REAL_MEMBER, memberNumber: 'MBR-1042', isSample: true, organizationId: 'org-coop-01' }],
+      members: [
+        { ...REAL_MEMBER, memberNumber: 'MBR-1042', isSample: true, organizationId: 'org-coop-01' },
+      ],
     });
     await pushCoopMember('MBR-1042');
     expect(mockUpsert).not.toHaveBeenCalled();
@@ -129,7 +136,14 @@ describe('memberSync retry queue', () => {
     useEnterpriseStore.setState({
       members: [{ ...REAL_MEMBER }],
       organizations: [
-        { id: 'org-coop-01', name: 'Othaya', code: 'COOP-OTHAYA', type: 'cooperative', country: 'KE', region: 'Nyeri' } as any,
+        {
+          id: 'org-coop-01',
+          name: 'Othaya',
+          code: 'COOP-OTHAYA',
+          type: 'cooperative',
+          country: 'KE',
+          region: 'Nyeri',
+        } as any,
       ],
       activeOrgId: 'org-coop-01',
     });
@@ -161,9 +175,11 @@ describe('memberSync retry queue', () => {
     const ok = await pushCoopMember('MBR-9001');
     expect(ok).toBe(false);
     expect(
-      useKilimoStore.getState().syncQueue.some(
-        (i) => i.type === 'coop_member' && (i.payload as any).memberNumber === 'MBR-9001'
-      )
+      useKilimoStore
+        .getState()
+        .syncQueue.some(
+          (i) => i.type === 'coop_member' && (i.payload as any).memberNumber === 'MBR-9001'
+        )
     ).toBe(true);
   });
 });

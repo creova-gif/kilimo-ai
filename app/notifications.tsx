@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
-  Platform,
+  Platform as _Platform,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';

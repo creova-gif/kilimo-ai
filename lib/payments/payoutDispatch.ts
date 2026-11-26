@@ -63,7 +63,11 @@ export async function dispatchApprovedPayoutBatch(batchId: string): Promise<void
   }
 
   const nextStatus =
-    failed > 0 ? 'failed' : simulated > 0 || dispatched < deliveries.length ? 'pending' : 'disbursed';
+    failed > 0
+      ? 'failed'
+      : simulated > 0 || dispatched < deliveries.length
+        ? 'pending'
+        : 'disbursed';
 
   useEnterpriseStore
     .getState()
@@ -96,9 +100,7 @@ export async function refreshPayoutBatchStatus(batchId: string): Promise<void> {
   });
   if (!ok) return;
 
-  const batchPayments = records.filter(
-    (r) => r?.metadata?.batchId === batchId
-  );
+  const batchPayments = records.filter((r) => r?.metadata?.batchId === batchId);
   if (batchPayments.length === 0) return;
 
   const statuses = batchPayments.map((r) => String(r?.status ?? ''));
@@ -113,7 +115,7 @@ export async function refreshPayoutBatchStatus(batchId: string): Promise<void> {
     .markPayoutBatchStatus(
       batch.id,
       nextStatus,
-      nextStatus === 'disbursed' ? batch.disbursedAt ?? new Date().toISOString() : undefined
+      nextStatus === 'disbursed' ? (batch.disbursedAt ?? new Date().toISOString()) : undefined
     );
 }
 

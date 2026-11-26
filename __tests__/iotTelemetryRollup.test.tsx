@@ -12,7 +12,7 @@
  */
 
 import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { render, fireEvent, act as _act } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -53,7 +53,9 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
       );
 
       expect(getByTestId('iot-rollup-card')).toBeTruthy();
-      expect(getByTestId('iot-rollup-header-title').props.children).toContain('LoRaWAN 15-Min Telemetry Rollup');
+      expect(getByTestId('iot-rollup-header-title').props.children).toContain(
+        'LoRaWAN 15-Min Telemetry Rollup'
+      );
       expect(getByText(/Block A · North Drip Soil Probe/i)).toBeTruthy();
       expect(getByText(/DRAGINO-LSE01-01/i)).toBeTruthy();
       expect(getByText('ChirpStack v4')).toBeTruthy();
@@ -61,10 +63,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
 
     it('renders sequential 15-minute time buckets (:00, :15, :30, :45) with moisture, temperature and EC', () => {
       const { getByTestId } = render(
-        <IotTelemetryRollupCard
-          deviceId="DRAGINO-LSE01-01"
-          language="en"
-        />
+        <IotTelemetryRollupCard deviceId="DRAGINO-LSE01-01" language="en" />
       );
 
       // Verify all 4 time bucket items are present
@@ -89,9 +88,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Sensor Model Selection', () => {
     it('allows toggling between Dragino LSE01 and Milesight EM500 with haptics', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
       const draginoBtn = getByTestId('sensor-model-selector-dragino');
       const milesightBtn = getByTestId('sensor-model-selector-milesight');
@@ -118,9 +115,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Bandwidth Optimization Metric', () => {
     it('displays 2G/3G low-data badge and >90% bandwidth reduction efficiency', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
       expect(getByTestId('bandwidth-efficiency-badge')).toBeTruthy();
       expect(getByText('2G/3G Low-Data')).toBeTruthy();
@@ -138,9 +133,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Agronomic Anomaly Detection Banners', () => {
     it('displays optimal status when initial telemetry is within safe thresholds', () => {
-      const { getByTestId, queryByTestId } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, queryByTestId } = render(<IotTelemetryRollupCard language="en" />);
 
       expect(getByTestId('anomaly-status-optimal')).toBeTruthy();
       expect(queryByTestId('anomaly-alert-wilting-point')).toBeNull();
@@ -170,9 +163,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
     });
 
     it('triggers WARNING Soil Salinity Hazard alert (>2.0 dS/m EC)', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
       // Select High Salinity scenario
       const salinityChip = getByTestId('scenario-chip-high_salinity');
@@ -188,9 +179,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
     });
 
     it('triggers WARNING Low Battery alert (<2.8V)', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
       // Select Low Battery scenario
       const batteryChip = getByTestId('scenario-chip-battery_low');
@@ -206,9 +195,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
     });
 
     it('triggers WARNING Heat Stress alert (>35°C)', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
       // Select Heat Stress scenario
       const heatChip = getByTestId('scenario-chip-heat_stress');
@@ -232,10 +219,7 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
       const onSimulateMock = jest.fn();
 
       const { getByTestId } = render(
-        <IotTelemetryRollupCard
-          language="en"
-          onSimulateUplink={onSimulateMock}
-        />
+        <IotTelemetryRollupCard language="en" onSimulateUplink={onSimulateMock} />
       );
 
       const simulateBtn = getByTestId('simulate-uplink-btn');
@@ -251,11 +235,11 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
   // ──────────────────────────────────────────────────────────────────────────
   describe('Bilingual Support', () => {
     it('renders Swahili translations when language is "sw"', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="sw" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="sw" />);
 
-      expect(getByTestId('iot-rollup-header-title').props.children).toContain('Mkusanyiko wa Takwimu za IoT');
+      expect(getByTestId('iot-rollup-header-title').props.children).toContain(
+        'Mkusanyiko wa Takwimu za IoT'
+      );
       expect(getByText(/Bandwidth Optimized \(Inapunguza Data kwa 90%\)/i)).toBeTruthy();
       expect(getByText(/MIKUSANYIKO YA DAKIKA 15/i)).toBeTruthy();
       expect(getByTestId('simulate-uplink-btn')).toBeTruthy();
@@ -263,11 +247,11 @@ describe('IoT Telemetry Rollup & Agronomic Anomaly Suite', () => {
     });
 
     it('renders English translations when language is "en"', () => {
-      const { getByTestId, getByText } = render(
-        <IotTelemetryRollupCard language="en" />
-      );
+      const { getByTestId, getByText } = render(<IotTelemetryRollupCard language="en" />);
 
-      expect(getByTestId('iot-rollup-header-title').props.children).toBe('LoRaWAN 15-Min Telemetry Rollup');
+      expect(getByTestId('iot-rollup-header-title').props.children).toBe(
+        'LoRaWAN 15-Min Telemetry Rollup'
+      );
       expect(getByText(/Bandwidth Optimized \(>90% Cellular Data Reduction\)/i)).toBeTruthy();
       expect(getByText(/15-MINUTE TELEMETRY TIME BUCKETS/i)).toBeTruthy();
       expect(getByText(/Simulate LoRaWAN Sensor Uplink/i)).toBeTruthy();

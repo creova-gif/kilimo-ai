@@ -461,11 +461,11 @@ export const INITIAL_LOTS: SourcedLot[] = [
       centroidLatitude: -0.5528,
       centroidLongitude: 36.9453,
       polygonCoordinates: [
-        [-0.5520, 36.9445],
+        [-0.552, 36.9445],
         [-0.5522, 36.9462],
-        [-0.5535, 36.9460],
+        [-0.5535, 36.946],
         [-0.5532, 36.9442],
-        [-0.5520, 36.9445],
+        [-0.552, 36.9445],
       ],
       verifiedDeforestationFree: true,
       assessmentDate: '2026-03-15',
@@ -498,7 +498,7 @@ export const INITIAL_LOTS: SourcedLot[] = [
       polygonCoordinates: [
         [-0.4975, 37.2135],
         [-0.4978, 37.2152],
-        [-0.4988, 37.2150],
+        [-0.4988, 37.215],
         [-0.4985, 37.2132],
         [-0.4975, 37.2135],
       ],
@@ -841,11 +841,7 @@ interface EnterpriseState {
    * list and switch the active org/role to the caller's membership org.
    * Seed/demo orgs are preserved so unauthenticated demo flows keep working.
    */
-  applyServerOrgs: (
-    orgs: EnterpriseOrg[],
-    activeOrgId: string,
-    role: StaffRole
-  ) => void;
+  applyServerOrgs: (orgs: EnterpriseOrg[], activeOrgId: string, role: StaffRole) => void;
 
   recordDelivery: (data: {
     memberNumber: string;
@@ -871,10 +867,7 @@ interface EnterpriseState {
     >
   ) => SourcedLot;
   updateLotStatus: (lotId: string, status: LotStatus) => void;
-  recordEudrAssessment: (
-    lotId: string,
-    assessment: Partial<EudrLocation>
-  ) => void;
+  recordEudrAssessment: (lotId: string, assessment: Partial<EudrLocation>) => void;
   /** Record a compliance officer's child-labor-free attestation on a lot. */
   attestChildLaborClear: (lotId: string) => void;
 
@@ -1054,9 +1047,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         const now = new Date().toISOString();
         set((state) => ({
           members: state.members.map((m) =>
-            m.memberNumber === memberNumber && !m.eudrConsentAt
-              ? { ...m, eudrConsentAt: now }
-              : m
+            m.memberNumber === memberNumber && !m.eudrConsentAt ? { ...m, eudrConsentAt: now } : m
           ),
         }));
       },
@@ -1087,9 +1078,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
 
         const eudrLocation: EudrLocation = {
           ...data.eudrLocation,
-          polygonCoordinates: hasPolygon
-            ? data.eudrLocation.polygonCoordinates
-            : undefined,
+          polygonCoordinates: hasPolygon ? data.eudrLocation.polygonCoordinates : undefined,
         };
 
         const newLot: SourcedLot = {
@@ -1240,7 +1229,8 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         // Idempotency check: if an identical idempotency key was previously executed, return existing
         if (customIdempotencyKey) {
           const existing = existingBatches.find(
-            (b) => b.idempotencyHash === customIdempotencyKey || b.batchCode === customIdempotencyKey
+            (b) =>
+              b.idempotencyHash === customIdempotencyKey || b.batchCode === customIdempotencyKey
           );
           if (existing) {
             return existing;
@@ -1250,12 +1240,16 @@ export const useEnterpriseStore = create<EnterpriseState>()(
         const now = new Date().toISOString();
         const yyyymmdd = now.slice(0, 10).replace(/-/g, '');
         // 4 uppercase alphanumeric characters: e.g. 94A1
-        const randomHex = Math.floor(0x1000 + Math.random() * 0xefff).toString(16).toUpperCase();
+        const randomHex = Math.floor(0x1000 + Math.random() * 0xefff)
+          .toString(16)
+          .toUpperCase();
         const batchCode = `PAYOUT-${yyyymmdd}-${randomHex}`;
         const id = `batch-${Date.now()}`;
         const idempotencyHash =
           customIdempotencyKey ||
-          generateReceiptChecksum(`PAYOUT_BATCH:${targetOrg}:${summary.totalAdvanceLiabilityKes}:${batchCode}`);
+          generateReceiptChecksum(
+            `PAYOUT_BATCH:${targetOrg}:${summary.totalAdvanceLiabilityKes}:${batchCode}`
+          );
 
         // This records a payout *instruction*, not a disbursement: no
         // mobile-money provider is called here, so the batch stays
@@ -1284,7 +1278,8 @@ export const useEnterpriseStore = create<EnterpriseState>()(
               ? {
                   ...b,
                   status,
-                  disbursedAt: status === 'disbursed' ? disbursedAt ?? b.disbursedAt : b.disbursedAt,
+                  disbursedAt:
+                    status === 'disbursed' ? (disbursedAt ?? b.disbursedAt) : b.disbursedAt,
                 }
               : b
           ),
@@ -1294,8 +1289,7 @@ export const useEnterpriseStore = create<EnterpriseState>()(
       generateEudrDiligenceStatement: (lotId: string): EudrDiligenceStatement => {
         const lot = get().lots.find((l) => l.id === lotId) || get().lots[0];
         const org =
-          get().organizations.find((o) => o.id === lot.exporterOrgId) ||
-          get().organizations[0];
+          get().organizations.find((o) => o.id === lot.exporterOrgId) || get().organizations[0];
 
         const defaultPolygon: [number, number][] = [
           [lot.eudrLocation.centroidLatitude + 0.001, lot.eudrLocation.centroidLongitude - 0.001],
@@ -1473,8 +1467,7 @@ ${polygonPoints}
       generateTracesNtSubmissionXml: (lotId, operatorEori) => {
         const lot = get().lots.find((l) => l.id === lotId) || get().lots[0];
         const org =
-          get().organizations.find((o) => o.id === lot.exporterOrgId) ||
-          get().organizations[0];
+          get().organizations.find((o) => o.id === lot.exporterOrgId) || get().organizations[0];
 
         // No synthetic polygon: lots without captured boundary
         // coordinates produce an empty polygon, which the TRACES-NT
@@ -1549,7 +1542,8 @@ ${polygonPoints}
           const first = polygon[0];
           const last = polygon[polygon.length - 1];
           const isClosed =
-            polygon.length >= 2 && Math.hypot(first.lat - last.lat, first.lon - last.lon) <= 0.00001;
+            polygon.length >= 2 &&
+            Math.hypot(first.lat - last.lat, first.lon - last.lon) <= 0.00001;
           const message = err instanceof Error ? err.message : String(err);
           return {
             isValid: false,
@@ -1663,7 +1657,7 @@ ${polygonPoints}
           machine.passInspection(contract.agreed_grade);
         }
 
-        const { contract: releaseApproved, instruction } = machine.authorizeRelease(
+        const { contract: _releaseApproved, instruction } = machine.authorizeRelease(
           beneficiaryAccount,
           beneficiaryName
         );
@@ -1700,10 +1694,7 @@ ${polygonPoints}
 
       addSoilTelemetry: (telemetry) => {
         set((state) => ({
-          soilTelemetry: [
-            telemetry,
-            ...state.soilTelemetry.filter((s) => s.id !== telemetry.id),
-          ],
+          soilTelemetry: [telemetry, ...state.soilTelemetry.filter((s) => s.id !== telemetry.id)],
         }));
       },
 
@@ -1729,9 +1720,7 @@ ${polygonPoints}
         const org = get().organizations.find((o) => o.id === targetOrgId);
         const coopName = org?.name || 'Othaya Farmers Cooperative Society';
 
-        const coopSoilRecords = get().soilTelemetry.filter(
-          (s) => s.coopOrgId === targetOrgId
-        );
+        const coopSoilRecords = get().soilTelemetry.filter((s) => s.coopOrgId === targetOrgId);
         const recordsToUse = coopSoilRecords.length > 0 ? coopSoilRecords : get().soilTelemetry;
 
         const totalMemberFarms = recordsToUse.length;
@@ -1754,7 +1743,10 @@ ${polygonPoints}
 
         // Agricultural Lime CaCO3 for acidic soils (pH < 5.3)
         const acidicRecords = recordsToUse.filter((r) => r.soilPh < 5.3);
-        const acidicHectares = acidicRecords.reduce((acc, r) => acc + (r.hectares || r.acreage * 0.4047), 0);
+        const acidicHectares = acidicRecords.reduce(
+          (acc, r) => acc + (r.hectares || r.acreage * 0.4047),
+          0
+        );
         const limeKg = Math.round(acidicHectares * 1200);
         const limeBags = Math.ceil(limeKg / 50);
         const limeWholesale = limeBags * 850;
@@ -1770,7 +1762,8 @@ ${polygonPoints}
           {
             type: 'DAP',
             name: 'DAP (18-46-0) High Phosphorus Basal Fertilizer',
-            purpose: 'Root establishment and early vegetative vigor for Arabica coffee and intercropped legumes.',
+            purpose:
+              'Root establishment and early vegetative vigor for Arabica coffee and intercropped legumes.',
             totalKgRequired: dapKg,
             bagCount50kg: dapBags,
             wholesalePricePerBagKes: 4800,
@@ -1796,7 +1789,8 @@ ${polygonPoints}
           {
             type: 'AGRICULTURAL_LIME',
             name: 'Agricultural Lime (CaCO₃ Calcium Carbonate)',
-            purpose: 'Acidity neutralizer for plots with pH < 5.3 to prevent aluminum toxicity and unlock fertilizer absorption.',
+            purpose:
+              'Acidity neutralizer for plots with pH < 5.3 to prevent aluminum toxicity and unlock fertilizer absorption.',
             totalKgRequired: limeKg,
             bagCount50kg: limeBags,
             wholesalePricePerBagKes: 850,

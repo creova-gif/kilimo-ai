@@ -3,7 +3,7 @@ import {
   IntakeReceiptData,
   ESC_POS_COMMANDS,
 } from '../lib/hardware/thermalPrinter';
-import { ResilientSyncWorker, SyncQueueItem } from '../lib/offline/syncWorker';
+import { ResilientSyncWorker, SyncQueueItem as _SyncQueueItem } from '../lib/offline/syncWorker';
 
 describe('Option A: Thermal Receipt Printer Driver & ESC/POS Simulator', () => {
   const mockReceipt: IntakeReceiptData = {
@@ -168,7 +168,10 @@ describe('Option B: Resilient Offline Synchronization Worker & Dead-Letter Queue
 
   test('moves item to DLQ after exceeding maxAttempts and allows DLQ retry re-queueing', async () => {
     const worker = new ResilientSyncWorker({ defaultMaxAttempts: 2, initialDelayMs: 10 });
-    worker.registerHandler('flaky_api', async () => ({ success: false, error: '503 Gateway Timeout' }));
+    worker.registerHandler('flaky_api', async () => ({
+      success: false,
+      error: '503 Gateway Timeout',
+    }));
 
     const item = worker.enqueue('flaky_api', { payload: 'xyz' });
 

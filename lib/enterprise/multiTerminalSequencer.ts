@@ -530,8 +530,7 @@ export function auditTerminalSequences(
   const stationSequences = new Map<string, number[]>();
 
   for (const item of tickets) {
-    const ticketStr =
-      typeof item === 'string' ? item : item.ticketNumber || item.id || '';
+    const ticketStr = typeof item === 'string' ? item : item.ticketNumber || item.id || '';
 
     if (!ticketStr) continue;
 

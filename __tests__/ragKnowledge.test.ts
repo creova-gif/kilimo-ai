@@ -27,8 +27,8 @@ describe('Agronomic RAG Knowledge Base Corpus', () => {
   });
 
   test('coffee entries contain critical Kenyan and Tanzanian guidelines', () => {
-    const coffeeItems = KNOWLEDGE_ITEMS.filter((item) =>
-      item.tags.includes('coffee') || item.tags.includes('kahawa')
+    const coffeeItems = KNOWLEDGE_ITEMS.filter(
+      (item) => item.tags.includes('coffee') || item.tags.includes('kahawa')
     );
     expect(coffeeItems.length).toBeGreaterThanOrEqual(3);
 

@@ -28,7 +28,12 @@ export interface Recommendation {
 interface Inputs {
   profile: FarmProfile | null;
   /** null when no sensor or demo data exists: vitals-based recs are skipped. */
-  vitals: { soilHealth: number; moisture: number; temperature: number; yieldEstimate: number } | null;
+  vitals: {
+    soilHealth: number;
+    moisture: number;
+    temperature: number;
+    yieldEstimate: number;
+  } | null;
   language: 'sw' | 'en';
 }
 
@@ -197,7 +202,10 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
       category: 'planning',
       severity: 'info',
       ...t.diversify(),
-      cta: { label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops', route: '/crop-planning' },
+      cta: {
+        label: language === 'sw' ? 'Angalia Mazao' : 'Explore Crops',
+        route: '/crop-planning',
+      },
     });
   }
   if (recs.length < 3) {

@@ -7,7 +7,7 @@
  *   Step 3: Mahali na Usafirishaji (Location & Fulfillment Options)
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect as _useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -28,7 +28,7 @@ import {
   MapPin,
   ArrowRight,
   ShieldCheck,
-  Calendar,
+  Calendar as _Calendar,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -66,7 +66,7 @@ export default function CreateSokoListingScreen() {
   const [minOrder, setMinOrder] = useState('1');
 
   const [location, setLocation] = useState('Kibaigwa, Dodoma');
-  const [harvestDate, setHarvestDate] = useState('Msimu Huu (Current)');
+  const [harvestDate, _setHarvestDate] = useState('Msimu Huu (Current)');
 
   const handleNext = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -74,7 +74,9 @@ export default function CreateSokoListingScreen() {
       if (!title.trim()) {
         Alert.alert(
           language === 'sw' ? 'Jina linahitajika' : 'Title required',
-          language === 'sw' ? 'Tafadhali weka jina la bidhaa/zao lako.' : 'Please enter a title for your listing.'
+          language === 'sw'
+            ? 'Tafadhali weka jina la bidhaa/zao lako.'
+            : 'Please enter a title for your listing.'
         );
         return;
       }
@@ -85,7 +87,9 @@ export default function CreateSokoListingScreen() {
       if (isNaN(qtyNum) || qtyNum <= 0 || isNaN(priceNum) || priceNum <= 0) {
         Alert.alert(
           language === 'sw' ? 'Nambari zisizo sahihi' : 'Invalid numbers',
-          language === 'sw' ? 'Tafadhali weka kiasi na bei sahihi kwa nambari.' : 'Please enter valid quantity and price numbers.'
+          language === 'sw'
+            ? 'Tafadhali weka kiasi na bei sahihi kwa nambari.'
+            : 'Please enter valid quantity and price numbers.'
         );
         return;
       }
@@ -135,8 +139,7 @@ export default function CreateSokoListingScreen() {
     );
   };
 
-  const calculatedTotal =
-    (parseFloat(quantity) || 0) * (parseFloat(pricePerUnit) || 0);
+  const calculatedTotal = (parseFloat(quantity) || 0) * (parseFloat(pricePerUnit) || 0);
 
   return (
     <PageScaffold
@@ -209,10 +212,7 @@ export default function CreateSokoListingScreen() {
                     >
                       <Icon size={16} color={active ? '#FFFFFF' : colors.textMute} />
                       <Text
-                        style={[
-                          styles.catPillText,
-                          { color: active ? '#FFFFFF' : colors.text },
-                        ]}
+                        style={[styles.catPillText, { color: active ? '#FFFFFF' : colors.text }]}
                       >
                         {c.labelSw}
                       </Text>
@@ -358,7 +358,8 @@ export default function CreateSokoListingScreen() {
               <Text style={[styles.label, { color: colors.textMute }]}>
                 {language === 'sw'
                   ? `Bei kwa kila ${selectedUnit.labelSw} (TSh)`
-                  : `Price per ${selectedUnit.labelEn} (TSh)`} *
+                  : `Price per ${selectedUnit.labelEn} (TSh)`}{' '}
+                *
               </Text>
               <TextInput
                 value={pricePerUnit}
@@ -382,7 +383,9 @@ export default function CreateSokoListingScreen() {
               {calculatedTotal > 0 && (
                 <GlassCard style={styles.totalPreviewCard}>
                   <Text style={[styles.totalLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Thamani ya Jumla (Gross Value):' : 'Estimated Gross Value:'}
+                    {language === 'sw'
+                      ? 'Thamani ya Jumla (Gross Value):'
+                      : 'Estimated Gross Value:'}
                   </Text>
                   <Text style={[styles.totalValue, { color: colors.primary }]}>
                     TSh {calculatedTotal.toLocaleString()}
@@ -401,9 +404,17 @@ export default function CreateSokoListingScreen() {
 
               {/* Location */}
               <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Mahali Mzigo Ulipo (Kituo/Kijiji)' : 'Pickup Location / Market'} *
+                {language === 'sw'
+                  ? 'Mahali Mzigo Ulipo (Kituo/Kijiji)'
+                  : 'Pickup Location / Market'}{' '}
+                *
               </Text>
-              <View style={[styles.inputWithIcon, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View
+                style={[
+                  styles.inputWithIcon,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+              >
                 <MapPin size={18} color={colors.primary} />
                 <TextInput
                   value={location}
@@ -488,8 +499,8 @@ export default function CreateSokoListingScreen() {
                   ? 'Weka Tangazo Sokoni'
                   : 'Publish Listing'
                 : language === 'sw'
-                ? 'Endelea'
-                : 'Continue'}
+                  ? 'Endelea'
+                  : 'Continue'}
             </Text>
             <ArrowRight size={18} color="#FFFFFF" />
           </TouchableOpacity>

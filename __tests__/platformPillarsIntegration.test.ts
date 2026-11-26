@@ -107,8 +107,12 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
     const primaryDealerId = 'SUP-TZ-ARU-001';
     const backupDealerId = 'SUP-TZ-MOS-002';
 
-    const primaryCatBefore = orchestrator.getCatalogue(primaryDealerId).find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
-    const backupCatBefore = orchestrator.getCatalogue(backupDealerId).find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
+    const primaryCatBefore = orchestrator
+      .getCatalogue(primaryDealerId)
+      .find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
+    const backupCatBefore = orchestrator
+      .getCatalogue(backupDealerId)
+      .find((c) => c.sku === 'YM-POWER-50KG-TZ')!;
     const initialPrimaryStock = primaryCatBefore.inStockQuantity;
     const initialBackupStock = backupCatBefore.inStockQuantity;
 
@@ -151,7 +155,9 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
     expect(fulfilled.po.status).toBe('FULFILLED');
 
     // Second TLA+ path: SKU only stocked by primary dealer (VET-DIP-1L-TZ) cancels and restores stock on 90m timeout
-    const vetItem = orchestrator.getCatalogue(primaryDealerId).find((c) => c.sku === 'VET-DIP-1L-TZ')!;
+    const vetItem = orchestrator
+      .getCatalogue(primaryDealerId)
+      .find((c) => c.sku === 'VET-DIP-1L-TZ')!;
     const initialVetStock = vetItem.inStockQuantity;
     const vetPo = orchestrator.createPurchaseOrder({
       buyerFarmerId: 'FARMER-ARUSHA-03',
@@ -226,7 +232,12 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
 
     useFarmDataStore
       .getState()
-      .fileClaim('p_jubilee', 'CHIRPS rainfall deficit breach (34.2mm < 50mm)', 1_500_000, 'PWPY-SETTLE-881');
+      .fileClaim(
+        'p_jubilee',
+        'CHIRPS rainfall deficit breach (34.2mm < 50mm)',
+        1_500_000,
+        'PWPY-SETTLE-881'
+      );
 
     const storedPolicy = useFarmDataStore.getState().insurance.find((p) => p.id === 'p_jubilee');
     expect(storedPolicy?.status).toBe('claimed');

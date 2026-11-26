@@ -9,30 +9,14 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Share,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  TrendingUp,
-  Share2,
-  Plus,
-  Minus,
-  Smartphone,
-} from 'lucide-react-native';
+import { TrendingUp, Share2, Plus, Minus, Smartphone } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import PageScaffold from '../../components/PageScaffold';
 import { VraPrescriptionCard } from '../../components/precision/VraPrescriptionCard';
-import {
-  CropVraType,
-  GridSample,
-} from '../../lib/precision/vraEngine';
+import { CropVraType, GridSample } from '../../lib/precision/vraEngine';
 
 export interface FieldBlockOption {
   id: string;
@@ -191,9 +175,7 @@ export default function PrecisionAgronomyScreen() {
     <PageScaffold
       title={sw ? 'Kilimo cha Usahihi (VRA)' : 'Precision Agronomy & VRA'}
       subtitle={
-        sw
-          ? 'Ugawaji wa Mbolea & Hali ya Chokaa'
-          : 'Variable Rate Nutrition & Lime Diagnostics'
+        sw ? 'Ugawaji wa Mbolea & Hali ya Chokaa' : 'Variable Rate Nutrition & Lime Diagnostics'
       }
       badge="VRA ENGINE v2.4"
     >
@@ -224,10 +206,7 @@ export default function PrecisionAgronomyScreen() {
                   setSelectedBlockId(block.id);
                 }}
                 activeOpacity={0.8}
-                style={[
-                  styles.blockChip,
-                  isSelected && styles.blockChipActive,
-                ]}
+                style={[styles.blockChip, isSelected && styles.blockChipActive]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={block.name}
@@ -240,10 +219,7 @@ export default function PrecisionAgronomyScreen() {
                     ]}
                   />
                   <Text
-                    style={[
-                      styles.blockCropBadge,
-                      { color: isSelected ? '#041C0B' : '#34d399' },
-                    ]}
+                    style={[styles.blockCropBadge, { color: isSelected ? '#041C0B' : '#34d399' }]}
                   >
                     {block.crop.toUpperCase()}
                   </Text>
@@ -278,7 +254,9 @@ export default function PrecisionAgronomyScreen() {
                 {sw ? 'LENGO LA MAVUNO (TARGET YIELD)' : 'TARGET YIELD GOAL'}
               </Text>
               <Text style={styles.yieldCardSub}>
-                {sw ? 'Rekebisha ili kukokotoa mahitaji ya mbolea' : 'Adjust target to modulate nutrient blends'}
+                {sw
+                  ? 'Rekebisha ili kukokotoa mahitaji ya mbolea'
+                  : 'Adjust target to modulate nutrient blends'}
               </Text>
             </View>
             <View style={styles.yieldIconBox}>

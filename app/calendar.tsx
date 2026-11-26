@@ -16,7 +16,7 @@ import {
 import Animated, {
   FadeInDown,
   FadeIn,
-  FadeInUp,
+  FadeInUp as _FadeInUp,
   SlideInUp,
   useSharedValue,
   useAnimatedStyle,
@@ -40,17 +40,17 @@ import {
   Target,
   BarChart3,
   Microscope,
-  ArrowRight,
+  ArrowRight as _ArrowRight,
   Send,
-  CheckCircle2,
+  CheckCircle2 as _CheckCircle2,
   Calendar,
-  Flag,
-  Clock,
+  Flag as _Flag,
+  Clock as _Clock,
   Trash2,
-  LayoutGrid,
-  MessageSquare,
-  AlertCircle,
-  RefreshCw,
+  LayoutGrid as _LayoutGrid,
+  MessageSquare as _MessageSquare,
+  AlertCircle as _AlertCircle,
+  RefreshCw as _RefreshCw,
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Theme';
@@ -448,7 +448,7 @@ export default function CalendarScreen() {
               (t.status === 'pending' || t.status === 'in_progress')
           );
           for (const t of todayPending) {
-            const { id, createdAt, syncedOffline, ...rest } = t;
+            const { id: _id, createdAt: _createdAt, syncedOffline: _syncedOffline, ...rest } = t;
             await cancelTask(t.id);
             await createTask({
               ...rest,

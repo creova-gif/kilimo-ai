@@ -190,12 +190,7 @@ export function calculateAgroIdScore(profile: FarmerCreditProfile): AgroIdScoreR
 
   // 6. Aggregate Total Score
   const rawSum =
-    300 +
-    deliveryScore +
-    tareHonestyScore +
-    farmCapitalScore +
-    repaymentScore -
-    penalties;
+    300 + deliveryScore + tareHonestyScore + farmCapitalScore + repaymentScore - penalties;
 
   const totalScore = Math.max(300, Math.min(850, rawSum));
 
@@ -240,7 +235,10 @@ export function calculateAgroIdScore(profile: FarmerCreditProfile): AgroIdScoreR
   };
 }
 
-export function getTierBadgeInfo(tier: CreditRatingTier, language: 'sw' | 'en' = 'en'): {
+export function getTierBadgeInfo(
+  tier: CreditRatingTier,
+  language: 'sw' | 'en' = 'en'
+): {
   label: string;
   sublabel: string;
   color: string;
@@ -310,10 +308,38 @@ export function getDefaultCreditProfile(
   return {
     farmer_id: farmerId,
     deliveries: [
-      { delivery_id: 'del-01', timestamp: Date.now() - 30 * 86400000, net_kg: 240, tare_kg: 1.5, standard_tare_kg: 1.5, grade: 'A' },
-      { delivery_id: 'del-02', timestamp: Date.now() - 20 * 86400000, net_kg: 255, tare_kg: 1.5, standard_tare_kg: 1.5, grade: 'A' },
-      { delivery_id: 'del-03', timestamp: Date.now() - 10 * 86400000, net_kg: 235, tare_kg: 1.5, standard_tare_kg: 1.5, grade: 'A' },
-      { delivery_id: 'del-04', timestamp: Date.now() - 3 * 86400000, net_kg: 260, tare_kg: 1.5, standard_tare_kg: 1.5, grade: 'A' },
+      {
+        delivery_id: 'del-01',
+        timestamp: Date.now() - 30 * 86400000,
+        net_kg: 240,
+        tare_kg: 1.5,
+        standard_tare_kg: 1.5,
+        grade: 'A',
+      },
+      {
+        delivery_id: 'del-02',
+        timestamp: Date.now() - 20 * 86400000,
+        net_kg: 255,
+        tare_kg: 1.5,
+        standard_tare_kg: 1.5,
+        grade: 'A',
+      },
+      {
+        delivery_id: 'del-03',
+        timestamp: Date.now() - 10 * 86400000,
+        net_kg: 235,
+        tare_kg: 1.5,
+        standard_tare_kg: 1.5,
+        grade: 'A',
+      },
+      {
+        delivery_id: 'del-04',
+        timestamp: Date.now() - 3 * 86400000,
+        net_kg: 260,
+        tare_kg: 1.5,
+        standard_tare_kg: 1.5,
+        grade: 'A',
+      },
     ],
     farm_capital: {
       verified_parcel: true,
@@ -330,4 +356,3 @@ export function getDefaultCreditProfile(
     ...overrides,
   };
 }
-

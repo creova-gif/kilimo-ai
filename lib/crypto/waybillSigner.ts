@@ -3,7 +3,6 @@ import * as ed from '@noble/ed25519';
 // Setup sha512 for noble-ed25519 across Node, Web, and React Native
 if (!ed.utils.sha512Sync) {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const nodeCrypto = require('crypto');
     ed.utils.sha512Sync = (...msgs: Uint8Array[]) => {
       const hash = nodeCrypto.createHash('sha512');
@@ -87,7 +86,10 @@ export function canonicalizePayload(payload: WaybillPayload): Uint8Array {
 /**
  * Generates an Ed25519 keypair for an authenticated station dispatcher.
  */
-export async function generateDispatcherKeyPair(): Promise<{ privateKeyHex: string; publicKeyHex: string }> {
+export async function generateDispatcherKeyPair(): Promise<{
+  privateKeyHex: string;
+  publicKeyHex: string;
+}> {
   const privBytes = ed.utils.randomPrivateKey();
   const pubBytes = await ed.getPublicKey(privBytes);
   return {
@@ -236,7 +238,10 @@ export async function verifyWaybillPayload(
   trustedPublicKeyHex?: string,
   currentTimestampSec?: number
 ): Promise<VerificationResult> {
-  if (typeof payloadOrSigned === 'string' || (typeof payloadOrSigned === 'object' && 'signature' in payloadOrSigned)) {
+  if (
+    typeof payloadOrSigned === 'string' ||
+    (typeof payloadOrSigned === 'object' && 'signature' in payloadOrSigned)
+  ) {
     return verifyWaybill(
       payloadOrSigned,
       signatureHexOrTrustedKey,
@@ -254,4 +259,3 @@ export async function verifyWaybillPayload(
     currentTimestampSec
   );
 }
-

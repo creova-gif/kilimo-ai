@@ -17,7 +17,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
-  Platform,
+  Platform as _Platform,
   Dimensions,
   StyleProp,
   ViewStyle,
@@ -30,8 +30,8 @@ import {
   QrCode,
   TrendingUp,
   Award,
-  CheckCircle2,
-  AlertTriangle,
+  CheckCircle2 as _CheckCircle2,
+  AlertTriangle as _AlertTriangle,
   X,
   FileText,
   Sparkles,
@@ -68,18 +68,18 @@ export interface AgroIdPassportCardProps {
 export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
   farmerId = 'FARM-KE-2026-089',
   farmerName = 'Baraka Mwenda',
-  farmerPhone = '+254 712 345 678',
+  farmerPhone: _farmerPhone = '+254 712 345 678',
   coopName = 'Othaya Farmers Co-op · Gatugi Mill',
   creditProfile,
   scoreResult: propScoreResult,
   onPressQr,
-  onPressDetails,
+  onPressDetails: _onPressDetails,
   onPressVerifyWaybill,
   language: propLanguage,
   style,
   testID = 'agroid-passport-card',
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const storeLanguage = useKilimoStore((s) => s.language);
   const language = propLanguage || storeLanguage || 'en';
   const sw = language === 'sw';
@@ -184,9 +184,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
       <View style={styles.scoreRow}>
         {/* Score Dial / Pillar */}
         <View style={styles.scoreDialBox}>
-          <Text style={styles.scoreLabelText}>
-            {sw ? 'ALAMA YA MKOPO' : 'AGRO-ID SCORE'}
-          </Text>
+          <Text style={styles.scoreLabelText}>{sw ? 'ALAMA YA MKOPO' : 'AGRO-ID SCORE'}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
             <Text testID="agroid-score-value" style={styles.scoreValueText}>
               {scoreResult.total_score}
@@ -213,9 +211,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
             ]}
           >
             <Award size={14} color={tierInfo.color} />
-            <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>
-              {tierInfo.label}
-            </Text>
+            <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>{tierInfo.label}</Text>
           </View>
 
           <View style={styles.creditLimitBox}>
@@ -238,15 +234,19 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
             <TrendingUp size={13} color="#22d15a" />
-            <Text style={styles.metricTitle}>
-              {sw ? 'Uthabiti Mazao' : 'Delivery Consistency'}
-            </Text>
+            <Text style={styles.metricTitle}>{sw ? 'Uthabiti Mazao' : 'Delivery Consistency'}</Text>
           </View>
           <Text testID="agroid-delivery-consistency" style={styles.metricValue}>
             {deliveryConsistencyPct}%
           </Text>
           <Text style={styles.metricSub}>
-            {deliveryConsistencyPct >= 80 ? (sw ? 'Thabiti Sana' : 'High Volume') : (sw ? 'Wastani' : 'Moderate')}
+            {deliveryConsistencyPct >= 80
+              ? sw
+                ? 'Thabiti Sana'
+                : 'High Volume'
+              : sw
+                ? 'Wastani'
+                : 'Moderate'}
           </Text>
         </View>
 
@@ -256,17 +256,19 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
             <Scale size={13} color="#34d399" />
-            <Text style={styles.metricTitle}>
-              {sw ? 'Uaminifu wa Tare' : 'Tare Honesty'}
-            </Text>
+            <Text style={styles.metricTitle}>{sw ? 'Uaminifu wa Tare' : 'Tare Honesty'}</Text>
           </View>
           <Text testID="agroid-tare-honesty" style={styles.metricValue}>
             {tareHonestyPct}%
           </Text>
           <Text style={styles.metricSub}>
             {scoreResult.flags.includes('TARE_FRAUD_ANOMALY')
-              ? (sw ? 'Anomali Ilionekana' : 'Anomaly Flagged')
-              : (sw ? 'Vyombo Sahihi' : 'Calibrated Tare')}
+              ? sw
+                ? 'Anomali Ilionekana'
+                : 'Anomaly Flagged'
+              : sw
+                ? 'Vyombo Sahihi'
+                : 'Calibrated Tare'}
           </Text>
         </View>
 
@@ -276,15 +278,19 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
             <ShieldCheck size={13} color="#38bdf8" />
-            <Text style={styles.metricTitle}>
-              {sw ? 'Rekodi Mikopo' : 'Repayment'}
-            </Text>
+            <Text style={styles.metricTitle}>{sw ? 'Rekodi Mikopo' : 'Repayment'}</Text>
           </View>
           <Text style={styles.metricValue}>
             {scoreResult.breakdown.penalties === 0 ? '100%' : 'At Risk'}
           </Text>
           <Text style={styles.metricSub}>
-            {scoreResult.breakdown.penalties === 0 ? (sw ? 'Bila Deni' : 'Zero Defaults') : (sw ? 'Ina Madai' : 'Penalized')}
+            {scoreResult.breakdown.penalties === 0
+              ? sw
+                ? 'Bila Deni'
+                : 'Zero Defaults'
+              : sw
+                ? 'Ina Madai'
+                : 'Penalized'}
           </Text>
         </View>
       </View>
@@ -301,7 +307,9 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
             activeOpacity={0.85}
             style={styles.inspectWaybillBtn}
             accessibilityRole="button"
-            accessibilityLabel={sw ? 'Kagua Waybill za Kidijitali' : 'Inspect Signed Digital Waybills'}
+            accessibilityLabel={
+              sw ? 'Kagua Waybill za Kidijitali' : 'Inspect Signed Digital Waybills'
+            }
           >
             <FileText size={16} color="#041C0B" />
             <Text style={styles.inspectWaybillBtnText}>
@@ -335,7 +343,9 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
                   {sw ? 'Msimbo wa Kuingia Shambani' : 'Agro-ID Check-In QR'}
                 </Text>
                 <Text style={styles.qrModalSub}>
-                  {sw ? 'Onyesha msimbo huu kwa karani wa mizani' : 'Present to factory intake scale clerk'}
+                  {sw
+                    ? 'Onyesha msimbo huu kwa karani wa mizani'
+                    : 'Present to factory intake scale clerk'}
                 </Text>
               </View>
               <TouchableOpacity

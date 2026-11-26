@@ -9,14 +9,14 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Droplets,
-  Thermometer,
-  Sprout,
-  BarChart3,
-  TrendingUp,
-  AlertTriangle,
+  Droplets as _Droplets,
+  Thermometer as _Thermometer,
+  Sprout as _Sprout,
+  BarChart3 as _BarChart3,
+  TrendingUp as _TrendingUp,
+  AlertTriangle as _AlertTriangle,
   Lightbulb,
-  ChevronLeft,
+  ChevronLeft as _ChevronLeft,
   Save,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -25,8 +25,8 @@ import PageScaffold, { GlassCard, SectionHeader } from '../../components/PageSca
 import {
   useDigitalFarmTwinStore,
   TwinInputs,
-  Crop,
-  SoilType,
+  Crop as _Crop,
+  SoilType as _SoilType,
 } from '../../store/useDigitalFarmTwinStore';
 import { runTwinModel, CROPS, SOIL_TYPES } from '../../lib/farmtwin/model';
 
@@ -40,7 +40,7 @@ function Stepper({
   value,
   min,
   max,
-  step,
+  step: _step,
   unit,
   onDec,
   onInc,

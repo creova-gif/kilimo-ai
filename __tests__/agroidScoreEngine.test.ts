@@ -1,7 +1,4 @@
-import {
-  calculateAgroIdScore,
-  FarmerCreditProfile,
-} from '../lib/agroid/scoreEngine';
+import { calculateAgroIdScore, FarmerCreditProfile } from '../lib/agroid/scoreEngine';
 
 describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
   it('assigns provisional cold-start score to newly registered farmers', () => {
@@ -33,14 +30,70 @@ describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
   it('awards Tier AAA (750+) to farmers with stable deliveries, high tare honesty, and 100% repayment', () => {
     // 10 deliveries with low variance (mean ~150kg, low std dev)
     const deliveries = [
-      { delivery_id: 'd1', timestamp: 1, net_kg: 148, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd2', timestamp: 2, net_kg: 152, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd3', timestamp: 3, net_kg: 150, tare_kg: 1.01, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd4', timestamp: 4, net_kg: 155, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd5', timestamp: 5, net_kg: 147, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd6', timestamp: 6, net_kg: 151, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd7', timestamp: 7, net_kg: 149, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
-      { delivery_id: 'd8', timestamp: 8, net_kg: 153, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'A' as const },
+      {
+        delivery_id: 'd1',
+        timestamp: 1,
+        net_kg: 148,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd2',
+        timestamp: 2,
+        net_kg: 152,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd3',
+        timestamp: 3,
+        net_kg: 150,
+        tare_kg: 1.01,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd4',
+        timestamp: 4,
+        net_kg: 155,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd5',
+        timestamp: 5,
+        net_kg: 147,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd6',
+        timestamp: 6,
+        net_kg: 151,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd7',
+        timestamp: 7,
+        net_kg: 149,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
+      {
+        delivery_id: 'd8',
+        timestamp: 8,
+        net_kg: 153,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'A' as const,
+      },
     ];
 
     const profile: FarmerCreditProfile = {
@@ -71,10 +124,38 @@ describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
   it('detects tare fraud anomalies (>3% variance) and slashes honesty score with flag', () => {
     // Deliveries with heavy tare (e.g. wet jute bags weighing 1.1kg - 1.2kg instead of 1.0kg)
     const deliveries = [
-      { delivery_id: 'd1', timestamp: 1, net_kg: 100, tare_kg: 1.15, standard_tare_kg: 1.0, grade: 'B' as const },
-      { delivery_id: 'd2', timestamp: 2, net_kg: 110, tare_kg: 1.18, standard_tare_kg: 1.0, grade: 'B' as const },
-      { delivery_id: 'd3', timestamp: 3, net_kg: 95, tare_kg: 1.20, standard_tare_kg: 1.0, grade: 'B' as const },
-      { delivery_id: 'd4', timestamp: 4, net_kg: 105, tare_kg: 1.12, standard_tare_kg: 1.0, grade: 'B' as const },
+      {
+        delivery_id: 'd1',
+        timestamp: 1,
+        net_kg: 100,
+        tare_kg: 1.15,
+        standard_tare_kg: 1.0,
+        grade: 'B' as const,
+      },
+      {
+        delivery_id: 'd2',
+        timestamp: 2,
+        net_kg: 110,
+        tare_kg: 1.18,
+        standard_tare_kg: 1.0,
+        grade: 'B' as const,
+      },
+      {
+        delivery_id: 'd3',
+        timestamp: 3,
+        net_kg: 95,
+        tare_kg: 1.2,
+        standard_tare_kg: 1.0,
+        grade: 'B' as const,
+      },
+      {
+        delivery_id: 'd4',
+        timestamp: 4,
+        net_kg: 105,
+        tare_kg: 1.12,
+        standard_tare_kg: 1.0,
+        grade: 'B' as const,
+      },
     ];
 
     const profile: FarmerCreditProfile = {
@@ -101,7 +182,14 @@ describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
 
   it('applies severe penalty for historical defaults and overdue balances', () => {
     const deliveries = [
-      { delivery_id: 'd1', timestamp: 1, net_kg: 50, tare_kg: 1.0, standard_tare_kg: 1.0, grade: 'C' as const },
+      {
+        delivery_id: 'd1',
+        timestamp: 1,
+        net_kg: 50,
+        tare_kg: 1.0,
+        standard_tare_kg: 1.0,
+        grade: 'C' as const,
+      },
     ];
 
     const profile: FarmerCreditProfile = {
@@ -133,7 +221,14 @@ describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
     const catastrophicProfile: FarmerCreditProfile = {
       farmer_id: 'farmer_worst_01',
       deliveries: [
-        { delivery_id: 'd1', timestamp: 1, net_kg: 10, tare_kg: 5.0, standard_tare_kg: 1.0, grade: 'C' },
+        {
+          delivery_id: 'd1',
+          timestamp: 1,
+          net_kg: 10,
+          tare_kg: 5.0,
+          standard_tare_kg: 1.0,
+          grade: 'C',
+        },
       ],
       farm_capital: {
         verified_parcel: false,

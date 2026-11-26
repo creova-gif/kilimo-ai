@@ -8,7 +8,7 @@ import {
   Dimensions,
   StatusBar,
   Platform,
-  Alert,
+  Alert as _Alert,
   Modal,
 } from 'react-native';
 import {
@@ -25,7 +25,7 @@ import {
   Camera,
   CloudOff,
   CheckCircle2,
-  Activity,
+  Activity as _Activity,
   Sun,
   Leaf,
   Clock,
@@ -40,7 +40,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   FadeInDown,
-  FadeInUp,
+  FadeInUp as _FadeInUp,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -75,7 +75,7 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
 
 export default function ScanScreen() {
   const router = useRouter();
-  const { colors, spacing, radius, isDark } = useTheme();
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
   const language = useKilimoStore((s) => s.language);
 
@@ -330,7 +330,7 @@ export default function ScanScreen() {
   };
 
   // Advanced Neural Orb for background aesthetics
-  const NeuralOrb = ({ color, size, delay, x, y }: any) => (
+  const _NeuralOrb = ({ color, size, delay: _delay, x: _x, y: _y }: any) => (
     <Animated.View
       entering={FadeInDown}
       style={[
@@ -407,10 +407,7 @@ export default function ScanScreen() {
               make their device actually go on/offline by tapping a button,
               and this app doesn't queue scans for later analysis (see the
               honest copy below), so there is nothing for a tap here to do. */}
-          <View
-            accessibilityRole="text"
-            accessibilityLabel={isOffline ? 'Offline' : 'Online'}
-          >
+          <View accessibilityRole="text" accessibilityLabel={isOffline ? 'Offline' : 'Online'}>
             <BlurView
               intensity={40}
               tint="dark"

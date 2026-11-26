@@ -21,7 +21,7 @@ import {
   Smartphone,
   Receipt,
   RefreshCw,
-  Sparkles,
+  Sparkles as _Sparkles,
   Clock,
   AlertCircle,
   ChevronRight,
@@ -34,7 +34,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 
-const { width: SW } = Dimensions.get('window');
+const { width: _SW } = Dimensions.get('window');
 
 // No real M-Pesa/Airtel Money API integration exists anywhere in this
 // codebase (wallet-admin's own real workflow is manual receipt entry, since

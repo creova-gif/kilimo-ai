@@ -42,7 +42,7 @@ import {
   Download,
   Share2,
   Search,
-  Filter,
+  Filter as _Filter,
   Zap,
   RefreshCw,
   Users,
@@ -51,9 +51,9 @@ import {
   FileText,
   DollarSign,
   ArrowUpRight,
-  MapPin,
-  ExternalLink,
-  Sliders,
+  MapPin as _MapPin,
+  ExternalLink as _ExternalLink,
+  Sliders as _Sliders,
   Check,
   Lock,
   FlaskConical,
@@ -68,7 +68,7 @@ import {
   useEnterpriseStore,
   StaffRole,
   CoffeeGrade,
-  EnterpriseOrg,
+  EnterpriseOrg as _EnterpriseOrg,
   SourcedLot,
   CoOpMember,
 } from '../../store/useEnterpriseStore';
@@ -96,12 +96,48 @@ const TAB_DEFS: {
   icon: TabIcon;
   roles: StaffRole[];
 }[] = [
-  { id: 'overview', label: 'Command Center', mobileLabel: 'Overview', icon: TrendingUp, roles: ['clerk', 'treasurer', 'exporter_staff', 'board_member', 'admin'] },
-  { id: 'intake', label: 'Cherry Intake & Tare', mobileLabel: 'Intake', icon: Scale, roles: ['clerk', 'treasurer', 'admin'] },
-  { id: 'lots', label: 'EUDR Sourced Lots', mobileLabel: 'EUDR Lots', icon: Package, roles: ['exporter_staff', 'admin'] },
-  { id: 'treasury', label: 'Treasury & Payouts', mobileLabel: 'Treasury', icon: DollarSign, roles: ['treasurer', 'board_member', 'admin'] },
-  { id: 'growers', label: 'Growers & Credit Agro-ID', mobileLabel: 'Growers', icon: Users, roles: ['clerk', 'treasurer', 'admin'] },
-  { id: 'agronomy', label: 'Agronomy & Outturn', mobileLabel: 'Agronomy', icon: Layers, roles: ['clerk', 'treasurer', 'admin'] },
+  {
+    id: 'overview',
+    label: 'Command Center',
+    mobileLabel: 'Overview',
+    icon: TrendingUp,
+    roles: ['clerk', 'treasurer', 'exporter_staff', 'board_member', 'admin'],
+  },
+  {
+    id: 'intake',
+    label: 'Cherry Intake & Tare',
+    mobileLabel: 'Intake',
+    icon: Scale,
+    roles: ['clerk', 'treasurer', 'admin'],
+  },
+  {
+    id: 'lots',
+    label: 'EUDR Sourced Lots',
+    mobileLabel: 'EUDR Lots',
+    icon: Package,
+    roles: ['exporter_staff', 'admin'],
+  },
+  {
+    id: 'treasury',
+    label: 'Treasury & Payouts',
+    mobileLabel: 'Treasury',
+    icon: DollarSign,
+    roles: ['treasurer', 'board_member', 'admin'],
+  },
+  {
+    id: 'growers',
+    label: 'Growers & Credit Agro-ID',
+    mobileLabel: 'Growers',
+    icon: Users,
+    roles: ['clerk', 'treasurer', 'admin'],
+  },
+  {
+    id: 'agronomy',
+    label: 'Agronomy & Outturn',
+    mobileLabel: 'Agronomy',
+    icon: Layers,
+    roles: ['clerk', 'treasurer', 'admin'],
+  },
 ];
 
 export default function EnterpriseSaaSWebScreen() {
@@ -120,7 +156,7 @@ export default function EnterpriseSaaSWebScreen() {
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const setActiveOrg = useEnterpriseStore((s) => s.setActiveOrg);
   const activeRole = useEnterpriseStore((s) => s.activeRole);
-  const setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
+  const _setActiveRole = useEnterpriseStore((s) => s.setActiveRole);
   const members = useEnterpriseStore((s) => s.members);
   const recordMemberConsent = useEnterpriseStore((s) => s.recordMemberConsent);
   const deliveries = useEnterpriseStore((s) => s.deliveries);
@@ -130,7 +166,9 @@ export default function EnterpriseSaaSWebScreen() {
   const getCoopSummary = useEnterpriseStore((s) => s.getCoopSummary);
   const getExportLotsSummary = useEnterpriseStore((s) => s.getExportLotsSummary);
   const executeBatchPayout = useEnterpriseStore((s) => s.executeBatchPayout);
-  const generateEudrDiligenceStatement = useEnterpriseStore((s) => s.generateEudrDiligenceStatement);
+  const generateEudrDiligenceStatement = useEnterpriseStore(
+    (s) => s.generateEudrDiligenceStatement
+  );
   const generateEudrDiligenceXml = useEnterpriseStore((s) => s.generateEudrDiligenceXml);
   const generateTracesNtSubmissionXml = useEnterpriseStore((s) => s.generateTracesNtSubmissionXml);
   const validateLotPolygon = useEnterpriseStore((s) => s.validateLotPolygon);
@@ -250,8 +288,7 @@ export default function EnterpriseSaaSWebScreen() {
     () =>
       members.filter(
         (m) =>
-          m.organizationId === activeOrgId ||
-          (!m.organizationId && activeOrgId === 'org-coop-01')
+          m.organizationId === activeOrgId || (!m.organizationId && activeOrgId === 'org-coop-01')
       ),
     [members, activeOrgId]
   );
@@ -259,10 +296,7 @@ export default function EnterpriseSaaSWebScreen() {
   // Lots scoped to the active tenant (same rule as app/enterprise/lots.tsx)
   // so one org never sees another's export paperwork.
   const orgLots = useMemo(
-    () =>
-      lots.filter(
-        (l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId
-      ),
+    () => lots.filter((l) => l.exporterOrgId === activeOrgId || l.coopOrgId === activeOrgId),
     [lots, activeOrgId]
   );
 
@@ -307,7 +341,10 @@ export default function EnterpriseSaaSWebScreen() {
   // Execute Payout Handler with error boundary
   const handleExecutePayout = () => {
     if (coopSummary.totalAdvanceLiabilityKes <= 0) {
-      Alert.alert('Taarifa ya Malipo', 'Hakuna madai ya malipo ya mapema (Advance liability KES 0).');
+      Alert.alert(
+        'Taarifa ya Malipo',
+        'Hakuna madai ya malipo ya mapema (Advance liability KES 0).'
+      );
       return;
     }
     setIsDisbursing(true);
@@ -355,7 +392,10 @@ export default function EnterpriseSaaSWebScreen() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.setAttribute('href', url);
-        link.setAttribute('download', `kilimo-intake-${activeOrg.code}-${new Date().toISOString().slice(0, 10)}.csv`);
+        link.setAttribute(
+          'download',
+          `kilimo-intake-${activeOrg.code}-${new Date().toISOString().slice(0, 10)}.csv`
+        );
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -424,14 +464,21 @@ export default function EnterpriseSaaSWebScreen() {
       <View style={[styles.mainLayout, isDesktop && styles.mainLayoutDesktop]}>
         {/* DESKTOP SIDEBAR NAVIGATION */}
         {isDesktop && (
-          <View style={[styles.desktopSidebar, { borderRightColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
+          <View
+            style={[
+              styles.desktopSidebar,
+              { borderRightColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+            ]}
+          >
             <View style={styles.brandBox}>
               <View style={[styles.brandIconWrap, { backgroundColor: colors.primaryLight }]}>
                 <Building size={20} color={colors.primary} />
               </View>
               <View>
                 <Text style={[styles.brandTitle, { color: colors.text }]}>KILIMO SAAS</Text>
-                <Text style={[styles.brandSub, { color: colors.textMute }]}>Enterprise Agronomy OS</Text>
+                <Text style={[styles.brandSub, { color: colors.textMute }]}>
+                  Enterprise Agronomy OS
+                </Text>
               </View>
             </View>
 
@@ -445,7 +492,10 @@ export default function EnterpriseSaaSWebScreen() {
                     key={item.id}
                     style={[
                       styles.sidebarNavItem,
-                      isSelected && [styles.sidebarNavItemActive, { backgroundColor: colors.primaryLight }],
+                      isSelected && [
+                        styles.sidebarNavItemActive,
+                        { backgroundColor: colors.primaryLight },
+                      ],
                     ]}
                     onPress={() => setActiveTab(item.id)}
                   >
@@ -456,7 +506,13 @@ export default function EnterpriseSaaSWebScreen() {
                     <Text
                       style={[
                         styles.sidebarNavLabel,
-                        { color: isSelected ? (isDark ? colors.text : colors.primary) : colors.textMute },
+                        {
+                          color: isSelected
+                            ? isDark
+                              ? colors.text
+                              : colors.primary
+                            : colors.textMute,
+                        },
                       ]}
                     >
                       {item.label}
@@ -470,7 +526,9 @@ export default function EnterpriseSaaSWebScreen() {
             <View style={styles.sidebarBottomCard}>
               <View style={styles.mobileModePill}>
                 <Zap size={12} color={colors.primary} />
-                <Text style={[styles.mobileModePillText, { color: colors.primary }]}>FIELD OPERATIONAL</Text>
+                <Text style={[styles.mobileModePillText, { color: colors.primary }]}>
+                  FIELD OPERATIONAL
+                </Text>
               </View>
               <Text style={styles.sidebarCardTitle}>Scale Weighing Station</Text>
               <Text style={styles.sidebarCardBody}>
@@ -501,11 +559,19 @@ export default function EnterpriseSaaSWebScreen() {
         {/* MAIN CONTENT AREA */}
         <View style={styles.contentArea}>
           {/* TOP ENTERPRISE COMMAND BAR */}
-          <View style={[styles.topBar, { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]}>
+          <View
+            style={[
+              styles.topBar,
+              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+            ]}
+          >
             <View style={styles.topBarLeft}>
               {!isDesktop && (
                 <TouchableOpacity
-                  style={[styles.backBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }]}
+                  style={[
+                    styles.backBtn,
+                    { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                  ]}
                   onPress={() => router.back()}
                 >
                   <ChevronLeft size={20} color={colors.text} />
@@ -514,8 +580,14 @@ export default function EnterpriseSaaSWebScreen() {
 
               {/* Organization Tenant Switcher Dropdown */}
               <View style={styles.orgDropdownWrap}>
-                <Text style={[styles.orgLabelSmall, { color: colors.textMute }]}>ENTERPRISE TENANT</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                <Text style={[styles.orgLabelSmall, { color: colors.textMute }]}>
+                  ENTERPRISE TENANT
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 6 }}
+                >
                   {organizations.map((org) => {
                     const isSelected = org.id === activeOrgId;
                     return (
@@ -523,8 +595,17 @@ export default function EnterpriseSaaSWebScreen() {
                         key={org.id}
                         style={[
                           styles.orgPill,
-                          isSelected && [styles.orgPillActive, { backgroundColor: colors.primaryLight, borderColor: colors.primary }],
-                          { borderColor: isSelected ? colors.primary : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                          isSelected && [
+                            styles.orgPillActive,
+                            { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+                          ],
+                          {
+                            borderColor: isSelected
+                              ? colors.primary
+                              : isDark
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.1)',
+                          },
                         ]}
                         onPress={() => setActiveOrg(org.id)}
                       >
@@ -575,7 +656,10 @@ export default function EnterpriseSaaSWebScreen() {
 
               {/* CSV Audit Button */}
               <TouchableOpacity
-                style={[styles.topActionBtn, { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' }]}
+                style={[
+                  styles.topActionBtn,
+                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+                ]}
                 onPress={handleExportCsv}
               >
                 <Download size={14} color={colors.text} />
@@ -606,7 +690,10 @@ export default function EnterpriseSaaSWebScreen() {
                   key={tab.id}
                   style={[
                     styles.mobileTabPill,
-                    activeTab === tab.id && [styles.mobileTabPillActive, { backgroundColor: colors.primary }],
+                    activeTab === tab.id && [
+                      styles.mobileTabPillActive,
+                      { backgroundColor: colors.primary },
+                    ],
                   ]}
                   onPress={() => setActiveTab(tab.id)}
                 >
@@ -634,9 +721,16 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.viewSection}>
                 {/* Notice Banner if payout executed */}
                 {payoutDisbursedNotice && (
-                  <View style={[styles.payoutNoticeBox, { backgroundColor: colors.primaryLight, borderColor: colors.primary }]}>
+                  <View
+                    style={[
+                      styles.payoutNoticeBox,
+                      { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+                    ]}
+                  >
                     <CheckCircle2 size={16} color={colors.primary} />
-                    <Text style={[styles.payoutNoticeText, { color: colors.text }]}>{payoutDisbursedNotice}</Text>
+                    <Text style={[styles.payoutNoticeText, { color: colors.text }]}>
+                      {payoutDisbursedNotice}
+                    </Text>
                   </View>
                 )}
 
@@ -669,9 +763,12 @@ export default function EnterpriseSaaSWebScreen() {
                 <View style={styles.kpiGrid}>
                   {/* KPI 1: Cherry Intake */}
                   <GlassCard style={styles.kpiCard}>
-                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>CHERRY INTAKE</Text>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                      CHERRY INTAKE
+                    </Text>
                     <Text style={[styles.kpiValueBig, { color: colors.text }]}>
-                      {coopSummary.totalCherryKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
+                      {coopSummary.totalCherryKg.toLocaleString()}{' '}
+                      <Text style={styles.kpiUnit}>kg</Text>
                     </Text>
                     <View style={styles.kpiSubRow}>
                       <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700' }}>
@@ -685,9 +782,12 @@ export default function EnterpriseSaaSWebScreen() {
 
                   {/* KPI 2: Parchment Equivalent (5.5:1 ratio) */}
                   <GlassCard style={styles.kpiCard}>
-                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>PARCHMENT YIELD (5.5:1)</Text>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                      PARCHMENT YIELD (5.5:1)
+                    </Text>
                     <Text style={[styles.kpiValueBig, { color: colors.primary }]}>
-                      {coopSummary.estimatedParchmentKg.toLocaleString()} <Text style={styles.kpiUnit}>kg</Text>
+                      {coopSummary.estimatedParchmentKg.toLocaleString()}{' '}
+                      <Text style={styles.kpiUnit}>kg</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
                       Dry mill green conversion factor
@@ -696,7 +796,9 @@ export default function EnterpriseSaaSWebScreen() {
 
                   {/* KPI 3: Advance Payout Liability */}
                   <GlassCard style={styles.kpiCard}>
-                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ADVANCE LIABILITY</Text>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                      ADVANCE LIABILITY
+                    </Text>
                     <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
                       KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
                     </Text>
@@ -705,13 +807,17 @@ export default function EnterpriseSaaSWebScreen() {
                       onPress={() => setShowPayoutModal(true)}
                     >
                       <Zap size={11} color="#FFFFFF" />
-                      <Text style={[styles.payoutMiniBtnText, { color: '#FFFFFF' }]}>Disburse via M-Pesa</Text>
+                      <Text style={[styles.payoutMiniBtnText, { color: '#FFFFFF' }]}>
+                        Disburse via M-Pesa
+                      </Text>
                     </TouchableOpacity>
                   </GlassCard>
 
                   {/* KPI 4: EUDR Compliance Rate */}
                   <GlassCard style={styles.kpiCard}>
-                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>EUDR FOREST COMPLIANCE</Text>
+                    <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                      EUDR FOREST COMPLIANCE
+                    </Text>
                     <Text style={[styles.kpiValueBig, { color: '#06B6D4' }]}>
                       {exportSummary.eudrCompliantPercentage}%
                     </Text>
@@ -727,7 +833,8 @@ export default function EnterpriseSaaSWebScreen() {
                     Agricultural Outturn Conversion & Milling Pipeline
                   </Text>
                   <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                    Deterministic mass conversion from wet mill receiving scale to 60kg export consignments
+                    Deterministic mass conversion from wet mill receiving scale to 60kg export
+                    consignments
                   </Text>
 
                   <View style={styles.pipelineStepsWrap}>
@@ -735,42 +842,74 @@ export default function EnterpriseSaaSWebScreen() {
                       <View style={[styles.stepCircle, { borderColor: colors.primary }]}>
                         <Scale size={18} color={colors.primary} />
                       </View>
-                      <Text style={[styles.stepTitle, { color: colors.text }]}>1. Cherry Intake</Text>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>
+                        1. Cherry Intake
+                      </Text>
                       <Text style={styles.stepMetric}>{coopSummary.totalCherryKg} kg Gross</Text>
-                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Tare deducted</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>
+                        Tare deducted
+                      </Text>
                     </View>
 
-                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+                    <ChevronRight
+                      size={18}
+                      color={colors.textMute}
+                      style={{ alignSelf: 'center' }}
+                    />
 
                     <View style={styles.pipelineStep}>
                       <View style={[styles.stepCircle, { borderColor: '#F59E0B' }]}>
                         <RefreshCw size={18} color="#F59E0B" />
                       </View>
-                      <Text style={[styles.stepTitle, { color: colors.text }]}>2. Wet Mill Pulping</Text>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>
+                        2. Wet Mill Pulping
+                      </Text>
                       <Text style={styles.stepMetric}>36h Ferment</Text>
-                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Washed cherry</Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>
+                        Washed cherry
+                      </Text>
                     </View>
 
-                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+                    <ChevronRight
+                      size={18}
+                      color={colors.textMute}
+                      style={{ alignSelf: 'center' }}
+                    />
 
                     <View style={styles.pipelineStep}>
                       <View style={[styles.stepCircle, { borderColor: '#06B6D4' }]}>
                         <Package size={18} color="#06B6D4" />
                       </View>
-                      <Text style={[styles.stepTitle, { color: colors.text }]}>3. Dry Parchment</Text>
-                      <Text style={[styles.stepMetric, { color: '#06B6D4' }]}>{coopSummary.estimatedParchmentKg} kg</Text>
-                      <Text style={[styles.stepSub, { color: colors.textMute }]}>11.5% moisture</Text>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>
+                        3. Dry Parchment
+                      </Text>
+                      <Text style={[styles.stepMetric, { color: '#06B6D4' }]}>
+                        {coopSummary.estimatedParchmentKg} kg
+                      </Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>
+                        11.5% moisture
+                      </Text>
                     </View>
 
-                    <ChevronRight size={18} color={colors.textMute} style={{ alignSelf: 'center' }} />
+                    <ChevronRight
+                      size={18}
+                      color={colors.textMute}
+                      style={{ alignSelf: 'center' }}
+                    />
 
                     <View style={styles.pipelineStep}>
                       <View style={[styles.stepCircle, { borderColor: colors.primary }]}>
                         <Award size={18} color={colors.primary} />
                       </View>
-                      <Text style={[styles.stepTitle, { color: colors.text }]}>4. Export Consignment</Text>
-                      <Text style={[styles.stepMetric, { color: colors.primary }]}>{exportSummary.totalBags} Bags (60kg)</Text>
-                      <Text style={[styles.stepSub, { color: colors.textMute }]}>Grade AA & AB</Text>
+                      <Text style={[styles.stepTitle, { color: colors.text }]}>
+                        4. Export Consignment
+                      </Text>
+                      <Text style={[styles.stepMetric, { color: colors.primary }]}>
+                        {exportSummary.totalBags} Bags (60kg)
+                      </Text>
+                      <Text style={[styles.stepSub, { color: colors.textMute }]}>
+                        Grade AA & AB
+                      </Text>
                     </View>
                   </View>
                 </GlassCard>
@@ -778,7 +917,9 @@ export default function EnterpriseSaaSWebScreen() {
                 {/* Recent Delivery Audit Feed */}
                 <View style={styles.tableHeaderRow}>
                   <View>
-                    <Text style={[styles.sectionHeading, { color: colors.text }]}>Recent Physical Intake Stream</Text>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                      Recent Physical Intake Stream
+                    </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
                       Cryptographically checksummed delivery tickets
                     </Text>
@@ -788,7 +929,9 @@ export default function EnterpriseSaaSWebScreen() {
                       style={styles.viewAllBtn}
                       onPress={() => setActiveTab('intake')}
                     >
-                      <Text style={styles.viewAllBtnText}>Kagua Yote ({filteredDeliveries.length})</Text>
+                      <Text style={styles.viewAllBtnText}>
+                        Kagua Yote ({filteredDeliveries.length})
+                      </Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -798,22 +941,30 @@ export default function EnterpriseSaaSWebScreen() {
                     <GlassCard key={d.id} style={styles.ticketCard}>
                       <View style={styles.ticketTopRow}>
                         <View>
-                          <Text style={[styles.ticketFarmerName, { color: colors.text }]}>{d.farmerName}</Text>
+                          <Text style={[styles.ticketFarmerName, { color: colors.text }]}>
+                            {d.farmerName}
+                          </Text>
                           <Text style={[styles.ticketFarmerMeta, { color: colors.textMute }]}>
                             #{d.memberNumber} • Aina: {d.variety} • Simu: {d.farmerPhone}
                           </Text>
                         </View>
                         <View style={styles.ticketWeightPill}>
-                          <Text style={styles.ticketWeightText}>{d.netWeightKg.toFixed(1)} kg Net</Text>
+                          <Text style={styles.ticketWeightText}>
+                            {d.netWeightKg.toFixed(1)} kg Net
+                          </Text>
                         </View>
                       </View>
                       <View style={styles.ticketDivider} />
                       <View style={styles.ticketBottomRow}>
                         <View style={styles.ticketChecksumPill}>
                           <ShieldCheck size={11} color={colors.primary} />
-                          <Text style={styles.ticketChecksumText}>SHA256: #{d.receiptChecksum}</Text>
+                          <Text style={styles.ticketChecksumText}>
+                            SHA256: #{d.receiptChecksum}
+                          </Text>
                         </View>
-                        <Text style={styles.ticketAdvanceText}>KES {d.totalAdvanceKes.toLocaleString()}</Text>
+                        <Text style={styles.ticketAdvanceText}>
+                          KES {d.totalAdvanceKes.toLocaleString()}
+                        </Text>
                       </View>
                     </GlassCard>
                   ))}
@@ -826,7 +977,12 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.viewSection}>
                 {/* Search & Filter Bar */}
                 <View style={styles.filterBar}>
-                  <View style={[styles.searchBox, { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }]}>
+                  <View
+                    style={[
+                      styles.searchBox,
+                      { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                    ]}
+                  >
                     <Search size={16} color={colors.textMute} />
                     <TextInput
                       style={[styles.searchInputText, { color: colors.text }]}
@@ -842,10 +998,7 @@ export default function EnterpriseSaaSWebScreen() {
                     {(['all', 'grade_1_cherry', 'buni'] as const).map((g) => (
                       <TouchableOpacity
                         key={g}
-                        style={[
-                          styles.gradePill,
-                          gradeFilter === g && styles.gradePillActive,
-                        ]}
+                        style={[styles.gradePill, gradeFilter === g && styles.gradePillActive]}
                         onPress={() => setGradeFilter(g)}
                       >
                         <Text
@@ -854,7 +1007,11 @@ export default function EnterpriseSaaSWebScreen() {
                             { color: gradeFilter === g ? '#080A08' : colors.textMute },
                           ]}
                         >
-                          {g === 'all' ? 'Zote' : g === 'grade_1_cherry' ? 'Grade 1 Cherry' : 'Buni'}
+                          {g === 'all'
+                            ? 'Zote'
+                            : g === 'grade_1_cherry'
+                              ? 'Grade 1 Cherry'
+                              : 'Buni'}
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -865,10 +1022,17 @@ export default function EnterpriseSaaSWebScreen() {
                 <View style={{ gap: 10 }}>
                   {filteredDeliveries.length === 0 ? (
                     <GlassCard style={styles.emptyStateCard}>
-                      <Scale size={28} color={colors.textMute} style={{ alignSelf: 'center', marginBottom: 8 }} />
-                      <Text style={[styles.emptyStateTitle, { color: colors.text }]}>Hakuna Tiketi Zilizopatikana</Text>
+                      <Scale
+                        size={28}
+                        color={colors.textMute}
+                        style={{ alignSelf: 'center', marginBottom: 8 }}
+                      />
+                      <Text style={[styles.emptyStateTitle, { color: colors.text }]}>
+                        Hakuna Tiketi Zilizopatikana
+                      </Text>
                       <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
-                        Hakuna rekodi za cherry zinazolingana na utafutaji wako au daraja lililochaguliwa.
+                        Hakuna rekodi za cherry zinazolingana na utafutaji wako au daraja
+                        lililochaguliwa.
                       </Text>
                     </GlassCard>
                   ) : (
@@ -876,9 +1040,12 @@ export default function EnterpriseSaaSWebScreen() {
                       <GlassCard key={item.id} style={styles.ticketCard}>
                         <View style={styles.ticketTopRow}>
                           <View style={{ flex: 1 }}>
-                            <Text style={[styles.ticketFarmerName, { color: colors.text }]}>{item.farmerName}</Text>
+                            <Text style={[styles.ticketFarmerName, { color: colors.text }]}>
+                              {item.farmerName}
+                            </Text>
                             <Text style={[styles.ticketFarmerMeta, { color: colors.textMute }]}>
-                              Mwanachama #{item.memberNumber} • {item.variety} • {new Date(item.createdAt).toLocaleTimeString()}
+                              Mwanachama #{item.memberNumber} • {item.variety} •{' '}
+                              {new Date(item.createdAt).toLocaleTimeString()}
                             </Text>
                           </View>
                           <View style={{ alignItems: 'flex-end' }}>
@@ -886,7 +1053,9 @@ export default function EnterpriseSaaSWebScreen() {
                               {item.grossWeightKg.toFixed(1)}kg - {item.tareWeightKg.toFixed(1)}kg
                             </Text>
                             <View style={styles.ticketWeightPill}>
-                              <Text style={styles.ticketWeightText}>{item.netWeightKg.toFixed(1)} kg Net</Text>
+                              <Text style={styles.ticketWeightText}>
+                                {item.netWeightKg.toFixed(1)} kg Net
+                              </Text>
                             </View>
                           </View>
                         </View>
@@ -894,20 +1063,37 @@ export default function EnterpriseSaaSWebScreen() {
                         <View style={styles.ticketBottomRow}>
                           <View style={styles.ticketChecksumPill}>
                             <ShieldCheck size={11} color={colors.primary} />
-                            <Text style={styles.ticketChecksumText}>REC #{item.receiptChecksum}</Text>
+                            <Text style={styles.ticketChecksumText}>
+                              REC #{item.receiptChecksum}
+                            </Text>
                           </View>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                            <Text style={[styles.gradeTag, { color: item.grade === 'grade_1_cherry' ? colors.primary : colors.error }]}>
+                            <Text
+                              style={[
+                                styles.gradeTag,
+                                {
+                                  color:
+                                    item.grade === 'grade_1_cherry' ? colors.primary : colors.error,
+                                },
+                              ]}
+                            >
                               {item.grade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'}
                             </Text>
-                            <Text style={styles.ticketAdvanceText}>KES {item.totalAdvanceKes.toLocaleString()}</Text>
+                            <Text style={styles.ticketAdvanceText}>
+                              KES {item.totalAdvanceKes.toLocaleString()}
+                            </Text>
                           </View>
                         </View>
                       </GlassCard>
                     ))
                   )}
                   {filteredDeliveries.length > 50 ? (
-                    <Text style={[styles.emptyStateSub, { color: colors.textMute, textAlign: 'center' }]}>
+                    <Text
+                      style={[
+                        styles.emptyStateSub,
+                        { color: colors.textMute, textAlign: 'center' },
+                      ]}
+                    >
                       {language === 'sw'
                         ? `Inaonyesha 50 kati ya ${filteredDeliveries.length} — tumia utafutaji kupata zaidi.`
                         : `Showing 50 of ${filteredDeliveries.length} — use search to narrow results.`}
@@ -950,7 +1136,9 @@ export default function EnterpriseSaaSWebScreen() {
                       <View style={styles.lotTopRow}>
                         <View>
                           <View style={styles.lotCodeRow}>
-                            <Text style={[styles.lotCodeText, { color: colors.text }]}>{lot.lotNumber}</Text>
+                            <Text style={[styles.lotCodeText, { color: colors.text }]}>
+                              {lot.lotNumber}
+                            </Text>
                             <View style={styles.lotGradeBadge}>
                               <Text style={styles.lotGradeBadgeText}>GRADE {lot.grade}</Text>
                             </View>
@@ -965,7 +1153,9 @@ export default function EnterpriseSaaSWebScreen() {
                           onPress={() => handleOpenEudrDossier(lot)}
                         >
                           <FileText size={13} color={colors.primary} />
-                          <Text style={[styles.eudrDossierBtnText, { color: colors.primary }]}>Dossier EUDR</Text>
+                          <Text style={[styles.eudrDossierBtnText, { color: colors.primary }]}>
+                            Dossier EUDR
+                          </Text>
                         </TouchableOpacity>
                       </View>
 
@@ -973,22 +1163,30 @@ export default function EnterpriseSaaSWebScreen() {
                       <View style={styles.lotMetricsGrid}>
                         <View style={styles.lotMetricCol}>
                           <Text style={styles.lotMetricLabel}>Net Mass</Text>
-                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.netParchmentWeightKg} kg</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>
+                            {lot.netParchmentWeightKg} kg
+                          </Text>
                           <Text style={styles.lotMetricSub}>{lot.bagCount} bags (60kg)</Text>
                         </View>
                         <View style={styles.lotMetricCol}>
                           <Text style={styles.lotMetricLabel}>Cherry Equiv</Text>
-                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.cherryEquivalentKg} kg</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>
+                            {lot.cherryEquivalentKg} kg
+                          </Text>
                           <Text style={styles.lotMetricSub}>5.5:1 ratio</Text>
                         </View>
                         <View style={styles.lotMetricCol}>
                           <Text style={styles.lotMetricLabel}>Cupping Score</Text>
-                          <Text style={[styles.lotMetricVal, { color: colors.primary }]}>{lot.cuppingScore || 88.0} / 100</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.primary }]}>
+                            {lot.cuppingScore || 88.0} / 100
+                          </Text>
                           <Text style={styles.lotMetricSub}>Specialty Grade</Text>
                         </View>
                         <View style={styles.lotMetricCol}>
                           <Text style={styles.lotMetricLabel}>Moisture</Text>
-                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>{lot.moisturePct}%</Text>
+                          <Text style={[styles.lotMetricVal, { color: colors.text }]}>
+                            {lot.moisturePct}%
+                          </Text>
                           <Text style={styles.lotMetricSub}>Dry Target</Text>
                         </View>
                       </View>
@@ -997,7 +1195,14 @@ export default function EnterpriseSaaSWebScreen() {
                       <View style={styles.satelliteVerifyBox}>
                         <ShieldCheck size={14} color="#06B6D4" />
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              marginBottom: 2,
+                            }}
+                          >
                             <Text style={styles.satelliteVerifyTitle}>
                               Polygon #{lot.eudrLocation.polygonId} • Deforestation-Free
                             </Text>
@@ -1008,7 +1213,10 @@ export default function EnterpriseSaaSWebScreen() {
                             </View>
                           </View>
                           <Text style={styles.satelliteVerifySub}>
-                            Centroid ({lot.eudrLocation.centroidLatitude}, {lot.eudrLocation.centroidLongitude}) • Audit: {lot.eudrLocation.assessmentDate} • {lot.eudrLocation.assessmentAuthority}
+                            Centroid ({lot.eudrLocation.centroidLatitude},{' '}
+                            {lot.eudrLocation.centroidLongitude}) • Audit:{' '}
+                            {lot.eudrLocation.assessmentDate} •{' '}
+                            {lot.eudrLocation.assessmentAuthority}
                           </Text>
                         </View>
                       </View>
@@ -1025,9 +1233,18 @@ export default function EnterpriseSaaSWebScreen() {
                 <GlassCard style={styles.liabilityMainCard}>
                   <View style={styles.liabilityMainTop}>
                     <View>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          marginBottom: 4,
+                        }}
+                      >
                         <Lock size={15} color="#3B82F6" />
-                        <Text style={[styles.kpiHeaderLabel, { color: '#3B82F6', marginBottom: 0 }]}>
+                        <Text
+                          style={[styles.kpiHeaderLabel, { color: '#3B82F6', marginBottom: 0 }]}
+                        >
                           FORWARD OFFTAKE ESCROW PIPELINE
                         </Text>
                       </View>
@@ -1035,7 +1252,8 @@ export default function EnterpriseSaaSWebScreen() {
                         Non-Custodial Bank Trust Settlements
                       </Text>
                       <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                        {escrowContracts.length} forward contracts secured via Stanbic & KCB Bank trust accounts
+                        {escrowContracts.length} forward contracts secured via Stanbic & KCB Bank
+                        trust accounts
                       </Text>
                     </View>
 
@@ -1066,7 +1284,9 @@ export default function EnterpriseSaaSWebScreen() {
                   </View>
 
                   <Text style={[styles.liabilityMainBody, { color: colors.textMute }]}>
-                    Advance disbursements calculated in accordance with cooperative bylaws (KES 110/kg Grade 1 Cherry, KES 55/kg Buni). Funds disbursed instantly to smallholders' registered M-Pesa accounts.
+                    Advance disbursements calculated in accordance with cooperative bylaws (KES
+                    110/kg Grade 1 Cherry, KES 55/kg Buni). Funds disbursed instantly to
+                    smallholders' registered M-Pesa accounts.
                   </Text>
 
                   <TouchableOpacity
@@ -1082,8 +1302,12 @@ export default function EnterpriseSaaSWebScreen() {
 
                 {/* Payout Batch History */}
                 <View style={styles.tableHeaderRow}>
-                  <Text style={[styles.sectionHeading, { color: colors.text }]}>Historical Disbursement Batches</Text>
-                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>Payout batch register — disbursed only via mobile-money provider</Text>
+                  <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                    Historical Disbursement Batches
+                  </Text>
+                  <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                    Payout batch register — disbursed only via mobile-money provider
+                  </Text>
                 </View>
 
                 <View style={{ gap: 10 }}>
@@ -1091,7 +1315,9 @@ export default function EnterpriseSaaSWebScreen() {
                     <GlassCard key={batch.id} style={styles.batchCard}>
                       <View style={styles.batchTopRow}>
                         <View>
-                          <Text style={[styles.batchCode, { color: colors.text }]}>{batch.batchCode}</Text>
+                          <Text style={[styles.batchCode, { color: colors.text }]}>
+                            {batch.batchCode}
+                          </Text>
                           <Text style={[styles.batchMeta, { color: colors.textMute }]}>
                             {batch.recipientCount} wakulima
                             {batch.disbursedAt
@@ -1099,10 +1325,14 @@ export default function EnterpriseSaaSWebScreen() {
                               : ' • pending dispatch'}
                           </Text>
                         </View>
-                        <Text style={styles.batchAmount}>KES {batch.totalKes.toLocaleString()}</Text>
+                        <Text style={styles.batchAmount}>
+                          KES {batch.totalKes.toLocaleString()}
+                        </Text>
                       </View>
                       <View style={styles.batchBottomRow}>
-                        <Text style={styles.idempotencyHash}>IDEMPOTENCY HASH: #{batch.idempotencyHash}</Text>
+                        <Text style={styles.idempotencyHash}>
+                          IDEMPOTENCY HASH: #{batch.idempotencyHash}
+                        </Text>
                         <View
                           style={[
                             styles.disbursedBadge,
@@ -1116,12 +1346,21 @@ export default function EnterpriseSaaSWebScreen() {
                         >
                           <Check
                             size={10}
-                            color={batch.status === 'disbursed' && !batch.isSample ? colors.primary : '#F59E0B'}
+                            color={
+                              batch.status === 'disbursed' && !batch.isSample
+                                ? colors.primary
+                                : '#F59E0B'
+                            }
                           />
                           <Text
                             style={[
                               styles.disbursedBadgeText,
-                              { color: batch.status === 'disbursed' && !batch.isSample ? colors.primary : '#F59E0B' },
+                              {
+                                color:
+                                  batch.status === 'disbursed' && !batch.isSample
+                                    ? colors.primary
+                                    : '#F59E0B',
+                              },
                             ]}
                           >
                             {batch.isSample
@@ -1143,7 +1382,9 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.viewSection}>
                 <View style={styles.tableHeaderRow}>
                   <View>
-                    <Text style={[styles.sectionHeading, { color: colors.text }]}>Registered Cooperative Growers</Text>
+                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                      Registered Cooperative Growers
+                    </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
                       Agro-ID verified smallholder farmer registry and credit profiles
                     </Text>
@@ -1199,8 +1440,12 @@ export default function EnterpriseSaaSWebScreen() {
                               }}
                             >
                               {m.eudrConsentAt
-                                ? language === 'sw' ? 'IDHINI EUDR' : 'EUDR CONSENT'
-                                : language === 'sw' ? 'IDHINI INASUBILIWA' : 'CONSENT PENDING'}
+                                ? language === 'sw'
+                                  ? 'IDHINI EUDR'
+                                  : 'EUDR CONSENT'
+                                : language === 'sw'
+                                  ? 'IDHINI INASUBILIWA'
+                                  : 'CONSENT PENDING'}
                             </Text>
                           </View>
                           {!m.eudrConsentAt && (
@@ -1225,14 +1470,19 @@ export default function EnterpriseSaaSWebScreen() {
                             </TouchableOpacity>
                           )}
                           <TouchableOpacity
-                            style={[styles.creditPassportBtn, { backgroundColor: colors.primaryLight }]}
+                            style={[
+                              styles.creditPassportBtn,
+                              { backgroundColor: colors.primaryLight },
+                            ]}
                             onPress={() => {
                               setSelectedGrowerForCredit(m);
                               setShowUnderwritingModal(true);
                             }}
                           >
                             <Award size={13} color={colors.primary} />
-                            <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>Credit Score</Text>
+                            <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>
+                              Credit Score
+                            </Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -1248,9 +1498,18 @@ export default function EnterpriseSaaSWebScreen() {
                 {/* Top Telemetry Stat Cards */}
                 <View style={styles.kpiGrid}>
                   <GlassCard style={styles.kpiCard}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        marginBottom: 4,
+                      }}
+                    >
                       <FlaskConical size={16} color="#F59E0B" />
-                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ACIDIC PLOTS (pH &lt; 5.3)</Text>
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                        ACIDIC PLOTS (pH &lt; 5.3)
+                      </Text>
                     </View>
                     <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
                       {soilTelemetry.filter((s) => s.soilPh < 5.3).length} / {soilTelemetry.length}
@@ -1261,12 +1520,22 @@ export default function EnterpriseSaaSWebScreen() {
                   </GlassCard>
 
                   <GlassCard style={styles.kpiCard}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        marginBottom: 4,
+                      }}
+                    >
                       <Sprout size={16} color={colors.primary} />
-                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>BULK FERTILIZER TENDER</Text>
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                        BULK FERTILIZER TENDER
+                      </Text>
                     </View>
                     <Text style={[styles.kpiValueBig, { color: colors.primary }]}>
-                      {currentTender.total50kgBags.toLocaleString()} <Text style={styles.kpiUnit}>Mifuko</Text>
+                      {currentTender.total50kgBags.toLocaleString()}{' '}
+                      <Text style={styles.kpiUnit}>Mifuko</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.primary }]}>
                       Akiba: KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
@@ -1274,12 +1543,22 @@ export default function EnterpriseSaaSWebScreen() {
                   </GlassCard>
 
                   <GlassCard style={styles.kpiCard}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        marginBottom: 4,
+                      }}
+                    >
                       <Bug size={16} color="#EF4444" />
-                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>ACTIVE DISEASE CLUSTERS</Text>
+                      <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
+                        ACTIVE DISEASE CLUSTERS
+                      </Text>
                     </View>
                     <Text style={[styles.kpiValueBig, { color: '#EF4444' }]}>
-                      {diseaseIncidents.filter((i) => i.status === 'active').length} <Text style={styles.kpiUnit}>Eneo</Text>
+                      {diseaseIncidents.filter((i) => i.status === 'active').length}{' '}
+                      <Text style={styles.kpiUnit}>Eneo</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
                       Kizuizi cha PHI kinazingatiwa
@@ -1291,7 +1570,14 @@ export default function EnterpriseSaaSWebScreen() {
                 <GlassCard style={styles.tenderPromoCard}>
                   <View style={styles.tenderPromoHeader}>
                     <View style={{ flex: 1 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          marginBottom: 4,
+                        }}
+                      >
                         <Sprout size={18} color={colors.primary} />
                         <Text style={[styles.tenderPromoTag, { color: colors.primary }]}>
                           COOPERATIVE BULK PROCUREMENT TENDER
@@ -1301,7 +1587,8 @@ export default function EnterpriseSaaSWebScreen() {
                         {currentTender.coopName}
                       </Text>
                       <Text style={[styles.tenderPromoSubtitle, { color: colors.textMute }]}>
-                        Tender #{currentTender.tenderId} • Mashamba {currentTender.totalMemberFarms} (Ha {currentTender.totalHectares})
+                        Tender #{currentTender.tenderId} • Mashamba {currentTender.totalMemberFarms}{' '}
+                        (Ha {currentTender.totalHectares})
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -1315,25 +1602,33 @@ export default function EnterpriseSaaSWebScreen() {
 
                   <View style={styles.tenderMetricsRow}>
                     <View style={styles.tenderMetricCol}>
-                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Bei ya Jumla (Wholesale)</Text>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>
+                        Bei ya Jumla (Wholesale)
+                      </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.text }]}>
                         KES {currentTender.totalWholesaleCostKes.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
-                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Bei ya Sokoni (Retail)</Text>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>
+                        Bei ya Sokoni (Retail)
+                      </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.textMute }]}>
                         KES {currentTender.totalRetailCostKes.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
-                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>SACCO Mkopo (80%)</Text>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>
+                        SACCO Mkopo (80%)
+                      </Text>
                       <Text style={[styles.tenderMetricVal, { color: '#06B6D4' }]}>
                         KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
-                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>Akiba ya Wakulima</Text>
+                      <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>
+                        Akiba ya Wakulima
+                      </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.primary }]}>
                         +KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
                       </Text>
@@ -1348,7 +1643,8 @@ export default function EnterpriseSaaSWebScreen() {
                       Member Soil Acidity & VRA Telemetry
                     </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      Vipimo vya udongo vya wanachama, tahadhari za chokaa (pH &lt; 5.3), na maagizo ya mbolea
+                      Vipimo vya udongo vya wanachama, tahadhari za chokaa (pH &lt; 5.3), na maagizo
+                      ya mbolea
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -1378,14 +1674,19 @@ export default function EnterpriseSaaSWebScreen() {
                               </Text>
                             </View>
                             <Text style={[styles.soilMeta, { color: colors.textMute }]}>
-                              {item.crop.toUpperCase()} • Ekari {item.acreage} (Ha {item.hectares}) • Jaribio: {item.lastTestedDate}
+                              {item.crop.toUpperCase()} • Ekari {item.acreage} (Ha {item.hectares})
+                              • Jaribio: {item.lastTestedDate}
                             </Text>
                           </View>
 
                           <View
                             style={[
                               styles.soilPhBadge,
-                              { backgroundColor: isAcidic ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)' },
+                              {
+                                backgroundColor: isAcidic
+                                  ? 'rgba(239, 68, 68, 0.15)'
+                                  : 'rgba(16, 185, 129, 0.15)',
+                              },
                             ]}
                           >
                             <Text
@@ -1401,20 +1702,36 @@ export default function EnterpriseSaaSWebScreen() {
 
                         <View style={styles.soilNutrientsRow}>
                           <View style={styles.soilNutrientItem}>
-                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Nitrojeni (N)</Text>
-                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.nitrogenPpm} ppm</Text>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>
+                              Nitrojeni (N)
+                            </Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>
+                              {item.nitrogenPpm} ppm
+                            </Text>
                           </View>
                           <View style={styles.soilNutrientItem}>
-                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Fosforasi (P)</Text>
-                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.phosphorusPpm} ppm</Text>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>
+                              Fosforasi (P)
+                            </Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>
+                              {item.phosphorusPpm} ppm
+                            </Text>
                           </View>
                           <View style={styles.soilNutrientItem}>
-                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Potasiamu (K)</Text>
-                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.potassiumPpm} ppm</Text>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>
+                              Potasiamu (K)
+                            </Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>
+                              {item.potassiumPpm} ppm
+                            </Text>
                           </View>
                           <View style={styles.soilNutrientItem}>
-                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>Uozo (OM)</Text>
-                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>{item.organicMatterPct}%</Text>
+                            <Text style={[styles.soilNutrientLabel, { color: colors.textMute }]}>
+                              Uozo (OM)
+                            </Text>
+                            <Text style={[styles.soilNutrientValue, { color: colors.text }]}>
+                              {item.organicMatterPct}%
+                            </Text>
                           </View>
                           <TouchableOpacity
                             style={[styles.vraPillBtn, { backgroundColor: colors.primaryLight }]}
@@ -1437,7 +1754,8 @@ export default function EnterpriseSaaSWebScreen() {
                       Active Disease Outbreak Surveillance (EU MRL Compliance)
                     </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      Kufuatilia maambukizi ya kahawa na mahindi na tarehe za kuzuia kuvuna (Pre-Harvest Interval)
+                      Kufuatilia maambukizi ya kahawa na mahindi na tarehe za kuzuia kuvuna
+                      (Pre-Harvest Interval)
                     </Text>
                   </View>
                 </View>
@@ -1459,8 +1777,8 @@ export default function EnterpriseSaaSWebScreen() {
                                     inc.severity === 'CRITICAL'
                                       ? 'rgba(239, 68, 68, 0.15)'
                                       : inc.severity === 'HIGH'
-                                      ? 'rgba(245, 158, 11, 0.15)'
-                                      : 'rgba(59, 130, 246, 0.15)',
+                                        ? 'rgba(245, 158, 11, 0.15)'
+                                        : 'rgba(59, 130, 246, 0.15)',
                                 },
                               ]}
                             >
@@ -1472,8 +1790,8 @@ export default function EnterpriseSaaSWebScreen() {
                                       inc.severity === 'CRITICAL'
                                         ? '#EF4444'
                                         : inc.severity === 'HIGH'
-                                        ? '#F59E0B'
-                                        : '#3B82F6',
+                                          ? '#F59E0B'
+                                          : '#3B82F6',
                                   },
                                 ]}
                               >
@@ -1482,7 +1800,8 @@ export default function EnterpriseSaaSWebScreen() {
                             </View>
                           </View>
                           <Text style={[styles.incidentSub, { color: colors.textMute }]}>
-                            {inc.scientificName} • {inc.geoClusterZone} • Ekari {inc.affectedAcreage} (Mashamba {inc.affectedFarmsCount})
+                            {inc.scientificName} • {inc.geoClusterZone} • Ekari{' '}
+                            {inc.affectedAcreage} (Mashamba {inc.affectedFarmsCount})
                           </Text>
                         </View>
                       </View>
@@ -1493,7 +1812,8 @@ export default function EnterpriseSaaSWebScreen() {
                             Uzuiaji wa Uvunaji (PHI Withholding)
                           </Text>
                           <Text style={[styles.incidentBoxText, { color: colors.text }]}>
-                            Siku {inc.preHarvestIntervalDays} (Hadi {inc.harvestWithholdingUntil}) ili kulinda viwango vya MRL vya Ulaya.
+                            Siku {inc.preHarvestIntervalDays} (Hadi {inc.harvestWithholdingUntil})
+                            ili kulinda viwango vya MRL vya Ulaya.
                           </Text>
                         </View>
 
@@ -1525,7 +1845,8 @@ export default function EnterpriseSaaSWebScreen() {
                     Regional Coffee Agronomy & Outturn Optimization
                   </Text>
                   <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                    Scientific guidance curated for Central Kenya & Northern Tanzania high-altitude coffee zones
+                    Scientific guidance curated for Central Kenya & Northern Tanzania high-altitude
+                    coffee zones
                   </Text>
 
                   <View style={styles.agronomyFactList}>
@@ -1534,7 +1855,9 @@ export default function EnterpriseSaaSWebScreen() {
                         1. Outturn Ratio Target (5.5 : 1)
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
-                        Standard processing produces 1 kg of parchment coffee for every 5.5 kg of red ripe cherry. Deviations above 6.0:1 indicate unrecorded floater contamination or excessive tare shrinkage.
+                        Standard processing produces 1 kg of parchment coffee for every 5.5 kg of
+                        red ripe cherry. Deviations above 6.0:1 indicate unrecorded floater
+                        contamination or excessive tare shrinkage.
                       </Text>
                     </View>
 
@@ -1543,7 +1866,9 @@ export default function EnterpriseSaaSWebScreen() {
                         2. Coffee Berry Disease (CBD) Management
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
-                        Caused by Colletotrichum kahawae. SL28 and SL34 require preventive copper fungicide spraying at flower opening and cherry expansion. Ruiru 11 and Batian cultivars possess high genetic resistance.
+                        Caused by Colletotrichum kahawae. SL28 and SL34 require preventive copper
+                        fungicide spraying at flower opening and cherry expansion. Ruiru 11 and
+                        Batian cultivars possess high genetic resistance.
                       </Text>
                     </View>
 
@@ -1552,7 +1877,9 @@ export default function EnterpriseSaaSWebScreen() {
                         3. Volcanic Soil pH & Liming Thresholds
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
-                        Optimal soil pH for Arabica coffee is 5.3 – 6.0. Soils below pH 5.0 require agricultural lime (CaCO3) at 500g per tree to prevent aluminum toxicity and unlock phosphorus uptake.
+                        Optimal soil pH for Arabica coffee is 5.3 – 6.0. Soils below pH 5.0 require
+                        agricultural lime (CaCO3) at 500g per tree to prevent aluminum toxicity and
+                        unlock phosphorus uptake.
                       </Text>
                     </View>
                   </View>
@@ -1570,10 +1897,17 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowEudrModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Globe size={24} color="#06B6D4" />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>EUDR Due Diligence Statement (DDS)</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  EUDR Due Diligence Statement (DDS)
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   Regulation (EU) 2023/1115 • Operator Submission Dossier
                 </Text>
@@ -1584,43 +1918,81 @@ export default function EnterpriseSaaSWebScreen() {
                 <TouchableOpacity
                   style={[
                     styles.formatTabPill,
-                    eudrFormat === 'json' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                    eudrFormat === 'json' && [
+                      styles.formatTabPillActive,
+                      { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ],
                   ]}
                   onPress={() => setEudrFormat('json')}
                 >
-                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'json' ? '#FFFFFF' : colors.textMute }]}>
+                  <Text
+                    style={[
+                      styles.formatTabPillText,
+                      { color: eudrFormat === 'json' ? '#FFFFFF' : colors.textMute },
+                    ]}
+                  >
                     JSON (EU 2023/1115)
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
                     styles.formatTabPill,
-                    eudrFormat === 'traces' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                    eudrFormat === 'traces' && [
+                      styles.formatTabPillActive,
+                      { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ],
                   ]}
                   onPress={() => setEudrFormat('traces')}
                 >
-                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'traces' ? '#FFFFFF' : colors.textMute }]}>
+                  <Text
+                    style={[
+                      styles.formatTabPillText,
+                      { color: eudrFormat === 'traces' ? '#FFFFFF' : colors.textMute },
+                    ]}
+                  >
                     TRACES-NT XML (DG SANTE)
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
                     styles.formatTabPill,
-                    eudrFormat === 'xml' && [styles.formatTabPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                    eudrFormat === 'xml' && [
+                      styles.formatTabPillActive,
+                      { backgroundColor: colors.primary, borderColor: colors.primary },
+                    ],
                   ]}
                   onPress={() => setEudrFormat('xml')}
                 >
-                  <Text style={[styles.formatTabPillText, { color: eudrFormat === 'xml' ? '#FFFFFF' : colors.textMute }]}>
+                  <Text
+                    style={[
+                      styles.formatTabPillText,
+                      { color: eudrFormat === 'xml' ? '#FFFFFF' : colors.textMute },
+                    ]}
+                  >
                     DDS XML
                   </Text>
                 </TouchableOpacity>
               </View>
 
               {selectedLotForEudr && (
-                <ScrollView style={[styles.jsonPreviewBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.04)' }]}>
-                  <Text style={[styles.jsonText, { color: isDark ? colors.primary : colors.primaryDim }]}>
+                <ScrollView
+                  style={[
+                    styles.jsonPreviewBox,
+                    { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.04)' },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.jsonText,
+                      { color: isDark ? colors.primary : colors.primaryDim },
+                    ]}
+                  >
                     {eudrFormat === 'json'
-                      ? JSON.stringify(generateEudrDiligenceStatement(selectedLotForEudr.id), null, 2)
+                      ? JSON.stringify(
+                          generateEudrDiligenceStatement(selectedLotForEudr.id),
+                          null,
+                          2
+                        )
                       : eudrFormat === 'traces'
                         ? generateTracesNtSubmissionXml(selectedLotForEudr.id)
                         : generateEudrDiligenceXml(selectedLotForEudr.id)}
@@ -1666,24 +2038,48 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowPayoutModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Zap size={28} color={colors.primary} />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Uidhinisho wa Malipo ya M-Pesa B2C</Text>
-                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>{activeOrg.name} • Treasury Disbursement</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Uidhinisho wa Malipo ya M-Pesa B2C
+                </Text>
+                <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
+                  {activeOrg.name} • Treasury Disbursement
+                </Text>
               </View>
 
-              <View style={[styles.payoutSummaryBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
+              <View
+                style={[
+                  styles.payoutSummaryBox,
+                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                ]}
+              >
                 <View style={styles.payoutRow}>
-                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Jumla ya Tiketi:</Text>
-                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>{coopSummary.totalDeliveriesCount} wakulima</Text>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>
+                    Jumla ya Tiketi:
+                  </Text>
+                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>
+                    {coopSummary.totalDeliveriesCount} wakulima
+                  </Text>
                 </View>
                 <View style={styles.payoutRow}>
-                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Uzito Halisi (Cherry):</Text>
-                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>{coopSummary.totalCherryKg} kg</Text>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>
+                    Uzito Halisi (Cherry):
+                  </Text>
+                  <Text style={[styles.payoutRowVal, { color: colors.text }]}>
+                    {coopSummary.totalCherryKg} kg
+                  </Text>
                 </View>
                 <View style={styles.payoutRow}>
-                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>Kiasi cha Kutoa:</Text>
+                  <Text style={[styles.payoutRowLabel, { color: colors.textMute }]}>
+                    Kiasi cha Kutoa:
+                  </Text>
                   <Text style={[styles.payoutRowVal, { color: colors.primary, fontWeight: '800' }]}>
                     KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
                   </Text>
@@ -1691,7 +2087,8 @@ export default function EnterpriseSaaSWebScreen() {
               </View>
 
               <Text style={styles.payoutWarning}>
-                Uidhinisho huu utahamisha fedha moja kwa moja kutoka akaunti ya ushirika na kuziweka kwenye akaunti za M-Pesa za wakulima walioidhinishwa.
+                Uidhinisho huu utahamisha fedha moja kwa moja kutoka akaunti ya ushirika na kuziweka
+                kwenye akaunti za M-Pesa za wakulima walioidhinishwa.
               </Text>
 
               <View style={styles.modalActionsRow}>
@@ -1703,7 +2100,11 @@ export default function EnterpriseSaaSWebScreen() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: colors.primary }, isDisbursing && { opacity: 0.5 }]}
+                  style={[
+                    styles.modalConfirmBtn,
+                    { backgroundColor: colors.primary },
+                    isDisbursing && { opacity: 0.5 },
+                  ]}
                   onPress={() => {
                     handleExecutePayout();
                     setShowPayoutModal(false);
@@ -1728,33 +2129,57 @@ export default function EnterpriseSaaSWebScreen() {
           onRequestClose={() => setShowUnderwritingModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.modalHeader}>
                 <Award size={28} color={colors.primary} />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>Agro-ID Credit Passport Underwriting</Text>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  Agro-ID Credit Passport Underwriting
+                </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
                 </Text>
               </View>
 
-              <View style={[styles.creditCardBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight }]}>
+              <View
+                style={[
+                  styles.creditCardBox,
+                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                ]}
+              >
                 <View style={styles.creditScoreHero}>
                   <Text style={[styles.creditScoreVal, { color: colors.primary }]}>742</Text>
                   <View style={[styles.creditBandPill, { backgroundColor: colors.primaryLight }]}>
-                    <Text style={[styles.creditBandText, { color: colors.primary }]}>TIER A • STRONG</Text>
+                    <Text style={[styles.creditBandText, { color: colors.primary }]}>
+                      TIER A • STRONG
+                    </Text>
                   </View>
                 </View>
                 <Text style={[styles.creditSummaryText, { color: colors.text }]}>
-                  Smallholder demonstrates 98% delivery consistency over 3 consecutive seasons, zero unauthorized tare inflation, and verifiable land tree density of {selectedGrowerForCredit?.treeCount} trees.
+                  Smallholder demonstrates 98% delivery consistency over 3 consecutive seasons, zero
+                  unauthorized tare inflation, and verifiable land tree density of{' '}
+                  {selectedGrowerForCredit?.treeCount} trees.
                 </Text>
 
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>Uwezo wa Mkopo wa Pembejeo:</Text>
-                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>Hadi KES 85,000</Text>
+                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
+                    Uwezo wa Mkopo wa Pembejeo:
+                  </Text>
+                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>
+                    Hadi KES 85,000
+                  </Text>
                 </View>
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>Viwango vya Upimaji (Outturn):</Text>
-                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>94.2% Grade 1 Purity</Text>
+                  <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
+                    Viwango vya Upimaji (Outturn):
+                  </Text>
+                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>
+                    94.2% Grade 1 Purity
+                  </Text>
                 </View>
               </View>
 
@@ -1792,7 +2217,8 @@ export default function EnterpriseSaaSWebScreen() {
                   Zabuni ya Pamoja ya Mbolea & Chokaa
                 </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
-                  Tender #{currentTender.tenderId} • {currentTender.coopName} ({currentTender.generatedDate})
+                  Tender #{currentTender.tenderId} • {currentTender.coopName} (
+                  {currentTender.generatedDate})
                 </Text>
               </View>
 
@@ -1803,10 +2229,19 @@ export default function EnterpriseSaaSWebScreen() {
                       key={it.type}
                       style={[
                         styles.tenderItemCard,
-                        { backgroundColor: isDark ? '#151D16' : '#F6FBF7', borderColor: colors.border },
+                        {
+                          backgroundColor: isDark ? '#151D16' : '#F6FBF7',
+                          borderColor: colors.border,
+                        },
                       ]}
                     >
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                        }}
+                      >
                         <View style={{ flex: 1, marginRight: 8 }}>
                           <Text style={[styles.tenderItemTitle, { color: colors.text }]}>
                             {it.name}
@@ -1822,19 +2257,25 @@ export default function EnterpriseSaaSWebScreen() {
 
                       <View style={styles.tenderItemPriceRow}>
                         <View>
-                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Jumla (Wholesale)</Text>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>
+                            Jumla (Wholesale)
+                          </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.text }]}>
                             KES {it.totalWholesaleCostKes.toLocaleString()}
                           </Text>
                         </View>
                         <View>
-                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Rejareja (Retail)</Text>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>
+                            Rejareja (Retail)
+                          </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.textMute }]}>
                             KES {it.totalRetailCostKes.toLocaleString()}
                           </Text>
                         </View>
                         <View>
-                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>Akiba ya Wakulima</Text>
+                          <Text style={[styles.tenderItemPriceSub, { color: colors.textMute }]}>
+                            Akiba ya Wakulima
+                          </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.primary }]}>
                             +KES {it.totalSavingsKes.toLocaleString()}
                           </Text>
@@ -1848,7 +2289,10 @@ export default function EnterpriseSaaSWebScreen() {
                 <View
                   style={[
                     styles.tenderTotalBox,
-                    { backgroundColor: isDark ? '#19261C' : '#E8F5EB', borderColor: colors.primary },
+                    {
+                      backgroundColor: isDark ? '#19261C' : '#E8F5EB',
+                      borderColor: colors.primary,
+                    },
                   ]}
                 >
                   <View style={styles.tenderTotalRow}>
@@ -1856,7 +2300,8 @@ export default function EnterpriseSaaSWebScreen() {
                       Jumla ya Mifuko (50kg bags):
                     </Text>
                     <Text style={[styles.tenderTotalValue, { color: colors.text }]}>
-                      {currentTender.total50kgBags.toLocaleString()} mifuko ({currentTender.totalHectares} ha)
+                      {currentTender.total50kgBags.toLocaleString()} mifuko (
+                      {currentTender.totalHectares} ha)
                     </Text>
                   </View>
                   <View style={styles.tenderTotalRow}>

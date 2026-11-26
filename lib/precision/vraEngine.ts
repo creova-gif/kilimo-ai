@@ -221,7 +221,10 @@ export interface VraPrescriptionBlendsResult {
  * Calculates agricultural lime (CaCO3) requirement.
  * Triggers an alert when soil pH < 5.3 to prevent aluminum toxicity and nutrient lockup.
  */
-export function calculateLimeRequirement(soilPh: number, areaHectares: number): LimeRequirementResult {
+export function calculateLimeRequirement(
+  soilPh: number,
+  areaHectares: number
+): LimeRequirementResult {
   const targetPh = 5.8;
   const isRequired = soilPh < 5.3;
 
@@ -236,8 +239,10 @@ export function calculateLimeRequirement(soilPh: number, areaHectares: number): 
       bags50kg: 0,
       estimatedCostKes: 0,
       alertSeverity: 'OPTIMAL',
-      recommendationSw: 'Kiwango cha pH kiko sawa (5.3 - 6.5). Hakuna haja ya kuweka chokaa kwa sasa.',
-      recommendationEn: 'Soil pH is in the optimal range (5.3 - 6.5). No agricultural lime required.',
+      recommendationSw:
+        'Kiwango cha pH kiko sawa (5.3 - 6.5). Hakuna haja ya kuweka chokaa kwa sasa.',
+      recommendationEn:
+        'Soil pH is in the optimal range (5.3 - 6.5). No agricultural lime required.',
     };
   }
 
@@ -286,7 +291,9 @@ export function calculateFertilizerBlends(
 ): VraPrescriptionBlendsResult {
   const areaHa = summary.total_area_hectares;
   const baselineYield = 20;
-  const yieldAdjustmentFactor = Number(Math.max(0.5, Math.min(2.5, targetYieldBagsPerHa / baselineYield)).toFixed(2));
+  const yieldAdjustmentFactor = Number(
+    Math.max(0.5, Math.min(2.5, targetYieldBagsPerHa / baselineYield)).toFixed(2)
+  );
 
   // Base rates modulated by target yield factor and VRA vigor
   const dapRatePerHa = Math.round(75 * yieldAdjustmentFactor);
@@ -367,4 +374,3 @@ export function calculateFertilizerBlends(
     limeRequirement: limeReq,
   };
 }
-

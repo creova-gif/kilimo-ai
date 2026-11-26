@@ -27,10 +27,10 @@ import {
   CheckCircle2,
   X,
   Share2,
-  FileText,
+  FileText as _FileText,
   Truck,
   Scale,
-  Calendar,
+  Calendar as _Calendar,
   Layers,
   DollarSign,
   Lock,
@@ -82,7 +82,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
   language: propLanguage,
   testID = 'waybill-verification-modal',
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const storeLanguage = useKilimoStore((s) => s.language);
   const language = propLanguage || storeLanguage || 'en';
   const sw = language === 'sw';
@@ -224,7 +224,10 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollBody}
+          >
             {/* Cryptographic Verification Banner */}
             {verifying ? (
               <View style={styles.statusBannerLoading}>
@@ -271,7 +274,9 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             {/* Checksum & Dispatcher Identity Card */}
             <View style={styles.infoCard}>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>{sw ? 'Nambari ya Risiti (Checksum)' : 'Receipt Checksum'}</Text>
+                <Text style={styles.infoLabel}>
+                  {sw ? 'Nambari ya Risiti (Checksum)' : 'Receipt Checksum'}
+                </Text>
                 <Text testID="waybill-checksum-text" style={styles.checksumValue}>
                   {receiptChecksum}
                 </Text>
@@ -280,7 +285,9 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               <View style={styles.divider} />
 
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>{sw ? 'Ufunguo wa Karani (Public Key)' : 'Dispatcher Public Key'}</Text>
+                <Text style={styles.infoLabel}>
+                  {sw ? 'Ufunguo wa Karani (Public Key)' : 'Dispatcher Public Key'}
+                </Text>
                 <Text style={styles.infoMonoValue}>
                   {payload?.dispatcher_pk
                     ? `${payload.dispatcher_pk.slice(0, 10)}...${payload.dispatcher_pk.slice(-10)}`
@@ -301,13 +308,17 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               {/* Net Weight Display */}
               <View style={styles.weightHeroBox}>
                 <View>
-                  <Text style={styles.weightHeroLabel}>{sw ? 'Uzito Halisi (Net Weight)' : 'Verified Net Weight'}</Text>
+                  <Text style={styles.weightHeroLabel}>
+                    {sw ? 'Uzito Halisi (Net Weight)' : 'Verified Net Weight'}
+                  </Text>
                   <Text testID="waybill-net-weight-text" style={styles.weightHeroValue}>
                     {netKg.toLocaleString()} <Text style={styles.weightHeroUnit}>kg</Text>
                   </Text>
                 </View>
                 <View style={styles.bagsChip}>
-                  <Text style={styles.bagsChipText}>{bagsCount} {sw ? 'Magunia' : 'Bags'}</Text>
+                  <Text style={styles.bagsChipText}>
+                    {bagsCount} {sw ? 'Magunia' : 'Bags'}
+                  </Text>
                 </View>
               </View>
 
@@ -343,7 +354,9 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               <View style={styles.advanceSummaryRow}>
                 <View>
                   <Text style={styles.advanceRateLabel}>
-                    {sw ? `Kiwango: KES ${advanceRateKes}/kg` : `Advance Rate: KES ${advanceRateKes}/kg`}
+                    {sw
+                      ? `Kiwango: KES ${advanceRateKes}/kg`
+                      : `Advance Rate: KES ${advanceRateKes}/kg`}
                   </Text>
                   <Text testID="waybill-advance-amount-text" style={styles.advanceAmountValue}>
                     KES {totalAdvanceKes.toLocaleString()}
@@ -383,10 +396,16 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
                     ]}
                   >
                     {advancePaymentStatus === 'disbursed'
-                      ? (sw ? 'IMELIPWA M-PESA' : 'DISBURSED M-PESA')
+                      ? sw
+                        ? 'IMELIPWA M-PESA'
+                        : 'DISBURSED M-PESA'
                       : advancePaymentStatus === 'pending'
-                        ? (sw ? 'INASUBIRI' : 'PENDING')
-                        : (sw ? 'INASHUGHULIKIWA' : 'PROCESSING')}
+                        ? sw
+                          ? 'INASUBIRI'
+                          : 'PENDING'
+                        : sw
+                          ? 'INASHUGHULIKIWA'
+                          : 'PROCESSING'}
                   </Text>
                 </View>
               </View>
@@ -397,7 +416,9 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               <View style={styles.logisticsRow}>
                 <Truck size={16} color="#9CA3AF" />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.logisticsLabel}>{sw ? 'Gari & Dereva' : 'Truck & Driver'}</Text>
+                  <Text style={styles.logisticsLabel}>
+                    {sw ? 'Gari & Dereva' : 'Truck & Driver'}
+                  </Text>
                   <Text style={styles.logisticsValue}>
                     {payload?.truck_plate || 'KDA 482M'} • {payload?.driver_name || 'James Mwangi'}
                   </Text>
@@ -407,9 +428,12 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               <View style={styles.logisticsRow}>
                 <Layers size={16} color="#9CA3AF" />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.logisticsLabel}>{sw ? 'Kituo cha Kutoka ➔ Mwisho' : 'Origin ➔ Destination'}</Text>
+                  <Text style={styles.logisticsLabel}>
+                    {sw ? 'Kituo cha Kutoka ➔ Mwisho' : 'Origin ➔ Destination'}
+                  </Text>
                   <Text style={styles.logisticsValue}>
-                    {payload?.origin_station || 'Gatugi Wet Mill'} ➔ {payload?.destination || 'Nairobi Central Mill'}
+                    {payload?.origin_station || 'Gatugi Wet Mill'} ➔{' '}
+                    {payload?.destination || 'Nairobi Central Mill'}
                   </Text>
                 </View>
               </View>

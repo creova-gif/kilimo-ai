@@ -24,9 +24,9 @@ const mockMaybeSingle = jest.fn().mockResolvedValue({ data: null, error: null })
 const mockEqClientRef = jest.fn(() => ({ maybeSingle: mockMaybeSingle }));
 const mockEqOrgForRef = jest.fn(() => ({ eq: mockEqClientRef }));
 const mockUpdateEq = jest.fn();
-const mockUpdate = jest.fn(() => ({ eq: mockUpdateEq }));
+const _mockUpdate = jest.fn(() => ({ eq: mockUpdateEq }));
 const mockUpdateEq2 = jest.fn();
-const mockUpdateEq1 = jest.fn(() => ({ eq: mockUpdateEq2 }));
+const _mockUpdateEq1 = jest.fn(() => ({ eq: mockUpdateEq2 }));
 // Chain: update().eq(org).eq(id).eq(status) — support variable depth.
 const updateResult = { error: null };
 const eqStatus = jest.fn().mockResolvedValue(updateResult);
@@ -44,7 +44,9 @@ const mockSelectApprovals = jest.fn((cols?: string) => {
   return { eq: mockEqOrgHydrate };
 });
 const mockSelectOrgs = jest.fn(() => ({
-  eq: jest.fn(() => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }) })),
+  eq: jest.fn(() => ({
+    maybeSingle: jest.fn().mockResolvedValue({ data: { id: ORG_UUID }, error: null }),
+  })),
 }));
 
 jest.mock('../lib/supabase', () => ({
@@ -62,7 +64,12 @@ jest.mock('../lib/supabase', () => ({
   },
 }));
 
-import { useApprovalsStore, pushApproval, decideApproval, hydrateApprovals } from '../lib/enterprise/approvals';
+import {
+  useApprovalsStore,
+  pushApproval,
+  decideApproval,
+  hydrateApprovals,
+} from '../lib/enterprise/approvals';
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { clearOrgUuidCache } from '../lib/enterprise/deliverySync';
@@ -97,7 +104,14 @@ describe('approvals sync', () => {
     useApprovalsStore.setState({ approvals: [{ ...LOCAL_APPROVAL }], hydrated: false });
     useEnterpriseStore.setState({
       organizations: [
-        { id: 'org-coop-01', name: 'Othaya', code: 'COOP-OTHAYA', type: 'cooperative', country: 'KE', region: 'Nyeri' } as any,
+        {
+          id: 'org-coop-01',
+          name: 'Othaya',
+          code: 'COOP-OTHAYA',
+          type: 'cooperative',
+          country: 'KE',
+          region: 'Nyeri',
+        } as any,
       ],
       activeOrgId: 'org-coop-01',
     });

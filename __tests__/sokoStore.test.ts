@@ -156,7 +156,11 @@ describe('useSokoStore — Soko & Commerce Engine', () => {
     expect(f?.stepTimestamps.packagingAt).toBeDefined();
 
     // Advance to dispatched
-    store.updateFulfillmentStep(fulfillmentId, 'dispatched', 'Mzigo umepakiwa kwenye Fuso T123 ABC.');
+    store.updateFulfillmentStep(
+      fulfillmentId,
+      'dispatched',
+      'Mzigo umepakiwa kwenye Fuso T123 ABC.'
+    );
     f = useSokoStore.getState().fulfillments.find((x) => x.id === fulfillmentId);
     expect(f?.currentStep).toBe('dispatched');
     expect(f?.stepTimestamps.dispatchedAt).toBeDefined();
