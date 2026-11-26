@@ -13,15 +13,16 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 const mockInsert = jest.fn();
+const mockFrom = jest.fn((table: string) => {
+  if (table === 'market_listings') {
+    return { insert: mockInsert };
+  }
+  return { insert: jest.fn().mockResolvedValue({ error: null }) };
+});
 
 jest.mock('../lib/supabase', () => ({
   supabase: {
-    from: jest.fn((table: string) => {
-      if (table === 'market_listings') {
-        return { insert: mockInsert };
-      }
-      return { insert: jest.fn().mockResolvedValue({ error: null }) };
-    }),
+    from: (table: string) => mockFrom(table),
     auth: {
       getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'test-user-uuid' } } }),
     },
@@ -94,6 +95,25 @@ describe('processSyncQueue concurrency guard', () => {
     await processSyncQueue();
     expect(mockInsert).toHaveBeenCalledTimes(2);
     expect(useKilimoStore.getState().syncQueue).toHaveLength(0);
+  });
+});
+
+describe('useSyncEngine drain path', () => {
+  beforeEach(() => {
+    mockInsert.mockReset();
+    mockFrom.mockClear();
+    useKilimoStore.setState({ syncQueue: [], notifications: [], isOnline: true });
+  });
+
+  it('never writes queue items to offline_sync_logs (legacy log-and-drop)', () => {
+    // Source-level guard: the old drainQueue inserted every queued item
+    // into offline_sync_logs and dequeued it without doing the real work —
+    // farmer listings/deliveries vanished on pull-to-refresh or reconnect.
+    const fs = require('fs');
+    const path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'hooks', 'useSyncEngine.ts'), 'utf8');
+    expect(src).not.toContain('offline_sync_logs');
+    expect(src).toContain('processSyncQueue');
   });
 });
 

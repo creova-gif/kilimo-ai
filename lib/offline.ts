@@ -29,6 +29,18 @@ globalSyncWorker.registerHandler('enterprise_delivery', async (item) => {
 export function initializeOfflineManager() {
   if (__DEV__) console.info('[OfflineManager] Initializing network listener...');
 
+  // Seed current connectivity — the store default is optimistic `true` —
+  // and drain anything already queued if we came up online.
+  void NetInfo.fetch().then((state) => {
+    const isOnline = !!state.isConnected && !!state.isInternetReachable;
+    const store = useKilimoStore.getState();
+    if (store.isOnline !== isOnline) {
+      store.setOnlineStatus(isOnline);
+      store.setOffline(!isOnline);
+    }
+    if (isOnline && store.syncQueue.length > 0) void processSyncQueue();
+  });
+
   const unsubscribe = NetInfo.addEventListener((state) => {
     const isOnline = !!state.isConnected && !!state.isInternetReachable;
     const store = useKilimoStore.getState();
