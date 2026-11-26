@@ -96,3 +96,94 @@ describe('processSyncQueue concurrency guard', () => {
     expect(useKilimoStore.getState().syncQueue).toHaveLength(0);
   });
 });
+
+describe('processSyncQueue retry backoff', () => {
+  beforeEach(() => {
+    mockInsert.mockReset();
+    useKilimoStore.setState({ syncQueue: [], notifications: [], isOnline: true });
+  });
+
+  it('records the failed attempt and backs off instead of hot-looping', async () => {
+    mockInsert.mockResolvedValue({ error: new Error('rls denied') });
+
+    useKilimoStore.getState().addToSyncQueue({
+      type: 'market_order',
+      payload: listingPayload,
+    });
+
+    await processSyncQueue();
+    expect(mockInsert).toHaveBeenCalledTimes(1);
+
+    // Item stays queued (no data loss) with a stamped attempt.
+    const queued = useKilimoStore.getState().syncQueue;
+    expect(queued).toHaveLength(1);
+    expect(queued[0].retries).toBe(1);
+    expect(queued[0].lastAttemptAt).toBeTruthy();
+
+    // A second sync inside the backoff window must not hit the network.
+    await processSyncQueue();
+    expect(mockInsert).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries again once the backoff window has elapsed', async () => {
+    mockInsert.mockResolvedValue({ error: new Error('rls denied') });
+
+    useKilimoStore.getState().addToSyncQueue({
+      type: 'market_order',
+      payload: listingPayload,
+    });
+    await processSyncQueue();
+    expect(mockInsert).toHaveBeenCalledTimes(1);
+
+    // Simulate the window having elapsed by aging the attempt stamp.
+    const aged = useKilimoStore.getState().syncQueue[0];
+    useKilimoStore.setState((state) => ({
+      syncQueue: state.syncQueue.map((q) =>
+        q.id === aged.id
+          ? { ...q, lastAttemptAt: new Date(Date.now() - 60 * 60_000).toISOString() }
+          : q
+      ),
+    }));
+
+    await processSyncQueue();
+    expect(mockInsert).toHaveBeenCalledTimes(2);
+  });
+
+  it('notifies once when an item crosses the failure threshold', async () => {
+    mockInsert.mockResolvedValue({ error: new Error('rls denied') });
+
+    useKilimoStore.getState().addToSyncQueue({
+      type: 'market_order',
+      payload: listingPayload,
+    });
+    // Seed the item at the notification threshold boundary with an aged
+    // attempt stamp so it is immediately due.
+    const queuedId = useKilimoStore.getState().syncQueue[0].id;
+    useKilimoStore.setState((state) => ({
+      syncQueue: state.syncQueue.map((q) =>
+        q.id === queuedId
+          ? { ...q, retries: 4, lastAttemptAt: new Date(Date.now() - 60 * 60_000).toISOString() }
+          : q
+      ),
+    }));
+
+    await processSyncQueue();
+    const state = useKilimoStore.getState();
+    expect(state.syncQueue[0].retries).toBe(5);
+    expect(state.syncQueue[0].failureNotified).toBe(true);
+    expect(state.notifications.filter((n) => n.type === 'warning')).toHaveLength(1);
+
+    // Age it again and fail once more — no duplicate notification.
+    useKilimoStore.setState((s) => ({
+      syncQueue: s.syncQueue.map((q) =>
+        q.id === queuedId
+          ? { ...q, lastAttemptAt: new Date(Date.now() - 60 * 60_000).toISOString() }
+          : q
+      ),
+    }));
+    await processSyncQueue();
+    expect(
+      useKilimoStore.getState().notifications.filter((n) => n.type === 'warning')
+    ).toHaveLength(1);
+  });
+});

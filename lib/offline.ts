@@ -90,6 +90,21 @@ export function processSyncQueue(): Promise<void> {
   return syncQueueInFlight;
 }
 
+// Retry policy for the legacy syncQueue: an item that keeps failing
+// (RLS denied, auth error, schema drift) used to retry on every single
+// sync trigger — burning metered data on 2G with no ceiling and no way
+// for the user to ever learn a listing is stuck. Now: exponential
+// backoff between attempts, and one notification once an item crosses
+// the failure threshold. Items are never dropped — a farmer's queued
+// market listing is not data we silently discard.
+const SYNC_RETRY_BASE_MS = 30_000;
+const SYNC_RETRY_MAX_MS = 30 * 60_000;
+const SYNC_FAILURE_NOTIFY_THRESHOLD = 5;
+
+function syncRetryDelayMs(retries: number): number {
+  return Math.min(SYNC_RETRY_BASE_MS * 2 ** Math.min(retries, 10), SYNC_RETRY_MAX_MS);
+}
+
 async function runSyncQueue(): Promise<void> {
   const store = useKilimoStore.getState();
   if (store.syncQueue.length === 0 || !store.isOnline) return;
@@ -98,6 +113,11 @@ async function runSyncQueue(): Promise<void> {
     console.info(`[OfflineManager] Processing sync queue (${store.syncQueue.length} items)...`);
 
   for (const item of store.syncQueue) {
+    // Backoff gate: an item that failed recently waits out its delay —
+    // fresh items (no lastAttemptAt) are always due.
+    const lastAttempt = item.lastAttemptAt ? Date.parse(item.lastAttemptAt) : 0;
+    if (Date.now() - lastAttempt < syncRetryDelayMs(item.retries)) continue;
+
     try {
       if (__DEV__) console.info(`[OfflineManager] Syncing item: ${item.type} [${item.id}]`);
 
@@ -243,7 +263,17 @@ async function runSyncQueue(): Promise<void> {
       store.removeFromSyncQueue(item.id); // for safety
     } catch (err) {
       console.warn(`[OfflineManager] Failed to sync item ${item.id}`, err);
-      // It will remain in the queue to be retried next time
+      // Record the attempt so the backoff gate spaces out retries; the
+      // item stays queued (no data loss).
+      const updated = store.markSyncAttempt(item.id);
+      if (updated && updated.retries >= SYNC_FAILURE_NOTIFY_THRESHOLD && !updated.failureNotified) {
+        store.addNotification({
+          title: 'Data is still waiting to sync',
+          body: 'A saved item has failed to sync several times. We will keep retrying automatically when the network improves.',
+          type: 'warning',
+        });
+        store.flagSyncFailureNotified(item.id);
+      }
     }
   }
 

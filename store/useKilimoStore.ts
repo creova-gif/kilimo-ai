@@ -55,6 +55,10 @@ export interface SyncQueueItem {
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;
+  /** ISO timestamp of the last failed attempt — drives retry backoff. */
+  lastAttemptAt?: string;
+  /** Set once the repeated-failure notification has been shown. */
+  failureNotified?: boolean;
 }
 
 export interface FarmVitals {
@@ -199,6 +203,10 @@ interface KilimoState {
   enqueueAction: (action: Omit<SyncQueueItem, 'id' | 'createdAt' | 'retries'>) => void;
   dequeueAction: (id: string) => void;
   clearQueue: () => void;
+  /** Records a failed sync attempt: retries +1, stamps lastAttemptAt. */
+  markSyncAttempt: (id: string) => SyncQueueItem | undefined;
+  /** Marks that the repeated-failure notification was surfaced for an item. */
+  flagSyncFailureNotified: (id: string) => void;
 
   // Farm Vitals
   updateFarmVitals: (vitals: Partial<FarmVitals>) => void;
@@ -237,7 +245,7 @@ interface KilimoState {
 
 export const useKilimoStore = create<KilimoState>()(
   persist(
-    (set, _get) => ({
+    (set, get) => ({
       // ── Initial State ──────────────────────────────────────────
       // Fresh-install defaults — wizard creates real agroId + profile on completion.
       // Existing users hydrate previously-persisted values from AsyncStorage.
@@ -391,6 +399,22 @@ export const useKilimoStore = create<KilimoState>()(
           syncQueue: state.syncQueue.filter((q) => q.id !== id),
         })),
       clearQueue: () => set({ syncQueue: [] }),
+      markSyncAttempt: (id) => {
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id
+              ? { ...q, retries: q.retries + 1, lastAttemptAt: new Date().toISOString() }
+              : q
+          ),
+        }));
+        return get().syncQueue.find((q) => q.id === id);
+      },
+      flagSyncFailureNotified: (id) =>
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id ? { ...q, failureNotified: true } : q
+          ),
+        })),
 
       // ── Farm Vitals Actions ────────────────────────────────────
       updateFarmVitals: (vitals) =>
