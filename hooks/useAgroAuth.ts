@@ -88,25 +88,36 @@ export function useAgroAuth() {
   useEffect(() => {
     async function restoreSession() {
       try {
-        const token = await SecureStore.getItemAsync(SESSION_KEY);
-        if (!token || isAuthenticated) return;
+        if (!supabase || isAuthenticated) return;
 
-        if (supabase) {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser(token);
-          if (user) {
-            // Fetch Agro ID profile from DB
-            const { data: profile } = await supabase
-              .from('agro_profiles')
-              .select('*')
-              .eq('user_id', user.id)
-              .single();
+        // The persisted session carries a refresh token and survives
+        // access-token expiry; the SecureStore copy is a Bearer fallback for
+        // function invokes and dies ~1h after OTP verify.
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        let user = session?.user ?? null;
 
-            if (profile) {
-              setAgroId(profile as AgroID);
-            }
-          }
+        if (!user) {
+          // Legacy fallback for sessions cached before persistSession.
+          const token = await SecureStore.getItemAsync(SESSION_KEY);
+          if (!token) return;
+          const { data } = await supabase.auth.getUser(token);
+          user = data.user ?? null;
+        }
+        if (!user) return;
+
+        // Keep the invoke fallback fresh alongside the live session.
+        if (session?.access_token) await cacheAccessToken(session.access_token);
+
+        const { data: profile } = await supabase
+          .from('agro_profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (profile) {
+          setAgroId(profile as AgroID);
         }
       } catch (err) {
         console.warn('[AgroID] Session restore failed:', err);
