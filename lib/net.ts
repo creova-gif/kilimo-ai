@@ -27,17 +27,27 @@ export function timeoutSignal(timeoutMs: number): {
   return { signal: controller.signal, clear: () => clearTimeout(timer) };
 }
 
-/** fetch() with a hard deadline; expiry surfaces as an 'AbortError'. */
+/**
+ * fetch() with a hard deadline; expiry surfaces as an 'AbortError'.
+ * A caller-supplied init.signal still works: its abort is forwarded
+ * into the timeout controller.
+ */
 export async function fetchWithTimeout(
-  url: string,
+  url: string | URL | Request,
   init: RequestInit = {},
   timeoutMs: number = NETWORK_TIMEOUT_MS
 ): Promise<Response> {
-  const { signal, clear } = timeoutSignal(timeoutMs);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const external = init.signal;
+  const onExternalAbort = () => controller.abort();
+  if (external?.aborted) controller.abort();
+  else external?.addEventListener('abort', onExternalAbort, { once: true });
   try {
-    return await fetch(url, { ...init, signal });
+    return await fetch(url as string, { ...init, signal: controller.signal });
   } finally {
-    clear();
+    clearTimeout(timer);
+    external?.removeEventListener('abort', onExternalAbort);
   }
 }
 

@@ -13,7 +13,7 @@
 
 import { Platform } from 'react-native';
 
-import { NETWORK_TIMEOUT_MS, timeoutSignal } from './net';
+import { fetchWithTimeout, NETWORK_TIMEOUT_MS, timeoutSignal } from './net';
 
 const SESSION_KEY = 'kilimo_session_token';
 
@@ -66,6 +66,9 @@ export function getSupabase() {
     const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
     if (!url || !key) return null;
     _client = createClient(url, key, {
+      // Hard deadline on every PostgREST/auth call the client makes —
+      // hung reads stall hydration silently on weak links otherwise.
+      global: { fetch: (input: any, init?: any) => fetchWithTimeout(input, init) },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
