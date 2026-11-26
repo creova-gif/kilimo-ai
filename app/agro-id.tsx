@@ -9,12 +9,12 @@ import {
   Alert,
   Platform,
   StatusBar,
-  SafeAreaView,
   Modal,
   Dimensions,
   TextInput,
   KeyboardAvoidingView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../components/RemoteImage';
 import {
   ChevronLeft,

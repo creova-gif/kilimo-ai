@@ -12,10 +12,10 @@ import {
   Modal,
   ActivityIndicator,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../components/RemoteImage';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import {

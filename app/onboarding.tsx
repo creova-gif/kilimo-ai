@@ -13,12 +13,12 @@ import {
   Switch,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   StatusBar,
   Dimensions,
   Image,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
   Globe as _Globe,

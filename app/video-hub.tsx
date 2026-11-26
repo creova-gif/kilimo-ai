@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform,
   Modal,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   Search,

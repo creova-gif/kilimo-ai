@@ -13,11 +13,11 @@ import {
   ImageBackground,
   StatusBar,
   Dimensions,
-  SafeAreaView,
   Modal,
   Share,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {

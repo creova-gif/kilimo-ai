@@ -9,10 +9,10 @@ import {
   Platform as _Platform,
   StatusBar,
   RefreshControl,
-  SafeAreaView,
   ActivityIndicator,
   ImageBackground,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useWeather } from '../hooks/useWeather';
 import {
   Cloud as _Cloud,

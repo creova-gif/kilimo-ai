@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform as _Platform,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Bot,
   ArrowLeft,

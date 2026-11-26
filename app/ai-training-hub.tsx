@@ -7,11 +7,11 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform as _Platform,
   Alert as _Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Award,
   CheckCircle,

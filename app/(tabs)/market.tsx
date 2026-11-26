@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   Platform,
   StatusBar,
   RefreshControl,
@@ -20,6 +19,7 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../../components/RemoteImage';
 import Animated, { FadeInDown, FadeInUp, FadeOut as _FadeOut } from 'react-native-reanimated';
 import {

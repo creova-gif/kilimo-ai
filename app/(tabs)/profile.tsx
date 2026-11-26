@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Image as _Image,
   Switch,
@@ -43,6 +42,7 @@ import { useAgroAuth } from '../../hooks/useAgroAuth';
 import { processSyncQueue } from '../../lib/offline';
 import { ArrowUpRight as _ArrowUpRight } from 'lucide-react-native';
 import { Alert, AlertButton } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
   const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
