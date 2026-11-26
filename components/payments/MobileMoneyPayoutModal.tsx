@@ -50,6 +50,7 @@ import {
   defaultMobileMoneyGateway,
 } from '../../lib/payments/mobileMoneyGateway';
 import { dispatchPayout } from '../../lib/payments/payoutClient';
+import { resolveOrgUuid } from '../../lib/enterprise/deliverySync';
 
 export interface DeliveryPayoutData {
   deliveryId: string;
@@ -406,9 +407,13 @@ export function MobileMoneyPayoutModal({
     // provider) actually accepts the payout — simulated/server-queued rows
     // must never be presented as dispatched money movement.
     try {
+      // The server requires org membership when the org is identifiable —
+      // pass the uuid so the row gets organization_id and status/list work.
+      const organizationId = (await resolveOrgUuid(coopId).catch(() => null)) ?? undefined;
       const res = await dispatchPayout({
         paymentId: record.paymentId,
         coopId,
+        organizationId,
         deliveryId: deliveryData.deliveryId,
         recipient: {
           phoneNumber: normalizedPhone,

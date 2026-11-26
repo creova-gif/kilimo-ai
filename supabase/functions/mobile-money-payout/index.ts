@@ -18,9 +18,12 @@
 // QUEUED with provider 'SIMULATED' — the UI must keep showing the honest
 // "queued / not connected to a live telco" state for those rows.
 //
-// JWT verification is on (config.toml). The caller identity comes from the
-// JWT only; organizationId in the body is used solely to scope the row and
-// is verified against organization_memberships before accepting.
+// JWT verification is on (config.toml). Authorization mirrors the
+// b2c_payments RLS policy: the caller must be an active member of the
+// resolved organization (organizationId, or coopId matching
+// organizations.id/.code) for every action. Live dispatch with an
+// unresolvable org is rejected — real money only moves with an
+// identifiable, authorized org.
 
 // @ts-nocheck — Deno runtime.
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
@@ -151,6 +154,38 @@ function mapPayoutStatus(status: string): string {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Resolve the organization a request claims to act for. Callers pass a uuid
+// via organizationId, or a local identifier via coopId which may be an
+// organizations.id uuid or an organizations.code value (the client-side
+// resolveOrgUuid maps local store slugs → code → uuid).
+async function resolveAuthOrgId(admin: any, organizationId: unknown, coopId: unknown): Promise<string | null> {
+  if (typeof organizationId === 'string' && organizationId) return organizationId;
+  const coop = typeof coopId === 'string' ? coopId : '';
+  if (!coop) return null;
+  if (UUID_RE.test(coop)) {
+    const { data } = await admin.from('organizations').select('id').eq('id', coop).maybeSingle();
+    if (data?.id) return data.id;
+  }
+  const { data } = await admin.from('organizations').select('id').eq('code', coop).maybeSingle();
+  return data?.id ?? null;
+}
+
+// Mirrors the b2c_payments RLS policy: payout rows are readable/writable only
+// by active members of the owning org. The service-role client bypasses RLS,
+// so this check is the only enforcement.
+async function isActiveOrgMember(admin: any, orgId: string, userId: string): Promise<boolean> {
+  const { data } = await admin
+    .from('organization_memberships')
+    .select('id')
+    .eq('organization_id', orgId)
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .maybeSingle();
+  return !!data;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeadersFor(req) });
   if (req.method !== 'POST') return json(req, { error: 'METHOD_NOT_ALLOWED' }, 405);
@@ -172,10 +207,16 @@ serve(async (req) => {
   // ---------- list ----------
   if (action === 'list') {
     const { organizationId, coopId, limit = 100 } = body ?? {};
-    let q = admin.from('b2c_payments').select('*').order('created_at', { ascending: false }).limit(Math.min(limit, 500));
-    if (organizationId) q = q.eq('organization_id', organizationId);
-    if (coopId) q = q.eq('coop_id', coopId);
-    const { data, error } = await q;
+    const authOrgId = await resolveAuthOrgId(admin, organizationId, coopId);
+    if (!authOrgId || !(await isActiveOrgMember(admin, authOrgId, user.id))) {
+      return json(req, { error: 'NOT_ORG_MEMBER' }, 403);
+    }
+    const { data, error } = await admin
+      .from('b2c_payments')
+      .select('*')
+      .eq('organization_id', authOrgId)
+      .order('created_at', { ascending: false })
+      .limit(Math.min(limit, 500));
     if (error) return json(req, { error: 'QUERY_FAILED', detail: error.message }, 500);
     return json(req, { records: data ?? [] });
   }
@@ -190,6 +231,12 @@ serve(async (req) => {
       .eq('payment_id', paymentId)
       .maybeSingle();
     if (!row) return json(req, { error: 'NOT_FOUND' }, 404);
+
+    // RLS parity: only active members of the owning org may read a payout.
+    const rowOrgId = row.organization_id ?? (await resolveAuthOrgId(admin, null, row.coop_id));
+    if (!rowOrgId || !(await isActiveOrgMember(admin, rowOrgId, user.id))) {
+      return json(req, { error: 'NOT_ORG_MEMBER' }, 403);
+    }
 
     // Refresh from PawaPay when we have a live payout reference.
     const cfg = pawapayConfig();
@@ -221,24 +268,19 @@ serve(async (req) => {
     return json(req, { error: 'MISSING_REQUIRED_FIELDS' }, 400);
   }
 
-  // Idempotent: an existing paymentId returns its current record.
+  // Idempotent: an existing paymentId returns its current record — but only
+  // to active members of the org that owns it (same rule as `status`).
   const { data: existing } = await admin
     .from('b2c_payments')
     .select('*')
     .eq('payment_id', paymentId)
     .maybeSingle();
-  if (existing) return json(req, { record: existing, duplicate: true });
-
-  // If an org is claimed, the caller must be an active member.
-  if (organizationId) {
-    const { data: membership } = await admin
-      .from('organization_memberships')
-      .select('id')
-      .eq('organization_id', organizationId)
-      .eq('user_id', user.id)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (!membership) return json(req, { error: 'NOT_ORG_MEMBER' }, 403);
+  if (existing) {
+    const existingOrgId = existing.organization_id ?? (await resolveAuthOrgId(admin, null, existing.coop_id));
+    if (!existingOrgId || !(await isActiveOrgMember(admin, existingOrgId, user.id))) {
+      return json(req, { error: 'NOT_ORG_MEMBER' }, 403);
+    }
+    return json(req, { record: existing, duplicate: true });
   }
 
   const msisdn = normalizeMsisdn(String(recipient.phoneNumber));
@@ -247,10 +289,23 @@ serve(async (req) => {
   const cfg = pawapayConfig();
   const canDispatchLive = cfg.live && pawapayProvider && provider !== 'UNKNOWN' && provider !== 'AIRTEL_KE';
 
+  // Authorization: when the org resolves (organizationId, or coopId matching
+  // an organizations.id/.code) the caller must be an active member. When it
+  // cannot be resolved we only allow the SIMULATED path — real money never
+  // moves without an identifiable, authorized org.
+  const authOrgId = await resolveAuthOrgId(admin, organizationId, coopId);
+  if (authOrgId) {
+    if (!(await isActiveOrgMember(admin, authOrgId, user.id))) {
+      return json(req, { error: 'NOT_ORG_MEMBER' }, 403);
+    }
+  } else if (canDispatchLive) {
+    return json(req, { error: 'ORG_UNRESOLVED' }, 403);
+  }
+
   const feeAmount = 0; // Provider fees are settled by PawaPay; we record gross.
   const row = {
     payment_id: paymentId,
-    organization_id: organizationId ?? null,
+    organization_id: authOrgId,
     coop_id: coopId,
     delivery_id: deliveryId ?? null,
     recipient_msisdn: msisdn,
