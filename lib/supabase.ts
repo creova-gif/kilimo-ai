@@ -13,6 +13,8 @@
 
 import { Platform } from 'react-native';
 
+import { NETWORK_TIMEOUT_MS, timeoutSignal } from './net';
+
 const SESSION_KEY = 'kilimo_session_token';
 
 // Web-safe SecureStore wrapper (expo-secure-store is native-only).
@@ -132,7 +134,7 @@ export async function getAccessToken(): Promise<string | null> {
  */
 export async function invokeAuthedFunction<T = unknown>(
   name: string,
-  options: { body?: Record<string, unknown> } = {}
+  options: { body?: Record<string, unknown>; timeoutMs?: number } = {}
 ): Promise<{ data: T | null; error: any }> {
   const sb = getSupabase();
   if (!sb) {
@@ -142,10 +144,19 @@ export async function invokeAuthedFunction<T = unknown>(
   if (!token) {
     return { data: null, error: { message: 'not_authenticated', status: 401 } };
   }
-  return sb.functions.invoke(name, {
-    body: options.body,
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  // Hard deadline per call — an aborted invoke resolves as
+  // FunctionsFetchError, which callers already classify as a network
+  // failure and route into offline retry where supported.
+  const { signal, clear } = timeoutSignal(options.timeoutMs ?? NETWORK_TIMEOUT_MS);
+  try {
+    return await sb.functions.invoke(name, {
+      body: options.body,
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
+  } finally {
+    clear();
+  }
 }
 
 /** Test-only: reset the singleton between Jest cases. */

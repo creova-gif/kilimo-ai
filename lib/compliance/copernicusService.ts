@@ -12,6 +12,8 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
+import { fetchWithTimeout } from '../net';
+
 // ============================================================================
 // Types & Domain Interfaces
 // ============================================================================
@@ -497,7 +499,7 @@ export async function fetchCopernicusObservation(
       },
     };
 
-    const response = await fetch(endpoint, {
+    const response = await fetchWithTimeout(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
