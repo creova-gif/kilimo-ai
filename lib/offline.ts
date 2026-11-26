@@ -9,6 +9,7 @@ import { processSokoSyncItem, hydrateSoko } from './soko/sync';
 import { pushCoopMember, hydrateCoopMembers } from './enterprise/memberSync';
 import { pushEudrLot, hydrateEudrLots } from './enterprise/lotSync';
 import { processApprovalSyncItem, hydrateApprovals } from './enterprise/approvals';
+import { sendSms } from './sms';
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
 export const globalSyncWorker = new ResilientSyncWorker();
@@ -70,7 +71,22 @@ export function initializeOfflineManager() {
   return unsubscribe;
 }
 
-export async function processSyncQueue() {
+// Coalescing guard: processSyncQueue is invoked both by the NetInfo reconnect
+// listener and by manual "sync now" buttons (profile, offline-queue). Without
+// it two overlapping runs could process the same queue item twice — and
+// market_order / task_complete inserts have no idempotency key, so a double
+// run produces duplicate rows. Concurrent callers share the in-flight run.
+let syncQueueInFlight: Promise<void> | null = null;
+
+export function processSyncQueue(): Promise<void> {
+  if (syncQueueInFlight) return syncQueueInFlight;
+  syncQueueInFlight = runSyncQueue().finally(() => {
+    syncQueueInFlight = null;
+  });
+  return syncQueueInFlight;
+}
+
+async function runSyncQueue(): Promise<void> {
   const store = useKilimoStore.getState();
   if (store.syncQueue.length === 0 || !store.isOnline) return;
 
@@ -199,8 +215,7 @@ export async function processSyncQueue() {
       } else if (item.type === 'intake_receipt_notification') {
         const payload = item.payload as any;
         if (payload?.normalizedPhone && payload?.messageBody) {
-          const smsApi = await import('./sms');
-          await smsApi['sendSms']({
+          await sendSms({
             to: payload.normalizedPhone,
             body: payload.messageBody,
             event: 'payment_received',

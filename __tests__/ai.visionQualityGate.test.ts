@@ -17,11 +17,18 @@ describe('crop-diagnosis structured output gate', () => {
     const scanSource = fs.readFileSync(path.join(__dirname, '..', 'app', 'scan.tsx'), 'utf8');
     const offlineSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'offline.ts'), 'utf8');
 
+    // Scope the offline-queue check to the scan_result branch only — a
+    // crop diagnosis must never auto-invoke SMS/task tools. Other queue
+    // types (e.g. intake_receipt_notification) legitimately send SMS.
+    const scanStart = offlineSource.indexOf("item.type === 'scan_result'");
+    const scanRest = offlineSource.slice(scanStart);
+    const scanBranch = scanRest.slice(0, scanRest.search(/\} else if \(item\.type|\} else \{/));
+
     expect(scanSource).not.toContain('fireCriticalSideEffects');
     expect(scanSource).not.toContain('sendSms(');
     expect(scanSource).not.toContain('createTask(');
     expect(scanSource).not.toContain('scheduleReminder(');
-    expect(offlineSource).not.toContain('sendSms(');
+    expect(scanBranch).not.toContain('sendSms(');
     expect(scanSource).not.toMatch(/quantum analysis|spectral bio-markers|pathogen database/i);
   });
 
