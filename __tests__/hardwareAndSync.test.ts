@@ -145,6 +145,22 @@ describe('Option B: Resilient Offline Synchronization Worker & Dead-Letter Queue
     expect(handler).toHaveBeenCalledTimes(2);
   });
 
+  test('drains all ready items beyond batchSize in a single trigger', async () => {
+    const worker = new ResilientSyncWorker({ batchSize: 3 });
+    const handler = jest.fn().mockResolvedValue({ success: true });
+    worker.registerHandler('scale_ticket', handler);
+
+    for (let i = 0; i < 7; i++) {
+      worker.enqueue('scale_ticket', { ticket: `STA-${i}` });
+    }
+
+    const result = await worker.triggerBatchSync();
+    expect(result.processed).toBe(7);
+    expect(result.succeeded).toBe(7);
+    expect(worker.getQueueStats().pendingCount).toBe(0);
+    expect(handler).toHaveBeenCalledTimes(7);
+  });
+
   test('moves unknown types immediately to Dead-Letter Queue (DLQ)', async () => {
     const worker = new ResilientSyncWorker();
     worker.enqueue('unknown_format_payload', { foo: 'bar' });

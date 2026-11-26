@@ -150,53 +150,64 @@ export class ResilientSyncWorker {
     }
 
     this._isRunning = true;
-    const now = Date.now();
-    const readyItems = this._queue
-      .filter((item) => item.nextAttemptAt <= now)
-      .slice(0, this._config.batchSize);
 
+    let processed = 0;
     let succeeded = 0;
     let failed = 0;
     let deadLettered = 0;
 
-    for (const item of readyItems) {
-      const handler = this._handlers.get(item.type);
-      if (!handler) {
-        // Unhandled message moves straight to DLQ
-        this.moveToDlq(item, `No handler registered for item type: ${item.type}`);
-        deadLettered++;
-        continue;
-      }
+    // Drain ready items in batches rather than stopping after one batchSize
+    // slice — a queue deeper than batchSize otherwise waits for another
+    // trigger even though connectivity is already available. Terminates
+    // because every processed item leaves the ready set (synced → removed,
+    // failed → future nextAttemptAt, unhandled/exhausted → DLQ).
+    while (true) {
+      const now = Date.now();
+      const readyItems = this._queue
+        .filter((item) => item.nextAttemptAt <= now)
+        .slice(0, this._config.batchSize);
+      if (readyItems.length === 0) break;
 
-      item.attempts += 1;
-      item.lastAttemptAt = Date.now();
+      for (const item of readyItems) {
+        const handler = this._handlers.get(item.type);
+        if (!handler) {
+          // Unhandled message moves straight to DLQ
+          this.moveToDlq(item, `No handler registered for item type: ${item.type}`);
+          deadLettered++;
+          continue;
+        }
 
-      try {
-        const result = await handler(item);
-        if (result.success) {
-          // Remove from queue
-          this._queue = this._queue.filter((q) => q.id !== item.id);
-          this._processedIds.add(item.idempotencyKey);
-          succeeded++;
-        } else {
+        item.attempts += 1;
+        item.lastAttemptAt = Date.now();
+
+        try {
+          const result = await handler(item);
+          if (result.success) {
+            // Remove from queue
+            this._queue = this._queue.filter((q) => q.id !== item.id);
+            this._processedIds.add(item.idempotencyKey);
+            succeeded++;
+          } else {
+            failed++;
+            item.lastError = result.error || 'Handler returned failure';
+            this.handleFailedItem(item);
+            if (item.attempts >= item.maxAttempts) deadLettered++;
+          }
+        } catch (err: any) {
           failed++;
-          item.lastError = result.error || 'Handler returned failure';
+          item.lastError = err?.message || String(err);
           this.handleFailedItem(item);
           if (item.attempts >= item.maxAttempts) deadLettered++;
         }
-      } catch (err: any) {
-        failed++;
-        item.lastError = err?.message || String(err);
-        this.handleFailedItem(item);
-        if (item.attempts >= item.maxAttempts) deadLettered++;
       }
+      processed += readyItems.length;
     }
 
     this._lastSyncAt = Date.now();
     this._isRunning = false;
 
     return {
-      processed: readyItems.length,
+      processed,
       succeeded,
       failed,
       deadLettered,
