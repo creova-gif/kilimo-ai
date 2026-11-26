@@ -55,6 +55,7 @@ import {
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import { requestApproval } from '../../lib/enterprise/approvals';
+import { processSyncQueue } from '../../lib/offline';
 import SyncBadge from '../../components/enterprise/SyncBadge';
 import {
   parseAS7265xSpectralVector,
@@ -228,6 +229,10 @@ export default function EnterpriseClerkIntakeScreen() {
         receiptChecksum: saved.receiptChecksum,
       },
     });
+    // Outbox contract: attempt the flush immediately when online instead of
+    // waiting for a NetInfo status change or a manual sync. No-op offline;
+    // coalesces with an in-flight run.
+    void processSyncQueue();
 
     // Deterministic anomaly rule (same >200kg threshold as reconciliation):
     // oversized deliveries route to the approvals inbox for verification.

@@ -45,6 +45,7 @@ import {
   CoOpMember,
 } from '../../store/useEnterpriseStore';
 import { dispatchDeliveryReceiptSms } from '../../lib/sms/dispatchReceipt';
+import { processSyncQueue } from '../../lib/offline';
 import {
   terminalSequencer,
   resolveServerSyncKey,
@@ -240,6 +241,10 @@ export default function FastIntakeScreen() {
         receiptChecksum: delivery.receiptChecksum,
       },
     });
+    // Outbox contract: attempt the flush immediately when online instead of
+    // waiting for a NetInfo status change or a manual sync. No-op offline;
+    // coalesces with an in-flight run.
+    void processSyncQueue();
 
     // Auto dispatch Swahili SMS to member
     try {
