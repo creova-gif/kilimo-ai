@@ -5,7 +5,8 @@
 import type { LedgerEntry } from '../store/useFarmDataStore';
 
 const insert = jest.fn().mockResolvedValue({ error: null });
-const order = jest.fn();
+const limit = jest.fn();
+const order = jest.fn(() => ({ limit }));
 const eq = jest.fn(() => ({ order }));
 const select = jest.fn(() => ({ eq }));
 const from = jest.fn(() => ({ insert, select }));
@@ -96,7 +97,7 @@ describe('pushLedgerEntry returns generic failure codes', () => {
 
 describe('fetchLedger under the CRE-179 hard-off', () => {
   it('only requests and returns synthetic rows', async () => {
-    order.mockResolvedValueOnce({
+    limit.mockResolvedValueOnce({
       data: [
         {
           client_id: 's1',

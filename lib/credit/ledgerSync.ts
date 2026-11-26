@@ -78,7 +78,8 @@ export async function fetchLedger(): Promise<LedgerEntry[] | null> {
       .from('agro_ledger')
       .select('client_id, entry_date, category, description, amount_tzs, source')
       .eq('source', 'synthetic')
-      .order('entry_date', { ascending: false });
+      .order('entry_date', { ascending: false })
+      .limit(1000);
     if (error || !data) return null;
     return data
       .filter((r: any) => r.source === 'synthetic')
