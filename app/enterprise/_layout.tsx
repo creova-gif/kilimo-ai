@@ -12,10 +12,17 @@ export default function EnterpriseLayout() {
     // intake/lots/payouts run against Supabase org UUIDs when the user has
     // them. Fails closed — demo seed orgs remain for unauthenticated use.
     hydrateEnterpriseOrgs()
-      .then(() => hydrateCoopMembers())
-      .then(() => hydrateEnterpriseDeliveries())
-      .then(() => hydrateEudrLots())
-      .then(() => hydrateApprovals())
+      .then(() =>
+        // Members, deliveries, lots, and approvals each only merge their own
+        // collection — independent once org UUIDs are resolved, so they
+        // hydrate in parallel instead of four serial network round trips.
+        Promise.all([
+          hydrateCoopMembers(),
+          hydrateEnterpriseDeliveries(),
+          hydrateEudrLots(),
+          hydrateApprovals(),
+        ])
+      )
       .catch(() => {});
   }, []);
 

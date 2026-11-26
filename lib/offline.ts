@@ -58,10 +58,14 @@ export function initializeOfflineManager() {
           // Soko self-guards on auth — farmers may have no ERP org.
           await hydrateSoko().catch(() => {});
           if (hasServerOrg) {
-            await hydrateCoopMembers().catch(() => {});
-            await hydrateEnterpriseDeliveries().catch(() => {});
-            await hydrateEudrLots().catch(() => {});
-            await hydrateApprovals().catch(() => {});
+            // Independent hydrations (each merges only its own collection)
+            // run in parallel — faster reconnect recovery on 2G/3G.
+            await Promise.all([
+              hydrateCoopMembers().catch(() => {}),
+              hydrateEnterpriseDeliveries().catch(() => {}),
+              hydrateEudrLots().catch(() => {}),
+              hydrateApprovals().catch(() => {}),
+            ]);
           }
         })();
       }
