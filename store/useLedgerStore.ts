@@ -343,7 +343,7 @@ export const useLedgerStore = create<LedgerState>()(
         }
 
         const now = new Date().toISOString();
-        const finalId = entryId || `JE-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+        const finalId = entryId || `JE-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
         const finalReferenceId = referenceId || `REF-${Date.now()}`;
 
         const finalLines: JournalEntryLine[] = entryInput.lines.map((l, idx) => ({

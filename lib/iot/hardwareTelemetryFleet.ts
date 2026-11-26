@@ -110,7 +110,7 @@ export function parseHerdTagLoraPayload(
   // Ensure minimum length of 18 hex chars (9 bytes)
   const bytes = [];
   for (let i = 0; i < hex.length; i += 2) {
-    bytes.push(parseInt(hex.substr(i, 2), 16) || 0);
+    bytes.push(parseInt(hex.slice(i, i + 2), 16) || 0);
   }
 
   while (bytes.length < 14) bytes.push(0);

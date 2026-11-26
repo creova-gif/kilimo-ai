@@ -380,7 +380,7 @@ export const useKilimoStore = create<KilimoState>()(
             ...state.syncQueue,
             {
               ...action,
-              id: `sync_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `sync_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
               createdAt: new Date().toISOString(),
               retries: 0,
             },
