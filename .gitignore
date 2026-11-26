@@ -60,3 +60,6 @@ mobile/dist/
 supabase/.temp
 .gstack/
 .claude/skills/gstack/
+
+# Generated proof artifacts (rewritten on every verify-kilimo-ai run)
+.cursor/skills/verify-kilimo-ai/artifacts/

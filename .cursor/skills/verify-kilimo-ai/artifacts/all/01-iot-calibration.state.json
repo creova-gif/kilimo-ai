@@ -1,9 +1,0 @@
-{
-  "feature": "iot-telemetry-bench",
-  "calibratedSystems": {
-    "herdTag": "[HerdTag LoRa] TAG-COW-ARUSHA-04: Temp 38.9°C | Rumination 420m | Bat 79% | RFID Gate -> PASTURE (Normal routine herd release to grazing pasture)",
-    "hexacopter": "[Hexacopter RTK] Swath 5.5m (6.24 L/min, 8.32 ha/hr) | NDVI 0.75 (DENSE_VIGOROUS) | Soil pH 7.44, N-NO3: 29.7 ppm",
-    "sdi12": "[SDI-12 4G Solar] Root Zone Avg VWC: 23.5% (Wilting Risk: NO) | Leak Check: SEALED OK",
-    "spectrometer": "[AS7265x UV/NIR] MOIST: 7.5% [PASS] | AFLA:  0 ppb [PASS] | >> INTAKE APPROVED << | BAT: 90% | BLE: SYNC"
-  }
-}
