@@ -1936,6 +1936,9 @@ export default function HomeScreen() {
     source: string;
   } | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
+  // True only when the insight actually came from the AI call — the LIVE
+  // badge must not ride on the static fallback text.
+  const [insightAiGenerated, setInsightAiGenerated] = useState(false);
 
   // Crop Slideshow Selection
   const primaryCrops = useMemo(() => {
@@ -2217,30 +2220,30 @@ export default function HomeScreen() {
         {
           "title": "short catchy title",
           "body": "actionable 2-sentence recommendation detail",
-          "source": "realistic source citation, e.g. TARI (2024)"
+          "source": "Kilimo AI"
         }`;
 
         let insightText = '';
         if (aiConfigured()) {
           insightText = await chat([{ role: 'user', content: prompt }]);
         } else {
-          await new Promise((r) => setTimeout(r, 1200));
           if (language === 'sw') {
             insightText = JSON.stringify({
               title: 'Muda wa Kupalilia na Kuweka Urea',
               body: `Kwa kuwa mahindi yako yana wiki 4 sasa mkoani ${farmProfile?.region || 'Mbeya'}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka.`,
-              source: 'Afisa Ugani (TARI, 2024)',
+              source: 'Kilimo AI',
             });
           } else {
             insightText = JSON.stringify({
               title: 'Weeding and Urea Application',
               body: `Since your maize is at week 4 in ${farmProfile?.region || 'Mbeya'}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth.`,
-              source: 'Extension Officer (TARI, 2024)',
+              source: 'Kilimo AI',
             });
           }
         }
 
         if (!active) return;
+        setInsightAiGenerated(aiConfigured());
         try {
           const parsed = JSON.parse(insightText.replace(/```json\s*|\s*```/g, '').trim());
           setWeeklyInsight(parsed);
@@ -2253,6 +2256,7 @@ export default function HomeScreen() {
         }
       } catch {
         if (active) {
+          setInsightAiGenerated(false);
           setWeeklyInsight({
             title: language === 'sw' ? 'Dhibiti Unyevu wa Udongo' : 'Manage Soil Moisture',
             body:
@@ -3862,11 +3866,19 @@ export default function HomeScreen() {
                     <View style={styles.weeklyHeroBadgeRow}>
                       <View style={styles.weeklyHeroAiBadge}>
                         <Sparkles size={10} color={colors.primary} />
-                        <Text style={styles.weeklyHeroAiBadgeText}>AI ENGINE V4.5</Text>
+                        <Text style={styles.weeklyHeroAiBadgeText}>
+                          {insightAiGenerated
+                            ? 'AI ENGINE V4.5'
+                            : language === 'sw'
+                              ? 'MWONGOZO'
+                              : 'GUIDE'}
+                        </Text>
                       </View>
-                      <View style={styles.weeklyHeroLivePill}>
-                        <Text style={styles.weeklyHeroLiveText}>LIVE</Text>
-                      </View>
+                      {insightAiGenerated && (
+                        <View style={styles.weeklyHeroLivePill}>
+                          <Text style={styles.weeklyHeroLiveText}>LIVE</Text>
+                        </View>
+                      )}
                     </View>
                     <Text style={styles.weeklyHeroTitle}>{weeklyInsight.title}</Text>
                     <Text style={styles.weeklyHeroBody}>{weeklyInsight.body}</Text>
