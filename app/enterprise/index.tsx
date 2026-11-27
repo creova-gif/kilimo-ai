@@ -330,6 +330,16 @@ export default function EnterpriseSaaSWebScreen() {
   );
 
   // Filtered Deliveries for Table
+  // Real delivery record for the grower shown in the passport modal —
+  // computed from actual store data, never a fabricated score.
+  const selectedGrowerDeliveries = useMemo(
+    () =>
+      selectedGrowerForCredit
+        ? deliveries.filter((d) => d.memberNumber === selectedGrowerForCredit.memberNumber)
+        : [],
+    [deliveries, selectedGrowerForCredit]
+  );
+
   const filteredDeliveries = useMemo(() => {
     return deliveries.filter((d) => {
       const matchOrg = activeOrg.type === 'exporter' ? true : d.organizationId === activeOrgId;
@@ -1500,7 +1510,7 @@ export default function EnterpriseSaaSWebScreen() {
                           >
                             <Award size={13} color={colors.primary} />
                             <Text style={[styles.creditPassportBtnText, { color: colors.primary }]}>
-                              Credit Score
+                              Credit Passport
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -2192,33 +2202,39 @@ export default function EnterpriseSaaSWebScreen() {
                 ]}
               >
                 <View style={styles.creditScoreHero}>
-                  <Text style={[styles.creditScoreVal, { color: colors.primary }]}>742</Text>
+                  <Text style={[styles.creditScoreVal, { color: colors.primary }]}>
+                    {selectedGrowerDeliveries.length}
+                  </Text>
                   <View style={[styles.creditBandPill, { backgroundColor: colors.primaryLight }]}>
                     <Text style={[styles.creditBandText, { color: colors.primary }]}>
-                      TIER A • STRONG
+                      {language === 'sw' ? 'Mizigo Iliyorekodiwa' : 'Recorded Deliveries'}
                     </Text>
                   </View>
                 </View>
                 <Text style={[styles.creditSummaryText, { color: colors.text }]}>
-                  Smallholder demonstrates 98% delivery consistency over 3 consecutive seasons, zero
-                  unauthorized tare inflation, and verifiable land tree density of{' '}
-                  {selectedGrowerForCredit?.treeCount} trees.
+                  {language === 'sw'
+                    ? `Miti ${selectedGrowerForCredit?.treeCount ?? 0} · ${selectedGrowerForCredit?.primaryVariety ?? '—'} · ${selectedGrowerForCredit?.phone ?? '—'}`
+                    : `${selectedGrowerForCredit?.treeCount ?? 0} trees · ${selectedGrowerForCredit?.primaryVariety ?? '—'} · ${selectedGrowerForCredit?.phone ?? '—'}`}
                 </Text>
 
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
                   <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
-                    Uwezo wa Mkopo wa Pembejeo:
+                    {language === 'sw' ? 'Jumla ya Kilosafi:' : 'Total net weight:'}
                   </Text>
                   <Text style={[styles.creditFactorVal, { color: colors.text }]}>
-                    Hadi KES 85,000
+                    {`${selectedGrowerDeliveries
+                      .reduce((s, d) => s + (d.netWeightKg || 0), 0)
+                      .toLocaleString()} kg`}
                   </Text>
                 </View>
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
                   <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
-                    Viwango vya Upimaji (Outturn):
+                    {language === 'sw' ? 'Alama ya Mkopo:' : 'Credit score:'}
                   </Text>
-                  <Text style={[styles.creditFactorVal, { color: colors.text }]}>
-                    94.2% Grade 1 Purity
+                  <Text style={[styles.creditFactorVal, { color: colors.textMute }]}>
+                    {language === 'sw'
+                      ? 'Haijapimwa — tathmini bado'
+                      : 'Not computed — underwriting pending'}
                   </Text>
                 </View>
               </View>
