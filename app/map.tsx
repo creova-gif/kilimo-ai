@@ -65,6 +65,7 @@ export default function MapScreen() {
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
 
   const [activeLayer, setActiveLayer] = useState<'ndvi' | 'moisture' | 'standard'>('standard');
   const [selectedField, setSelectedField] = useState('2');
@@ -418,21 +419,21 @@ export default function MapScreen() {
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>MOISTURE</Text>
                   <Text style={[styles.statValue, { color: colors.text }]}>
-                    {farmVitals.moisture.toFixed(1)}%
+                    {hasFarmVitals ? `${farmVitals.moisture.toFixed(1)}%` : '—'}
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>SOIL HEALTH</Text>
                   <Text style={[styles.statValue, { color: colors.text }]}>
-                    {farmVitals.soilHealth.toFixed(0)}
+                    {hasFarmVitals ? farmVitals.soilHealth.toFixed(0) : '—'}
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>YIELD EST.</Text>
                   <Text style={[styles.statValue, { color: colors.primary }]}>
-                    {farmVitals.yieldEstimate.toFixed(1)}T
+                    {hasFarmVitals ? `${farmVitals.yieldEstimate.toFixed(1)}T` : '—'}
                   </Text>
                 </View>
               </View>

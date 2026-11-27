@@ -480,6 +480,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
   const routerInner = useRouter();
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const primaryCrops = farmProfile?.primaryCrops || [];
   const [idx, setIdx] = useState(0);
 
@@ -516,10 +517,16 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
       : `Prepare clean storage bags. Harvest ${cropMeta.displayName} early morning to avoid heat stress.`;
   })();
 
-  const healthColor =
-    farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5 ? colors.primary : '#f59e0b';
-  const healthLabel =
-    farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
+  const healthColor = !hasFarmVitals
+    ? colors.textMute
+    : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
+      ? colors.primary
+      : '#f59e0b';
+  const healthLabel = !hasFarmVitals
+    ? language === 'sw'
+      ? 'Hakuna data'
+      : 'No data'
+    : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
       ? language === 'sw'
         ? 'Nzuri'
         : 'Good'
@@ -1825,6 +1832,7 @@ export default function HomeScreen() {
   const isOffline = useKilimoStore((s) => s.isOffline);
   const syncQueue = useKilimoStore((s) => s.syncQueue);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const weather = useWeather();
   const wallet = useKilimoStore((s) => s.wallet);
   const unreadCount = useKilimoStore((s) => s.unreadCount);
@@ -1948,43 +1956,52 @@ export default function HomeScreen() {
   const activeCrop = primaryCrops[activeCropIndex] || '';
   const cropMeta = useMemo(() => getCropMetadata(activeCrop, language), [activeCrop, language]);
 
-  // Translate Bento Stats
+  // Translate Bento Stats — sensor-derived values only render while a real
+  // (or demo-flagged) reading exists; otherwise an honest empty marker.
+  const noDataLabel = language === 'sw' ? 'Hakuna data' : 'No data';
   const FARM_STATS = [
     {
       id: 'soil',
       label: language === 'sw' ? 'Afya ya Udongo' : 'Soil Health',
-      value: `${farmVitals.soilHealth}%`,
+      value: hasFarmVitals ? `${farmVitals.soilHealth}%` : '—',
       chart: <SoilHealthChart color={colors.primary} />,
       icon: <Leaf size={18} color={colors.primary} />,
       color: colors.primary,
-      trend: language === 'sw' ? 'Nzuri' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Nzuri' : 'Optimal') : noDataLabel,
     },
     {
       id: 'moisture',
       label: language === 'sw' ? 'Unyevu' : 'Moisture',
-      value: `${farmVitals.moisture}%`,
+      value: hasFarmVitals ? `${farmVitals.moisture}%` : '—',
       chart: <MoistureChart />,
       icon: <Droplets size={18} color="#2563EB" />,
       color: '#2563EB',
-      trend: language === 'sw' ? 'Kawaida' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
     },
     {
       id: 'weather',
       label: language === 'sw' ? 'Joto' : 'Temperature',
-      value: `${Math.round(weather.current?.temp ?? farmVitals.temperature)}°C`,
+      value:
+        weather.current?.temp != null
+          ? `${Math.round(weather.current.temp)}°C`
+          : hasFarmVitals
+            ? `${Math.round(farmVitals.temperature)}°C`
+            : '—',
       chart: <TemperatureChart />,
       icon: <Sun size={18} color="#F59E0B" />,
       color: '#F59E0B',
-      trend: weather.current?.conditionLabel ?? (language === 'sw' ? 'Imara' : 'Optimal'),
+      trend:
+        weather.current?.conditionLabel ??
+        (hasFarmVitals ? (language === 'sw' ? 'Imara' : 'Optimal') : noDataLabel),
     },
     {
       id: 'yield',
       label: language === 'sw' ? 'Kadirio Mavuno' : 'Yield Est.',
-      value: `${farmVitals.yieldEstimate}t`,
+      value: hasFarmVitals ? `${farmVitals.yieldEstimate}t` : '—',
       chart: <YieldChart />,
       icon: <TrendingUp size={18} color="#8b5cf6" />,
       color: '#8b5cf6',
-      trend: language === 'sw' ? 'Kawaida' : 'Optimal',
+      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
     },
   ];
 
@@ -2035,8 +2052,13 @@ export default function HomeScreen() {
   };
 
   const recommendations = useMemo(
-    () => generateRecommendations({ profile: farmProfile, vitals: farmVitals, language }),
-    [farmProfile, farmVitals, language]
+    () =>
+      generateRecommendations({
+        profile: farmProfile,
+        vitals: hasFarmVitals ? farmVitals : null,
+        language,
+      }),
+    [farmProfile, farmVitals, hasFarmVitals, language]
   );
 
   const setLastSyncedAt = useKilimoStore((s) => s.setLastSyncedAt);

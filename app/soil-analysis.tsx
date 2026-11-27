@@ -41,6 +41,8 @@ export default function SoilAnalysis() {
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const updateFarmVitals = useKilimoStore((s) => s.updateFarmVitals);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
@@ -103,7 +105,9 @@ export default function SoilAnalysis() {
   const soilPh = farmVitals.soilPh;
   const isAcidic = soilPh < PH_MIN_HEALTHY;
   const isAlkaline = soilPh > PH_MAX_HEALTHY;
-  const isOffOptimal = isAcidic || isAlkaline;
+  // Inert zeros must not trigger the out-of-range alert — only a real
+  // reading (hasFarmVitals) can.
+  const isOffOptimal = hasFarmVitals && (isAcidic || isAlkaline);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -189,10 +193,16 @@ export default function SoilAnalysis() {
                 sensor or lab-report intake exists yet), labeled honestly. */}
             <View style={styles.phReadingRow}>
               <Text style={[styles.phReadingValue, { color: colors.text }]}>
-                {soilPh.toFixed(1)}
+                {hasFarmVitals ? soilPh.toFixed(1) : '—'}
               </Text>
               <Text style={[styles.phReadingLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'pH ya sasa · lengo 6.0–7.0' : 'current pH · target 6.0–7.0'}
+                {hasFarmVitals
+                  ? language === 'sw'
+                    ? 'pH ya sasa · lengo 6.0–7.0'
+                    : 'current pH · target 6.0–7.0'
+                  : language === 'sw'
+                    ? 'hakuna kipimo bado · lengo 6.0–7.0'
+                    : 'no reading yet · target 6.0–7.0'}
               </Text>
             </View>
 
@@ -212,29 +222,55 @@ export default function SoilAnalysis() {
                 >
                   {liveTelemetry
                     ? language === 'sw'
-                      ? `RTK HEXACOPTER + AS7265x LIVE · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
-                      : `RTK HEXACOPTER + AS7265x LIVE · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                      ? `TELEMETRY YA MFANO · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                      : `SIMULATED TELEMETRY · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
                     : language === 'sw'
                       ? 'MFANO — hakuna kipimo cha virutubisho bado'
                       : 'SAMPLE — no nutrient sensor data yet'}
                 </Text>
-                <TouchableOpacity
-                  onPress={handleSyncHexacopterAndSpectrometer}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    backgroundColor: colors.primary,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: 8,
-                  }}
-                >
-                  <Cpu size={12} color="#000" />
-                  <Text style={{ fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#000' }}>
-                    {language === 'sw' ? 'Sawazisha RTK/NIR' : 'Sync RTK/NIR'}
-                  </Text>
-                </TouchableOpacity>
+                {isDemoMode ? (
+                  <TouchableOpacity
+                    onPress={handleSyncHexacopterAndSpectrometer}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      backgroundColor: colors.primary,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                    }}
+                  >
+                    <Cpu size={12} color="#000" />
+                    <Text style={{ fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#000' }}>
+                      {language === 'sw' ? 'Demo RTK/NIR' : 'Demo RTK/NIR'}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Cpu size={12} color={colors.textMute} />
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: colors.textMute,
+                      }}
+                    >
+                      {language === 'sw' ? 'Hakuna kifaa' : 'No device'}
+                    </Text>
+                  </View>
+                )}
               </View>
               <NutrientBar
                 label="Nitrogen (N)"

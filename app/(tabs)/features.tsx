@@ -598,15 +598,21 @@ export default function FeaturesScreen() {
   const lang = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const role = (agroId?.role ?? 'farmer') as any;
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('ai');
 
-  const pestRisk = useMemo(() => scorePestRisk(farmVitals, farmProfile), [farmVitals, farmProfile]);
+  // Only score from a real (or demo-flagged) reading — inert vitals must
+  // not produce a fabricated pest-risk score.
+  const pestRisk = useMemo(
+    () => (hasFarmVitals ? scorePestRisk(farmVitals, farmProfile) : null),
+    [hasFarmVitals, farmVitals, farmProfile]
+  );
   const statChips = useMemo(
-    () => buildStatChips(farmVitals, pestRisk.score),
-    [farmVitals, pestRisk.score]
+    () => (pestRisk ? buildStatChips(farmVitals, pestRisk.score) : []),
+    [farmVitals, pestRisk]
   );
 
   const featureMap = useMemo(() => {
