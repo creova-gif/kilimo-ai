@@ -609,7 +609,6 @@ export default function CropLibraryScreen() {
         ]);
         setDetails(res);
       } else {
-        await new Promise((r) => setTimeout(r, 1000));
         setDetails(
           `Mwongozo wa Sankofa AI kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
         );

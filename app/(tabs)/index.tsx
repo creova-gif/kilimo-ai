@@ -2169,7 +2169,6 @@ export default function HomeScreen() {
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
-        await new Promise((r) => setTimeout(r, 1000));
         const queryLower = query.toLowerCase();
         if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
           setChatReply(
