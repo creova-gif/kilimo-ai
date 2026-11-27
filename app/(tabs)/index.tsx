@@ -2089,13 +2089,12 @@ export default function HomeScreen() {
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
           "summary": "AI summary text here...",
-          "source": "realistic source citation, e.g. TARI (2024) or FAO guidelines"
+          "source": "Kilimo AI"
         }`;
         const resText = await chat([{ role: 'user', content: prompt }]);
         const parsed = JSON.parse(resText.replace(/```json\s*|\s*```/g, '').trim());
         setRagResult(parsed);
       } else {
-        await new Promise((r) => setTimeout(r, 1200));
         const queryLower = query.toLowerCase();
         if (
           queryLower.includes('mbeya') ||
@@ -2106,13 +2105,13 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.',
-              source: 'Mwongozo wa Kilimo Tanzania (TARI Mbeya, 2024)',
+              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.',
-              source: 'Tanzania Agriculture Research Institute (TARI, 2024)',
+              source: 'Kilimo AI — offline guidance',
             });
           }
         } else if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
@@ -2120,25 +2119,25 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.',
-              source: 'Ripoti ya Udongo ya Kilimo AI (Zone 42 Soil Report)',
+              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.',
-              source: 'Kilimo AI Sensor Analytics (Zone 42 Soil Report)',
+              source: 'Kilimo AI — offline guidance',
             });
           }
         } else {
           if (language === 'sw') {
             setRagResult({
               summary: `Majibu ya utafutaji wa "${query}": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi.`,
-              source: 'Kitabu cha Kilimo cha Taifa',
+              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary: `Search results for "${query}": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions.`,
-              source: 'National Agricultural Handbook',
+              source: 'Kilimo AI — offline guidance',
             });
           }
         }
