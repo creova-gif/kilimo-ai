@@ -13,6 +13,7 @@ import {
   Platform,
   Modal,
   TextInput,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -144,6 +145,7 @@ export default function UpgradeScreen() {
   const language = useKilimoStore((s) => s.language);
   const currentTier = useKilimoStore((s) => s.agroId?.tier ?? 'Free');
   const agroId = useKilimoStore((s) => s.agroId);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
   const addNotification = useKilimoStore((s) => s.addNotification);
   const addLedgerEntry = useFarmDataStore((s) => s.addLedgerEntry);
@@ -194,6 +196,19 @@ export default function UpgradeScreen() {
   };
 
   const handleConfirmStkPayment = () => {
+    // Production has no live payment rail — the gateway queues a B2C record
+    // and the previous code forged its own SUCCESS webhook, printing a fake
+    // MPESA receipt and granting the tier with no money moved. Deferred
+    // honestly outside demo sessions until a real C2B rail lands.
+    if (!isDemoMode) {
+      Alert.alert(
+        isSw ? 'Malipo Hayajawashwa' : 'Mobile Checkout Not Yet Available',
+        isSw
+          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya Kilimo AI.'
+          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the Kilimo AI team.'
+      );
+      return;
+    }
     const amount = TIER_AMOUNT_TZS[selected];
     const normalized = defaultMobileMoneyGateway.normalizePhoneNumber(phoneInput, 'TZ');
     const provider = defaultMobileMoneyGateway.resolveProvider(normalized);
@@ -438,9 +453,13 @@ export default function UpgradeScreen() {
                 </Text>
               </View>
               <Text style={[s.modalSub, { color: colors.textMute }]}>
-                {isSw
-                  ? `Weka nambari yako ya simu ili kupokea ujumbe wa STK Push wa TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} kwa kiwango cha ${selected}.`
-                  : `Enter your mobile number to receive an STK Push prompt for TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} (${selected} plan).`}
+                {isDemoMode
+                  ? isSw
+                    ? `Weka nambari yako ya simu ili kupokea ujumbe wa STK Push wa TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} kwa kiwango cha ${selected}.`
+                    : `Enter your mobile number to receive an STK Push prompt for TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} (${selected} plan).`
+                  : isSw
+                    ? `Kiwango cha ${selected} kitaanzishwa baada ya malipo ya simu kuwashwa kwenye toleo la uzalishaji.`
+                    : `The ${selected} plan activates once mobile billing is enabled in the production release.`}
               </Text>
 
               <TextInput
