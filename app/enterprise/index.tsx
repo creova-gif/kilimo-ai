@@ -81,6 +81,11 @@ import SyncBadge from '../../components/enterprise/SyncBadge';
 
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
+// Max rows rendered per dashboard section inside the ScrollView — large coops
+// must not block first paint on hundreds of cards. Full data stays in the
+// store; the footnote shows the hidden count honestly.
+const LIST_RENDER_CAP = 50;
+
 type EnterpriseTab = 'overview' | 'intake' | 'lots' | 'treasury' | 'growers' | 'agronomy';
 
 type TabIcon = React.ComponentType<{ size?: number; color?: string }>;
@@ -1131,7 +1136,7 @@ export default function EnterpriseSaaSWebScreen() {
                       </Text>
                     </GlassCard>
                   ) : null}
-                  {orgLots.map((lot) => (
+                  {orgLots.slice(0, LIST_RENDER_CAP).map((lot) => (
                     <GlassCard key={lot.id} style={styles.lotCard}>
                       <View style={styles.lotTopRow}>
                         <View>
@@ -1222,6 +1227,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </View>
                     </GlassCard>
                   ))}
+                  {orgLots.length > LIST_RENDER_CAP ? (
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `+${orgLots.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
+                        : `+${orgLots.length - LIST_RENDER_CAP} more not shown`}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             )}
@@ -1311,7 +1323,7 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
 
                 <View style={{ gap: 10 }}>
-                  {payoutBatches.map((batch) => (
+                  {payoutBatches.slice(0, LIST_RENDER_CAP).map((batch) => (
                     <GlassCard key={batch.id} style={styles.batchCard}>
                       <View style={styles.batchTopRow}>
                         <View>
@@ -1373,6 +1385,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </View>
                     </GlassCard>
                   ))}
+                  {payoutBatches.length > LIST_RENDER_CAP ? (
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `+${payoutBatches.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
+                        : `+${payoutBatches.length - LIST_RENDER_CAP} more not shown`}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             )}
@@ -1401,7 +1420,7 @@ export default function EnterpriseSaaSWebScreen() {
                       </Text>
                     </GlassCard>
                   ) : null}
-                  {orgMembers.map((m) => (
+                  {orgMembers.slice(0, LIST_RENDER_CAP).map((m) => (
                     <GlassCard key={m.memberNumber} style={styles.growerCard}>
                       <View style={styles.growerTopRow}>
                         <View style={styles.growerInfo}>
@@ -1488,6 +1507,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </View>
                     </GlassCard>
                   ))}
+                  {orgMembers.length > LIST_RENDER_CAP ? (
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `+${orgMembers.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
+                        : `+${orgMembers.length - LIST_RENDER_CAP} more not shown`}
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             )}
@@ -1659,7 +1685,7 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
 
                 <View style={{ gap: 10 }}>
-                  {soilTelemetry.map((item) => {
+                  {soilTelemetry.slice(0, LIST_RENDER_CAP).map((item) => {
                     const isAcidic = item.soilPh < 5.3;
                     return (
                       <GlassCard key={item.id} style={styles.soilCard}>
@@ -1745,6 +1771,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </GlassCard>
                     );
                   })}
+                  {soilTelemetry.length > LIST_RENDER_CAP ? (
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `+${soilTelemetry.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
+                        : `+${soilTelemetry.length - LIST_RENDER_CAP} more not shown`}
+                    </Text>
+                  ) : null}
                 </View>
 
                 {/* Active Outbreak Quarantine & Containment Section */}
@@ -1761,7 +1794,7 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
 
                 <View style={{ gap: 12 }}>
-                  {diseaseIncidents.map((inc) => (
+                  {diseaseIncidents.slice(0, LIST_RENDER_CAP).map((inc) => (
                     <GlassCard key={inc.id} style={styles.incidentCard}>
                       <View style={styles.incidentHeader}>
                         <View style={{ flex: 1 }}>
@@ -1837,6 +1870,13 @@ export default function EnterpriseSaaSWebScreen() {
                       </View>
                     </GlassCard>
                   ))}
+                  {diseaseIncidents.length > LIST_RENDER_CAP ? (
+                    <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? `+${diseaseIncidents.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
+                        : `+${diseaseIncidents.length - LIST_RENDER_CAP} more not shown`}
+                    </Text>
+                  ) : null}
                 </View>
 
                 {/* Regional Agronomy Facts Card */}
