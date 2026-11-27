@@ -220,16 +220,23 @@ export default function EnterpriseContractsScreen() {
   // Handlers
   const handleOpenFund = (c: EscrowContract) => {
     setSelectedContract(c);
-    setFundBankRef(
-      `${c.bank_partner.split('_')[0]}_DEP_${Math.floor(10000 + Math.random() * 90000)}`
-    );
+    // Left blank deliberately — a generated reference recorded against a real
+    // escrow would be indistinguishable from an actual bank deposit ref.
+    setFundBankRef('');
     setShowFundModal(true);
   };
 
   const handleConfirmFund = () => {
     if (!selectedContract) return;
+    if (!fundBankRef.trim()) {
+      Alert.alert(
+        'Reference Required',
+        'Enter the deposit reference from the partner bank before confirming.'
+      );
+      return;
+    }
     try {
-      fundEscrowContract(selectedContract.contract_id, fundBankRef);
+      fundEscrowContract(selectedContract.contract_id, fundBankRef.trim());
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }

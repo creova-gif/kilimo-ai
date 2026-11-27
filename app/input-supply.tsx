@@ -758,10 +758,13 @@ export default function InputSupplyScreen() {
 
     addNotification({
       title: language === 'sw' ? 'Agizo Limehifadhiwa' : 'Order Recorded',
-      body:
-        language === 'sw'
-          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}. Usambazaji wa WhatsApp unasubiri muunganisho.`
-          : `Order ${poNumber} recorded with ${supName}. Pickup OTP: ${otpCode}. WhatsApp dispatch pending connection.`,
+      body: orchestratorPo
+        ? language === 'sw'
+          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}.`
+          : `Order ${poNumber} recorded with ${supName}. Pickup OTP: ${otpCode}.`
+        : language === 'sw'
+          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. OTP ${otpCode} itatumika baada ya oda kufikia muuzaji — usambazaji wa WhatsApp unasubiri muunganisho.`
+          : `Order ${poNumber} recorded with ${supName}. OTP ${otpCode} activates once the order reaches the supplier — WhatsApp dispatch pending connection.`,
       type: 'success',
     });
 
