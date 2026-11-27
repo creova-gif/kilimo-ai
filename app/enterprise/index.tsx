@@ -155,6 +155,7 @@ export default function EnterpriseSaaSWebScreen() {
     (s) => s.approvals.filter((a) => a.status === 'pending').length
   );
   const queuedSyncCount = useKilimoStore((s) => s.syncQueue.length);
+  const isOffline = useKilimoStore((s) => s.isOffline);
 
   // Enterprise Store State
   const organizations = useEnterpriseStore((s) => s.organizations);
@@ -723,6 +724,41 @@ export default function EnterpriseSaaSWebScreen() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+          )}
+
+          {/* Offline/stale-data disclosure — ERP figures may be cached when
+              the device has no connectivity; never let a clerk mistake them
+              for live server state. */}
+          {isOffline && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                borderColor: 'rgba(245, 158, 11, 0.35)',
+                borderWidth: 1,
+                borderRadius: 10,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                marginHorizontal: 16,
+                marginTop: 8,
+              }}
+            >
+              <AlertTriangle size={14} color="#f59e0b" />
+              <Text
+                style={{
+                  flex: 1,
+                  fontSize: 12,
+                  fontFamily: 'Inter_600SemiBold',
+                  color: '#f59e0b',
+                }}
+              >
+                {language === 'sw'
+                  ? `Nje ya mtandao — data inaweza kuwa ya zamani.${queuedSyncCount > 0 ? ` ${queuedSyncCount} rekodi zinazosubiri kusawazishwa.` : ''}`
+                  : `Offline — displayed data may be stale.${queuedSyncCount > 0 ? ` ${queuedSyncCount} records queued to sync.` : ''}`}
+              </Text>
+            </View>
           )}
 
           {/* TAB CONTENTS */}
