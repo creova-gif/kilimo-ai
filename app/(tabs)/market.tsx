@@ -55,6 +55,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   ChevronRight,
+  AlertTriangle,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -468,6 +469,7 @@ export default function MarketScreen() {
   const addNotification = useKilimoStore((s) => s.addNotification);
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
+  const isOffline = useKilimoStore((s) => s.isOffline);
   const {
     listings,
     loading: listingsLoading,
@@ -891,6 +893,37 @@ export default function MarketScreen() {
                 </TouchableOpacity>
               );
             })}
+          </View>
+        )}
+
+        {isOffline && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              backgroundColor: 'rgba(245, 158, 11, 0.12)',
+              borderColor: 'rgba(245, 158, 11, 0.35)',
+              borderWidth: 1,
+              borderRadius: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              marginBottom: 10,
+            }}
+          >
+            <AlertTriangle size={14} color="#f59e0b" />
+            <Text
+              style={{
+                flex: 1,
+                fontSize: 12,
+                fontFamily: 'Inter_600SemiBold',
+                color: '#f59e0b',
+              }}
+            >
+              {language === 'sw'
+                ? 'Nje ya mtandao — bei na orodha zinaweza kuwa za zamani.'
+                : 'Offline — prices and listings may be stale.'}
+            </Text>
           </View>
         )}
 
