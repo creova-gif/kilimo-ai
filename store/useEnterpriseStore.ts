@@ -1694,7 +1694,11 @@ ${polygonPoints}
 
       addSoilTelemetry: (telemetry) => {
         set((state) => ({
-          soilTelemetry: [telemetry, ...state.soilTelemetry.filter((s) => s.id !== telemetry.id)],
+          // Telemetry is ephemeral — keep the newest readings per store cap.
+          soilTelemetry: [
+            telemetry,
+            ...state.soilTelemetry.filter((s) => s.id !== telemetry.id),
+          ].slice(0, 1000),
         }));
       },
 
