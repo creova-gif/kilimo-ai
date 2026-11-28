@@ -87,7 +87,7 @@ flowchart TB
 | **State & Offline Sync** | Zustand, `@react-native-async-storage/async-storage`, `lib/offline.ts` | Persistent offline queue, exponential backoff, and multi-terminal sequencing |
 | **Backend & Edge Compute** | Supabase Edge Functions (Deno / TypeScript) | 13 serverless functions for AI proxy, RAG, KYC, Agro ID, EUDR, and mobile-money webhooks |
 | **Database & Vector Search** | PostgreSQL 16, `pgvector` (`vector(1536)`), Row-Level Security | Multi-tenant cooperative/farmer isolation and bilingual agronomic RAG |
-| **Verification & Testing** | Jest (`jest-expo`), React Native Testing Library, TLA+ (`tlc`), `control-kilimo` | 59 test suites (669 tests), formal statechart model checking, and user-POV UI/state harness |
+| **Verification & Testing** | Jest (`jest-expo`), React Native Testing Library, TLA+ (`tlc`), `control-kilimo` | 80 test suites (827 tests), formal statechart model checking, and user-POV UI/state harness |
 
 ---
 
