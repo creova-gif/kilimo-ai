@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   Platform,
   StatusBar,
   RefreshControl,
@@ -20,25 +19,26 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../../components/RemoteImage';
-import Animated, { FadeInDown, FadeInUp, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInUp, FadeOut as _FadeOut } from 'react-native-reanimated';
 import {
   Globe,
   TrendingUp,
   TrendingDown,
-  BarChart3,
+  BarChart3 as _BarChart3,
   Activity,
-  ArrowUpRight,
+  ArrowUpRight as _ArrowUpRight,
   Sparkles,
-  Cpu,
+  Cpu as _Cpu,
   ShoppingBag,
   Leaf,
   Search,
   ChevronLeft,
   Bell,
-  Filter,
-  ArrowRight,
-  Layers,
+  Filter as _Filter,
+  ArrowRight as _ArrowRight,
+  Layers as _Layers,
   FileSignature,
   Wallet,
   Plus,
@@ -53,6 +53,9 @@ import {
   Clock,
   MessageSquare,
   CheckCircle2,
+  ShieldCheck,
+  ChevronRight,
+  AlertTriangle,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -60,12 +63,21 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import {
+  useSokoStore,
+  SokoCategory as _SokoCategory,
+  SokoListing as _SokoListing,
+} from '../../store/useSokoStore';
+import { hydrateSoko } from '../../lib/soko/sync';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
+import { UnifiedMarketplaceEngine } from '../../lib/marketplace/unifiedMarketplaceEngine';
 import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const sokoMarketplaceEngine = new UnifiedMarketplaceEngine();
+
+const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const MARKET_DATA = [
@@ -457,6 +469,7 @@ export default function MarketScreen() {
   const addNotification = useKilimoStore((s) => s.addNotification);
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
+  const isOffline = useKilimoStore((s) => s.isOffline);
   const {
     listings,
     loading: listingsLoading,
@@ -472,10 +485,34 @@ export default function MarketScreen() {
     const sb = getSupabase();
     if (!sb) return;
     sb.auth.getUser().then(({ data }: any) => setAuthUserId(data?.user?.id ?? null));
+    void hydrateSoko();
   }, []);
 
+  // Soko Marketplace Store State
+  const sokoListings = useSokoStore((s) => s.listings);
+  const sokoOffers = useSokoStore((s) => s.offers);
+  const marketMode = useSokoStore((s) => s.marketMode);
+  const setMarketMode = useSokoStore((s) => s.setMarketMode);
+  const sokoCategory = useSokoStore((s) => s.selectedCategory);
+  const setSokoCategory = useSokoStore((s) => s.setSelectedCategory);
+
+  const pendingOffersCount = useMemo(() => {
+    return sokoOffers.filter((o) => o.status === 'pending' || o.status === 'countered').length;
+  }, [sokoOffers]);
+
+  // "Your Active Listings" must only show the signed-in seller's own
+  // listings — mapping every sokoListings row here presented sample and
+  // other farmers' listings as the user's own (and grew unbounded).
+  const mySokoListings = useMemo(
+    () =>
+      sokoListings.filter(
+        (l) => l.source !== 'sample' && !!authUserId && l.sellerId === authUserId
+      ),
+    [sokoListings, authUserId]
+  );
+
   // Tab State
-  const [activeTab, setActiveTab] = useState<'prices' | 'store' | 'orders'>('store');
+  const [activeTab, setActiveTab] = useState<'soko' | 'store' | 'prices' | 'orders'>('soko');
   const [activeStoreCat, setActiveStoreCat] = useState<'all' | 'seeds' | 'fertilizers' | 'tools'>(
     'all'
   );
@@ -499,6 +536,55 @@ export default function MarketScreen() {
 
   // Reviews Modal State
   const [reviewProduct, setReviewProduct] = useState<Product | null>(null);
+  const [lastExportPoolRef, setLastExportPoolRef] = useState<string | null>(null);
+
+  const handleJoinCooperativeExportPool = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const published = sokoMarketplaceEngine.publishProduceLot({
+      cooperativeId: 'COOP-KNCU-MOSHI-01',
+      cooperativeName: 'Kilimanjaro Native Co-operative Union (KNCU)',
+      commodity: 'COFFEE_ARABICA',
+      grade: 'PREMIUM_EXPORT',
+      totalNetWeightKg: 850,
+      pricePerKg: 6800,
+      currency: 'TZS',
+      warehouseDepotLocation: 'Moshi Central Bonded Warehouse',
+      wetMillFactoryName: 'Machame North Wet Mill',
+      harvestSeason: '2026/2027 Main Crop',
+      farmerPlots: [
+        {
+          farmerAgroId: agroId?.id || 'AGRO-TZ-MOSHI-088',
+          coordinates: [
+            { lat: -3.2612, lon: 37.2241 },
+            { lat: -3.2618, lon: 37.2249 },
+            { lat: -3.2624, lon: 37.2244 },
+          ],
+          hectares: 1.85,
+          isEudrCompliant: true,
+        },
+      ],
+      intakeTicketIds: [`TKT-MOSHI-${Date.now().toString().slice(-4)}`],
+    });
+    const order = sokoMarketplaceEngine.createProduceOrder({
+      listingId: published.listingId,
+      buyerId: 'BUYER-EU-HAMBURG-01',
+      buyerName: 'Neumann Kaffee Gruppe (Hamburg)',
+      orderWeightKg: 850,
+    });
+    const funded = sokoMarketplaceEngine.advanceOrderStatus(order.orderId, 'ESCROW_FUNDED');
+    setLastExportPoolRef(`${published.traceability.lotId} • ${funded.escrowReference}`);
+    addNotification({
+      title:
+        language === 'sw'
+          ? 'Umejiunga na Bahasha ya Ushirika (EUDR)!'
+          : 'Joined Cooperative EUDR Export Pool!',
+      body:
+        language === 'sw'
+          ? `Lot ${published.traceability.lotId} imethibitishwa kwa EUDR (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) na kufungwa kwenye Escrow (${funded.escrowReference}).`
+          : `Lot ${published.traceability.lotId} EUDR-verified (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) and locked in Escrow (${funded.escrowReference}).`,
+      type: 'success',
+    });
+  };
 
   // Mocks Order History
   const [orders, setOrders] = useState([
@@ -542,6 +628,19 @@ export default function MarketScreen() {
       item.seller.toLowerCase().includes(searchQuery.toLowerCase());
     return catMatch && queryMatch;
   });
+
+  const filteredSokoListings = useMemo(() => {
+    return sokoListings.filter((item) => {
+      const catMatch = sokoCategory === 'all' || item.category === sokoCategory;
+      const query = searchQuery.trim().toLowerCase();
+      const title = (language === 'sw' ? item.titleSw : item.titleEn).toLowerCase();
+      const loc = item.location.toLowerCase();
+      const seller = item.sellerName.toLowerCase();
+      const queryMatch =
+        !query || title.includes(query) || loc.includes(query) || seller.includes(query);
+      return catMatch && queryMatch;
+    });
+  }, [sokoListings, sokoCategory, searchQuery, language]);
 
   // Cart operations
   const addToCart = (product: Product) => {
@@ -619,50 +718,78 @@ export default function MarketScreen() {
   }, [comparedIds]);
 
   return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-        <View style={StyleSheet.absoluteFill}>
-          <LinearGradient
-            colors={[
-              isDark ? '#020617' : '#ffffff',
-              isDark ? '#020617ee' : '#ffffffee',
-              'transparent',
-            ]}
-            style={styles.bgOverlay}
-          />
-        </View>
+      <View style={StyleSheet.absoluteFill}>
+        <LinearGradient
+          colors={[
+            isDark ? '#020617' : '#ffffff',
+            isDark ? '#020617ee' : '#ffffffee',
+            'transparent',
+          ]}
+          style={styles.bgOverlay}
+        />
+      </View>
 
-        <SafeAreaView style={styles.safeArea}>
-          {/* Header */}
-          <View style={styles.header}>
+      <SafeAreaView style={styles.safeArea}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+          >
+            <BlurView
+              intensity={isDark ? 30 : 60}
+              tint={isDark ? 'dark' : 'light'}
+              style={[styles.iconButton, { borderColor: colors.border }]}
+            >
+              <ChevronLeft size={24} color={colors.text} />
+            </BlurView>
+          </TouchableOpacity>
+
+          <View style={styles.headerCenter}>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
+              {language === 'sw' ? 'Soko & Biashara' : 'Soko & Commerce'}
+            </Text>
+            <View style={styles.locationContainer}>
+              <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
+              <Text style={[styles.locationText, { color: colors.textMute }]}>
+                EAST AFRICA FEED
+              </Text>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {/* Offers link */}
             <TouchableOpacity
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
               activeOpacity={0.7}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                router.push('/soko/offers');
+              }}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+              accessibilityLabel={language === 'sw' ? 'Ofa Zangu' : 'My Offers'}
             >
               <BlurView
                 intensity={isDark ? 30 : 60}
                 tint={isDark ? 'dark' : 'light'}
                 style={[styles.iconButton, { borderColor: colors.border }]}
               >
-                <ChevronLeft size={24} color={colors.text} />
+                <MessageSquare size={19} color={colors.text} />
+                {pendingOffersCount > 0 && (
+                  <View style={[styles.notifDot, { backgroundColor: '#22d15a' }]}>
+                    <Text style={{ fontSize: 9, color: '#080A08', fontWeight: '800' }}>
+                      {pendingOffersCount}
+                    </Text>
+                  </View>
+                )}
               </BlurView>
             </TouchableOpacity>
 
-            <View style={styles.headerCenter}>
-              <Text style={[styles.headerTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Soko la Pembejeo' : 'Pembejeo Marketplace'}
-              </Text>
-              <View style={styles.locationContainer}>
-                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.locationText, { color: colors.textMute }]}>
-                  EAST AFRICA FEED
-                </Text>
-              </View>
-            </View>
-
+            {/* Price Alerts */}
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => {
@@ -677,17 +804,61 @@ export default function MarketScreen() {
                 tint={isDark ? 'dark' : 'light'}
                 style={[styles.iconButton, { borderColor: colors.border }]}
               >
-                <Bell size={20} color={colors.text} />
+                <Bell size={19} color={colors.text} />
                 {priceAlerts.length > 0 && (
                   <View style={[styles.notifDot, { backgroundColor: colors.error }]} />
                 )}
               </BlurView>
             </TouchableOpacity>
           </View>
+        </View>
 
-          {/* Sub Navigation Tabs */}
+        {/* Mode Switcher: Nunua / Buy vs Uza / Sell */}
+        <View style={styles.modeSwitcherContainer}>
+          <TouchableOpacity
+            style={[styles.modeTab, marketMode === 'buy' && styles.modeTabActiveBuy]}
+            onPress={() => {
+              Haptics.selectionAsync();
+              setMarketMode('buy');
+            }}
+            activeOpacity={0.8}
+          >
+            <ShoppingBag size={14} color={marketMode === 'buy' ? '#FFFFFF' : colors.textMute} />
+            <Text
+              style={[
+                styles.modeTabText,
+                { color: marketMode === 'buy' ? '#FFFFFF' : colors.textMute },
+              ]}
+            >
+              {language === 'sw' ? 'NUNUA (BUY)' : 'BUY PRODUCE'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.modeTab, marketMode === 'sell' && styles.modeTabActiveSell]}
+            onPress={() => {
+              Haptics.selectionAsync();
+              setMarketMode('sell');
+            }}
+            activeOpacity={0.8}
+          >
+            <Tag size={14} color={marketMode === 'sell' ? '#080A08' : colors.textMute} />
+            <Text
+              style={[
+                styles.modeTabText,
+                { color: marketMode === 'sell' ? '#080A08' : colors.textMute },
+              ]}
+            >
+              {language === 'sw' ? 'UZA (SELL)' : 'SELL HARVEST'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Sub Navigation Tabs */}
+        {marketMode === 'buy' && (
           <View style={styles.tabBar}>
             {[
+              { id: 'soko', label: language === 'sw' ? 'Soko Kuu' : 'Marketplace' },
               { id: 'store', label: language === 'sw' ? 'Duka la Pembejeo' : 'Store' },
               { id: 'prices', label: language === 'sw' ? 'Bei za Mazao' : 'Crop Prices' },
               { id: 'orders', label: language === 'sw' ? 'Oda Zangu' : 'My Orders' },
@@ -723,354 +894,709 @@ export default function MarketScreen() {
               );
             })}
           </View>
+        )}
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor={colors.primary}
-              />
-            }
-            contentContainerStyle={styles.scrollContent}
+        {isOffline && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              backgroundColor: 'rgba(245, 158, 11, 0.12)',
+              borderColor: 'rgba(245, 158, 11, 0.35)',
+              borderWidth: 1,
+              borderRadius: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              marginBottom: 10,
+            }}
           >
-            {/* Search container */}
-            <View style={[styles.searchContainer, searchFocused && styles.searchContainerFocused]}>
+            <AlertTriangle size={14} color="#f59e0b" />
+            <Text
+              style={{
+                flex: 1,
+                fontSize: 12,
+                fontFamily: 'Inter_600SemiBold',
+                color: '#f59e0b',
+              }}
+            >
+              {language === 'sw'
+                ? 'Nje ya mtandao — bei na orodha zinaweza kuwa za zamani.'
+                : 'Offline — prices and listings may be stale.'}
+            </Text>
+          </View>
+        )}
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* Search container */}
+          <View style={[styles.searchContainer, searchFocused && styles.searchContainerFocused]}>
+            <View
+              style={[
+                styles.searchBar,
+                {
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : colors.card,
+                  borderColor: searchFocused ? colors.primary : colors.border,
+                },
+              ]}
+            >
               <View
                 style={[
-                  styles.searchBar,
-                  {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : colors.card,
-                    borderColor: searchFocused ? colors.primary : colors.border,
-                  },
+                  styles.searchIconWrap,
+                  { backgroundColor: (searchFocused ? colors.primary : colors.textMute) + '18' },
                 ]}
               >
-                <View
-                  style={[
-                    styles.searchIconWrap,
-                    { backgroundColor: (searchFocused ? colors.primary : colors.textMute) + '18' },
-                  ]}
-                >
-                  <Search size={17} color={searchFocused ? colors.primary : colors.textMute} />
-                </View>
-                <TextInput
-                  placeholder={
-                    activeTab === 'store'
+                <Search size={17} color={searchFocused ? colors.primary : colors.textMute} />
+              </View>
+              <TextInput
+                placeholder={
+                  activeTab === 'store'
+                    ? language === 'sw'
+                      ? 'Tafuta mbegu, mbolea, vifaa...'
+                      : 'Search seeds, fertilizers, tools...'
+                    : activeTab === 'soko'
                       ? language === 'sw'
-                        ? 'Tafuta mbegu, mbolea, vifaa...'
-                        : 'Search seeds, fertilizers, tools...'
+                        ? 'Tafuta mazao, mahindi, vitunguu, mikoa...'
+                        : 'Search produce, crops, regions...'
                       : language === 'sw'
                         ? 'Tafuta bidhaa, masoko, mikoa...'
                         : 'Search crops, markets, regions...'
-                  }
-                  placeholderTextColor={colors.textMute}
-                  style={[styles.searchInput, { color: colors.text }]}
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  onFocus={() => {
-                    setSearchFocused(true);
-                    Haptics.selectionAsync();
+                }
+                placeholderTextColor={colors.textMute}
+                style={[styles.searchInput, { color: colors.text }]}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onFocus={() => {
+                  setSearchFocused(true);
+                  Haptics.selectionAsync();
+                }}
+                onBlur={() => setSearchFocused(false)}
+              />
+            </View>
+          </View>
+
+          {/* Sell Mode Content */}
+          {marketMode === 'sell' && (
+            <View style={{ gap: 16 }}>
+              {/* Sell Hero Card */}
+              <GlassCard style={styles.sellHeroCard}>
+                <View style={styles.sellHeroTop}>
+                  <View style={styles.sellIconPill}>
+                    <Tag size={20} color="#22d15a" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
+                      {language === 'sw'
+                        ? 'Weka Tangazo Lako la Mazao Shambani au Ghalani'
+                        : 'List Your Harvest or Inputs'}
+                    </Text>
+                    <Text style={[styles.sellHeroSub, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? 'Fikia maelfu ya wanunuzi wa jumla na masoko kote nchini Tanzania.'
+                        : 'Reach thousands of commercial buyers and bulk traders across Tanzania.'}
+                    </Text>
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.createListingBtn}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    router.push('/soko/create');
                   }}
-                  onBlur={() => setSearchFocused(false)}
-                />
+                  activeOpacity={0.85}
+                >
+                  <Plus size={18} color="#080A08" strokeWidth={2.5} />
+                  <Text style={styles.createListingBtnText}>
+                    {language === 'sw'
+                      ? 'Weka Tangazo Jipya (Hatua 3)'
+                      : 'Create New Listing (3 Steps)'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.createListingBtn,
+                    {
+                      marginTop: 10,
+                      backgroundColor: 'rgba(16,185,129,0.16)',
+                      borderWidth: 1,
+                      borderColor: '#10b981',
+                    },
+                  ]}
+                  onPress={handleJoinCooperativeExportPool}
+                  activeOpacity={0.85}
+                >
+                  <ShieldCheck size={17} color="#10b981" />
+                  <Text style={[styles.createListingBtnText, { color: '#10b981' }]}>
+                    {language === 'sw'
+                      ? 'Jiunge na Bahasha ya Ushirika (EUDR + Escrow)'
+                      : 'Join Cooperative Export Pool (EUDR + Escrow)'}
+                  </Text>
+                </TouchableOpacity>
+                {lastExportPoolRef && (
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontFamily: 'Inter_600SemiBold',
+                      color: '#10b981',
+                      marginTop: 8,
+                      textAlign: 'center',
+                    }}
+                  >
+                    ✓ EUDR Pool Active: {lastExportPoolRef}
+                  </Text>
+                )}
+              </GlassCard>
+
+              {/* Received Offers Section */}
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  router.push('/soko/offers');
+                }}
+                activeOpacity={0.8}
+              >
+                <GlassCard style={styles.offersOverviewCard}>
+                  <View style={styles.offersOverviewRow}>
+                    <View style={styles.offersIconCircle}>
+                      <MessageSquare size={18} color="#2E6F40" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
+                        {language === 'sw'
+                          ? 'Ofa na Mazungumzo ya Biashara'
+                          : 'Trade Offers & Negotiations'}
+                      </Text>
+                      <Text style={[styles.offersOverviewSub, { color: colors.textMute }]}>
+                        {language === 'sw'
+                          ? `${sokoOffers.length} ofa zilizopo • Tathmini na kubali au fanya counter-offer`
+                          : `${sokoOffers.length} active offers • Review, counter or accept`}
+                      </Text>
+                    </View>
+                    <ChevronRight size={18} color={colors.textMute} />
+                  </View>
+                </GlassCard>
+              </TouchableOpacity>
+
+              {/* My Active Listings */}
+              <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 8 }]}>
+                {language === 'sw' ? 'Matangazo Yako Yanayoendelea' : 'Your Active Listings'}
+              </Text>
+
+              <View style={{ gap: 12 }}>
+                {mySokoListings.length === 0 ? (
+                  <View style={styles.emptyWrap}>
+                    <Leaf size={32} color={colors.textMute} />
+                    <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                      {language === 'sw'
+                        ? 'Bado hujaweka tangazo lolote.'
+                        : 'You have no active listings yet.'}
+                    </Text>
+                  </View>
+                ) : null}
+                {mySokoListings.map((listing) => (
+                  <GlassCard key={listing.id} style={styles.sellerListingItem}>
+                    <View style={styles.sellerItemTop}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.sellerItemTitle, { color: colors.text }]}>
+                          {language === 'sw' ? listing.titleSw : listing.titleEn}
+                        </Text>
+                        <Text style={[styles.sellerItemSub, { color: colors.textMute }]}>
+                          {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn} •
+                          TSh {listing.pricePerUnit.toLocaleString()} / kizio
+                        </Text>
+                      </View>
+                      <View style={styles.sellerStatusActivePill}>
+                        <Text style={styles.sellerStatusActiveText}>
+                          {listing.status === 'active'
+                            ? language === 'sw'
+                              ? 'INAUZWA'
+                              : 'ACTIVE'
+                            : listing.status.toUpperCase()}
+                        </Text>
+                      </View>
+                    </View>
+                  </GlassCard>
+                ))}
               </View>
             </View>
+          )}
 
-            {/* Store Tab Content */}
-            {activeTab === 'store' && (
-              <View style={{ gap: 16 }}>
-                {/* Store categories selector */}
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 8 }}
-                >
-                  {[
-                    { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
-                    { id: 'seeds', label: language === 'sw' ? 'Mbegu' : 'Seeds' },
-                    { id: 'fertilizers', label: language === 'sw' ? 'Mbolea' : 'Fertilizers' },
-                    { id: 'tools', label: language === 'sw' ? 'Zana' : 'Tools' },
-                  ].map((cat) => {
-                    const selected = activeStoreCat === cat.id;
-                    return (
-                      <TouchableOpacity
-                        key={cat.id}
-                        onPress={() => {
-                          Haptics.selectionAsync();
-                          setActiveStoreCat(cat.id as any);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={cat.label}
-                        accessibilityState={{ selected: selected }}
+          {/* Soko Marketplace Tab Content */}
+          {marketMode === 'buy' && activeTab === 'soko' && (
+            <View style={{ gap: 16 }}>
+              {/* Soko Categories Horizontal Snap Carousel */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {[
+                  { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
+                  { id: 'crops', label: language === 'sw' ? 'Nafaka na Mazao' : 'Crops & Grains' },
+                  { id: 'inputs', label: language === 'sw' ? 'Pembejeo' : 'Inputs' },
+                  { id: 'livestock', label: language === 'sw' ? 'Mifugo' : 'Livestock' },
+                  { id: 'equipment', label: language === 'sw' ? 'Mitambo' : 'Equipment' },
+                ].map((cat) => {
+                  const selected = sokoCategory === cat.id;
+                  return (
+                    <TouchableOpacity
+                      key={cat.id}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setSokoCategory(cat.id as any);
+                      }}
+                      style={[
+                        styles.storeCatPill,
+                        {
+                          borderColor: selected ? colors.primary : colors.border,
+                          backgroundColor: selected ? colors.primary + '18' : 'transparent',
+                        },
+                      ]}
+                    >
+                      <Text
                         style={[
-                          styles.storeCatPill,
+                          styles.storeCatTxt,
                           {
-                            borderColor: selected ? colors.primary : colors.border,
-                            backgroundColor: selected ? colors.primary + '15' : 'transparent',
+                            color: selected ? colors.primary : colors.textMute,
+                            fontWeight: selected ? '700' : '500',
                           },
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.storeCatTxt,
-                            { color: selected ? colors.primary : colors.textMute },
-                          ]}
-                        >
-                          {cat.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
+                        {cat.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
 
-                {/* Product Catalog Grid */}
-                <View style={styles.storeGrid}>
-                  {filteredProducts.map((prod) => {
-                    const isCompared = comparedIds.includes(prod.id);
-                    return (
-                      <GlassCard key={prod.id} style={styles.prodCard}>
-                        <View style={styles.prodImageContainer}>
+              {/* Soko Listings Cards */}
+              {filteredSokoListings.length === 0 ? (
+                <View style={styles.emptyWrap}>
+                  <Leaf size={40} color={colors.textMute} />
+                  <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                    {language === 'sw' ? 'Hakuna bidhaa inayolingana' : 'No listings found'}
+                  </Text>
+                  <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                    {language === 'sw'
+                      ? 'Jaribu kubadilisha kategoria au maneno ya utafutaji.'
+                      : 'Try changing category or search query.'}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ gap: 14 }}>
+                  {filteredSokoListings.map((listing) => (
+                    <GlassCard key={listing.id} style={styles.sokoListingCard}>
+                      <View style={styles.sokoCardRow}>
+                        {/* Image Thumbnail */}
+                        <View style={styles.sokoThumbWrap}>
                           <RemoteImage
-                            uri={prod.image}
-                            style={styles.prodImage}
+                            uri={listing.images[0] || 'assets/images/crop_maize.png'}
+                            style={styles.sokoThumb}
                             resizeMode="cover"
-                            accessibilityLabel={prod.name}
                           />
-                          <TouchableOpacity
-                            onPress={() => toggleComparison(prod.id)}
-                            style={[
-                              styles.compareIconBtn,
-                              { backgroundColor: isCompared ? colors.primary : 'rgba(0,0,0,0.5)' },
-                            ]}
-                            accessibilityRole="button"
-                            accessibilityLabel={
-                              language === 'sw'
-                                ? `Linganisha ${prod.nameSw}`
-                                : `Compare ${prod.name}`
-                            }
-                            accessibilityState={{ selected: isCompared }}
-                          >
-                            <Scale size={12} color={isCompared ? '#000' : '#fff'} />
-                          </TouchableOpacity>
+                          {listing.isAgroIdVerified && listing.source !== 'sample' && (
+                            <View style={styles.verifiedBadgeMini}>
+                              <ShieldCheck size={12} color="#FFFFFF" />
+                            </View>
+                          )}
                         </View>
-                        <View style={{ padding: 12, gap: 4 }}>
-                          <Text style={[styles.prodName, { color: colors.text }]} numberOfLines={1}>
-                            {language === 'sw' ? prod.nameSw : prod.name}
-                          </Text>
-                          <Text style={[styles.prodSeller, { color: colors.textMute }]}>
-                            {prod.seller}
-                          </Text>
-                          <Text style={[styles.prodSpec, { color: colors.textMute }]}>
-                            {language === 'sw' ? prod.specSw : prod.spec}
-                          </Text>
 
-                          {/* Ratings and reviews click */}
-                          <TouchableOpacity
-                            onPress={() => {
-                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              setReviewProduct(prod);
-                            }}
-                            style={styles.ratingRow}
-                            accessibilityRole="button"
-                            accessibilityLabel={
-                              language === 'sw'
-                                ? `Soma maoni ya ${prod.nameSw}`
-                                : `Read reviews for ${prod.name}`
-                            }
-                          >
-                            <Star size={10} color="#f59e0b" fill="#f59e0b" />
-                            <Text style={styles.ratingText}>
-                              {prod.rating} ({prod.reviewsCount} reviews)
-                            </Text>
-                          </TouchableOpacity>
-
-                          <View style={styles.prodCardFooter}>
-                            <Text style={[styles.prodPrice, { color: colors.text }]}>
-                              TSh {fmt(prod.price)}
-                            </Text>
-                            <TouchableOpacity
-                              onPress={() => addToCart(prod)}
-                              style={styles.addToCartBtn}
-                              accessibilityRole="button"
-                              accessibilityLabel={
-                                language === 'sw'
-                                  ? `Ongeza ${prod.nameSw} kwenye kikapu`
-                                  : `Add ${prod.name} to cart`
-                              }
+                        {/* Info Column */}
+                        <View style={styles.sokoInfoCol}>
+                          <View style={styles.sokoTitleRow}>
+                            <Text
+                              style={[styles.sokoTitleText, { color: colors.text }]}
+                              numberOfLines={1}
                             >
-                              <ShoppingCart size={12} color="#fff" />
-                              <Text style={styles.addToCartText}>
-                                {language === 'sw' ? 'Ongeza' : 'Add'}
+                              {language === 'sw' ? listing.titleSw : listing.titleEn}
+                            </Text>
+                            {listing.source === 'sample' && (
+                              <Text
+                                style={{
+                                  fontSize: 9,
+                                  fontFamily: 'Inter_700Bold',
+                                  color: '#f59e0b',
+                                  marginLeft: 6,
+                                }}
+                              >
+                                {language === 'sw' ? '· MFANO' : '· SAMPLE'}
                               </Text>
+                            )}
+                          </View>
+
+                          <View style={styles.sokoMetaRow}>
+                            <MapPin size={12} color={colors.textMute} />
+                            <Text
+                              style={[styles.sokoMetaText, { color: colors.textMute }]}
+                              numberOfLines={1}
+                            >
+                              {listing.location}
+                            </Text>
+                          </View>
+
+                          <View style={styles.sokoStockRow}>
+                            <Package size={12} color="#22d15a" />
+                            <Text style={styles.sokoStockText}>
+                              {listing.quantity}{' '}
+                              {language === 'sw' ? listing.unitSw : listing.unitEn}{' '}
+                              {language === 'sw' ? 'yamebaki' : 'in stock'}
+                            </Text>
+                          </View>
+
+                          {/* Price & CTA Row */}
+                          <View style={styles.sokoBottomRow}>
+                            <View>
+                              <Text style={[styles.pricePerUnitLabel, { color: colors.textMute }]}>
+                                {language === 'sw' ? 'Bei kwa kizio' : 'Unit Price'}
+                              </Text>
+                              <Text style={styles.sokoPriceTsh}>
+                                TSh {listing.pricePerUnit.toLocaleString()}
+                              </Text>
+                            </View>
+
+                            <TouchableOpacity
+                              style={styles.sokoViewOfferBtn}
+                              onPress={() => {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                                router.push(`/soko/${listing.id}`);
+                              }}
+                              activeOpacity={0.8}
+                            >
+                              <Text style={styles.sokoViewOfferText}>
+                                {language === 'sw' ? 'Toa Ofa' : 'Offer'}
+                              </Text>
+                              <ChevronRight size={14} color="#080A08" />
                             </TouchableOpacity>
                           </View>
                         </View>
-                      </GlassCard>
-                    );
-                  })}
+                      </View>
+                    </GlassCard>
+                  ))}
                 </View>
-              </View>
-            )}
+              )}
+            </View>
+          )}
 
-            {/* Crop Prices Tab Content */}
-            {activeTab === 'prices' && (
-              <View style={{ gap: 20 }}>
-                {/* Live Listings — real farmer-posted sell listings, backed by
+          {/* Store Tab Content */}
+          {marketMode === 'buy' && activeTab === 'store' && (
+            <View style={{ gap: 16 }}>
+              {/* Store categories selector */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {[
+                  { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
+                  { id: 'seeds', label: language === 'sw' ? 'Mbegu' : 'Seeds' },
+                  { id: 'fertilizers', label: language === 'sw' ? 'Mbolea' : 'Fertilizers' },
+                  { id: 'tools', label: language === 'sw' ? 'Zana' : 'Tools' },
+                ].map((cat) => {
+                  const selected = activeStoreCat === cat.id;
+                  return (
+                    <TouchableOpacity
+                      key={cat.id}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setActiveStoreCat(cat.id as any);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={cat.label}
+                      accessibilityState={{ selected: selected }}
+                      style={[
+                        styles.storeCatPill,
+                        {
+                          borderColor: selected ? colors.primary : colors.border,
+                          backgroundColor: selected ? colors.primary + '15' : 'transparent',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.storeCatTxt,
+                          { color: selected ? colors.primary : colors.textMute },
+                        ]}
+                      >
+                        {cat.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              {/* Product Catalog Grid */}
+              <View style={styles.storeGrid}>
+                {filteredProducts.map((prod) => {
+                  const isCompared = comparedIds.includes(prod.id);
+                  return (
+                    <GlassCard key={prod.id} style={styles.prodCard}>
+                      <View style={styles.prodImageContainer}>
+                        <RemoteImage
+                          uri={prod.image}
+                          style={styles.prodImage}
+                          resizeMode="cover"
+                          accessibilityLabel={prod.name}
+                        />
+                        <TouchableOpacity
+                          onPress={() => toggleComparison(prod.id)}
+                          style={[
+                            styles.compareIconBtn,
+                            { backgroundColor: isCompared ? colors.primary : 'rgba(0,0,0,0.5)' },
+                          ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            language === 'sw' ? `Linganisha ${prod.nameSw}` : `Compare ${prod.name}`
+                          }
+                          accessibilityState={{ selected: isCompared }}
+                        >
+                          <Scale size={12} color={isCompared ? '#000' : '#fff'} />
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{ padding: 12, gap: 4 }}>
+                        <Text style={[styles.prodName, { color: colors.text }]} numberOfLines={1}>
+                          {language === 'sw' ? prod.nameSw : prod.name}
+                        </Text>
+                        <Text style={[styles.prodSeller, { color: colors.textMute }]}>
+                          {prod.seller}
+                        </Text>
+                        <Text style={[styles.prodSpec, { color: colors.textMute }]}>
+                          {language === 'sw' ? prod.specSw : prod.spec}
+                        </Text>
+
+                        {/* Ratings and reviews click */}
+                        <TouchableOpacity
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setReviewProduct(prod);
+                          }}
+                          style={styles.ratingRow}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            language === 'sw'
+                              ? `Soma maoni ya ${prod.nameSw}`
+                              : `Read reviews for ${prod.name}`
+                          }
+                        >
+                          <Star size={10} color="#f59e0b" fill="#f59e0b" />
+                          <Text style={styles.ratingText}>
+                            {prod.rating} ({prod.reviewsCount} reviews)
+                          </Text>
+                        </TouchableOpacity>
+
+                        <View style={styles.prodCardFooter}>
+                          <Text style={[styles.prodPrice, { color: colors.text }]}>
+                            TSh {fmt(prod.price)}
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => addToCart(prod)}
+                            style={styles.addToCartBtn}
+                            accessibilityRole="button"
+                            accessibilityLabel={
+                              language === 'sw'
+                                ? `Ongeza ${prod.nameSw} kwenye kikapu`
+                                : `Add ${prod.name} to cart`
+                            }
+                          >
+                            <ShoppingCart size={12} color="#fff" />
+                            <Text style={styles.addToCartText}>
+                              {language === 'sw' ? 'Ongeza' : 'Add'}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </GlassCard>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Crop Prices Tab Content */}
+          {marketMode === 'buy' && activeTab === 'prices' && (
+            <View style={{ gap: 20 }}>
+              {/* Live Listings — real farmer-posted sell listings, backed by
                     market_listings via useMarketIntelligence. Distinct from
                     the price-benchmark cards below (MARKET_DATA), which are
                     reference market-index content, not individual offers. */}
-                <View>
-                  <View style={styles.liveListingsHeaderRow}>
-                    <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                      {language === 'sw' ? 'Wanaouza Sasa' : 'Live Sell Listings'}
-                    </Text>
-                    {listingsLoading && listings.length > 0 && (
-                      <Activity size={14} color={colors.textMute} />
-                    )}
-                  </View>
+              <View>
+                <View style={styles.liveListingsHeaderRow}>
+                  <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                    {language === 'sw' ? 'Wanaouza Sasa' : 'Live Sell Listings'}
+                  </Text>
+                  {listingsLoading && listings.length > 0 && (
+                    <Activity size={14} color={colors.textMute} />
+                  )}
+                </View>
 
-                  {listingsLoading && listings.length === 0 ? (
-                    <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
-                      <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
-                        {language === 'sw' ? 'Inapakia matangazo...' : 'Loading listings...'}
-                      </Text>
-                    </View>
-                  ) : listings.length === 0 ? (
-                    <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
-                      <Package size={22} color={colors.textMute} />
-                      <Text
-                        style={{
-                          color: colors.textMute,
-                          fontFamily: 'Inter_600SemiBold',
-                          fontSize: 12,
-                          textAlign: 'center',
-                        }}
-                      >
-                        {language === 'sw'
-                          ? 'Hakuna tangazo bado. Kuwa wa kwanza kuuza!'
-                          : 'No listings yet. Be the first to sell!'}
-                      </Text>
-                    </View>
-                  ) : (
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                {listingsLoading && listings.length === 0 ? (
+                  <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
+                    <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
+                      {language === 'sw' ? 'Inapakia matangazo...' : 'Loading listings...'}
+                    </Text>
+                  </View>
+                ) : listings.length === 0 ? (
+                  <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
+                    <Package size={22} color={colors.textMute} />
+                    <Text
+                      style={{
+                        color: colors.textMute,
+                        fontFamily: 'Inter_600SemiBold',
+                        fontSize: 12,
+                        textAlign: 'center',
+                      }}
                     >
-                      {listings.map((l) => {
-                        const isMine = !!authUserId && l.sellerId === authUserId;
-                        return (
+                      {language === 'sw'
+                        ? 'Hakuna tangazo bado. Kuwa wa kwanza kuuza!'
+                        : 'No listings yet. Be the first to sell!'}
+                    </Text>
+                  </View>
+                ) : (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                  >
+                    {listings.map((l) => {
+                      const isMine = !!authUserId && l.sellerId === authUserId;
+                      return (
+                        <View
+                          key={l.id}
+                          style={[
+                            styles.listingCard,
+                            {
+                              borderColor: isMine ? colors.primary : colors.border,
+                              backgroundColor: colors.card,
+                            },
+                          ]}
+                        >
                           <View
-                            key={l.id}
-                            style={[
-                              styles.listingCard,
-                              {
-                                borderColor: isMine ? colors.primary : colors.border,
-                                backgroundColor: colors.card,
-                              },
-                            ]}
+                            style={{
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              alignItems: 'flex-start',
+                            }}
                           >
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                                alignItems: 'flex-start',
-                              }}
-                            >
-                              <Text
-                                style={{
-                                  fontFamily: 'Inter_800ExtraBold',
-                                  fontSize: 13,
-                                  color: colors.text,
-                                }}
-                                numberOfLines={1}
-                              >
-                                {language === 'sw' ? l.cropNameSw : l.cropName}
-                              </Text>
-                              <View
-                                style={{
-                                  paddingHorizontal: 6,
-                                  paddingVertical: 2,
-                                  borderRadius: 6,
-                                  backgroundColor: colors.primary + '15',
-                                }}
-                              >
-                                <Text
-                                  style={{
-                                    fontSize: 9,
-                                    fontFamily: 'Inter_700Bold',
-                                    color: colors.primary,
-                                  }}
-                                >
-                                  {l.qualityGrade}
-                                </Text>
-                              </View>
-                            </View>
                             <Text
                               style={{
-                                fontFamily: 'Inter_700Bold',
-                                fontSize: 15,
-                                color: colors.primary,
-                                marginTop: 4,
+                                fontFamily: 'Inter_800ExtraBold',
+                                fontSize: 13,
+                                color: colors.text,
                               }}
+                              numberOfLines={1}
                             >
-                              {l.currency} {fmt(l.pricePerKg)}/kg
-                            </Text>
-                            <Text
-                              style={{
-                                fontFamily: 'Inter_500Medium',
-                                fontSize: 11,
-                                color: colors.textMute,
-                                marginTop: 2,
-                              }}
-                            >
-                              {fmt(l.quantityKg)}kg
+                              {language === 'sw' ? l.cropNameSw : l.cropName}
                             </Text>
                             <View
                               style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 4,
-                                marginTop: 8,
+                                paddingHorizontal: 6,
+                                paddingVertical: 2,
+                                borderRadius: 6,
+                                backgroundColor: colors.primary + '15',
                               }}
                             >
-                              <MapPin size={11} color={colors.textMute} />
                               <Text
                                 style={{
-                                  fontSize: 10,
-                                  fontFamily: 'Inter_500Medium',
-                                  color: colors.textMute,
-                                }}
-                                numberOfLines={1}
-                              >
-                                {l.location || (language === 'sw' ? 'Haijulikani' : 'Unknown')}
-                              </Text>
-                              <Clock size={11} color={colors.textMute} style={{ marginLeft: 4 }} />
-                              <Text style={{ fontSize: 10, color: colors.textMute }}>
-                                {timeAgo(l.createdAt, language === 'sw')}
-                              </Text>
-                            </View>
-                            {isMine && (
-                              <Text
-                                style={{
-                                  marginTop: 6,
                                   fontSize: 9,
                                   fontFamily: 'Inter_700Bold',
                                   color: colors.primary,
                                 }}
                               >
-                                {language === 'sw' ? 'TANGAZO LAKO' : 'YOUR LISTING'}
+                                {l.qualityGrade}
                               </Text>
-                            )}
+                            </View>
                           </View>
-                        );
-                      })}
-                    </ScrollView>
-                  )}
-                </View>
+                          <Text
+                            style={{
+                              fontFamily: 'Inter_700Bold',
+                              fontSize: 15,
+                              color: colors.primary,
+                              marginTop: 4,
+                            }}
+                          >
+                            {l.currency} {fmt(l.pricePerKg)}/kg
+                          </Text>
+                          <Text
+                            style={{
+                              fontFamily: 'Inter_500Medium',
+                              fontSize: 11,
+                              color: colors.textMute,
+                              marginTop: 2,
+                            }}
+                          >
+                            {fmt(l.quantityKg)}kg
+                          </Text>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 4,
+                              marginTop: 8,
+                            }}
+                          >
+                            <MapPin size={11} color={colors.textMute} />
+                            <Text
+                              style={{
+                                fontSize: 10,
+                                fontFamily: 'Inter_500Medium',
+                                color: colors.textMute,
+                              }}
+                              numberOfLines={1}
+                            >
+                              {l.location || (language === 'sw' ? 'Haijulikani' : 'Unknown')}
+                            </Text>
+                            <Clock size={11} color={colors.textMute} style={{ marginLeft: 4 }} />
+                            <Text style={{ fontSize: 10, color: colors.textMute }}>
+                              {timeAgo(l.createdAt, language === 'sw')}
+                            </Text>
+                          </View>
+                          {isMine && (
+                            <Text
+                              style={{
+                                marginTop: 6,
+                                fontSize: 9,
+                                fontFamily: 'Inter_700Bold',
+                                color: colors.primary,
+                              }}
+                            >
+                              {language === 'sw' ? 'TANGAZO LAKO' : 'YOUR LISTING'}
+                            </Text>
+                          )}
+                        </View>
+                      );
+                    })}
+                  </ScrollView>
+                )}
+              </View>
 
-                <View style={styles.marketGrid}>
+              {/* Benchmark Index Anti-Fabrication Notice */}
+              <View style={styles.benchmarkNoticeCard}>
+                <View style={styles.benchmarkNoticeRow}>
+                  <ShieldCheck size={16} color="#22d15a" />
+                  <Text style={styles.benchmarkNoticeTitle}>
+                    {language === 'sw'
+                      ? 'KIELELEZO CHA BEI (BENCHMARK SAMPLE)'
+                      : 'MARKET BENCHMARK SAMPLE'}
+                  </Text>
+                </View>
+                <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
+                  {language === 'sw'
+                    ? 'Bei hizi ni za marejeleo ya masoko makuu (Tandale, Kariakoo, Mbagala). Si miamala ya wakati huo huo.'
+                    : 'These prices reflect regional wholesale benchmarks for market analysis, not live streaming transactions.'}
+                </Text>
+              </View>
+
+              <View style={styles.marketGrid}>
                 {filteredPrices.map((item) => {
                   const isExpanded = expandedId === item.id;
                   const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>
@@ -1228,22 +1754,35 @@ export default function MarketScreen() {
                             </View>
                             <View style={styles.actionGrid}>
                               <TouchableOpacity
-                                style={[styles.contractBtn, { backgroundColor: colors.primary }]}
+                                style={[
+                                  styles.contractBtn,
+                                  {
+                                    backgroundColor: isDark
+                                      ? 'rgba(255,255,255,0.1)'
+                                      : 'rgba(0,0,0,0.05)',
+                                  },
+                                ]}
                                 onPress={() => {
-                                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                                  setExpandedId(null);
-                                  setOfferItem(item);
+                                  Haptics.notificationAsync(
+                                    Haptics.NotificationFeedbackType.Warning
+                                  );
+                                  Alert.alert(
+                                    language === 'sw' ? 'Sampuli tu' : 'Sample data only',
+                                    language === 'sw'
+                                      ? 'Kadi hii ni rejea ya bei — si tangazo halisi. Tumia "Wanaouza Sasa" hapo juu kutoa ofa.'
+                                      : 'This card is a price reference sample, not a real listing. Use “Live Sell Listings” above to make an offer.'
+                                  );
                                 }}
                                 accessibilityRole="button"
                                 accessibilityLabel={
                                   language === 'sw'
-                                    ? `Toa ofa kwa ajili ya ${itemName}`
-                                    : `Make offer for ${itemName}`
+                                    ? `Sampuli — haiwezi kutoa ofa kwa ${itemName}`
+                                    : `Sample card — cannot make offer for ${itemName}`
                                 }
                               >
-                                <Wallet size={16} color="#000" />
-                                <Text style={[styles.contractBtnText, { color: '#000' }]}>
-                                  {language === 'sw' ? 'Toa Ofa' : 'Make Offer'}
+                                <Wallet size={16} color={colors.textMute} />
+                                <Text style={[styles.contractBtnText, { color: colors.textMute }]}>
+                                  {language === 'sw' ? 'Sampuli tu' : 'Sample only'}
                                 </Text>
                               </TouchableOpacity>
                               <TouchableOpacity
@@ -1278,542 +1817,548 @@ export default function MarketScreen() {
                     </TouchableOpacity>
                   );
                 })}
-                </View>
               </View>
-            )}
+            </View>
+          )}
 
-            {/* My Orders Tab Content */}
-            {activeTab === 'orders' && (
-              <View style={{ gap: 12 }}>
-                {orders.map((ord) => (
-                  <GlassCard key={ord.id} style={{ padding: 16 }}>
+          {/* My Orders Tab Content */}
+          {marketMode === 'buy' && activeTab === 'orders' && (
+            <View style={{ gap: 12 }}>
+              {orders.map((ord) => (
+                <GlassCard key={ord.id} style={{ padding: 16 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_800ExtraBold',
+                        fontSize: 13,
+                        color: colors.text,
+                      }}
+                    >
+                      Order: #{ord.id}
+                    </Text>
                     <View
                       style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
+                        backgroundColor: ord.status === 'Delivered' ? '#2E6F4020' : '#f59e0b20',
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        borderRadius: 8,
                       }}
                     >
                       <Text
                         style={{
-                          fontFamily: 'Inter_800ExtraBold',
-                          fontSize: 13,
-                          color: colors.text,
+                          fontSize: 12,
+                          fontFamily: 'Inter_700Bold',
+                          color: ord.status === 'Delivered' ? '#2E6F40' : '#f59e0b',
                         }}
                       >
-                        Order: #{ord.id}
+                        {ord.status}
                       </Text>
-                      <View
-                        style={{
-                          backgroundColor: ord.status === 'Delivered' ? '#2E6F4020' : '#f59e0b20',
-                          paddingHorizontal: 8,
-                          paddingVertical: 4,
-                          borderRadius: 8,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 12,
-                            fontFamily: 'Inter_700Bold',
-                            color: ord.status === 'Delivered' ? '#2E6F40' : '#f59e0b',
-                          }}
-                        >
-                          {ord.status}
-                        </Text>
-                      </View>
                     </View>
-                    <Text
-                      style={{
-                        color: colors.textMute,
-                        fontSize: 12,
-                        fontFamily: 'Inter_600SemiBold',
-                        marginTop: 4,
-                      }}
-                    >
-                      Date: {ord.date}
-                    </Text>
-                    <Text
-                      style={{
-                        color: colors.text,
-                        fontSize: 12,
-                        fontFamily: 'Inter_600SemiBold',
-                        marginTop: 8,
-                      }}
-                      numberOfLines={1}
-                    >
-                      {ord.items}
-                    </Text>
-                    <Text
-                      style={{
-                        color: colors.text,
-                        fontSize: 13,
-                        fontFamily: 'Inter_800ExtraBold',
-                        marginTop: 8,
-                        textAlign: 'right',
-                      }}
-                    >
-                      Total: TSh {fmt(ord.total)}
-                    </Text>
-                  </GlassCard>
-                ))}
-              </View>
-            )}
-
-            <View style={{ height: 120 }} />
-          </ScrollView>
-
-          {/* Cart Floating Button (Only on Store Tab) */}
-          {activeTab === 'store' && cart.length > 0 && (
-            <Animated.View entering={FadeInDown} style={styles.cartFab}>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                  setShowCartDrawer(true);
-                }}
-                style={styles.cartFabBtn}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Fungua kikapu cha ununuzi' : 'Open shopping cart'
-                }
-              >
-                <ShoppingCart size={18} color="#fff" />
-                <View style={styles.cartCountBadge}>
-                  <Text style={styles.cartCountBadgeTxt}>
-                    {cart.reduce((sum, c) => sum + c.qty, 0)}
+                  </View>
+                  <Text
+                    style={{
+                      color: colors.textMute,
+                      fontSize: 12,
+                      fontFamily: 'Inter_600SemiBold',
+                      marginTop: 4,
+                    }}
+                  >
+                    Date: {ord.date}
                   </Text>
-                </View>
-              </TouchableOpacity>
-            </Animated.View>
+                  <Text
+                    style={{
+                      color: colors.text,
+                      fontSize: 12,
+                      fontFamily: 'Inter_600SemiBold',
+                      marginTop: 8,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {ord.items}
+                  </Text>
+                  <Text
+                    style={{
+                      color: colors.text,
+                      fontSize: 13,
+                      fontFamily: 'Inter_800ExtraBold',
+                      marginTop: 8,
+                      textAlign: 'right',
+                    }}
+                  >
+                    Total: TSh {fmt(ord.total)}
+                  </Text>
+                </GlassCard>
+              ))}
+            </View>
           )}
 
-          {/* Comparison Bar (Only when comparedIds has items) */}
-          {comparedIds.length > 0 && (
-            <Animated.View entering={FadeInUp} style={styles.compBar}>
-              <View style={styles.compBarInner}>
-                <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
-                  {comparedIds.length} {language === 'sw' ? 'kulinganisha' : 'to compare'}
+          <View style={{ height: 120 }} />
+        </ScrollView>
+
+        {/* Cart Floating Button (Only on Store Tab) */}
+        {activeTab === 'store' && cart.length > 0 && (
+          <Animated.View entering={FadeInDown} style={styles.cartFab}>
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                setShowCartDrawer(true);
+              }}
+              style={styles.cartFabBtn}
+              accessibilityRole="button"
+              accessibilityLabel={
+                language === 'sw' ? 'Fungua kikapu cha ununuzi' : 'Open shopping cart'
+              }
+            >
+              <ShoppingCart size={18} color="#fff" />
+              <View style={styles.cartCountBadge}>
+                <Text style={styles.cartCountBadgeTxt}>
+                  {cart.reduce((sum, c) => sum + c.qty, 0)}
                 </Text>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+              </View>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
+
+        {/* Comparison Bar (Only when comparedIds has items) */}
+        {comparedIds.length > 0 && (
+          <Animated.View entering={FadeInUp} style={styles.compBar}>
+            <View style={styles.compBarInner}>
+              <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
+                {comparedIds.length} {language === 'sw' ? 'kulinganisha' : 'to compare'}
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setComparedIds([])}
+                  style={{
+                    padding: 8,
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    borderRadius: 8,
+                    minHeight: 44,
+                    justifyContent: 'center',
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={language === 'sw' ? 'Futa ulinganisho' : 'Clear comparison'}
+                >
+                  <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}>
+                    Clear
+                  </Text>
+                </TouchableOpacity>
+                {comparedIds.length === 2 && (
                   <TouchableOpacity
-                    onPress={() => setComparedIds([])}
+                    onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      setShowCompModal(true);
+                    }}
                     style={{
                       padding: 8,
-                      backgroundColor: 'rgba(255,255,255,0.1)',
+                      backgroundColor: colors.primary,
                       borderRadius: 8,
                       minHeight: 44,
                       justifyContent: 'center',
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Futa ulinganisho' : 'Clear comparison'}
+                    accessibilityLabel={
+                      language === 'sw' ? 'Linganisha bidhaa' : 'Compare products'
+                    }
                   >
-                    <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}>
-                      Clear
+                    <Text style={{ color: '#000', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
+                      {language === 'sw' ? 'Linganisha' : 'Compare'}
                     </Text>
                   </TouchableOpacity>
-                  {comparedIds.length === 2 && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        setShowCompModal(true);
-                      }}
-                      style={{
-                        padding: 8,
-                        backgroundColor: colors.primary,
-                        borderRadius: 8,
-                        minHeight: 44,
-                        justifyContent: 'center',
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw' ? 'Linganisha bidhaa' : 'Compare products'
-                      }
-                    >
-                      <Text style={{ color: '#000', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
-                        {language === 'sw' ? 'Linganisha' : 'Compare'}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                )}
               </View>
-            </Animated.View>
-          )}
-
-          {/* Sell FAB (Only on Crop Prices Tab) */}
-          {activeTab === 'prices' && (
-            <Animated.View entering={FadeInDown} style={styles.fab}>
-              <TouchableOpacity
-                onPress={() => {
-                  setShowSell(true);
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                }}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Weka tangazo la kuza mazao' : 'Sell your crops'
-                }
-              >
-                <LinearGradient colors={[colors.success, '#0a3d18']} style={styles.fabGrad}>
-                  <Package size={20} color="#fff" />
-                  <Text style={styles.fabText}>{language === 'sw' ? 'UZA' : 'SELL'}</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </Animated.View>
-          )}
-        </SafeAreaView>
-
-        {/* Modals and Sheets */}
-        <PriceAlertsModal
-          visible={showAlerts}
-          onClose={() => setShowAlerts(false)}
-          alerts={priceAlerts}
-          colors={colors}
-          isDark={isDark}
-          language={language}
-          onAdd={(a: PriceAlert) => {
-            setPriceAlerts((p) => [a, ...p]);
-            addNotification({
-              title: language === 'sw' ? '🔔 Arifa Imewekwa' : '🔔 Alert Set',
-              body:
-                language === 'sw'
-                  ? `${a.crop} — ikifika ${a.direction === 'above' ? 'zaidi ya' : 'chini ya'} TZS ${fmt(a.threshold)}, utaarifiwa.`
-                  : `${a.crop} — when price goes ${a.direction === 'above' ? 'above' : 'below'} TZS ${fmt(a.threshold)}, you will be notified.`,
-              type: 'info',
-            });
-          }}
-          onDelete={(id: string) => setPriceAlerts((p) => p.filter((a) => a.id !== id))}
-        />
-
-        {offerItem && (
-          <MakeOfferModal
-            item={offerItem}
-            onClose={() => setOfferItem(null)}
-            colors={colors}
-            isDark={isDark}
-            addNotification={addNotification}
-            language={language}
-          />
+            </View>
+          </Animated.View>
         )}
 
-        <SellListingModal
-          visible={showSell}
-          onClose={() => setShowSell(false)}
+        {/* Soko Create Listing FAB */}
+        {marketMode === 'buy' && activeTab === 'soko' && (
+          <Animated.View entering={FadeInDown} style={styles.fab}>
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                router.push('/soko/create');
+              }}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'sw' ? 'Weka tangazo la bidhaa' : 'Create listing'}
+            >
+              <LinearGradient colors={['#22d15a', '#2E6F40']} style={styles.fabGrad}>
+                <Plus size={20} color="#080A08" strokeWidth={2.5} />
+                <Text style={[styles.fabText, { color: '#080A08', fontWeight: '800' }]}>
+                  {language === 'sw' ? 'TANGAZO' : 'LIST'}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
+
+        {/* Sell FAB (Only on Crop Prices Tab) */}
+        {activeTab === 'prices' && (
+          <Animated.View entering={FadeInDown} style={styles.fab}>
+            <TouchableOpacity
+              onPress={() => {
+                setShowSell(true);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+              }}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={
+                language === 'sw' ? 'Weka tangazo la kuza mazao' : 'Sell your crops'
+              }
+            >
+              <LinearGradient colors={[colors.success, '#0a3d18']} style={styles.fabGrad}>
+                <Package size={20} color="#fff" />
+                <Text style={styles.fabText}>{language === 'sw' ? 'UZA' : 'SELL'}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
+      </SafeAreaView>
+
+      {/* Modals and Sheets */}
+      <PriceAlertsModal
+        visible={showAlerts}
+        onClose={() => setShowAlerts(false)}
+        alerts={priceAlerts}
+        colors={colors}
+        isDark={isDark}
+        language={language}
+        onAdd={(a: PriceAlert) => {
+          setPriceAlerts((p) => [a, ...p]);
+          addNotification({
+            title: language === 'sw' ? '🔔 Arifa Imewekwa' : '🔔 Alert Set',
+            body:
+              language === 'sw'
+                ? `${a.crop} — ikifika ${a.direction === 'above' ? 'zaidi ya' : 'chini ya'} TZS ${fmt(a.threshold)}, utaarifiwa.`
+                : `${a.crop} — when price goes ${a.direction === 'above' ? 'above' : 'below'} TZS ${fmt(a.threshold)}, you will be notified.`,
+            type: 'info',
+          });
+        }}
+        onDelete={(id: string) => setPriceAlerts((p) => p.filter((a) => a.id !== id))}
+      />
+
+      {offerItem && (
+        <MakeOfferModal
+          item={offerItem}
+          onClose={() => setOfferItem(null)}
           colors={colors}
           isDark={isDark}
           addNotification={addNotification}
           language={language}
-          createListing={createListing}
-          defaultLocation={agroId?.location ?? ''}
         />
+      )}
 
-        {/* Product Comparison Modal */}
-        <Modal
-          visible={showCompModal}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setShowCompModal(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <BlurView
-              intensity={isDark ? 40 : 60}
-              tint={isDark ? 'dark' : 'light'}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
-              <View style={styles.modalHeader}>
-                <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Ulinganisho wa Bidhaa' : 'Product Comparison'}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setShowCompModal(false)}
-                  style={styles.closeBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga ulinganisho' : 'Close comparison'}
-                >
-                  <X size={20} color={colors.text} />
-                </TouchableOpacity>
-              </View>
+      <SellListingModal
+        visible={showSell}
+        onClose={() => setShowSell(false)}
+        colors={colors}
+        isDark={isDark}
+        addNotification={addNotification}
+        language={language}
+        createListing={createListing}
+        defaultLocation={agroId?.location ?? ''}
+      />
 
-              {getComparedProducts.length === 2 && (
-                <View style={styles.compGrid}>
-                  <View style={styles.compCol}>
-                    <Text style={[styles.compHead, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[0].nameSw
-                        : getComparedProducts[0].name}
-                    </Text>
-                    <Text style={[styles.compValue, { color: colors.primary }]}>
-                      TSh {fmt(getComparedProducts[0].price)}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {getComparedProducts[0].rating}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>
-                      Specification
-                    </Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[0].specSw
-                        : getComparedProducts[0].spec}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>Suitability</Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[0].suitabilitySw
-                        : getComparedProducts[0].suitability}
-                    </Text>
-                  </View>
-
-                  <View style={[styles.compDivider, { backgroundColor: colors.border }]} />
-
-                  <View style={styles.compCol}>
-                    <Text style={[styles.compHead, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[1].nameSw
-                        : getComparedProducts[1].name}
-                    </Text>
-                    <Text style={[styles.compValue, { color: colors.primary }]}>
-                      TSh {fmt(getComparedProducts[1].price)}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {getComparedProducts[1].rating}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>
-                      Specification
-                    </Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[1].specSw
-                        : getComparedProducts[1].spec}
-                    </Text>
-                    <Text style={[styles.compLabel, { color: colors.textMute }]}>Suitability</Text>
-                    <Text style={[styles.compValue, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? getComparedProducts[1].suitabilitySw
-                        : getComparedProducts[1].suitability}
-                    </Text>
-                  </View>
-                </View>
-              )}
-            </View>
-          </View>
-        </Modal>
-
-        {/* Product Reviews Modal */}
-        <Modal
-          visible={!!reviewProduct}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setReviewProduct(null)}
-        >
-          <View style={styles.modalOverlay}>
-            <BlurView
-              intensity={isDark ? 40 : 60}
-              tint={isDark ? 'dark' : 'light'}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
-              <View style={styles.modalHeader}>
-                <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Maoni ya Wakulima' : 'Farmer Reviews'}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setReviewProduct(null)}
-                  style={styles.closeBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga maoni' : 'Close reviews'}
-                >
-                  <X size={20} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-
-              <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                {reviewProduct
-                  ? language === 'sw'
-                    ? reviewProduct.nameSw
-                    : reviewProduct.name
-                  : ''}
+      {/* Product Comparison Modal */}
+      <Modal
+        visible={showCompModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCompModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <BlurView
+            intensity={isDark ? 40 : 60}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                {language === 'sw' ? 'Ulinganisho wa Bidhaa' : 'Product Comparison'}
               </Text>
+              <TouchableOpacity
+                onPress={() => setShowCompModal(false)}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Funga ulinganisho' : 'Close comparison'}
+              >
+                <X size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
 
-              <ScrollView contentContainerStyle={{ gap: 12 }}>
-                {STORE_REVIEWS.map((rev) => (
-                  <GlassCard key={rev.id} style={{ padding: 14 }}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 6,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontFamily: 'Inter_800ExtraBold',
-                          color: colors.text,
-                        }}
-                      >
-                        {rev.author}
-                      </Text>
-                      <View style={{ flexDirection: 'row', gap: 2 }}>
-                        {Array.from({ length: rev.rating }).map((_, i) => (
-                          <Star key={i} size={10} color="#f59e0b" fill="#f59e0b" />
-                        ))}
-                      </View>
-                    </View>
+            {getComparedProducts.length === 2 && (
+              <View style={styles.compGrid}>
+                <View style={styles.compCol}>
+                  <Text style={[styles.compHead, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[0].nameSw
+                      : getComparedProducts[0].name}
+                  </Text>
+                  <Text style={[styles.compValue, { color: colors.primary }]}>
+                    TSh {fmt(getComparedProducts[0].price)}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {getComparedProducts[0].rating}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Specification</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[0].specSw
+                      : getComparedProducts[0].spec}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Suitability</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[0].suitabilitySw
+                      : getComparedProducts[0].suitability}
+                  </Text>
+                </View>
+
+                <View style={[styles.compDivider, { backgroundColor: colors.border }]} />
+
+                <View style={styles.compCol}>
+                  <Text style={[styles.compHead, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[1].nameSw
+                      : getComparedProducts[1].name}
+                  </Text>
+                  <Text style={[styles.compValue, { color: colors.primary }]}>
+                    TSh {fmt(getComparedProducts[1].price)}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {getComparedProducts[1].rating}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Specification</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[1].specSw
+                      : getComparedProducts[1].spec}
+                  </Text>
+                  <Text style={[styles.compLabel, { color: colors.textMute }]}>Suitability</Text>
+                  <Text style={[styles.compValue, { color: colors.text }]}>
+                    {language === 'sw'
+                      ? getComparedProducts[1].suitabilitySw
+                      : getComparedProducts[1].suitability}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Product Reviews Modal */}
+      <Modal
+        visible={!!reviewProduct}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setReviewProduct(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <BlurView
+            intensity={isDark ? 40 : 60}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                {language === 'sw' ? 'Maoni ya Wakulima' : 'Farmer Reviews'}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setReviewProduct(null)}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Funga maoni' : 'Close reviews'}
+              >
+                <X size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
+              {reviewProduct ? (language === 'sw' ? reviewProduct.nameSw : reviewProduct.name) : ''}
+            </Text>
+
+            <ScrollView contentContainerStyle={{ gap: 12 }}>
+              {STORE_REVIEWS.map((rev) => (
+                <GlassCard key={rev.id} style={{ padding: 14 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 6,
+                    }}
+                  >
                     <Text
                       style={{
                         fontSize: 12,
-                        fontFamily: 'Inter_500Medium',
-                        color: colors.textMute,
-                        lineHeight: 18,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: colors.text,
                       }}
                     >
-                      {language === 'sw' ? rev.comment : rev.commentEn}
+                      {rev.author}
                     </Text>
-                  </GlassCard>
-                ))}
-              </ScrollView>
-            </View>
-          </View>
-        </Modal>
-
-        {/* Cart Drawer Checkout Sheet */}
-        <Modal
-          visible={showCartDrawer}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setShowCartDrawer(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <BlurView
-              intensity={isDark ? 40 : 60}
-              tint={isDark ? 'dark' : 'light'}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
-              <View style={styles.modalHeader}>
-                <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Kikapu Changu' : 'My Shopping Cart'}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setShowCartDrawer(false)}
-                  style={styles.closeBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga kikapu' : 'Close cart'}
-                >
-                  <X size={20} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-
-              <ScrollView style={{ maxHeight: 240 }} contentContainerStyle={{ gap: 10 }}>
-                {cart.map((item) => (
-                  <View
-                    key={item.product.id}
-                    style={[styles.cartRowItem, { borderColor: colors.border }]}
-                  >
-                    <RemoteImage
-                      uri={item.product.image}
-                      style={styles.cartRowImg}
-                      resizeMode="cover"
-                      accessibilityLabel={item.product.name}
-                    />
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text
-                        style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}
-                        numberOfLines={1}
-                      >
-                        {language === 'sw' ? item.product.nameSw : item.product.name}
-                      </Text>
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_800ExtraBold',
-                          fontSize: 12,
-                          color: colors.primary,
-                        }}
-                      >
-                        TSh {fmt(item.product.price)}
-                      </Text>
-                    </View>
-                    <View style={styles.qtyControlRow}>
-                      <TouchableOpacity
-                        onPress={() => updateCartQty(item.product.id, item.qty - 1)}
-                        style={styles.qtyBtn}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw' ? 'Punguza idadi' : 'Decrease quantity'
-                        }
-                      >
-                        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>-</Text>
-                      </TouchableOpacity>
-                      <Text
-                        style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}
-                      >
-                        {item.qty}
-                      </Text>
-                      <TouchableOpacity
-                        onPress={() => updateCartQty(item.product.id, item.qty + 1)}
-                        style={styles.qtyBtn}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw' ? 'Ongeza idadi' : 'Increase quantity'
-                        }
-                      >
-                        <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>+</Text>
-                      </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', gap: 2 }}>
+                      {Array.from({ length: rev.rating }).map((_, i) => (
+                        <Star key={i} size={10} color="#f59e0b" fill="#f59e0b" />
+                      ))}
                     </View>
                   </View>
-                ))}
-              </ScrollView>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontFamily: 'Inter_500Medium',
+                      color: colors.textMute,
+                      lineHeight: 18,
+                    }}
+                  >
+                    {language === 'sw' ? rev.comment : rev.commentEn}
+                  </Text>
+                </GlassCard>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
-              <View style={[styles.cartTotalSection, { borderColor: colors.border }]}>
+      {/* Cart Drawer Checkout Sheet */}
+      <Modal
+        visible={showCartDrawer}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCartDrawer(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <BlurView
+            intensity={isDark ? 40 : 60}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                {language === 'sw' ? 'Kikapu Changu' : 'My Shopping Cart'}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowCartDrawer(false)}
+                style={styles.closeBtn}
+                accessibilityRole="button"
+                accessibilityLabel={language === 'sw' ? 'Funga kikapu' : 'Close cart'}
+              >
+                <X size={20} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 240 }} contentContainerStyle={{ gap: 10 }}>
+              {cart.map((item) => (
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
+                  key={item.product.id}
+                  style={[styles.cartRowItem, { borderColor: colors.border }]}
                 >
-                  <Text
-                    style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 12 }}
-                  >
-                    {language === 'sw' ? 'Jumla Kuu' : 'Grand Total'}
-                  </Text>
-                  <Text
-                    style={{ color: colors.text, fontFamily: 'Inter_800ExtraBold', fontSize: 18 }}
-                  >
-                    TSh {fmt(checkoutTotal)}
-                  </Text>
+                  <RemoteImage
+                    uri={item.product.image}
+                    style={styles.cartRowImg}
+                    resizeMode="cover"
+                    accessibilityLabel={item.product.name}
+                  />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text
+                      style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}
+                      numberOfLines={1}
+                    >
+                      {language === 'sw' ? item.product.nameSw : item.product.name}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_800ExtraBold',
+                        fontSize: 12,
+                        color: colors.primary,
+                      }}
+                    >
+                      TSh {fmt(item.product.price)}
+                    </Text>
+                  </View>
+                  <View style={styles.qtyControlRow}>
+                    <TouchableOpacity
+                      onPress={() => updateCartQty(item.product.id, item.qty - 1)}
+                      style={styles.qtyBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={language === 'sw' ? 'Punguza idadi' : 'Decrease quantity'}
+                    >
+                      <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
+                      {item.qty}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => updateCartQty(item.product.id, item.qty + 1)}
+                      style={styles.qtyBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={language === 'sw' ? 'Ongeza idadi' : 'Increase quantity'}
+                    >
+                      <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>+</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
+              ))}
+            </ScrollView>
 
-                {/* Mobile Money Integration Note */}
-                <View style={styles.mobiMoneyNote}>
-                  <CheckCircle2 size={12} color="#2E6F40" />
-                  <Text style={styles.mobiMoneyText}>
-                    {language === 'sw'
-                      ? 'Lipa salama kupitia M-Pesa / TigoPesa'
-                      : 'Pay securely using M-Pesa or TigoPesa'}
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  onPress={handleCheckout}
-                  style={[styles.saveBtn, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Agiza sasa na ufanye malipo' : 'Place order checkout'
-                  }
+            <View style={[styles.cartTotalSection, { borderColor: colors.border }]}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
+                  {language === 'sw' ? 'Jumla Kuu' : 'Grand Total'}
+                </Text>
+                <Text
+                  style={{ color: colors.text, fontFamily: 'Inter_800ExtraBold', fontSize: 18 }}
                 >
-                  <Text style={styles.saveBtnText}>
-                    {language === 'sw' ? 'Agiza Sasa (Checkout)' : 'Place Order (Checkout)'}
-                  </Text>
-                </TouchableOpacity>
+                  TSh {fmt(checkoutTotal)}
+                </Text>
               </View>
+
+              {/* Mobile Money Integration Note */}
+              <View style={styles.mobiMoneyNote}>
+                <CheckCircle2 size={12} color="#2E6F40" />
+                <Text style={styles.mobiMoneyText}>
+                  {language === 'sw'
+                    ? 'Lipa salama kupitia M-Pesa / TigoPesa'
+                    : 'Pay securely using M-Pesa or TigoPesa'}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={handleCheckout}
+                style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  language === 'sw' ? 'Agiza sasa na ufanye malipo' : 'Place order checkout'
+                }
+              >
+                <Text style={styles.saveBtnText}>
+                  {language === 'sw' ? 'Agiza Sasa (Checkout)' : 'Place Order (Checkout)'}
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
-        </Modal>
-      </View>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
@@ -2346,7 +2891,7 @@ function SellListingModal({
       setPrice('');
       setNotes('');
       onClose();
-    } catch (err) {
+    } catch {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert(
         language === 'sw' ? 'Imeshindikana' : 'Failed',
@@ -2857,6 +3402,276 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#000' },
+
+  // Benchmark Notice Styles
+  benchmarkNoticeCard: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(34,209,90,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,209,90,0.2)',
+    marginBottom: 4,
+  },
+  benchmarkNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  benchmarkNoticeTitle: {
+    color: '#22d15a',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  benchmarkNoticeText: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+
+  // Mode Switcher Styles
+  modeSwitcherContainer: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.2)',
+    borderRadius: 14,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  modeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  modeTabActiveBuy: {
+    backgroundColor: '#2E6F40',
+  },
+  modeTabActiveSell: {
+    backgroundColor: '#22d15a',
+  },
+  modeTabText: {
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+
+  // Soko Listing Card Styles
+  sokoListingCard: {
+    padding: 14,
+    borderRadius: 18,
+  },
+  sokoCardRow: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  sokoThumbWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 14,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#1E2E1E',
+  },
+  sokoThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  verifiedBadgeMini: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#2E6F40',
+    padding: 4,
+    borderRadius: 6,
+  },
+  sokoInfoCol: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  sokoTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sokoTitleText: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  sokoMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
+  sokoMetaText: {
+    fontSize: 12,
+  },
+  sokoStockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
+  sokoStockText: {
+    fontSize: 12,
+    color: '#22d15a',
+    fontWeight: '600',
+  },
+  sokoBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  pricePerUnitLabel: {
+    fontSize: 10,
+    marginBottom: 1,
+  },
+  sokoPriceTsh: {
+    fontSize: 17,
+    fontFamily: 'InstrumentSerif',
+    fontWeight: '700',
+    color: '#22d15a',
+  },
+  sokoViewOfferBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#22d15a',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+  },
+  sokoViewOfferText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#080A08',
+  },
+
+  // Sell Hero Card Styles
+  sellHeroCard: {
+    padding: 18,
+    borderRadius: 18,
+  },
+  sellHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 16,
+  },
+  sellIconPill: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sellHeroTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  sellHeroSub: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  createListingBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#22d15a',
+    paddingVertical: 14,
+    borderRadius: 14,
+  },
+  createListingBtnText: {
+    color: '#080A08',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+
+  // Offers Overview
+  offersOverviewCard: {
+    padding: 16,
+    borderRadius: 16,
+  },
+  offersOverviewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  offersIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(46,111,64,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offersOverviewTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  offersOverviewSub: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  // Seller Listing Item
+  sellerListingItem: {
+    padding: 16,
+    borderRadius: 16,
+  },
+  sellerItemTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  sellerItemTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  sellerItemSub: {
+    fontSize: 12,
+    marginTop: 3,
+  },
+  sellerStatusActivePill: {
+    backgroundColor: 'rgba(34,209,90,0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  sellerStatusActiveText: {
+    color: '#22d15a',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+
+  // Empty state
+  emptyWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  emptySub: {
+    fontSize: 13,
+    textAlign: 'center',
+    maxWidth: 260,
+  },
 });
 
 const pm = StyleSheet.create({

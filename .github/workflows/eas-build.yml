@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 🏗 Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: 'npm'
@@ -45,11 +45,13 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 📦 Install dependencies
-        run: |
-          cd mobile
-          npm install
+        run: npm install
+
+      - name: ⚖️ Credit score legal hold (no real-data flag)
+        # CRE-179: refuse to build if the real-data flag is set for this profile.
+        env:
+          EAS_BUILD_PROFILE: ${{ github.event.inputs.profile || 'preview' }}
+        run: node scripts/assert-credit-real-data-off.js
 
       - name: 🚀 Build on EAS
-        run: |
-          cd mobile
-          eas build --platform ${{ github.event.inputs.platform || 'android' }} --profile ${{ github.event.inputs.profile || 'preview' }} --non-interactive
+        run: eas build --platform ${{ github.event.inputs.platform || 'android' }} --profile ${{ github.event.inputs.profile || 'preview' }} --non-interactive

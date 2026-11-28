@@ -29,10 +29,13 @@ alter table public.market_listings enable row level security;
 
 -- Marketplace is browsable by any authenticated user; a seller may write only
 -- their own listings.
+drop policy if exists "listings: read (authenticated)" on public.market_listings;
 create policy "listings: read (authenticated)" on public.market_listings
   for select to authenticated using (true);
+drop policy if exists "listings: insert own" on public.market_listings;
 create policy "listings: insert own" on public.market_listings
   for insert to authenticated with check (auth.uid() = seller_id);
+drop policy if exists "listings: update own" on public.market_listings;
 create policy "listings: update own" on public.market_listings
   for update to authenticated using (auth.uid() = seller_id);
 

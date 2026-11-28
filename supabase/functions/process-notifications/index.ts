@@ -42,12 +42,15 @@ serve(async (req) => {
     )
 
     // 1. Fetch Users eligible for notifications
-    // E.g., haven't received one in the last 24 hours, and allow_push is true
+    // E.g., haven't received one in the last 24 hours, and allow_push is true.
+    // Without the staleness bound each user receives exactly one notification
+    // ever — once last_insight_sent_at is set they never match `.is null` again.
+    const staleBefore = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
     const { data: users, error } = await supabase
       .from('user_notification_preferences')
       .select('user_id, allow_push, allow_sms, weather_alerts, market_alerts, push_token')
       .eq('allow_push', true)
-      .is('last_insight_sent_at', null) // Simplified for scaffold. In production: < NOW() - INTERVAL '1 day'
+      .or(`last_insight_sent_at.is.null,last_insight_sent_at.lt.${staleBefore}`)
       .limit(50)
 
     if (error || !users?.length) {

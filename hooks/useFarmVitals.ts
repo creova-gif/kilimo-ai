@@ -33,11 +33,14 @@ async function fetchSensorData() {
 }
 
 export function useFarmVitals() {
-  const { isOffline, farmVitals, updateFarmVitals, addNotification } = useKilimoStore();
+  const { isOffline, isDemoMode, farmVitals, updateFarmVitals, addNotification } = useKilimoStore();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const pollVitals = async () => {
-    if (isOffline) return;
+    // Synthetic telemetry is only legitimate inside a demo session — a
+    // production account must never see generated sensor data or a
+    // fabricated irrigation alert derived from it.
+    if (!isDemoMode || isOffline) return;
     try {
       const data = await fetchSensorData();
       const prevMoisture = farmVitals.moisture;
@@ -57,6 +60,8 @@ export function useFarmVitals() {
   };
 
   useEffect(() => {
+    if (!isDemoMode) return;
+
     // Initial fetch
     pollVitals();
 
@@ -67,7 +72,7 @@ export function useFarmVitals() {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isOffline]);
+  }, [isOffline, isDemoMode]);
 
   return {
     vitals: farmVitals,

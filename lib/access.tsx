@@ -52,7 +52,11 @@ export type Feature =
   | 'wallet_admin'
   | 'iot_systems'
   | 'soil_analysis'
-  | 'crop_library';
+  | 'crop_library'
+  | 'enterprise_intake'
+  | 'enterprise_reconciliation'
+  | 'enterprise_lots'
+  | 'precision_vra';
 
 // Matrix mirrors PRD Section 2.1
 const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
@@ -83,6 +87,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'none',
     iot_systems: 'none',
     soil_analysis: 'basic',
+    enterprise_intake: 'none',
+    enterprise_reconciliation: 'none',
+    enterprise_lots: 'none',
+    precision_vra: 'basic',
   },
   farmer: {
     ai_chat: 'full',
@@ -111,6 +119,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'none',
     iot_systems: 'basic',
     soil_analysis: 'full',
+    enterprise_intake: 'basic',
+    enterprise_reconciliation: 'none',
+    enterprise_lots: 'none',
+    precision_vra: 'full',
   },
   farm_manager: {
     ai_chat: 'full',
@@ -139,6 +151,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'basic',
     iot_systems: 'full',
     soil_analysis: 'full',
+    enterprise_intake: 'full',
+    enterprise_reconciliation: 'basic',
+    enterprise_lots: 'basic',
+    precision_vra: 'full',
   },
   agribusiness: {
     ai_chat: 'none',
@@ -167,6 +183,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'basic',
     iot_systems: 'none',
     soil_analysis: 'none',
+    enterprise_intake: 'full',
+    enterprise_reconciliation: 'full',
+    enterprise_lots: 'full',
+    precision_vra: 'basic',
   },
   coop_leader: {
     ai_chat: 'full',
@@ -195,6 +215,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'full',
     iot_systems: 'none',
     soil_analysis: 'basic',
+    enterprise_intake: 'full',
+    enterprise_reconciliation: 'full',
+    enterprise_lots: 'full',
+    precision_vra: 'full',
   },
   commercial_farmer: {
     ai_chat: 'full',
@@ -223,6 +247,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'basic',
     iot_systems: 'full',
     soil_analysis: 'full',
+    enterprise_intake: 'full',
+    enterprise_reconciliation: 'full',
+    enterprise_lots: 'full',
+    precision_vra: 'full',
   },
   commercial_admin: {
     ai_chat: 'full',
@@ -251,6 +279,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'full',
     iot_systems: 'full',
     soil_analysis: 'full',
+    enterprise_intake: 'full',
+    enterprise_reconciliation: 'full',
+    enterprise_lots: 'full',
+    precision_vra: 'full',
   },
   extension_officer: {
     ai_chat: 'full',
@@ -279,6 +311,10 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     wallet_admin: 'none',
     iot_systems: 'none',
     soil_analysis: 'full',
+    enterprise_intake: 'basic',
+    enterprise_reconciliation: 'basic',
+    enterprise_lots: 'basic',
+    precision_vra: 'full',
   },
 };
 
@@ -309,6 +345,10 @@ const FEATURE_LABELS: Record<Feature, string> = {
   wallet_admin: 'Wallet Admin',
   iot_systems: 'IoT & Drone Systems',
   soil_analysis: 'Soil Analysis',
+  enterprise_intake: 'Factory Cherry Intake',
+  enterprise_reconciliation: 'Co-op Payout Reconciliation',
+  enterprise_lots: 'Exporter Lots & EUDR Traceability',
+  precision_vra: 'Precision Agronomy & VRA',
 };
 
 const ROLE_LABELS: Record<CanonicalRole, string> = {

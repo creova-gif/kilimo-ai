@@ -137,7 +137,8 @@ export function useTasks() {
       const { data, error } = await supabase
         .from('tasks')
         .select('*')
-        .order('due_date', { ascending: true });
+        .order('due_date', { ascending: true })
+        .limit(500);
 
       if (!error && data && data.length > 0) {
         setTasks(data.map(mapDbToTask));

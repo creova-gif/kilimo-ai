@@ -61,7 +61,7 @@ export function useNotifications() {
 
     try {
       const token = (await Notifications.getExpoPushTokenAsync()).data;
-      if (__DEV__) console.log('[Notifications] Push token:', token);
+      if (__DEV__) console.info('[Notifications] Push token:', token);
 
       // [NOTIFICATION ARCHITECTURE]
       // Push token should be saved to the newly created 'user_notification_preferences' table
@@ -122,7 +122,7 @@ export function useNotifications() {
       if (!session?.session?.user) return;
 
       const { data } = await supabase
-        .from('notifications')
+        .from('user_notifications')
         .select('*')
         .eq('user_id', session.session.user.id)
         .order('created_at', { ascending: false })
@@ -134,7 +134,7 @@ export function useNotifications() {
         data.reverse().forEach((n) => {
           addNotification({
             title: n.title,
-            body: n.content,
+            body: n.body,
             type: n.type || 'info',
           });
         });
@@ -143,15 +143,15 @@ export function useNotifications() {
     fetchHistory();
 
     const channel = supabase
-      .channel('public:notifications')
+      .channel('public:user_notifications')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications' },
+        { event: 'INSERT', schema: 'public', table: 'user_notifications' },
         (payload) => {
           const newNotif = payload.new;
           addNotification({
             title: newNotif.title,
-            body: newNotif.content,
+            body: newNotif.body,
             type: newNotif.type || 'info',
           });
         }

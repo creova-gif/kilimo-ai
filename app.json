@@ -18,8 +18,17 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.jaymafie.kilimoai",
+      "buildNumber": "1",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
       },
       "infoPlist": {
         "NSCameraUsageDescription": "KILIMO AI hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
@@ -33,6 +42,7 @@
         "backgroundColor": "#2E6F40"
       },
       "package": "com.jaymafie.kilimoai",
+      "softwareKeyboardLayoutMode": "resize",
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA"

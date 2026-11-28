@@ -188,7 +188,7 @@ export async function exportPnlPdf(report: PnlReport): Promise<void> {
 
   if (Platform.OS === 'web') {
     // expo-print on web returns a data URL; open in a new tab for save/print
-    const result = await Print.printAsync({ html });
+    const _result = await Print.printAsync({ html });
     return;
   }
 

@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   TextInput,
   Dimensions,
-  SafeAreaView,
   StatusBar,
-  Platform,
+  Platform as _Platform,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Bot,
   ArrowLeft,
@@ -29,7 +29,7 @@ import {
   Sparkles,
   ChevronRight,
   TrendingUp,
-  Award,
+  Award as _Award,
   MessageSquare,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -37,10 +37,14 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
-import Animated, { FadeIn, FadeOut, SlideInDown } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeOut as _FadeOut,
+  SlideInDown as _SlideInDown,
+} from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const DEFAULT_SYSTEM_PROMPT = `Wewe ni Sankofa AI — mshauri mkuu wa kilimo wa KILIMO AI, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
 
@@ -365,10 +369,7 @@ export default function AIAdminScreen() {
             rather than deleted, since real internal tooling likely belongs
             here eventually behind proper staff authentication. */}
         <View
-          style={[
-            styles.protoBanner,
-            { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' },
-          ]}
+          style={[styles.protoBanner, { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' }]}
         >
           <Text style={[styles.protoBannerText, { color: '#b45309' }]}>
             {language === 'sw'
