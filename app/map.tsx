@@ -4,13 +4,13 @@ import {
   View,
   Text,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   Platform,
   StatusBar,
   Alert,
   ScrollView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ChevronLeft,
   Layers,
@@ -28,18 +28,23 @@ import {
   CloudRain,
   ArrowRight,
   Volume2,
-  VolumeX,
+  VolumeX as _VolumeX,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../constants/Theme';
-import Animated, { FadeIn, FadeOut, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  FadeIn as _FadeIn,
+  FadeOut,
+  FadeInDown,
+  FadeInUp,
+} from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 import MapView from '../components/MapViewWrapper';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
 
 const FIELDS_LIST = [
   { id: '1', title: 'Empty field', area: '15 ha', status: 'Wazi', labelSw: 'Shamba Wazi' },
@@ -60,6 +65,7 @@ export default function MapScreen() {
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
 
   const [activeLayer, setActiveLayer] = useState<'ndvi' | 'moisture' | 'standard'>('standard');
   const [selectedField, setSelectedField] = useState('2');
@@ -239,9 +245,7 @@ export default function MapScreen() {
                   <Text style={styles.detailText}>5 mm Rain</Text>
                 </View>
               </View>
-              <Text style={styles.weatherDemoLabel}>
-                {language === 'sw' ? 'MFANO' : 'EXAMPLE'}
-              </Text>
+              <Text style={styles.weatherDemoLabel}>{language === 'sw' ? 'MFANO' : 'EXAMPLE'}</Text>
             </BlurView>
           </Animated.View>
 
@@ -415,21 +419,21 @@ export default function MapScreen() {
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>MOISTURE</Text>
                   <Text style={[styles.statValue, { color: colors.text }]}>
-                    {farmVitals.moisture.toFixed(1)}%
+                    {hasFarmVitals ? `${farmVitals.moisture.toFixed(1)}%` : '—'}
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>SOIL HEALTH</Text>
                   <Text style={[styles.statValue, { color: colors.text }]}>
-                    {farmVitals.soilHealth.toFixed(0)}
+                    {hasFarmVitals ? farmVitals.soilHealth.toFixed(0) : '—'}
                   </Text>
                 </View>
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
                 <View style={styles.statItem}>
                   <Text style={[styles.statLabel, { color: colors.textMute }]}>YIELD EST.</Text>
                   <Text style={[styles.statValue, { color: colors.primary }]}>
-                    {farmVitals.yieldEstimate.toFixed(1)}T
+                    {hasFarmVitals ? `${farmVitals.yieldEstimate.toFixed(1)}T` : '—'}
                   </Text>
                 </View>
               </View>

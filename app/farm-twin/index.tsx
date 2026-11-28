@@ -9,7 +9,7 @@ import {
   TextInput,
   Modal,
   ScrollView,
-  Dimensions,
+  Dimensions as _Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -18,10 +18,10 @@ import {
   Trash2,
   FlaskConical,
   ChevronRight,
-  TrendingUp,
+  TrendingUp as _TrendingUp,
   ShieldCheck,
   Zap,
-  Cpu,
+  Cpu as _Cpu,
   Droplets,
   Lock,
   Unlock,
@@ -179,7 +179,7 @@ export default function FarmTwinList() {
     );
   };
 
-  const handleZonePress = (zoneId: string, name: string) => {
+  const handleZonePress = (zoneId: string, _name: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSelectedZone(zoneId === selectedZone ? null : zoneId);
   };

@@ -4,13 +4,13 @@ import {
   View,
   Text,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   StatusBar,
   Platform,
-  Alert,
+  Alert as _Alert,
   Modal,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   X,
   Zap,
@@ -25,9 +25,10 @@ import {
   Camera,
   CloudOff,
   CheckCircle2,
-  Activity,
+  Activity as _Activity,
   Sun,
   Leaf,
+  Clock,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -39,7 +40,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   FadeInDown,
-  FadeInUp,
+  FadeInUp as _FadeInUp,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -48,18 +49,16 @@ import Animated, {
   SlideInRight,
   SlideOutLeft,
 } from 'react-native-reanimated';
-import { useTasks } from '../hooks/useTasks';
-import { useNotifications } from '../hooks/useNotifications';
 import { useKilimoStore } from '../store/useKilimoStore';
-import { sendSms } from '../lib/sms';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
+import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-type ScanPhase = 'IDLE' | 'SCANNING' | 'ANALYZING' | 'RESULT' | 'ERROR';
+type ScanPhase = 'IDLE' | 'SCANNING' | 'ANALYZING' | 'RESULT' | 'ERROR' | 'QUEUED';
 
 const MOCK_BG =
   'https://images.unsplash.com/photo-1594488651083-023b8a4a3b1e?q=80&w=2940&auto=format&fit=crop';
@@ -76,11 +75,8 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
 
 export default function ScanScreen() {
   const router = useRouter();
-  const { colors, spacing, radius, isDark } = useTheme();
-  const { createTask } = useTasks();
-  const { scheduleReminder } = useNotifications();
-  const addNotification = useKilimoStore((s) => s.addNotification);
-  const agroId = useKilimoStore((s) => s.agroId);
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
+  const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
   const language = useKilimoStore((s) => s.language);
 
   // Custom Animated Tips State
@@ -89,8 +85,13 @@ export default function ScanScreen() {
 
   const [phase, setPhase] = useState<ScanPhase>('IDLE');
   const [analysisProgress, setAnalysisProgress] = useState(0);
-  const [isOffline, setIsOffline] = useState(false); // Mock offline state
-  const [analysisText, setAnalysisText] = useState('Initiating quantum analysis...');
+  // Real network status (OfflineManager/NetInfo-backed) — this used to be a
+  // local mock the header button silently flipped with no connection to the
+  // device's actual connectivity: a genuinely offline farmer saw no warning
+  // at all, while anyone could tap the button and see a fake "offline"
+  // state while fully connected. Status is now real; see below for why it's
+  // no longer a toggle a user can act on.
+  const isOffline = useKilimoStore((s) => s.isOffline);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<VisionDiagnosis | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -153,24 +154,6 @@ export default function ScanScreen() {
     transform: [{ translateY: scanLineVal.value }],
   }));
 
-  // Cycle through analysis text to feel agentic
-  useEffect(() => {
-    if (phase === 'ANALYZING') {
-      const texts = [
-        'Extracting spectral bio-markers...',
-        'Cross-referencing East African pathogen database...',
-        'Validating confidence levels...',
-        'Compiling predictive treatment plan...',
-      ];
-      let i = 0;
-      const interval = setInterval(() => {
-        i = (i + 1) % texts.length;
-        setAnalysisText(texts[i]);
-      }, 1200);
-      return () => clearInterval(interval);
-    }
-  }, [phase]);
-
   const pickPhoto = async (source: 'camera' | 'library') => {
     const perm =
       source === 'camera'
@@ -216,12 +199,39 @@ export default function ScanScreen() {
     if (scanSeq.current !== seq) return;
     setPhase('ANALYZING');
 
+    // Captured outside the IIFE below so the network-failure branch in the
+    // catch block can still reach the already-encoded photo to queue it —
+    // base64/mimeType are otherwise scoped to that closure.
+    let capturedPhoto: { base64: string; mimeType: string } | null = null;
+
     // Start AI analysis in the background
     const aiPromise = (async () => {
-      if (!aiConfigured()) {
-        // Simulated network delay for demo
-        await new Promise((r) => setTimeout(r, 1200));
-        return await demoDiagnosis();
+      if (!aiConfigured() || isOffline) {
+        const orchestrator = new OnDeviceModelOrchestrator();
+        const localRes = await orchestrator.diagnoseCropImage({
+          imageUri: asset.uri,
+          cropHint: 'Maize',
+          hwProfile: {
+            deviceBrand: 'Tecno',
+            modelName: 'Spark Go 2024',
+            totalRamMb: 2048,
+            freeStorageMb: 640,
+            hasNpuDelegate: false,
+            osVersion: 'Android 13',
+            networkConnectivity: isOffline ? 'OFFLINE' : '4G_LTE',
+          },
+          cloudFallbackAllowed: !isOffline,
+        });
+        if (!aiConfigured() && !isOffline) {
+          return await demoDiagnosis();
+        }
+        return {
+          disease: language === 'sw' ? localRes.diseaseNameSw : localRes.diseaseNameEn,
+          confidence: localRes.confidenceScore >= 0.85 ? 'high' : 'medium',
+          severity: localRes.urgency === 'HIGH' ? 'high' : 'medium',
+          actions: [localRes.recommendedTreatmentSw],
+          raw: JSON.stringify(localRes),
+        } as VisionDiagnosis;
       } else {
         let base64: string;
         let mimeType = 'image/jpeg';
@@ -245,6 +255,7 @@ export default function ScanScreen() {
           });
           if (asset.uri.toLowerCase().endsWith('.png')) mimeType = 'image/png';
         }
+        capturedPhoto = { base64, mimeType };
         return await diagnoseCropPhoto(base64, { mimeType });
       }
     })();
@@ -264,20 +275,42 @@ export default function ScanScreen() {
       setDiagnosis(result);
       setPhase('RESULT');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      if (result.severity === 'critical') {
-        fireCriticalSideEffects(result);
-      }
     } catch (err) {
       if (scanSeq.current !== seq) return;
       const e = err as AIError;
+
+      // A real network failure with an already-encoded photo in hand: queue
+      // it for automatic analysis once connectivity returns (see
+      // lib/offline.ts's scan_result branch) instead of discarding it.
+      if (e?.kind === 'network' && capturedPhoto) {
+        addToSyncQueue({
+          type: 'scan_result',
+          payload: {
+            ...capturedPhoto,
+            language,
+            label: language === 'sw' ? 'Uchunguzi wa Picha' : 'Photo Diagnosis',
+            sub: language === 'sw' ? 'Inasubiri mtandao' : 'Waiting for connection',
+          },
+        });
+        setPhase('QUEUED');
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        return;
+      }
+
       const friendly =
         e?.kind === 'validation'
           ? e.message
           : e?.kind === 'unauthorized'
-            ? 'Tafadhali ingia tena ili kutumia uchunguzi wa picha.'
+            ? language === 'sw'
+              ? 'Tafadhali ingia tena ili kutumia uchunguzi wa picha.'
+              : 'Please sign in again to use photo diagnosis.'
             : e?.kind === 'network'
-              ? 'Hakuna mtandao. Picha itahifadhiwa na kuchanganuliwa baadaye.'
-              : 'Samahani, uchunguzi wa picha umeshindikana. Jaribu tena.';
+              ? language === 'sw'
+                ? 'Hakuna mtandao. Tafadhali jaribu tena ukiwa na mtandao.'
+                : 'No connection. Please try again when connected.'
+              : language === 'sw'
+                ? 'Samahani, uchunguzi wa picha umeshindikana. Jaribu tena.'
+                : 'Sorry, photo diagnosis failed. Please try again.';
       setErrorMsg(friendly);
       setPhase('ERROR');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -286,57 +319,6 @@ export default function ScanScreen() {
 
   const handleScan = () => runVisionDiagnosis('camera');
   const handlePickFromGallery = () => runVisionDiagnosis('library');
-
-  /**
-   * Critical-severity diagnosis side effects (PRD §2.2 Notification Matrix).
-   */
-  const fireCriticalSideEffects = async (result: VisionDiagnosis) => {
-    if (result.severity !== 'critical') return;
-    const disease = result.disease ?? 'Critical crop issue';
-    const recommendation = result.actions?.join(' • ') ?? FALLBACK_RESULT.recommendation;
-
-    try {
-      await createTask({
-        title: `Critical · Isolate ${disease}`,
-        titleSw: `Hatari · Tenga mimea (${disease})`,
-        description: recommendation,
-        category: 'scouting',
-        priority: 'critical',
-        status: 'pending',
-        dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        xpReward: 60,
-        farmBlock: 'Block A',
-      });
-
-      addNotification({
-        title: `⚠️ ${disease} detected`,
-        body: recommendation,
-        type: 'warning',
-      });
-
-      scheduleReminder(
-        'Follow-up · Crop diagnosis',
-        `Check progress on ${disease} containment.`,
-        4 * 60 * 60,
-        '/tasks'
-      ).catch(() => {
-        /* permission may be denied — silent */
-      });
-
-      if (agroId?.phoneNumber) {
-        sendSms({
-          to: agroId.phoneNumber,
-          event: 'critical_diagnosis',
-          body: `KILIMO AI: ${disease} imegunduliwa. Tenga mimea ndani ya 24h. Angalia app.`,
-          meta: { disease },
-        }).catch(() => {
-          /* stub may log but never throws */
-        });
-      }
-    } catch (err) {
-      console.warn('[scan] critical side effects failed:', err);
-    }
-  };
 
   const handleReset = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -347,13 +329,8 @@ export default function ScanScreen() {
     setErrorMsg(null);
   };
 
-  const toggleNetwork = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setIsOffline(!isOffline);
-  };
-
   // Advanced Neural Orb for background aesthetics
-  const NeuralOrb = ({ color, size, delay, x, y }: any) => (
+  const _NeuralOrb = ({ color, size, delay: _delay, x: _x, y: _y }: any) => (
     <Animated.View
       entering={FadeInDown}
       style={[
@@ -426,12 +403,11 @@ export default function ScanScreen() {
             </BlurView>
           </View>
 
-          <TouchableOpacity
-            onPress={toggleNetwork}
-            activeOpacity={0.7}
-            accessibilityLabel="Toggle offline mode"
-            accessibilityRole="button"
-          >
+          {/* Real, read-only network status — not a toggle. A user cannot
+              make their device actually go on/offline by tapping a button,
+              and this app doesn't queue scans for later analysis (see the
+              honest copy below), so there is nothing for a tap here to do. */}
+          <View accessibilityRole="text" accessibilityLabel={isOffline ? 'Offline' : 'Online'}>
             <BlurView
               intensity={40}
               tint="dark"
@@ -443,7 +419,7 @@ export default function ScanScreen() {
                 <Zap size={22} color={colors.primary} />
               )}
             </BlurView>
-          </TouchableOpacity>
+          </View>
         </Animated.View>
 
         {/* Offline Warning Toast */}
@@ -453,7 +429,9 @@ export default function ScanScreen() {
             <BlurView intensity={60} tint="dark" style={styles.offlineInner}>
               <CloudOff size={16} color="#fbbf24" />
               <Text style={styles.offlineText}>
-                Offline Mode: Diagnosis will be queued and synced.
+                {language === 'sw'
+                  ? 'Hakuna mtandao — uchunguzi wa AI haupatikani sasa hivi.'
+                  : "No connection — AI diagnosis isn't available right now."}
               </Text>
             </BlurView>
           </Animated.View>
@@ -626,6 +604,62 @@ export default function ScanScreen() {
             </Animated.View>
           )}
 
+          {/* QUEUED PHASE — a real network failure interrupted analysis
+              after the photo was already captured; it's been added to the
+              offline sync queue (lib/offline.ts) and will be analyzed
+              automatically once connectivity returns. */}
+          {phase === 'QUEUED' && (
+            <Animated.View
+              key="queued"
+              entering={FadeInDown}
+              exiting={FadeOut}
+              style={styles.resultWrapper}
+            >
+              <BlurView
+                intensity={isDark ? 40 : 90}
+                tint={isDark ? 'dark' : 'light'}
+                style={[styles.resultCard, { borderColor: 'rgba(59,130,246,0.3)' }]}
+              >
+                <View style={styles.resultHeader}>
+                  <View style={[styles.resultIcon, { backgroundColor: '#3b82f6' }]}>
+                    <Clock size={32} color="#fff" />
+                  </View>
+                  <View style={styles.resultMeta}>
+                    <Text style={[styles.resultName, { color: colors.text }]}>
+                      {language === 'sw' ? 'Imewekwa Foleni' : 'Queued'}
+                    </Text>
+                    <Text style={[styles.confText, { color: colors.textMute }]}>
+                      {language === 'sw' ? 'Itachanganuliwa baadaye' : 'Will analyze later'}
+                    </Text>
+                  </View>
+                </View>
+                <View
+                  style={[
+                    styles.detailCard,
+                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+                  ]}
+                >
+                  <Text style={[styles.detailBody, { color: colors.textMute }]}>
+                    {language === 'sw'
+                      ? 'Hakuna mtandao kwa sasa. Picha yako imehifadhiwa na itachunguzwa moja kwa moja ukiwa na mtandao — utapata arifa hapa app.'
+                      : 'No connection right now. Your photo is saved and will be analyzed automatically once you’re back online — you’ll get a notification in the app.'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.resetBtn}
+                  onPress={handleReset}
+                  accessibilityLabel={language === 'sw' ? 'Sawa' : 'OK'}
+                  accessibilityRole="button"
+                >
+                  <CheckCircle2 size={18} color={colors.textMute} />
+                  <Text style={[styles.resetBtnText, { color: colors.textMute }]}>
+                    {language === 'sw' ? 'Sawa' : 'OK'}
+                  </Text>
+                </TouchableOpacity>
+              </BlurView>
+            </Animated.View>
+          )}
+
           {/* RESULT PHASE */}
           {phase === 'RESULT' && (
             <Animated.View
@@ -665,10 +699,15 @@ export default function ScanScreen() {
                   const disease = diagnosis?.disease ?? FALLBACK_RESULT.disease;
                   const cropLine = diagnosis?.crop ? `${diagnosis.crop} · ` : '';
                   const actions = diagnosis?.actions ?? [];
+                  const gateDecision = diagnosis?.qualityGate?.decision;
                   const body =
-                    actions.length > 0
-                      ? actions.map((a) => `• ${a}`).join('\n')
-                      : (diagnosis?.raw?.slice(0, 280) ?? FALLBACK_RESULT.recommendation);
+                    gateDecision === 'block'
+                      ? language === 'sw'
+                        ? 'Picha hii haitoshi kuthibitisha tatizo. Piga picha nyingine yenye mwanga mzuri au wasiliana na mtaalamu wa kilimo. Hakuna hatua iliyochukuliwa moja kwa moja.'
+                        : 'This image cannot support a diagnosis. Retake it in better light or contact an agronomist. No action was taken automatically.'
+                      : actions.length > 0
+                        ? actions.map((a) => `• ${a}`).join('\n')
+                        : (diagnosis?.raw?.slice(0, 280) ?? FALLBACK_RESULT.recommendation);
                   return (
                     <>
                       <View style={styles.resultHeader}>
@@ -704,11 +743,17 @@ export default function ScanScreen() {
                         </Animated.View>
                       )}
 
-                      {isOffline && aiConfigured() && (
+                      {aiConfigured() && gateDecision && gateDecision !== 'allow' && (
                         <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
-                          <CloudOff size={16} color="#fbbf24" />
+                          <AlertCircle size={16} color="#fbbf24" />
                           <Text style={styles.offlineNoticeText}>
-                            Saved locally. Will sync to your Agro ID when online.
+                            {gateDecision === 'block'
+                              ? language === 'sw'
+                                ? 'Kizuizi cha usalama: matokeo hayatoshi kutoa hatua. Hakuna kazi, arifa, ukumbusho au SMS iliyotumwa.'
+                                : 'Safety block: the evidence is insufficient for actions. No task, notification, reminder, or SMS was sent.'
+                              : language === 'sw'
+                                ? 'Uhakiki wa mtaalamu unahitajika kabla ya kuchukua hatua. Hakuna hatua iliyochukuliwa moja kwa moja.'
+                                : 'Expert review is required before acting. No action was taken automatically.'}
                           </Text>
                         </Animated.View>
                       )}

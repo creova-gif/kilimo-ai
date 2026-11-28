@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kilimo manual-first irrigation pilot wireframe</title>
+  <style>
+    /* Deliberately rough, grayscale wireframe. Visual tokens are annotations, not polish. */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f3f3f0;
+      color: #1d1d1b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .page { width: 1280px; min-height: 900px; margin: 0 auto; padding: 34px 42px 44px; }
+    .eyebrow { font: 600 12px/1.2 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 8px 0 4px; font-size: 30px; letter-spacing: -.03em; }
+    .lede { margin: 0; color: #666; max-width: 860px; font-size: 15px; line-height: 1.5; }
+    .flow { display: flex; align-items: flex-start; gap: 42px; margin-top: 28px; }
+    .stage { width: 360px; }
+    .stage-label { display: flex; align-items: center; gap: 9px; margin: 0 0 9px 4px; font-size: 13px; font-weight: 700; }
+    .number { width: 24px; height: 24px; border: 1px solid #222; border-radius: 50%; display: grid; place-items: center; }
+    .phone { width: 360px; min-height: 700px; background: #fff; border: 2px solid #222; border-radius: 28px; overflow: hidden; box-shadow: 7px 7px 0 #d0d0cc; }
+    .statusbar { height: 27px; border-bottom: 1px dashed #aaa; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 10px; }
+    .screen { padding: 18px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .muted { color: #686868; }
+    .small { font-size: 11px; line-height: 1.35; }
+    .title { font-size: 23px; font-weight: 750; letter-spacing: -.025em; margin: 7px 0 3px; }
+    .subtitle { margin: 0 0 14px; font-size: 13px; color: #5d5d5d; }
+    .pill { border: 1px solid #777; border-radius: 999px; padding: 5px 8px; font-size: 10px; background: #f7f7f5; white-space: nowrap; }
+    .card { border: 1px solid #777; border-radius: 14px; padding: 13px; margin: 11px 0; background: #fff; }
+    .card.dashed { border-style: dashed; }
+    .card h3 { margin: 0 0 7px; font-size: 13px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .metric { border-right: 1px solid #ccc; padding-right: 6px; }
+    .metric:last-child { border-right: 0; }
+    .metric strong { display: block; font-size: 14px; }
+    .metric span { font-size: 9px; color: #666; }
+    .button { width: 100%; border: 2px solid #222; border-radius: 11px; padding: 12px; text-align: center; font-size: 13px; font-weight: 750; background: #e2e2df; margin-top: 13px; }
+    .button.secondary { background: #fff; border-width: 1px; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg span { padding: 9px 4px; border: 1px solid #999; border-radius: 9px; text-align: center; font-size: 11px; }
+    .seg .selected { border: 2px solid #222; background: #e7e7e3; font-weight: 700; }
+    .field { margin: 12px 0; }
+    .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+    .input { border: 1px solid #8b8b8b; border-radius: 9px; min-height: 39px; padding: 10px; font-size: 12px; background: #fafafa; }
+    .recommend { border: 2px solid #222; border-radius: 16px; padding: 14px; margin-top: 10px; }
+    .recommend .amount { font-size: 20px; font-weight: 800; margin: 5px 0; }
+    .reason { border-left: 3px solid #777; padding-left: 9px; margin: 10px 0; font-size: 11px; line-height: 1.45; }
+    .action-row { display: grid; grid-template-columns: 1.15fr .85fr; gap: 8px; }
+    .checklist { margin: 7px 0 0; padding: 0; list-style: none; }
+    .checklist li { display: flex; gap: 7px; padding: 5px 0; border-bottom: 1px dashed #ccc; font-size: 10px; }
+    .check { width: 12px; height: 12px; border: 1px solid #555; margin-top: 1px; }
+    .arrow { position: relative; width: 0; margin-top: 360px; }
+    .arrow::before { content: ""; position: absolute; width: 28px; border-top: 2px dashed #777; left: -35px; }
+    .arrow::after { content: "›"; position: absolute; left: -10px; top: -15px; font-size: 28px; color: #777; }
+    .annotation { margin-top: 22px; border-top: 1px dashed #999; padding-top: 13px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .annotation div { font-size: 11px; line-height: 1.45; color: #555; }
+    .annotation strong { display: block; color: #222; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">Kilimo pilot · wireframe · one field, one decision loop</div>
+    <h1>Manual-first irrigation: observe → decide → delegate → learn</h1>
+    <p class="lede">A trust-oriented flow for a synthetic Demo Field A. Manual observations are explicit; the interface never implies live sensors. The pilot earns automation only after repeated use and measured outcomes.</p>
+
+    <section class="flow" aria-label="Three-screen irrigation workflow">
+      <!-- Screen 1 establishes baseline and asks for one clear next action. -->
+      <div class="stage">
+        <div class="stage-label"><span class="number">1</span> Field today</div>
+        <article class="phone">
+          <div class="statusbar"><span>6:42</span><span>Offline ready · 4G</span></div>
+          <div class="screen">
+            <div class="row"><span class="eyebrow">Kilimo</span><span class="pill">Last sync 6:39</span></div>
+            <div class="title">Good morning, Pilot Operator A</div>
+            <p class="subtitle">One observation is due before today's decision.</p>
+            <div class="card">
+              <div class="row"><h3>Demo Field A</h3><span class="pill">Synthetic profile</span></div>
+              <p class="small muted">Flowering stage · day 46 · assigned to Demo crew</p>
+              <div class="card dashed">
+                <div class="eyebrow">Observation due</div>
+                <strong style="display:block;margin:6px 0;font-size:16px">Before 7:30 AM</strong>
+                <span class="small muted">No manual field reading logged today.</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Yesterday's baseline</h3>
+              <div class="metric-grid">
+                <div class="metric"><strong>18,000 L</strong><span>water applied</span></div>
+                <div class="metric"><strong>3</strong><span>workers</span></div>
+                <div class="metric"><strong>TZS 42k</strong><span>pump cost</span></div>
+              </div>
+            </div>
+            <div class="button">Record field conditions →</div>
+            <p class="small muted" style="text-align:center">Works offline. Syncs when connectivity returns.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="arrow" aria-hidden="true"></div>
+
+      <!-- Screen 2 labels the provenance of every observation. -->
+      <div class="stage">
+        <div class="stage-label"><span class="number">2</span> Record conditions</div>
+        <article class="phone">
+          <div class="statusbar"><span>6:47</span><span>Draft saved locally</span></div>
+          <div class="screen">
+            <div class="row"><span>← Back</span><span class="pill">Manual entry</span></div>
+            <div class="title">What is the field telling you?</div>
+            <p class="subtitle">Demo Field A · today, 6:47 AM</p>
+            <div class="field">
+              <label>Soil feel at root depth</label>
+              <div class="seg"><span>Dry</span><span class="selected">Moist ✓</span><span>Wet</span></div>
+            </div>
+            <div class="field"><label>Rain since last irrigation</label><div class="input">0 mm</div></div>
+            <div class="field"><label>Leaf condition</label><div class="input">Mild midday curl</div></div>
+            <div class="field"><label>Expected weather</label><div class="input">Hot and windy afternoon</div></div>
+            <div class="card dashed">
+              <div class="row"><span class="small"><strong>Add field photo</strong><br><span class="muted">Optional evidence</span></span><span>＋</span></div>
+            </div>
+            <p class="small"><strong>Entered manually by Pilot Operator A.</strong> No sensor reading is attached to this observation.</p>
+            <div class="button">Generate recommendation →</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="arrow" aria-hidden="true"></div>
+
+      <!-- Screen 3 keeps assumptions visible and closes the loop through execution/outcomes. -->
+      <div class="stage">
+        <div class="stage-label"><span class="number">3</span> Decide and execute</div>
+        <article class="phone">
+          <div class="statusbar"><span>6:49</span><span>Recommendation saved</span></div>
+          <div class="screen">
+            <div class="row"><span>← Observation</span><span class="pill">Confidence: medium</span></div>
+            <div class="title">Irrigation recommendation</div>
+            <div class="recommend">
+              <div class="eyebrow">Today</div>
+              <div class="amount">12,000–14,000 L</div>
+              <strong>Between 5:30–7:00 PM</strong>
+              <div class="reason">Based on no recorded rain, moist soil at root depth, mild leaf stress, and a hot/windy forecast. Assumes the manual observation is accurate.</div>
+              <div class="row small"><u>Review assumptions</u><u>View sources</u></div>
+            </div>
+            <div class="action-row"><div class="button">Accept and assign</div><div class="button secondary">Override</div></div>
+            <div class="card">
+              <div class="row"><h3>Execution</h3><span class="pill">Due 7:00 PM</span></div>
+              <p class="small"><strong>Assigned:</strong> Demo Worker · Demo crew</p>
+              <ul class="checklist">
+                <li><span class="check"></span><span>Confirm actual water applied</span></li>
+                <li><span class="check"></span><span>Record pump and labor cost</span></li>
+                <li><span class="check"></span><span>Check crop condition tomorrow</span></li>
+              </ul>
+            </div>
+            <p class="small muted">Pilot guidance. Confirm unusual conditions with a qualified agronomist.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="annotation">
+      <div><strong>Trust boundary</strong>Manual observations, assumptions, sources, and confidence stay visible.</div>
+      <div><strong>Offline reality</strong>Drafts save locally; synchronization is status, not magic.</div>
+      <div><strong>Real competitor</strong>The workflow replaces fragmented ChatGPT answers, calls, and notebooks.</div>
+      <div><strong>Pilot metric</strong>Track water, power, labor, timeliness, override rate, and next-day crop condition.</div>
+    </aside>
+  </main>
+</body>
+</html>

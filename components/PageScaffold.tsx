@@ -11,13 +11,13 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Dimensions,
   StatusBar,
   Platform,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Sparkles } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -191,10 +191,19 @@ export default function PageScaffold({
 }
 
 /** Glass card — richer green-tinted border for brand cohesion. */
-export function GlassCard({ children, style }: { children: React.ReactNode; style?: any }) {
+export function GlassCard({
+  children,
+  style,
+  testID,
+}: {
+  children: React.ReactNode;
+  style?: any;
+  testID?: string;
+}) {
   const { isDark, colors } = useTheme();
   return (
     <BlurView
+      testID={testID}
       intensity={isDark ? 30 : 75}
       tint={isDark ? 'dark' : 'light'}
       style={[

@@ -23,7 +23,7 @@ import {
   AlertTriangle,
   Phone,
   Mail,
-  MapPin,
+  MapPin as _MapPin,
   Briefcase,
   ChevronDown,
   ChevronUp,
@@ -131,7 +131,7 @@ const EXPERT_METADATA: Record<
 };
 
 export default function ConsultationsScreen() {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
 
   // Zustand State
   const experts = useFarmDataStore((s) => s.experts);

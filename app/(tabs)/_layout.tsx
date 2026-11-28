@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { Home, User, Bot, Tractor, Plus } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useKilimoStore as _useKilimoStore } from '../../store/useKilimoStore';
 import { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import Animated from 'react-native-reanimated';
 
@@ -68,7 +68,7 @@ function TabIcon({
 }
 
 export default function TabLayout() {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark } = useTheme();
 
   const tabBarBg = isDark ? '#111827' : '#ffffff';
   const iconInactive = isDark ? '#6B7280' : '#9CA3AF';
@@ -125,7 +125,7 @@ export default function TabLayout() {
         options={{
           tabBarLabel: () => null,
           tabBarIcon: () => null,
-          tabBarButton: ({ ...props }: any) => (
+          tabBarButton: ({ ..._props }: any) => (
             <TouchableOpacity
               activeOpacity={0.9}
               onPress={() => {

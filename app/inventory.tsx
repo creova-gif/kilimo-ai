@@ -31,7 +31,7 @@ import {
   ChevronDown,
   ChevronUp,
   TrendingDown,
-  ShieldCheck,
+  ShieldCheck as _ShieldCheck,
   DollarSign,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';

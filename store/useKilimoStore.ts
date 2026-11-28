@@ -13,6 +13,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DEMO_AGRO_ID, DEMO_FARM_PROFILE, buildDemoVitals } from '../lib/demo/demoData';
+import { useFarmDataStore } from './useFarmDataStore';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -37,10 +39,26 @@ export interface AgroID {
 
 export interface SyncQueueItem {
   id: string;
-  type: 'scan_result' | 'task_complete' | 'market_order' | 'irrigation_log' | 'voice_note';
+  type:
+    | 'scan_result'
+    | 'task_complete'
+    | 'market_order'
+    | 'irrigation_log'
+    | 'voice_note'
+    | 'enterprise_delivery'
+    | 'b2c_payout'
+    | 'intake_receipt_notification'
+    | 'soko_sync'
+    | 'coop_member'
+    | 'eudr_lot'
+    | 'approval';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;
+  /** ISO timestamp of the last failed attempt — drives retry backoff. */
+  lastAttemptAt?: string;
+  /** Set once the repeated-failure notification has been shown. */
+  failureNotified?: boolean;
 }
 
 export interface FarmVitals {
@@ -51,6 +69,15 @@ export interface FarmVitals {
   lastUpdated: string;
   soilPh: number; // 0-14
 }
+
+export const emptyFarmVitals = (): FarmVitals => ({
+  soilHealth: 0,
+  moisture: 0,
+  temperature: 0,
+  yieldEstimate: 0,
+  soilPh: 0,
+  lastUpdated: new Date(0).toISOString(),
+});
 
 export interface Notification {
   id: string;
@@ -99,15 +126,19 @@ export interface FarmProfile {
 
 export type AppLanguage = 'sw' | 'en';
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type FarmerPersona = 'smallholder' | 'commercial' | 'cooperative_clerk';
 
 interface KilimoState {
   // Auth / Identity
   agroId: AgroID | null;
   isAuthenticated: boolean;
   onboardingComplete: boolean;
+  /** True only inside the opt-in, clearly labelled demo (sample data, never synced). */
+  isDemoMode: boolean;
   language: AppLanguage;
   themePreference: ThemePreference;
   farmProfile: FarmProfile | null;
+  farmerPersona: FarmerPersona;
   registeredIds: string[];
 
   // Network / Offline
@@ -119,6 +150,8 @@ interface KilimoState {
 
   // Farm Intelligence
   farmVitals: FarmVitals;
+  /** True only once vitals come from a real source or the labelled demo. */
+  hasFarmVitals: boolean;
 
   // Notifications
   notifications: Notification[];
@@ -151,9 +184,12 @@ interface KilimoState {
   updateAgroId: (patch: Partial<AgroID>) => void;
   clearAgroId: () => void;
   setOnboardingComplete: (complete: boolean) => void;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
   setLanguage: (lang: AppLanguage) => void;
   setThemePreference: (pref: ThemePreference) => void;
   setFarmProfile: (profile: FarmProfile) => void;
+  setFarmerPersona: (persona: FarmerPersona) => void;
   resetOnboarding: () => void;
   addRegisteredId: (id: string) => void;
 
@@ -167,6 +203,10 @@ interface KilimoState {
   enqueueAction: (action: Omit<SyncQueueItem, 'id' | 'createdAt' | 'retries'>) => void;
   dequeueAction: (id: string) => void;
   clearQueue: () => void;
+  /** Records a failed sync attempt: retries +1, stamps lastAttemptAt. */
+  markSyncAttempt: (id: string) => SyncQueueItem | undefined;
+  /** Marks that the repeated-failure notification was surfaced for an item. */
+  flagSyncFailureNotified: (id: string) => void;
 
   // Farm Vitals
   updateFarmVitals: (vitals: Partial<FarmVitals>) => void;
@@ -212,9 +252,11 @@ export const useKilimoStore = create<KilimoState>()(
       agroId: null,
       isAuthenticated: false,
       onboardingComplete: false,
+      isDemoMode: false,
       language: 'sw',
       themePreference: 'system' as ThemePreference,
       farmProfile: null,
+      farmerPersona: 'smallholder' as FarmerPersona,
       registeredIds: ['12345678901234567890', '123456789'],
 
       isOffline: false,
@@ -222,42 +264,12 @@ export const useKilimoStore = create<KilimoState>()(
       syncQueue: [],
       lastSyncedAt: null,
 
-      farmVitals: {
-        soilHealth: 84,
-        moisture: 42,
-        temperature: 24,
-        yieldEstimate: 1.2,
-        soilPh: 6.8,
-        lastUpdated: new Date().toISOString(),
-      },
+      // Inert zeros: never shown while hasFarmVitals is false.
+      farmVitals: emptyFarmVitals(),
+      hasFarmVitals: false,
 
-      notifications: [
-        {
-          id: 'n1',
-          title: 'Unyevu wa Udongo Umeshuka',
-          body: 'Block B: Moisture dropped to 38%. Irrigate before 18:00.',
-          type: 'alert',
-          read: false,
-          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'n2',
-          title: 'Bei ya Mahindi Imepanda',
-          body: 'Maize price up 12% in Mbeya Market. Consider selling now.',
-          type: 'info',
-          read: false,
-          timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          id: 'n3',
-          title: 'Sankofa AI Imefanya Utambuzi',
-          body: 'Crop scan completed. Maize Streak Virus detected in Plot 3.',
-          type: 'warning',
-          read: true,
-          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-        },
-      ],
-      unreadCount: 2,
+      notifications: [],
+      unreadCount: 0,
 
       wallet: {
         balanceTZS: 0,
@@ -287,16 +299,63 @@ export const useKilimoStore = create<KilimoState>()(
       activeExcelData: null,
 
       // ── Auth Actions ───────────────────────────────────────────
-      setAgroId: (agroId) => set({ agroId, isAuthenticated: true, onboardingComplete: true }),
+      // A real sign-in always ends demo mode so sample data can't mix with a real account.
+      setAgroId: (agroId) => {
+        useFarmDataStore.getState().exitDemoSession();
+        set({ agroId, isAuthenticated: true, onboardingComplete: true, isDemoMode: false });
+      },
       updateAgroId: (patch) =>
         set((state) => ({ agroId: state.agroId ? { ...state.agroId, ...patch } : state.agroId })),
-      clearAgroId: () => set({ agroId: null, isAuthenticated: false }),
+      clearAgroId: () => {
+        useFarmDataStore.getState().exitDemoSession();
+        set({ agroId: null, isAuthenticated: false, isDemoMode: false });
+      },
       setOnboardingComplete: (complete) => set({ onboardingComplete: complete }),
+      // Demo mode: a throwaway identity + sample profile. The sync queue is emptied on
+      // entry and exit so nothing queued in demo is ever pushed to a real backend.
+      enterDemoMode: () => {
+        useFarmDataStore.getState().enterDemoSession();
+        set({
+          isDemoMode: true,
+          isAuthenticated: true,
+          onboardingComplete: true,
+          agroId: DEMO_AGRO_ID,
+          farmProfile: DEMO_FARM_PROFILE,
+          farmVitals: buildDemoVitals(),
+          hasFarmVitals: true,
+          syncQueue: [],
+        });
+      },
+      exitDemoMode: () => {
+        useFarmDataStore.getState().exitDemoSession();
+        set({
+          isDemoMode: false,
+          isAuthenticated: false,
+          onboardingComplete: false,
+          agroId: null,
+          farmProfile: null,
+          farmVitals: emptyFarmVitals(),
+          hasFarmVitals: false,
+          syncQueue: [],
+        });
+      },
       setLanguage: (language) => set({ language }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setFarmProfile: (farmProfile) => set({ farmProfile }),
-      resetOnboarding: () =>
-        set({ onboardingComplete: false, agroId: null, farmProfile: null, isAuthenticated: false }),
+      setFarmerPersona: (farmerPersona) => set({ farmerPersona }),
+      resetOnboarding: () => {
+        useFarmDataStore.getState().exitDemoSession();
+        set({
+          onboardingComplete: false,
+          agroId: null,
+          farmProfile: null,
+          farmerPersona: 'smallholder',
+          isAuthenticated: false,
+          isDemoMode: false,
+          farmVitals: emptyFarmVitals(),
+          hasFarmVitals: false,
+        });
+      },
       addRegisteredId: (id) => set((state) => ({ registeredIds: [...state.registeredIds, id] })),
 
       // ── Network Actions ────────────────────────────────────────
@@ -329,7 +388,7 @@ export const useKilimoStore = create<KilimoState>()(
             ...state.syncQueue,
             {
               ...action,
-              id: `sync_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `sync_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
               createdAt: new Date().toISOString(),
               retries: 0,
             },
@@ -340,10 +399,27 @@ export const useKilimoStore = create<KilimoState>()(
           syncQueue: state.syncQueue.filter((q) => q.id !== id),
         })),
       clearQueue: () => set({ syncQueue: [] }),
+      markSyncAttempt: (id) => {
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id
+              ? { ...q, retries: q.retries + 1, lastAttemptAt: new Date().toISOString() }
+              : q
+          ),
+        }));
+        return get().syncQueue.find((q) => q.id === id);
+      },
+      flagSyncFailureNotified: (id) =>
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id ? { ...q, failureNotified: true } : q
+          ),
+        })),
 
       // ── Farm Vitals Actions ────────────────────────────────────
       updateFarmVitals: (vitals) =>
         set((state) => ({
+          hasFarmVitals: true,
           farmVitals: {
             ...state.farmVitals,
             ...vitals,
@@ -454,12 +530,15 @@ export const useKilimoStore = create<KilimoState>()(
         agroId: state.agroId,
         isAuthenticated: state.isAuthenticated,
         onboardingComplete: state.onboardingComplete,
+        isDemoMode: state.isDemoMode,
         language: state.language,
         themePreference: state.themePreference,
         farmProfile: state.farmProfile,
+        farmerPersona: state.farmerPersona,
         syncQueue: state.syncQueue,
         lastSyncedAt: state.lastSyncedAt,
         farmVitals: state.farmVitals,
+        hasFarmVitals: state.hasFarmVitals,
         wallet: { ...state.wallet, mpesaPhone: undefined }, // Never persist phone
         notifications: state.notifications.slice(0, 50), // Cap at 50
         unreadCount: state.unreadCount,

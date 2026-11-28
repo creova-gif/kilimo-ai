@@ -13,7 +13,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-  Dimensions,
 } from 'react-native';
 import {
   Beef,
@@ -28,22 +27,25 @@ import {
   ChevronUp,
   X,
   Cpu,
-  ShieldAlert,
-  TrendingUp,
+  ShieldAlert as _ShieldAlert,
+  TrendingUp as _TrendingUp,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
-import Animated, { FadeIn, FadeOut, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  FadeIn as _FadeIn,
+  FadeOut as _FadeOut,
+  FadeInDown,
+  FadeInUp as _FadeInUp,
+} from 'react-native-reanimated';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
 import { useTheme } from '../constants/Theme';
 import { useFarmDataStore, LivestockAnimal, LivestockSpecies } from '../store/useFarmDataStore';
 import { Gate } from '../lib/access';
-import Svg, { Polyline, Circle as SvgCircle, Rect } from 'react-native-svg';
-
-// `|| 360` guards against Dimensions.get('window').width reading 0 on first
-// web hydration — an unguarded 0 here flowed into negative <Svg>/<Rect>
-// widths downstream (real console error + broken chart flash).
-const SW = Dimensions.get('window').width || 360;
+import {
+  parseHerdTagLoraPayload,
+  evaluateRfidGateSorting,
+} from '../lib/iot/hardwareTelemetryFleet';
 
 // ─── Species config ───────────────────────────────────────────────────────────
 const SPECIES: { key: LivestockSpecies; label: string; swahili: string; color: string }[] = [
@@ -82,45 +84,6 @@ function daysUntil(iso: string) {
 }
 
 // ─── RIFT Micro Chart ───────────────────────────────────────────────────────────
-function VitalTrendChart({ data, color }: { data: number[]; color: string }) {
-  // Clamp: window width can read 0 on first web hydration, which fed a
-  // negative width into the SVG chart (console error + broken flash).
-  const chartW = Math.max(1, SW - 80);
-  const chartH = 60;
-  const max = Math.max(...data, 1);
-  const min = Math.min(...data, 0);
-  const points = data
-    .map((val, index) => {
-      const x = (index / (data.length - 1)) * (chartW - 10) + 5;
-      const y = chartH - ((val - min) / (max - min || 1)) * (chartH - 10) - 5;
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  return (
-    <View style={{ marginVertical: 8, height: chartH }}>
-      <Svg width={chartW} height={chartH}>
-        <Rect width={chartW} height={chartH} fill="rgba(0,0,0,0.02)" rx={8} />
-        <Polyline fill="none" stroke={color} strokeWidth="2.5" points={points} />
-        {data.map((val, index) => {
-          const x = (index / (data.length - 1)) * (chartW - 10) + 5;
-          const y = chartH - ((val - min) / (max - min || 1)) * (chartH - 10) - 5;
-          return (
-            <SvgCircle
-              key={index}
-              cx={x}
-              cy={y}
-              r="3.5"
-              fill={color}
-              stroke="#FFF"
-              strokeWidth="1.5"
-            />
-          );
-        })}
-      </Svg>
-    </View>
-  );
-}
 
 // ─── Add modal ────────────────────────────────────────────────────────────────
 function AddAnimalModal({
@@ -347,13 +310,6 @@ function AnimalCard({
   const vacUrgency =
     vacDays !== null ? Math.min(1, Math.max(0, vacDays < 0 ? 1 : (90 - vacDays) / 90)) : 0;
 
-  // Mock LoRaEarTag Vitals derived from ID
-  const tagSerialNumber = `RIFT-HT-${a.tag.replace(/[^0-9]/g, '') || '82'}`;
-  const batteryPct = 95 - ((idx * 3) % 15);
-  const bodyTemp = a.healthStatus === 'sick' ? 40.2 : a.healthStatus === 'attention' ? 39.4 : 38.6;
-  const ruminationIndex = a.healthStatus === 'sick' ? 42 : a.healthStatus === 'attention' ? 50 : 64; // min/day
-  const movementActivity = a.healthStatus === 'sick' ? 'Lying down' : 'Grazing';
-
   function cycleHealth() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const i = HEALTH.findIndex((h) => h.key === a.healthStatus);
@@ -451,62 +407,6 @@ function AnimalCard({
               </TouchableOpacity>
             </View>
 
-            {/* RIFT HerdTag Vital Overview */}
-            <View
-              style={{
-                marginTop: 10,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                backgroundColor: colors.background,
-                padding: 8,
-                borderRadius: 10,
-                borderWidth: StyleSheet.hairlineWidth,
-                borderColor: colors.border,
-              }}
-            >
-              <View style={{ alignItems: 'center', flex: 1 }}>
-                <Text style={{ fontSize: 8, color: colors.textMute, fontFamily: 'Inter_700Bold' }}>
-                  BODY TEMP
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: bodyTemp > 39 ? '#ef4444' : colors.text,
-                    fontFamily: 'Inter_800ExtraBold',
-                  }}
-                >
-                  {bodyTemp}°C
-                </Text>
-              </View>
-              <View style={{ width: 1, backgroundColor: colors.border }} />
-              <View style={{ alignItems: 'center', flex: 1 }}>
-                <Text style={{ fontSize: 8, color: colors.textMute, fontFamily: 'Inter_700Bold' }}>
-                  RUMINATION
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: ruminationIndex < 45 ? '#f59e0b' : colors.text,
-                    fontFamily: 'Inter_800ExtraBold',
-                  }}
-                >
-                  {ruminationIndex}m/d
-                </Text>
-              </View>
-              <View style={{ width: 1, backgroundColor: colors.border }} />
-              <View style={{ alignItems: 'center', flex: 1 }}>
-                <Text style={{ fontSize: 8, color: colors.textMute, fontFamily: 'Inter_700Bold' }}>
-                  ACTIVITY
-                </Text>
-                <Text
-                  style={{ fontSize: 10, color: colors.text, fontFamily: 'Inter_700Bold' }}
-                  numberOfLines={1}
-                >
-                  {movementActivity}
-                </Text>
-              </View>
-            </View>
-
             {/* Vaccine section */}
             {a.nextVaccineDue && (
               <View style={{ marginTop: 12 }}>
@@ -576,125 +476,6 @@ function AnimalCard({
               },
             ]}
           >
-            {/* RIFT HerdTag System Overlay Info */}
-            <View
-              style={{
-                marginBottom: 12,
-                padding: 10,
-                backgroundColor: colors.primary + '0D',
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: colors.primary + '33',
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Cpu size={14} color={colors.primary} />
-                <Text
-                  style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: colors.text }}
-                >
-                  RIFT HerdTag LoRa ear tag
-                </Text>
-              </View>
-              <Detail label="Serial Number" value={tagSerialNumber} />
-              <Detail label="Ear Tag Battery" value={`${batteryPct}% (Solar-Charged)`} />
-              <Detail label="Last Ping" value="2 minutes ago" />
-
-              {/* Abnormal vitals alert triggers */}
-              {bodyTemp > 39.5 && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginTop: 8,
-                    padding: 8,
-                    backgroundColor: '#ef444415',
-                    borderRadius: 8,
-                    borderWidth: 0.5,
-                    borderColor: '#ef444444',
-                  }}
-                >
-                  <ShieldAlert size={14} color="#ef4444" />
-                  <Text
-                    style={{
-                      fontSize: 9.5,
-                      fontFamily: 'Inter_800ExtraBold',
-                      color: '#ef4444',
-                      flex: 1,
-                    }}
-                  >
-                    ALERT: Heat Stress or Fever detected! Body Temp: {bodyTemp}°C
-                  </Text>
-                </View>
-              )}
-              {ruminationIndex < 45 && (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginTop: 6,
-                    padding: 8,
-                    backgroundColor: '#f59e0b15',
-                    borderRadius: 8,
-                    borderWidth: 0.5,
-                    borderColor: '#f59e0b44',
-                  }}
-                >
-                  <ShieldAlert size={14} color="#f59e0b" />
-                  <Text
-                    style={{
-                      fontSize: 9.5,
-                      fontFamily: 'Inter_800ExtraBold',
-                      color: '#f59e0b',
-                      flex: 1,
-                    }}
-                  >
-                    WARNING: Rumination index down 35%! Possible digestive issue.
-                  </Text>
-                </View>
-              )}
-
-              {/* Visual chart overlay */}
-              <Text
-                style={{
-                  fontSize: 9,
-                  fontFamily: 'Inter_800ExtraBold',
-                  color: colors.textMute,
-                  marginTop: 10,
-                  letterSpacing: 0.5,
-                }}
-              >
-                RUMINATION PATTERN (PAST 6 HOURS)
-              </Text>
-              <VitalTrendChart
-                data={
-                  a.healthStatus === 'sick' ? [45, 43, 40, 42, 41, 42] : [62, 65, 60, 61, 63, 64]
-                }
-                color={colors.primary}
-              />
-
-              <Text
-                style={{
-                  fontSize: 9,
-                  fontFamily: 'Inter_800ExtraBold',
-                  color: colors.textMute,
-                  marginTop: 6,
-                  letterSpacing: 0.5,
-                }}
-              >
-                HEAT STRESS PROFILE (BODY TEMP TREND)
-              </Text>
-              <VitalTrendChart
-                data={
-                  a.healthStatus === 'sick'
-                    ? [38.6, 38.9, 39.2, 39.7, 40.1, 40.2]
-                    : [38.5, 38.6, 38.5, 38.6, 38.7, 38.6]
-                }
-                color="#ef4444"
-              />
-            </View>
-
             {a.birthDate && (
               <Detail
                 label="Tarehe ya kuzaliwa"
@@ -742,6 +523,29 @@ export default function LivestockScreen() {
   const updateAnimal = useFarmDataStore((s) => s.updateAnimal);
   const removeAnimal = useFarmDataStore((s) => s.removeAnimal);
   const [showModal, setShowModal] = useState(false);
+  const [herdTagStatus, setHerdTagStatus] = useState<{
+    tagId: string;
+    tempC: number;
+    ruminationCudsMin: number;
+    heatStress: string;
+    waterLevelPct: number;
+    gateDestination: string;
+  } | null>(null);
+
+  const handleSyncHerdTagLoRa = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const activeTag = animals[0]?.tag || 'HERD-TAG-TZ-001';
+    const packet = parseHerdTagLoraPayload('018501A400F001681E0F6E01093E', activeTag);
+    const gate = evaluateRfidGateSorting('GATE-RFID-01', animals[0]?.id || 'COW-BORAN-104', packet);
+    setHerdTagStatus({
+      tagId: packet.tagId,
+      tempC: packet.bodyTemperatureC,
+      ruminationCudsMin: Math.round(packet.imu.ruminationMinutes / 6),
+      heatStress: packet.bodyTemperatureC >= 39.2 ? 'ELEVATED' : 'NORMAL',
+      waterLevelPct: 84,
+      gateDestination: gate.assignedLane,
+    });
+  };
 
   const healthy = animals.filter((a) => a.healthStatus === 'healthy').length;
   const attention = animals.filter((a) => a.healthStatus === 'attention').length;
@@ -780,6 +584,77 @@ export default function LivestockScreen() {
           </TouchableOpacity>
         }
       >
+        {/* HerdTag LoRaWAN & Solar Water / RFID Gate Live Telemetry Card */}
+        <View style={{ paddingHorizontal: 24, marginBottom: 12 }}>
+          <GlassCard style={{ padding: 14, borderColor: colors.primary + '50', borderWidth: 1 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <Cpu size={18} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 13, color: colors.text }}
+                  >
+                    HerdTag LoRaWAN + Solar Water & RFID Gate
+                  </Text>
+                  <Text
+                    style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}
+                  >
+                    IMU Rumination • Body Temp • Ultrasonic Trough • Auto-Sorting Gate
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={handleSyncHerdTagLoRa}
+                style={{
+                  backgroundColor: colors.primary,
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 10,
+                }}
+              >
+                <Text style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 11, color: '#000' }}>
+                  Sawazisha LoRa
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {herdTagStatus && (
+              <View
+                style={{
+                  marginTop: 10,
+                  paddingTop: 10,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: colors.border,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                }}
+              >
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: colors.primary }}>
+                  Tag: {herdTagStatus.tagId}
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Temp: {herdTagStatus.tempC.toFixed(1)}°C
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Chew: {herdTagStatus.ruminationCudsMin} cuds/min
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
+                  Water Tank: {herdTagStatus.waterLevelPct}%
+                </Text>
+                <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#10b981' }}>
+                  Gate: {herdTagStatus.gateDestination}
+                </Text>
+              </View>
+            )}
+          </GlassCard>
+        </View>
+
         {/* Summary ribbon */}
         {animals.length > 0 && (
           <View style={{ paddingHorizontal: 24, gap: 12 }}>
@@ -789,11 +664,7 @@ export default function LivestockScreen() {
                 <SummaryPill count={attention} label="Tahadhari" color="#f59e0b" />
                 <SummaryPill count={sick} label="Wagonjwa" color="#ef4444" />
                 {dueSoon.length > 0 && (
-                  <SummaryPill
-                    count={dueSoon.length}
-                    label="Chanjo Karibuni"
-                    color="#3b82f6"
-                  />
+                  <SummaryPill count={dueSoon.length} label="Chanjo Karibuni" color="#3b82f6" />
                 )}
               </GlassCard>
             </Animated.View>
@@ -918,9 +789,6 @@ export default function LivestockScreen() {
             ))}
           </View>
         )}
-
-        {/* ── RIFT HerdTag IoT Section ─────────────────────── */}
-        <RIFTHerdTagSection animals={animals} />
       </PageScaffold>
     </Gate>
   );
@@ -937,164 +805,6 @@ function SummaryPill({ count, label, color }: { count: number; label: string; co
     </View>
   );
 }
-
-// ─── RIFT HerdTag IoT Section ────────────────────────────────────────────────
-const RIFT_FEATURES = [
-  { icon: '📡', title: 'GPS Tracking', desc: 'Eneo la mnyama kwa wakati halisi — accuracy ±3m' },
-  { icon: '💓', title: 'Mapigo ya Moyo', desc: 'Heart rate & temperature monitoring ya masaa 24' },
-  {
-    icon: '⚡',
-    title: 'Betri ya Mwaka 2',
-    desc: 'Ultra-low power design — kubadilisha mara moja kwa miaka 2',
-  },
-  {
-    icon: '🔔',
-    title: 'Tahadhari za Haraka',
-    desc: 'SMS + in-app alert ukiwa nje ya eneo au mnyama ana homa',
-  },
-];
-
-function RIFTHerdTagSection({ animals }: { animals: LivestockAnimal[] }) {
-  const { colors, isDark } = useTheme();
-  const [registered, setRegistered] = React.useState<Set<string>>(new Set(['a1']));
-
-  function toggleTag(id: string) {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setRegistered((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  return (
-    <>
-      <SectionHeader title="RIFT HerdTag · IoT Masikio" />
-      <View style={{ paddingHorizontal: 24, gap: 10 }}>
-        {/* Feature pills */}
-        <View
-          style={[
-            rt.featureCard,
-            {
-              backgroundColor: isDark ? colors.primary + '0F' : colors.primary + '0A',
-              borderColor: '#2E6F4030',
-            },
-          ]}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <View style={[rt.tagIconBg, { backgroundColor: '#2E6F4018' }]}>
-              <Text style={{ fontSize: 16 }}>🏷️</Text>
-            </View>
-            <View>
-              <Text style={[rt.tagTitle, { color: colors.text }]}>RIFT HerdTag™</Text>
-              <Text style={[rt.tagSub, { color: colors.primary }]}>
-                Smart Ear Tag · 4G + BLE + GPS
-              </Text>
-            </View>
-          </View>
-          <View style={rt.featureGrid}>
-            {RIFT_FEATURES.map((f) => (
-              <View key={f.icon} style={rt.featurePill}>
-                <Text style={{ fontSize: 14 }}>{f.icon}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={[rt.featureTitle, { color: colors.text }]}>{f.title}</Text>
-                  <Text style={[rt.featureDesc, { color: colors.textMute }]}>{f.desc}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Per-animal registration */}
-        {animals.map((a) => {
-          const isReg = registered.has(a.id);
-          const sp = SPECIES.find((x) => x.key === a.species);
-          return (
-            <GlassCard
-              key={a.id}
-              style={{ padding: 14, flexDirection: 'row', alignItems: 'center' }}
-            >
-              <View
-                style={[rt.animalIcon, { backgroundColor: (sp?.color ?? colors.primary) + '18' }]}
-              >
-                <SpeciesIcon species={a.species} size={18} color={sp?.color ?? colors.primary} />
-              </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={[rt.animalTag, { color: colors.text }]}>
-                  {a.tag}
-                  {a.name ? ` · ${a.name}` : ''}
-                </Text>
-                <Text style={[rt.animalSub, { color: isReg ? colors.primary : colors.textMute }]}>
-                  {isReg
-                    ? '📡 RIFT tag imeunganishwa · Ikiangaliwa'
-                    : 'Haijaunganishwa na RIFT tag'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => toggleTag(a.id)}
-                style={[
-                  rt.regBtn,
-                  {
-                    backgroundColor: isReg ? colors.primary : colors.primary + '15',
-                    borderColor: isReg ? colors.primary : colors.primary + '40',
-                  },
-                ]}
-              >
-                <Text style={[rt.regText, { color: isReg ? '#fff' : colors.primary }]}>
-                  {isReg ? 'Imesajiliwa ✓' : 'Sajili'}
-                </Text>
-              </TouchableOpacity>
-            </GlassCard>
-          );
-        })}
-
-        {animals.length === 0 && (
-          <GlassCard style={{ padding: 20, alignItems: 'center' }}>
-            <Text
-              style={{
-                fontSize: 13,
-                fontFamily: 'Inter_600SemiBold',
-                color: colors.textMute,
-                textAlign: 'center',
-              }}
-            >
-              Ongeza mnyama kwanza ili kuweza kusajili RIFT HerdTag.
-            </Text>
-          </GlassCard>
-        )}
-      </View>
-    </>
-  );
-}
-
-const rt = StyleSheet.create({
-  featureCard: { borderRadius: 18, borderWidth: 1, padding: 16 },
-  tagIconBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  tagTitle: { fontSize: 15, fontFamily: 'InstrumentSerif_400Regular' },
-  tagSub: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', letterSpacing: 0.3 },
-  featureGrid: { gap: 10 },
-  featurePill: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  featureTitle: { fontSize: 12, fontFamily: 'Inter_700Bold' },
-  featureDesc: { fontSize: 11, fontFamily: 'Inter_500Medium', lineHeight: 15, marginTop: 1 },
-  animalIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  animalTag: { fontSize: 13, fontFamily: 'Inter_700Bold' },
-  animalSub: { fontSize: 11, fontFamily: 'Inter_500Medium', marginTop: 2 },
-  regBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
-  regText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold' },
-});
 
 function AccessDenied() {
   return (

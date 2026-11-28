@@ -2,7 +2,7 @@
  * Contract Farming — redesigned list + create modal
  * Editorial hero · gradient cards · segmented milestone progress
  */
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo as _useMemo } from 'react';
 import {
   View,
   Text,
@@ -15,9 +15,9 @@ import {
   Platform,
   Alert,
   Dimensions,
-  SafeAreaView,
   StatusBar,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
   Plus,
@@ -37,7 +37,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInRight as _FadeInRight } from 'react-native-reanimated';
 import { useTheme } from '../../constants/Theme';
 import {
   useContractsStore,
@@ -50,7 +50,7 @@ import { Gate } from '../../lib/access';
 import { RequireVerification } from '../../components/RequireVerification';
 import PageScaffold, { GlassCard, EmptyState } from '../../components/PageScaffold';
 
-const { width: SW } = Dimensions.get('window');
+const { width: _SW } = Dimensions.get('window');
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 
 const FILTERS: { label: string; labelEn: string; status: 'all' | ContractStatus }[] = [

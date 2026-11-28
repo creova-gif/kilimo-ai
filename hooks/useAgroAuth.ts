@@ -13,6 +13,13 @@ import { useEffect, useState, useCallback } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Platform } from 'react-native';
 import { useKilimoStore, AgroID } from '../store/useKilimoStore';
+import { acceptMockOtp, mockAuthAllowed, mockOtpDebugMessage } from '../lib/auth/mockAuthPolicy';
+import {
+  cacheAccessToken,
+  clearCachedAccessToken,
+  getSupabase,
+  invokeAuthedFunction,
+} from '../lib/supabase';
 
 const SESSION_KEY = 'kilimo_session_token';
 
@@ -55,19 +62,9 @@ const SecureStore = {
   },
 };
 
-// ─── Supabase client (only when real credentials are present) ────────────────
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-
-let supabase: any = null;
-if (SUPABASE_URL && SUPABASE_KEY) {
-  try {
-    const { createClient } = require('@supabase/supabase-js');
-    supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-  } catch {
-    // supabase stays null — mock mode
-  }
-}
+// Shared client — same singleton used by lib/ai.ts and lib/sms so OTP sessions
+// propagate into functions.invoke Authorization headers.
+const supabase = getSupabase();
 
 // ─── Auth Hook ───────────────────────────────────────────────────────────────
 
@@ -91,25 +88,36 @@ export function useAgroAuth() {
   useEffect(() => {
     async function restoreSession() {
       try {
-        const token = await SecureStore.getItemAsync(SESSION_KEY);
-        if (!token || isAuthenticated) return;
+        if (!supabase || isAuthenticated) return;
 
-        if (supabase) {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser(token);
-          if (user) {
-            // Fetch Agro ID profile from DB
-            const { data: profile } = await supabase
-              .from('agro_profiles')
-              .select('*')
-              .eq('user_id', user.id)
-              .single();
+        // The persisted session carries a refresh token and survives
+        // access-token expiry; the SecureStore copy is a Bearer fallback for
+        // function invokes and dies ~1h after OTP verify.
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        let user = session?.user ?? null;
 
-            if (profile) {
-              setAgroId(profile as AgroID);
-            }
-          }
+        if (!user) {
+          // Legacy fallback for sessions cached before persistSession.
+          const token = await SecureStore.getItemAsync(SESSION_KEY);
+          if (!token) return;
+          const { data } = await supabase.auth.getUser(token);
+          user = data.user ?? null;
+        }
+        if (!user) return;
+
+        // Keep the invoke fallback fresh alongside the live session.
+        if (session?.access_token) await cacheAccessToken(session.access_token);
+
+        const { data: profile } = await supabase
+          .from('agro_profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (profile) {
+          setAgroId(profile as AgroID);
         }
       } catch (err) {
         console.warn('[AgroID] Session restore failed:', err);
@@ -138,14 +146,14 @@ export function useAgroAuth() {
     setLoading(true);
     try {
       if (!supabase) {
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
+        if (!mockAuthAllowed(__DEV__)) {
+          throw new Error('Authentication is not configured');
+        }
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_phone', phone);
         const { Alert } = require('react-native');
-        Alert.alert(
-          'Kilimo AI (Mock Auth)',
-          `[DEBUG MOCK] Nambari ya siri (OTP) ya majaribio ni: 123456\n\n[DEBUG MOCK] Your test OTP verification code is: 123456`
-        );
+        Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('phone'));
         return;
       }
       const { error } = await supabase.auth.signInWithOtp({
@@ -161,21 +169,21 @@ export function useAgroAuth() {
     }
   }, []);
   const signInWithEmail = useCallback(async (email: string) => {
-    if (__DEV__) console.log('[AgroAuth] signInWithEmail starting for:', email);
+    if (__DEV__) console.info('[AgroAuth] signInWithEmail starting for:', email);
     setLoading(true);
     try {
       if (!supabase) {
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating email OTP send for:', email);
+        if (!mockAuthAllowed(__DEV__)) {
+          throw new Error('Authentication is not configured');
+        }
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating email OTP send for:', email);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_email', email);
         const { Alert } = require('react-native');
-        Alert.alert(
-          'Kilimo AI (Mock Auth)',
-          `[DEBUG MOCK] Nambari ya siri (OTP) ya barua pepe ni: 123456\n\n[DEBUG MOCK] Your test email OTP verification code is: 123456`
-        );
+        Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('email'));
         return { success: true };
       }
-      if (__DEV__) console.log('[AgroAuth] Calling Supabase signInWithOtp for email...');
+      if (__DEV__) console.info('[AgroAuth] Calling Supabase signInWithOtp for email...');
       const { error } = await supabase.auth.signInWithOtp({
         email,
       });
@@ -200,16 +208,19 @@ export function useAgroAuth() {
       const isEmail = normalized.includes('@');
       try {
         if (!supabase) {
+          if (!mockAuthAllowed(__DEV__)) {
+            throw new Error('Authentication is not configured');
+          }
           if (__DEV__)
-            console.log(
+            console.info(
               '[AgroAuth MOCK] Simulating OTP verification for:',
               normalized,
               'token:',
               token
             );
           await new Promise((r) => setTimeout(r, 800));
-          if (token === '123456') {
-            await SecureStore.setItemAsync(SESSION_KEY, 'mock-access-token');
+          if (acceptMockOtp(token, __DEV__)) {
+            await cacheAccessToken('mock-access-token');
             const mockUserId = 'mock-user-' + normalized.replace(/[^a-zA-Z0-9]/g, '');
             const currentAgroId = useKilimoStore.getState().agroId;
             if (currentAgroId && currentAgroId.id === mockUserId) {
@@ -240,8 +251,9 @@ export function useAgroAuth() {
         const { data, error } = await supabase.auth.verifyOtp(verifyPayload);
         if (error) throw error;
 
-        // Persist session token securely
-        await SecureStore.setItemAsync(SESSION_KEY, data.session?.access_token ?? '');
+        // Persist session token so invokeAuthedFunction can attach Bearer JWT
+        // even if auth storage lags (shared client + SESSION_KEY fallback).
+        await cacheAccessToken(data.session?.access_token);
 
         // Check if profile exists, to hydrate if it's an existing user.
         const { data: profile, error: profileError } = await supabase
@@ -268,7 +280,7 @@ export function useAgroAuth() {
   const signOut = useCallback(async () => {
     setLoading(true);
     try {
-      await SecureStore.deleteItemAsync(SESSION_KEY);
+      await clearCachedAccessToken();
       if (supabase) await supabase.auth.signOut();
       clearAgroId();
     } catch (err) {
@@ -286,12 +298,19 @@ export function useAgroAuth() {
     setLoading(true);
     try {
       if (supabase) {
-        const { data, error } = await supabase.functions.invoke('delete-account', { body: {} });
-        if (error) return { ok: false, error: error.message ?? 'delete_failed' };
+        const { data, error } = await invokeAuthedFunction<{ error?: string }>('delete-account', {
+          body: {},
+        });
+        if (error) {
+          if (error.status === 401 || error.message === 'not_authenticated') {
+            return { ok: false, error: 'not_authenticated' };
+          }
+          return { ok: false, error: error.message ?? 'delete_failed' };
+        }
         if (data?.error) return { ok: false, error: String(data.error) };
       }
       // Clear local session regardless (also covers offline/mock mode).
-      await SecureStore.deleteItemAsync(SESSION_KEY);
+      await clearCachedAccessToken();
       if (supabase) {
         try {
           await supabase.auth.signOut();
