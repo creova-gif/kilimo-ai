@@ -3,7 +3,7 @@
 **An AI-native, offline-first agricultural operating system and cooperative ERP for East Africa (Tanzania & Kenya) — combining smallholder field management, verified input procurement, parametric drought insurance, EUDR-compliant commodity escrow, and Swahili voice/RAG agronomy in one universal application.**
 
 ![Status](https://img.shields.io/badge/status-active_development-yellow)
-![Tests](https://img.shields.io/badge/tests-59_suites_%7C_669_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-80_suites_%7C_827_passing-brightgreen)
 ![Formal Verification](https://img.shields.io/badge/TLA%2B-KilimoSupplyEscrow_verified-blue)
 ![Platform](https://img.shields.io/badge/platform-Expo_%2F_React_Native_%2F_Web-0a3d18)
 ![License](https://img.shields.io/badge/license-proprietary-red)
@@ -36,7 +36,7 @@ Kilimo AI unifies two tightly integrated surfaces backed by a shared PostgreSQL 
 
 | Capability / Subsystem | Status | Evidence & Verification Boundary |
 | :--- | :--- | :--- |
-| **Database Schema & RLS Policies** | **Implemented** | 25 versioned SQL migrations in `supabase/migrations/` with explicit table grants, `security_invoker` views, and tenant/farmer RLS policies. |
+| **Database Schema & RLS Policies** | **Implemented** | 26 versioned SQL migrations in `supabase/migrations/` with explicit table grants, `security_invoker` views, and tenant/farmer RLS policies. |
 | **Agro ID vs. KYC Identity Architecture** | **Implemented** | Distinct state machines for instant offline-capable `mint-agro-id` vs. 24–48h backend `submit-verification` review (`__tests__/mobileAgroIdWaybill.test.tsx`). |
 | **Verified Input Supply & 90m SLA Auto-Cascade** | **Implemented + TLA+ Verified** | `lib/supply/inputSupplierOrchestrator.ts`, `app/input-supply.tsx`, and `app/enterprise/index.tsx`. Formally model-checked in `docs/formal/KilimoSupplyEscrow.tla` (56 distinct states, 0 deadlocks). |
 | **Parametric Crop Insurance & CHIRPS Trigger** | **Implemented (Deterministic Gateway)** | `lib/insurance/parametricInsuranceGateway.ts` and `app/insurance.tsx` enrollment + satellite drought payout (`PWPY-...` settlement reference). |
@@ -119,7 +119,7 @@ kilimo-ai/
 ├── store/                        # Zustand stores (useKilimoStore, useFarmDataStore, useEnterpriseStore)
 ├── supabase/
 │   ├── functions/                # 13 Deno Edge Functions + _shared auth/CORS/rate-limit utilities
-│   └── migrations/               # 25 RLS-enforced PostgreSQL + pgvector migrations
+│   └── migrations/               # 26 RLS-enforced PostgreSQL + pgvector migrations
 ├── simulations/mirofish/         # Arusha/Kilimanjaro supply-chain multi-agent simulation suite
 ├── docs/
 │   ├── formal/                   # TLA+ formal specification (KilimoSupplyEscrow.tla & statechart)
@@ -195,7 +195,7 @@ npx expo export --platform web --clear
 
 ## 11. Roadmap
 
-- [x] Real database schema (25 migrations) with enforced RLS policies
+- [x] Real database schema (26 migrations) with enforced RLS policies
 - [x] Anti-fabrication UI & telemetry remediation
 - [x] Offline-first task, delivery, and order sync queue (`lib/offline.ts`)
 - [x] TLA+ formal verification of 90-minute agro-dealer PO auto-cascade (`KilimoSupplyEscrow.tla`)

@@ -13,7 +13,7 @@ Give farmers real market listings, an income ledger (Agro Ledger), farmer profil
 ## Repository Structure
 
 - `lib/offline.ts` — the real offline-sync implementation (Zustand store, `tasks`/`market_listings` tables). If you're asked to add offline sync, check here first — there is no separate `OfflineSyncService.ts`-style file in this repo; that pattern belongs to a different, unrelated proposal and does not match this codebase's actual sync architecture.
-- `supabase/migrations/` — 11 real migrations exist here. As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
+- `supabase/migrations/` — 26 versioned migrations exist here. As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
 - `supabase/functions/verify-agro-id/` — deliberately public (`verify_jwt = false`). This is correct, not a bug — it's a public attestation endpoint returning only non-PII aggregate bands (e.g. "healthy"/"strong"), never raw financial amounts. Do not "fix" this by requiring auth.
 - `supabase/config.toml` — has a comment explaining the verify_jwt default and the specific public exception. Read it before touching any function's auth config.
 
