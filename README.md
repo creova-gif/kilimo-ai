@@ -167,7 +167,7 @@ Kilimo AI enforces a multi-layer verification pipeline in CI ([`.github/workflow
 npm run lint -- --quiet
 npm run typecheck
 
-# 2. Full Jest unit, domain & integration suite (59 suites, 669 tests)
+# 2. Full Jest unit, domain & integration suite (80 suites, 827 tests)
 npm test -- --watchAll=false
 
 # 3. User-POV Verification Harness (mounts real screens, drives UI flows, writes proof artifacts)
