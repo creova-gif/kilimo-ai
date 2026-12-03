@@ -61,3 +61,13 @@ verify_jwt = true
 # not a user JWT (see supabase/functions/iot-ingest/index.ts).
 [functions.iot-ingest]
 verify_jwt = false
+
+# Authenticated: org members submit agronomy drafts for review;
+# knowledge_base is default-deny so writes must go through service role.
+[functions.knowledge-submit]
+verify_jwt = true
+
+# Authenticated: applies an approved knowledge_validation decision;
+# re-verifies approval + org-admin membership server-side.
+[functions.knowledge-apply]
+verify_jwt = true

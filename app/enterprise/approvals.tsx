@@ -10,8 +10,8 @@
  * Two-tap decisions, member/org context inline, sync status visible.
  */
 
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform as _Platform } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   ChevronLeft,
@@ -23,6 +23,8 @@ import {
   FileSignature,
   UserX,
   HelpCircle,
+  BookOpen,
+  Plus,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -34,6 +36,7 @@ import {
   type ApprovalKind,
 } from '../../lib/enterprise/approvals';
 import SyncBadge from '../../components/enterprise/SyncBadge';
+import { submitKnowledgeDraft } from '../../lib/knowledge/reviewSync';
 
 const KIND_META: Record<ApprovalKind, { icon: any; label: string }> = {
   input_advance: { icon: Banknote, label: 'Input advance' },
@@ -41,6 +44,7 @@ const KIND_META: Record<ApprovalKind, { icon: any; label: string }> = {
   eudr_lot_review: { icon: Package, label: 'EUDR lot review' },
   contract_escalation: { icon: FileSignature, label: 'Contract escalation' },
   member_exception: { icon: UserX, label: 'Member exception' },
+  knowledge_validation: { icon: BookOpen, label: 'Knowledge validation' },
   other: { icon: HelpCircle, label: 'Other' },
 };
 
@@ -55,6 +59,40 @@ export default function ApprovalsScreen() {
   const { colors, isDark: _isDark } = useTheme();
   const approvals = useApprovalsStore((s) => s.approvals);
   const hydrated = useApprovalsStore((s) => s.hydrated);
+
+  const [showKnowledgeForm, setShowKnowledgeForm] = useState(false);
+  const [kTitle, setKTitle] = useState('');
+  const [kContent, setKContent] = useState('');
+  const [kRegion, setKRegion] = useState('');
+  const [kCrop, setKCrop] = useState('');
+  const [kSource, setKSource] = useState('');
+  const [kBusy, setKBusy] = useState(false);
+  const [kMsg, setKMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const handleSubmitKnowledge = async () => {
+    if (!kTitle.trim() || !kContent.trim() || kBusy) return;
+    setKBusy(true);
+    setKMsg(null);
+    const res = await submitKnowledgeDraft({
+      title: kTitle.trim(),
+      content: kContent.trim(),
+      region: kRegion.trim() || undefined,
+      crop: kCrop.trim() || undefined,
+      source: kSource.trim() || undefined,
+    });
+    setKBusy(false);
+    if (res.ok) {
+      setKMsg({ ok: true, text: 'Submitted — an org admin can now review it in this queue.' });
+      setKTitle('');
+      setKContent('');
+      setKRegion('');
+      setKCrop('');
+      setKSource('');
+      setShowKnowledgeForm(false);
+    } else {
+      setKMsg({ ok: false, text: `Submit failed: ${res.error ?? 'unknown'}` });
+    }
+  };
 
   const { pending, decided } = useMemo(() => {
     const sorted = [...approvals].sort(
@@ -187,6 +225,100 @@ export default function ApprovalsScreen() {
           </View>
           <SyncBadge types={['approval']} />
         </View>
+
+        <TouchableOpacity
+          style={[styles.knowledgeToggle, { borderColor: colors.border }]}
+          onPress={() => setShowKnowledgeForm(!showKnowledgeForm)}
+          accessibilityRole="button"
+        >
+          <BookOpen size={15} color={colors.primary} />
+          <Text style={[styles.knowledgeToggleText, { color: colors.primary }]}>
+            {showKnowledgeForm ? 'Close' : 'Submit knowledge for review'}
+          </Text>
+          <Plus
+            size={15}
+            color={colors.primary}
+            style={{ transform: [{ rotate: showKnowledgeForm ? '45deg' : '0deg' }] }}
+          />
+        </TouchableOpacity>
+
+        {showKnowledgeForm && (
+          <GlassCard style={styles.knowledgeForm}>
+            <Text style={[styles.formLabel, { color: colors.text }]}>Title</Text>
+            <TextInput
+              style={[styles.formInput, { color: colors.text, borderColor: colors.border }]}
+              placeholder="e.g. Maize stem borer control in Nyeri highlands"
+              placeholderTextColor={colors.textMute}
+              value={kTitle}
+              onChangeText={setKTitle}
+            />
+            <Text style={[styles.formLabel, { color: colors.text }]}>Content</Text>
+            <TextInput
+              style={[
+                styles.formInput,
+                styles.formArea,
+                { color: colors.text, borderColor: colors.border },
+              ]}
+              placeholder="The agronomic guidance itself…"
+              placeholderTextColor={colors.textMute}
+              value={kContent}
+              onChangeText={setKContent}
+              multiline
+            />
+            <View style={styles.formRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.formLabel, { color: colors.text }]}>Region</Text>
+                <TextInput
+                  style={[styles.formInput, { color: colors.text, borderColor: colors.border }]}
+                  placeholder="e.g. Nyeri"
+                  placeholderTextColor={colors.textMute}
+                  value={kRegion}
+                  onChangeText={setKRegion}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.formLabel, { color: colors.text }]}>Crop</Text>
+                <TextInput
+                  style={[styles.formInput, { color: colors.text, borderColor: colors.border }]}
+                  placeholder="e.g. Maize"
+                  placeholderTextColor={colors.textMute}
+                  value={kCrop}
+                  onChangeText={setKCrop}
+                />
+              </View>
+            </View>
+            <Text style={[styles.formLabel, { color: colors.text }]}>Source (optional)</Text>
+            <TextInput
+              style={[styles.formInput, { color: colors.text, borderColor: colors.border }]}
+              placeholder="e.g. KALRO bulletin 2024, field trial"
+              placeholderTextColor={colors.textMute}
+              value={kSource}
+              onChangeText={setKSource}
+            />
+            {kMsg && (
+              <Text style={{ color: kMsg.ok ? '#16a34a' : '#dc2626', fontSize: 12 }}>
+                {kMsg.text}
+              </Text>
+            )}
+            <TouchableOpacity
+              style={[
+                styles.submitBtn,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: kTitle.trim() && kContent.trim() ? 1 : 0.5,
+                },
+              ]}
+              onPress={() => {
+                void handleSubmitKnowledge();
+              }}
+              disabled={!kTitle.trim() || !kContent.trim() || kBusy}
+            >
+              <Text style={styles.submitBtnText}>
+                {kBusy ? 'Submitting…' : 'Submit for review'}
+              </Text>
+            </TouchableOpacity>
+          </GlassCard>
+        )}
 
         {!hydrated && approvals.length === 0 ? (
           <GlassCard style={styles.emptyCard}>
@@ -326,5 +458,56 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 13,
     textAlign: 'center',
+  },
+  knowledgeToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 14,
+  },
+  knowledgeToggleText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  knowledgeForm: {
+    padding: 14,
+    gap: 8,
+    marginBottom: 16,
+  },
+  formLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  formInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  formArea: {
+    minHeight: 90,
+    textAlignVertical: 'top',
+  },
+  formRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  submitBtn: {
+    borderRadius: 10,
+    paddingVertical: 11,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  submitBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 13,
   },
 });

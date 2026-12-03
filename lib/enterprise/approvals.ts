@@ -20,6 +20,7 @@ import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
 import { pushEudrLot } from './lotSync';
 import { dispatchApprovedPayoutBatch } from '../payments/payoutDispatch';
+import { applyKnowledgeValidation } from '../knowledge/reviewSync';
 
 export type ApprovalKind =
   | 'input_advance'
@@ -27,6 +28,7 @@ export type ApprovalKind =
   | 'eudr_lot_review'
   | 'contract_escalation'
   | 'member_exception'
+  | 'knowledge_validation'
   | 'other';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'declined' | 'cancelled';
@@ -246,6 +248,15 @@ function applyApprovalOutcome(a: Approval, decision: 'approved' | 'declined'): v
   if (a.kind === 'payout_batch') {
     if (decision === 'approved' && a.subjectId) {
       void dispatchApprovedPayoutBatch(a.subjectId).catch(() => {});
+    }
+    return;
+  }
+  // Approved knowledge_validation sign-offs write the validation columns
+  // via the knowledge-apply edge function — the only path allowed to set
+  // them (clients are revoked from direct UPDATE on knowledge_base).
+  if (a.kind === 'knowledge_validation') {
+    if (decision === 'approved') {
+      void applyKnowledgeValidation(a.id, a.decisionNote).catch(() => {});
     }
     return;
   }
