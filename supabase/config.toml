@@ -56,3 +56,8 @@ verify_jwt = true
 # server-side secrets; returns aggregate stats only, never rasters).
 [functions.copernicus-statistics]
 verify_jwt = true
+
+# Public: field devices authenticate with a per-device ingest_key,
+# not a user JWT (see supabase/functions/iot-ingest/index.ts).
+[functions.iot-ingest]
+verify_jwt = false
