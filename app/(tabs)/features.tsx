@@ -262,6 +262,14 @@ const ALL_FEATURES: FeatureEntry[] = [
     pinned: true,
   },
   {
+    feature: 'farm_ops',
+    label: 'Misimu na Mavuno',
+    sub: 'Shamba, vitunguu na mavuno',
+    route: '/farms',
+    icon: null,
+    color: '#16a34a',
+  },
+  {
     feature: 'livestock',
     label: 'Mifugo',
     sub: 'Simamia mifugo yako',
@@ -441,6 +449,7 @@ const ICONS: Record<Feature, React.ReactNode> = {
   enterprise_reconciliation: <Building2 size={20} color="#F59E0B" />,
   enterprise_lots: <Layers size={20} color="#22d15a" />,
   precision_vra: <FlaskConical size={20} color="#a3e635" />,
+  farm_ops: <Sprout size={20} color="#16a34a" />,
 };
 
 const CATEGORIES = [
