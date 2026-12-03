@@ -195,6 +195,43 @@ export async function pushEquipment(input: {
 // Hydration — pull everything the owner can see into a plain bundle.
 // ---------------------------------------------------------------------------
 
+export type CycleOutcome = {
+  crop_cycle_id: string;
+  crop: string;
+  season_label: string | null;
+  status: string;
+  plot_id: string;
+  farm_id: string;
+  plot_name: string;
+  area_ha: number | null;
+  yield_kg: number;
+  yield_kg_per_ha: number | null;
+  input_cost: number;
+  input_cost_per_kg: number | null;
+  labor_cost: number;
+  labor_hours: number;
+  observation_count: number;
+  max_severity: number;
+  harvest_count: number;
+  last_harvest_at: string | null;
+};
+
+export type SeasonOutcome = {
+  farm_id: string;
+  farm_name: string;
+  region: string | null;
+  season_label: string;
+  cycles: number;
+  crops: number;
+  total_yield_kg: number;
+  total_area_ha: number;
+  yield_kg_per_ha: number | null;
+  total_input_cost: number;
+  total_labor_cost: number;
+  total_observations: number;
+  max_severity: number;
+};
+
 export type FarmOpsBundle = {
   farms: Farm[];
   plots: Plot[];
@@ -205,6 +242,8 @@ export type FarmOpsBundle = {
   harvests: HarvestRecord[];
   equipment: EquipmentAsset[];
   weather: WeatherSnapshot[];
+  cycleOutcomes: CycleOutcome[];
+  seasonOutcomes: SeasonOutcome[];
 };
 
 export async function hydrateFarmOps(limit = 500): Promise<FarmOpsBundle | null> {
@@ -212,7 +251,7 @@ export async function hydrateFarmOps(limit = 500): Promise<FarmOpsBundle | null>
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
 
-  const [farms, plots, cycles, inputs, obs, labor, harvests, equip, weather] =
+  const [farms, plots, cycles, inputs, obs, labor, harvests, equip, weather, cycOut, seasOut] =
     await Promise.all([
       supabase.from('farms').select('*').order('created_at', { ascending: false }).limit(limit),
       supabase.from('plots').select('*').order('created_at', { ascending: false }).limit(limit),
@@ -223,11 +262,14 @@ export async function hydrateFarmOps(limit = 500): Promise<FarmOpsBundle | null>
       supabase.from('harvest_records').select('*').order('harvested_at', { ascending: false }).limit(limit),
       supabase.from('equipment_assets').select('*').order('created_at', { ascending: false }).limit(limit),
       supabase.from('weather_snapshots').select('*').order('recorded_on', { ascending: false }).limit(limit),
+      supabase.from('crop_cycle_outcomes').select('*').limit(limit),
+      supabase.from('farm_season_outcomes').select('*').limit(limit),
     ]);
 
   const firstError =
     farms.error ?? plots.error ?? cycles.error ?? inputs.error ??
-    obs.error ?? labor.error ?? harvests.error ?? equip.error ?? weather.error;
+    obs.error ?? labor.error ?? harvests.error ?? equip.error ?? weather.error ??
+    cycOut.error ?? seasOut.error;
   if (firstError) return null;
 
   return {
@@ -240,5 +282,7 @@ export async function hydrateFarmOps(limit = 500): Promise<FarmOpsBundle | null>
     harvests: (harvests.data ?? []) as HarvestRecord[],
     equipment: (equip.data ?? []) as EquipmentAsset[],
     weather: (weather.data ?? []) as WeatherSnapshot[],
+    cycleOutcomes: (cycOut.data ?? []) as CycleOutcome[],
+    seasonOutcomes: (seasOut.data ?? []) as SeasonOutcome[],
   };
 }

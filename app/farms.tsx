@@ -20,6 +20,7 @@ import {
   ChevronRight,
   CheckCircle2,
   AlertCircle,
+  TrendingUp,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -45,6 +46,7 @@ export default function FarmsScreen() {
   const router = useRouter();
   const {
     farms, plots, cropCycles, harvests, inputs, observations, labor,
+    cycleOutcomes, seasonOutcomes,
     hydrated, lastSyncAt, syncError,
     addFarm, addPlot, addCropCycle, addHarvest, addInput, addObservation, addLabor,
     updateCropCycleStatus, hydrate,
@@ -199,6 +201,7 @@ export default function FarmsScreen() {
     const cycleObs = observations.filter((o) => o.crop_cycle_id === cycle.id);
     const totalCost = cycleInputs.reduce((s, i) => s + (i.cost ?? 0), 0);
     const totalYield = cycleHarvests.reduce((s, h) => s + h.yield_kg, 0);
+    const outcome = cycleOutcomes.find((o) => o.crop_cycle_id === cycle.id);
     const sc = statusColor(cycle.status, colors);
 
     return (
@@ -234,6 +237,30 @@ export default function FarmsScreen() {
               <Wheat size={13} color={colors.primary} />
               <Text style={[styles.statText, { color: colors.primary }]}>
                 {totalYield.toLocaleString()} kg
+              </Text>
+            </View>
+          )}
+          {outcome && outcome.yield_kg_per_ha != null && (
+            <View style={styles.statItem}>
+              <TrendingUp size={13} color={colors.primary} />
+              <Text style={[styles.statText, { color: colors.text }]}>
+                {outcome.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha
+              </Text>
+            </View>
+          )}
+          {outcome && outcome.input_cost_per_kg != null && (
+            <View style={styles.statItem}>
+              <Package size={13} color={colors.textMute} />
+              <Text style={[styles.statText, { color: colors.textMute }]}>
+                KES {outcome.input_cost_per_kg.toLocaleString(undefined, { maximumFractionDigits: 0 })}/kg in
+              </Text>
+            </View>
+          )}
+          {outcome && outcome.labor_hours > 0 && (
+            <View style={styles.statItem}>
+              <Users size={13} color={colors.textMute} />
+              <Text style={[styles.statText, { color: colors.textMute }]}>
+                {outcome.labor_hours.toLocaleString(undefined, { maximumFractionDigits: 1 })}h labor
               </Text>
             </View>
           )}
@@ -381,6 +408,7 @@ export default function FarmsScreen() {
       ) : (
         farms.map((farm: Farm) => {
           const farmPlots = plotsByFarm.get(farm.id) ?? [];
+          const farmSeasons = seasonOutcomes.filter((o) => o.farm_id === farm.id);
           return (
             <GlassCard key={farm.id} style={styles.farmCard}>
               <View style={styles.farmHeader}>
@@ -399,6 +427,22 @@ export default function FarmsScreen() {
                   <Text style={[styles.actionBtnText, { color: colors.primary }]}> Labor</Text>
                 </TouchableOpacity>
               </View>
+
+              {farmSeasons.length > 0 && (
+                <View style={[styles.seasonStrip, { borderColor: colors.border }]}>
+                  <Text style={[styles.seasonStripTitle, { color: colors.textMute }]}>Season outcomes</Text>
+                  {farmSeasons.map((s) => (
+                    <View key={s.season_label} style={styles.seasonRow}>
+                      <Text style={[styles.seasonLabel, { color: colors.text }]}>{s.season_label}</Text>
+                      <Text style={[styles.seasonMeta, { color: colors.textMute }]}>
+                        {s.cycles} cycles{s.crops > 1 ? ` · ${s.crops} crops` : ''}
+                        {s.total_yield_kg > 0 ? ` · ${Math.round(s.total_yield_kg).toLocaleString()} kg` : ''}
+                        {s.yield_kg_per_ha != null ? ` · ${s.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha` : ''}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
 
               {laborTarget === farm.id && (
                 <View style={styles.inlineForm}>
@@ -498,6 +542,13 @@ const styles = StyleSheet.create({
   farmHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   farmName: { fontSize: 17, fontWeight: '700' },
   farmMeta: { fontSize: 12, marginTop: 2 },
+  seasonStrip: {
+    borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 4, gap: 6,
+  },
+  seasonStripTitle: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  seasonRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  seasonLabel: { fontSize: 12, fontWeight: '600', flexShrink: 0 },
+  seasonMeta: { fontSize: 11, flexShrink: 1, textAlign: 'right' },
   plotBlock: { borderTopWidth: 1, paddingTop: 10, marginTop: 6, gap: 8 },
   plotHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   plotName: { fontSize: 14, fontWeight: '600' },

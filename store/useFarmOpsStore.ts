@@ -15,6 +15,7 @@ import type {
   Farm, Plot, CropCycle, InputApplication, FieldObservation,
   LaborRecord, HarvestRecord, EquipmentAsset, WeatherSnapshot,
 } from '../lib/farm/types';
+import type { CycleOutcome, SeasonOutcome } from '../lib/farm/farmSync';
 import {
   hydrateFarmOps, pushFarm, pushPlot, pushCropCycle, pushInputApplication,
   pushObservation, pushLaborRecord, pushHarvestRecord, pushEquipment,
@@ -38,6 +39,8 @@ interface FarmOpsState {
   harvests: HarvestRecord[];
   equipment: EquipmentAsset[];
   weather: WeatherSnapshot[];
+  cycleOutcomes: CycleOutcome[];
+  seasonOutcomes: SeasonOutcome[];
   hydrated: boolean;
   lastSyncAt: string | null;
   syncError: string | null;
@@ -66,6 +69,8 @@ const emptyState = {
   harvests: [] as HarvestRecord[],
   equipment: [] as EquipmentAsset[],
   weather: [] as WeatherSnapshot[],
+  cycleOutcomes: [] as CycleOutcome[],
+  seasonOutcomes: [] as SeasonOutcome[],
 };
 
 /** Local placeholder owner until the server row returns the real id. */
@@ -235,6 +240,8 @@ export const useFarmOpsStore = create<FarmOpsState>()(
         harvests: s.harvests,
         equipment: s.equipment,
         weather: s.weather,
+        cycleOutcomes: s.cycleOutcomes,
+        seasonOutcomes: s.seasonOutcomes,
       }),
     }
   )
