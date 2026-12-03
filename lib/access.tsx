@@ -57,7 +57,8 @@ export type Feature =
   | 'enterprise_reconciliation'
   | 'enterprise_lots'
   | 'precision_vra'
-  | 'farm_ops';
+  | 'farm_ops'
+  | 'device_registry';
 
 // Matrix mirrors PRD Section 2.1
 const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
@@ -93,6 +94,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'none',
     precision_vra: 'basic',
     farm_ops: 'full',
+    device_registry: 'basic',
   },
   farmer: {
     ai_chat: 'full',
@@ -126,6 +128,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'none',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'full',
   },
   farm_manager: {
     ai_chat: 'full',
@@ -159,6 +162,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'basic',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'full',
   },
   agribusiness: {
     ai_chat: 'none',
@@ -192,6 +196,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'full',
     precision_vra: 'basic',
     farm_ops: 'full',
+    device_registry: 'none',
   },
   coop_leader: {
     ai_chat: 'full',
@@ -225,6 +230,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'full',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'full',
   },
   commercial_farmer: {
     ai_chat: 'full',
@@ -258,6 +264,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'full',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'full',
   },
   commercial_admin: {
     ai_chat: 'full',
@@ -291,6 +298,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'full',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'full',
   },
   extension_officer: {
     ai_chat: 'full',
@@ -324,6 +332,7 @@ const MATRIX: Record<CanonicalRole, Record<Feature, AccessLevel>> = {
     enterprise_lots: 'basic',
     precision_vra: 'full',
     farm_ops: 'full',
+    device_registry: 'basic',
   },
 };
 
@@ -359,6 +368,7 @@ const FEATURE_LABELS: Record<Feature, string> = {
   enterprise_lots: 'Exporter Lots & EUDR Traceability',
   precision_vra: 'Precision Agronomy & VRA',
   farm_ops: 'Misimu na Mavuno (Seasons & Harvests)',
+  device_registry: 'Vifaa Halisi (IoT Devices)',
 };
 
 const ROLE_LABELS: Record<CanonicalRole, string> = {

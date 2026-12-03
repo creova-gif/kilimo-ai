@@ -46,6 +46,7 @@ import {
   Building2,
   Layers,
   FlaskConical,
+  Radio,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -310,6 +311,14 @@ const ALL_FEATURES: FeatureEntry[] = [
     color: '#0ea5e9',
   },
   {
+    feature: 'device_registry',
+    label: 'Vifaa Halisi',
+    sub: 'Visambaza na takwimu halisi',
+    route: '/devices',
+    icon: null,
+    color: '#0891b2',
+  },
+  {
     feature: 'soil_analysis',
     label: 'Udongo & pH',
     sub: 'Uchambuzi wa afya ya udongo',
@@ -450,6 +459,7 @@ const ICONS: Record<Feature, React.ReactNode> = {
   enterprise_lots: <Layers size={20} color="#22d15a" />,
   precision_vra: <FlaskConical size={20} color="#a3e635" />,
   farm_ops: <Sprout size={20} color="#16a34a" />,
+  device_registry: <Radio size={20} color="#0891b2" />,
 };
 
 const CATEGORIES = [
@@ -494,6 +504,7 @@ const CATEGORIES = [
       'task_management',
       'offline_mode',
       'iot_systems',
+      'device_registry',
       'soil_analysis',
       'precision_vra',
     ] as Feature[],
