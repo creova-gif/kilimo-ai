@@ -60,6 +60,7 @@ import {
   Bug,
   Sprout,
   ClipboardCheck,
+  Factory,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
@@ -668,6 +669,20 @@ export default function EnterpriseSaaSWebScreen() {
                 <Text style={[styles.topActionBtnText, { color: colors.text }]}>
                   {pendingApprovals > 0 ? `Approvals ${pendingApprovals}` : 'Approvals'}
                 </Text>
+              </TouchableOpacity>
+
+              {/* Operations (inventory / procurement / production / labor) */}
+              <TouchableOpacity
+                style={[
+                  styles.topActionBtn,
+                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+                ]}
+                onPress={() => router.push('/enterprise/operations' as any)}
+                accessibilityRole="button"
+                accessibilityLabel="Operations — inventory, procurement, production, labor"
+              >
+                <Factory size={14} color={colors.text} />
+                <Text style={[styles.topActionBtnText, { color: colors.text }]}>Ops</Text>
               </TouchableOpacity>
 
               {/* CSV Audit Button */}
