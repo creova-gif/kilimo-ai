@@ -1,11 +1,5 @@
 # Kilimo AI
 
-**An AI-assisted farming companion for East African smallholder farmers — field tracking, market prices, expert consultations, and a voice-driven AI assistant, in one mobile app.**
-
-![Status](https://img.shields.io/badge/status-active_development-yellow)
-![License](https://img.shields.io/badge/license-proprietary-red)
-![Platform](https://img.shields.io/badge/platform-React_Native_%2F_Expo-blue)
-
 ## Overview
 
 Kilimo AI is a React Native (Expo) mobile app helping smallholder farmers manage their operations and get expert guidance without leaving their fields.
