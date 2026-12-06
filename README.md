@@ -6,8 +6,6 @@
 ![License](https://img.shields.io/badge/license-proprietary-red)
 ![Platform](https://img.shields.io/badge/platform-React_Native_%2F_Expo-blue)
 
-![Kilimo AI onboarding](docs/screenshots/dashboard.png)
-
 ## Overview
 
 Kilimo AI is a React Native (Expo) mobile app helping smallholder farmers manage their operations and get expert guidance without leaving their fields.
