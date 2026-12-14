@@ -1,8 +1,3 @@
-project_id = "kilimo-ai-qa"
-
-[db]
-major_version = 17
-
 # Supabase project-local config. Project linking handled separately via
 # `supabase link --project-ref <ref>`. This file declares per-function settings.
 #
@@ -39,21 +34,25 @@ verify_jwt = false
 [functions.process-notifications]
 verify_jwt = false
 
-# Local QA only: accept a fixed test code for a test number so the phone-OTP
-# flow can be exercised without an SMS provider. Never applies to hosted projects.
-[auth]
-enable_signup = true
+# Authenticated: dispatches B2C payouts via PawaPay (service-role secrets).
+[functions.mobile-money-payout]
+verify_jwt = true
 
-[auth.sms]
-enable_signup = true
-enable_confirmations = false
+# PUBLIC: PawaPay server-to-server callback; gated by a shared secret in the
+# callback URL path (PAWAPAY_WEBHOOK_SECRET), not by user JWT.
+[functions.pawapay-webhook]
+verify_jwt = false
 
-# Provider must be enabled for phone sign-in to start; test_otp numbers never reach it.
-[auth.sms.twilio]
-enabled = true
-account_sid = "local-qa"
-message_service_sid = "local-qa"
-auth_token = "local-qa"
+# Beta invite redemption — any signed-in user may redeem a code.
+[functions.redeem-invite]
+verify_jwt = true
 
-[auth.sms.test_otp]
-255700000001 = "123456"
+# Operator-only org provisioning + invite minting; gated inside the
+# function by the BETA_ADMIN_EMAILS secret, not by JWT alone.
+[functions.beta-admin]
+verify_jwt = true
+
+# Authenticated: Sentinel-2 zonal statistics proxy (CDSE credentials are
+# server-side secrets; returns aggregate stats only, never rasters).
+[functions.copernicus-statistics]
+verify_jwt = true

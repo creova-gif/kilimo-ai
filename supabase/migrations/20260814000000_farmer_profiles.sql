@@ -33,9 +33,12 @@ create table if not exists public.farmer_profiles (
 
 alter table public.farmer_profiles enable row level security;
 
+drop policy if exists "own profile: select" on public.farmer_profiles;
 create policy "own profile: select" on public.farmer_profiles
   for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "own profile: insert" on public.farmer_profiles;
 create policy "own profile: insert" on public.farmer_profiles
   for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "own profile: update" on public.farmer_profiles;
 create policy "own profile: update" on public.farmer_profiles
   for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);

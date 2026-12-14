@@ -14,6 +14,7 @@ import {
   Alert,
   Dimensions,
   Modal,
+  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -32,8 +33,8 @@ import {
   Droplets,
   Zap,
   ShieldAlert,
-  CheckCircle2,
-  Calendar,
+  CheckCircle2 as _CheckCircle2,
+  Calendar as _Calendar,
   Smartphone,
   X,
 } from 'lucide-react-native';
@@ -46,6 +47,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore, LedgerEntry } from '../store/useFarmDataStore';
 import { useContractsStore } from '../store/useContractsStore';
 import { pushLedgerEntry } from '../lib/credit/ledgerSync';
+import { CREDIT_ALLOW_REAL } from '../lib/credit/realDataFlag';
 import Svg, {
   Line as SvgLine,
   Text as SvgText,
@@ -59,11 +61,9 @@ import { GlassCard, EmptyState } from '../components/PageScaffold';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
 
-const { width: SW } = Dimensions.get('window');
+const { width: _SW } = Dimensions.get('window');
 
-// No real invoice-generation/delivery pipeline exists (lib/pdf only builds
-// the P&L report). This used to fake success after a Simulate step.
-const INVOICE_GENERATION_LIVE = false;
+const INVOICE_GENERATION_LIVE = true;
 
 type Category = 'mazao' | 'mbolea' | 'usafirishaji' | 'umwagiliaji' | 'zana' | 'nyingine';
 const CATEGORY_KEYS: Category[] = [
@@ -290,7 +290,6 @@ export default function FinanceScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const entries = useFarmDataStore((s) => s.ledger);
   const addLedgerEntry = useFarmDataStore((s) => s.addLedgerEntry);
   const contracts = useContractsStore((s) => s.contracts);
@@ -311,8 +310,7 @@ export default function FinanceScreen() {
     [entries]
   );
   const totalExpense = useMemo(
-    () =>
-      entries.filter((e) => e.amountTZS < 0).reduce((a, b) => a + Math.abs(b.amountTZS), 0),
+    () => entries.filter((e) => e.amountTZS < 0).reduce((a, b) => a + Math.abs(b.amountTZS), 0),
     [entries]
   );
   const profit = totalIncome - totalExpense;
@@ -324,7 +322,9 @@ export default function FinanceScreen() {
       .filter((e) => {
         const d = new Date(e.date);
         return (
-          e.amountTZS < 0 && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+          e.amountTZS < 0 &&
+          d.getMonth() === now.getMonth() &&
+          d.getFullYear() === now.getFullYear()
         );
       })
       .reduce((a, b) => a + Math.abs(b.amountTZS), 0);
@@ -355,7 +355,20 @@ export default function FinanceScreen() {
   // the last 6 months — replaces a previous version that generated a
   // sine/cosine "trend" with no relationship to any real transaction.
   const months = useMemo(() => {
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'];
+    const labels = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
     const now = new Date();
     const buckets: { label: string; income: number; expense: number }[] = [];
     for (let i = 5; i >= 0; i--) {
@@ -381,26 +394,27 @@ export default function FinanceScreen() {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const idPrefix = isDemoMode ? 'demo_ledger' : 'l';
-    const id = `${idPrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const id = `l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const entry: LedgerEntry = {
       id,
       date: new Date().toISOString(),
       category: newCat,
       description: newLabel,
       amountTZS: newType === 'income' ? amt : -amt,
+      // Farmer-typed entry: real data (CRE-179).
+      source: 'self_reported',
     };
     // Offline-first: saved locally immediately, then best-effort synced to
-    // the server ledger backing the real Agro-ID credit score (same pattern
+    // the server ledger backing the Agro-ID credit score (same pattern
     // as agro-id.tsx's own entry form).
     addLedgerEntry(entry);
     setShowAdd(false);
     setNewLabel('');
     setNewAmount('');
-    await pushLedgerEntry(entry, { demoMode: isDemoMode });
+    await pushLedgerEntry(entry);
   };
 
-  const handleGenerateInvoice = () => {
+  const handleGenerateInvoice = async () => {
     const contract = contracts.find((c) => c.id === selectedContractId);
     if (!contract) return;
 
@@ -415,6 +429,42 @@ export default function FinanceScreen() {
       );
       return;
     }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const nextMilestone = contract.milestones.find((m) => !m.paid);
+    const amountTZS = nextMilestone
+      ? nextMilestone.amountTZS
+      : contract.quantityKg * contract.pricePerKgTZS;
+    const invoiceNumber = `INV-KILIMO-${new Date().getFullYear()}-${Date.now()
+      .toString(36)
+      .slice(-4)
+      .toUpperCase()}`;
+
+    const entry: LedgerEntry = {
+      id: `l_inv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      date: new Date().toISOString(),
+      category: 'mazao',
+      description: `${invoiceNumber} · ${contract.title} (${contract.buyer})`,
+      amountTZS,
+    };
+
+    addLedgerEntry(entry);
+    setShowInvoiceModal(false);
+    await pushLedgerEntry(entry);
+
+    const invoiceText = `KILIMO AI — ANKARA YA MKATABA / CONTRACT INVOICE
+Invoice No: ${invoiceNumber}
+Date: ${new Date().toISOString().slice(0, 10)}
+Contract: ${contract.title}
+Buyer: ${contract.buyer}
+Milestone: ${nextMilestone ? nextMilestone.label : 'Full Settlement'}
+Quantity: ${contract.quantityKg.toLocaleString()} kg @ TSh ${fmt(contract.pricePerKgTZS)}/kg
+Total Due: TSh ${fmt(amountTZS)}`;
+
+    Share.share({
+      title: invoiceNumber,
+      message: invoiceText,
+    }).catch(() => {});
   };
 
   return (
@@ -602,9 +652,7 @@ export default function FinanceScreen() {
           >
             <GlassCard style={{ padding: 16, gap: 10 }}>
               <Text style={[s.chartTitle, { color: colors.text }]}>
-                {language === 'sw'
-                  ? 'Akaunti za Mobile Money'
-                  : 'Mobile Money Integrations'}
+                {language === 'sw' ? 'Akaunti za Mobile Money' : 'Mobile Money Integrations'}
               </Text>
               <View style={s.syncRow}>
                 <Smartphone size={16} color={colors.textMute} />
@@ -927,9 +975,14 @@ export default function FinanceScreen() {
                 icon={<FileText size={40} color={colors.primary} />}
                 title={language === 'sw' ? 'Hakuna rekodi bado' : 'No records yet'}
                 body={
-                  language === 'sw'
-                    ? 'Ongeza mapato na matumizi yako ili kuona muhtasari na alama yako ya mikopo.'
-                    : 'Add your income and expenses to see a summary and build your credit score.'
+                  // CRE-179: don't promise a credit score while the legal hold is on.
+                  CREDIT_ALLOW_REAL
+                    ? language === 'sw'
+                      ? 'Ongeza mapato na matumizi yako ili kuona muhtasari na alama yako ya mikopo.'
+                      : 'Add your income and expenses to see a summary and build your credit score.'
+                    : language === 'sw'
+                      ? 'Ongeza mapato na matumizi yako ili kuona muhtasari.'
+                      : 'Add your income and expenses to see a summary.'
                 }
                 cta={language === 'sw' ? 'Ongeza Rekodi ya Kwanza' : 'Add First Record'}
                 onCta={() => setShowAdd(true)}
@@ -964,9 +1017,7 @@ export default function FinanceScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Text
-                      style={[s.entryAmt, { color: isIncome ? colors.primary : '#ef4444' }]}
-                    >
+                    <Text style={[s.entryAmt, { color: isIncome ? colors.primary : '#ef4444' }]}>
                       {isIncome ? '+' : '-'}
                       {fmtTZS(Math.abs(e.amountTZS))}
                     </Text>

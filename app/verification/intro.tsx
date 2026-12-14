@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView as _ScrollView,
+  TouchableOpacity as _TouchableOpacity,
+  Switch,
+} from 'react-native';
 import { ShieldCheck, ArrowRight } from 'lucide-react-native';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { Button } from '../../components/ui/Button';

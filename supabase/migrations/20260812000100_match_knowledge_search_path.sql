@@ -6,4 +6,5 @@
 -- function only ever queries public.knowledge_base (already schema-qualified
 -- in the function body), so pinning search_path is a safe, no-behavior-change
 -- hardening step.
-alter function public.match_knowledge(vector, float, int) set search_path = public;
+alter function public.match_knowledge(extensions.vector, float, int)
+  set search_path = public, extensions;

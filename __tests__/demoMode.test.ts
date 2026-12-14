@@ -148,18 +148,17 @@ describe('demo mode store transitions', () => {
   });
 
   it('blocks demo ledger records before any backend session lookup', async () => {
-    const result = await pushLedgerEntry(
-      {
-        id: 'demo_ledger_new',
-        date: '2026-10-26T00:00:00.000Z',
-        category: 'Sale · Maize',
-        description: 'Sample entry',
-        amountTZS: 50_000,
-      },
-      { demoMode: true }
-    );
+    // CRE-179: the demoMode option is gone — anything without an explicit
+    // 'synthetic' source fails closed as 'legal_hold' instead.
+    const result = await pushLedgerEntry({
+      id: 'demo_ledger_new',
+      date: '2026-10-26T00:00:00.000Z',
+      category: 'Sale · Maize',
+      description: 'Sample entry',
+      amountTZS: 50_000,
+    });
 
-    expect(result).toEqual({ ok: false, reason: 'demo_mode' });
+    expect(result).toEqual({ ok: false, reason: 'legal_hold' });
   });
 
   it('a real sign-in ends demo mode so sample data cannot mix with a real account', () => {

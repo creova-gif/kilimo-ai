@@ -6,11 +6,15 @@ on:
       - dev
       - staging
       - main
+      - enterprise-erp-dev
+      - product/enterprise-erp
   pull_request:
     branches:
       - dev
       - staging
       - main
+      - enterprise-erp-dev
+      - product/enterprise-erp
 
 jobs:
   # VALIDATION: runs on every PR targeting dev, staging, or main.
@@ -22,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -30,11 +34,9 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Dependency audit gate (runtime, critical only)
-        # Fails the build if any *production* dependency has a critical
-        # advisory. Dev/build-time advisories are tracked by the weekly
-        # security sweep PRs instead — gating on them here blocks shipping
-        # on advisories that can't reach runtime.
+      - name: Dependency audit gate (runtime criticals, CRE-259)
+        # Fails the build if any production dependency has a critical
+        # advisory. Dev-only and high findings are tracked in CRE-259.
         run: npm audit --omit=dev --audit-level=critical
 
       - name: Run Linter
@@ -46,12 +48,18 @@ jobs:
       - name: Run Tests
         run: npm run test
 
+      - name: Credit score legal hold (no real-data flag)
+        # CRE-179: credit score is synthetic-only until Legal clears it.
+        run: node scripts/assert-credit-real-data-off.js
+
       - name: Build sanity check (Expo web export)
         # Not a substitute for the real EAS native builds (eas-build.yml) —
         # this is a fast, credential-free check that the app actually
         # bundles, since a passing lint+test run previously proved nothing
         # about whether the app builds at all.
-        run: npx expo export --platform web
+        # --clear: never reuse cached transforms, so the CRE-179 checks in
+        # babel.config.js run on a cold cache (metro.config.js runs them anyway).
+        run: npx expo export --platform web --clear
 
   # STAGING: dress-rehearsal signal on merge to staging.
   # No deploy step yet — this repo ships via EAS builds (see eas-build.yml,

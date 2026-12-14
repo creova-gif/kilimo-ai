@@ -231,7 +231,7 @@ function TrendIcon({ dir, size = 16 }: { dir: 'up' | 'down' | 'flat'; size?: num
 }
 
 // Simple bar chart row for price comparison
-function AnalyticsDashboardInner() {
+export default function AnalyticsDashboard() {
   const { colors } = useTheme();
   const vitals = useKilimoStore((s) => s.farmVitals);
   const profile = useKilimoStore((s) => s.farmProfile);
@@ -271,9 +271,9 @@ function AnalyticsDashboardInner() {
         >
           <GlassCard style={[s.notice, { borderColor: colors.border }]}>
             <Text style={[s.noticeText, { color: colors.textMute }]}>
-              Haya ni makadirio ya mfano yanayotumia viashiria vya shamba vilivyohifadhiwa kwenye app.
-              Muunganisho wa sensa na data ya bei za soko haujawezeshwa; thibitisha hali ya shamba na
-              bei ya eneo lako kabla ya kufanya maamuzi.
+              Haya ni makadirio ya mfano yanayotumia viashiria vya shamba vilivyohifadhiwa kwenye
+              app. Muunganisho wa sensa na data ya bei za soko haujawezeshwa; thibitisha hali ya
+              shamba na bei ya eneo lako kabla ya kufanya maamuzi.
             </Text>
           </GlassCard>
 
@@ -392,10 +392,12 @@ function AnalyticsDashboardInner() {
           {/* ── 3. PRICE TRENDS ────────────────────────────── */}
           <SectionHeader title="MWELEKEO WA BEI" />
           <GlassCard style={s.unavailableCard}>
-            <Text style={[s.unavailableTitle, { color: colors.text }]}>Data ya bei haipatikani</Text>
+            <Text style={[s.unavailableTitle, { color: colors.text }]}>
+              Data ya bei haipatikani
+            </Text>
             <Text style={[s.unavailableBody, { color: colors.textMute }]}>
-              Kilimo AI bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la
-              kuuza, kusubiri, au kuhifadhi linalotolewa hapa.
+              Kilimo AI bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la kuuza,
+              kusubiri, au kuhifadhi linalotolewa hapa.
             </Text>
           </GlassCard>
 
@@ -460,22 +462,3 @@ const s = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
-
-export default function AnalyticsDashboard() {
-  const { colors } = useTheme();
-  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
-  if (hasFarmVitals) return <AnalyticsDashboardInner />;
-  return (
-    <PageScaffold title="Uchanganuzi wa AI" subtitle="Predictive Analytics" badge="ANALYTICS">
-      <View style={{ padding: 24 }}>
-        <GlassCard style={{ padding: 24, alignItems: 'center' }}>
-          <Text style={[s.fallbackTitle, { color: colors.text }]}>Hakuna data ya shamba</Text>
-          <Text style={[s.fallbackBody, { color: colors.textMute }]}>
-            No sensor or farm readings yet, so there is nothing to forecast. Predictions appear
-            once real readings are connected.
-          </Text>
-        </GlassCard>
-      </View>
-    </PageScaffold>
-  );
-}

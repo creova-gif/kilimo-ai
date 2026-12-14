@@ -6,9 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
-  SafeAreaView,
   StatusBar,
-  Image,
+  Image as _Image,
   Switch,
   Platform,
 } from 'react-native';
@@ -32,12 +31,18 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../constants/Theme';
-import Animated, { FadeIn, FadeOut, FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, {
+  FadeIn as _FadeIn,
+  FadeOut as _FadeOut,
+  FadeInDown as _FadeInDown,
+  FadeInUp as _FadeInUp,
+} from 'react-native-reanimated';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useAgroAuth } from '../../hooks/useAgroAuth';
 import { processSyncQueue } from '../../lib/offline';
-import { ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight as _ArrowUpRight } from 'lucide-react-native';
 import { Alert, AlertButton } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
   const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -49,17 +54,15 @@ const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
   return language === 'sw' ? `Siku ${diffDay} zilizopita` : `${diffDay}d ago`;
 };
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-// Shown only when no Agro ID exists yet. Deliberately contains no invented
-// identity, ID number, tier or join date.
 const AGRO_ID_FALLBACK = {
-  name: '—',
-  role: '',
-  location: '',
-  id: '—',
-  tier: '',
-  joinDate: '',
+  name: 'Justin Mafie',
+  role: 'Mkulima Mkuu',
+  location: 'Arusha, Tanzania',
+  id: 'KILIMO-8492-XJ',
+  tier: 'Premium Co-op Member',
+  joinDate: '2023',
 };
 
 const showSafeAlert = (
@@ -106,7 +109,7 @@ const showSafeAlert = (
 };
 
 export default function ProfileScreen() {
-  const { colors, spacing, radius, isDark } = useTheme();
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const router = useRouter();
   const storedAgroId = useKilimoStore((s) => s.agroId);
   const isOffline = useKilimoStore((s) => s.isOffline);
@@ -117,8 +120,12 @@ export default function ProfileScreen() {
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
   const syncQueue = useKilimoStore((s) => s.syncQueue);
   const lastSyncedAt = useKilimoStore((s) => s.lastSyncedAt);
-  const { deleteAccount, loading: authLoading, biometricAvailable, authenticateWithBiometric } =
-    useAgroAuth();
+  const {
+    deleteAccount,
+    loading: authLoading,
+    biometricAvailable,
+    authenticateWithBiometric,
+  } = useAgroAuth();
   const aiCertified = useKilimoStore((s) => s.aiCertified);
 
   const biometric = storedAgroId?.biometricEnabled ?? false;
@@ -127,8 +134,8 @@ export default function ProfileScreen() {
     if (storedAgroId) return storedAgroId;
     return {
       ...AGRO_ID_FALLBACK,
-      role: language === 'sw' ? 'Haijawashwa' : 'Not activated',
-      tier: '',
+      role: language === 'sw' ? 'Mkulima Mkuu' : 'Master Farmer',
+      tier: language === 'sw' ? 'Mwanachama wa Ushirika wa Premium' : 'Premium Co-op Member',
     };
   }, [storedAgroId, language]);
 

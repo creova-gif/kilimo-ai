@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Alert } from 'react-native';
+import { View, StyleSheet, Alert as _Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import PageScaffold from '../../components/PageScaffold';
 import { Button } from '../../components/ui/Button';
@@ -11,7 +11,7 @@ import { useTheme } from '../../constants/Theme';
 
 export default function BusinessVerification() {
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors: _colors } = useTheme();
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
   const agroId = useKilimoStore((s) => s.agroId);
   const [tin, setTin] = useState('');

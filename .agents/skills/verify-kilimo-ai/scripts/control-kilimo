@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# control-kilimo — Verification harness for Kilimo AI (Expo / React Native / Enterprise ERP)
+# Usage:
+#   .cursor/skills/verify-kilimo-ai/scripts/control-kilimo doctor
+#   .cursor/skills/verify-kilimo-ai/scripts/control-kilimo drive --feature <feature-id> [--artifact-dir <dir>]
+#   .cursor/skills/verify-kilimo-ai/scripts/control-kilimo cleanup [--run-id <id>]
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+SKILL_DIR="$REPO_ROOT/.cursor/skills/verify-kilimo-ai"
+DEFAULT_ARTIFACT_ROOT="$SKILL_DIR/artifacts"
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  doctor)
+    cd "$REPO_ROOT"
+    node_ver="$(node -v 2>/dev/null || echo 'missing')"
+    branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'unknown')"
+    rev="$(git rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
+    jest_ver="$(npx jest --version 2>/dev/null || echo 'missing')"
+
+    if [[ "$node_ver" == "missing" || "$jest_ver" == "missing" ]]; then
+      echo "{\"ok\":false,\"error\":\"missing_runtime\",\"node\":\"$node_ver\",\"jest\":\"$jest_ver\"}"
+      exit 1
+    fi
+
+    echo "{\"ok\":true,\"app\":\"kilimo-ai\",\"surface\":\"react-native-expo-and-enterprise-erp\",\"branch\":\"$branch\",\"revision\":\"$rev\",\"node\":\"$node_ver\",\"jest\":\"$jest_ver\",\"repoRoot\":\"$REPO_ROOT\"}"
+    ;;
+
+  drive)
+    feature=""
+    artifact_dir=""
+    run_id="${KILIMO_VERIFY_RUN_ID:-run_$(date +%s)_$$}"
+
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --feature)
+          feature="$2"
+          shift 2
+          ;;
+        --artifact-dir)
+          artifact_dir="$2"
+          shift 2
+          ;;
+        --run-id)
+          run_id="$2"
+          shift 2
+          ;;
+        *)
+          echo "Unknown argument: $1" >&2
+          exit 2
+          ;;
+      esac
+    done
+
+    if [[ -z "$feature" ]]; then
+      echo "Error: --feature <input-supply|parametric-insurance|enterprise-eudr-lots|enterprise-coop-erp|iot-telemetry-bench|all> is required" >&2
+      exit 2
+    fi
+
+    if [[ -z "$artifact_dir" ]]; then
+      artifact_dir="$DEFAULT_ARTIFACT_ROOT/$feature"
+    fi
+    mkdir -p "$artifact_dir"
+
+    scratch_dir="/tmp/kilimo-verify-$run_id"
+    mkdir -p "$scratch_dir"
+    echo "$$" > "$scratch_dir/driver.pid"
+
+    cd "$REPO_ROOT"
+    export KILIMO_VERIFY_FEATURE="$feature"
+    export KILIMO_VERIFY_ARTIFACT_DIR="$artifact_dir"
+    export KILIMO_VERIFY_SCRATCH_DIR="$scratch_dir"
+    export KILIMO_VERIFY_RUN_ID="$run_id"
+
+    npx jest "$SKILL_DIR/scripts/verifyFeatureHarness.test.tsx" \
+      --runInBand \
+      --no-cache \
+      --json \
+      --outputFile="$artifact_dir/jest-report.json" \
+      > "$artifact_dir/stdout.log" 2> "$artifact_dir/stderr.log"
+
+    echo "{\"ok\":true,\"feature\":\"$feature\",\"runId\":\"$run_id\",\"artifactDir\":\"$artifact_dir\",\"scratchDir\":\"$scratch_dir\"}"
+    ;;
+
+  cleanup)
+    run_id=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --run-id)
+          run_id="$2"
+          shift 2
+          ;;
+        *)
+          shift
+          ;;
+      esac
+    done
+
+    if [[ -n "$run_id" ]]; then
+      target="/tmp/kilimo-verify-$run_id"
+      if [[ -d "$target" ]]; then
+        if [[ -f "$target/expo-web.pid" ]]; then
+          pid="$(cat "$target/expo-web.pid")"
+          if kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null || true
+          fi
+        fi
+        rm -rf "$target"
+      fi
+      echo "{\"ok\":true,\"cleaned\":\"$target\",\"artifactsRetained\":\"$DEFAULT_ARTIFACT_ROOT\"}"
+    else
+      for d in /tmp/kilimo-verify-*; do
+        [[ -d "$d" ]] || continue
+        if [[ -f "$d/expo-web.pid" ]]; then
+          pid="$(cat "$d/expo-web.pid")"
+          if kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null || true
+          fi
+        fi
+        rm -rf "$d"
+      done
+      echo "{\"ok\":true,\"cleaned\":\"/tmp/kilimo-verify-*\",\"artifactsRetained\":\"$DEFAULT_ARTIFACT_ROOT\"}"
+    fi
+    ;;
+
+  *)
+    echo "Usage: control-kilimo <doctor|drive|cleanup> [options]"
+    exit 1
+    ;;
+esac

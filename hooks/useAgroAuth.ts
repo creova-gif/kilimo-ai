@@ -88,25 +88,36 @@ export function useAgroAuth() {
   useEffect(() => {
     async function restoreSession() {
       try {
-        const token = await SecureStore.getItemAsync(SESSION_KEY);
-        if (!token || isAuthenticated) return;
+        if (!supabase || isAuthenticated) return;
 
-        if (supabase) {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser(token);
-          if (user) {
-            // Fetch Agro ID profile from DB
-            const { data: profile } = await supabase
-              .from('agro_profiles')
-              .select('*')
-              .eq('user_id', user.id)
-              .maybeSingle();
+        // The persisted session carries a refresh token and survives
+        // access-token expiry; the SecureStore copy is a Bearer fallback for
+        // function invokes and dies ~1h after OTP verify.
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        let user = session?.user ?? null;
 
-            if (profile) {
-              setAgroId(profile as AgroID);
-            }
-          }
+        if (!user) {
+          // Legacy fallback for sessions cached before persistSession.
+          const token = await SecureStore.getItemAsync(SESSION_KEY);
+          if (!token) return;
+          const { data } = await supabase.auth.getUser(token);
+          user = data.user ?? null;
+        }
+        if (!user) return;
+
+        // Keep the invoke fallback fresh alongside the live session.
+        if (session?.access_token) await cacheAccessToken(session.access_token);
+
+        const { data: profile } = await supabase
+          .from('agro_profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (profile) {
+          setAgroId(profile as AgroID);
         }
       } catch (err) {
         console.warn('[AgroID] Session restore failed:', err);
@@ -138,7 +149,7 @@ export function useAgroAuth() {
         if (!mockAuthAllowed(__DEV__)) {
           throw new Error('Authentication is not configured');
         }
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating phone OTP send for:', phone);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_phone', phone);
         const { Alert } = require('react-native');
@@ -158,21 +169,21 @@ export function useAgroAuth() {
     }
   }, []);
   const signInWithEmail = useCallback(async (email: string) => {
-    if (__DEV__) console.log('[AgroAuth] signInWithEmail starting for:', email);
+    if (__DEV__) console.info('[AgroAuth] signInWithEmail starting for:', email);
     setLoading(true);
     try {
       if (!supabase) {
         if (!mockAuthAllowed(__DEV__)) {
           throw new Error('Authentication is not configured');
         }
-        if (__DEV__) console.log('[AgroAuth MOCK] Simulating email OTP send for:', email);
+        if (__DEV__) console.info('[AgroAuth MOCK] Simulating email OTP send for:', email);
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_email', email);
         const { Alert } = require('react-native');
         Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('email'));
         return { success: true };
       }
-      if (__DEV__) console.log('[AgroAuth] Calling Supabase signInWithOtp for email...');
+      if (__DEV__) console.info('[AgroAuth] Calling Supabase signInWithOtp for email...');
       const { error } = await supabase.auth.signInWithOtp({
         email,
       });
@@ -201,7 +212,7 @@ export function useAgroAuth() {
             throw new Error('Authentication is not configured');
           }
           if (__DEV__)
-            console.log(
+            console.info(
               '[AgroAuth MOCK] Simulating OTP verification for:',
               normalized,
               'token:',
@@ -249,7 +260,7 @@ export function useAgroAuth() {
           .from('agro_profiles')
           .select('*')
           .eq('user_id', data.user.id)
-          .maybeSingle();
+          .single();
 
         if (!profileError && profile) {
           setAgroId(profile as AgroID);

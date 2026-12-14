@@ -27,7 +27,7 @@ export interface YieldForecast {
 /**
  * Heuristic estimate based on current farm vitals and a seasonal adjustment.
  */
-export function forecastYield(vitals: FarmVitals, profile: FarmProfile | null): YieldForecast {
+export function forecastYield(vitals: FarmVitals, _profile: FarmProfile | null): YieldForecast {
   const base = vitals.yieldEstimate;
 
   // Soil health adjustment: <50 penalises, >75 rewards

@@ -39,10 +39,35 @@ export interface AgroID {
 
 export interface SyncQueueItem {
   id: string;
-  type: 'scan_result' | 'task_complete' | 'market_order' | 'irrigation_log' | 'voice_note';
+  type:
+    | 'scan_result'
+    | 'task_complete'
+    | 'market_order'
+    | 'irrigation_log'
+    | 'voice_note'
+    | 'enterprise_delivery'
+    | 'b2c_payout'
+    | 'intake_receipt_notification'
+    | 'soko_sync'
+    | 'coop_member'
+    | 'eudr_lot'
+    | 'approval';
   payload: Record<string, unknown>;
   createdAt: string;
   retries: number;
+  /** ISO timestamp of the last failed attempt — drives retry backoff. */
+  lastAttemptAt?: string;
+  /** Set once the repeated-failure notification has been shown. */
+  failureNotified?: boolean;
+}
+
+export interface FarmVitals {
+  soilHealth: number; // 0–100
+  moisture: number; // 0–100
+  temperature: number; // °C
+  yieldEstimate: number; // tonnes
+  lastUpdated: string;
+  soilPh: number; // 0-14
 }
 
 export const emptyFarmVitals = (): FarmVitals => ({
@@ -53,15 +78,6 @@ export const emptyFarmVitals = (): FarmVitals => ({
   soilPh: 0,
   lastUpdated: new Date(0).toISOString(),
 });
-
-export interface FarmVitals {
-  soilHealth: number; // 0–100
-  moisture: number; // 0–100
-  temperature: number; // °C
-  yieldEstimate: number; // tonnes
-  lastUpdated: string;
-  soilPh: number; // 0-14
-}
 
 export interface Notification {
   id: string;
@@ -110,6 +126,7 @@ export interface FarmProfile {
 
 export type AppLanguage = 'sw' | 'en';
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type FarmerPersona = 'smallholder' | 'commercial' | 'cooperative_clerk';
 
 interface KilimoState {
   // Auth / Identity
@@ -121,6 +138,7 @@ interface KilimoState {
   language: AppLanguage;
   themePreference: ThemePreference;
   farmProfile: FarmProfile | null;
+  farmerPersona: FarmerPersona;
   registeredIds: string[];
 
   // Network / Offline
@@ -171,6 +189,7 @@ interface KilimoState {
   setLanguage: (lang: AppLanguage) => void;
   setThemePreference: (pref: ThemePreference) => void;
   setFarmProfile: (profile: FarmProfile) => void;
+  setFarmerPersona: (persona: FarmerPersona) => void;
   resetOnboarding: () => void;
   addRegisteredId: (id: string) => void;
 
@@ -184,6 +203,10 @@ interface KilimoState {
   enqueueAction: (action: Omit<SyncQueueItem, 'id' | 'createdAt' | 'retries'>) => void;
   dequeueAction: (id: string) => void;
   clearQueue: () => void;
+  /** Records a failed sync attempt: retries +1, stamps lastAttemptAt. */
+  markSyncAttempt: (id: string) => SyncQueueItem | undefined;
+  /** Marks that the repeated-failure notification was surfaced for an item. */
+  flagSyncFailureNotified: (id: string) => void;
 
   // Farm Vitals
   updateFarmVitals: (vitals: Partial<FarmVitals>) => void;
@@ -222,7 +245,7 @@ interface KilimoState {
 
 export const useKilimoStore = create<KilimoState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // ── Initial State ──────────────────────────────────────────
       // Fresh-install defaults — wizard creates real agroId + profile on completion.
       // Existing users hydrate previously-persisted values from AsyncStorage.
@@ -233,6 +256,7 @@ export const useKilimoStore = create<KilimoState>()(
       language: 'sw',
       themePreference: 'system' as ThemePreference,
       farmProfile: null,
+      farmerPersona: 'smallholder' as FarmerPersona,
       registeredIds: ['12345678901234567890', '123456789'],
 
       isOffline: false,
@@ -318,12 +342,14 @@ export const useKilimoStore = create<KilimoState>()(
       setLanguage: (language) => set({ language }),
       setThemePreference: (themePreference) => set({ themePreference }),
       setFarmProfile: (farmProfile) => set({ farmProfile }),
+      setFarmerPersona: (farmerPersona) => set({ farmerPersona }),
       resetOnboarding: () => {
         useFarmDataStore.getState().exitDemoSession();
         set({
           onboardingComplete: false,
           agroId: null,
           farmProfile: null,
+          farmerPersona: 'smallholder',
           isAuthenticated: false,
           isDemoMode: false,
           farmVitals: emptyFarmVitals(),
@@ -362,7 +388,7 @@ export const useKilimoStore = create<KilimoState>()(
             ...state.syncQueue,
             {
               ...action,
-              id: `sync_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `sync_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
               createdAt: new Date().toISOString(),
               retries: 0,
             },
@@ -373,6 +399,22 @@ export const useKilimoStore = create<KilimoState>()(
           syncQueue: state.syncQueue.filter((q) => q.id !== id),
         })),
       clearQueue: () => set({ syncQueue: [] }),
+      markSyncAttempt: (id) => {
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id
+              ? { ...q, retries: q.retries + 1, lastAttemptAt: new Date().toISOString() }
+              : q
+          ),
+        }));
+        return get().syncQueue.find((q) => q.id === id);
+      },
+      flagSyncFailureNotified: (id) =>
+        set((state) => ({
+          syncQueue: state.syncQueue.map((q) =>
+            q.id === id ? { ...q, failureNotified: true } : q
+          ),
+        })),
 
       // ── Farm Vitals Actions ────────────────────────────────────
       updateFarmVitals: (vitals) =>
@@ -492,6 +534,7 @@ export const useKilimoStore = create<KilimoState>()(
         language: state.language,
         themePreference: state.themePreference,
         farmProfile: state.farmProfile,
+        farmerPersona: state.farmerPersona,
         syncQueue: state.syncQueue,
         lastSyncedAt: state.lastSyncedAt,
         farmVitals: state.farmVitals,

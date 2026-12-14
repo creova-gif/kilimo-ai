@@ -25,7 +25,6 @@ import { WifiOff, X } from 'lucide-react-native';
 import { pingActivity } from '../hooks/useIdleTimeout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useKilimoStore } from '../store/useKilimoStore';
-import { useFarmDataStore } from '../store/useFarmDataStore';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
@@ -40,7 +39,6 @@ import { useFarmVitals } from '../hooks/useFarmVitals';
 import { useIdleTimeout } from '../hooks/useIdleTimeout';
 import { initializeOfflineManager } from '../lib/offline';
 import { isIrrigationPilotSegments } from '../lib/irrigation-pilot/domain';
-import { DemoBanner } from '../components/DemoBanner';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -169,9 +167,6 @@ function AppServices() {
   return null;
 }
 
-const arePersistedStoresHydrated = () =>
-  useKilimoStore.persist.hasHydrated() && useFarmDataStore.persist.hasHydrated();
-
 /**
  * OnboardingGate — hydration-aware redirect.
  * Zustand-persist rehydrates asynchronously from AsyncStorage, so the initial
@@ -187,21 +182,14 @@ const arePersistedStoresHydrated = () =>
  * is re-validated before the Stack renders — preventing a blank-screen flicker.
  */
 function usePersistHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(arePersistedStoresHydrated);
+  const [hydrated, setHydrated] = useState(() => useKilimoStore.persist.hasHydrated());
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
   useEffect(() => {
     if (hydrated) return;
-    const finishIfReady = () => {
-      if (arePersistedStoresHydrated()) setHydrated(true);
-    };
-    const unsubKilimo = useKilimoStore.persist.onFinishHydration(finishIfReady);
-    const unsubFarmData = useFarmDataStore.persist.onFinishHydration(finishIfReady);
-    finishIfReady();
-    return () => {
-      unsubKilimo();
-      unsubFarmData();
-    };
+    const unsub = useKilimoStore.persist.onFinishHydration(() => setHydrated(true));
+    if (useKilimoStore.persist.hasHydrated()) setHydrated(true);
+    return unsub;
   }, [hydrated]);
 
   useEffect(() => {
@@ -215,7 +203,7 @@ function usePersistHydrated(): boolean {
       if (
         (prev === 'background' || prev === 'inactive') &&
         nextState === 'active' &&
-        !arePersistedStoresHydrated()
+        !useKilimoStore.persist.hasHydrated()
       ) {
         setHydrated(false);
       }
@@ -264,7 +252,6 @@ function RootLayout() {
     isIrrigationPilotSegments(segments as readonly string[]);
   const colorScheme = useColorScheme();
   const themePreference = useKilimoStore((s) => s.themePreference);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const hydrated = usePersistHydrated();
   const showAuthOverlay = useAuthOverlay(isIrrigationPilot);
 
@@ -298,16 +285,6 @@ function RootLayout() {
     return () => unsubscribe();
   }, [isIrrigationPilot, routeResolved]);
 
-  // Reconcile the two persisted stores after reload/update. This prevents a
-  // demo snapshot from appearing without the global demo banner and restores
-  // the sample collections when an active demo session is rehydrated.
-  useEffect(() => {
-    if (!hydrated || isIrrigationPilot) return;
-    const farmData = useFarmDataStore.getState();
-    if (isDemoMode && !farmData.demoSnapshot) farmData.enterDemoSession();
-    if (!isDemoMode && farmData.demoSnapshot) farmData.exitDemoSession();
-  }, [hydrated, isDemoMode, isIrrigationPilot]);
-
   useEffect(() => {
     if (error) throw error;
   }, [error]);
@@ -340,7 +317,6 @@ function RootLayout() {
           {hydrated && routeResolved && !isIrrigationPilot && <AppServices />}
           <OnboardingGate hydrated={hydrated} disabled={isIrrigationPilot} />
           <View style={{ flex: 1 }} onTouchStart={isIrrigationPilot ? undefined : pingActivity}>
-            {!isIrrigationPilot && <DemoBanner />}
             <Stack>
               <Stack.Screen name="irrigation-pilot" options={{ headerShown: false }} />
               <Stack.Screen name="onboarding" options={{ headerShown: false }} />
@@ -398,6 +374,7 @@ function RootLayout() {
                 options={{ headerShown: false, presentation: 'card' }}
               />
               <Stack.Screen name="farm-twin" options={{ headerShown: false }} />
+              <Stack.Screen name="enterprise" options={{ headerShown: false }} />
               <Stack.Screen name="analytics" options={{ headerShown: false }} />
               <Stack.Screen name="wallet-admin" options={{ headerShown: false }} />
               <Stack.Screen
@@ -443,6 +420,10 @@ function RootLayout() {
               />
               <Stack.Screen
                 name="vra-setup"
+                options={{ headerShown: false, presentation: 'card' }}
+              />
+              <Stack.Screen
+                name="precision/index"
                 options={{ headerShown: false, presentation: 'card' }}
               />
               <Stack.Screen

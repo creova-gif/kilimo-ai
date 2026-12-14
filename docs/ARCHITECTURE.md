@@ -42,19 +42,19 @@ lifecycle state machine · 7. Onboarding flow · 8. Account deletion ·
 | Sankofa chat | ✅ | openai-proxy | same |
 | RAG chat | ✅ | rag-chat | ⚠️ `knowledge_base` corpus is **unseeded** → thin answers |
 | SMS alerts | ✅ | sms-send | ⚠️ confirm `AFRICAS_TALKING_*` secrets set |
-| Scheduled notifications | ✅ | process-notifications | ⚠️ **push delivery is a TODO** (only DB insert); confirm `pg_cron` schedule |
+| Scheduled notifications | ✅ | process-notifications | ✅ Expo Push batching implemented; confirm `pg_cron` schedule |
 | Ledger / finance (offline-first) | ✅ | agro_ledger | — |
 | Account deletion | ✅ | delete-account | — |
 | Business verification | ✅ | submit-verification | no admin review UI (manual via DB) |
 | Weather | ✅ | OpenWeather (client) | requires `EXPO_PUBLIC_OPENWEATHER_API_KEY`; mock fallback |
-| Market prices | ⚠️ | none | **mock/seed data — not live** (`useMarketIntelligence`) |
+| Market prices | ✅ | Soko store + Benchmark | **Labeled as Market Benchmark Sample** (`app/(tabs)/market.tsx`); Soko listings live |
 | Contracts | ✅ | client-only store | **no backend persistence → no cross-device sync** |
 | Crash reporting | ✅ | Sentry | DSN-gated (`EXPO_PUBLIC_SENTRY_DSN`) |
 
-### Launch-relevant gaps (not yet addressed)
-1. **Push not delivered** — `process-notifications` writes `user_notifications` rows but the Expo Push send is a `TODO`. In-app notifications work; device push does not.
-2. **Market prices are mock** — the Market screen renders `SEED_LISTINGS`, not live data. Don't market it as "live prices" until wired.
-3. **RAG corpus empty** — seed `knowledge_base` (agronomy content + embeddings) or RAG answers stay weak.
+### Launch-relevant gaps & progress
+1. **Push notifications wired** — `process-notifications` dispatches Expo Push API batches (max 100/batch) and logs to `user_notifications`.
+2. **Market prices labeled honestly** — Explicit benchmark sample disclaimers prevent user deception; Soko trade engine handles real peer listings.
+3. **RAG corpus script prepared** — `scripts/seed-knowledge.ts` contains comprehensive agronomy entries (CBSD, Coffee CBD & Grading, Maize FAW, Drip Irrigation, Soil pH).
 4. **Config to confirm** — `AFRICAS_TALKING_*` secrets and the `pg_cron` schedule (with `x-cron-secret`), else SMS + scheduled notifications silently no-op.
 
 ### Accepted-for-launch limitations (documented)

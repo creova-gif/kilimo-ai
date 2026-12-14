@@ -10,13 +10,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Keyboard,
+  Keyboard as _Keyboard,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -36,8 +36,8 @@ interface Props {
   embedded?: boolean;
 }
 
-export function OtpAuthFlow({ onSuccess, onSkip, embedded = false }: Props) {
-  const { colors, isDark } = useTheme();
+export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: Props) {
+  const { colors, isDark: _isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
   const isSw = language === 'sw';

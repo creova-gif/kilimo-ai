@@ -9,29 +9,29 @@ import {
   Alert,
   Platform,
   StatusBar,
-  SafeAreaView,
   Modal,
   Dimensions,
   TextInput,
   KeyboardAvoidingView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../components/RemoteImage';
 import {
   ChevronLeft,
   MapPin,
-  Calendar,
+  Calendar as _Calendar,
   QrCode,
   ShieldCheck,
   Download,
   Plus,
   Info,
   Check,
-  Trash2,
+  Trash2 as _Trash2,
   ArrowUpRight,
   ArrowDownLeft,
-  ChevronRight,
+  ChevronRight as _ChevronRight,
   Layers,
-  AlertCircle,
+  AlertCircle as _AlertCircle,
   X,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -42,16 +42,21 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { exportPnlPdf, PnlReport } from '../lib/pdf/pnl';
 import { Gate } from '../lib/access';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import _Animated, { FadeInDown as _FadeInDown } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { Card } from '../components/ui/Card';
-import { computeCreditScore } from '../lib/credit/score';
+import { tryComputeCreditScore } from '../lib/credit/score';
 import { pushLedgerEntry } from '../lib/credit/ledgerSync';
+import { CREDIT_ALLOW_REAL } from '../lib/credit/realDataFlag';
+import { agroIdSharingAllowed, SHARING_PAUSED_COPY } from '../lib/credit/legalHold';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+
+// CRE-179 / CRE-83: QR verification and the "Verified" P&L PDF are off.
+const SHARING_ALLOWED = agroIdSharingAllowed();
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.abs(n));
@@ -68,10 +73,9 @@ const TRACK_RECORDS = [
 
 export default function AgroIdScreen() {
   const router = useRouter();
-  const { colors, isDark, radius } = useTheme();
+  const { colors, isDark, radius: _radius } = useTheme();
   const agroId = useKilimoStore((s) => s.agroId);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const ledger = useFarmDataStore((s) => s.ledger);
   const addLedgerEntry = useFarmDataStore((s) => s.addLedgerEntry);
   const insurance = useFarmDataStore((s) => s.insurance);
@@ -88,7 +92,11 @@ export default function AgroIdScreen() {
   const [entryNote, setEntryNote] = useState('');
   const [savingEntry, setSavingEntry] = useState(false);
 
-  const { income, expense, net } = useMemo(() => {
+  const {
+    income: _income,
+    expense: _expense,
+    net,
+  } = useMemo(() => {
     const inc = ledger.filter((e) => e.amountTZS > 0).reduce((s, e) => s + e.amountTZS, 0);
     const exp = ledger
       .filter((e) => e.amountTZS < 0)
@@ -97,16 +105,22 @@ export default function AgroIdScreen() {
   }, [ledger]);
 
   // Transparent, rule-based credit score derived from the verified ledger.
-  const credit = useMemo(
+  // CRE-179 legal hold: real (non-synthetic) ledger data is never scored
+  // unless CREDIT_ALLOW_REAL (always false on production builds).
+  const creditResult = useMemo(
     () =>
-      computeCreditScore({
+      tryComputeCreditScore({
         ledger,
         nowISO: new Date().toISOString(),
         hasActiveInsurance: insurance.some((p) => p.status === 'active'),
         contractsCompleted: 0,
+        allowRealData: CREDIT_ALLOW_REAL,
       }),
     [ledger, insurance]
   );
+  // No ledger, no score: an empty ledger would only show the 300 floor (and
+  // used to add real insurance status), which is not a meaningful number.
+  const credit = creditResult.status === 'ok' && ledger.length > 0 ? creditResult.score : null;
 
   // Verifiable QR — points at the public verify-agro-id edge function when the
   // backend URL is configured, falling back to the marketing verify page.
@@ -115,14 +129,15 @@ export default function AgroIdScreen() {
     : `https://kilimo.ai/verify/${agroId?.id ?? 'unknown'}`;
 
   async function handleExport() {
-    if (!agroId) return;
+    // CRE-179 / CRE-83: never export a shareable ledger document under the hold.
+    if (!agroId || !SHARING_ALLOWED) return;
     setExporting(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     try {
       const report: PnlReport = {
         agroId,
         seasonLabel: 'Msimu wa Mvua Ndefu 2026',
-        items: ledger.map(({ id, ...rest }) => ({
+        items: ledger.map(({ id: _id, ...rest }) => ({
           date: rest.date,
           category: rest.category,
           description: rest.description,
@@ -161,12 +176,14 @@ export default function AgroIdScreen() {
     // One id shared by the local row and the server row so the two can be
     // reconciled/deduped (the store keeps this id; pushLedgerEntry sends it as
     // client_id).
-    const clientId = `${isDemoMode ? 'demo_ledger' : 'l'}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const clientId = `l_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const entry = {
       date: new Date().toISOString(),
       category: cat,
       description: entryNote.trim() || cat,
       amountTZS: entryType === 'income' ? amt : -amt,
+      // Farmer-typed entry: real data (CRE-179).
+      source: 'self_reported' as const,
     };
 
     setSavingEntry(true);
@@ -175,26 +192,24 @@ export default function AgroIdScreen() {
     // await the sync so the confirmation reflects whether the server has it yet
     // (self-reported entries are not "verified" until a trusted source confirms).
     addLedgerEntry({ ...entry, id: clientId });
-    const sync = await pushLedgerEntry(
-      { id: clientId, ...entry },
-      { demoMode: isDemoMode }
-    );
+    const sync = await pushLedgerEntry({ id: clientId, ...entry });
     setSavingEntry(false);
     resetEntryForm();
     setUpdateModalVisible(false);
     Alert.alert(
       sw ? 'Imehifadhiwa' : 'Saved',
-      isDemoMode
-        ? sw
-          ? 'Muamala wa mfano umehifadhiwa kwenye onyesho hili pekee.'
-          : 'Sample entry saved in this demo only.'
-        : sync.ok
+      sync.ok
         ? sw
           ? 'Muamala umehifadhiwa na kusawazishwa.'
           : 'Entry saved and synced to your ledger.'
-        : sw
-          ? 'Muamala umehifadhiwa kwenye kifaa; itasawazishwa ukiwa mtandaoni.'
-          : 'Entry saved on device; it will sync when you’re online.'
+        : sync.reason === 'legal_hold'
+          ? // CRE-179: real entries stay on the device; don't promise a sync.
+            sw
+            ? 'Muamala umehifadhiwa kwenye kifaa hiki.'
+            : 'Entry saved on this device.'
+          : sw
+            ? 'Muamala umehifadhiwa kwenye kifaa; itasawazishwa ukiwa mtandaoni.'
+            : 'Entry saved on device; it will sync when you’re online.'
     );
   }
 
@@ -337,98 +352,123 @@ export default function AgroIdScreen() {
                   : 'My Farm'}
             </Text>
 
-            {/* Credit Score — transparent, ledger-derived */}
-            <View
-              style={[
-                styles.creditCard,
-                {
-                  backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0D',
-                  borderColor: colors.primary + '33',
-                },
-              ]}
-            >
-              <View style={styles.creditTop}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.creditLabel, { color: colors.textMute }]}>
-                    {sw ? 'ALAMA YA MIKOPO' : 'CREDIT SCORE'}
-                  </Text>
-                  <View style={styles.creditScoreRow}>
-                    <Text style={[styles.creditScoreNum, { color: colors.primary }]}>
-                      {credit.score}
-                    </Text>
-                    <Text style={[styles.creditScoreMax, { color: colors.textMute }]}>/ 850</Text>
-                  </View>
-                </View>
-                <View style={{ alignItems: 'flex-end', gap: 8 }}>
-                  <View style={[styles.creditBandPill, { backgroundColor: colors.primary + '18' }]}>
-                    <ShieldCheck size={11} color={colors.primary} />
-                    <Text style={[styles.creditBandText, { color: colors.primary }]}>
-                      {sw ? credit.bandLabelSw : credit.bandLabel}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => handleInfoPress(sw ? 'Alama ya Mikopo' : 'Credit Score')}
-                    style={styles.infoCircle}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={sw ? 'Maelezo ya alama ya mikopo' : 'About credit score'}
-                  >
-                    <Info size={12} color={colors.primary} />
-                  </TouchableOpacity>
-                </View>
+            {/* Credit Score — transparent, ledger-derived. CRE-179: when the
+                legal hold blocks real data, show a plain unavailable state
+                (no number, band or factor bars). */}
+            {credit === null ? (
+              <View
+                testID="credit-score-unavailable"
+                style={[
+                  styles.creditCard,
+                  {
+                    backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0D',
+                    borderColor: colors.primary + '33',
+                  },
+                ]}
+              >
+                <Text style={[styles.creditLabel, { color: colors.textMute }]}>
+                  {sw ? 'ALAMA YA MIKOPO' : 'CREDIT SCORE'}
+                </Text>
+                <Text style={[styles.factorLabel, { color: colors.text, marginTop: 8 }]}>
+                  {sw
+                    ? 'Alama ya mikopo haipatikani kwa sasa tunapokamilisha usajili wa kisheria.'
+                    : 'Credit score unavailable while we complete regulatory registration.'}
+                </Text>
               </View>
-
-              <View style={[styles.creditTrack, { backgroundColor: colors.border }]}>
-                <View
-                  style={[
-                    styles.creditFill,
-                    {
-                      width: `${Math.round(((credit.score - 300) / 550) * 100)}%`,
-                      backgroundColor: colors.primary,
-                    },
-                  ]}
-                />
-              </View>
-
-              <View style={styles.factorList}>
-                {credit.factors.map((f) => (
-                  <View key={f.key} style={styles.factorRow}>
-                    <View style={{ flex: 1.4 }}>
-                      <Text style={[styles.factorLabel, { color: colors.text }]} numberOfLines={1}>
-                        {sw ? f.labelSw : f.label}
+            ) : (
+              <View
+                style={[
+                  styles.creditCard,
+                  {
+                    backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0D',
+                    borderColor: colors.primary + '33',
+                  },
+                ]}
+              >
+                <View style={styles.creditTop}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.creditLabel, { color: colors.textMute }]}>
+                      {sw ? 'ALAMA YA MIKOPO' : 'CREDIT SCORE'}
+                    </Text>
+                    <View style={styles.creditScoreRow}>
+                      <Text style={[styles.creditScoreNum, { color: colors.primary }]}>
+                        {credit.score}
                       </Text>
-                      <Text
-                        style={[styles.factorDetail, { color: colors.textMute }]}
-                        numberOfLines={1}
-                      >
-                        {sw ? f.detailSw : f.detail}
-                      </Text>
-                    </View>
-                    <View style={[styles.factorBarTrack, { backgroundColor: colors.border }]}>
-                      <View
-                        style={[
-                          styles.factorBarFill,
-                          {
-                            width: `${Math.round((f.score / f.max) * 100)}%`,
-                            backgroundColor: colors.primary,
-                          },
-                        ]}
-                      />
+                      <Text style={[styles.creditScoreMax, { color: colors.textMute }]}>/ 850</Text>
                     </View>
                   </View>
-                ))}
-              </View>
+                  <View style={{ alignItems: 'flex-end', gap: 8 }}>
+                    <View
+                      style={[styles.creditBandPill, { backgroundColor: colors.primary + '18' }]}
+                    >
+                      <ShieldCheck size={11} color={colors.primary} />
+                      <Text style={[styles.creditBandText, { color: colors.primary }]}>
+                        {sw ? credit.bandLabelSw : credit.bandLabel}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => handleInfoPress(sw ? 'Alama ya Mikopo' : 'Credit Score')}
+                      style={styles.infoCircle}
+                      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={sw ? 'Maelezo ya alama ya mikopo' : 'About credit score'}
+                    >
+                      <Info size={12} color={colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
 
-              <Text style={[styles.creditFootnote, { color: colors.textMute }]}>
-                {isDemoMode
-                  ? sw
-                    ? 'MFANO — imehesabiwa kutoka leja ya onyesho. Si alama halisi ya mkopo.'
-                    : 'SAMPLE — computed from the demo ledger. Not a real credit score.'
-                  : sw
+                <View style={[styles.creditTrack, { backgroundColor: colors.border }]}>
+                  <View
+                    style={[
+                      styles.creditFill,
+                      {
+                        width: `${Math.round(((credit.score - 300) / 550) * 100)}%`,
+                        backgroundColor: colors.primary,
+                      },
+                    ]}
+                  />
+                </View>
+
+                <View style={styles.factorList}>
+                  {credit.factors.map((f) => (
+                    <View key={f.key} style={styles.factorRow}>
+                      <View style={{ flex: 1.4 }}>
+                        <Text
+                          style={[styles.factorLabel, { color: colors.text }]}
+                          numberOfLines={1}
+                        >
+                          {sw ? f.labelSw : f.label}
+                        </Text>
+                        <Text
+                          style={[styles.factorDetail, { color: colors.textMute }]}
+                          numberOfLines={1}
+                        >
+                          {sw ? f.detailSw : f.detail}
+                        </Text>
+                      </View>
+                      <View style={[styles.factorBarTrack, { backgroundColor: colors.border }]}>
+                        <View
+                          style={[
+                            styles.factorBarFill,
+                            {
+                              width: `${Math.round((f.score / f.max) * 100)}%`,
+                              backgroundColor: colors.primary,
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                <Text style={[styles.creditFootnote, { color: colors.textMute }]}>
+                  {sw
                     ? 'Imehesabiwa kutoka leja yako iliyothibitishwa. Si ushauri wa kifedha.'
                     : 'Computed from your verified ledger. Not financial advice.'}
-              </Text>
-            </View>
+                </Text>
+              </View>
+            )}
 
             {/* Section 1: Market Conditions — sample data below (see comment
                 on handleInfoPress above); no live market-price backend is
@@ -441,7 +481,11 @@ export default function AgroIdScreen() {
                   {sw ? 'HALI YA SOKO' : 'MARKET CONDITIONS'}
                 </Text>
                 <Text
-                  style={{ fontFamily: 'Inter_700Bold', fontSize: 9, color: colors.textMute + '99' }}
+                  style={{
+                    fontFamily: 'Inter_700Bold',
+                    fontSize: 9,
+                    color: colors.textMute + '99',
+                  }}
                 >
                   {sw ? '· MFANO' : '· SAMPLE'}
                 </Text>
@@ -789,7 +833,11 @@ export default function AgroIdScreen() {
               >
                 <QrCode size={18} color={isDark ? '#FFFFFF' : colors.primary} />
                 <Text style={[styles.downloadText, { color: isDark ? '#FFFFFF' : colors.primary }]}>
-                  Download QR
+                  {SHARING_ALLOWED
+                    ? 'Download QR'
+                    : sw
+                      ? SHARING_PAUSED_COPY.title.sw
+                      : SHARING_PAUSED_COPY.title.en}
                 </Text>
               </TouchableOpacity>
 
@@ -827,38 +875,50 @@ export default function AgroIdScreen() {
               <View style={styles.modalHeader}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  Verified Crop Passport
+                  {SHARING_ALLOWED ? 'Verified Crop Passport' : 'Agro-ID'}
                 </Text>
               </View>
               <Text style={[styles.modalDesc, { color: colors.textMute }]}>
                 ID: {agroId.id} • {agroId.name}
               </Text>
 
-              <View style={styles.modalQrContainer}>
-                <QRCode value={qrPayload} size={160} backgroundColor="#fff" color="#000" />
-              </View>
-
-              <Text style={[styles.modalHint, { color: colors.textMute }]}>
-                Banks, buyers, and agricultural cooperatives scan this code to instantly verify your
-                farm record, certifications, and P&L history.
-              </Text>
-
-              <TouchableOpacity
-                style={[
-                  styles.modalCtaBtn,
-                  { backgroundColor: colors.primary, opacity: exporting ? 0.6 : 1 },
-                ]}
-                onPress={() => {
-                  setQrModalVisible(false);
-                  handleExport();
-                }}
-                disabled={exporting}
-              >
-                <Download size={18} color="#FFFFFF" />
-                <Text style={styles.modalCtaText}>
-                  {exporting ? 'Exporting PDF...' : 'Download Verified PDF'}
+              {/* CRE-179 / CRE-83: no QR, no lender-facing copy, no "Verified"
+                  PDF while the hold is on. */}
+              {!SHARING_ALLOWED ? (
+                <Text
+                  testID="agro-id-sharing-paused"
+                  style={[styles.modalHint, { color: colors.textMute }]}
+                >
+                  {sw ? SHARING_PAUSED_COPY.body.sw : SHARING_PAUSED_COPY.body.en}
                 </Text>
-              </TouchableOpacity>
+              ) : (
+                <>
+                  <View style={styles.modalQrContainer}>
+                    <QRCode value={qrPayload} size={160} backgroundColor="#fff" color="#000" />
+                  </View>
+
+                  <Text style={[styles.modalHint, { color: colors.textMute }]}>
+                    Scanning this code shows the current verification status of this Agro-ID.
+                  </Text>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.modalCtaBtn,
+                      { backgroundColor: colors.primary, opacity: exporting ? 0.6 : 1 },
+                    ]}
+                    onPress={() => {
+                      setQrModalVisible(false);
+                      handleExport();
+                    }}
+                    disabled={exporting}
+                  >
+                    <Download size={18} color="#FFFFFF" />
+                    <Text style={styles.modalCtaText}>
+                      {exporting ? 'Exporting PDF...' : 'Download Verified PDF'}
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              )}
 
               <TouchableOpacity
                 style={styles.modalCloseBtn}
@@ -906,13 +966,7 @@ export default function AgroIdScreen() {
                     {language === 'sw' ? 'Ongeza Muamala' : 'Add Entry'}
                   </Text>
                   <Text style={[styles.addSheetSub, { color: colors.textMute }]}>
-                    {isDemoMode
-                      ? language === 'sw'
-                        ? 'MFANO — leja ya onyesho'
-                        : 'SAMPLE — demo ledger'
-                      : language === 'sw'
-                        ? 'Ledger ya Agro ID yako'
-                        : 'Your verified Agro ID ledger'}
+                    {language === 'sw' ? 'Ledger ya Agro ID yako' : 'Your verified Agro ID ledger'}
                   </Text>
                 </View>
                 <TouchableOpacity

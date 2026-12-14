@@ -6,6 +6,13 @@
 -- output dimension matches the column (vector(768)) — see docs.
 --
 -- NOTE: this seed is advisory, not a substitute for a local extension officer.
+--
+-- Unique index on title makes this seed (and 20261120000100's `on conflict
+-- (title)`) idempotent — required because the table may already contain rows
+-- applied outside migration history.
+
+create unique index if not exists knowledge_base_title_key
+  on public.knowledge_base (title);
 
 insert into public.knowledge_base (title, content, category, region)
 values

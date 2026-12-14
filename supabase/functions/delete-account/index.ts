@@ -40,19 +40,12 @@ function json(req: Request, body: unknown, status = 200) {
   });
 }
 
-// User-owned tables purged before the auth row is removed. [table, owner column].
-// market_listings keys on seller_id and its FK only nulls it on delete, which
-// would leave the deleted user's listings live and orphaned.
-const USER_TABLES: [string, string][] = [
-  ['agro_ledger', 'user_id'],
-  ['agro_profiles', 'user_id'],
-  ['farmer_profiles', 'user_id'],
-  ['market_listings', 'seller_id'],
-  ['tasks', 'user_id'],
-  ['offline_sync_logs', 'user_id'],
-  ['verification_requests', 'user_id'],
-  ['user_notification_preferences', 'user_id'],
-  ['user_notifications', 'user_id'],
+// User-owned tables purged before the auth row is removed.
+const USER_TABLES = [
+  'agro_ledger',
+  'agro_profiles',
+  'user_notification_preferences',
+  'user_notifications',
 ];
 
 serve(async (req) => {
@@ -70,8 +63,8 @@ serve(async (req) => {
     if (!userId) return json(req, { error: 'not_authenticated' }, 401);
 
     // Explicit data purge (cascade also covers this on auth-user deletion).
-    for (const [table, ownerColumn] of USER_TABLES) {
-      const { error } = await admin.from(table).delete().eq(ownerColumn, userId);
+    for (const table of USER_TABLES) {
+      const { error } = await admin.from(table).delete().eq('user_id', userId);
       // A missing table or already-empty result is not fatal; keep going.
       if (error && !/does not exist/i.test(error.message ?? '')) {
         return json(req, { error: `purge_failed:${table}`, detail: error.message }, 500);

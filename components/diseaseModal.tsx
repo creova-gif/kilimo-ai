@@ -6,8 +6,8 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
-  Image,
+  ActivityIndicator as _ActivityIndicator,
+  Image as _Image,
   Dimensions,
   Platform,
   Alert,
@@ -24,10 +24,10 @@ import {
   RefreshCw,
   Sparkles,
   MapPin,
-  ExternalLink,
+  ExternalLink as _ExternalLink,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient as _LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import { WebView } from 'react-native-webview';
@@ -43,7 +43,7 @@ import {
   DiseaseResult,
 } from '../lib/diseaseDetector';
 
-const { width: SW, height: SH } = Dimensions.get('window');
+const { width: _SW, height: _SH } = Dimensions.get('window');
 
 const CROPS_LIST = [
   { key: 'maize', nameSw: 'Mahindi', nameEn: 'Maize' },
@@ -77,7 +77,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
   const [selectedRegion, setSelectedRegion] = useState('Mbeya (Southern Highlands)');
   const [mode, setMode] = useState<'checklist' | 'camera'>('checklist');
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
-  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [_imageUri, setImageUri] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState<DiseaseResult[] | null>(null);
   const [showVideoId, setShowVideoId] = useState<string | null>(null);

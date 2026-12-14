@@ -16,7 +16,6 @@
       "android": {
         "buildType": "apk"
       },
-      "environment": "preview",
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
@@ -29,7 +28,6 @@
       "ios": {
         "resourceClass": "m-medium"
       },
-      "environment": "production",
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }

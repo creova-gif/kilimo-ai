@@ -24,6 +24,8 @@ import {
   Headphones,
   Volume2,
   Wand2,
+  Bug,
+  ChevronRight,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
@@ -35,7 +37,7 @@ import Animated, {
   Easing,
   FadeInDown,
   FadeInUp,
-  interpolate,
+  interpolate as _interpolate,
   withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -51,6 +53,11 @@ import { useTheme } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
+import { askAgriExpert, formatAgriReply } from '../lib/agri-ai';
+import { OfflineVoiceAgronomyModal } from '../components/voice/OfflineVoiceAgronomyModal';
+import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
+
+const voiceModelOrchestrator = new OnDeviceModelOrchestrator();
 
 const { width: SW } = Dimensions.get('window');
 const PRIMARY = '#2E6F40';
@@ -174,7 +181,7 @@ function WaveBar({ index, active }: { index: number; active: boolean }) {
 }
 
 // ─── Idle orb inner shimmer ───────────────────────────────────────────────────
-function OrbShimmer({ colors, isDark }: { colors: any; isDark: boolean }) {
+function OrbShimmer({ colors: _colors, isDark: _isDark }: { colors: any; isDark: boolean }) {
   const rotate = useSharedValue(0);
   useEffect(() => {
     rotate.value = withRepeat(withTiming(1, { duration: 8000, easing: Easing.linear }), -1, false);
@@ -198,7 +205,15 @@ function OrbShimmer({ colors, isDark }: { colors: any; isDark: boolean }) {
 }
 
 // ─── Message bubble ───────────────────────────────────────────────────────────
-function MessageBubble({ m, colors, isDark }: { m: Message; colors: any; isDark: boolean }) {
+function MessageBubble({
+  m,
+  colors,
+  isDark: _isDark,
+}: {
+  m: Message;
+  colors: any;
+  isDark: boolean;
+}) {
   if (m.role === 'user') {
     return (
       <Animated.View entering={FadeInDown.springify().damping(18)} style={S.msgUserRow}>
@@ -326,6 +341,25 @@ export default function AiVoiceScreen() {
   // working in app/(tabs)/ai.tsx, rather than maintaining a second,
   // independent (and fake) implementation of the same feature.
   const [voiceState, setVoiceState] = useState<VoiceState>('IDLE');
+  const [offlineModalVisible, setOfflineModalVisible] = useState(false);
+  const [whisperPackReady, setWhisperPackReady] = useState(false);
+
+  const handleEnableWhisperSwahiliPack = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await voiceModelOrchestrator.downloadOnDemandPack('SW_SPEECH_WHISPER_TINY_INT8');
+    setWhisperPackReady(true);
+    addNotification({
+      title:
+        language === 'sw'
+          ? 'Whisper-Tiny INT8 (Kiswahili) Tayari'
+          : 'Whisper-Tiny INT8 (Swahili) Active',
+      body:
+        language === 'sw'
+          ? 'Kifurushi cha sauti cha Kiswahili (24.5 MB INT8) kimewashwa kwa matumizi ya nje ya mtandao.'
+          : 'On-device Swahili ASR pack (24.5 MB INT8) is now active for offline speech recognition.',
+      type: 'success',
+    });
+  };
   const recording = voiceState === 'LISTENING';
   const processing = voiceState === 'PROCESSING';
   const [messages, setMessages] = useState<Message[]>([]);
@@ -353,9 +387,21 @@ export default function AiVoiceScreen() {
   const askText = async (question: string) => {
     setVoiceState('PROCESSING');
     try {
-      const answer = aiConfigured()
-        ? await aiChat([{ role: 'user', content: question }])
-        : await demoChat(question);
+      let answer: string;
+      if (aiConfigured()) {
+        // Grounded agriculture Q&A via rag-chat; fall back to general chat
+        // only on server/network failure so an agri-backend outage doesn't
+        // take down the voice assistant.
+        try {
+          answer = formatAgriReply(await askAgriExpert(question, { language }), language);
+        } catch (agriErr) {
+          const kind = (agriErr as AIError)?.kind;
+          if (kind === 'unauthorized' || kind === 'not_configured') throw agriErr;
+          answer = await aiChat([{ role: 'user', content: question }]);
+        }
+      } else {
+        answer = await demoChat(question);
+      }
       appendExchange(
         question,
         aiConfigured()
@@ -411,7 +457,8 @@ export default function AiVoiceScreen() {
     } catch {
       addNotification({
         title: 'Sauti AI',
-        body: language === 'sw' ? 'Kipaza sauti hakikuanzishwa.' : 'Could not start the microphone.',
+        body:
+          language === 'sw' ? 'Kipaza sauti hakikuanzishwa.' : 'Could not start the microphone.',
         type: 'warning',
       });
       setVoiceState('IDLE');
@@ -467,7 +514,14 @@ export default function AiVoiceScreen() {
         return;
       }
 
-      const answer = await aiChat([{ role: 'user', content: transcript }]);
+      let answer: string;
+      try {
+        answer = formatAgriReply(await askAgriExpert(transcript, { language }), language);
+      } catch (agriErr) {
+        const kind = (agriErr as AIError)?.kind;
+        if (kind === 'unauthorized' || kind === 'not_configured') throw agriErr;
+        answer = await aiChat([{ role: 'user', content: transcript }]);
+      }
       if (stale()) return;
       appendExchange(transcript, answer);
       setVoiceState('IDLE');
@@ -590,6 +644,73 @@ export default function AiVoiceScreen() {
             </Text>
           </View>
         </Animated.View>
+
+        {/* ── Offline Voice Agronomy Action Pill ── */}
+        <View style={S.offlineBar}>
+          <TouchableOpacity
+            testID="offline-voice-agronomy-btn"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setOfflineModalVisible(true);
+            }}
+            activeOpacity={0.8}
+            style={[
+              S.offlineBtn,
+              {
+                backgroundColor: isDark ? 'rgba(58, 141, 82, 0.14)' : 'rgba(46, 111, 64, 0.08)',
+                borderColor: `${PRIMARY}40`,
+              },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={
+              language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'
+            }
+          >
+            <View style={S.offlineBtnLeft}>
+              <Bug size={14} color={PRIMARY} />
+              <Text style={[S.offlineBtnText, { color: colors.text }]}>
+                {language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'}
+              </Text>
+            </View>
+            <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
+              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
+                {language === 'sw' ? 'Mti wa Maamuzi' : 'Decision Tree'}
+              </Text>
+              <ChevronRight size={12} color={PRIMARY} />
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleEnableWhisperSwahiliPack}
+            activeOpacity={0.8}
+            style={[
+              S.offlineBtn,
+              {
+                marginTop: 8,
+                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(16, 185, 129, 0.06)',
+                borderColor: `${PRIMARY}35`,
+              },
+            ]}
+          >
+            <View style={S.offlineBtnLeft}>
+              <Zap size={14} color={PRIMARY} />
+              <Text style={[S.offlineBtnText, { color: colors.text }]}>
+                {whisperPackReady
+                  ? language === 'sw'
+                    ? 'Whisper-Tiny INT8 Kiswahili ASR (Imewashwa • 24.5 MB)'
+                    : 'Whisper-Tiny INT8 Swahili ASR (Active • 24.5 MB)'
+                  : language === 'sw'
+                    ? 'Washa Whisper-Tiny INT8 (Kiswahili Nje ya Mtandao)'
+                    : 'Enable Whisper-Tiny INT8 (Offline Swahili ASR)'}
+              </Text>
+            </View>
+            <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
+              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
+                {whisperPackReady ? 'INT8 READY' : '24.5 MB'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
 
         {/* ── Transcript ── */}
         <ScrollView
@@ -756,6 +877,11 @@ export default function AiVoiceScreen() {
                   : 'Tap to start speaking'}
           </Text>
         </View>
+
+        <OfflineVoiceAgronomyModal
+          visible={offlineModalVisible}
+          onClose={() => setOfflineModalVisible(false)}
+        />
       </SafeAreaView>
     </View>
   );
@@ -984,5 +1110,39 @@ const S = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 40,
     paddingBottom: 4,
+  },
+  offlineBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  offlineBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  offlineBtnLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  offlineBtnText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+  },
+  offlineBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  offlineBadgeText: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 10,
   },
 });

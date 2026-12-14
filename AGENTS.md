@@ -94,6 +94,24 @@ The following skills are available in `.agents/skills/` (Qoder) and `.github/age
 | `ui-ux-pro-max` | UI/UX design tasks requiring professional-grade output |
 | `caveman` | Ultra-compressed communication mode to reduce token usage |
 | `n8n-architect` | Creating, editing, or troubleshooting n8n workflows |
+| `office-hours` / `gstack-office-hours` | YC Office Hours product strategy, demand reality checks, and design doc creation |
+| `plan-ceo-review` / `gstack-ceo` | Founder-mode scope review, 10-star product ideation, and selective scope expansion |
+| `plan-eng-review` / `gstack-eng-manager` | Staff+ engineering architecture lock, edge cases, failure recovery, data migrations |
+| `design-review` / `gstack-designer` | Polish review, anti-AI-slop visual audit, spacing rhythm, WCAG contrast |
+| `qa` / `gstack-qa` | Autonomous browser testing via `chrome-devtools-mcp` or gstack browse daemon |
+| `review` / `gstack-reviewer` | Pre-landing senior PR review against base branch diffs, regression detection |
+| `guard` / `gstack-security` | Full safety mode: destructive command guardrails and directory freeze boundaries |
+| `ship` / `gstack-ship` | Test suite verification, version bumping, changelog updates, and clean PR shipping |
+| `investigate` / `gstack-investigator` | 4-phase root-cause debugging (no shot-in-the-dark guessing) |
+| `poteto-mode` / `poteto-agent` | pstack rigorous engineering mode (23 playbooks: feature, bug-fix, perf, hillclimb, runtime-forensics, visual-parity, shipping) |
+| `architect` / `statechart` / `blast-radius` | pstack boundary/type design, statechart modeling, and runtime blast-radius verification |
+| `interrogate` / `unslop` / `no-comments` | pstack adversarial multi-model diff verification, anti-slop prose/code cleanup, and `comment-sicko` |
+| `dyl-mode` / `dyl-review` / `build-figma` | dyl-stack root-cause discipline, Principle The Algorithm, terse PR reviews, and Figma-to-UI visual judge |
+| `thermos` / `thermo-nuclear-review` | Thermo-nuclear branch review: deep security/correctness audits, harsh code-quality rubrics, and parallel subagents |
+| `cursor-team-kit` (`verify-this`, `deslop`, `fix-ci`) | Internal Cursor team workflows for compiler checks, CI loops, smoke tests, and PR review canvases |
+| `check-agent-compatibility` / `cli-for-agents` | Repo startup/validation/docs compatibility scanner and agent-ergonomic CLI design patterns |
+| `continual-learning` / `orchestrate` / `advisor` | Transcript-driven `AGENTS.md` memory updates, parallel cloud agent fan-out, and high-stakes model consultation |
+| `add-voice` / `add-dictation` / `add-read-aloud` | Realtime speech-to-speech, dictation, TTS read-aloud, and voice session debugging |
 
 ### External Resources
 

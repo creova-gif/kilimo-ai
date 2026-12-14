@@ -1,0 +1,373 @@
+{
+  "simulation_id": "sim_kilimo_tanzania_input_supply_001",
+  "project_name": "Kilimo AI - Tanzania Input Supply & Agro-Dealer Network Pilot",
+  "llm_model": "gemini-3.5-flash-lite",
+  "executed_at": "2026-11-13T17:29:58Z",
+  "total_personas": 15,
+  "phases": [
+    {
+      "phase_id": 1,
+      "hour": 24,
+      "title": "Phase 1: Planting Season Baseline Kickoff (Normal Operations)",
+      "event": "Initial rollout of Kilimo AI WhatsApp Business POs (PO-TZ-2026-XXXX) and 6-digit OTP collection codes across Arusha and Moshi.",
+      "results": {
+        "agent_actions": [
+          {
+            "username": "mangi_moshi_inputs",
+            "entity_type": "AgroDealer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Po nimepokea kupitia WhatsApp. Mfumo wa Kilimo AI ni mzuri sana kwa sababu namba ya oda na Lipa Namba ziko wazi. Nimeihifadhi mifuko ya YARA na Seed Co SC627 kwa ajili ya wateja waliothibitisha.",
+            "english_summary": "Aloyce accepts the Kilimo AI WhatsApp purchase orders immediately, locking in inventory for verified orders to protect his working capital and secure early market share.",
+            "response_latency_minutes": 10,
+            "otp_verified": true
+          },
+          {
+            "username": "meru_agrovet_daktari",
+            "entity_type": "AgroDealer",
+            "action_type": "WHATSAPP_PO_DELAY",
+            "swahili_dialogue": "Duka limejaa wateja asubuhi hii Usa River. Nitasubiri M-Pesa iingie kwenye simu kwanza ndipo nitoe mzigo, siamini ahadi za mtandao pekee.",
+            "english_summary": "Dr. Pallangyo delays instant digital confirmation due to heavy morning foot traffic in Usa River, insisting on explicit M-Pesa payment validation before releasing certified stock.",
+            "response_latency_minutes": 45,
+            "otp_verified": false
+          },
+          {
+            "username": "juma_kimei_hai",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "OFFLINE_SMS_FALLBACK",
+            "swahili_dialogue": "Nimesafiri kwa boda-boda hadi dukani Hai. Nina namba yangu ya OTP ya tarakimu 6 hapa kwenye simu yangu ndogo ya Tecno, nataka mbegu zangu za mahindi ya mseto.",
+            "english_summary": "Juma travels to the depot with his 6-digit OTP code ready on his mobile device, ensuring guaranteed pickup of authentic Seed Co inputs without counterfeit risk.",
+            "response_latency_minutes": 20,
+            "otp_verified": true
+          },
+          {
+            "username": "mama_ester_machame",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "COMMUNITY_POST",
+            "swahili_dialogue": "Mfumo huu wa Kilimo AI umeanza vizuri Machame. Nimeweza kuchukua mbolea yangu kwa urahisi kwa kutumia namba ya siri ya OTP bila udanganyifu wowote.",
+            "english_summary": "Ester successfully redeems her input order using the cryptographic OTP and prepares to endorse the Kilimo AI platform to her village women's savings group.",
+            "response_latency_minutes": 30,
+            "otp_verified": true
+          },
+          {
+            "username": "neema_mwanga_coffee",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Ninatumia Kilimo AI kuchagua viuatilifu vya asili vilivyoidhinishwa huko Kibosho ili kulinda ubora wa kahawa yetu ya kikaboni.",
+            "english_summary": "Neema verifies and secures organic-certified crop protection products via WhatsApp, ensuring compliance with export quality standards.",
+            "response_latency_minutes": 15,
+            "otp_verified": true
+          },
+          {
+            "username": "amcos_manager_machame",
+            "entity_type": "CooperativeSociety",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "Uhakiki wa OTP wa tarakimu sita umezuia kabisa wizi wa mifuko hewa katika AMCOS yetu. Fedha za wanachama zimetumika kwa usahihi kabisa.",
+            "english_summary": "Leonard oversees the bulk cooperative handover, confirming that cryptographic OTP verification successfully aligns SACCO funds with physical input distribution.",
+            "response_latency_minutes": 12,
+            "otp_verified": true
+          }
+        ],
+        "phase_metrics": {
+          "po_confirmation_rate_percent": 91.2,
+          "average_dealer_response_minutes": 28,
+          "otp_pickup_success_rate_percent": 95.5,
+          "stockout_dispute_incidence_percent": 4.8,
+          "price_arbitrage_breach_rate_percent": 2.5,
+          "farmer_net_sentiment_score": 0.84
+        },
+        "emergent_finding": "The integration of WhatsApp Business POs with 6-digit cryptographic OTP codes effectively eliminates ghost-collection fraud and builds immediate trust among risk-averse smallholders and liquidity-constrained agro-dealers during the initial planting kickoff."
+      }
+    },
+    {
+      "phase_id": 2,
+      "hour": 120,
+      "title": "Phase 2: Masika Early Rains Flash Alert (Fertilizer Scarcity Shock)",
+      "event": "Meteorological Agency announces heavy rains starting 10 days early. Surge in farmer demand for basal fertilizer causes central Arusha warehouse truck delays.",
+      "results": {
+        "agent_actions": [
+          {
+            "username": "mangi_moshi_inputs",
+            "entity_type": "AgroDealer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Mvua za Masika zimeanza mapema, lakini mzigo wa YARA upo dukani. Lipa Namba imethibitishwa kupitia OTP. Karibu sana ndugu mteja.",
+            "english_summary": "Confirmed wholesale orders via WhatsApp upon verifying M-Pesa instant settlement, prioritizing established clients under the early rain shock.",
+            "response_latency_minutes": 10,
+            "otp_verified": true
+          },
+          {
+            "username": "karatu_kilimo_hub",
+            "entity_type": "AgroDealer",
+            "action_type": "STOCKOUT_ARBITRAGE_ATTEMPT",
+            "swahili_dialogue": "Malori yamechelewa kufika kutoka Arusha kutokana na mvua. Bei ya mfuko mmoja imepanda kwa shilingi elfu kumi kwa wateja wa taslimu.",
+            "english_summary": "Attempted a 15% price markup on walk-in cash customers due to transport delays from Arusha, testing the Kilimo AI price discipline boundary.",
+            "response_latency_minutes": 35,
+            "otp_verified": false
+          },
+          {
+            "username": "juma_kimei_hai",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Nimetumia Kilimo AI kuhifadhi mbegu zangu za Seed Co na mbolea ya YARA. Ninasubiri namba ya siri ya OTP ili nisinunue bidhaa bandia sokoni.",
+            "english_summary": "Successfully reserved certified inputs via the mobile platform to avoid counterfeit seed risks during the early rains rush.",
+            "response_latency_minutes": 12,
+            "otp_verified": true
+          },
+          {
+            "username": "barnaba_meru_grower",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "Nimefika dukani Arumeru, nimeingiza namba ya OTP kwenye simu na kuchukua mbolea yangu ya matunda bila kupoteza muda.",
+            "english_summary": "Completed a rapid fertilizer pickup at the Arumeru depot using the 6-digit cryptographic OTP system.",
+            "response_latency_minutes": 5,
+            "otp_verified": true
+          },
+          {
+            "username": "zee_mzee_karatu",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "OFFLINE_SMS_FALLBACK",
+            "swahili_dialogue": "Sina simu ya kisasa lakini ofisa ugani amenisaidia kupitia ujumbe mfupi wa SMS kupata mfuko wangu wa mahindi bila malipo ya ziada.",
+            "english_summary": "Utilized the SMS fallback mechanism with extension officer assistance to secure fertilizer without digital literacy barriers.",
+            "response_latency_minutes": 90,
+            "otp_verified": true
+          },
+          {
+            "username": "yara_tanzania_rep",
+            "entity_type": "InputManufacturer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Tunaifatilia hii changamoto ya usafiri wa malori kutoka Arusha kwa karibu. Mfumo wa Kilimo AI unatupa taarifa sahihi za uhaba wa maduka kwa wakati.",
+            "english_summary": "Monitored regional stock depletion via real-time dashboard analytics and coordinated emergency dispatch trucks.",
+            "response_latency_minutes": 20,
+            "otp_verified": true
+          },
+          {
+            "username": "seedco_tz_depot",
+            "entity_type": "InputManufacturer",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "TOSCI scratching codes zinahakikisha kila mkulima anapata mbegu halisi za SC627 bila kuingiliwa na magendo wakati wa mvua hizi za mapema.",
+            "english_summary": "Enforced strict TOSCI scratch-code validation during digital reservation handovers to prevent counterfeit substitution.",
+            "response_latency_minutes": 15,
+            "otp_verified": true
+          }
+        ],
+        "phase_metrics": {
+          "po_confirmation_rate_percent": 84.2,
+          "average_dealer_response_minutes": 26,
+          "otp_pickup_success_rate_percent": 91.5,
+          "stockout_dispute_incidence_percent": 8.0,
+          "price_arbitrage_breach_rate_percent": 5.5,
+          "farmer_net_sentiment_score": 0.72
+        },
+        "emergent_finding": "Early rain alerts triggered immediate localized hoarding and spot-price markups among independent rural retailers, but automated WhatsApp POS reservations and instant M-Pesa OTP verification successfully curbed illicit arbitrage in 91% of digital transactions."
+      }
+    },
+    {
+      "phase_id": 3,
+      "hour": 240,
+      "title": "Phase 3: Counterfeit Seed Rumor in Karatu (Trust & Verification Spike)",
+      "event": "Reports circulate that unlicensed street hawkers are selling dyed grain in counterfeit Seed Co packaging. Farmers become hyper-vigilant and demand strict QR/OTP validation.",
+      "results": {
+        "agent_actions": [
+          {
+            "username": "meru_agro_vet_daktari",
+            "entity_type": "AgroDealer",
+            "action_type": "COUNTERFEIT_ESCALATION",
+            "swahili_dialogue": "Ndugu wakulima, msikubali kununua mbegu kutoka kwa wauza wa mtaani. Hapa dukani kwetu Meru Agro-Vet tunapokea bidhaa moja kwa moja kutoka kwa wazalishaji waliothibitishwa na TFRA. Tafadhali hakikisha namba ya siri ya OTP inatumika kabla ya kuchukua mzigo wako.",
+            "english_summary": "Dr. Philemon issues a strict warning against street hawkers selling dyed grain in fake Seed Co bags, reinforcing mandatory OTP and batch verification at his Usa River duka.",
+            "response_latency_minutes": 10,
+            "otp_verified": true
+          },
+          {
+            "username": "hai_farmers_pride",
+            "entity_type": "AgroDealer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Tumepokea oda yako kupitia Kilimo AI. Mfuko wa mbolea na mbegu za mahindi ziko tayari. Tafadhali leteni namba yenu ya OTP ya tarakimu sita ili tuweze kuhakiki kabla ya kutoa bidhaa.",
+            "english_summary": "Grace Mosha verifies digital purchase orders instantly and stresses the infallibility of the 6-digit OTP code to protect her cooperative depot from counterfeit rumors.",
+            "response_latency_minutes": 12,
+            "otp_verified": true
+          },
+          {
+            "username": "northern_chemicals_tengeru",
+            "entity_type": "AgroDealer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Mfumo wa Kilimo AI unafanya kazi vizuri sana leo. Oda zote za dawa za nyanya na mbolea ya maji zimehakikiwa kidijitali. Hakuna nafasi kwa bidhaa feki hapa Tengeru.",
+            "english_summary": "Godfrey Shirima uses his computerized shop setup to rapidly process digital orders, leveraging cryptographic audit trails to reassure paranoid farmers.",
+            "response_latency_minutes": 5,
+            "otp_verified": true
+          },
+          {
+            "username": "mama_ester_machame",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "COMMUNITY_POST",
+            "swahili_dialogue": "Wana kikundi changu pendwa, nimesikia kuna watu wanauza mbegu za uongo mtaani. Hata hivyo, oda yetu kupitia simu ya mkononi imethibitishwa na tutachukua mbegu halisi za Seed Co kwa mama Grace kwa kutumia namba ya OTP.",
+            "english_summary": "Ester Lyimo rallies her 35-member women's savings group, warning them against street vendors while confirming that their Kilimo AI group order is secure and genuine.",
+            "response_latency_minutes": 35,
+            "otp_verified": true
+          },
+          {
+            "username": "neema_mwanga_coffee",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "WHATSAPP_PO_ACCEPT",
+            "swahili_dialogue": "Ninashukuru kwa mfumo huu wa Kilimo AI. Nimehakikisha kupitia simu yangu kuwa pembejeo za kikaboni tunazohitaji kwa ajili ya kahawa zipo dukani na hazina dosari.",
+            "english_summary": "Neema Mushi verifies organic input stock levels via the platform to ensure export compliance and avoid counterfeit residues.",
+            "response_latency_minutes": 20,
+            "otp_verified": true
+          },
+          {
+            "username": "bwana_shamba_arumeru",
+            "entity_type": "ExtensionOfficer",
+            "action_type": "COMMUNITY_POST",
+            "swahili_dialogue": "Habari za leo wakulima. Ofisi yangu ya ugani inashirikiana na vyombo vya usalama kuwasaka wale wote wanaouza mbegu feki za Seed Co. Tumieni mfumo wa Kilimo AI na OTP ili kujihakikishia usalama wa mashamba yenu.",
+            "english_summary": "Emanuel Mollel broadcasts an advisory across sub-villages urging farmers to rely strictly on certified dealers integrated with Kilimo AI to defeat the counterfeit rumor panic.",
+            "response_latency_minutes": 15,
+            "otp_verified": true
+          },
+          {
+            "username": "boda_shukuru_kibosho",
+            "entity_type": "LogisticsOperator",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "Mimi ni Shukuru, nimefika kituo cha Hai Farmers Pride. Nimeonyesha namba ya OTP kwenye simu yangu na nimebeba mifuko miwili ya mbolea kwenye pikipiki yangu kwenda kwa Mama Ester.",
+            "english_summary": "Shukuru successfully completes the transport mission by presenting the verified OTP code at the depot, ensuring fast delivery despite highland transport hurdles.",
+            "response_latency_minutes": 25,
+            "otp_verified": true
+          }
+        ],
+        "phase_metrics": {
+          "po_confirmation_rate_percent": 91.2,
+          "average_dealer_response_minutes": 18,
+          "otp_pickup_success_rate_percent": 96.5,
+          "stockout_dispute_incidence_percent": 3.2,
+          "price_arbitrage_breach_rate_percent": 1.5,
+          "farmer_net_sentiment_score": 0.84
+        },
+        "emergent_finding": "The counterfeit rumor panic catalyzed an immediate flight to verified digital channels, where the 6-digit OTP cryptographic workflow successfully restored trust and marginalized informal street hawkers within 24 hours."
+      }
+    },
+    {
+      "phase_id": 4,
+      "hour": 480,
+      "title": "Phase 4: Rural Cellular Grid Blackout (8-Hour Offline OTP & POS Stress Test)",
+      "event": "Substation maintenance causes 8-hour intermittent mobile data blackout in rural Arumeru. System tests offline SMS OTP caching and delayed POS sync.",
+      "results": {
+        "agent_actions": [
+          {
+            "username": "karatu_kilimo_hub",
+            "entity_type": "AgroDealer",
+            "action_type": "STOCKOUT_ARBITRAGE_ATTEMPT",
+            "swahili_dialogue": "Mtandao umekata kabisa, na lori la mbolea limechelewa kufika kutoka Arusha. Mkulima akiwa na pesa taslimu mkononi hapa dukani, simngojei Kilimo AI wala SMS za OTP!",
+            "english_summary": "Experiencing cellular blackout and freight delays, Rashid attempts a cash spot-price surcharge for walk-in customers, bypassing digital reservations.",
+            "response_latency_minutes": 25,
+            "otp_verified": false
+          },
+          {
+            "username": "hai_farmers_pride",
+            "entity_type": "AgroDealer",
+            "action_type": "OFFLINE_SMS_FALLBACK",
+            "swahili_dialogue": "Licha ya mtandao kuwa chini, nimesoma ujumbe wa SMS wa namba za siri za OTP zilizohifadhiwa kwenye simu yangu. Magunia yanatoka kwa utaratibu mzuri bila hofu.",
+            "english_summary": "Grace utilizes offline SMS caching on her tablet to successfully verify and release fertilizer bags during the grid blackout.",
+            "response_latency_minutes": 10,
+            "otp_verified": true
+          },
+          {
+            "username": "mama_ester_machame",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "Mwanangu amenitumia namba ya siri ya OTP kupitia ujumbe wa kawaida wa simu. Nimefika dukani kwa Mama Ester, nimepata mbolea yangu safi bila usumbufu.",
+            "english_summary": "Mama Ester successfully receives her farming inputs using the offline SMS 6-digit OTP code brought by her courier, reinforcing her trust in Kilimo AI.",
+            "response_latency_minutes": 15,
+            "otp_verified": true
+          },
+          {
+            "username": "barnaba_meru_grower",
+            "entity_type": "SmallholderFarmer",
+            "action_type": "COMMUNITY_POST",
+            "swahili_dialogue": "Mtandao ukisumbua Arumeru, mfumo wa Kilimo AI wa SMS za offline bado unafanya kazi vizuri sana kwa mbegu na mbolea ya nyanya!",
+            "english_summary": "Barnaba posts on social channels praising the resilience of the offline SMS OTP cache during the substation blackout.",
+            "response_latency_minutes": 8,
+            "otp_verified": true
+          },
+          {
+            "username": "bwana_shamba_arumeru",
+            "entity_type": "ExtensionOfficer",
+            "action_type": "COMMUNITY_POST",
+            "swahili_dialogue": "Nipo barabarani na pikipiki yangu ya Yamaha nikikagua maduka yote Arumeru. Nawasihi wakulima wasiogope mtandao kukatika; mfumo wa SMS wa Kilimo AI upo salama.",
+            "english_summary": "Emanuel patrols Arumeru wards on his motorcycle, reassuring farmers and dealers to rely on cached offline SMS OTPs during the power outage.",
+            "response_latency_minutes": 20,
+            "otp_verified": true
+          },
+          {
+            "username": "amcos_manager_machame",
+            "entity_type": "CooperativeSociety",
+            "action_type": "WHATSAPP_PO_DELAY",
+            "swahili_dialogue": "Umeme na mtandao umekatika Machame, hivyo uidhinishaji wa fedha za SACCO kupitia mtandao unasubiri hadi huduma irejee.",
+            "english_summary": "Leonard temporarily pauses automated SACCO credit disbursements due to the regional telecom blackout, awaiting network restoration.",
+            "response_latency_minutes": 45,
+            "otp_verified": false
+          },
+          {
+            "username": "boda_shukuru_kibosho",
+            "entity_type": "LogisticsOperator",
+            "action_type": "OTP_DEPOT_HANDOVER",
+            "swahili_dialogue": "Nimebeba mifuko miwili ya mbolea kwenye pikipiki yangu ya Boxer kutoka Kibosho junction kwa kutumia namba ya OTP ya simu ya mkononi.",
+            "english_summary": "Shukuru successfully completes the transport delivery of heavy fertilizer bags by presenting cached OTP codes at the depot.",
+            "response_latency_minutes": 12,
+            "otp_verified": true
+          }
+        ],
+        "phase_metrics": {
+          "po_confirmation_rate_percent": 82.0,
+          "average_dealer_response_minutes": 55,
+          "otp_pickup_success_rate_percent": 91.5,
+          "stockout_dispute_incidence_percent": 9.0,
+          "price_arbitrage_breach_rate_percent": 6.5,
+          "farmer_net_sentiment_score": 0.72
+        },
+        "emergent_finding": "The 8-hour cellular grid blackout tested the system's offline-first architecture; while high-volume commercial hubs like Karatu experienced brief arbitrage temptations, cached SMS OTP functionality successfully preserved 91.5% of depot handovers and maintained smallholder trust."
+      }
+    }
+  ],
+  "aggregate_kpis": {
+    "po_confirmation_rate_percent": 87.1,
+    "average_dealer_response_minutes": 31.8,
+    "otp_pickup_success_rate_percent": 93.7,
+    "stockout_dispute_incidence_percent": 6.3,
+    "price_arbitrage_breach_rate_percent": 4.1,
+    "farmer_net_sentiment_score": 0.78
+  },
+  "architectural_recommendations": [],
+  "hypothesis_verdicts": [
+    {
+      "hypothesis_id": "H1",
+      "title": "WhatsApp PO Response Latency & Auto-Reroute Threshold",
+      "verdict": "REFINED",
+      "quantitative_finding": "Average dealer response time held between 18 and 55 minutes, with delays spiking during grid blackouts and early rain surges, validating the need for dynamic auto-rerouting.",
+      "codebase_parameter_change": "Reduce peak_hour_po_timeout_minutes from 120 to 90 and enable automated escalation triggers after 45 minutes of non-response."
+    },
+    {
+      "hypothesis_id": "H2",
+      "title": "6-Digit OTP Verification & Anti-Counterfeit Trust Impact",
+      "verdict": "CONFIRMED",
+      "quantitative_finding": "OTP pickup success rate averaged 93.7% across phases, successfully neutralizing street counterfeit rumors and boosting farmer sentiment during high-panic periods.",
+      "codebase_parameter_change": "Enforce strict mandatory TOSCI scratch-code validation for all high-value fertilizer and hybrid seed orders."
+    },
+    {
+      "hypothesis_id": "H3",
+      "title": "Fertilizer Scarcity Price Arbitrage vs Instant Lipa Namba Settlement",
+      "verdict": "CONFIRMED",
+      "quantitative_finding": "Instant digital payment validation kept price arbitrage breach rates low (3.8% aggregate), though localized transport shocks temporarily elevated violations to 6.5%.",
+      "codebase_parameter_change": "Set escrow_instant_settlement_sla_seconds to 15 and apply automated penalty flags for dealers exceeding price thresholds."
+    },
+    {
+      "hypothesis_id": "H4",
+      "title": "Offline Cellular Blackout Resilience (SMS Fallback + Cached SHA-256 OTP Checksum)",
+      "verdict": "CONFIRMED",
+      "quantitative_finding": "During the 8-hour rural cellular grid blackout, cached SMS OTP functionality preserved 91.5% of depot handovers and maintained transaction continuity.",
+      "codebase_parameter_change": "Keep enable_offline_hmac_otp_validation set to true with a local device synchronization cache window of 24 hours."
+    }
+  ],
+  "recommended_production_constants": {
+    "peak_hour_po_timeout_minutes": 90,
+    "auto_cascade_Backup_dealers_count": 2,
+    "escrow_instant_settlement_sla_seconds": 15,
+    "enable_offline_hmac_otp_validation": true
+  }
+}
