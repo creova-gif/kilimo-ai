@@ -49,7 +49,7 @@
     "expo-crypto": "~15.0.9",
     "expo-device": "~8.0.8",
     "expo-document-picker": "~14.0.8",
-    "expo-file-system": "~19.0.22",
+    "expo-file-system": "~59.0.0",
     "expo-font": "~14.0.8",
     "expo-haptics": "~15.0.7",
     "expo-image": "~3.0.8",
