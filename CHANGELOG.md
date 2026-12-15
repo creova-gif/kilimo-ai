@@ -2,6 +2,24 @@
 
 All notable, verified engineering changes to **Kilimo AI** (`creova-solutions/kilimo-ai`) are documented in this file.
 
+## [0.5.0] - 2026-11-28 (Branch: `enterprise-erp-dev`, merged to `dev` via PR #115)
+
+### Security
+- **`mobile-money-payout` org-membership authorization:** `dispatch`, `status`, and `list` actions now resolve the organization (`organizationId`, or `coopId` -> `organizations.id`/`.code`) and require active membership, mirroring the `b2c_payments` RLS policy. Closes three authorization holes: live dispatch without an org check, full IDOR over payout records (MSISDNs, names, amounts), and PII leakage via the idempotent-return path. Unresolvable live orgs fail closed with `ORG_UNRESOLVED`; `SIMULATED` mode stays open for demo orgs.
+- **`submit-verification` verified-status protection:** re-submitting a KYC document no longer downgrades a `verified` profile back to `pending`.
+- **Session restore resilience:** `restoreSession` now prefers refresh-token-backed `auth.getSession()` over the cached ~1h access JWT, so cold starts no longer silently lose the Agro ID after token expiry.
+
+### Fixed
+- **Notifications pipeline (was dead since day one):** `useNotifications` queried a non-existent `notifications` table and read `n.content` (actual column is `body`); both the history fetch and realtime channel are now wired to `user_notifications`.
+- **`process-notifications` one-shot bug:** the `.is('last_insight_sent_at', null)` selector meant each user received exactly one notification ever; now selects on 24h staleness.
+- **Anti-fabrication sweep:** removed a forged mobile-money `SUCCESS` webhook in `app/upgrade.tsx` (generated a fake `MPESA-*` ref, wrote a ledger entry, and granted the tier with no money moved — now honestly deferred outside demo mode); removed `Math.random()`-generated farm sensor vitals from production (demo-mode gated); removed a hardcoded identical credit score shown for every cooperative member; stopped pre-filling fabricated bank deposit references; removed fabricated TARI citations and false `LIVE`/`AI ENGINE` badges from LLM fallbacks.
+- **Unbounded queries bounded:** `useTasks` (500), `fetchLedger` (1000), enterprise dashboard lists capped at 50 with honest `+N more` counts; wallet-admin transactions/payout requests and enterprise soil telemetry retention capped at 1000.
+
+### Added
+- **Realtime publication migration (`20261124000000_realtime_publication`):** adds `user_notifications` and `market_listings` to the `supabase_realtime` publication (previously implicit dashboard state).
+- **Offline/stale-data disclosures:** bilingual amber banners on the ERP dashboard and market screen when `isOffline`, including live queued-sync counts.
+- **Dependency hygiene:** `npm audit` reports 0 vulnerabilities on this branch (CVE overrides for `decode-uri-component` and `image-size`).
+
 ## [0.4.0] - 2026-11-22 (Branch: `enterprise-erp-dev` / `product/enterprise-erp`)
 
 ### Added
