@@ -1,4 +1,6 @@
-import crypto from 'crypto';
+import { hmac } from '@noble/hashes/hmac.js';
+import { sha256 } from '@noble/hashes/sha256.js';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 
 /**
  * Kilimo AI Non-Custodial Escrow & Banking Settlement Orchestrator
@@ -126,7 +128,7 @@ export function serializeDepositPayload(
  * Used for testing, mock callbacks, and webhook verification.
  */
 export function generatePawaPaySignature(payload: string, secretKey: string): string {
-  return crypto.createHmac('sha256', secretKey).update(payload).digest('hex');
+  return bytesToHex(hmac(sha256, utf8ToBytes(secretKey), utf8ToBytes(payload)));
 }
 
 /**
@@ -144,16 +146,20 @@ export function verifyPawaPayWebhookSignature(
 
   try {
     const cleanSig = signature.startsWith('sha256=') ? signature.slice(7) : signature;
-    const computedHmac = crypto.createHmac('sha256', secretKey).update(payload).digest('hex');
+    const computedHmac = bytesToHex(hmac(sha256, utf8ToBytes(secretKey), utf8ToBytes(payload)));
 
-    const sigBuf = Buffer.from(cleanSig.toLowerCase(), 'hex');
-    const compBuf = Buffer.from(computedHmac.toLowerCase(), 'hex');
+    const sigBytes = hexToBytes(cleanSig.toLowerCase());
+    const compBytes = hexToBytes(computedHmac.toLowerCase());
 
-    if (sigBuf.length !== compBuf.length) {
+    if (sigBytes.length !== compBytes.length) {
       return false;
     }
 
-    return crypto.timingSafeEqual(sigBuf, compBuf);
+    let diff = 0;
+    for (let i = 0; i < sigBytes.length; i++) {
+      diff |= sigBytes[i] ^ compBytes[i];
+    }
+    return diff === 0;
   } catch {
     return false;
   }
