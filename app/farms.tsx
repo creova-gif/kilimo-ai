@@ -1,14 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Platform } from 'react-native';
 import {
   Plus,
   MapPin,
@@ -17,21 +8,26 @@ import {
   CloudRain,
   Package,
   Users,
-  ChevronRight,
   CheckCircle2,
   AlertCircle,
   TrendingUp,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
 import { useTheme } from '../constants/Theme';
 import { useFarmOpsStore } from '../store/useFarmOpsStore';
 import type { CropCycle, Farm, Plot } from '../lib/farm/types';
 
-const CROP_OPTIONS = ['Maize', 'Beans', 'Coffee', 'Tea', 'Horticulture', 'Rice', 'Sorghum', 'Other'];
-const CYCLE_STATUSES = ['planned', 'growing', 'harvested', 'failed', 'fallow'] as const;
-
+const CROP_OPTIONS = [
+  'Maize',
+  'Beans',
+  'Coffee',
+  'Tea',
+  'Horticulture',
+  'Rice',
+  'Sorghum',
+  'Other',
+];
 const statusColor = (status: CropCycle['status'], colors: any) =>
   status === 'growing'
     ? colors.primary
@@ -42,14 +38,27 @@ const statusColor = (status: CropCycle['status'], colors: any) =>
         : colors.textMute;
 
 export default function FarmsScreen() {
-  const { colors, isDark } = useTheme();
-  const router = useRouter();
+  const { colors } = useTheme();
   const {
-    farms, plots, cropCycles, harvests, inputs, observations, labor,
-    cycleOutcomes, seasonOutcomes,
-    hydrated, lastSyncAt, syncError,
-    addFarm, addPlot, addCropCycle, addHarvest, addInput, addObservation, addLabor,
-    updateCropCycleStatus, hydrate,
+    farms,
+    plots,
+    cropCycles,
+    harvests,
+    inputs,
+    observations,
+    cycleOutcomes,
+    seasonOutcomes,
+    hydrated,
+    syncError,
+    addFarm,
+    addPlot,
+    addCropCycle,
+    addHarvest,
+    addInput,
+    addObservation,
+    addLabor,
+    updateCropCycleStatus,
+    hydrate,
   } = useFarmOpsStore();
 
   const [showFarmForm, setShowFarmForm] = useState(false);
@@ -75,11 +84,14 @@ export default function FarmsScreen() {
   const [laborTask, setLaborTask] = useState('');
   const [laborHours, setLaborHours] = useState('');
 
-  const stats = useMemo(() => ({
-    activeCycles: cropCycles.filter((c) => c.status === 'growing').length,
-    totalArea: plots.reduce((sum, p) => sum + (p.area_ha ?? 0), 0),
-    totalYield: harvests.reduce((sum, h) => sum + h.yield_kg, 0),
-  }), [cropCycles, plots, harvests]);
+  const stats = useMemo(
+    () => ({
+      activeCycles: cropCycles.filter((c) => c.status === 'growing').length,
+      totalArea: plots.reduce((sum, p) => sum + (p.area_ha ?? 0), 0),
+      totalYield: harvests.reduce((sum, h) => sum + h.yield_kg, 0),
+    }),
+    [cropCycles, plots, harvests]
+  );
 
   const plotsByFarm = useMemo(() => {
     const map = new Map<string, Plot[]>();
@@ -108,29 +120,36 @@ export default function FarmsScreen() {
     if (!farmName.trim()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     addFarm({ name: farmName.trim(), region: farmRegion.trim() || null, country: 'KE' });
-    setFarmName(''); setFarmRegion(''); setShowFarmForm(false);
+    setFarmName('');
+    setFarmRegion('');
+    setShowFarmForm(false);
   };
 
   const submitPlot = () => {
     if (!plotTarget || !plotName.trim()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     addPlot({
-      farm_id: plotTarget, name: plotName.trim(),
+      farm_id: plotTarget,
+      name: plotName.trim(),
       area_ha: plotArea ? Number(plotArea) : null,
     });
-    setPlotName(''); setPlotArea(''); setPlotTarget(null);
+    setPlotName('');
+    setPlotArea('');
+    setPlotTarget(null);
   };
 
   const submitCycle = () => {
     if (!cycleTarget) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     addCropCycle({
-      plot_id: cycleTarget, crop: cycleCrop,
+      plot_id: cycleTarget,
+      crop: cycleCrop,
       season_label: cycleSeason.trim() || null,
       planting_date: new Date().toISOString().slice(0, 10),
       status: 'growing',
     });
-    setCycleSeason(''); setCycleTarget(null);
+    setCycleSeason('');
+    setCycleTarget(null);
   };
 
   const submitHarvest = () => {
@@ -138,13 +157,15 @@ export default function FarmsScreen() {
     if (!harvestTarget || !kg || kg <= 0) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     addHarvest({ crop_cycle_id: harvestTarget, harvested_at: harvestDate, yield_kg: kg });
-    setHarvestKg(''); setHarvestTarget(null);
+    setHarvestKg('');
+    setHarvestTarget(null);
   };
 
   const submitInput = () => {
     if (!inputTarget || !inputProduct.trim()) return;
     addInput({
-      crop_cycle_id: inputTarget, input_type: 'fertilizer',
+      crop_cycle_id: inputTarget,
+      input_type: 'fertilizer',
       product_name: inputProduct.trim(),
       quantity: inputQty ? Number(inputQty) : null,
       unit: 'kg',
@@ -152,20 +173,24 @@ export default function FarmsScreen() {
       currency: 'KES',
       applied_at: new Date().toISOString(),
     });
-    setInputProduct(''); setInputQty(''); setInputCost(''); setInputTarget(null);
+    setInputProduct('');
+    setInputQty('');
+    setInputCost('');
+    setInputTarget(null);
   };
 
   const submitObservation = () => {
     if (!obsTarget || !obsNotes.trim()) return;
-    const plot = plotById.get(obsTarget);
     const cycle = cropCycles.find((c) => c.plot_id === obsTarget);
     addObservation({
       plot_id: obsTarget,
       crop_cycle_id: cycle?.id ?? null,
       observed_at: new Date().toISOString(),
-      kind: obsKind, notes: obsNotes.trim(),
+      kind: obsKind,
+      notes: obsNotes.trim(),
     });
-    setObsNotes(''); setObsTarget(null);
+    setObsNotes('');
+    setObsTarget(null);
   };
 
   const submitLabor = () => {
@@ -173,13 +198,15 @@ export default function FarmsScreen() {
     const farm = farmById.get(laborTarget);
     addLabor({
       farm_id: laborTarget,
-      plot_id: farm ? plotsByFarm.get(laborTarget)?.[0]?.id ?? null : null,
+      plot_id: farm ? (plotsByFarm.get(laborTarget)?.[0]?.id ?? null) : null,
       task: laborTask.trim(),
       hours: laborHours ? Number(laborHours) : null,
       currency: 'KES',
       worked_on: new Date().toISOString().slice(0, 10),
     });
-    setLaborTask(''); setLaborHours(''); setLaborTarget(null);
+    setLaborTask('');
+    setLaborHours('');
+    setLaborTarget(null);
   };
 
   const input = {
@@ -223,7 +250,8 @@ export default function FarmsScreen() {
           <View style={styles.statItem}>
             <Package size={13} color={colors.textMute} />
             <Text style={[styles.statText, { color: colors.textMute }]}>
-              {cycleInputs.length} inputs{totalCost > 0 ? ` · KES ${totalCost.toLocaleString()}` : ''}
+              {cycleInputs.length} inputs
+              {totalCost > 0 ? ` · KES ${totalCost.toLocaleString()}` : ''}
             </Text>
           </View>
           <View style={styles.statItem}>
@@ -244,7 +272,8 @@ export default function FarmsScreen() {
             <View style={styles.statItem}>
               <TrendingUp size={13} color={colors.primary} />
               <Text style={[styles.statText, { color: colors.text }]}>
-                {outcome.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha
+                {outcome.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })}{' '}
+                kg/ha
               </Text>
             </View>
           )}
@@ -252,7 +281,9 @@ export default function FarmsScreen() {
             <View style={styles.statItem}>
               <Package size={13} color={colors.textMute} />
               <Text style={[styles.statText, { color: colors.textMute }]}>
-                KES {outcome.input_cost_per_kg.toLocaleString(undefined, { maximumFractionDigits: 0 })}/kg in
+                KES{' '}
+                {outcome.input_cost_per_kg.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                /kg in
               </Text>
             </View>
           )}
@@ -301,12 +332,32 @@ export default function FarmsScreen() {
 
         {inputTarget === cycle.id && (
           <View style={styles.inlineForm}>
-            <TextInput style={input} placeholder="Product (e.g. CAN 17:17)" value={inputProduct} onChangeText={setInputProduct} />
+            <TextInput
+              style={input}
+              placeholder="Product (e.g. CAN 17:17)"
+              value={inputProduct}
+              onChangeText={setInputProduct}
+            />
             <View style={styles.inlineRow}>
-              <TextInput style={[input, { flex: 1 }]} placeholder="Qty kg" value={inputQty} onChangeText={setInputQty} keyboardType="numeric" />
-              <TextInput style={[input, { flex: 1 }]} placeholder="Cost KES" value={inputCost} onChangeText={setInputCost} keyboardType="numeric" />
+              <TextInput
+                style={[input, { flex: 1 }]}
+                placeholder="Qty kg"
+                value={inputQty}
+                onChangeText={setInputQty}
+                keyboardType="numeric"
+              />
+              <TextInput
+                style={[input, { flex: 1 }]}
+                placeholder="Cost KES"
+                value={inputCost}
+                onChangeText={setInputCost}
+                keyboardType="numeric"
+              />
             </View>
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitInput}>
+            <TouchableOpacity
+              style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+              onPress={submitInput}
+            >
               <Text style={styles.primaryBtnText}>Save input</Text>
             </TouchableOpacity>
           </View>
@@ -321,12 +372,23 @@ export default function FarmsScreen() {
                   style={[styles.chip, obsKind === k && { backgroundColor: colors.primary }]}
                   onPress={() => setObsKind(k)}
                 >
-                  <Text style={[styles.chipText, { color: obsKind === k ? '#fff' : colors.text }]}>{k}</Text>
+                  <Text style={[styles.chipText, { color: obsKind === k ? '#fff' : colors.text }]}>
+                    {k}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <TextInput style={input} placeholder="What did you see?" value={obsNotes} onChangeText={setObsNotes} multiline />
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitObservation}>
+            <TextInput
+              style={input}
+              placeholder="What did you see?"
+              value={obsNotes}
+              onChangeText={setObsNotes}
+              multiline
+            />
+            <TouchableOpacity
+              style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+              onPress={submitObservation}
+            >
               <Text style={styles.primaryBtnText}>Save observation</Text>
             </TouchableOpacity>
           </View>
@@ -335,10 +397,24 @@ export default function FarmsScreen() {
         {harvestTarget === cycle.id && (
           <View style={styles.inlineForm}>
             <View style={styles.inlineRow}>
-              <TextInput style={[input, { flex: 1 }]} placeholder="Yield (kg)" value={harvestKg} onChangeText={setHarvestKg} keyboardType="numeric" />
-              <TextInput style={[input, { flex: 1 }]} placeholder="Date YYYY-MM-DD" value={harvestDate} onChangeText={setHarvestDate} />
+              <TextInput
+                style={[input, { flex: 1 }]}
+                placeholder="Yield (kg)"
+                value={harvestKg}
+                onChangeText={setHarvestKg}
+                keyboardType="numeric"
+              />
+              <TextInput
+                style={[input, { flex: 1 }]}
+                placeholder="Date YYYY-MM-DD"
+                value={harvestDate}
+                onChangeText={setHarvestDate}
+              />
             </View>
-            <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitHarvest}>
+            <TouchableOpacity
+              style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+              onPress={submitHarvest}
+            >
               <Text style={styles.primaryBtnText}>Record harvest</Text>
             </TouchableOpacity>
           </View>
@@ -353,7 +429,12 @@ export default function FarmsScreen() {
       subtitle="My farms & seasons"
       badge={hydrated ? (syncError ? 'LOCAL' : 'SYNCED') : '…'}
       headerRight={
-        <TouchableOpacity onPress={() => { void hydrate(); }} accessibilityLabel="Refresh">
+        <TouchableOpacity
+          onPress={() => {
+            void hydrate();
+          }}
+          accessibilityLabel="Refresh"
+        >
           <CloudRain size={20} color={colors.textMute} />
         </TouchableOpacity>
       }
@@ -389,9 +470,22 @@ export default function FarmsScreen() {
 
       {showFarmForm && (
         <GlassCard style={styles.formCard}>
-          <TextInput style={input} placeholder="Farm name (e.g. Kiamaina)" value={farmName} onChangeText={setFarmName} />
-          <TextInput style={input} placeholder="Region (e.g. Nyeri)" value={farmRegion} onChangeText={setFarmRegion} />
-          <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitFarm}>
+          <TextInput
+            style={input}
+            placeholder="Farm name (e.g. Kiamaina)"
+            value={farmName}
+            onChangeText={setFarmName}
+          />
+          <TextInput
+            style={input}
+            placeholder="Region (e.g. Nyeri)"
+            value={farmRegion}
+            onChangeText={setFarmRegion}
+          />
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+            onPress={submitFarm}
+          >
             <Text style={styles.primaryBtnText}>Create farm</Text>
           </TouchableOpacity>
         </GlassCard>
@@ -416,7 +510,9 @@ export default function FarmsScreen() {
                   <Text style={[styles.farmName, { color: colors.text }]}>{farm.name}</Text>
                   <Text style={[styles.farmMeta, { color: colors.textMute }]}>
                     {farm.region ?? farm.country}
-                    {farmPlots.length > 0 ? ` · ${farmPlots.reduce((s, p) => s + (p.area_ha ?? 0), 0).toFixed(1)} ha` : ''}
+                    {farmPlots.length > 0
+                      ? ` · ${farmPlots.reduce((s, p) => s + (p.area_ha ?? 0), 0).toFixed(1)} ha`
+                      : ''}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -430,14 +526,22 @@ export default function FarmsScreen() {
 
               {farmSeasons.length > 0 && (
                 <View style={[styles.seasonStrip, { borderColor: colors.border }]}>
-                  <Text style={[styles.seasonStripTitle, { color: colors.textMute }]}>Season outcomes</Text>
+                  <Text style={[styles.seasonStripTitle, { color: colors.textMute }]}>
+                    Season outcomes
+                  </Text>
                   {farmSeasons.map((s) => (
                     <View key={s.season_label} style={styles.seasonRow}>
-                      <Text style={[styles.seasonLabel, { color: colors.text }]}>{s.season_label}</Text>
+                      <Text style={[styles.seasonLabel, { color: colors.text }]}>
+                        {s.season_label}
+                      </Text>
                       <Text style={[styles.seasonMeta, { color: colors.textMute }]}>
                         {s.cycles} cycles{s.crops > 1 ? ` · ${s.crops} crops` : ''}
-                        {s.total_yield_kg > 0 ? ` · ${Math.round(s.total_yield_kg).toLocaleString()} kg` : ''}
-                        {s.yield_kg_per_ha != null ? ` · ${s.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha` : ''}
+                        {s.total_yield_kg > 0
+                          ? ` · ${Math.round(s.total_yield_kg).toLocaleString()} kg`
+                          : ''}
+                        {s.yield_kg_per_ha != null
+                          ? ` · ${s.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha`
+                          : ''}
                       </Text>
                     </View>
                   ))}
@@ -446,9 +550,23 @@ export default function FarmsScreen() {
 
               {laborTarget === farm.id && (
                 <View style={styles.inlineForm}>
-                  <TextInput style={input} placeholder="Task (e.g. Weeding)" value={laborTask} onChangeText={setLaborTask} />
-                  <TextInput style={input} placeholder="Hours" value={laborHours} onChangeText={setLaborHours} keyboardType="numeric" />
-                  <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitLabor}>
+                  <TextInput
+                    style={input}
+                    placeholder="Task (e.g. Weeding)"
+                    value={laborTask}
+                    onChangeText={setLaborTask}
+                  />
+                  <TextInput
+                    style={input}
+                    placeholder="Hours"
+                    value={laborHours}
+                    onChangeText={setLaborHours}
+                    keyboardType="numeric"
+                  />
+                  <TouchableOpacity
+                    style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                    onPress={submitLabor}
+                  >
                     <Text style={styles.primaryBtnText}>Log labor</Text>
                   </TouchableOpacity>
                 </View>
@@ -471,7 +589,10 @@ export default function FarmsScreen() {
                         onPress={() => setCycleTarget(cycleTarget === plot.id ? null : plot.id)}
                       >
                         <Plus size={13} color={colors.primary} />
-                        <Text style={[styles.actionBtnText, { color: colors.primary }]}> Cycle</Text>
+                        <Text style={[styles.actionBtnText, { color: colors.primary }]}>
+                          {' '}
+                          Cycle
+                        </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -481,15 +602,33 @@ export default function FarmsScreen() {
                           {CROP_OPTIONS.map((c) => (
                             <TouchableOpacity
                               key={c}
-                              style={[styles.chip, cycleCrop === c && { backgroundColor: colors.primary }]}
+                              style={[
+                                styles.chip,
+                                cycleCrop === c && { backgroundColor: colors.primary },
+                              ]}
                               onPress={() => setCycleCrop(c)}
                             >
-                              <Text style={[styles.chipText, { color: cycleCrop === c ? '#fff' : colors.text }]}>{c}</Text>
+                              <Text
+                                style={[
+                                  styles.chipText,
+                                  { color: cycleCrop === c ? '#fff' : colors.text },
+                                ]}
+                              >
+                                {c}
+                              </Text>
                             </TouchableOpacity>
                           ))}
                         </View>
-                        <TextInput style={input} placeholder="Season (e.g. 2026 Long Rains)" value={cycleSeason} onChangeText={setCycleSeason} />
-                        <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitCycle}>
+                        <TextInput
+                          style={input}
+                          placeholder="Season (e.g. 2026 Long Rains)"
+                          value={cycleSeason}
+                          onChangeText={setCycleSeason}
+                        />
+                        <TouchableOpacity
+                          style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                          onPress={submitCycle}
+                        >
                           <Text style={styles.primaryBtnText}>Start season</Text>
                         </TouchableOpacity>
                       </View>
@@ -512,9 +651,23 @@ export default function FarmsScreen() {
 
               {plotTarget === farm.id && (
                 <View style={styles.inlineForm}>
-                  <TextInput style={input} placeholder="Plot name (e.g. River block)" value={plotName} onChangeText={setPlotName} />
-                  <TextInput style={input} placeholder="Area (hectares)" value={plotArea} onChangeText={setPlotArea} keyboardType="numeric" />
-                  <TouchableOpacity style={[styles.primaryBtn, { backgroundColor: colors.primary }]} onPress={submitPlot}>
+                  <TextInput
+                    style={input}
+                    placeholder="Plot name (e.g. River block)"
+                    value={plotName}
+                    onChangeText={setPlotName}
+                  />
+                  <TextInput
+                    style={input}
+                    placeholder="Area (hectares)"
+                    value={plotArea}
+                    onChangeText={setPlotArea}
+                    keyboardType="numeric"
+                  />
+                  <TouchableOpacity
+                    style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                    onPress={submitPlot}
+                  >
                     <Text style={styles.primaryBtnText}>Save plot</Text>
                   </TouchableOpacity>
                 </View>
@@ -533,7 +686,10 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 18, fontWeight: '700' },
   statLabel: { fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
   syncNote: {
-    borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 12,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 12,
     borderStyle: 'dashed',
   },
   syncNoteText: { fontSize: 12, textAlign: 'center' },
@@ -543,10 +699,24 @@ const styles = StyleSheet.create({
   farmName: { fontSize: 17, fontWeight: '700' },
   farmMeta: { fontSize: 12, marginTop: 2 },
   seasonStrip: {
-    borderWidth: 1, borderRadius: 10, padding: 10, marginTop: 4, gap: 6,
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 4,
+    gap: 6,
   },
-  seasonStripTitle: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
-  seasonRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  seasonStripTitle: {
+    fontSize: 10,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  seasonRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   seasonLabel: { fontSize: 12, fontWeight: '600', flexShrink: 0 },
   seasonMeta: { fontSize: 11, flexShrink: 1, textAlign: 'right' },
   plotBlock: { borderTopWidth: 1, paddingTop: 10, marginTop: 6, gap: 8 },
@@ -564,26 +734,43 @@ const styles = StyleSheet.create({
   statText: { fontSize: 11 },
   cycleActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   actionBtnText: { fontSize: 12, fontWeight: '600' },
   inlineForm: { gap: 8, marginTop: 4 },
   inlineRow: { flexDirection: 'row', gap: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
-    borderWidth: 1, borderColor: 'transparent',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   chipText: { fontSize: 11, fontWeight: '600' },
   primaryBtn: {
-    borderRadius: 10, paddingVertical: 10, alignItems: 'center', marginTop: 2,
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginTop: 2,
   },
   primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   addPlotBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, borderWidth: 1, borderStyle: 'dashed', borderRadius: 10,
-    paddingVertical: 10, marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 10,
+    paddingVertical: 10,
+    marginTop: 8,
   },
   addPlotText: { fontSize: 13, fontWeight: '600' },
 });

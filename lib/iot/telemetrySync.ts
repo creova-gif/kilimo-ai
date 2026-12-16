@@ -23,7 +23,13 @@ export type IotDevice = {
   model: string | null;
   device_eui: string | null;
   ingest_key: string;
-  kind: 'soil_sensor' | 'weather_station' | 'flow_meter' | 'livestock_tracker' | 'sprayer_controller' | 'other';
+  kind:
+    | 'soil_sensor'
+    | 'weather_station'
+    | 'flow_meter'
+    | 'livestock_tracker'
+    | 'sprayer_controller'
+    | 'other';
   status: 'active' | 'maintenance' | 'retired';
   last_seen_at: string | null;
   created_at: string;
@@ -126,7 +132,10 @@ export async function sendTelemetry(input: {
 }
 
 /** Latest readings for a device (or all owned devices), newest first. */
-export async function hydrateTelemetry(deviceId?: string, limit = 100): Promise<TelemetryReading[] | null> {
+export async function hydrateTelemetry(
+  deviceId?: string,
+  limit = 100
+): Promise<TelemetryReading[] | null> {
   if (!supabase) return null;
   let q = supabase
     .from('device_telemetry')

@@ -12,22 +12,40 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
-  Farm, Plot, CropCycle, InputApplication, FieldObservation,
-  LaborRecord, HarvestRecord, EquipmentAsset, WeatherSnapshot,
+  Farm,
+  Plot,
+  CropCycle,
+  InputApplication,
+  FieldObservation,
+  LaborRecord,
+  HarvestRecord,
+  EquipmentAsset,
+  WeatherSnapshot,
 } from '../lib/farm/types';
 import type { CycleOutcome, SeasonOutcome } from '../lib/farm/farmSync';
 import {
-  hydrateFarmOps, pushFarm, pushPlot, pushCropCycle, pushInputApplication,
-  pushObservation, pushLaborRecord, pushHarvestRecord, pushEquipment,
+  hydrateFarmOps,
+  pushFarm,
+  pushPlot,
+  pushCropCycle,
+  pushInputApplication,
+  pushObservation,
+  pushLaborRecord,
+  pushHarvestRecord,
+  pushEquipment,
   type SyncResult,
 } from '../lib/farm/farmSync';
 import type {
-  NewFarm, NewPlot, NewCropCycle, NewInputApplication,
-  NewFieldObservation, NewLaborRecord, NewHarvestRecord,
+  NewFarm,
+  NewPlot,
+  NewCropCycle,
+  NewInputApplication,
+  NewFieldObservation,
+  NewLaborRecord,
+  NewHarvestRecord,
 } from '../lib/farm/types';
 
 const nowIso = () => new Date().toISOString();
-const today = () => nowIso().slice(0, 10);
 
 interface FarmOpsState {
   farms: Farm[];
@@ -53,7 +71,12 @@ interface FarmOpsState {
   addObservation: (input: NewFieldObservation) => FieldObservation;
   addLabor: (input: NewLaborRecord) => LaborRecord;
   addHarvest: (input: NewHarvestRecord) => HarvestRecord;
-  addEquipment: (input: { name: string; kind: EquipmentAsset['kind']; serial_number?: string | null; notes?: string | null }) => EquipmentAsset;
+  addEquipment: (input: {
+    name: string;
+    kind: EquipmentAsset['kind'];
+    serial_number?: string | null;
+    notes?: string | null;
+  }) => EquipmentAsset;
   updateCropCycleStatus: (id: string, status: CropCycle['status']) => void;
   /** Tests / account switching. */
   reset: () => void;

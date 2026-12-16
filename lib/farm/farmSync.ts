@@ -12,10 +12,22 @@
 
 import { supabase } from '../supabase';
 import type {
-  Farm, Plot, CropCycle, InputApplication, FieldObservation,
-  LaborRecord, HarvestRecord, EquipmentAsset, WeatherSnapshot,
-  NewFarm, NewPlot, NewCropCycle, NewInputApplication,
-  NewFieldObservation, NewLaborRecord, NewHarvestRecord,
+  Farm,
+  Plot,
+  CropCycle,
+  InputApplication,
+  FieldObservation,
+  LaborRecord,
+  HarvestRecord,
+  EquipmentAsset,
+  WeatherSnapshot,
+  NewFarm,
+  NewPlot,
+  NewCropCycle,
+  NewInputApplication,
+  NewFieldObservation,
+  NewLaborRecord,
+  NewHarvestRecord,
 } from './types';
 
 export type SyncResult = { ok: boolean; error?: string };
@@ -95,7 +107,9 @@ export async function pushCropCycle(input: NewCropCycle & { id?: string }): Prom
   return { ok, error };
 }
 
-export async function pushInputApplication(input: NewInputApplication & { id?: string }): Promise<SyncResult> {
+export async function pushInputApplication(
+  input: NewInputApplication & { id?: string }
+): Promise<SyncResult> {
   const owner = await currentUserId();
   if (!owner) return { ok: false, error: 'not_authenticated' };
   const { ok, error } = await insertRow<InputApplication>('input_applications', {
@@ -115,7 +129,9 @@ export async function pushInputApplication(input: NewInputApplication & { id?: s
   return { ok, error };
 }
 
-export async function pushObservation(input: NewFieldObservation & { id?: string }): Promise<SyncResult> {
+export async function pushObservation(
+  input: NewFieldObservation & { id?: string }
+): Promise<SyncResult> {
   const owner = await currentUserId();
   if (!owner) return { ok: false, error: 'not_authenticated' };
   const { ok, error } = await insertRow<FieldObservation>('field_observations', {
@@ -134,7 +150,9 @@ export async function pushObservation(input: NewFieldObservation & { id?: string
   return { ok, error };
 }
 
-export async function pushLaborRecord(input: NewLaborRecord & { id?: string }): Promise<SyncResult> {
+export async function pushLaborRecord(
+  input: NewLaborRecord & { id?: string }
+): Promise<SyncResult> {
   const owner = await currentUserId();
   if (!owner) return { ok: false, error: 'not_authenticated' };
   const { ok, error } = await insertRow<LaborRecord>('labor_records', {
@@ -154,7 +172,9 @@ export async function pushLaborRecord(input: NewLaborRecord & { id?: string }): 
   return { ok, error };
 }
 
-export async function pushHarvestRecord(input: NewHarvestRecord & { id?: string }): Promise<SyncResult> {
+export async function pushHarvestRecord(
+  input: NewHarvestRecord & { id?: string }
+): Promise<SyncResult> {
   const owner = await currentUserId();
   if (!owner) return { ok: false, error: 'not_authenticated' };
   const { ok, error } = await insertRow<HarvestRecord>('harvest_records', {
@@ -174,8 +194,12 @@ export async function pushHarvestRecord(input: NewHarvestRecord & { id?: string 
 }
 
 export async function pushEquipment(input: {
-  id?: string; name: string; kind: EquipmentAsset['kind'];
-  serial_number?: string | null; status?: EquipmentAsset['status']; notes?: string | null;
+  id?: string;
+  name: string;
+  kind: EquipmentAsset['kind'];
+  serial_number?: string | null;
+  status?: EquipmentAsset['status'];
+  notes?: string | null;
 }): Promise<SyncResult> {
   const owner = await currentUserId();
   if (!owner) return { ok: false, error: 'not_authenticated' };
@@ -255,21 +279,57 @@ export async function hydrateFarmOps(limit = 500): Promise<FarmOpsBundle | null>
     await Promise.all([
       supabase.from('farms').select('*').order('created_at', { ascending: false }).limit(limit),
       supabase.from('plots').select('*').order('created_at', { ascending: false }).limit(limit),
-      supabase.from('crop_cycles').select('*').order('created_at', { ascending: false }).limit(limit),
-      supabase.from('input_applications').select('*').order('created_at', { ascending: false }).limit(limit),
-      supabase.from('field_observations').select('*').order('observed_at', { ascending: false }).limit(limit),
-      supabase.from('labor_records').select('*').order('worked_on', { ascending: false }).limit(limit),
-      supabase.from('harvest_records').select('*').order('harvested_at', { ascending: false }).limit(limit),
-      supabase.from('equipment_assets').select('*').order('created_at', { ascending: false }).limit(limit),
-      supabase.from('weather_snapshots').select('*').order('recorded_on', { ascending: false }).limit(limit),
+      supabase
+        .from('crop_cycles')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('input_applications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('field_observations')
+        .select('*')
+        .order('observed_at', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('labor_records')
+        .select('*')
+        .order('worked_on', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('harvest_records')
+        .select('*')
+        .order('harvested_at', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('equipment_assets')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limit),
+      supabase
+        .from('weather_snapshots')
+        .select('*')
+        .order('recorded_on', { ascending: false })
+        .limit(limit),
       supabase.from('crop_cycle_outcomes').select('*').limit(limit),
       supabase.from('farm_season_outcomes').select('*').limit(limit),
     ]);
 
   const firstError =
-    farms.error ?? plots.error ?? cycles.error ?? inputs.error ??
-    obs.error ?? labor.error ?? harvests.error ?? equip.error ?? weather.error ??
-    cycOut.error ?? seasOut.error;
+    farms.error ??
+    plots.error ??
+    cycles.error ??
+    inputs.error ??
+    obs.error ??
+    labor.error ??
+    harvests.error ??
+    equip.error ??
+    weather.error ??
+    cycOut.error ??
+    seasOut.error;
   if (firstError) return null;
 
   return {

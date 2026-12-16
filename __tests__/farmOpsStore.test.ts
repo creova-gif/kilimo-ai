@@ -29,7 +29,9 @@ beforeEach(() => {
 describe('useFarmOpsStore', () => {
   it('adds a farm locally even when the backend is unreachable', () => {
     const farm = useFarmOpsStore.getState().addFarm({
-      name: 'Kiamaina Farm', region: 'Nyeri', country: 'KE',
+      name: 'Kiamaina Farm',
+      region: 'Nyeri',
+      country: 'KE',
     });
     expect(farm.id).toBeTruthy();
     expect(useFarmOpsStore.getState().farms).toHaveLength(1);
@@ -38,13 +40,20 @@ describe('useFarmOpsStore', () => {
   it('chains plot -> crop cycle -> harvest and closes the seasonal loop', () => {
     const s = useFarmOpsStore.getState();
     const farm = s.addFarm({ name: 'F', country: 'KE' });
-    const plot = useFarmOpsStore.getState().addPlot({ farm_id: farm.id, name: 'Upper field', area_ha: 1.2 });
+    const plot = useFarmOpsStore
+      .getState()
+      .addPlot({ farm_id: farm.id, name: 'Upper field', area_ha: 1.2 });
     const cycle = useFarmOpsStore.getState().addCropCycle({
-      plot_id: plot.id, crop: 'Maize', season_label: '2026 Long Rains', status: 'growing',
+      plot_id: plot.id,
+      crop: 'Maize',
+      season_label: '2026 Long Rains',
+      status: 'growing',
     });
 
     useFarmOpsStore.getState().addHarvest({
-      crop_cycle_id: cycle.id, harvested_at: '2026-08-14', yield_kg: 2400,
+      crop_cycle_id: cycle.id,
+      harvested_at: '2026-08-14',
+      yield_kg: 2400,
     });
 
     const state = useFarmOpsStore.getState();

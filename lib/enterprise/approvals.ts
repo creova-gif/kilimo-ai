@@ -373,12 +373,19 @@ export async function processApprovalSyncItem(payload: { approvalId: string }): 
  * rows update matching local ids so decisions propagate.
  */
 export async function hydrateApprovals(): Promise<number> {
-  if (!supabase) return 0;
+  // Every early return still marks the store hydrated — otherwise screens that
+  // gate on `hydrated` (e.g. the approvals list) spin on "Loading…" forever for
+  // demo orgs, missing clients, or unresolved org UUIDs.
+  const done = () => {
+    useApprovalsStore.setState({ hydrated: true });
+    return 0;
+  };
+  if (!supabase) return done();
   const ent = useEnterpriseStore.getState();
   const activeOrg = ent.organizations.find((o) => o.id === ent.activeOrgId);
-  if (!activeOrg) return 0;
+  if (!activeOrg) return done();
   const orgUuid = await resolveOrgUuid(activeOrg.id);
-  if (!orgUuid) return 0;
+  if (!orgUuid) return done();
 
   const { data, error } = await supabase
     .from('approvals')
