@@ -28,6 +28,7 @@ import {
   WaybillPayload,
   SignedWaybill,
 } from '../lib/crypto/waybillSigner';
+import { COLORS } from '../constants/colors';
 import { AgroIdPassportCard } from '../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../components/waybill/WaybillVerificationModal';
 
@@ -141,14 +142,14 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
     it('returns appropriate tier badge metadata in Swahili and English', () => {
       const tierAAASw = getTierBadgeInfo('AAA', 'sw');
       expect(tierAAASw.label).toContain('Tier AAA');
-      expect(tierAAASw.color).toBe('#22d15a');
+      expect(tierAAASw.color).toBe(COLORS.brandPrimary);
 
       const tierAEn = getTierBadgeInfo('A', 'en');
       expect(tierAEn.label).toBe('Tier A · Strong');
 
       const tierDEn = getTierBadgeInfo('D', 'en');
       expect(tierDEn.label).toBe('Tier D · Restricted');
-      expect(tierDEn.color).toBe('#ef4444');
+      expect(tierDEn.color).toBe(COLORS.red[500]);
     });
   });
 

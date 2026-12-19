@@ -20,7 +20,7 @@ import {
   Save,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import PageScaffold, { GlassCard, SectionHeader } from '../../components/PageScaffold';
 import {
   useDigitalFarmTwinStore,
@@ -155,7 +155,7 @@ function PillRow<T extends string>({
                 },
               ]}
             >
-              <Text style={[pill.text, { color: active ? '#000' : colors.text }]}>{o}</Text>
+              <Text style={[pill.text, { color: active ? COLORS.black : colors.text }]}>{o}</Text>
             </TouchableOpacity>
           );
         })}
@@ -210,7 +210,13 @@ const hb = StyleSheet.create({
 // ── Risk gauge ────────────────────────────────────────────────────────────────
 function RiskPill({ label, score }: { label: string; score: number }) {
   const color =
-    score >= 70 ? '#ef4444' : score >= 45 ? '#f97316' : score >= 25 ? '#f59e0b' : '#22c55e';
+    score >= 70
+      ? COLORS.red[500]
+      : score >= 45
+        ? COLORS.orange[500]
+        : score >= 25
+          ? COLORS.amber[500]
+          : COLORS.success;
   return (
     <View style={[rg.pill, { backgroundColor: `${color}22` }]}>
       <Text style={[rg.label, { color }]}>{label}</Text>
@@ -283,7 +289,7 @@ export default function ScenarioEditor() {
           onPress={handleSave}
           style={[se.saveBtn, { backgroundColor: colors.primary }]}
         >
-          <Save size={16} color="#000" />
+          <Save size={16} color={COLORS.black} />
           <Text style={se.saveBtnText}>Hifadhi</Text>
         </TouchableOpacity>
       }
@@ -392,7 +398,9 @@ export default function ScenarioEditor() {
           <View style={se.heroRow}>
             <View style={se.heroStat}>
               <Text style={[se.heroLabel, { color: colors.textMute }]}>MAVUNO JUMLA</Text>
-              <Text style={[se.heroVal, { color: '#2E6F40' }]}>{output.totalYieldTonnes}t</Text>
+              <Text style={[se.heroVal, { color: COLORS.brandPrimary }]}>
+                {output.totalYieldTonnes}t
+              </Text>
               <Text style={[se.heroSub, { color: colors.textMute }]}>
                 {output.yieldTonnesHa}t/ha
               </Text>
@@ -400,7 +408,7 @@ export default function ScenarioEditor() {
             <View style={se.heroDivider} />
             <View style={se.heroStat}>
               <Text style={[se.heroLabel, { color: colors.textMute }]}>FAIDA HALISI</Text>
-              <Text style={[se.heroVal, { color: profit >= 0 ? '#3b82f6' : '#ef4444' }]}>
+              <Text style={[se.heroVal, { color: profit >= 0 ? COLORS.info : COLORS.red[500] }]}>
                 {profit < 0 ? '-' : ''}
                 {fmtTZS(profit)}
               </Text>
@@ -414,7 +422,9 @@ export default function ScenarioEditor() {
           {inputs.irrigated && (
             <View style={se.revRow}>
               <Text style={[se.revLabel, { color: colors.textMute }]}>Maji yanayotumika</Text>
-              <Text style={[se.revVal, { color: '#38bdf8' }]}>{fmtN(output.waterUsageM3)} m³</Text>
+              <Text style={[se.revVal, { color: COLORS.sky[400] }]}>
+                {fmtN(output.waterUsageM3)} m³
+              </Text>
             </View>
           )}
         </GlassCard>
@@ -422,27 +432,37 @@ export default function ScenarioEditor() {
         {/* Cost breakdown */}
         <SectionHeader title="MGAWANYO WA GHARAMA" />
         <GlassCard style={{ padding: 14 }}>
-          <HorizBar label="Mbegu" value={output.costBreakdown.seed} max={maxCost} color="#f59e0b" />
+          <HorizBar
+            label="Mbegu"
+            value={output.costBreakdown.seed}
+            max={maxCost}
+            color={COLORS.amber[500]}
+          />
           <HorizBar
             label="Mbolea"
             value={output.costBreakdown.fertilizer}
             max={maxCost}
-            color="#a78bfa"
+            color={COLORS.violet[400]}
           />
-          <HorizBar label="Kazi" value={output.costBreakdown.labor} max={maxCost} color="#38bdf8" />
+          <HorizBar
+            label="Kazi"
+            value={output.costBreakdown.labor}
+            max={maxCost}
+            color={COLORS.sky[400]}
+          />
           {output.costBreakdown.irrigation > 0 && (
             <HorizBar
               label="Maji"
               value={output.costBreakdown.irrigation}
               max={maxCost}
-              color="#34d399"
+              color={COLORS.teal[400]}
             />
           )}
           <HorizBar
             label="Mengine"
             value={output.costBreakdown.overhead}
             max={maxCost}
-            color="#94a3b8"
+            color={COLORS.slate[400]}
           />
           <View style={[se.totalRow, { borderTopColor: colors.border }]}>
             <Text style={[se.totalLabel, { color: colors.textMute }]}>JUMLA YA GHARAMA</Text>
@@ -466,12 +486,12 @@ export default function ScenarioEditor() {
                 {
                   color:
                     output.riskScore >= 70
-                      ? '#ef4444'
+                      ? COLORS.red[500]
                       : output.riskScore >= 45
-                        ? '#f97316'
+                        ? COLORS.orange[500]
                         : output.riskScore >= 25
-                          ? '#f59e0b'
-                          : '#22c55e',
+                          ? COLORS.amber[500]
+                          : COLORS.success,
                 },
               ]}
             >
@@ -485,7 +505,7 @@ export default function ScenarioEditor() {
         <GlassCard style={{ padding: 14, gap: 10 }}>
           {output.advice.map((tip, i) => (
             <View key={i} style={se.tipRow}>
-              <Lightbulb size={16} color="#f59e0b" style={{ marginTop: 2 }} />
+              <Lightbulb size={16} color={COLORS.amber[500]} style={{ marginTop: 2 }} />
               <Text style={[se.tipText, { color: colors.text }]}>{tip}</Text>
             </View>
           ))}
@@ -504,9 +524,13 @@ const se = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  saveBtnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: '#000' },
+  saveBtnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: COLORS.black },
   groupLabel: { fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#ffffff18', marginVertical: 6 },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: withAlpha(COLORS.cardLight, 0.094),
+    marginVertical: 6,
+  },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -523,7 +547,10 @@ const se = StyleSheet.create({
   heroLabel: { fontFamily: 'Inter_700Bold', fontSize: 9, letterSpacing: 1 },
   heroVal: { fontFamily: 'InstrumentSerif_400Regular', fontSize: 26 },
   heroSub: { fontFamily: 'Inter_500Medium', fontSize: 11 },
-  heroDivider: { width: StyleSheet.hairlineWidth, backgroundColor: '#ffffff22' },
+  heroDivider: {
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: withAlpha(COLORS.cardLight, 0.133),
+  },
   revRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

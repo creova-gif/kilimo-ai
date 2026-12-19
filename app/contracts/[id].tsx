@@ -39,7 +39,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import {
   useContractsStore,
   STATUS_LABEL,
@@ -100,7 +100,7 @@ function SectionTitle({ label }: { label: string }) {
 }
 const ST = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 28, marginBottom: 12 },
-  accent: { width: 3, height: 14, borderRadius: 2, backgroundColor: '#2E6F40' },
+  accent: { width: 3, height: 14, borderRadius: 2, backgroundColor: COLORS.brandPrimary },
   label: { fontSize: 10, fontFamily: 'Inter_800ExtraBold', letterSpacing: 1.5 },
 });
 
@@ -109,7 +109,10 @@ function DetailRow({ label, value, accent }: { label: string; value: string; acc
   return (
     <View style={DR.row}>
       <Text style={[DR.label, { color: colors.textMute }]}>{label}</Text>
-      <Text style={[DR.value, { color: accent ? '#2E6F40' : colors.text }]} numberOfLines={1}>
+      <Text
+        style={[DR.value, { color: accent ? COLORS.brandPrimary : colors.text }]}
+        numberOfLines={1}
+      >
         {value}
       </Text>
     </View>
@@ -143,8 +146,10 @@ function SignatureRow({
       <Text style={[DR.label, { color: colors.textMute }]}>{label}</Text>
       {when ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <CheckCircle2 size={14} color="#2E6F40" />
-          <Text style={{ fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' }}>
+          <CheckCircle2 size={14} color={COLORS.brandPrimary} />
+          <Text
+            style={{ fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary }}
+          >
             {new Date(when).toLocaleDateString('en-GB', {
               day: '2-digit',
               month: 'short',
@@ -196,13 +201,15 @@ export default function ContractDetail() {
         <TouchableOpacity
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/contracts'))}
           style={{
-            backgroundColor: '#2E6F4020',
+            backgroundColor: withAlpha(COLORS.brandPrimary, 0.125),
             paddingHorizontal: 20,
             paddingVertical: 10,
             borderRadius: 12,
           }}
         >
-          <Text style={{ color: '#2E6F40', fontFamily: 'Inter_700Bold' }}>Rudi Nyuma</Text>
+          <Text style={{ color: COLORS.brandPrimary, fontFamily: 'Inter_700Bold' }}>
+            Rudi Nyuma
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -318,7 +325,11 @@ export default function ContractDetail() {
             style={[S.hero, { height: HERO_H }]}
           >
             <LinearGradient
-              colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.08)', 'rgba(0,0,0,0.80)']}
+              colors={[
+                withAlpha(COLORS.black, 0.6),
+                withAlpha(COLORS.black, 0.08),
+                withAlpha(COLORS.black, 0.8),
+              ]}
               locations={[0, 0.42, 1]}
               style={StyleSheet.absoluteFill}
             />
@@ -333,7 +344,7 @@ export default function ContractDetail() {
                   style={S.heroBack}
                   activeOpacity={0.8}
                 >
-                  <ChevronLeft size={20} color="#fff" />
+                  <ChevronLeft size={20} color={COLORS.cardLight} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -345,7 +356,7 @@ export default function ContractDetail() {
                     sw ? 'Onyesha msimbo wa QR wa mkataba' : 'Show contract QR code'
                   }
                 >
-                  <QrCode size={15} color="#fff" />
+                  <QrCode size={15} color={COLORS.cardLight} />
                   <Text style={S.heroQrText}>QR Code</Text>
                 </TouchableOpacity>
               </View>
@@ -353,7 +364,7 @@ export default function ContractDetail() {
               {/* Floating annotation: milestone count */}
               {contract.milestones.length > 0 && (
                 <View style={S.floatAnnotation}>
-                  <View style={[S.floatDot, { backgroundColor: '#2E6F40' }]} />
+                  <View style={[S.floatDot, { backgroundColor: COLORS.brandPrimary }]} />
                   <Text style={S.floatText}>
                     {contract.milestones.filter((m) => m.paid).length}/{contract.milestones.length}{' '}
                     {sw ? 'Hatua Zimekamilika' : 'Milestones Done'}
@@ -366,7 +377,10 @@ export default function ContractDetail() {
                 <View
                   style={[
                     S.statusHeroBadge,
-                    { backgroundColor: statusColor + '35', borderColor: statusColor + '70' },
+                    {
+                      backgroundColor: withAlpha(statusColor, 0.208),
+                      borderColor: withAlpha(statusColor, 0.439),
+                    },
                   ]}
                 >
                   <View style={[S.statusHeroDot, { backgroundColor: statusColor }]} />
@@ -379,12 +393,12 @@ export default function ContractDetail() {
                 </Text>
                 <View style={S.heroMetaRow}>
                   <View style={S.heroMetaChip}>
-                    <User size={10} color="rgba(255,255,255,0.8)" />
+                    <User size={10} color={withAlpha(COLORS.cardLight, 0.8)} />
                     <Text style={S.heroMetaText}>{contract.buyer}</Text>
                   </View>
                   <View style={S.heroMetaDot} />
                   <View style={S.heroMetaChip}>
-                    <MapPin size={10} color="rgba(255,255,255,0.8)" />
+                    <MapPin size={10} color={withAlpha(COLORS.cardLight, 0.8)} />
                     <Text style={S.heroMetaText}>{contract.region}</Text>
                   </View>
                 </View>
@@ -400,13 +414,20 @@ export default function ContractDetail() {
                 style={[
                   S.valueCard,
                   {
-                    backgroundColor: isDark ? 'rgba(46, 111, 64,0.07)' : 'rgba(46, 111, 64,0.05)',
-                    borderColor: isDark ? 'rgba(46, 111, 64,0.22)' : 'rgba(46, 111, 64,0.14)',
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.07)
+                      : withAlpha(COLORS.brandPrimary, 0.05),
+                    borderColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.22)
+                      : withAlpha(COLORS.brandPrimary, 0.14),
                   },
                 ]}
               >
                 <LinearGradient
-                  colors={['#2E6F4010', '#2E6F4000']}
+                  colors={[
+                    withAlpha(COLORS.brandPrimary, 0.063),
+                    withAlpha(COLORS.brandPrimary, 0),
+                  ]}
                   style={StyleSheet.absoluteFill}
                 />
                 <View style={{ flex: 1 }}>
@@ -419,7 +440,7 @@ export default function ContractDetail() {
                   </Text>
                   {paidAmount > 0 && (
                     <View style={S.paidRow}>
-                      <TrendingUp size={11} color="#2E6F40" />
+                      <TrendingUp size={11} color={COLORS.brandPrimary} />
                       <Text style={S.paidText}>
                         TZS {fmt(paidAmount)} {sw ? 'Imelipwa' : 'paid'} · TZS{' '}
                         {fmt(total - paidAmount)} {sw ? 'Imesalia' : 'remaining'}
@@ -428,7 +449,13 @@ export default function ContractDetail() {
                   )}
                 </View>
                 <View
-                  style={[S.cropBadge, { backgroundColor: '#2E6F4018', borderColor: '#2E6F4035' }]}
+                  style={[
+                    S.cropBadge,
+                    {
+                      backgroundColor: withAlpha(COLORS.brandPrimary, 0.094),
+                      borderColor: withAlpha(COLORS.brandPrimary, 0.208),
+                    },
+                  ]}
                 >
                   <Text style={S.cropBadgeText}>{contract.crop}</Text>
                 </View>
@@ -454,21 +481,21 @@ export default function ContractDetail() {
                             S.tlDot,
                             {
                               backgroundColor: m.paid
-                                ? '#2E6F40'
+                                ? COLORS.brandPrimary
                                 : isDark
-                                  ? 'rgba(255,255,255,0.1)'
-                                  : '#e2e8f0',
-                              borderColor: m.paid ? '#2E6F40' : colors.border,
+                                  ? withAlpha(COLORS.cardLight, 0.1)
+                                  : COLORS.slate[200],
+                              borderColor: m.paid ? COLORS.brandPrimary : colors.border,
                             },
                           ]}
                         >
-                          {m.paid && <CheckCircle2 size={11} color="#fff" />}
+                          {m.paid && <CheckCircle2 size={11} color={COLORS.cardLight} />}
                         </View>
                         {i < contract.milestones.length - 1 && (
                           <View
                             style={[
                               S.tlLine,
-                              { backgroundColor: m.paid ? '#2E6F40' : colors.border },
+                              { backgroundColor: m.paid ? COLORS.brandPrimary : colors.border },
                             ]}
                           />
                         )}
@@ -495,8 +522,12 @@ export default function ContractDetail() {
                       style={[
                         S.mCard,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
-                          borderColor: m.paid ? '#2E6F4030' : colors.border,
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.04)
+                            : COLORS.cardLight,
+                          borderColor: m.paid
+                            ? withAlpha(COLORS.brandPrimary, 0.188)
+                            : colors.border,
                         },
                       ]}
                     >
@@ -505,15 +536,15 @@ export default function ContractDetail() {
                           S.mCardLeft,
                           {
                             backgroundColor: m.paid
-                              ? '#2E6F4018'
+                              ? withAlpha(COLORS.brandPrimary, 0.094)
                               : isDark
-                                ? 'rgba(255,255,255,0.05)'
-                                : '#f8fafc',
+                                ? withAlpha(COLORS.cardLight, 0.05)
+                                : COLORS.slate[50],
                           },
                         ]}
                       >
                         {m.paid ? (
-                          <CheckCircle2 size={20} color="#2E6F40" />
+                          <CheckCircle2 size={20} color={COLORS.brandPrimary} />
                         ) : (
                           <Circle size={20} color={colors.textMute} />
                         )}
@@ -533,7 +564,9 @@ export default function ContractDetail() {
                             {new Date(m.dueDate).toLocaleDateString('en-GB')}
                           </Text>
                         </View>
-                        <Text style={[S.mAmt, { color: '#2E6F40' }]}>TZS {fmt(m.amountTZS)}</Text>
+                        <Text style={[S.mAmt, { color: COLORS.brandPrimary }]}>
+                          TZS {fmt(m.amountTZS)}
+                        </Text>
                       </View>
                       {!m.paid ? (
                         <TouchableOpacity
@@ -543,14 +576,22 @@ export default function ContractDetail() {
                           }}
                           style={[
                             S.payBtn,
-                            { backgroundColor: '#2E6F4018', borderColor: '#2E6F4050' },
+                            {
+                              backgroundColor: withAlpha(COLORS.brandPrimary, 0.094),
+                              borderColor: withAlpha(COLORS.brandPrimary, 0.314),
+                            },
                           ]}
                         >
-                          <Banknote size={12} color="#2E6F40" />
+                          <Banknote size={12} color={COLORS.brandPrimary} />
                           <Text style={S.payText}>{sw ? 'Lipia' : 'Mark Paid'}</Text>
                         </TouchableOpacity>
                       ) : (
-                        <View style={[S.paidBadge, { backgroundColor: '#2E6F4012' }]}>
+                        <View
+                          style={[
+                            S.paidBadge,
+                            { backgroundColor: withAlpha(COLORS.brandPrimary, 0.071) },
+                          ]}
+                        >
                           <Text style={S.paidBadgeText}>
                             ✓{' '}
                             {m.completedAt
@@ -575,7 +616,7 @@ export default function ContractDetail() {
                 style={[
                   S.detailCard,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
                     borderColor: colors.border,
                   },
                 ]}
@@ -614,7 +655,7 @@ export default function ContractDetail() {
                 style={[
                   S.detailCard,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
                     borderColor: colors.border,
                   },
                 ]}
@@ -642,7 +683,7 @@ export default function ContractDetail() {
                 style={[
                   S.detailCard,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
                     borderColor: colors.border,
                     padding: 18,
                   },
@@ -660,18 +701,18 @@ export default function ContractDetail() {
                             S.lcDot,
                             {
                               backgroundColor: done
-                                ? '#2E6F40'
+                                ? COLORS.brandPrimary
                                 : current
                                   ? sc
                                   : isDark
-                                    ? 'rgba(255,255,255,0.10)'
-                                    : '#e2e8f0',
+                                    ? withAlpha(COLORS.cardLight, 0.1)
+                                    : COLORS.slate[200],
                               borderWidth: current ? 2.5 : 0,
                               borderColor: current ? sc : 'transparent',
                             },
                           ]}
                         >
-                          {done && <CheckCircle2 size={12} color="#fff" />}
+                          {done && <CheckCircle2 size={12} color={COLORS.cardLight} />}
                         </View>
                         {i < LIFECYCLE.length - 1 && (
                           <View
@@ -679,10 +720,10 @@ export default function ContractDetail() {
                               S.lcConnector,
                               {
                                 backgroundColor: done
-                                  ? '#2E6F40'
+                                  ? COLORS.brandPrimary
                                   : isDark
-                                    ? 'rgba(255,255,255,0.08)'
-                                    : '#e2e8f0',
+                                    ? withAlpha(COLORS.cardLight, 0.08)
+                                    : COLORS.slate[200],
                               },
                             ]}
                           />
@@ -710,7 +751,10 @@ export default function ContractDetail() {
                           <View
                             style={[
                               S.lcNow,
-                              { backgroundColor: sc + '20', borderColor: sc + '50' },
+                              {
+                                backgroundColor: withAlpha(sc, 0.125),
+                                borderColor: withAlpha(sc, 0.314),
+                              },
                             ]}
                           >
                             <Text style={[S.lcNowText, { color: sc }]}>SASA</Text>
@@ -744,14 +788,14 @@ export default function ContractDetail() {
                           style={[
                             S.actionBtn,
                             {
-                              backgroundColor: '#ef444412',
-                              borderColor: '#ef444435',
+                              backgroundColor: withAlpha(COLORS.red[500], 0.071),
+                              borderColor: withAlpha(COLORS.red[500], 0.208),
                               borderWidth: 1,
                             },
                           ]}
                         >
-                          <X size={16} color="#ef4444" />
-                          <Text style={[S.actionText, { color: '#ef4444' }]}>
+                          <X size={16} color={COLORS.red[500]} />
+                          <Text style={[S.actionText, { color: COLORS.red[500] }]}>
                             {STATUS_LABEL[t]}
                           </Text>
                         </View>
@@ -759,19 +803,19 @@ export default function ContractDetail() {
                         <LinearGradient
                           colors={
                             isSign
-                              ? ['#2E6F40', '#0a3d18']
-                              : [statusColor + 'ee', statusColor + 'bb']
+                              ? [COLORS.brandPrimary, COLORS.brandShadow]
+                              : [withAlpha(statusColor, 0.933), withAlpha(statusColor, 0.733)]
                           }
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 0 }}
                           style={S.actionBtn}
                         >
                           {isSign ? (
-                            <PenLine size={16} color="#fff" />
+                            <PenLine size={16} color={COLORS.cardLight} />
                           ) : (
-                            <ArrowRight size={16} color="#fff" />
+                            <ArrowRight size={16} color={COLORS.cardLight} />
                           )}
-                          <Text style={[S.actionText, { color: '#fff' }]}>
+                          <Text style={[S.actionText, { color: COLORS.cardLight }]}>
                             {isSign
                               ? sw
                                 ? 'Saini Kidijitali'
@@ -793,7 +837,7 @@ export default function ContractDetail() {
                   S.ctaBtn,
                   {
                     borderColor: colors.border,
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
                     flex: 1,
                   },
                 ]}
@@ -812,7 +856,7 @@ export default function ContractDetail() {
                   S.ctaBtn,
                   {
                     borderColor: colors.border,
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
                     flex: 1,
                   },
                 ]}
@@ -848,7 +892,10 @@ export default function ContractDetail() {
             <View
               style={[
                 S.qrCard,
-                { backgroundColor: isDark ? '#121812' : '#fff', borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={S.qrHeader}>
@@ -859,7 +906,11 @@ export default function ContractDetail() {
                   onPress={() => setQrVisible(false)}
                   style={[
                     S.qrClose,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.06)
+                        : withAlpha(COLORS.black, 0.04),
+                    },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel={sw ? 'Funga' : 'Close'}
@@ -869,7 +920,12 @@ export default function ContractDetail() {
               </View>
 
               <View style={S.qrCodeBox}>
-                <QRCode value={qrPayload} size={220} color="#0a3d18" backgroundColor="#ffffff" />
+                <QRCode
+                  value={qrPayload}
+                  size={220}
+                  color={COLORS.brandShadow}
+                  backgroundColor={COLORS.cardLight}
+                />
               </View>
 
               <Text style={[S.qrContractTitle, { color: colors.text }]} numberOfLines={2}>
@@ -893,12 +949,12 @@ export default function ContractDetail() {
                 style={S.qrShareBtn}
               >
                 <LinearGradient
-                  colors={['#2E6F40', '#0a3d18']}
+                  colors={[COLORS.brandPrimary, COLORS.brandShadow]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={S.qrShareInner}
                 >
-                  <Package size={15} color="#fff" />
+                  <Package size={15} color={COLORS.cardLight} />
                   <Text style={S.qrShareText}>{sw ? 'Shiriki Kiungo' : 'Share Link'}</Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -915,7 +971,7 @@ const S = StyleSheet.create({
   root: { flex: 1 },
 
   // Hero (fallback bg shows a tasteful block if the remote photo fails offline)
-  hero: { width: '100%', backgroundColor: '#0a3d18' },
+  hero: { width: '100%', backgroundColor: COLORS.brandShadow },
   heroSafe: {
     flex: 1,
     justifyContent: 'space-between',
@@ -928,7 +984,7 @@ const S = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(0,0,0,0.38)',
+    backgroundColor: withAlpha(COLORS.black, 0.38),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -936,25 +992,25 @@ const S = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.38)',
+    backgroundColor: withAlpha(COLORS.black, 0.38),
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
   },
-  heroQrText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#fff' },
+  heroQrText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.cardLight },
 
   floatAnnotation: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: withAlpha(COLORS.black, 0.45),
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
     alignSelf: 'flex-start',
   },
   floatDot: { width: 7, height: 7, borderRadius: 4 },
-  floatText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: '#fff' },
+  floatText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.cardLight },
 
   heroBottom: { gap: 6 },
   statusHeroBadge: {
@@ -971,20 +1027,29 @@ const S = StyleSheet.create({
   statusHeroText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: 0.8,
   },
   heroTitle: {
     fontSize: 26,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: -0.6,
     lineHeight: 32,
   },
   heroMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
   heroMetaChip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  heroMetaText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: 'rgba(255,255,255,0.80)' },
-  heroMetaDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.4)' },
+  heroMetaText: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: withAlpha(COLORS.cardLight, 0.8),
+  },
+  heroMetaDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: withAlpha(COLORS.cardLight, 0.4),
+  },
 
   // Panel
   panel: { paddingHorizontal: 20, paddingTop: 24 },
@@ -1002,7 +1067,7 @@ const S = StyleSheet.create({
   valueAmt: { fontSize: 28, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.8 },
   valueSub: { fontSize: 12, fontFamily: 'Inter_500Medium', marginTop: 4 },
   paidRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
-  paidText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: '#2E6F40' },
+  paidText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.brandPrimary },
   cropBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -1011,7 +1076,7 @@ const S = StyleSheet.create({
     alignSelf: 'flex-start',
     marginLeft: 10,
   },
-  cropBadgeText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' },
+  cropBadgeText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary },
 
   // Timeline
   timelineScroll: { paddingHorizontal: 2, paddingBottom: 16, paddingTop: 4, gap: 0 },
@@ -1062,9 +1127,9 @@ const S = StyleSheet.create({
     borderWidth: 1,
     margin: 12,
   },
-  payText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' },
+  payText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary },
   paidBadge: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8, margin: 12 },
-  paidBadgeText: { fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' },
+  paidBadgeText: { fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary },
 
   // Detail card
   detailCard: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
@@ -1114,7 +1179,7 @@ const S = StyleSheet.create({
   // QR modal
   qrOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: withAlpha(COLORS.black, 0.6),
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
@@ -1142,7 +1207,7 @@ const S = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  qrCodeBox: { backgroundColor: '#fff', padding: 16, borderRadius: 18 },
+  qrCodeBox: { backgroundColor: COLORS.cardLight, padding: 16, borderRadius: 18 },
   qrContractTitle: {
     fontSize: 16,
     fontFamily: 'Inter_800ExtraBold',
@@ -1165,5 +1230,5 @@ const S = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
   },
-  qrShareText: { fontSize: 14, fontFamily: 'Inter_800ExtraBold', color: '#fff' },
+  qrShareText: { fontSize: 14, fontFamily: 'Inter_800ExtraBold', color: COLORS.cardLight },
 });

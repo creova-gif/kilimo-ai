@@ -43,7 +43,7 @@ import * as Haptics from 'expo-haptics';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   EscrowContract,
@@ -374,8 +374,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
           style={[
             styles.modalContainer,
             {
-              backgroundColor: isDark ? '#121812' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(58, 141, 82, 0.25)' : '#D8EDD8',
+              backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight,
+              borderColor: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.25) : COLORS.green[100],
             },
           ]}
         >
@@ -383,17 +383,25 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
           <View
             style={[
               styles.headerRow,
-              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+              {
+                borderBottomColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.08),
+              },
             ]}
           >
             <View style={styles.headerLeft}>
               <View
                 style={[
                   styles.headerIconWrap,
-                  { backgroundColor: isDark ? 'rgba(34, 209, 90, 0.15)' : '#EAF3EC' },
+                  {
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.15)
+                      : COLORS.green[50],
+                  },
                 ]}
               >
-                <ShieldCheck size={24} color="#22d15a" />
+                <ShieldCheck size={24} color={COLORS.brandPrimary} />
               </View>
               <View>
                 <Text style={[styles.headerTitle, { color: colors.text }]}>
@@ -410,7 +418,11 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
             <TouchableOpacity
               style={[
                 styles.closeBtn,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.05),
+                },
               ]}
               onPress={onClose}
               accessibilityLabel="Close"
@@ -426,20 +438,27 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
               style={[
                 styles.trustPillBanner,
                 {
-                  backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : '#EFF6FF',
-                  borderColor: isDark ? 'rgba(59, 130, 246, 0.35)' : '#BFDBFE',
+                  backgroundColor: isDark ? withAlpha(COLORS.info, 0.12) : COLORS.sky[50],
+                  borderColor: isDark ? withAlpha(COLORS.info, 0.35) : COLORS.indigo[200],
                 },
               ]}
               testID="trustee-bank-protected-indicator"
             >
-              <Building size={18} color="#3B82F6" style={{ marginTop: 2 }} />
+              <Building size={18} color={COLORS.info} style={{ marginTop: 2 }} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.trustPillTitle, { color: isDark ? '#93C5FD' : '#1D4ED8' }]}>
+                <Text
+                  style={[styles.trustPillTitle, { color: isDark ? COLORS.sky[300] : COLORS.info }]}
+                >
                   {sw
                     ? 'Trustee Bank Protected (Fedha Ziko Kwenye Akaunti ya Amana ya Benki)'
                     : 'Trustee Bank Protected (Non-Custodial Escrow Trust)'}
                 </Text>
-                <Text style={[styles.trustPillDesc, { color: isDark ? '#BFDBFE' : '#3B82F6' }]}>
+                <Text
+                  style={[
+                    styles.trustPillDesc,
+                    { color: isDark ? COLORS.indigo[200] : COLORS.info },
+                  ]}
+                >
                   {sw
                     ? 'Kilimo AI haimiliki fedha hizi. Fedha zipo kwenye akaunti teule ya amana ya benki ya biashara na zitalipwa kwa muuzaji mara moja baada ya kuthibitisha mzigo.'
                     : 'Kilimo AI operates strictly non-custodially. Funds reside in licensed partner bank trustee accounts and release directly to the seller upon delivery verification.'}
@@ -454,8 +473,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.cardSection,
                     {
-                      backgroundColor: isDark ? 'rgba(20, 26, 20, 0.85)' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(58, 141, 82, 0.18)' : '#E5E7EB',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardDark, 0.85) : COLORS.slate[50],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.brandPrimaryBright, 0.18)
+                        : COLORS.slate[200],
                     },
                   ]}
                   testID="contract-commodity-summary"
@@ -508,7 +529,12 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       <Text style={[styles.summaryLabel, { color: colors.textMute }]}>
                         {sw ? 'Uzito Uliowasilishwa' : 'Net Delivered Quantity'}
                       </Text>
-                      <Text style={[styles.summaryVal, { color: '#22d15a', fontWeight: '800' }]}>
+                      <Text
+                        style={[
+                          styles.summaryVal,
+                          { color: COLORS.brandPrimary, fontWeight: '800' },
+                        ]}
+                      >
                         {(contract.delivered_kg || contract.total_kg).toLocaleString()} kg
                       </Text>
                     </View>
@@ -518,7 +544,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                         {sw ? 'Kiwango cha Ubora' : 'Inspection Grade'}
                       </Text>
                       <View style={styles.gradeBadge}>
-                        <CheckCircle2 size={12} color="#22d15a" />
+                        <CheckCircle2 size={12} color={COLORS.brandPrimary} />
                         <Text style={styles.gradeBadgeText}>
                           Grade {contract.inspected_grade || contract.agreed_grade} • PASS
                         </Text>
@@ -532,8 +558,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.cardSection,
                     {
-                      backgroundColor: isDark ? 'rgba(20, 26, 20, 0.85)' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(58, 141, 82, 0.18)' : '#E5E7EB',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardDark, 0.85) : COLORS.slate[50],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.brandPrimaryBright, 0.18)
+                        : COLORS.slate[200],
                     },
                   ]}
                   testID="financial-settlement-ledger"
@@ -564,7 +592,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       </View>
                     </View>
                     <Text
-                      style={[styles.ledgerVal, { color: '#EF4444' }]}
+                      style={[styles.ledgerVal, { color: COLORS.red[500] }]}
                       testID="financial-fee-amount"
                     >
                       - {feeAmount.toLocaleString()} {currency}
@@ -575,14 +603,21 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     style={[
                       styles.netPayoutCard,
                       {
-                        backgroundColor: isDark ? 'rgba(34, 209, 90, 0.12)' : '#EAF3EC',
-                        borderColor: isDark ? 'rgba(34, 209, 90, 0.35)' : '#A9CFA8',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.brandPrimary, 0.12)
+                          : COLORS.green[50],
+                        borderColor: isDark
+                          ? withAlpha(COLORS.brandPrimary, 0.35)
+                          : COLORS.green[200],
                       },
                     ]}
                   >
                     <View>
                       <Text
-                        style={[styles.netPayoutLabel, { color: isDark ? '#9CA3AF' : '#1C4A29' }]}
+                        style={[
+                          styles.netPayoutLabel,
+                          { color: isDark ? COLORS.slate[400] : COLORS.green[700] },
+                        ]}
                       >
                         {sw ? 'Kiasi Halisi cha Kulipwa Ushirika' : 'Net Co-op Payout Disbursement'}
                       </Text>
@@ -593,7 +628,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       </Text>
                     </View>
                     <Text
-                      style={[styles.netPayoutVal, { color: '#22d15a' }]}
+                      style={[styles.netPayoutVal, { color: COLORS.brandPrimary }]}
                       testID="financial-net-amount"
                     >
                       {netPayoutAmount.toLocaleString()} {currency}
@@ -606,8 +641,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.cardSection,
                     {
-                      backgroundColor: isDark ? 'rgba(20, 26, 20, 0.85)' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(58, 141, 82, 0.18)' : '#E5E7EB',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardDark, 0.85) : COLORS.slate[50],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.brandPrimaryBright, 0.18)
+                        : COLORS.slate[200],
                     },
                   ]}
                   testID="trustee-bank-routing-selector"
@@ -634,16 +671,16 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                             {
                               backgroundColor: isSelected
                                 ? isDark
-                                  ? 'rgba(58, 141, 82, 0.20)'
-                                  : '#EAF3EC'
+                                  ? withAlpha(COLORS.brandPrimaryBright, 0.2)
+                                  : COLORS.green[50]
                                 : isDark
-                                  ? '#101410'
-                                  : '#FFFFFF',
+                                  ? COLORS.ink[800]
+                                  : COLORS.cardLight,
                               borderColor: isSelected
-                                ? '#22d15a'
+                                ? COLORS.brandPrimary
                                 : isDark
-                                  ? 'rgba(255,255,255,0.1)'
-                                  : '#E5E7EB',
+                                  ? withAlpha(COLORS.cardLight, 0.1)
+                                  : COLORS.slate[200],
                             },
                           ]}
                           onPress={() => setSelectedBank(choice.id)}
@@ -653,7 +690,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                             <View
                               style={[
                                 styles.radioOuter,
-                                { borderColor: isSelected ? '#22d15a' : colors.textMute },
+                                { borderColor: isSelected ? COLORS.brandPrimary : colors.textMute },
                               ]}
                             >
                               {isSelected && <View style={styles.radioInner} />}
@@ -679,8 +716,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.cardSection,
                     {
-                      backgroundColor: isDark ? 'rgba(20, 26, 20, 0.85)' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(58, 141, 82, 0.18)' : '#E5E7EB',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardDark, 0.85) : COLORS.slate[50],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.brandPrimaryBright, 0.18)
+                        : COLORS.slate[200],
                     },
                   ]}
                 >
@@ -699,7 +738,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       {
                         color: colors.text,
                         borderColor: colors.border,
-                        backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF',
+                        backgroundColor: isDark ? COLORS.ink[900] : COLORS.cardLight,
                       },
                     ]}
                     value={beneficiaryName}
@@ -718,7 +757,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       {
                         color: colors.text,
                         borderColor: colors.border,
-                        backgroundColor: isDark ? '#0A0E0A' : '#FFFFFF',
+                        backgroundColor: isDark ? COLORS.ink[900] : COLORS.cardLight,
                       },
                     ]}
                     value={beneficiaryAccount}
@@ -734,8 +773,10 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.cardSection,
                     {
-                      backgroundColor: isDark ? 'rgba(20, 26, 20, 0.85)' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(58, 141, 82, 0.18)' : '#E5E7EB',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardDark, 0.85) : COLORS.slate[50],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.brandPrimaryBright, 0.18)
+                        : COLORS.slate[200],
                     },
                   ]}
                 >
@@ -744,14 +785,18 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     style={[
                       styles.badgeBox,
                       {
-                        backgroundColor: isDark ? 'rgba(34, 209, 90, 0.10)' : '#F0FDF4',
-                        borderColor: isDark ? 'rgba(34, 209, 90, 0.25)' : '#BBF7D0',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.brandPrimary, 0.1)
+                          : COLORS.teal[50],
+                        borderColor: isDark
+                          ? withAlpha(COLORS.brandPrimary, 0.25)
+                          : COLORS.green[100],
                       },
                     ]}
                     testID="waybill-verification-badge"
                   >
                     <View style={styles.badgeTopRow}>
-                      <ShieldCheck size={16} color="#22d15a" />
+                      <ShieldCheck size={16} color={COLORS.brandPrimary} />
                       <Text style={styles.badgeTitle}>
                         {sw
                           ? 'Uthibitisho wa Waybill ya Ed25519'
@@ -775,28 +820,38 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     style={[
                       styles.badgeBox,
                       {
-                        backgroundColor: isDark ? 'rgba(59, 130, 246, 0.10)' : '#EFF6FF',
-                        borderColor: isDark ? 'rgba(59, 130, 246, 0.25)' : '#BFDBFE',
+                        backgroundColor: isDark ? withAlpha(COLORS.info, 0.1) : COLORS.sky[50],
+                        borderColor: isDark ? withAlpha(COLORS.info, 0.25) : COLORS.indigo[200],
                         marginTop: 10,
                       },
                     ]}
                     testID="idempotency-key-preview"
                   >
                     <View style={styles.badgeTopRow}>
-                      <Lock size={16} color="#3B82F6" />
-                      <Text style={[styles.badgeTitle, { color: isDark ? '#93C5FD' : '#1D4ED8' }]}>
+                      <Lock size={16} color={COLORS.info} />
+                      <Text
+                        style={[
+                          styles.badgeTitle,
+                          { color: isDark ? COLORS.sky[300] : COLORS.info },
+                        ]}
+                      >
                         {sw
                           ? 'Muhuri wa Idempotency (Kuzuia Malipo Maradufu)'
                           : 'Deterministic Idempotency Key'}
                       </Text>
-                      <View style={[styles.badgeSealPill, { backgroundColor: '#3B82F6' }]}>
+                      <View style={[styles.badgeSealPill, { backgroundColor: COLORS.info }]}>
                         <Text style={styles.badgeSealText}>EXACTLY-ONCE WIRE</Text>
                       </View>
                     </View>
                     <Text style={[styles.badgeCodeText, { color: colors.text }]}>
                       {idempotencyKey}
                     </Text>
-                    <Text style={[styles.badgeSubText, { color: isDark ? '#BFDBFE' : '#3B82F6' }]}>
+                    <Text
+                      style={[
+                        styles.badgeSubText,
+                        { color: isDark ? COLORS.indigo[200] : COLORS.info },
+                      ]}
+                    >
                       {sw
                         ? 'Inahakikisha maagizo hayawezi kulipwa mara mbili hata mtandao ukikatika.'
                         : 'Guarantees bank execution runs exactly once without duplicate disbursement risk.'}
@@ -809,17 +864,17 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   <TouchableOpacity
                     style={[
                       styles.dispatchBtn,
-                      { backgroundColor: isDispatching ? '#1C4A29' : '#22d15a' },
+                      { backgroundColor: isDispatching ? COLORS.green[700] : COLORS.brandPrimary },
                     ]}
                     onPress={handleDispatch}
                     disabled={isDispatching}
                     testID="dispatch-wire-instruction-btn"
                   >
                     {isDispatching ? (
-                      <ActivityIndicator size="small" color="#080A08" />
+                      <ActivityIndicator size="small" color={COLORS.bgDark} />
                     ) : (
                       <>
-                        <Zap size={18} color="#080A08" />
+                        <Zap size={18} color={COLORS.bgDark} />
                         <Text style={styles.dispatchBtnText}>
                           {sw ? 'Tengeneza Maagizo ya Malipo' : 'Generate Settlement Instruction'}
                         </Text>
@@ -833,7 +888,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
               <View style={styles.receiptContainer} testID="settlement-wire-receipt">
                 <View style={styles.receiptSuccessHeader}>
                   <View style={styles.successIconCircle}>
-                    <CheckCircle2 size={36} color="#22d15a" />
+                    <CheckCircle2 size={36} color={COLORS.brandPrimary} />
                   </View>
                   <Text style={[styles.receiptSuccessTitle, { color: colors.text }]}>
                     {sw ? 'Maagizo ya Malipo Yameandaliwa!' : 'Settlement Instruction Generated!'}
@@ -850,8 +905,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.receiptCard,
                     {
-                      backgroundColor: isDark ? '#141A14' : '#F9FAFB',
-                      borderColor: isDark ? 'rgba(34, 209, 90, 0.3)' : '#D4E9CD',
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.slate[50],
+                      borderColor: isDark ? withAlpha(COLORS.brandPrimary, 0.3) : COLORS.green[100],
                     },
                   ]}
                 >
@@ -905,7 +960,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <Text style={[styles.receiptLabel, { color: colors.textMute }]}>
                       {sw ? 'Ada ya Jukwaa (1.5%)' : 'Platform Fee (1.5%)'}
                     </Text>
-                    <Text style={[styles.receiptVal, { color: '#EF4444' }]}>
+                    <Text style={[styles.receiptVal, { color: COLORS.red[500] }]}>
                       - {dispatchedReceipt.feeAmount.toLocaleString()} {dispatchedReceipt.currency}
                     </Text>
                   </View>
@@ -915,7 +970,9 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                       styles.receiptRow,
                       {
                         borderTopWidth: 1,
-                        borderTopColor: isDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB',
+                        borderTopColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.1)
+                          : COLORS.slate[200],
                         paddingTop: 10,
                       },
                     ]}
@@ -926,7 +983,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <Text
                       style={[
                         styles.receiptVal,
-                        { color: '#22d15a', fontWeight: '800', fontSize: 16 },
+                        { color: COLORS.brandPrimary, fontWeight: '800', fontSize: 16 },
                       ]}
                     >
                       {dispatchedReceipt.netPayoutAmount.toLocaleString()}{' '}
@@ -947,7 +1004,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     <Text style={[styles.receiptLabel, { color: colors.textMute }]}>
                       {sw ? 'Ufunguo wa Idempotency' : 'Idempotency Key'}
                     </Text>
-                    <Text style={[styles.receiptVal, { color: '#3B82F6', fontSize: 12 }]}>
+                    <Text style={[styles.receiptVal, { color: COLORS.info, fontSize: 12 }]}>
                       {dispatchedReceipt.idempotencyKey}
                     </Text>
                   </View>
@@ -958,14 +1015,14 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   style={[
                     styles.sha256SealBox,
                     {
-                      backgroundColor: isDark ? '#0A0E0A' : '#F0FDF4',
-                      borderColor: isDark ? '#22d15a' : '#86EFAC',
+                      backgroundColor: isDark ? COLORS.ink[900] : COLORS.teal[50],
+                      borderColor: isDark ? COLORS.brandPrimary : COLORS.green[200],
                     },
                   ]}
                   testID="sha256-seal-badge"
                 >
                   <View style={styles.sealHeaderRow}>
-                    <Lock size={16} color="#22d15a" />
+                    <Lock size={16} color={COLORS.brandPrimary} />
                     <Text style={styles.sealTitle}>
                       {sw
                         ? 'Muhuri wa Usalama wa SHA-256 (Tamper-Evident Seal)'
@@ -1005,9 +1062,17 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
 
                 {showRawJson && (
                   <View
-                    style={[styles.rawJsonBox, { backgroundColor: isDark ? '#080A08' : '#F3F4F6' }]}
+                    style={[
+                      styles.rawJsonBox,
+                      { backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[100] },
+                    ]}
                   >
-                    <Text style={[styles.rawJsonText, { color: isDark ? '#A9CFA8' : '#1C4A29' }]}>
+                    <Text
+                      style={[
+                        styles.rawJsonText,
+                        { color: isDark ? COLORS.green[200] : COLORS.green[700] },
+                      ]}
+                    >
                       {JSON.stringify(dispatchedReceipt, null, 2)}
                     </Text>
                   </View>
@@ -1021,14 +1086,14 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                     testID="receipt-copy-btn"
                   >
                     {copied ? (
-                      <Check size={16} color="#22d15a" />
+                      <Check size={16} color={COLORS.brandPrimary} />
                     ) : (
                       <Copy size={16} color={colors.text} />
                     )}
                     <Text
                       style={[
                         styles.secondaryReceiptBtnText,
-                        { color: copied ? '#22d15a' : colors.text },
+                        { color: copied ? COLORS.brandPrimary : colors.text },
                       ]}
                     >
                       {copied ? (sw ? 'Imenakiliwa!' : 'Copied!') : sw ? 'Nakili Risiti' : 'Copy'}
@@ -1047,7 +1112,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.primaryReceiptBtn, { backgroundColor: '#22d15a' }]}
+                    style={[styles.primaryReceiptBtn, { backgroundColor: COLORS.brandPrimary }]}
                     onPress={onClose}
                     testID="receipt-done-btn"
                   >
@@ -1066,7 +1131,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(8, 10, 8, 0.85)',
+    backgroundColor: withAlpha(COLORS.bgDark, 0.85),
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -1078,7 +1143,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.4,
     shadowRadius: 24,
@@ -1181,14 +1246,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     alignSelf: 'flex-start',
   },
   gradeBadgeText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 11,
     fontWeight: '800',
   },
@@ -1206,13 +1271,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   feeTag: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.15),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   feeTagText: {
-    color: '#EF4444',
+    color: COLORS.red[500],
     fontSize: 10,
     fontWeight: '700',
   },
@@ -1233,7 +1298,7 @@ const styles = StyleSheet.create({
   },
   netPayoutSub: {
     fontSize: 10,
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     marginTop: 2,
   },
   netPayoutVal: {
@@ -1265,7 +1330,7 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 4.5,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   bankChoiceTitle: {
     fontSize: 13,
@@ -1302,17 +1367,17 @@ const styles = StyleSheet.create({
   badgeTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     flex: 1,
   },
   badgeSealPill: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   badgeSealText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.5,
@@ -1340,7 +1405,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   dispatchBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 14,
     fontWeight: '900',
     letterSpacing: 0.2,
@@ -1356,7 +1421,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -1402,19 +1467,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sealTitle: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 12,
     fontWeight: '800',
     flex: 1,
   },
   sealVerifiedPill: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   sealVerifiedText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 9,
     fontWeight: '900',
   },
@@ -1479,7 +1544,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   primaryReceiptBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 13,
     fontWeight: '900',
   },

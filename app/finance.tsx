@@ -42,7 +42,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore, LedgerEntry } from '../store/useFarmDataStore';
 import { useContractsStore } from '../store/useContractsStore';
@@ -86,37 +86,37 @@ const CAT_META: Record<
 > = {
   mazao: {
     icon: (c) => <Wheat size={14} color={c} />,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     label: 'Mazao',
     labelEn: 'Crops',
   },
   mbolea: {
     icon: (c) => <Package size={14} color={c} />,
-    color: '#f59e0b',
+    color: COLORS.amber[500],
     label: 'Mbolea',
     labelEn: 'Inputs',
   },
   usafirishaji: {
     icon: (c) => <Truck size={14} color={c} />,
-    color: '#3b82f6',
+    color: COLORS.info,
     label: 'Usafirishaji',
     labelEn: 'Transport',
   },
   umwagiliaji: {
     icon: (c) => <Droplets size={14} color={c} />,
-    color: '#06b6d4',
+    color: COLORS.cyan[500],
     label: 'Umwagiliaji',
     labelEn: 'Irrigation',
   },
   zana: {
     icon: (c) => <Zap size={14} color={c} />,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
     label: 'Zana',
     labelEn: 'Tools',
   },
   nyingine: {
     icon: (c) => <Tag size={14} color={c} />,
-    color: '#94a3b8',
+    color: COLORS.slate[400],
     label: 'Nyingine',
     labelEn: 'Other',
   },
@@ -166,7 +166,9 @@ function MonthlyChart({
           </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: '#ef4444' }} />
+          <View
+            style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: COLORS.red[500] }}
+          />
           <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 12, color: colors.textMute }}>
             Matumizi
           </Text>
@@ -176,11 +178,11 @@ function MonthlyChart({
         <SvgDefs>
           <SvgGrad id="incGrad" x1="0" y1="0" x2="0" y2="1">
             <SvgStop offset="0%" stopColor={colors.primary} stopOpacity="1" />
-            <SvgStop offset="100%" stopColor="#3A8D52" stopOpacity="0.9" />
+            <SvgStop offset="100%" stopColor={COLORS.brandPrimaryBright} stopOpacity="0.9" />
           </SvgGrad>
           <SvgGrad id="expGrad" x1="0" y1="0" x2="0" y2="1">
-            <SvgStop offset="0%" stopColor="#ef4444" stopOpacity="0.85" />
-            <SvgStop offset="100%" stopColor="#dc2626" stopOpacity="0.7" />
+            <SvgStop offset="0%" stopColor={COLORS.red[500]} stopOpacity="0.85" />
+            <SvgStop offset="100%" stopColor={COLORS.error} stopOpacity="0.7" />
           </SvgGrad>
         </SvgDefs>
 
@@ -244,7 +246,7 @@ function MonthlyChart({
                 width={barW}
                 height={expH}
                 rx="3"
-                fill={isLast ? 'url(#expGrad)' : '#ef4444'}
+                fill={isLast ? 'url(#expGrad)' : COLORS.red[500]}
                 opacity={isLast ? 0.85 : 0.3}
               />
               <SvgText
@@ -472,8 +474,8 @@ Total Due: TSh ${fmt(amountTZS)}`;
       <LinearGradient
         colors={
           isDark
-            ? ['#050e06', '#070f08', colors.background]
-            : ['#f0fdf4', '#f8fafc', colors.background]
+            ? [COLORS.bgDark, COLORS.ink[900], colors.background]
+            : [COLORS.teal[50], COLORS.slate[50], colors.background]
         }
         style={StyleSheet.absoluteFill}
         locations={[0, 0.3, 1]}
@@ -501,7 +503,10 @@ Total Due: TSh ${fmt(amountTZS)}`;
             onPress={() => router.push('/agro-id' as any)}
             style={[
               s.exportBtn,
-              { backgroundColor: colors.primary + '18', borderColor: colors.primary + '44' },
+              {
+                backgroundColor: withAlpha(colors.primary, 0.094),
+                borderColor: withAlpha(colors.primary, 0.267),
+              },
             ]}
             accessibilityRole="button"
             accessibilityLabel={language === 'sw' ? 'Pakua ripoti ya PDF' : 'Download PDF report'}
@@ -520,7 +525,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
               month" implying a prediction model that doesn't exist. */}
           {entries.length > 0 && profit < 50000 && (
             <Animated.View entering={FadeInUp} style={s.cashFlowWarning}>
-              <ShieldAlert size={18} color="#ef4444" />
+              <ShieldAlert size={18} color={COLORS.red[500]} />
               <View style={{ flex: 1 }}>
                 <Text style={s.warningTitle}>
                   {language === 'sw' ? 'TAHADHARI YA CASH FLOW' : 'CASH FLOW ALERT'}
@@ -540,8 +545,17 @@ Total Due: TSh ${fmt(amountTZS)}`;
             style={{ paddingHorizontal: 16, marginTop: 8 }}
           >
             <LinearGradient
-              colors={isDark ? ['#0d1f0e', '#080f09'] : ['#f0fdf4', '#e8f9ed']}
-              style={[s.plCard, { borderColor: isDark ? '#2E6F4022' : '#2E6F4033' }]}
+              colors={
+                isDark ? [COLORS.cardDark, COLORS.ink[900]] : [COLORS.teal[50], COLORS.green[50]]
+              }
+              style={[
+                s.plCard,
+                {
+                  borderColor: isDark
+                    ? withAlpha(COLORS.brandPrimary, 0.133)
+                    : withAlpha(COLORS.brandPrimary, 0.2),
+                },
+              ]}
             >
               <View style={s.plRow}>
                 <View style={s.plItem}>
@@ -555,7 +569,9 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   <Text style={[s.plLabel, { color: colors.textMute }]}>
                     {language === 'sw' ? 'MATUMIZI' : 'EXPENSES'}
                   </Text>
-                  <Text style={[s.plValue, { color: '#ef4444' }]}>{fmtTZS(totalExpense)}</Text>
+                  <Text style={[s.plValue, { color: COLORS.red[500] }]}>
+                    {fmtTZS(totalExpense)}
+                  </Text>
                 </View>
                 <View style={[s.plDivider, { backgroundColor: colors.border }]} />
                 <View style={s.plItem}>
@@ -566,9 +582,11 @@ Total Due: TSh ${fmt(amountTZS)}`;
                     {profit >= 0 ? (
                       <TrendingUp size={14} color={colors.primary} />
                     ) : (
-                      <TrendingDown size={14} color="#ef4444" />
+                      <TrendingDown size={14} color={COLORS.red[500]} />
                     )}
-                    <Text style={[s.plValue, { color: profit >= 0 ? colors.primary : '#ef4444' }]}>
+                    <Text
+                      style={[s.plValue, { color: profit >= 0 ? colors.primary : COLORS.red[500] }]}
+                    >
                       {fmtTZS(Math.abs(profit))}
                     </Text>
                   </View>
@@ -602,7 +620,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                     s.budgetBarFill,
                     {
                       width: `${budgetProgressPct * 100}%`,
-                      backgroundColor: budgetProgressPct > 0.85 ? '#ef4444' : colors.primary,
+                      backgroundColor: budgetProgressPct > 0.85 ? COLORS.red[500] : colors.primary,
                     },
                   ]}
                 />
@@ -632,7 +650,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   <Text style={[s.legendTxt, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Mapato' : 'Income'}
                   </Text>
-                  <View style={[s.legendDot, { backgroundColor: '#ef4444' }]} />
+                  <View style={[s.legendDot, { backgroundColor: COLORS.red[500] }]} />
                   <Text style={[s.legendTxt, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Matumizi' : 'Expenses'}
                   </Text>
@@ -695,7 +713,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   const pct = Math.min(1, Math.abs(val) / Math.max(totalIncome, totalExpense, 1));
                   return (
                     <View key={cat} style={s.catRow}>
-                      <View style={[s.catIcon, { backgroundColor: meta.color + '18' }]}>
+                      <View style={[s.catIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
                         {meta.icon(meta.color)}
                       </View>
                       <View style={{ flex: 1, gap: 4 }}>
@@ -704,7 +722,10 @@ Total Due: TSh ${fmt(amountTZS)}`;
                             {language === 'sw' ? meta.label : meta.labelEn}
                           </Text>
                           <Text
-                            style={[s.catVal, { color: val >= 0 ? colors.primary : '#ef4444' }]}
+                            style={[
+                              s.catVal,
+                              { color: val >= 0 ? colors.primary : COLORS.red[500] },
+                            ]}
                           >
                             {val >= 0 ? '+' : ''}
                             {fmtTZS(Math.abs(val))}
@@ -716,7 +737,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                               s.catFill,
                               {
                                 width: `${pct * 100}%`,
-                                backgroundColor: val >= 0 ? colors.primary : '#ef4444',
+                                backgroundColor: val >= 0 ? colors.primary : COLORS.red[500],
                               },
                             ]}
                           />
@@ -746,7 +767,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         ? f === 'income'
                           ? colors.primary
                           : f === 'expense'
-                            ? '#ef4444'
+                            ? COLORS.red[500]
                             : colors.primary
                         : colors.card,
                     borderColor: filter === f ? 'transparent' : colors.border,
@@ -768,7 +789,12 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 }
                 accessibilityState={{ selected: filter === f }}
               >
-                <Text style={[s.filterTxt, { color: filter === f ? '#fff' : colors.textMute }]}>
+                <Text
+                  style={[
+                    s.filterTxt,
+                    { color: filter === f ? COLORS.cardLight : colors.textMute },
+                  ]}
+                >
                   {f === 'all'
                     ? language === 'sw'
                       ? 'Zote'
@@ -809,7 +835,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   : 'Open form to add a new record'
               }
             >
-              <Plus size={16} color="#fff" />
+              <Plus size={16} color={COLORS.cardLight} />
             </TouchableOpacity>
           </View>
 
@@ -837,7 +863,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                             newType === t
                               ? t === 'income'
                                 ? colors.primary
-                                : '#ef4444'
+                                : COLORS.red[500]
                               : colors.background,
                           borderColor: colors.border,
                         },
@@ -855,12 +881,21 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       accessibilityState={{ selected: newType === t }}
                     >
                       {t === 'income' ? (
-                        <ArrowDownLeft size={14} color={newType === t ? '#fff' : colors.textMute} />
+                        <ArrowDownLeft
+                          size={14}
+                          color={newType === t ? COLORS.cardLight : colors.textMute}
+                        />
                       ) : (
-                        <ArrowUpRight size={14} color={newType === t ? '#fff' : colors.textMute} />
+                        <ArrowUpRight
+                          size={14}
+                          color={newType === t ? COLORS.cardLight : colors.textMute}
+                        />
                       )}
                       <Text
-                        style={[s.typeTxt, { color: newType === t ? '#fff' : colors.textMute }]}
+                        style={[
+                          s.typeTxt,
+                          { color: newType === t ? COLORS.cardLight : colors.textMute },
+                        ]}
                       >
                         {t === 'income'
                           ? language === 'sw'
@@ -946,9 +981,12 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         }
                         accessibilityState={{ selected: newCat === c }}
                       >
-                        {meta.icon(newCat === c ? '#fff' : meta.color)}
+                        {meta.icon(newCat === c ? COLORS.cardLight : meta.color)}
                         <Text
-                          style={[s.catChipTxt, { color: newCat === c ? '#fff' : colors.textMute }]}
+                          style={[
+                            s.catChipTxt,
+                            { color: newCat === c ? COLORS.cardLight : colors.textMute },
+                          ]}
                         >
                           {language === 'sw' ? meta.label : meta.labelEn}
                         </Text>
@@ -999,7 +1037,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       { backgroundColor: colors.card, borderColor: colors.border },
                     ]}
                   >
-                    <View style={[s.entryIcon, { backgroundColor: meta.color + '18' }]}>
+                    <View style={[s.entryIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
                       {meta.icon(meta.color)}
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
@@ -1007,7 +1045,9 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         {e.description}
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <View style={[s.catBadge, { backgroundColor: meta.color + '18' }]}>
+                        <View
+                          style={[s.catBadge, { backgroundColor: withAlpha(meta.color, 0.094) }]}
+                        >
                           <Text style={[s.catBadgeTxt, { color: meta.color }]}>
                             {language === 'sw' ? meta.label : meta.labelEn}
                           </Text>
@@ -1017,7 +1057,9 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         </Text>
                       </View>
                     </View>
-                    <Text style={[s.entryAmt, { color: isIncome ? colors.primary : '#ef4444' }]}>
+                    <Text
+                      style={[s.entryAmt, { color: isIncome ? colors.primary : COLORS.red[500] }]}
+                    >
                       {isIncome ? '+' : '-'}
                       {fmtTZS(Math.abs(e.amountTZS))}
                     </Text>
@@ -1127,7 +1169,9 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         s.contractOption,
                         {
                           borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected ? colors.primary + '10' : 'transparent',
+                          backgroundColor: selected
+                            ? withAlpha(colors.primary, 0.063)
+                            : 'transparent',
                         },
                       ]}
                       accessibilityRole="button"
@@ -1188,7 +1232,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   : 'Generate contract invoice and save'
               }
             >
-              <Text style={{ color: '#000', fontSize: 14, fontFamily: 'Inter_700Bold' }}>
+              <Text style={{ color: COLORS.black, fontSize: 14, fontFamily: 'Inter_700Bold' }}>
                 {INVOICE_GENERATION_LIVE
                   ? language === 'sw'
                     ? 'Tengeneza Ankara'
@@ -1325,7 +1369,7 @@ const s = StyleSheet.create({
   },
   catChipTxt: { fontFamily: 'Inter_600SemiBold', fontSize: 12 },
   saveBtn: { height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  saveTxt: { fontFamily: 'Inter_700Bold', fontSize: 14, color: '#fff' },
+  saveTxt: { fontFamily: 'Inter_700Bold', fontSize: 14, color: COLORS.cardLight },
   entryRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1367,9 +1411,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     padding: 12,
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.2)',
+    borderColor: withAlpha(COLORS.red[500], 0.2),
     marginHorizontal: 16,
     borderRadius: 16,
     marginTop: 8,
@@ -1377,7 +1421,7 @@ const s = StyleSheet.create({
   warningTitle: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#ef4444',
+    color: COLORS.red[500],
     letterSpacing: 0.5,
     marginBottom: 2,
   },
@@ -1387,15 +1431,19 @@ const s = StyleSheet.create({
   syncRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   syncTitle: { fontSize: 12, fontFamily: 'Inter_700Bold' },
   syncStatusBadge: {
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  syncStatusText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' },
+  syncStatusText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary },
 
   // Modals
-  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.6)' },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: withAlpha(COLORS.black, 0.6),
+  },
   modalSheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, gap: 14 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   modalTitle: { fontSize: 18, fontFamily: 'InstrumentSerif_400Regular' },
@@ -1403,7 +1451,7 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     alignItems: 'center',
     justifyContent: 'center',
   },

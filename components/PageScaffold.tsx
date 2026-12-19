@@ -23,7 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -109,7 +109,9 @@ export default function PageScaffold({
               styles.iconBtn,
               {
                 borderColor: colors.border,
-                backgroundColor: isDark ? 'rgba(46, 111, 64,0.08)' : 'rgba(46, 111, 64,0.06)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.brandPrimary, 0.08)
+                  : withAlpha(COLORS.brandPrimary, 0.06),
               },
             ]}
           >
@@ -123,8 +125,8 @@ export default function PageScaffold({
               style={[
                 styles.badge,
                 {
-                  backgroundColor: colors.primary + '18',
-                  borderColor: colors.primary + '50',
+                  backgroundColor: withAlpha(colors.primary, 0.094),
+                  borderColor: withAlpha(colors.primary, 0.314),
                 },
               ]}
             >
@@ -160,7 +162,7 @@ export default function PageScaffold({
         <NeuralOrb color={colors.primary} size={360} x={-80} y={-60} delay={0} />
         <NeuralOrb color={colors.primary} size={240} x={SW - 140} y={SH * 0.45} delay={3000} />
         <LinearGradient
-          colors={[colors.background + 'FF', colors.background + '00']}
+          colors={[withAlpha(colors.background, 1), withAlpha(colors.background, 0)]}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, height: SH * 0.4 }}
         />
       </View>
@@ -209,8 +211,10 @@ export function GlassCard({
       style={[
         scStyles.glass,
         {
-          borderColor: isDark ? colors.primary + '28' : colors.primary + '22',
-          backgroundColor: isDark ? 'rgba(14,22,14,0.65)' : 'rgba(255,255,255,0.82)',
+          borderColor: isDark ? withAlpha(colors.primary, 0.157) : withAlpha(colors.primary, 0.133),
+          backgroundColor: isDark
+            ? withAlpha(COLORS.ink[800], 0.65)
+            : withAlpha(COLORS.cardLight, 0.82),
         },
         style,
       ]}
@@ -358,5 +362,10 @@ const scStyles = StyleSheet.create({
     maxWidth: 260,
   },
   emptyCta: { marginTop: 18, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 },
-  emptyCtaText: { color: '#000', fontSize: 13, fontFamily: 'Inter_900Black', letterSpacing: 0.5 },
+  emptyCtaText: {
+    color: COLORS.black,
+    fontSize: 13,
+    fontFamily: 'Inter_900Black',
+    letterSpacing: 0.5,
+  },
 });

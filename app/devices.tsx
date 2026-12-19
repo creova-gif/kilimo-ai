@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, Platform } from 'r
 import { Plus, Radio, CloudRain, CheckCircle2, AlertCircle, Wifi } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmOpsStore } from '../store/useFarmOpsStore';
 import {
   listDevices,
@@ -205,7 +205,7 @@ export default function DevicesScreen() {
 
       {newKey && (
         <GlassCard style={styles.keyCard}>
-          <CheckCircle2 size={18} color="#16a34a" />
+          <CheckCircle2 size={18} color={COLORS.success} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.keyTitle, { color: colors.text }]}>{newKey.name} registered</Text>
             <Text style={[styles.keyHint, { color: colors.textMute }]}>
@@ -242,7 +242,9 @@ export default function DevicesScreen() {
                 style={[styles.chip, kind === k && { backgroundColor: colors.primary }]}
                 onPress={() => setKind(k)}
               >
-                <Text style={[styles.chipText, { color: kind === k ? '#fff' : colors.text }]}>
+                <Text
+                  style={[styles.chipText, { color: kind === k ? COLORS.cardLight : colors.text }]}
+                >
                   {kindLabel(k)}
                 </Text>
               </TouchableOpacity>
@@ -278,7 +280,10 @@ export default function DevicesScreen() {
                   onPress={() => setPlotId(plotId === p.id ? null : p.id)}
                 >
                   <Text
-                    style={[styles.chipText, { color: plotId === p.id ? '#fff' : colors.text }]}
+                    style={[
+                      styles.chipText,
+                      { color: plotId === p.id ? COLORS.cardLight : colors.text },
+                    ]}
                   >
                     {p.name}
                   </Text>
@@ -333,14 +338,16 @@ export default function DevicesScreen() {
                     styles.statusPill,
                     {
                       backgroundColor:
-                        (device.status === 'active' ? '#16a34a' : colors.textMute) + '22',
+                        device.status === 'active'
+                          ? COLORS.success
+                          : withAlpha(colors.textMute, 0.133),
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.statusText,
-                      { color: device.status === 'active' ? '#16a34a' : colors.textMute },
+                      { color: device.status === 'active' ? COLORS.success : colors.textMute },
                     ]}
                   >
                     {device.status.toUpperCase()}
@@ -411,12 +418,15 @@ export default function DevicesScreen() {
                   {uplinkMsg && (
                     <View style={styles.statItem}>
                       {uplinkMsg.ok ? (
-                        <CheckCircle2 size={13} color="#16a34a" />
+                        <CheckCircle2 size={13} color={COLORS.success} />
                       ) : (
-                        <AlertCircle size={13} color="#dc2626" />
+                        <AlertCircle size={13} color={COLORS.error} />
                       )}
                       <Text
-                        style={[styles.statText, { color: uplinkMsg.ok ? '#16a34a' : '#dc2626' }]}
+                        style={[
+                          styles.statText,
+                          { color: uplinkMsg.ok ? COLORS.success : COLORS.error },
+                        ]}
                       >
                         {uplinkMsg.text}
                       </Text>
@@ -506,5 +516,5 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 11, fontWeight: '600' },
   uplinkInput: { minHeight: 70, textAlignVertical: 'top' },
   primaryBtn: { borderRadius: 10, paddingVertical: 10, alignItems: 'center', marginTop: 2 },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  primaryBtnText: { color: COLORS.cardLight, fontWeight: '700', fontSize: 13 },
 });

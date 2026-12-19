@@ -27,7 +27,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { getSupabase } from '../lib/supabase';
 import { useKilimoStore } from '../store/useKilimoStore';
 
@@ -39,12 +39,20 @@ import { useKilimoStore } from '../store/useKilimoStore';
 // every notification silently fell through to the same generic "info" look
 // regardless of its actual type.
 const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
-  weather_alert: { icon: AlertTriangle, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
-  market_alert: { icon: TrendingUp, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
-  task_reminder: { icon: CheckCircle2, color: '#2E6F40', bg: 'rgba(46, 111, 64, 0.12)' },
-  insight: { icon: Sparkles, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
+  weather_alert: {
+    icon: AlertTriangle,
+    color: COLORS.amber[500],
+    bg: withAlpha(COLORS.amber[500], 0.12),
+  },
+  market_alert: { icon: TrendingUp, color: COLORS.info, bg: withAlpha(COLORS.info, 0.12) },
+  task_reminder: {
+    icon: CheckCircle2,
+    color: COLORS.brandPrimary,
+    bg: withAlpha(COLORS.brandPrimary, 0.12),
+  },
+  insight: { icon: Sparkles, color: COLORS.violet[500], bg: withAlpha(COLORS.violet[500], 0.12) },
 };
-const DEFAULT_TYPE_CONFIG = { icon: Info, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' };
+const DEFAULT_TYPE_CONFIG = { icon: Info, color: COLORS.info, bg: withAlpha(COLORS.info, 0.12) };
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -94,7 +102,7 @@ function NotificationItem({
             styles.notifCard,
             {
               backgroundColor: colors.card,
-              borderColor: isRead ? colors.border : cfg.color + '40',
+              borderColor: isRead ? colors.border : withAlpha(cfg.color, 0.251),
               borderWidth: isRead ? 1 : 1.5,
             },
           ]}
@@ -318,8 +326,10 @@ export default function NotificationsScreen() {
             <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
           ) : fetchError ? (
             <Animated.View entering={FadeInDown} style={styles.emptyState}>
-              <View style={[styles.emptyIcon, { backgroundColor: '#ef444415' }]}>
-                <AlertTriangle size={36} color="#ef4444" />
+              <View
+                style={[styles.emptyIcon, { backgroundColor: withAlpha(COLORS.red[500], 0.082) }]}
+              >
+                <AlertTriangle size={36} color={COLORS.red[500]} />
               </View>
               <Text style={[styles.emptyTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Imeshindwa Kupakia' : 'Failed to Load'}
@@ -339,15 +349,19 @@ export default function NotificationsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={language === 'sw' ? 'Jaribu tena' : 'Retry'}
               >
-                <RefreshCw size={16} color={isDark ? '#000' : '#fff'} />
-                <Text style={[styles.retryBtnText, { color: isDark ? '#000' : '#fff' }]}>
+                <RefreshCw size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
+                <Text
+                  style={[styles.retryBtnText, { color: isDark ? COLORS.black : COLORS.cardLight }]}
+                >
                   {language === 'sw' ? 'Jaribu Tena' : 'Retry'}
                 </Text>
               </TouchableOpacity>
             </Animated.View>
           ) : dbNotifications.length === 0 ? (
             <Animated.View entering={FadeInDown} style={styles.emptyState}>
-              <View style={[styles.emptyIcon, { backgroundColor: colors.primary + '15' }]}>
+              <View
+                style={[styles.emptyIcon, { backgroundColor: withAlpha(colors.primary, 0.082) }]}
+              >
                 <BellRing size={40} color={colors.primary} />
               </View>
               <Text style={[styles.emptyTitle, { color: colors.text }]}>Hakuna Arifa</Text>
@@ -386,12 +400,12 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerTitle: { fontSize: 24, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.5 },
   countBadge: {
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  countText: { color: '#fff', fontSize: 12, fontFamily: 'Inter_700Bold' },
+  countText: { color: COLORS.cardLight, fontSize: 12, fontFamily: 'Inter_700Bold' },
   actionBtn: {
     width: 44,
     height: 44,

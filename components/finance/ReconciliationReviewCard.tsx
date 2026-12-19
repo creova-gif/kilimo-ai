@@ -32,6 +32,7 @@ import {
   ArrowRight as _ArrowRight,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import { COLORS, withAlpha } from '../../constants/Theme';
 
 export type DiscrepancyResolution = 'APPROVE_ADJUSTMENT' | 'FLAG_FOR_AUDIT' | 'RETRY_PAYOUT';
 
@@ -154,7 +155,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
           <View style={styles.titleWithBadge}>
             <Text style={styles.cardTitle}>Cooperative Reconciliation</Text>
             <View style={styles.reconciledPill}>
-              <ShieldCheck size={12} color="#22d15a" />
+              <ShieldCheck size={12} color={COLORS.brandPrimary} />
               <Text style={styles.reconciledPillText}>Telco Verified</Text>
             </View>
           </View>
@@ -173,7 +174,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
             accessibilityRole="button"
             accessibilityLabel="Upload Telco Statement"
           >
-            <UploadCloud size={15} color="#080A08" />
+            <UploadCloud size={15} color={COLORS.bgDark} />
             <Text style={styles.uploadBtnText}>Upload Statement</Text>
           </TouchableOpacity>
         )}
@@ -185,7 +186,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
         <View testID="match-rate-kpi" style={styles.kpiItemCard}>
           <View style={styles.kpiHeaderRow}>
             <Text style={styles.kpiLabel}>Match Rate</Text>
-            <CheckCircle2 size={13} color="#22d15a" />
+            <CheckCircle2 size={13} color={COLORS.brandPrimary} />
           </View>
           <Text style={styles.kpiValueHighlight}>{matchRateDisplay}</Text>
           <Text style={styles.kpiMetaText}>
@@ -198,7 +199,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
         <View testID="total-disbursed-kpi" style={styles.kpiItemCard}>
           <View style={styles.kpiHeaderRow}>
             <Text style={styles.kpiLabel}>Total Disbursed</Text>
-            <TrendingUp size={13} color="#3b82f6" />
+            <TrendingUp size={13} color={COLORS.info} />
           </View>
           <Text style={styles.kpiValueText}>
             {currency} {reconciliationReport.totalDisbursed.toLocaleString()}
@@ -213,9 +214,9 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
           <View style={styles.kpiHeaderRow}>
             <Text style={styles.kpiLabel}>Discrepancies</Text>
             {reconciliationReport.discrepancyCount > 0 ? (
-              <AlertTriangle size={13} color="#FFB800" />
+              <AlertTriangle size={13} color={COLORS.amber[500]} />
             ) : (
-              <CheckCircle2 size={13} color="#22d15a" />
+              <CheckCircle2 size={13} color={COLORS.brandPrimary} />
             )}
           </View>
           <View style={styles.discrepancyBadgeWrap}>
@@ -241,7 +242,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
         <View style={styles.kpiItemCard}>
           <View style={styles.kpiHeaderRow}>
             <Text style={styles.kpiLabel}>Float Health</Text>
-            <Scale size={13} color={isFloatCritical ? '#ef4444' : '#22d15a'} />
+            <Scale size={13} color={isFloatCritical ? COLORS.red[500] : COLORS.brandPrimary} />
           </View>
           <View
             testID="float-status-badge"
@@ -251,9 +252,9 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
             ]}
           >
             {isFloatCritical ? (
-              <AlertTriangle size={12} color="#FFFFFF" />
+              <AlertTriangle size={12} color={COLORS.cardLight} />
             ) : (
-              <CheckCircle2 size={12} color="#22d15a" />
+              <CheckCircle2 size={12} color={COLORS.brandPrimary} />
             )}
             <Text
               style={[
@@ -284,7 +285,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
 
         {discrepancies.length === 0 ? (
           <View style={styles.emptyStateBox}>
-            <CheckCircle2 size={24} color="#22d15a" />
+            <CheckCircle2 size={24} color={COLORS.brandPrimary} />
             <Text style={styles.emptyStateTitle}>All Records Reconciled</Text>
             <Text style={styles.emptyStateSub}>
               Zero variances detected between scale tare logs and telco disbursements.
@@ -387,7 +388,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
                       accessibilityRole="button"
                       accessibilityLabel="Approve Adjustment"
                     >
-                      <FileCheck size={14} color="#080A08" />
+                      <FileCheck size={14} color={COLORS.bgDark} />
                       <Text style={styles.approveBtnText}>Approve Adjustment</Text>
                     </TouchableOpacity>
 
@@ -405,7 +406,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
                       accessibilityRole="button"
                       accessibilityLabel="Flag Audit"
                     >
-                      <Flag size={13} color="#F59E0B" />
+                      <Flag size={13} color={COLORS.amber[500]} />
                       <Text style={styles.flagBtnText}>Flag Audit</Text>
                     </TouchableOpacity>
 
@@ -423,7 +424,7 @@ export const ReconciliationReviewCard: React.FC<ReconciliationReviewCardProps> =
                       accessibilityRole="button"
                       accessibilityLabel="Retry Payout"
                     >
-                      <RotateCcw size={13} color="#9CA3AF" />
+                      <RotateCcw size={13} color={COLORS.slate[400]} />
                       <Text style={styles.retryBtnText}>Retry Payout</Text>
                     </TouchableOpacity>
                   </View>
@@ -441,19 +442,19 @@ export default ReconciliationReviewCard;
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: 'rgba(18, 24, 18, 0.85)',
+    backgroundColor: withAlpha(COLORS.cardDark, 0.85),
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     padding: 16,
     marginVertical: 12,
     ...Platform.select({
       web: {
-        boxShadow: '0px 8px 24px rgba(0, 0, 0, 0.4)',
+        boxShadow: '0px 8px 24px withAlpha(COLORS.black, 0.4)',
       },
       default: {
         elevation: 4,
-        shadowColor: '#000',
+        shadowColor: COLORS.black,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -478,7 +479,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: 0.3,
@@ -487,20 +488,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   reconciledPillText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '700',
   },
   cardSubTitle: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 12,
     marginTop: 2,
   },
@@ -508,13 +509,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
   },
   uploadBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -527,11 +528,11 @@ const styles = StyleSheet.create({
   kpiItemCard: {
     flex: 1,
     minWidth: 130,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.04),
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   kpiHeaderRow: {
     flexDirection: 'row',
@@ -540,25 +541,25 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   kpiLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
     fontWeight: '600',
   },
   kpiValueHighlight: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 16,
     fontWeight: '800',
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     marginVertical: 2,
   },
   kpiValueText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 15,
     fontWeight: '800',
     marginVertical: 2,
   },
   kpiMetaText: {
-    color: '#6B7280',
+    color: COLORS.slate[500],
     fontSize: 10,
     marginTop: 2,
   },
@@ -570,10 +571,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   discrepancyAlert: {
-    color: '#FFB800',
+    color: COLORS.amber[500],
   },
   discrepancyClean: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   floatBadge: {
     flexDirection: 'row',
@@ -586,29 +587,29 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   floatBadgeAdequate: {
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   floatBadgeCritical: {
-    backgroundColor: 'rgba(239, 68, 68, 0.85)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.85),
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: COLORS.red[500],
   },
   floatBadgeText: {
     fontSize: 11,
     fontWeight: '800',
   },
   floatTextAdequate: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   floatTextCritical: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
   },
   discrepancySection: {
     marginTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
     paddingTop: 14,
   },
   sectionHeaderRow: {
@@ -625,45 +626,45 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 14,
     fontWeight: '700',
   },
   countBadge: {
-    backgroundColor: 'rgba(255, 184, 0, 0.2)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.2),
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 184, 0, 0.4)',
+    borderColor: withAlpha(COLORS.amber[500], 0.4),
   },
   countBadgeText: {
-    color: '#FFB800',
+    color: COLORS.amber[500],
     fontSize: 11,
     fontWeight: '800',
   },
   sectionSubText: {
-    color: '#6B7280',
+    color: COLORS.slate[500],
     fontSize: 11,
   },
   emptyStateBox: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 24,
-    backgroundColor: 'rgba(34, 209, 90, 0.05)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.05),
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.15)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
     gap: 6,
   },
   emptyStateTitle: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 14,
     fontWeight: '700',
     marginTop: 4,
   },
   emptyStateSub: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
     textAlign: 'center',
     paddingHorizontal: 20,
@@ -672,15 +673,15 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   discrepancyCard: {
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   discrepancyCardResolved: {
     opacity: 0.65,
-    borderColor: 'rgba(34, 209, 90, 0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   itemTopRow: {
     flexDirection: 'row',
@@ -692,13 +693,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   ticketNumberText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 13,
     fontWeight: '800',
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
   },
   farmerNameText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 13,
     fontWeight: '600',
     marginTop: 1,
@@ -708,13 +709,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   typeBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   typeBadgeText: {
-    color: '#D1D5DB',
+    color: COLORS.slate[300],
     fontSize: 10,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -725,29 +726,29 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   statusOpen: {
-    backgroundColor: 'rgba(255, 184, 0, 0.15)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(255, 184, 0, 0.3)',
+    borderColor: withAlpha(COLORS.amber[500], 0.3),
   },
   statusResolved: {
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   statusBadgeText: {
     fontSize: 10,
     fontWeight: '800',
   },
   statusTextOpen: {
-    color: '#FFB800',
+    color: COLORS.amber[500],
   },
   statusTextResolved: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   amountBreakdownRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
     borderRadius: 10,
     padding: 8,
     marginBottom: 10,
@@ -756,13 +757,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   amountLabel: {
-    color: '#6B7280',
+    color: COLORS.slate[500],
     fontSize: 10,
     fontWeight: '600',
     marginBottom: 2,
   },
   amountValue: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 12,
     fontWeight: '700',
   },
@@ -771,10 +772,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   varianceNegative: {
-    color: '#ef4444',
+    color: COLORS.red[500],
   },
   variancePositive: {
-    color: '#3b82f6',
+    color: COLORS.info,
   },
   actionButtonsRow: {
     flexDirection: 'row',
@@ -791,36 +792,36 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   approveBtn: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     flex: 1.4,
     minWidth: 130,
   },
   approveBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 11,
     fontWeight: '800',
   },
   flagBtn: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.15),
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: COLORS.amber[500],
     flex: 1,
     minWidth: 90,
   },
   flagBtnText: {
-    color: '#F59E0B',
+    color: COLORS.amber[500],
     fontSize: 11,
     fontWeight: '700',
   },
   retryBtn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     flex: 1,
     minWidth: 95,
   },
   retryBtnText: {
-    color: '#D1D5DB',
+    color: COLORS.slate[300],
     fontSize: 11,
     fontWeight: '700',
   },

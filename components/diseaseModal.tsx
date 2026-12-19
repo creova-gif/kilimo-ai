@@ -32,7 +32,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import { WebView } from 'react-native-webview';
 
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { diagnoseCropPhoto, aiConfigured } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
@@ -346,7 +346,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
 
               {results.length === 0 ? (
                 <View style={styles.emptyResults}>
-                  <AlertTriangle size={36} color="#F59E0B" />
+                  <AlertTriangle size={36} color={COLORS.amber[500]} />
                   <Text style={[styles.emptyText, { color: colors.text }]}>
                     {language === 'sw' ? 'Hakuna Ugonjwa Uliotambuliwa' : 'No Diseases Identified'}
                   </Text>
@@ -366,7 +366,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                       <Text
                         style={[
                           styles.confText,
-                          { color: res.confidence > 75 ? colors.primary : '#F59E0B' },
+                          { color: res.confidence > 75 ? colors.primary : COLORS.amber[500] },
                         ]}
                       >
                         {res.confidence}%
@@ -377,7 +377,11 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                     <View
                       style={[
                         styles.barBg,
-                        { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                        {
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.06)
+                            : withAlpha(COLORS.black, 0.05),
+                        },
                       ]}
                     >
                       <View
@@ -385,7 +389,8 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                           styles.barFill,
                           {
                             width: `${res.confidence}%`,
-                            backgroundColor: res.confidence > 75 ? colors.primary : '#F59E0B',
+                            backgroundColor:
+                              res.confidence > 75 ? colors.primary : COLORS.amber[500],
                           },
                         ]}
                       />
@@ -413,8 +418,8 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                         style={[
                           styles.videoBtn,
                           {
-                            backgroundColor: colors.primary + '12',
-                            borderColor: colors.primary + '30',
+                            backgroundColor: withAlpha(colors.primary, 0.071),
+                            borderColor: withAlpha(colors.primary, 0.188),
                           },
                         ]}
                         onPress={() => setShowVideoId(res.videoId || null)}
@@ -433,14 +438,20 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
               {showVideoId && (
                 <View style={[styles.playerContainer, { borderColor: colors.border }]}>
                   <View style={styles.playerHeader}>
-                    <Text style={{ color: '#fff', fontSize: 11, fontFamily: 'Inter_800ExtraBold' }}>
+                    <Text
+                      style={{
+                        color: COLORS.cardLight,
+                        fontSize: 11,
+                        fontFamily: 'Inter_800ExtraBold',
+                      }}
+                    >
                       INLINE TUTORIAL
                     </Text>
                     <TouchableOpacity onPress={() => setShowVideoId(null)}>
-                      <X size={16} color="#fff" />
+                      <X size={16} color={COLORS.cardLight} />
                     </TouchableOpacity>
                   </View>
-                  <View style={{ height: 160, backgroundColor: '#000' }}>
+                  <View style={{ height: 160, backgroundColor: COLORS.black }}>
                     <WebView
                       source={{
                         uri: `https://www.youtube.com/embed/${showVideoId === 'v1' ? 'q2KlyV45xZg' : 'eH6lI_g3FfI'}?autoplay=1&playsinline=1`,
@@ -488,8 +499,8 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                   onPress={saveToLog}
                   style={[styles.saveBtn, { backgroundColor: colors.primary }]}
                 >
-                  <Check size={16} color="#FCFBF7" style={{ marginRight: 6 }} />
-                  <Text style={{ color: '#FCFBF7', fontFamily: 'Inter_800ExtraBold' }}>
+                  <Check size={16} color={COLORS.cream[50]} style={{ marginRight: 6 }} />
+                  <Text style={{ color: COLORS.cream[50], fontFamily: 'Inter_800ExtraBold' }}>
                     {language === 'sw' ? 'Hifadhi Kumbukumbu' : 'Save to Log'}
                   </Text>
                 </TouchableOpacity>
@@ -612,12 +623,12 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                 >
                   <ClipboardList
                     size={16}
-                    color={mode === 'checklist' ? '#FCFBF7' : colors.textMute}
+                    color={mode === 'checklist' ? COLORS.cream[50] : colors.textMute}
                   />
                   <Text
                     style={[
                       styles.modeBtnText,
-                      { color: mode === 'checklist' ? '#FCFBF7' : colors.textMute },
+                      { color: mode === 'checklist' ? COLORS.cream[50] : colors.textMute },
                     ]}
                   >
                     {language === 'sw' ? 'Dalili' : 'Symptom Checklist'}
@@ -628,11 +639,14 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                   style={[styles.modeBtn, mode === 'camera' && { backgroundColor: colors.primary }]}
                   onPress={() => setMode('camera')}
                 >
-                  <Camera size={16} color={mode === 'camera' ? '#FCFBF7' : colors.textMute} />
+                  <Camera
+                    size={16}
+                    color={mode === 'camera' ? COLORS.cream[50] : colors.textMute}
+                  />
                   <Text
                     style={[
                       styles.modeBtnText,
-                      { color: mode === 'camera' ? '#FCFBF7' : colors.textMute },
+                      { color: mode === 'camera' ? COLORS.cream[50] : colors.textMute },
                     ]}
                   >
                     {language === 'sw' ? 'Kamera ya AI' : 'AI Camera'}
@@ -664,7 +678,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                             checked && { backgroundColor: colors.primary },
                           ]}
                         >
-                          {checked && <Check size={12} color="#FCFBF7" />}
+                          {checked && <Check size={12} color={COLORS.cream[50]} />}
                         </View>
                         <Text style={[styles.checkboxLabel, { color: colors.text }]}>
                           {language === 'sw' ? sym.labelSw : sym.labelEn}
@@ -677,7 +691,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                     onPress={runChecklistDiagnosis}
                     style={[styles.diagBtn, { backgroundColor: colors.primary }]}
                   >
-                    <Sparkles size={16} color="#FCFBF7" style={{ marginRight: 8 }} />
+                    <Sparkles size={16} color={COLORS.cream[50]} style={{ marginRight: 8 }} />
                     <Text style={styles.diagBtnText}>
                       {language === 'sw' ? 'Anza Uchunguzi' : 'Analyze Symptoms'}
                     </Text>
@@ -688,7 +702,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                 <View style={styles.cameraContainer}>
                   {isOffline && (
                     <View style={styles.offlineAlert}>
-                      <AlertTriangle size={18} color="#ef4444" />
+                      <AlertTriangle size={18} color={COLORS.red[500]} />
                       <Text style={styles.offlineAlertText}>
                         {language === 'sw'
                           ? 'Huduma ya picha ya AI inahitaji mtandao. Tafadhali tumia Orodha ya Dalili.'
@@ -701,7 +715,10 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                     style={[
                       styles.photoTrigger,
                       isOffline && { opacity: 0.5 },
-                      { borderColor: colors.primary, backgroundColor: colors.primary + '08' },
+                      {
+                        borderColor: colors.primary,
+                        backgroundColor: withAlpha(colors.primary, 0.031),
+                      },
                     ]}
                     onPress={() => pickImage(true)}
                     disabled={isOffline}
@@ -754,7 +771,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.06),
   },
   title: {
     fontSize: 18,
@@ -800,13 +817,13 @@ const styles = StyleSheet.create({
   dropdownOption: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.04),
   },
   modeToggle: {
     flexDirection: 'row',
     borderRadius: 16,
     padding: 4,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     marginTop: 20,
   },
   modeBtn: {
@@ -857,7 +874,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   diagBtnText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -921,7 +938,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(46, 111, 64, 0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -960,7 +977,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   adviceBlock: {
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: withAlpha(COLORS.black, 0.02),
     padding: 12,
     borderRadius: 12,
   },
@@ -993,7 +1010,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
     marginTop: 10,
   },
   playerHeader: {
@@ -1001,7 +1018,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 10,
-    backgroundColor: '#111',
+    backgroundColor: COLORS.ink[800],
   },
   expertBtn: {
     flexDirection: 'row',
@@ -1050,14 +1067,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.1),
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
   },
   offlineAlertText: {
     flex: 1,
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
     lineHeight: 16,

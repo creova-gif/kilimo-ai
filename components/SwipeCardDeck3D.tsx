@@ -30,6 +30,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
+import { COLORS, withAlpha } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -264,7 +265,7 @@ export default function SwipeCardDeck3D({ cards }: Props) {
                     <View style={s.bottomRow}>
                       <Text style={s.emoji}>{card.emoji}</Text>
                       <View style={s.ctaBtn}>
-                        <ArrowRight size={16} color="#000" strokeWidth={2.5} />
+                        <ArrowRight size={16} color={COLORS.black} strokeWidth={2.5} />
                       </View>
                     </View>
                   </LinearGradient>
@@ -319,16 +320,16 @@ const s = StyleSheet.create({
     right: 20,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(0,0,0,1)',
+    backgroundColor: withAlpha(COLORS.black, 1),
     ...(Platform.OS === 'web' ? ({ filter: 'blur(14px)' } as object) : {}),
   },
   cardWrap: {
     borderRadius: 26,
     overflow: 'hidden',
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 8px 32px rgba(0,0,0,0.12)' } as object)
+      ? ({ boxShadow: '0 8px 32px withAlpha(COLORS.black, 0.12)' } as object)
       : {
-          shadowColor: '#000',
+          shadowColor: COLORS.black,
           shadowOffset: { width: 0, height: 8 },
           shadowOpacity: 0.15,
           shadowRadius: 16,
@@ -352,7 +353,7 @@ const s = StyleSheet.create({
     height: CARD_H * 0.42,
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.13)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.13),
   },
   circleA: {
     position: 'absolute',
@@ -361,7 +362,7 @@ const s = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
   },
   circleB: {
     position: 'absolute',
@@ -370,7 +371,7 @@ const s = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
   },
   topRow: {
     flexDirection: 'row',
@@ -381,18 +382,18 @@ const s = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.22),
     justifyContent: 'center',
     alignItems: 'center',
   },
   badge: {
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.16),
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
   },
   badgeText: {
-    color: 'rgba(255,255,255,0.9)',
+    color: withAlpha(COLORS.cardLight, 0.9),
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 1.5,
@@ -402,14 +403,14 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   cardLabel: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 22,
     fontFamily: 'Inter_900Black',
     letterSpacing: -0.5,
     lineHeight: 26,
   },
   cardDesc: {
-    color: 'rgba(255,255,255,0.68)',
+    color: withAlpha(COLORS.cardLight, 0.68),
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
     marginTop: 3,
@@ -427,7 +428,7 @@ const s = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.92),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -443,11 +444,11 @@ const s = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(0,0,0,0.14)',
+    backgroundColor: withAlpha(COLORS.black, 0.14),
   },
   dotActive: {
     width: 20,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     borderRadius: 3,
   },
 });

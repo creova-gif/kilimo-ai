@@ -27,7 +27,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import {
   useApprovalsStore,
@@ -118,10 +118,10 @@ export default function ApprovalsScreen() {
     const Icon = meta.icon;
     const isPending = a.status === 'pending';
     const borderColor = isPending
-      ? (colors.warning ?? '#D9A441')
+      ? (colors.warning ?? COLORS.accentGold)
       : a.status === 'approved'
-        ? (colors.success ?? '#22c55e')
-        : (colors.error ?? '#ef4444');
+        ? (colors.success ?? COLORS.success)
+        : (colors.error ?? COLORS.red[500]);
 
     return (
       <GlassCard
@@ -145,10 +145,10 @@ export default function ApprovalsScreen() {
               styles.statusPill,
               {
                 backgroundColor: isPending
-                  ? 'rgba(217,164,65,0.15)'
+                  ? withAlpha(COLORS.accentGold, 0.15)
                   : a.status === 'approved'
-                    ? 'rgba(34,197,94,0.15)'
-                    : 'rgba(239,68,68,0.15)',
+                    ? withAlpha(COLORS.success, 0.15)
+                    : withAlpha(COLORS.red[500], 0.15),
               },
             ]}
           >
@@ -157,10 +157,10 @@ export default function ApprovalsScreen() {
                 styles.statusText,
                 {
                   color: isPending
-                    ? (colors.warning ?? '#B45309')
+                    ? (colors.warning ?? COLORS.warningText)
                     : a.status === 'approved'
-                      ? '#166534'
-                      : '#991B1B',
+                      ? COLORS.brandPrimaryDim
+                      : COLORS.red[800],
                 },
               ]}
             >
@@ -186,21 +186,21 @@ export default function ApprovalsScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Approve ${a.title}`}
             >
-              <Check size={15} color="#fff" />
+              <Check size={15} color={COLORS.cardLight} />
               <Text style={styles.actionBtnText}>Approve</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.actionBtn,
                 styles.declineBtn,
-                { borderColor: colors.error ?? '#ef4444' },
+                { borderColor: colors.error ?? COLORS.red[500] },
               ]}
               onPress={() => handleDecide(a, 'declined')}
               accessibilityRole="button"
               accessibilityLabel={`Decline ${a.title}`}
             >
-              <X size={15} color={colors.error ?? '#ef4444'} />
-              <Text style={[styles.actionBtnText, { color: colors.error ?? '#ef4444' }]}>
+              <X size={15} color={colors.error ?? COLORS.red[500]} />
+              <Text style={[styles.actionBtnText, { color: colors.error ?? COLORS.red[500] }]}>
                 Decline
               </Text>
             </TouchableOpacity>
@@ -296,7 +296,7 @@ export default function ApprovalsScreen() {
               onChangeText={setKSource}
             />
             {kMsg && (
-              <Text style={{ color: kMsg.ok ? '#16a34a' : '#dc2626', fontSize: 12 }}>
+              <Text style={{ color: kMsg.ok ? COLORS.success : COLORS.error, fontSize: 12 }}>
                 {kMsg.text}
               </Text>
             )}
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   actionBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   submitBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontWeight: '700',
     fontSize: 13,
   },

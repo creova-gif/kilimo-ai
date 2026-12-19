@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View, StyleSheet } from 'react-native';
+import { COLORS } from '../constants/Theme';
 
 export const PROVIDER_GOOGLE = 'google' as const;
 export type Region = {
@@ -39,7 +40,7 @@ function splitAlphaHex(color: string | undefined, fallbackOpacity: number) {
     const alpha = parseInt(color.slice(7, 9), 16) / 255;
     return { color: base, opacity: alpha };
   }
-  return { color: color ?? '#2E6F40', opacity: fallbackOpacity };
+  return { color: color ?? COLORS.brandPrimary, opacity: fallbackOpacity };
 }
 
 let nextMapId = 0;
@@ -136,7 +137,7 @@ export function MapView({
           height: 100%;
           margin: 0;
           padding: 0;
-          background: #0A0D0A;
+          background: ${COLORS.bgDark};
         }
       </style>
     </head>
@@ -153,8 +154,8 @@ export function MapView({
         }).addTo(map);
 
         L.circle([${lat}, ${lng}], {
-          color: '#2E6F40',
-          fillColor: '#2E6F40',
+          color: '${COLORS.brandPrimary}',
+          fillColor: '${COLORS.brandPrimary}',
           fillOpacity: 0.25,
           radius: 180
         }).addTo(map);

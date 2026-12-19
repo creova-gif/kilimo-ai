@@ -52,7 +52,7 @@ import Svg, {
   LinearGradient as _SvgGradient,
   Stop as _Stop,
 } from 'react-native-svg';
-import { useTheme } from '../../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../../constants/Theme';
 import { useKilimoStore } from '../../../store/useKilimoStore';
 import { useSokoStore, FulfillmentStep, SokoFulfillment } from '../../../store/useSokoStore';
 import { pushSokoFulfillment } from '../../../lib/soko/sync';
@@ -194,7 +194,11 @@ export default function SokoFulfillmentScreen() {
           <TouchableOpacity
             style={[
               styles.iconButton,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.05),
+              },
             ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
@@ -212,14 +216,14 @@ export default function SokoFulfillmentScreen() {
           </View>
 
           <TouchableOpacity
-            style={[styles.receiptBtn, { backgroundColor: '#2E6F40' }]}
+            style={[styles.receiptBtn, { backgroundColor: COLORS.brandPrimary }]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
               setShowReceiptModal(true);
             }}
             activeOpacity={0.8}
           >
-            <FileText size={16} color="#FFFFFF" />
+            <FileText size={16} color={COLORS.cardLight} />
             <Text style={styles.receiptBtnText}>{language === 'sw' ? 'Risiti' : 'Receipt'}</Text>
           </TouchableOpacity>
         </View>
@@ -232,7 +236,12 @@ export default function SokoFulfillmentScreen() {
           {/* Status Hero Banner */}
           <GlassCard style={styles.heroCard}>
             <View style={styles.heroTopRow}>
-              <View style={[styles.statusPill, { backgroundColor: 'rgba(34,209,90,0.15)' }]}>
+              <View
+                style={[
+                  styles.statusPill,
+                  { backgroundColor: withAlpha(COLORS.brandPrimary, 0.15) },
+                ]}
+              >
                 <View style={styles.pulseDot} />
                 <Text style={styles.statusPillText}>
                   {TIMELINE_STEPS[currentStepIndex].titleSw.toUpperCase()}
@@ -276,7 +285,7 @@ export default function SokoFulfillmentScreen() {
 
             {/* Escrow badge */}
             <View style={styles.escrowBadge}>
-              <ShieldCheck size={16} color="#22d15a" />
+              <ShieldCheck size={16} color={COLORS.brandPrimary} />
               <Text style={styles.escrowText}>
                 {language === 'sw'
                   ? 'Fedha zinalindwa na Kilimo Escrow hadi mzigo ukaguliwe.'
@@ -310,11 +319,17 @@ export default function SokoFulfillmentScreen() {
                       ]}
                     >
                       {isPassed ? (
-                        <Check size={14} color="#FFFFFF" strokeWidth={3} />
+                        <Check size={14} color={COLORS.cardLight} strokeWidth={3} />
                       ) : (
                         <StepIcon
                           size={14}
-                          color={isCurrent ? '#22d15a' : isDark ? '#666666' : '#999999'}
+                          color={
+                            isCurrent
+                              ? COLORS.brandPrimary
+                              : isDark
+                                ? COLORS.slate[500]
+                                : COLORS.slate[400]
+                          }
                         />
                       )}
                     </View>
@@ -409,7 +424,7 @@ export default function SokoFulfillmentScreen() {
 
           <GlassCard style={styles.routeCard}>
             <View style={styles.routeItem}>
-              <MapPin size={18} color="#22d15a" style={styles.routeIcon} />
+              <MapPin size={18} color={COLORS.brandPrimary} style={styles.routeIcon} />
               <View style={styles.routeContent}>
                 <Text style={[styles.routeLabel, { color: colors.textMute }]}>
                   {language === 'sw' ? 'Kituo cha Mwisho (Destination)' : 'Destination Depot'}
@@ -424,7 +439,7 @@ export default function SokoFulfillmentScreen() {
 
             <View style={styles.contactRow}>
               <View style={styles.contactAvatar}>
-                <User size={18} color="#2E6F40" />
+                <User size={18} color={COLORS.brandPrimary} />
               </View>
               <View style={styles.contactInfo}>
                 <Text style={[styles.contactName, { color: colors.text }]}>
@@ -444,7 +459,7 @@ export default function SokoFulfillmentScreen() {
                   );
                 }}
               >
-                <Phone size={16} color="#FFFFFF" />
+                <Phone size={16} color={COLORS.cardLight} />
               </TouchableOpacity>
             </View>
           </GlassCard>
@@ -456,13 +471,13 @@ export default function SokoFulfillmentScreen() {
               onPress={handleAdvanceStep}
               activeOpacity={0.85}
             >
-              <Sparkles size={18} color="#080A08" />
+              <Sparkles size={18} color={COLORS.bgDark} />
               <Text style={styles.advanceStepText}>
                 {language === 'sw'
                   ? `Sasisha Hatua: ${TIMELINE_STEPS[currentStepIndex + 1].titleSw}`
                   : `Advance Milestone: ${TIMELINE_STEPS[currentStepIndex + 1].titleEn}`}
               </Text>
-              <ArrowRight size={18} color="#080A08" />
+              <ArrowRight size={18} color={COLORS.bgDark} />
             </TouchableOpacity>
           )}
 
@@ -478,12 +493,15 @@ export default function SokoFulfillmentScreen() {
         >
           <View style={styles.modalBackdrop}>
             <View
-              style={[styles.receiptSheet, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}
+              style={[
+                styles.receiptSheet,
+                { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight },
+              ]}
             >
               {/* Receipt Header Badge */}
               <View style={styles.receiptTopHeader}>
                 <View style={styles.receiptCrestRow}>
-                  <ShieldCheck size={28} color="#22d15a" />
+                  <ShieldCheck size={28} color={COLORS.brandPrimary} />
                   <View>
                     <Text style={[styles.receiptBrand, { color: colors.text }]}>
                       KILIMO COMMERCE ENGINE
@@ -505,33 +523,33 @@ export default function SokoFulfillmentScreen() {
                 {/* Stylized QR Matrix */}
                 <View style={styles.qrContainer}>
                   <Svg width={140} height={140} viewBox="0 0 140 140">
-                    <Rect width="140" height="140" fill="#FFFFFF" rx="8" />
+                    <Rect width="140" height="140" fill={COLORS.cardLight} rx="8" />
                     {/* Corners */}
-                    <Rect x="12" y="12" width="32" height="32" fill="#080A08" rx="4" />
-                    <Rect x="16" y="16" width="24" height="24" fill="#FFFFFF" rx="2" />
-                    <Rect x="20" y="20" width="16" height="16" fill="#080A08" rx="2" />
+                    <Rect x="12" y="12" width="32" height="32" fill={COLORS.bgDark} rx="4" />
+                    <Rect x="16" y="16" width="24" height="24" fill={COLORS.cardLight} rx="2" />
+                    <Rect x="20" y="20" width="16" height="16" fill={COLORS.bgDark} rx="2" />
 
-                    <Rect x="96" y="12" width="32" height="32" fill="#080A08" rx="4" />
-                    <Rect x="100" y="16" width="24" height="24" fill="#FFFFFF" rx="2" />
-                    <Rect x="104" y="20" width="16" height="16" fill="#080A08" rx="2" />
+                    <Rect x="96" y="12" width="32" height="32" fill={COLORS.bgDark} rx="4" />
+                    <Rect x="100" y="16" width="24" height="24" fill={COLORS.cardLight} rx="2" />
+                    <Rect x="104" y="20" width="16" height="16" fill={COLORS.bgDark} rx="2" />
 
-                    <Rect x="12" y="96" width="32" height="32" fill="#080A08" rx="4" />
-                    <Rect x="16" y="100" width="24" height="24" fill="#FFFFFF" rx="2" />
-                    <Rect x="20" y="104" width="16" height="16" fill="#080A08" rx="2" />
+                    <Rect x="12" y="96" width="32" height="32" fill={COLORS.bgDark} rx="4" />
+                    <Rect x="16" y="100" width="24" height="24" fill={COLORS.cardLight} rx="2" />
+                    <Rect x="20" y="104" width="16" height="16" fill={COLORS.bgDark} rx="2" />
 
                     {/* Central matrix dots */}
-                    <Rect x="56" y="20" width="8" height="16" fill="#2E6F40" />
-                    <Rect x="72" y="12" width="12" height="8" fill="#080A08" />
-                    <Rect x="56" y="56" width="28" height="28" fill="#2E6F40" rx="4" />
-                    <Rect x="62" y="62" width="16" height="16" fill="#FFFFFF" rx="2" />
-                    <Rect x="66" y="66" width="8" height="8" fill="#22d15a" />
+                    <Rect x="56" y="20" width="8" height="16" fill={COLORS.brandPrimary} />
+                    <Rect x="72" y="12" width="12" height="8" fill={COLORS.bgDark} />
+                    <Rect x="56" y="56" width="28" height="28" fill={COLORS.brandPrimary} rx="4" />
+                    <Rect x="62" y="62" width="16" height="16" fill={COLORS.cardLight} rx="2" />
+                    <Rect x="66" y="66" width="8" height="8" fill={COLORS.brandPrimary} />
 
-                    <Rect x="24" y="56" width="16" height="8" fill="#080A08" />
-                    <Rect x="96" y="56" width="8" height="20" fill="#080A08" />
-                    <Rect x="112" y="68" width="16" height="8" fill="#080A08" />
-                    <Rect x="56" y="96" width="20" height="8" fill="#080A08" />
-                    <Rect x="96" y="96" width="12" height="12" fill="#080A08" />
-                    <Rect x="116" y="104" width="12" height="20" fill="#2E6F40" />
+                    <Rect x="24" y="56" width="16" height="8" fill={COLORS.bgDark} />
+                    <Rect x="96" y="56" width="8" height="20" fill={COLORS.bgDark} />
+                    <Rect x="112" y="68" width="16" height="8" fill={COLORS.bgDark} />
+                    <Rect x="56" y="96" width="20" height="8" fill={COLORS.bgDark} />
+                    <Rect x="96" y="96" width="12" height="12" fill={COLORS.bgDark} />
+                    <Rect x="116" y="104" width="12" height="20" fill={COLORS.brandPrimary} />
                   </Svg>
                   <Text style={styles.qrLabel}>Scan to verify on Kilimo Ledger</Text>
                 </View>
@@ -606,7 +624,7 @@ export default function SokoFulfillmentScreen() {
                 {/* Tamper Proof Checksum Box */}
                 <View style={styles.checksumBox}>
                   <View style={styles.checksumHeader}>
-                    <ShieldCheck size={14} color="#22d15a" />
+                    <ShieldCheck size={14} color={COLORS.brandPrimary} />
                     <Text style={styles.checksumLabel}>SHA-256 LEDGER CHECKSUM</Text>
                   </View>
                   <TouchableOpacity
@@ -618,9 +636,9 @@ export default function SokoFulfillmentScreen() {
                       0x{fulfillment.receiptChecksum}E8B429A1009C
                     </Text>
                     {copiedHash ? (
-                      <Check size={16} color="#22d15a" />
+                      <Check size={16} color={COLORS.brandPrimary} />
                     ) : (
-                      <Copy size={16} color="#888888" />
+                      <Copy size={16} color={COLORS.slate[500]} />
                     )}
                   </TouchableOpacity>
                   <Text style={styles.checksumHint}>
@@ -636,7 +654,7 @@ export default function SokoFulfillmentScreen() {
                   onPress={handleShareReceipt}
                   activeOpacity={0.8}
                 >
-                  <Share2 size={18} color="#FFFFFF" />
+                  <Share2 size={18} color={COLORS.cardLight} />
                   <Text style={styles.shareReceiptText}>
                     {language === 'sw' ? 'Shiriki Risiti ya PDF' : 'Share Certified Receipt'}
                   </Text>
@@ -693,7 +711,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   receiptBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -727,10 +745,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   statusPillText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -755,7 +773,7 @@ const styles = StyleSheet.create({
   metricDivider: {
     width: 1,
     height: 36,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
     marginHorizontal: 12,
   },
   metricLabel: {
@@ -770,7 +788,7 @@ const styles = StyleSheet.create({
   totalPriceTsh: {
     fontSize: 20,
     fontFamily: 'InstrumentSerif',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontWeight: '700',
   },
   escrowBadge: {
@@ -779,11 +797,11 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   escrowText: {
     fontSize: 12,
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontWeight: '500',
     flex: 1,
   },
@@ -816,16 +834,16 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   stepNodePassed: {
-    backgroundColor: '#2E6F40',
-    borderColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
+    borderColor: COLORS.brandPrimary,
   },
   stepNodeCurrent: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
-    borderColor: '#22d15a',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
+    borderColor: COLORS.brandPrimary,
   },
   stepNodeUpcoming: {
     backgroundColor: 'transparent',
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
   },
   stepConnectorLine: {
     width: 2,
@@ -834,10 +852,10 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   connectorPassed: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   connectorPending: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
   },
   stepInfoCol: {
     flex: 1,
@@ -853,13 +871,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   nowBadge: {
-    backgroundColor: 'rgba(34,209,90,0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
   nowBadgeText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 9,
     fontWeight: '800',
   },
@@ -904,7 +922,7 @@ const styles = StyleSheet.create({
   },
   cardDivider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     marginVertical: 14,
   },
   contactRow: {
@@ -916,7 +934,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(46,111,64,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -935,7 +953,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -943,19 +961,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 16,
     borderRadius: 16,
     gap: 10,
     marginTop: 4,
-    shadowColor: '#22d15a',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 4,
   },
   advanceStepText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -963,7 +981,7 @@ const styles = StyleSheet.create({
   // Modal Receipt Styles
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -974,7 +992,7 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     borderRadius: 24,
     padding: 20,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.4,
     shadowRadius: 20,
@@ -986,7 +1004,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.08),
   },
   receiptCrestRow: {
     flexDirection: 'row',
@@ -999,7 +1017,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   receiptVerifiedTag: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -1019,7 +1037,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   qrLabel: {
-    color: '#888888',
+    color: COLORS.slate[500],
     fontSize: 11,
     marginTop: 8,
     fontWeight: '500',
@@ -1029,7 +1047,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     marginBottom: 16,
   },
   receiptAmountLabel: {
@@ -1060,11 +1078,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   checksumBox: {
-    backgroundColor: 'rgba(46,111,64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(46,111,64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     marginBottom: 18,
   },
   checksumHeader: {
@@ -1074,7 +1092,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   checksumLabel: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -1087,11 +1105,11 @@ const styles = StyleSheet.create({
   checksumCode: {
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontSize: 13,
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontWeight: '600',
   },
   checksumHint: {
-    color: '#888888',
+    color: COLORS.slate[500],
     fontSize: 10,
     marginTop: 6,
   },
@@ -1099,14 +1117,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 14,
     borderRadius: 14,
     gap: 8,
     marginBottom: 10,
   },
   shareReceiptText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 14,
     fontWeight: '600',
   },

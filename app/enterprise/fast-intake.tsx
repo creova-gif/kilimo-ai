@@ -36,7 +36,7 @@ import {
   Printer,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
@@ -352,7 +352,11 @@ export default function FastIntakeScreen() {
           <TouchableOpacity
             style={[
               styles.iconBtn,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.05),
+              },
             ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
@@ -379,7 +383,11 @@ export default function FastIntakeScreen() {
             <TouchableOpacity
               style={[
                 styles.standardModeBtn,
-                { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                {
+                  borderColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.15)
+                    : withAlpha(COLORS.black, 0.1),
+                },
               ]}
               onPress={() => router.push('/enterprise/intake')}
             >
@@ -429,13 +437,13 @@ export default function FastIntakeScreen() {
                         backgroundColor: isSelected
                           ? colors.primaryLight
                           : isDark
-                            ? 'rgba(255,255,255,0.04)'
-                            : 'rgba(0,0,0,0.03)',
+                            ? withAlpha(COLORS.cardLight, 0.04)
+                            : withAlpha(COLORS.black, 0.03),
                         borderColor: isSelected
                           ? colors.primary
                           : isDark
-                            ? 'rgba(255,255,255,0.12)'
-                            : 'rgba(0,0,0,0.08)',
+                            ? withAlpha(COLORS.cardLight, 0.12)
+                            : withAlpha(COLORS.black, 0.08),
                       },
                     ]}
                     onPress={() => {
@@ -453,8 +461,8 @@ export default function FastIntakeScreen() {
                           backgroundColor: isSelected
                             ? colors.primary
                             : isDark
-                              ? 'rgba(255,255,255,0.2)'
-                              : 'rgba(0,0,0,0.2)',
+                              ? withAlpha(COLORS.cardLight, 0.2)
+                              : withAlpha(COLORS.black, 0.2),
                         },
                       ]}
                     />
@@ -500,7 +508,7 @@ export default function FastIntakeScreen() {
                 onPress={handleSimulateScan}
                 activeOpacity={0.75}
               >
-                <QrCode size={22} color="#FFFFFF" />
+                <QrCode size={22} color={COLORS.cardLight} />
                 <Text style={styles.qrScanBtnText}>{isScanning ? 'Inasoma...' : 'Changanua'}</Text>
               </TouchableOpacity>
             </View>
@@ -509,7 +517,11 @@ export default function FastIntakeScreen() {
               <TouchableOpacity
                 style={[
                   styles.subActionBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' },
+                  {
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.12)
+                      : withAlpha(COLORS.black, 0.08),
+                  },
                 ]}
                 onPress={() => setShowMemberSearch(true)}
               >
@@ -532,7 +544,7 @@ export default function FastIntakeScreen() {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
               {language === 'sw' ? 'Chagua Chombo (Container Tare)' : 'Select Container Tare'}
             </Text>
-            <Text style={[styles.tareWeightDisplay, { color: '#F59E0B' }]}>
+            <Text style={[styles.tareWeightDisplay, { color: COLORS.amber[500] }]}>
               - {numTare.toFixed(1)} kg Tare
             </Text>
           </View>
@@ -549,13 +561,13 @@ export default function FastIntakeScreen() {
                       backgroundColor: isSelected
                         ? colors.primaryLight
                         : isDark
-                          ? 'rgba(255,255,255,0.04)'
-                          : 'rgba(0,0,0,0.03)',
+                          ? withAlpha(COLORS.cardLight, 0.04)
+                          : withAlpha(COLORS.black, 0.03),
                       borderColor: isSelected
                         ? colors.primary
                         : isDark
-                          ? 'rgba(255,255,255,0.1)'
-                          : 'rgba(0,0,0,0.08)',
+                          ? withAlpha(COLORS.cardLight, 0.1)
+                          : withAlpha(COLORS.black, 0.08),
                     },
                   ]}
                   onPress={() => handleSelectPreset(preset)}
@@ -592,7 +604,9 @@ export default function FastIntakeScreen() {
                   styles.customTareInput,
                   {
                     color: colors.text,
-                    borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.2)
+                      : withAlpha(COLORS.black, 0.15),
                   },
                 ]}
                 keyboardType="decimal-pad"
@@ -625,7 +639,7 @@ export default function FastIntakeScreen() {
                   value={grossWeight}
                   onChangeText={setGrossWeight}
                   placeholder="0.0"
-                  placeholderTextColor="rgba(255,255,255,0.18)"
+                  placeholderTextColor={withAlpha(COLORS.cardLight, 0.18)}
                   autoFocus={true}
                   testID="gross-weight-input"
                 />
@@ -642,7 +656,7 @@ export default function FastIntakeScreen() {
               <Text style={styles.equationSign}>-</Text>
               <View style={styles.equationCol}>
                 <Text style={styles.equationLabel}>Chombo (Tare)</Text>
-                <Text style={[styles.equationVal, { color: '#F59E0B' }]}>
+                <Text style={[styles.equationVal, { color: COLORS.amber[500] }]}>
                   {numTare.toFixed(1)} kg
                 </Text>
               </View>
@@ -700,7 +714,7 @@ export default function FastIntakeScreen() {
             activeOpacity={0.8}
             testID="submit-delivery-btn"
           >
-            <CheckCircle2 size={24} color="#FFFFFF" />
+            <CheckCircle2 size={24} color={COLORS.cardLight} />
             <Text style={styles.submitBtnText}>
               {language === 'sw'
                 ? 'Kamilisha Upimaji & Tuma Risiti'
@@ -717,7 +731,12 @@ export default function FastIntakeScreen() {
           onRequestClose={() => setShowMemberSearch(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}>
+            <View
+              style={[
+                styles.modalCard,
+                { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight },
+              ]}
+            >
               <Text style={[styles.modalTitle, { color: colors.text }]}>
                 Tafuta Mkulima (Agro-ID)
               </Text>
@@ -726,7 +745,9 @@ export default function FastIntakeScreen() {
                   styles.searchInput,
                   {
                     color: colors.text,
-                    borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.15)
+                      : withAlpha(COLORS.black, 0.1),
                   },
                 ]}
                 placeholder="Andika jina au nambari..."
@@ -741,7 +762,11 @@ export default function FastIntakeScreen() {
                     key={m.memberNumber}
                     style={[
                       styles.memberItemRow,
-                      { borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                      {
+                        borderBottomColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.06)
+                          : withAlpha(COLORS.black, 0.05),
+                      },
                     ]}
                     onPress={() => {
                       setSelectedMember(m);
@@ -780,7 +805,10 @@ export default function FastIntakeScreen() {
             <View
               style={[
                 styles.receiptCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.primary },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.primary,
+                },
               ]}
             >
               <View style={styles.receiptHeader}>
@@ -805,7 +833,7 @@ export default function FastIntakeScreen() {
               <View
                 style={[
                   styles.receiptDetailsBox,
-                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                  { backgroundColor: isDark ? withAlpha(COLORS.black, 0.4) : colors.primaryLight },
                 ]}
               >
                 <View style={styles.receiptRow}>
@@ -854,14 +882,18 @@ export default function FastIntakeScreen() {
                   <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
                     Hali ya SMS:
                   </Text>
-                  <Text style={[styles.receiptRowVal, { color: '#F59E0B' }]}>{smsStatus}</Text>
+                  <Text style={[styles.receiptRowVal, { color: COLORS.amber[500] }]}>
+                    {smsStatus}
+                  </Text>
                 </View>
                 {payoutRecord && (
                   <View style={styles.receiptRow}>
                     <Text style={[styles.receiptRowLabel, { color: colors.textMute }]}>
                       Hali ya M-Pesa / MoMo:
                     </Text>
-                    <Text style={[styles.receiptRowVal, { color: '#10B981', fontWeight: '800' }]}>
+                    <Text
+                      style={[styles.receiptRowVal, { color: COLORS.teal[500], fontWeight: '800' }]}
+                    >
                       {payoutRecord.status === 'COMPLETED' || payoutRecord.status === 'SETTLED'
                         ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
                         : payoutRecord.status === 'DISPATCHED'
@@ -881,21 +913,21 @@ export default function FastIntakeScreen() {
                   {
                     backgroundColor: payoutRecord
                       ? isDark
-                        ? 'rgba(16, 185, 129, 0.15)'
-                        : '#E8F5E9'
+                        ? withAlpha(COLORS.teal[500], 0.15)
+                        : COLORS.green[50]
                       : colors.primary,
-                    borderColor: payoutRecord ? '#10B981' : colors.primary,
+                    borderColor: payoutRecord ? COLORS.teal[500] : colors.primary,
                   },
                 ]}
                 onPress={() => setShowPayoutModal(true)}
                 activeOpacity={0.8}
                 testID="open-mobile-money-payout-btn"
               >
-                <Zap size={16} color={payoutRecord ? '#10B981' : '#FFFFFF'} />
+                <Zap size={16} color={payoutRecord ? COLORS.teal[500] : COLORS.cardLight} />
                 <Text
                   style={[
                     styles.momoPayoutBtnText,
-                    { color: payoutRecord ? '#10B981' : '#FFFFFF' },
+                    { color: payoutRecord ? COLORS.teal[500] : COLORS.cardLight },
                   ]}
                 >
                   {payoutRecord
@@ -942,7 +974,7 @@ export default function FastIntakeScreen() {
                   disabled={isPrinting}
                   activeOpacity={0.8}
                 >
-                  <Printer size={16} color="#FFFFFF" />
+                  <Printer size={16} color={COLORS.cardLight} />
                   <Text style={styles.thermalPrintBtnText}>
                     {isPrinting ? 'Inachapisha...' : 'Chapisha Risiti (ESC/POS)'}
                   </Text>
@@ -950,7 +982,7 @@ export default function FastIntakeScreen() {
 
                 {printedBytes !== null && (
                   <View style={styles.printedSuccessBadge}>
-                    <CheckCircle2 size={13} color="#10B981" />
+                    <CheckCircle2 size={13} color={COLORS.teal[500]} />
                     <Text style={styles.printedSuccessText}>
                       Imechapishwa kikamilifu ({printedBytes} bytes via ESC/POS)
                     </Text>
@@ -1035,14 +1067,14 @@ const styles = StyleSheet.create({
   modeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     gap: 4,
   },
   modeBadgeText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -1104,7 +1136,7 @@ const styles = StyleSheet.create({
   qrScanBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -1114,7 +1146,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   qrScanBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1125,7 +1157,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   subActionBtn: {
     flexDirection: 'row',
@@ -1146,7 +1178,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trustScoreText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1240,13 +1272,13 @@ const styles = StyleSheet.create({
   scaleUnitSuffix: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
   },
   netEquationBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: withAlpha(COLORS.black, 0.3),
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -1257,20 +1289,20 @@ const styles = StyleSheet.create({
   },
   equationLabel: {
     fontSize: 9,
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   equationVal: {
     fontSize: 14,
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   equationSign: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   advanceRow: {
     flexDirection: 'row',
@@ -1285,7 +1317,7 @@ const styles = StyleSheet.create({
   advanceTotalText: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontVariant: ['tabular-nums'],
   },
   gradeToggleBtn: {
@@ -1294,21 +1326,21 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   grade1Btn: {
-    backgroundColor: 'rgba(58, 141, 82, 0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.2),
   },
   buniBtn: {
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.2),
   },
   gradeToggleText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   submitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 16,
     borderRadius: 14,
     gap: 10,
@@ -1318,13 +1350,13 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   submitBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 16,
     fontWeight: '800',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     justifyContent: 'center',
     padding: 20,
   },
@@ -1367,7 +1399,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   closeModalText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -1375,7 +1407,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#3A8D52',
+    borderColor: COLORS.brandPrimaryBright,
   },
   receiptHeader: {
     alignItems: 'center',
@@ -1387,13 +1419,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   receiptTicketCode: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 12,
     letterSpacing: 1,
     marginTop: 2,
   },
   receiptDetailsBox: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 10,
     padding: 14,
     gap: 10,
@@ -1404,7 +1436,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   receiptRowLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 13,
   },
   receiptRowVal: {
@@ -1422,7 +1454,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: withAlpha(COLORS.cardLight, 0.2),
     paddingVertical: 12,
     borderRadius: 10,
     gap: 6,
@@ -1433,14 +1465,14 @@ const styles = StyleSheet.create({
   },
   receiptDoneBtn: {
     flex: 1.2,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     borderRadius: 10,
   },
   receiptDoneBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -1510,7 +1542,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(46, 111, 64, 0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -1546,7 +1578,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   paperWidthSelector: {
     flexDirection: 'row',
@@ -1567,7 +1599,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   paperWidthPillText: {
     fontSize: 10,
@@ -1582,7 +1614,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   thermalPrintBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1593,16 +1625,16 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 6,
     paddingVertical: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    backgroundColor: withAlpha(COLORS.teal[500], 0.1),
     borderRadius: 6,
   },
   printedSuccessText: {
-    color: '#10B981',
+    color: COLORS.teal[500],
     fontSize: 11,
     fontWeight: '600',
   },
   printErrorText: {
-    color: '#EF4444',
+    color: COLORS.red[500],
     fontSize: 11,
     textAlign: 'center',
     marginTop: 4,

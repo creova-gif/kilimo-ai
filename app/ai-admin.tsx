@@ -36,7 +36,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, {
   FadeIn,
   FadeOut as _FadeOut,
@@ -323,8 +323,8 @@ export default function AIAdminScreen() {
         <View style={StyleSheet.absoluteFill}>
           <LinearGradient
             colors={[
-              isDark ? colors.slate[950] : '#f1f5f9',
-              isDark ? colors.slate[900] + 'ee' : colors.slate[100] + 'ee',
+              isDark ? colors.slate[950] : COLORS.slate[100],
+              isDark ? withAlpha(colors.slate[900], 0.933) : withAlpha(colors.slate[100], 0.933),
               'transparent',
             ]}
             style={styles.bgGradient}
@@ -336,7 +336,11 @@ export default function AIAdminScreen() {
           <TouchableOpacity
             style={[
               styles.backButton,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.06)
+                  : withAlpha(COLORS.black, 0.03),
+              },
             ]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -369,9 +373,15 @@ export default function AIAdminScreen() {
             rather than deleted, since real internal tooling likely belongs
             here eventually behind proper staff authentication. */}
         <View
-          style={[styles.protoBanner, { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' }]}
+          style={[
+            styles.protoBanner,
+            {
+              backgroundColor: withAlpha(COLORS.amber[500], 0.094),
+              borderColor: withAlpha(COLORS.amber[500], 0.251),
+            },
+          ]}
         >
-          <Text style={[styles.protoBannerText, { color: '#b45309' }]}>
+          <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
             {language === 'sw'
               ? 'ONYESHO LA MFANO — hakuna kinachobadilika kwenye Sankofa AI halisi.'
               : 'PROTOTYPE — nothing here changes the live Sankofa AI.'}
@@ -398,11 +408,11 @@ export default function AIAdminScreen() {
                       borderColor: isActive ? colors.primary : colors.border,
                       backgroundColor: isActive
                         ? isDark
-                          ? colors.primary + '33'
-                          : colors.primary + '0D'
+                          ? withAlpha(colors.primary, 0.2)
+                          : withAlpha(colors.primary, 0.051)
                         : isDark
-                          ? 'rgba(255,255,255,0.03)'
-                          : 'rgba(0,0,0,0.02)',
+                          ? withAlpha(COLORS.cardLight, 0.03)
+                          : withAlpha(COLORS.black, 0.02),
                     },
                   ]}
                   onPress={() => {
@@ -442,8 +452,8 @@ export default function AIAdminScreen() {
                 <LinearGradient
                   colors={
                     isDark
-                      ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                      : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                   }
                   style={StyleSheet.absoluteFill}
                 />
@@ -551,8 +561,8 @@ export default function AIAdminScreen() {
                 <LinearGradient
                   colors={
                     isDark
-                      ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                      : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                   }
                   style={StyleSheet.absoluteFill}
                 />
@@ -574,7 +584,9 @@ export default function AIAdminScreen() {
                     {
                       color: colors.text,
                       borderColor: colors.border,
-                      backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.8)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.black, 0.2)
+                        : withAlpha(COLORS.cardLight, 0.8),
                     },
                   ]}
                   value={promptText}
@@ -605,7 +617,7 @@ export default function AIAdminScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Save Prompt Changes"
                   >
-                    <CheckCircle2 size={16} color="#fff" />
+                    <CheckCircle2 size={16} color={COLORS.cardLight} />
                     <Text style={styles.primaryBtnText}>
                       {language === 'sw' ? 'Hifadhi Prompt' : 'Save Prompt'}
                     </Text>
@@ -626,8 +638,8 @@ export default function AIAdminScreen() {
                 <LinearGradient
                   colors={
                     isDark
-                      ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                      : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                   }
                   style={StyleSheet.absoluteFill}
                 />
@@ -646,7 +658,9 @@ export default function AIAdminScreen() {
                       {
                         color: colors.text,
                         borderColor: colors.border,
-                        backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.8)',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.black, 0.2)
+                          : withAlpha(COLORS.cardLight, 0.8),
                       },
                     ]}
                     value={newDocName}
@@ -661,7 +675,7 @@ export default function AIAdminScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Add Knowledge Document"
                   >
-                    <Upload size={18} color="#fff" />
+                    <Upload size={18} color={COLORS.cardLight} />
                   </TouchableOpacity>
                 </View>
 
@@ -676,7 +690,9 @@ export default function AIAdminScreen() {
                       style={[
                         styles.templateChip,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.06)
+                            : withAlpha(COLORS.black, 0.04),
                           borderColor: colors.border,
                         },
                       ]}
@@ -716,7 +732,9 @@ export default function AIAdminScreen() {
                           styles.docItem,
                           {
                             borderColor: colors.border,
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.01)',
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.02)
+                              : withAlpha(COLORS.black, 0.01),
                           },
                         ]}
                       >
@@ -733,7 +751,7 @@ export default function AIAdminScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`Delete ${doc}`}
                         >
-                          <Trash2 size={16} color="#ef4444" />
+                          <Trash2 size={16} color={COLORS.red[500]} />
                         </TouchableOpacity>
                       </View>
                     ))
@@ -754,8 +772,8 @@ export default function AIAdminScreen() {
                 <LinearGradient
                   colors={
                     isDark
-                      ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                      : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                   }
                   style={StyleSheet.absoluteFill}
                 />
@@ -779,7 +797,9 @@ export default function AIAdminScreen() {
                       style={[
                         styles.progressBarBg,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.1)
+                            : withAlpha(COLORS.black, 0.05),
                           marginTop: 12,
                         },
                       ]}
@@ -802,7 +822,7 @@ export default function AIAdminScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Trigger retraining pipeline"
                   >
-                    <Play size={16} color="#fff" />
+                    <Play size={16} color={COLORS.cardLight} />
                     <Text style={styles.primaryBtnText}>
                       {language === 'sw' ? 'Anza Kufundisha Mfumo' : 'Trigger Pipeline execution'}
                     </Text>
@@ -822,7 +842,7 @@ export default function AIAdminScreen() {
                 <View
                   style={[
                     styles.logConsole,
-                    { backgroundColor: '#090d16', borderColor: colors.border },
+                    { backgroundColor: COLORS.slate[950], borderColor: colors.border },
                   ]}
                 >
                   <ScrollView
@@ -852,8 +872,8 @@ export default function AIAdminScreen() {
                 <LinearGradient
                   colors={
                     isDark
-                      ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                      : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                   }
                   style={StyleSheet.absoluteFill}
                 />
@@ -874,8 +894,12 @@ export default function AIAdminScreen() {
                       style={[
                         styles.feedbackCard,
                         {
-                          borderColor: f.resolved ? 'rgba(16,185,129,0.2)' : colors.border,
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.01)',
+                          borderColor: f.resolved
+                            ? withAlpha(COLORS.teal[500], 0.2)
+                            : colors.border,
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.02)
+                            : withAlpha(COLORS.black, 0.01),
                           opacity: f.resolved ? 0.6 : 1,
                         },
                       ]}
@@ -895,8 +919,8 @@ export default function AIAdminScreen() {
                             {
                               backgroundColor:
                                 f.type === 'positive'
-                                  ? 'rgba(16,185,129,0.1)'
-                                  : 'rgba(239,68,68,0.1)',
+                                  ? withAlpha(COLORS.teal[500], 0.1)
+                                  : withAlpha(COLORS.red[500], 0.1),
                             },
                           ]}
                         >
@@ -904,7 +928,7 @@ export default function AIAdminScreen() {
                             style={{
                               fontSize: 10,
                               fontFamily: 'Inter_800ExtraBold',
-                              color: f.type === 'positive' ? '#10b981' : '#ef4444',
+                              color: f.type === 'positive' ? COLORS.teal[500] : COLORS.red[500],
                             }}
                           >
                             {f.type === 'positive'
@@ -939,7 +963,7 @@ export default function AIAdminScreen() {
                           </TouchableOpacity>
                         ) : (
                           <View style={styles.resolvedLabel}>
-                            <CheckCircle2 size={14} color="#10b981" />
+                            <CheckCircle2 size={14} color={COLORS.teal[500]} />
                             <Text style={styles.resolvedLabelText}>
                               {language === 'sw' ? 'Imeisha' : 'Resolved'}
                             </Text>
@@ -1043,7 +1067,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     padding: 24,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.05,
     shadowRadius: 16,
@@ -1072,7 +1096,7 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     borderWidth: 6,
-    borderColor: '#10b981',
+    borderColor: COLORS.teal[500],
   },
   meterNumber: {
     fontSize: 22,
@@ -1124,7 +1148,7 @@ const styles = StyleSheet.create({
   gridSubText: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: '#10b981',
+    color: COLORS.teal[500],
   },
   linkCard: {
     borderRadius: 24,
@@ -1186,7 +1210,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primaryBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1309,7 +1333,7 @@ const styles = StyleSheet.create({
   logLine: {
     fontFamily: 'Courier',
     fontSize: 10,
-    color: '#34d399',
+    color: COLORS.teal[400],
     lineHeight: 16,
   },
   /* Feedback review CSS */
@@ -1356,7 +1380,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.05)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.05),
   },
   feedbackTime: {
     fontSize: 10,
@@ -1371,7 +1395,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resolveBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1381,7 +1405,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   resolvedLabelText: {
-    color: '#10b981',
+    color: COLORS.teal[500],
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
   },

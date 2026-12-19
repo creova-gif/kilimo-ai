@@ -1,14 +1,15 @@
 import React from 'react';
 import { StyleSheet, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from 'react-native';
+import { COLORS } from '../constants/Theme';
 
 export default function TermsScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const bg = isDark ? '#0a0a0a' : '#ffffff';
-  const textColor = isDark ? '#ffffff' : '#111111';
-  const subTextColor = isDark ? '#a1a1aa' : '#52525b';
-  const borderColor = isDark ? '#27272a' : '#e4e4e7';
+  const bg = isDark ? COLORS.bgDark : COLORS.cardLight;
+  const textColor = isDark ? COLORS.cardLight : COLORS.ink[800];
+  const subTextColor = isDark ? COLORS.slate[400] : COLORS.slate[600];
+  const borderColor = isDark ? COLORS.ink[500] : COLORS.slate[200];
 
   return (
     <ScrollView

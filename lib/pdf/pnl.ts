@@ -12,6 +12,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { AgroID } from '../../store/useKilimoStore';
+import { COLORS } from '../../constants/colors';
 
 export interface PnlLineItem {
   date: string; // ISO
@@ -106,7 +107,7 @@ function renderHtml(r: PnlReport): string {
     .card .v { font-size: 22px; font-weight: 900; margin-top: 4px; }
     .card.income .v { color: #22d15a; }
     .card.expense .v { color: #ef4444; }
-    .card.net .v { color: ${net >= 0 ? '#22d15a' : '#ef4444'}; }
+    .card.net .v { color: ${net >= 0 ? COLORS.brandPrimary : COLORS.red[500]}; }
 
     h2 { font-size: 16px; margin: 32px 0 12px; color: #0f172a; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }

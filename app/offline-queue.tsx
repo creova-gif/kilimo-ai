@@ -36,7 +36,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { processSyncQueue } from '../lib/offline';
 import { NetworkProfileSelectorCard } from '../components/network/NetworkProfileSelectorCard';
@@ -52,23 +52,31 @@ const TYPE_META: Record<
   string,
   { icon: (c: string) => React.ReactNode; color: string; label: string }
 > = {
-  scan_result: { icon: (c) => <Camera size={16} color={c} />, color: '#8b5cf6', label: 'SKANI' },
+  scan_result: {
+    icon: (c) => <Camera size={16} color={c} />,
+    color: COLORS.violet[500],
+    label: 'SKANI',
+  },
   voice_note: {
     icon: (c) => <MessageSquare size={16} color={c} />,
-    color: '#3b82f6',
+    color: COLORS.info,
     label: 'SAUTI',
   },
   market_order: {
     icon: (c) => <ShoppingCart size={16} color={c} />,
-    color: '#f59e0b',
+    color: COLORS.amber[500],
     label: 'AGIZO',
   },
   task_complete: {
     icon: (c) => <ClipboardList size={16} color={c} />,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     label: 'KAZI',
   },
-  irrigation_log: { icon: (c) => <Zap size={16} color={c} />, color: '#06b6d4', label: 'MAJI' },
+  irrigation_log: {
+    icon: (c) => <Zap size={16} color={c} />,
+    color: COLORS.cyan[500],
+    label: 'MAJI',
+  },
 };
 
 function fmtAge(ts: number): string {
@@ -90,7 +98,7 @@ function SyncSpinner({ syncing }: { syncing: boolean }) {
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
   return (
     <Animated.View style={style}>
-      <RefreshCw size={18} color="#fff" />
+      <RefreshCw size={18} color={COLORS.cardLight} />
     </Animated.View>
   );
 }
@@ -215,8 +223,8 @@ export default function OfflineQueueScreen() {
       <LinearGradient
         colors={
           isDark
-            ? ['#04090a', '#060d0f', colors.background]
-            : ['#f0f9ff', '#f8fafc', colors.background]
+            ? [COLORS.bgDark, COLORS.ink[900], colors.background]
+            : [COLORS.sky[50], COLORS.slate[50], colors.background]
         }
         style={StyleSheet.absoluteFill}
         locations={[0, 0.25, 1]}
@@ -245,17 +253,21 @@ export default function OfflineQueueScreen() {
             style={[
               s.onlineBtn,
               {
-                backgroundColor: online ? '#2E6F4022' : '#ef444422',
-                borderColor: online ? '#2E6F4055' : '#ef444455',
+                backgroundColor: online
+                  ? withAlpha(COLORS.brandPrimary, 0.133)
+                  : withAlpha(COLORS.red[500], 0.133),
+                borderColor: online
+                  ? withAlpha(COLORS.brandPrimary, 0.333)
+                  : withAlpha(COLORS.red[500], 0.333),
               },
             ]}
           >
             {online ? (
               <Wifi size={16} color={colors.primary} />
             ) : (
-              <WifiOff size={16} color="#ef4444" />
+              <WifiOff size={16} color={COLORS.red[500]} />
             )}
-            <Text style={[s.onlineTxt, { color: online ? colors.primary : '#ef4444' }]}>
+            <Text style={[s.onlineTxt, { color: online ? colors.primary : COLORS.red[500] }]}>
               {online
                 ? language === 'sw'
                   ? 'MTANDAO'
@@ -274,15 +286,33 @@ export default function OfflineQueueScreen() {
         >
           <LinearGradient
             colors={
-              online ? ['#2E6F4018', '#2E6F4008'] : ['rgba(239,68,68,0.1)', 'rgba(239,68,68,0.04)']
+              online
+                ? [withAlpha(COLORS.brandPrimary, 0.094), withAlpha(COLORS.brandPrimary, 0.031)]
+                : [withAlpha(COLORS.red[500], 0.1), withAlpha(COLORS.red[500], 0.04)]
             }
-            style={[s.statusCard, { borderColor: online ? '#2E6F4030' : 'rgba(239,68,68,0.25)' }]}
+            style={[
+              s.statusCard,
+              {
+                borderColor: online
+                  ? withAlpha(COLORS.brandPrimary, 0.188)
+                  : withAlpha(COLORS.red[500], 0.25),
+              },
+            ]}
           >
-            <View style={[s.statusIcon, { backgroundColor: online ? '#2E6F4022' : '#ef444422' }]}>
+            <View
+              style={[
+                s.statusIcon,
+                {
+                  backgroundColor: online
+                    ? withAlpha(COLORS.brandPrimary, 0.133)
+                    : withAlpha(COLORS.red[500], 0.133),
+                },
+              ]}
+            >
               {online ? (
                 <Cloud size={22} color={colors.primary} />
               ) : (
-                <CloudOff size={22} color="#ef4444" />
+                <CloudOff size={22} color={COLORS.red[500]} />
               )}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
@@ -307,7 +337,7 @@ export default function OfflineQueueScreen() {
               <View
                 style={[
                   s.storageFill,
-                  { width: '13%', backgroundColor: online ? colors.primary : '#ef4444' },
+                  { width: '13%', backgroundColor: online ? colors.primary : COLORS.red[500] },
                 ]}
               />
             </View>
@@ -335,7 +365,7 @@ export default function OfflineQueueScreen() {
           {queue.map((item, i) => {
             const meta = TYPE_META[item.type] || {
               icon: (c: string) => <Info size={16} color={c} />,
-              color: '#64748b',
+              color: COLORS.slate[500],
               label: 'TUKIO',
             };
             const done = synced.includes(item.id);
@@ -346,12 +376,12 @@ export default function OfflineQueueScreen() {
                     s.qCard,
                     {
                       backgroundColor: colors.card,
-                      borderColor: done ? '#2E6F4044' : colors.border,
+                      borderColor: done ? withAlpha(COLORS.brandPrimary, 0.267) : colors.border,
                       opacity: done ? 0.6 : 1,
                     },
                   ]}
                 >
-                  <View style={[s.typeIcon, { backgroundColor: meta.color + '18' }]}>
+                  <View style={[s.typeIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
                     {done ? (
                       <CheckCircle2 size={16} color={colors.primary} />
                     ) : (
@@ -363,7 +393,9 @@ export default function OfflineQueueScreen() {
                       <Text style={[s.qLabel, { color: colors.text }]} numberOfLines={1}>
                         {(item.payload as any)?.label || item.type}
                       </Text>
-                      <View style={[s.typeBadge, { backgroundColor: meta.color + '18' }]}>
+                      <View
+                        style={[s.typeBadge, { backgroundColor: withAlpha(meta.color, 0.094) }]}
+                      >
                         <Text style={[s.typeBadgeText, { color: meta.color }]}>{meta.label}</Text>
                       </View>
                     </View>
@@ -381,8 +413,8 @@ export default function OfflineQueueScreen() {
                       {item.retries > 0 && (
                         <>
                           <Text style={[s.qMeta, { color: colors.textMute }]}>·</Text>
-                          <AlertTriangle size={10} color="#f59e0b" />
-                          <Text style={[s.qMeta, { color: '#f59e0b' }]}>
+                          <AlertTriangle size={10} color={COLORS.amber[500]} />
+                          <Text style={[s.qMeta, { color: COLORS.amber[500] }]}>
                             {item.retries}x {language === 'sw' ? 'jaribio' : 'retried'}
                           </Text>
                         </>
@@ -394,9 +426,9 @@ export default function OfflineQueueScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Delete queued item"
                       onPress={() => handleDelete(item.id)}
-                      style={[s.deleteBtn, { backgroundColor: '#ef444418' }]}
+                      style={[s.deleteBtn, { backgroundColor: withAlpha(COLORS.red[500], 0.094) }]}
                     >
-                      <Trash2 size={14} color="#ef4444" />
+                      <Trash2 size={14} color={COLORS.red[500]} />
                     </TouchableOpacity>
                   )}
                   {done && <CheckCircle2 size={18} color={colors.primary} />}
@@ -436,7 +468,7 @@ export default function OfflineQueueScreen() {
                   setLowRamDeviceMode(!lowRamDeviceMode);
                 }}
                 style={{
-                  backgroundColor: colors.primary + '18',
+                  backgroundColor: withAlpha(colors.primary, 0.094),
                   paddingHorizontal: 8,
                   paddingVertical: 4,
                   borderRadius: 6,
@@ -480,14 +512,18 @@ export default function OfflineQueueScreen() {
                 </View>
                 <View
                   style={{
-                    backgroundColor: '#2E6F4020',
+                    backgroundColor: withAlpha(COLORS.brandPrimary, 0.125),
                     paddingHorizontal: 10,
                     paddingVertical: 5,
                     borderRadius: 8,
                   }}
                 >
                   <Text
-                    style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: '#2E6F40' }}
+                    style={{
+                      fontFamily: 'Inter_800ExtraBold',
+                      fontSize: 12,
+                      color: COLORS.brandPrimary,
+                    }}
                   >
                     {apkFootprint.totalInitialDownloadMb} MB / 75 MB
                   </Text>
@@ -548,14 +584,20 @@ export default function OfflineQueueScreen() {
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 4,
-                        backgroundColor: '#2E6F4018',
+                        backgroundColor: withAlpha(COLORS.brandPrimary, 0.094),
                         paddingHorizontal: 8,
                         paddingVertical: 5,
                         borderRadius: 8,
                       }}
                     >
-                      <CheckCircle2 size={13} color="#2E6F40" />
-                      <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 10, color: '#2E6F40' }}>
+                      <CheckCircle2 size={13} color={COLORS.brandPrimary} />
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_700Bold',
+                          fontSize: 10,
+                          color: COLORS.brandPrimary,
+                        }}
+                      >
                         {language === 'sw' ? 'TAYARI' : 'INSTALLED'}
                       </Text>
                     </View>
@@ -570,7 +612,13 @@ export default function OfflineQueueScreen() {
                         borderRadius: 8,
                       }}
                     >
-                      <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 11, color: '#fff' }}>
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_700Bold',
+                          fontSize: 11,
+                          color: COLORS.cardLight,
+                        }}
+                      >
                         {downloadingPackId === pack.modelId
                           ? '...'
                           : language === 'sw'
@@ -620,7 +668,7 @@ export default function OfflineQueueScreen() {
             ]}
           >
             <SyncSpinner syncing={syncing} />
-            <Text style={[s.syncText, { color: online ? '#fff' : colors.textMute }]}>
+            <Text style={[s.syncText, { color: online ? COLORS.cardLight : colors.textMute }]}>
               {syncing
                 ? language === 'sw'
                   ? 'Inasawazisha...'

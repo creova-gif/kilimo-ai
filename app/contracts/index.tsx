@@ -38,7 +38,7 @@ import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInRight as _FadeInRight } from 'react-native-reanimated';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import {
   useContractsStore,
   STATUS_LABEL,
@@ -88,15 +88,15 @@ const REGIONS = [
 
 // ─── Status config ─────────────────────────────────────────────────────────────
 const STATUS_ICON: Record<ContractStatus, React.ReactNode> = {
-  draft: <Circle size={10} color="#94a3b8" fill="#94a3b8" />,
-  sent: <Circle size={10} color="#3b82f6" fill="#3b82f6" />,
-  under_review: <Circle size={10} color="#f59e0b" fill="#f59e0b" />,
-  signed: <CheckCircle2 size={10} color="#2E6F40" />,
-  active: <CheckCircle2 size={10} color="#2E6F40" />,
-  milestone_due: <Circle size={10} color="#f59e0b" fill="#f59e0b" />,
-  completed: <CheckCircle2 size={10} color="#2E6F40" />,
-  cancelled: <Circle size={10} color="#ef4444" fill="#ef4444" />,
-  disputed: <Circle size={10} color="#ef4444" fill="#ef4444" />,
+  draft: <Circle size={10} color={COLORS.slate[400]} fill={COLORS.slate[400]} />,
+  sent: <Circle size={10} color={COLORS.info} fill={COLORS.info} />,
+  under_review: <Circle size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />,
+  signed: <CheckCircle2 size={10} color={COLORS.brandPrimary} />,
+  active: <CheckCircle2 size={10} color={COLORS.brandPrimary} />,
+  milestone_due: <Circle size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />,
+  completed: <CheckCircle2 size={10} color={COLORS.brandPrimary} />,
+  cancelled: <Circle size={10} color={COLORS.red[500]} fill={COLORS.red[500]} />,
+  disputed: <Circle size={10} color={COLORS.red[500]} fill={COLORS.red[500]} />,
 };
 
 // ─── Create Modal ──────────────────────────────────────────────────────────────
@@ -171,16 +171,19 @@ function CreateContractModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'flex-end' }}
       >
-        <View style={[cm.sheet, { backgroundColor: isDark ? '#0d1a0f' : '#fff' }]}>
+        <View style={[cm.sheet, { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight }]}>
           {/* Handle */}
           <View style={[cm.handle, { backgroundColor: colors.border }]} />
 
           {/* Header */}
-          <LinearGradient colors={['#2E6F4018', '#2E6F4000']} style={cm.sheetHeaderGrad}>
+          <LinearGradient
+            colors={[withAlpha(COLORS.brandPrimary, 0.094), withAlpha(COLORS.brandPrimary, 0)]}
+            style={cm.sheetHeaderGrad}
+          >
             <View style={cm.sheetHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <LinearGradient colors={[colors.primary, '#0a3d18']} style={cm.iconCircle}>
-                  <Handshake size={18} color="#fff" />
+                <LinearGradient colors={[colors.primary, COLORS.brandShadow]} style={cm.iconCircle}>
+                  <Handshake size={18} color={COLORS.cardLight} />
                 </LinearGradient>
                 <View>
                   <Text style={[cm.sheetTitle, { color: colors.text }]}>Mkataba Mpya</Text>
@@ -205,7 +208,13 @@ function CreateContractModal({
             {contractValue > 0 && (
               <Animated.View
                 entering={FadeInDown}
-                style={[cm.valueBar, { backgroundColor: '#2E6F4015', borderColor: '#2E6F4030' }]}
+                style={[
+                  cm.valueBar,
+                  {
+                    backgroundColor: withAlpha(COLORS.brandPrimary, 0.082),
+                    borderColor: withAlpha(COLORS.brandPrimary, 0.188),
+                  },
+                ]}
               >
                 <Text style={[cm.valueBarLabel, { color: colors.textMute }]}>
                   Thamani ya mkataba
@@ -250,7 +259,8 @@ function CreateContractModal({
                     cm.chip,
                     {
                       borderColor: crop === c ? colors.primary : colors.border,
-                      backgroundColor: crop === c ? '#2E6F4020' : 'transparent',
+                      backgroundColor:
+                        crop === c ? withAlpha(COLORS.brandPrimary, 0.125) : 'transparent',
                     },
                   ]}
                 >
@@ -263,7 +273,11 @@ function CreateContractModal({
               ))}
             </ScrollView>
 
-            <LabelRow icon={<User size={12} color="#8b5cf6" />} label="MNUNUZI" required />
+            <LabelRow
+              icon={<User size={12} color={COLORS.violet[500]} />}
+              label="MNUNUZI"
+              required
+            />
             <View
               style={[cm.inputWrap, { borderColor: colors.border, backgroundColor: colors.card }]}
             >
@@ -276,7 +290,7 @@ function CreateContractModal({
               />
             </View>
 
-            <LabelRow icon={<MapPin size={12} color="#3b82f6" />} label="MKOA" />
+            <LabelRow icon={<MapPin size={12} color={COLORS.info} />} label="MKOA" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -293,7 +307,8 @@ function CreateContractModal({
                     cm.chip,
                     {
                       borderColor: region === r ? colors.primary : colors.border,
-                      backgroundColor: region === r ? '#2E6F4020' : 'transparent',
+                      backgroundColor:
+                        region === r ? withAlpha(COLORS.brandPrimary, 0.125) : 'transparent',
                     },
                   ]}
                 >
@@ -351,14 +366,14 @@ function CreateContractModal({
             {/* CTA */}
             <TouchableOpacity onPress={handleCreate} activeOpacity={0.88} style={{ marginTop: 28 }}>
               <LinearGradient
-                colors={[colors.primary, '#0a3d18']}
+                colors={[colors.primary, COLORS.brandShadow]}
                 style={cm.createBtn}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
               >
-                <Handshake size={18} color="#fff" />
+                <Handshake size={18} color={COLORS.cardLight} />
                 <Text style={cm.createBtnText}>Tengeneza Mkataba</Text>
-                <ArrowUpRight size={16} color="#fff" />
+                <ArrowUpRight size={16} color={COLORS.cardLight} />
               </LinearGradient>
             </TouchableOpacity>
           </ScrollView>
@@ -453,7 +468,7 @@ export default function ContractsScreen() {
 
           {/* ── Hero header ─────────────────────────────────────── */}
           <LinearGradient
-            colors={isDark ? ['#0c1f0d', '#070d08'] : ['#f0fdf4', '#f8fafc']}
+            colors={isDark ? [COLORS.cardDark, COLORS.bgDark] : [COLORS.teal[50], COLORS.slate[50]]}
             style={s.hero}
           >
             <SafeAreaView>
@@ -489,12 +504,12 @@ export default function ContractsScreen() {
                     activeOpacity={0.88}
                   >
                     <LinearGradient
-                      colors={[colors.primary, '#0a3d18']}
+                      colors={[colors.primary, COLORS.brandShadow]}
                       style={s.addBtn}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                     >
-                      <Plus size={20} color="#fff" />
+                      <Plus size={20} color={COLORS.cardLight} />
                     </LinearGradient>
                   </TouchableOpacity>
                 </View>
@@ -506,8 +521,12 @@ export default function ContractsScreen() {
                     style={[
                       s.portfolioCard,
                       {
-                        backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0F',
-                        borderColor: isDark ? colors.primary + '33' : colors.primary + '26',
+                        backgroundColor: isDark
+                          ? withAlpha(colors.primary, 0.078)
+                          : withAlpha(colors.primary, 0.059),
+                        borderColor: isDark
+                          ? withAlpha(colors.primary, 0.2)
+                          : withAlpha(colors.primary, 0.149),
                       },
                     ]}
                   >
@@ -528,7 +547,7 @@ export default function ContractsScreen() {
                   <View style={s.statRow}>
                     <StatChip count={contracts.length} label="Yote" color={colors.text} />
                     <StatChip count={active} label="Inaendelea" color={colors.primary} />
-                    <StatChip count={pending} label="Inakaguliwa" color="#f59e0b" />
+                    <StatChip count={pending} label="Inakaguliwa" color={COLORS.amber[500]} />
                     <StatChip count={draft} label="Rasimu" color={colors.textMute} />
                   </View>
                 )}
@@ -560,7 +579,9 @@ export default function ContractsScreen() {
                       : { backgroundColor: 'transparent', borderColor: colors.border },
                   ]}
                 >
-                  <Text style={[s.filterText, { color: isActive ? '#fff' : colors.textMute }]}>
+                  <Text
+                    style={[s.filterText, { color: isActive ? COLORS.cardLight : colors.textMute }]}
+                  >
                     {f.label}
                   </Text>
                 </TouchableOpacity>
@@ -627,14 +648,14 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
         style={[
           s.card,
           {
-            backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+            backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.cardLight,
             borderColor: colors.border,
           },
         ]}
       >
         {/* Left accent gradient strip */}
         <LinearGradient
-          colors={[statusColor, statusColor + '44']}
+          colors={[statusColor, withAlpha(statusColor, 0.267)]}
           style={s.cardAccent}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
@@ -646,13 +667,16 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
             <View
               style={[
                 s.statusBadge,
-                { backgroundColor: statusColor + '18', borderColor: statusColor + '30' },
+                {
+                  backgroundColor: withAlpha(statusColor, 0.094),
+                  borderColor: withAlpha(statusColor, 0.188),
+                },
               ]}
             >
               {STATUS_ICON[c.status]}
               <Text style={[s.statusText, { color: statusColor }]}>{STATUS_LABEL[c.status]}</Text>
             </View>
-            <View style={[s.arrowChip, { backgroundColor: statusColor + '15' }]}>
+            <View style={[s.arrowChip, { backgroundColor: withAlpha(statusColor, 0.082) }]}>
               <ChevronRight size={14} color={statusColor} />
             </View>
           </View>
@@ -681,7 +705,7 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
             style={[
               s.metricsStrip,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc',
+                backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.slate[50],
                 borderColor: colors.border,
               },
             ]}
@@ -710,8 +734,8 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
                       backgroundColor: m.paid
                         ? colors.primary
                         : isDark
-                          ? 'rgba(255,255,255,0.08)'
-                          : '#e2e8f0',
+                          ? withAlpha(COLORS.cardLight, 0.08)
+                          : COLORS.slate[200],
                     },
                     i === 0 && { borderTopLeftRadius: 4, borderBottomLeftRadius: 4 },
                     i === c.milestones.length - 1 && {
@@ -757,11 +781,11 @@ const s = StyleSheet.create({
     marginBottom: 20,
   },
   heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  heroBadgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#2E6F40' },
+  heroBadgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.brandPrimary },
   heroBadgeText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1.5,
   },
   heroTitle: { fontSize: 32, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -1 },
@@ -947,7 +971,7 @@ const cm = StyleSheet.create({
     borderRadius: 100,
   },
   createBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 16,
     fontFamily: 'InstrumentSerif_400Regular',
     flex: 1,

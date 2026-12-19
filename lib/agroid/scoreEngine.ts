@@ -1,3 +1,4 @@
+import { COLORS, withAlpha } from '../../constants/colors';
 export type CreditRatingTier = 'AAA' | 'AA' | 'A' | 'B' | 'C' | 'D';
 
 export interface DeliveryRecord {
@@ -250,50 +251,50 @@ export function getTierBadgeInfo(
       return {
         label: language === 'sw' ? 'Tier AAA · Bora Kabisa' : 'Tier AAA · Prime Elite',
         sublabel: language === 'sw' ? 'Mkulima wa Ngazi ya Juu' : 'Super Prime Credit Standing',
-        color: '#22d15a',
-        bgColor: 'rgba(34, 209, 90, 0.15)',
-        borderColor: '#22d15a',
+        color: COLORS.brandPrimary,
+        bgColor: withAlpha(COLORS.brandPrimary, 0.15),
+        borderColor: COLORS.brandPrimary,
       };
     case 'AA':
       return {
         label: language === 'sw' ? 'Tier AA · Nzuri Sana' : 'Tier AA · Excellent',
         sublabel: language === 'sw' ? 'Uthabiti Mkubwa' : 'Excellent Quality & Repayment',
-        color: '#10b981',
-        bgColor: 'rgba(16, 185, 129, 0.15)',
-        borderColor: '#10b981',
+        color: COLORS.teal[500],
+        bgColor: withAlpha(COLORS.teal[500], 0.15),
+        borderColor: COLORS.teal[500],
       };
     case 'A':
       return {
         label: language === 'sw' ? 'Tier A · Imara' : 'Tier A · Strong',
         sublabel: language === 'sw' ? 'Rekodi Imara ya Uwasilishaji' : 'High Delivery Consistency',
-        color: '#34d399',
-        bgColor: 'rgba(52, 211, 153, 0.15)',
-        borderColor: '#34d399',
+        color: COLORS.teal[400],
+        bgColor: withAlpha(COLORS.teal[400], 0.15),
+        borderColor: COLORS.teal[400],
       };
     case 'B':
       return {
         label: language === 'sw' ? 'Tier B · Wastani' : 'Tier B · Moderate',
         sublabel: language === 'sw' ? 'Ustahiki wa Kawaida' : 'Moderate Credit Standing',
-        color: '#f59e0b',
-        bgColor: 'rgba(245, 158, 11, 0.15)',
-        borderColor: '#f59e0b',
+        color: COLORS.amber[500],
+        bgColor: withAlpha(COLORS.amber[500], 0.15),
+        borderColor: COLORS.amber[500],
       };
     case 'C':
       return {
         label: language === 'sw' ? 'Tier C · Ya Awali' : 'Tier C · Provisional',
         sublabel: language === 'sw' ? 'Mkulima Mpya / Rekodi Fupi' : 'Provisional / Early Stage',
-        color: '#38bdf8',
-        bgColor: 'rgba(56, 189, 248, 0.15)',
-        borderColor: '#38bdf8',
+        color: COLORS.sky[400],
+        bgColor: withAlpha(COLORS.sky[400], 0.15),
+        borderColor: COLORS.sky[400],
       };
     case 'D':
     default:
       return {
         label: language === 'sw' ? 'Tier D · Chini' : 'Tier D · Restricted',
         sublabel: language === 'sw' ? 'Inahitaji Usimamizi' : 'High Risk / Overdue Balance',
-        color: '#ef4444',
-        bgColor: 'rgba(239, 68, 68, 0.15)',
-        borderColor: '#ef4444',
+        color: COLORS.red[500],
+        bgColor: withAlpha(COLORS.red[500], 0.15),
+        borderColor: COLORS.red[500],
       };
   }
 }

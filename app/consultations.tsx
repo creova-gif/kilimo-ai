@@ -32,7 +32,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, Expert } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
@@ -52,11 +52,11 @@ const SPECIALTIES = [
 ];
 
 const STATUS_META = {
-  requested: { color: '#f59e0b', label: 'Imeombwa' },
-  scheduled: { color: '#3b82f6', label: 'Imepangwa' },
-  completed: { color: '#2E6F40', label: 'Imekamilika' },
-  cancelled: { color: '#ef4444', label: 'Imefutwa' },
-  available: { color: '#94a3b8', label: 'Inapatikana' },
+  requested: { color: COLORS.amber[500], label: 'Imeombwa' },
+  scheduled: { color: COLORS.info, label: 'Imepangwa' },
+  completed: { color: COLORS.brandPrimary, label: 'Imekamilika' },
+  cancelled: { color: COLORS.red[500], label: 'Imefutwa' },
+  available: { color: COLORS.slate[400], label: 'Inapatikana' },
 };
 
 // Custom Tanzanian Experts metadata (extends the store structure)
@@ -280,7 +280,9 @@ export default function ConsultationsScreen() {
                           {e?.name ?? 'Unknown expert'}
                         </Text>
                       </View>
-                      <View style={[s.statusBadge, { backgroundColor: meta.color + '25' }]}>
+                      <View
+                        style={[s.statusBadge, { backgroundColor: withAlpha(meta.color, 0.145) }]}
+                      >
                         <Text style={[s.statusText, { color: meta.color }]}>{meta.label}</Text>
                       </View>
                     </View>
@@ -300,8 +302,8 @@ export default function ConsultationsScreen() {
                           }}
                           style={s.cancelBtn}
                         >
-                          <X size={11} color="#ef4444" />
-                          <Text style={[s.cancelText, { color: '#ef4444' }]}>Cancel</Text>
+                          <X size={11} color={COLORS.red[500]} />
+                          <Text style={[s.cancelText, { color: COLORS.red[500] }]}>Cancel</Text>
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -317,8 +319,8 @@ export default function ConsultationsScreen() {
                           }}
                           style={s.cancelBtn}
                         >
-                          <X size={11} color="#ef4444" />
-                          <Text style={[s.cancelText, { color: '#ef4444' }]}>Cancel</Text>
+                          <X size={11} color={COLORS.red[500]} />
+                          <Text style={[s.cancelText, { color: COLORS.red[500] }]}>Cancel</Text>
                         </TouchableOpacity>
                       </View>
                     )}
@@ -373,7 +375,7 @@ export default function ConsultationsScreen() {
                   style={[
                     s.filterPill,
                     {
-                      backgroundColor: active ? colors.primary + '15' : colors.card,
+                      backgroundColor: active ? withAlpha(colors.primary, 0.082) : colors.card,
                       borderColor: active ? colors.primary : colors.border,
                     },
                   ]}
@@ -408,7 +410,7 @@ export default function ConsultationsScreen() {
                   style={[
                     s.filterPill,
                     {
-                      backgroundColor: active ? colors.primary + '15' : colors.card,
+                      backgroundColor: active ? withAlpha(colors.primary, 0.082) : colors.card,
                       borderColor: active ? colors.primary : colors.border,
                     },
                   ]}
@@ -455,14 +457,14 @@ export default function ConsultationsScreen() {
                     {e.avatarUrl ? (
                       <Image
                         source={{ uri: e.avatarUrl }}
-                        style={[s.avatar, { borderColor: colors.primary + '40' }]}
+                        style={[s.avatar, { borderColor: withAlpha(colors.primary, 0.251) }]}
                       />
                     ) : (
                       <View
                         style={[
                           s.avatar,
                           {
-                            backgroundColor: colors.primary + '20',
+                            backgroundColor: withAlpha(colors.primary, 0.125),
                             alignItems: 'center',
                             justifyContent: 'center',
                           },
@@ -500,7 +502,7 @@ export default function ConsultationsScreen() {
                       )}
 
                       <View style={s.metaRow}>
-                        <Star size={11} color="#f59e0b" fill="#f59e0b" />
+                        <Star size={11} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
                         <Text style={[s.metaText, { color: colors.text }]}>
                           {e.rating.toFixed(2)}
                         </Text>
@@ -585,7 +587,11 @@ export default function ConsultationsScreen() {
                                 <View
                                   style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}
                                 >
-                                  <Star size={9} color="#f59e0b" fill="#f59e0b" />
+                                  <Star
+                                    size={9}
+                                    color={COLORS.amber[500]}
+                                    fill={COLORS.amber[500]}
+                                  />
                                   <Text
                                     style={{
                                       fontSize: 9.5,
@@ -626,7 +632,10 @@ export default function ConsultationsScreen() {
                         onPress={() => handleRequest(e, 'chat')}
                         style={[
                           s.actBtn,
-                          { backgroundColor: colors.primary + '18', borderColor: colors.primary },
+                          {
+                            backgroundColor: withAlpha(colors.primary, 0.094),
+                            borderColor: colors.primary,
+                          },
                         ]}
                       >
                         <MessageSquare size={12} color={colors.primary} />
@@ -636,8 +645,8 @@ export default function ConsultationsScreen() {
                         onPress={() => handleRequest(e, 'video')}
                         style={[s.actBtn, { backgroundColor: colors.primary }]}
                       >
-                        <Video size={12} color="#000" />
-                        <Text style={[s.actText, { color: '#000' }]}>Video</Text>
+                        <Video size={12} color={COLORS.black} />
+                        <Text style={[s.actText, { color: COLORS.black }]}>Video</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -655,7 +664,7 @@ function AccessDenied() {
   const language = useKilimoStore((s) => s.language);
   return (
     <EmptyState
-      icon={<AlertTriangle size={36} color="#f59e0b" />}
+      icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
       body={
         language === 'sw'
@@ -746,6 +755,6 @@ const s = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   reviewsList: { gap: 8, marginTop: 8 },
-  reviewCard: { padding: 10, borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.02)' },
+  reviewCard: { padding: 10, borderRadius: 10, backgroundColor: withAlpha(COLORS.black, 0.02) },
   reviewMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

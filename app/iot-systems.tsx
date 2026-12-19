@@ -42,7 +42,7 @@ import {
   Radio,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import {
   parseHerdTagLoraPayload,
   evaluateHerdTagAlerts as _evaluateHerdTagAlerts,
@@ -1261,17 +1261,17 @@ export default function IOTSystems() {
   const getDeviceColor = (type: string) => {
     switch (type) {
       case 'DRONE':
-        return '#3b82f6';
+        return COLORS.info;
       case 'SENSOR':
         return colors.primary;
       case 'WEATHER':
-        return '#0ea5e9';
+        return COLORS.sky[500];
       case 'IRRIGATION':
-        return '#a855f7';
+        return COLORS.violet[500];
       case 'GATE':
-        return '#f59e0b';
+        return COLORS.amber[500];
       default:
-        return '#94a3b8';
+        return COLORS.slate[400];
     }
   };
 
@@ -1287,7 +1287,11 @@ export default function IOTSystems() {
               height: h,
               borderRadius: 1.5,
               backgroundColor:
-                idx < bars ? color : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+                idx < bars
+                  ? color
+                  : isDark
+                    ? withAlpha(COLORS.cardLight, 0.12)
+                    : withAlpha(COLORS.black, 0.12),
             }}
           />
         ))}
@@ -1296,14 +1300,16 @@ export default function IOTSystems() {
   };
 
   const getDeviceBatBar = (pct: number) => {
-    const col = pct > 60 ? colors.primary : pct > 30 ? '#f59e0b' : '#ef4444';
+    const col = pct > 60 ? colors.primary : pct > 30 ? COLORS.amber[500] : COLORS.red[500];
     return (
       <View
         style={{
           width: 40,
           height: 4,
           borderRadius: 3,
-          backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.cardLight, 0.1)
+            : withAlpha(COLORS.black, 0.08),
           overflow: 'hidden',
         }}
       >
@@ -1374,8 +1380,8 @@ export default function IOTSystems() {
         >
           <LinearGradient
             colors={[
-              isDark ? 'rgba(18,26,15,0.85)' : 'rgba(255,255,255,0.7)',
-              isDark ? '#121A0F' : '#FCFBF7',
+              isDark ? withAlpha(COLORS.cardDark, 0.85) : withAlpha(COLORS.cardLight, 0.7),
+              isDark ? COLORS.cardDark : COLORS.cream[50],
             ]}
             style={StyleSheet.absoluteFillObject}
             locations={[0, 0.45]}
@@ -1420,9 +1426,15 @@ export default function IOTSystems() {
             architectural decision (device shadow service, broker, drone
             flight-control API) — flagged, not invented here. */}
           <View
-            style={[styles.protoBanner, { backgroundColor: '#f59e0b18', borderColor: '#f59e0b40' }]}
+            style={[
+              styles.protoBanner,
+              {
+                backgroundColor: withAlpha(COLORS.amber[500], 0.094),
+                borderColor: withAlpha(COLORS.amber[500], 0.251),
+              },
+            ]}
           >
-            <Text style={[styles.protoBannerText, { color: '#b45309' }]}>
+            <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
               {language === 'sw'
                 ? 'ONYESHO LA MFANO — vidhibiti hapa chini ni onyesho tu, hakuna maunzi halisi yaliyounganishwa.'
                 : 'PROTOTYPE — the controls below are a simulation; no real hardware is connected.'}
@@ -1462,8 +1474,8 @@ export default function IOTSystems() {
                       key={btn.id}
                       onPress={() => runPilotHardwareCalibration(btn.id as any)}
                       style={{
-                        backgroundColor: colors.primary + '18',
-                        borderColor: colors.primary + '45',
+                        backgroundColor: withAlpha(colors.primary, 0.094),
+                        borderColor: withAlpha(colors.primary, 0.271),
                         borderWidth: 1,
                         paddingHorizontal: 10,
                         paddingVertical: 6,
@@ -1488,7 +1500,9 @@ export default function IOTSystems() {
                       marginTop: 10,
                       padding: 10,
                       borderRadius: 8,
-                      backgroundColor: isDark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.04)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.black, 0.35)
+                        : withAlpha(COLORS.black, 0.04),
                       borderWidth: 1,
                       borderColor: colors.border,
                     }}
@@ -1516,7 +1530,12 @@ export default function IOTSystems() {
                   { backgroundColor: colors.card, borderColor: colors.border },
                 ]}
               >
-                <View style={[styles.deviceHubHeader, { backgroundColor: colors.primary + '0F' }]}>
+                <View
+                  style={[
+                    styles.deviceHubHeader,
+                    { backgroundColor: withAlpha(colors.primary, 0.059) },
+                  ]}
+                >
                   <View style={styles.deviceHubTitleRow}>
                     <Animated.View
                       style={[
@@ -1533,7 +1552,7 @@ export default function IOTSystems() {
                         paddingHorizontal: 7,
                         paddingVertical: 2,
                         borderRadius: 8,
-                        backgroundColor: colors.primary + '26',
+                        backgroundColor: withAlpha(colors.primary, 0.149),
                         marginLeft: 6,
                       }}
                     >
@@ -1567,7 +1586,7 @@ export default function IOTSystems() {
                       language === 'sw' ? 'Sajili kifaa kipya' : 'Register new device'
                     }
                   >
-                    <Plus size={12} color="#fff" />
+                    <Plus size={12} color={COLORS.cardLight} />
                     <Text style={styles.registerFabText}>
                       {language === 'sw' ? 'Sajili' : 'Register'}
                     </Text>
@@ -1608,8 +1627,8 @@ export default function IOTSystems() {
                     device.battery > 60
                       ? colors.primary
                       : device.battery > 30
-                        ? '#f59e0b'
-                        : '#ef4444';
+                        ? COLORS.amber[500]
+                        : COLORS.red[500];
                   const typeLabelMap: Record<string, string> = {
                     DRONE: 'DRONE',
                     SENSOR: 'SENSOR',
@@ -1638,7 +1657,12 @@ export default function IOTSystems() {
                         entering={FadeInDown.delay(80 + i * 50).springify()}
                         style={[styles.deviceRow, { borderTopWidth: 0 }]}
                       >
-                        <View style={[styles.deviceIconBox, { backgroundColor: color + '18' }]}>
+                        <View
+                          style={[
+                            styles.deviceIconBox,
+                            { backgroundColor: withAlpha(color, 0.094) },
+                          ]}
+                        >
                           {getDeviceIcon(device.iconName, color)}
                         </View>
                         <View style={[styles.deviceInfo, { gap: 5 }]}>
@@ -1655,7 +1679,7 @@ export default function IOTSystems() {
                                 paddingHorizontal: 5,
                                 paddingVertical: 2,
                                 borderRadius: 5,
-                                backgroundColor: color + '18',
+                                backgroundColor: withAlpha(color, 0.094),
                               }}
                             >
                               <Text
@@ -1705,7 +1729,7 @@ export default function IOTSystems() {
                             animatedPulse,
                             {
                               backgroundColor:
-                                device.status === 'active' ? colors.primary : '#94a3b8',
+                                device.status === 'active' ? colors.primary : COLORS.slate[400],
                             },
                           ]}
                         />
@@ -1748,19 +1772,25 @@ export default function IOTSystems() {
               >
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleRow}>
-                    <View style={[styles.iconBadge, { backgroundColor: 'rgba(59,130,246,0.1)' }]}>
-                      <Target size={20} color="#3b82f6" />
+                    <View
+                      style={[styles.iconBadge, { backgroundColor: withAlpha(COLORS.info, 0.1) }]}
+                    >
+                      <Target size={20} color={COLORS.info} />
                     </View>
                     <View>
                       <Text style={[styles.cardTitle, { color: colors.text }]}>
                         AD-40 AgriDrone{' '}
                         <Text
-                          style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}
+                          style={{
+                            fontSize: 10,
+                            color: COLORS.amber[500],
+                            fontFamily: 'Inter_700Bold',
+                          }}
                         >
                           (mfano)
                         </Text>
                       </Text>
-                      <Text style={[styles.cardSubtitle, { color: '#3b82f6' }]}>
+                      <Text style={[styles.cardSubtitle, { color: COLORS.info }]}>
                         {droneActive
                           ? language === 'sw'
                             ? 'Iko Hewani'
@@ -1774,8 +1804,8 @@ export default function IOTSystems() {
                   <Switch
                     value={droneActive}
                     onValueChange={handleDroneToggle}
-                    trackColor={{ false: colors.border, true: '#3b82f6' }}
-                    thumbColor="#fff"
+                    trackColor={{ false: colors.border, true: COLORS.info }}
+                    thumbColor={COLORS.cardLight}
                     accessibilityLabel={
                       language === 'sw' ? 'Washa au zima drone' : 'Toggle agricultural drone'
                     }
@@ -1784,7 +1814,7 @@ export default function IOTSystems() {
 
                 <View style={styles.statsRow}>
                   <View style={styles.statBox}>
-                    <BatteryCharging size={18} color="#22c55e" />
+                    <BatteryCharging size={18} color={COLORS.success} />
                     <Text
                       style={[
                         styles.statValue,
@@ -1796,7 +1826,7 @@ export default function IOTSystems() {
                     <Text style={[styles.statLabel, { color: colors.textMute }]}>BATTERY</Text>
                   </View>
                   <View style={styles.statBox}>
-                    <Wifi size={18} color="#3b82f6" />
+                    <Wifi size={18} color={COLORS.info} />
                     <Text
                       style={[
                         styles.statValue,
@@ -1808,7 +1838,7 @@ export default function IOTSystems() {
                     <Text style={[styles.statLabel, { color: colors.textMute }]}>LATENCY</Text>
                   </View>
                   <View style={styles.statBox}>
-                    <Droplets size={18} color="#0ea5e9" />
+                    <Droplets size={18} color={COLORS.sky[500]} />
                     <Text
                       style={[
                         styles.statValue,
@@ -1825,7 +1855,7 @@ export default function IOTSystems() {
                   <TouchableOpacity
                     style={[
                       styles.actionBtn,
-                      { backgroundColor: droneActive ? '#ef4444' : colors.primary },
+                      { backgroundColor: droneActive ? COLORS.red[500] : colors.primary },
                     ]}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -1843,14 +1873,20 @@ export default function IOTSystems() {
                     }
                   >
                     {droneActive ? (
-                      <PlaneLanding size={18} color="#fff" />
+                      <PlaneLanding size={18} color={COLORS.cardLight} />
                     ) : (
-                      <PlaneTakeoff size={18} color={isDark ? '#000' : '#fff'} />
+                      <PlaneTakeoff size={18} color={isDark ? COLORS.black : COLORS.cardLight} />
                     )}
                     <Text
                       style={[
                         styles.actionBtnText,
-                        { color: droneActive ? '#fff' : isDark ? '#000' : '#fff' },
+                        {
+                          color: droneActive
+                            ? COLORS.cardLight
+                            : isDark
+                              ? COLORS.black
+                              : COLORS.cardLight,
+                        },
                       ]}
                     >
                       {droneActive
@@ -1915,7 +1951,9 @@ export default function IOTSystems() {
                       {
                         borderColor: selectedSubTier === 'monthly' ? colors.primary : colors.border,
                         backgroundColor:
-                          selectedSubTier === 'monthly' ? colors.primary + '0F' : 'transparent',
+                          selectedSubTier === 'monthly'
+                            ? withAlpha(colors.primary, 0.059)
+                            : 'transparent',
                       },
                     ]}
                     accessibilityRole="button"
@@ -1940,7 +1978,9 @@ export default function IOTSystems() {
                       {
                         borderColor: selectedSubTier === 'yearly' ? colors.primary : colors.border,
                         backgroundColor:
-                          selectedSubTier === 'yearly' ? colors.primary + '0F' : 'transparent',
+                          selectedSubTier === 'yearly'
+                            ? withAlpha(colors.primary, 0.059)
+                            : 'transparent',
                       },
                     ]}
                     accessibilityRole="button"
@@ -1980,17 +2020,21 @@ export default function IOTSystems() {
                     <Animated.View
                       style={[
                         styles.iconBadge,
-                        { backgroundColor: 'rgba(14,165,233,0.1)' },
+                        { backgroundColor: withAlpha(COLORS.sky[500], 0.1) },
                         irrigationActive && animatedPulse,
                       ]}
                     >
-                      <CloudRain size={20} color="#0ea5e9" />
+                      <CloudRain size={20} color={COLORS.sky[500]} />
                     </Animated.View>
                     <View>
                       <Text style={[styles.cardTitle, { color: colors.text }]}>
                         {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}{' '}
                         <Text
-                          style={{ fontSize: 10, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}
+                          style={{
+                            fontSize: 10,
+                            color: COLORS.amber[500],
+                            fontFamily: 'Inter_700Bold',
+                          }}
                         >
                           (mfano)
                         </Text>
@@ -1998,7 +2042,7 @@ export default function IOTSystems() {
                       <Text
                         style={[
                           styles.cardSubtitle,
-                          { color: irrigationActive ? '#0ea5e9' : colors.textMute },
+                          { color: irrigationActive ? COLORS.sky[500] : colors.textMute },
                         ]}
                       >
                         {irrigationActive
@@ -2014,8 +2058,8 @@ export default function IOTSystems() {
                   <Switch
                     value={irrigationActive}
                     onValueChange={handleIrrigationToggle}
-                    trackColor={{ false: colors.border, true: '#0ea5e9' }}
-                    thumbColor="#fff"
+                    trackColor={{ false: colors.border, true: COLORS.sky[500] }}
+                    thumbColor={COLORS.cardLight}
                     accessibilityLabel={
                       language === 'sw' ? 'Washa au zima umwagiliaji' : 'Toggle smart irrigation'
                     }
@@ -2035,7 +2079,11 @@ export default function IOTSystems() {
                     >
                       42%{' '}
                       <Text
-                        style={{ color: '#ef4444', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}
+                        style={{
+                          color: COLORS.red[500],
+                          fontSize: 12,
+                          fontFamily: 'Inter_600SemiBold',
+                        }}
                       >
                         LOW
                       </Text>
@@ -2044,7 +2092,7 @@ export default function IOTSystems() {
                       <View
                         style={[
                           styles.progressBarFill,
-                          { width: '42%', backgroundColor: '#ef4444' },
+                          { width: '42%', backgroundColor: COLORS.red[500] },
                         ]}
                       />
                     </View>
@@ -2065,7 +2113,7 @@ export default function IOTSystems() {
                       <View
                         style={[
                           styles.progressBarFill,
-                          { width: '65%', backgroundColor: '#22c55e' },
+                          { width: '65%', backgroundColor: COLORS.success },
                         ]}
                       />
                     </View>
@@ -2084,36 +2132,36 @@ export default function IOTSystems() {
                 {(
                   [
                     {
-                      icon: <Wind size={22} color="#a855f7" />,
+                      icon: <Wind size={22} color={COLORS.violet[500]} />,
                       label: language === 'sw' ? 'Upepo' : 'Wind Speed',
                       value: '14 km/h',
                       trend: '↑ +2',
-                      trendColor: '#f59e0b',
-                      color: '#a855f7',
+                      trendColor: COLORS.amber[500],
+                      color: COLORS.violet[500],
                     },
                     {
-                      icon: <Zap size={22} color="#f59e0b" />,
+                      icon: <Zap size={22} color={COLORS.amber[500]} />,
                       label: language === 'sw' ? 'Joto la Udongo' : 'Soil Temp',
                       value: '24°C',
                       trend: language === 'sw' ? '→ Imara' : '→ Stable',
                       trendColor: colors.primary,
-                      color: '#f59e0b',
+                      color: COLORS.amber[500],
                     },
                     {
-                      icon: <Droplets size={22} color="#3b82f6" />,
+                      icon: <Droplets size={22} color={COLORS.info} />,
                       label: 'pH Level',
                       value: '6.4',
                       trend: '↑ Optimal',
                       trendColor: colors.primary,
-                      color: '#3b82f6',
+                      color: COLORS.info,
                     },
                     {
-                      icon: <Target size={22} color="#22c55e" />,
+                      icon: <Target size={22} color={COLORS.success} />,
                       label: 'N · P · K',
                       value: language === 'sw' ? 'Bora' : 'Optimal',
                       trend: language === 'sw' ? '✓ Sawa' : '✓ Balanced',
                       trendColor: colors.primary,
-                      color: '#22c55e',
+                      color: COLORS.success,
                     },
                   ] as {
                     icon: React.ReactNode;
@@ -2131,7 +2179,9 @@ export default function IOTSystems() {
                       { backgroundColor: colors.card, borderColor: colors.border },
                     ]}
                   >
-                    <View style={[styles.sensorIcon, { backgroundColor: s.color + '15' }]}>
+                    <View
+                      style={[styles.sensorIcon, { backgroundColor: withAlpha(s.color, 0.082) }]}
+                    >
                       {s.icon}
                     </View>
                     <Text
@@ -2179,13 +2229,22 @@ export default function IOTSystems() {
               <View
                 style={[
                   styles.glassCard,
-                  { backgroundColor: colors.card, borderColor: '#2E6F4030', borderWidth: 1.5 },
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: withAlpha(COLORS.brandPrimary, 0.188),
+                    borderWidth: 1.5,
+                  },
                 ]}
               >
                 {/* Header */}
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleRow}>
-                    <View style={[styles.iconBadge, { backgroundColor: colors.primary + '1A' }]}>
+                    <View
+                      style={[
+                        styles.iconBadge,
+                        { backgroundColor: withAlpha(colors.primary, 0.102) },
+                      ]}
+                    >
                       <Target size={20} color={colors.primary} />
                     </View>
                     <View>
@@ -2275,15 +2334,23 @@ export default function IOTSystems() {
                           padding: 12,
                           borderRadius: 14,
                           borderWidth: 1,
-                          backgroundColor: a.active ? colors.primary + '0D' : 'rgba(0,0,0,0.02)',
-                          borderColor: a.active ? '#2E6F4040' : colors.border,
+                          backgroundColor: a.active
+                            ? withAlpha(colors.primary, 0.051)
+                            : withAlpha(COLORS.black, 0.02),
+                          borderColor: a.active
+                            ? withAlpha(COLORS.brandPrimary, 0.251)
+                            : colors.border,
                         },
                       ]}
                     >
                       <View
                         style={[
                           styles.deviceIconBox,
-                          { backgroundColor: a.active ? '#2E6F4018' : colors.background },
+                          {
+                            backgroundColor: a.active
+                              ? withAlpha(COLORS.brandPrimary, 0.094)
+                              : colors.background,
+                          },
                         ]}
                       >
                         <BatteryCharging
@@ -2304,14 +2371,14 @@ export default function IOTSystems() {
                                 paddingHorizontal: 6,
                                 paddingVertical: 2,
                                 borderRadius: 6,
-                                backgroundColor: 'rgba(239,68,68,0.1)',
+                                backgroundColor: withAlpha(COLORS.red[500], 0.1),
                               }}
                             >
                               <Text
                                 style={{
                                   fontSize: 9,
                                   fontFamily: 'Inter_700Bold',
-                                  color: '#ef4444',
+                                  color: COLORS.red[500],
                                 }}
                               >
                                 {a.heartRate} bpm
@@ -2322,14 +2389,14 @@ export default function IOTSystems() {
                                 paddingHorizontal: 6,
                                 paddingVertical: 2,
                                 borderRadius: 6,
-                                backgroundColor: 'rgba(245,158,11,0.1)',
+                                backgroundColor: withAlpha(COLORS.amber[500], 0.1),
                               }}
                             >
                               <Text
                                 style={{
                                   fontSize: 9,
                                   fontFamily: 'Inter_700Bold',
-                                  color: '#f59e0b',
+                                  color: COLORS.amber[500],
                                 }}
                               >
                                 {a.temp}°C
@@ -2340,7 +2407,7 @@ export default function IOTSystems() {
                                 paddingHorizontal: 6,
                                 paddingVertical: 2,
                                 borderRadius: 6,
-                                backgroundColor: colors.primary + '1A',
+                                backgroundColor: withAlpha(colors.primary, 0.102),
                               }}
                             >
                               <Text
@@ -2364,13 +2431,13 @@ export default function IOTSystems() {
                         <View
                           style={[
                             styles.statusPulseDot,
-                            { backgroundColor: a.active ? colors.primary : '#94a3b8' },
+                            { backgroundColor: a.active ? colors.primary : COLORS.slate[400] },
                           ]}
                         />
                         <Text
                           style={[
                             styles.deviceStatusText,
-                            { color: a.active ? colors.primary : '#94a3b8' },
+                            { color: a.active ? colors.primary : COLORS.slate[400] },
                           ]}
                         >
                           {a.active
@@ -2395,8 +2462,8 @@ export default function IOTSystems() {
                   accessibilityRole="button"
                   accessibilityLabel={language === 'sw' ? 'Ona ramani ya mifugo' : 'View Herd Map'}
                 >
-                  <Map size={16} color="#fff" />
-                  <Text style={[styles.actionBtnText, { color: '#fff' }]}>
+                  <Map size={16} color={COLORS.cardLight} />
+                  <Text style={[styles.actionBtnText, { color: COLORS.cardLight }]}>
                     {language === 'sw' ? 'Ona Ramani ya Mifugo' : 'View Herd Map'}
                   </Text>
                 </TouchableOpacity>
@@ -2444,7 +2511,7 @@ export default function IOTSystems() {
                       accessibilityRole="button"
                       accessibilityLabel={language === 'sw' ? 'Ondoa waypoint' : 'Remove waypoint'}
                     >
-                      <X size={16} color="#ef4444" />
+                      <X size={16} color={COLORS.red[500]} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -2468,7 +2535,7 @@ export default function IOTSystems() {
                   accessibilityRole="button"
                   accessibilityLabel={language === 'sw' ? 'Ongeza njia' : 'Add waypoint'}
                 >
-                  <Plus size={16} color="#000" />
+                  <Plus size={16} color={COLORS.black} />
                 </TouchableOpacity>
               </View>
 
@@ -2690,7 +2757,7 @@ export default function IOTSystems() {
                               >
                                 <Text
                                   style={{
-                                    color: '#000',
+                                    color: COLORS.black,
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 12,
                                   }}
@@ -2729,7 +2796,7 @@ export default function IOTSystems() {
                               >
                                 <Text
                                   style={{
-                                    color: '#000',
+                                    color: COLORS.black,
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 12,
                                   }}
@@ -2769,7 +2836,7 @@ export default function IOTSystems() {
                                 >
                                   <Text
                                     style={{
-                                      color: '#000',
+                                      color: COLORS.black,
                                       fontFamily: 'Inter_700Bold',
                                       fontSize: 12,
                                     }}
@@ -2808,7 +2875,7 @@ export default function IOTSystems() {
                               >
                                 <Text
                                   style={{
-                                    color: '#000',
+                                    color: COLORS.black,
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 12,
                                   }}
@@ -2925,7 +2992,9 @@ export default function IOTSystems() {
                           {
                             borderColor: deviceTypeInput === type ? colors.primary : colors.border,
                             backgroundColor:
-                              deviceTypeInput === type ? colors.primary + '14' : 'transparent',
+                              deviceTypeInput === type
+                                ? withAlpha(colors.primary, 0.078)
+                                : 'transparent',
                           },
                         ]}
                         accessibilityRole="button"
@@ -3098,7 +3167,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -3134,7 +3203,7 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: withAlpha(COLORS.black, 0.02),
     borderRadius: 16,
     padding: 16,
     marginBottom: 20,
@@ -3200,7 +3269,7 @@ const styles = StyleSheet.create({
   },
   progressBarBg: {
     height: 8,
-    backgroundColor: 'rgba(0,0,0,0.06)',
+    backgroundColor: withAlpha(COLORS.black, 0.06),
     borderRadius: 4,
     overflow: 'hidden',
   },
@@ -3240,7 +3309,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
@@ -3248,7 +3317,7 @@ const styles = StyleSheet.create({
   registerFabText: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   deviceRow: {
     flexDirection: 'row',
@@ -3332,7 +3401,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     alignItems: 'flex-start',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.03,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -3417,7 +3486,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3430,9 +3499,9 @@ const styles = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 24,
-    backgroundColor: 'rgba(0,0,0,0.03)',
+    backgroundColor: withAlpha(COLORS.black, 0.03),
     borderWidth: 2,
-    borderColor: 'rgba(46, 111, 64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -3497,11 +3566,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.06)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.15)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
   },
   linkAlertText: {
     fontSize: 12,
@@ -3517,7 +3586,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#000',
+    color: COLORS.black,
   },
   successWrapper: {
     alignItems: 'center',
@@ -3564,7 +3633,7 @@ const styles = StyleSheet.create({
   detailTabRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.06)',
+    borderBottomColor: withAlpha(COLORS.black, 0.06),
     marginBottom: 16,
   },
   detailTabButton: {
@@ -3583,7 +3652,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    backgroundColor: withAlpha(COLORS.black, 0.01),
   },
   specName: {
     fontSize: 14,
@@ -3614,13 +3683,13 @@ const styles = StyleSheet.create({
   buyBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#000',
+    color: COLORS.black,
   },
   toolsCard: {
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    backgroundColor: withAlpha(COLORS.black, 0.01),
     gap: 8,
   },
   toolsTitle: {
@@ -3637,7 +3706,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    backgroundColor: withAlpha(COLORS.black, 0.01),
     gap: 8,
   },
   assumptionsTitle: {
@@ -3665,7 +3734,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    backgroundColor: withAlpha(COLORS.black, 0.01),
   },
   stepItemNum: {
     width: 24,

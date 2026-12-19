@@ -22,7 +22,7 @@ import {
   ShieldCheck,
 } from 'lucide-react-native';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../../components/PageScaffold';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useWalletAdminStore } from '../../store/useWalletAdminStore';
 import { RequireVerification } from '../../components/RequireVerification';
@@ -83,8 +83,8 @@ export default function WalletAdminOverview() {
                   </Text>
                 </View>
                 <View style={s.heroMeta}>
-                  <Clock size={14} color="#f59e0b" />
-                  <Text style={[s.heroMetaText, { color: '#f59e0b' }]}>
+                  <Clock size={14} color={COLORS.amber[500]} />
+                  <Text style={[s.heroMetaText, { color: COLORS.amber[500] }]}>
                     {pending} ombi linasubiri
                   </Text>
                 </View>
@@ -98,8 +98,10 @@ export default function WalletAdminOverview() {
                 activeOpacity={0.85}
                 onPress={() => router.push('/wallet-admin/payouts')}
               >
-                <View style={[s.tileBadge, { backgroundColor: '#f59e0b22' }]}>
-                  <Text style={[s.tileBadgeText, { color: '#f59e0b' }]}>
+                <View
+                  style={[s.tileBadge, { backgroundColor: withAlpha(COLORS.amber[500], 0.133) }]}
+                >
+                  <Text style={[s.tileBadgeText, { color: COLORS.amber[500] }]}>
                     {pending + approvedAwaitingSettle}
                   </Text>
                 </View>
@@ -115,7 +117,9 @@ export default function WalletAdminOverview() {
                 activeOpacity={0.85}
                 onPress={() => router.push('/wallet-admin/transactions')}
               >
-                <View style={[s.tileBadge, { backgroundColor: '#2E6F4022' }]}>
+                <View
+                  style={[s.tileBadge, { backgroundColor: withAlpha(COLORS.brandPrimary, 0.133) }]}
+                >
                   <Text style={[s.tileBadgeText, { color: colors.primary }]}>
                     {transactions.length}
                   </Text>
@@ -138,7 +142,7 @@ export default function WalletAdminOverview() {
               ) : (
                 recent.map((t, idx) => {
                   const isOut = t.type === 'payout' || t.type === 'fee';
-                  const color = isOut ? '#ef4444' : colors.primary;
+                  const color = isOut ? COLORS.red[500] : colors.primary;
                   return (
                     <View
                       key={t.id}
@@ -209,7 +213,7 @@ export default function WalletAdminOverview() {
                       <Text
                         style={[
                           s.memStatus,
-                          { color: m.status === 'active' ? colors.primary : '#ef4444' },
+                          { color: m.status === 'active' ? colors.primary : COLORS.red[500] },
                         ]}
                       >
                         {m.status === 'active' ? 'Hai' : 'Imesimamishwa'}

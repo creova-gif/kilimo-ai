@@ -15,6 +15,7 @@
  */
 
 import { FarmerPersona } from '../store/useKilimoStore';
+import { COLORS } from './Theme';
 export type { FarmerPersona };
 
 export interface PersonaMeta {
@@ -77,8 +78,8 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
       'Voice ag doctor, camera scan, mobile receipts, direct market sales & micro-credit score.',
     acresRange: '1–5',
     iconName: 'Leaf',
-    primaryColor: '#22d15a',
-    accentColor: '#10B981',
+    primaryColor: COLORS.brandPrimary,
+    accentColor: COLORS.teal[500],
   },
   commercial: {
     id: 'commercial',
@@ -96,8 +97,8 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
       'Multi-field satellite fleet, forward harvest contracts, bulk inputs & digital twin.',
     acresRange: '10–500+',
     iconName: 'Layers',
-    primaryColor: '#059669',
-    accentColor: '#34D399',
+    primaryColor: COLORS.teal[600],
+    accentColor: COLORS.teal[400],
   },
   cooperative_clerk: {
     id: 'cooperative_clerk',
@@ -114,8 +115,8 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
       '8-second high-speed cherry intake, tare deduction presets, SMS receipts & B2B ERP hub.',
     acresRange: 'Factory / Multi-Farmer',
     iconName: 'Scale',
-    primaryColor: '#0284C7',
-    accentColor: '#38BDF8',
+    primaryColor: COLORS.sky[600],
+    accentColor: COLORS.sky[400],
   },
 };
 
@@ -129,7 +130,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Ushauri wa Kilimo kwa Kiswahili',
       descEn: 'Swahili/English Voice Doctor',
       iconName: 'Mic',
-      color: '#22d15a',
+      color: COLORS.brandPrimary,
       badge: 'AI',
     },
     {
@@ -140,7 +141,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Chunguza Magonjwa & Wadudu',
       descEn: 'Photo Crop Pest Doctor',
       iconName: 'Camera',
-      color: '#10B981',
+      color: COLORS.teal[500],
       badge: 'SCAN',
     },
     {
@@ -151,7 +152,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Uza Mazao Moja kwa Moja',
       descEn: 'Sell Harvest Directly',
       iconName: 'TrendingUp',
-      color: '#15803D',
+      color: COLORS.successText,
     },
     {
       id: 'forecast',
@@ -161,7 +162,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Mvua na Tahadhari za Hewa',
       descEn: 'Localized Hyperlocal Rain',
       iconName: 'Sun',
-      color: '#F59E0B',
+      color: COLORS.amber[500],
     },
     {
       id: 'agro-id',
@@ -171,7 +172,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Pasipoti ya Kidijitali & Risiti',
       descEn: 'Digital Passport & Receipts',
       iconName: 'Fingerprint',
-      color: '#3B82F6',
+      color: COLORS.info,
     },
     {
       id: 'finance',
@@ -181,7 +182,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Alama ya Mikopo ya Kilimo',
       descEn: 'Farm Micro-Credit Score',
       iconName: 'DollarSign',
-      color: '#8B5CF6',
+      color: COLORS.violet[500],
     },
   ],
   commercial: [
@@ -193,7 +194,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Ramani ya Vitalu & Eka',
       descEn: 'Multi-Field Satellite Mapping',
       iconName: 'Layers',
-      color: '#22d15a',
+      color: COLORS.brandPrimary,
       badge: 'FLEET',
     },
     {
@@ -204,7 +205,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Mikataba ya Utoaji Mazao',
       descEn: 'Forward Delivery Contracts',
       iconName: 'BarChart3',
-      color: '#10B981',
+      color: COLORS.teal[500],
     },
     {
       id: 'input-supply',
@@ -214,7 +215,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Ununuzi wa Mbolea & Mbegu',
       descEn: 'Bulk Input Supply Procurement',
       iconName: 'Package',
-      color: '#059669',
+      color: COLORS.teal[600],
       badge: 'B2B',
     },
     {
@@ -225,7 +226,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Sensor za Udongo & Vali',
       descEn: 'Telemetry & Auto Valves Pilot',
       iconName: 'Waves',
-      color: '#0284C7',
+      color: COLORS.sky[600],
     },
     {
       id: 'farm-twin',
@@ -235,7 +236,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Uigaji wa Mazao wa Kidijitali',
       descEn: 'AI Digital Twin Simulation',
       iconName: 'BrainCircuit',
-      color: '#8B5CF6',
+      color: COLORS.violet[500],
       badge: '3D',
     },
     {
@@ -246,7 +247,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Uchunguzi wa pH na Rutuba',
       descEn: 'Lab Soil & Nutrient Analysis',
       iconName: 'Microscope',
-      color: '#D97706',
+      color: COLORS.warning,
     },
   ],
   cooperative_clerk: [
@@ -258,7 +259,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Mizani ya Haraka ya Wet Mill',
       descEn: '8-Second Fast Tare Intake',
       iconName: 'Zap',
-      color: '#22d15a',
+      color: COLORS.brandPrimary,
       badge: 'FAST',
     },
     {
@@ -269,7 +270,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Gunia 1.5kg, Tenga 2.0kg',
       descEn: 'Standard Container Deductions',
       iconName: 'Scale',
-      color: '#10B981',
+      color: COLORS.teal[500],
     },
     {
       id: 'member-registry',
@@ -279,7 +280,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Wanachama wa Ushirika & Eka',
       descEn: 'Digital Co-op Member Ledger',
       iconName: 'Users',
-      color: '#0284C7',
+      color: COLORS.sky[600],
     },
     {
       id: 'enterprise-saas',
@@ -289,7 +290,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Mfumo Kamili wa Wavuti/Tablet',
       descEn: 'Open Enterprise Web & App',
       iconName: 'Building',
-      color: '#0F766E',
+      color: COLORS.teal[700],
       badge: 'ERP',
     },
     {
@@ -300,7 +301,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Sawazisha Tiketi za Mizani',
       descEn: 'Offline Outbox Sync Engine',
       iconName: 'WifiOff',
-      color: '#F59E0B',
+      color: COLORS.amber[500],
     },
     {
       id: 'reconciliation',
@@ -310,7 +311,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       descSw: 'Malipo ya Makundi ya Wakulima',
       descEn: 'Bulk M-Pesa Disbursals',
       iconName: 'DollarSign',
-      color: '#8B5CF6',
+      color: COLORS.violet[500],
     },
   ],
 };

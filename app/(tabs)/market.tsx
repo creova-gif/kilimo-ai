@@ -61,7 +61,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useSokoStore,
@@ -434,7 +434,7 @@ function sparkPath(data: number[], w: number, h: number): { line: string; area: 
 
 const NeuralSparkline = ({ data, positive }: { data: number[]; positive: boolean }) => {
   const { colors } = useTheme();
-  const color = positive ? colors.primary : '#ef4444';
+  const color = positive ? colors.primary : COLORS.red[500];
   const W = 80;
   const H = 28;
   const { line, area } = sparkPath(data, W, H);
@@ -724,8 +724,8 @@ export default function MarketScreen() {
       <View style={StyleSheet.absoluteFill}>
         <LinearGradient
           colors={[
-            isDark ? '#020617' : '#ffffff',
-            isDark ? '#020617ee' : '#ffffffee',
+            isDark ? COLORS.slate[950] : COLORS.cardLight,
+            isDark ? withAlpha(COLORS.slate[950], 0.933) : withAlpha(COLORS.cardLight, 0.933),
             'transparent',
           ]}
           style={styles.bgOverlay}
@@ -780,8 +780,8 @@ export default function MarketScreen() {
               >
                 <MessageSquare size={19} color={colors.text} />
                 {pendingOffersCount > 0 && (
-                  <View style={[styles.notifDot, { backgroundColor: '#22d15a' }]}>
-                    <Text style={{ fontSize: 9, color: '#080A08', fontWeight: '800' }}>
+                  <View style={[styles.notifDot, { backgroundColor: COLORS.brandPrimary }]}>
+                    <Text style={{ fontSize: 9, color: COLORS.bgDark, fontWeight: '800' }}>
                       {pendingOffersCount}
                     </Text>
                   </View>
@@ -823,11 +823,14 @@ export default function MarketScreen() {
             }}
             activeOpacity={0.8}
           >
-            <ShoppingBag size={14} color={marketMode === 'buy' ? '#FFFFFF' : colors.textMute} />
+            <ShoppingBag
+              size={14}
+              color={marketMode === 'buy' ? COLORS.cardLight : colors.textMute}
+            />
             <Text
               style={[
                 styles.modeTabText,
-                { color: marketMode === 'buy' ? '#FFFFFF' : colors.textMute },
+                { color: marketMode === 'buy' ? COLORS.cardLight : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'NUNUA (BUY)' : 'BUY PRODUCE'}
@@ -842,11 +845,11 @@ export default function MarketScreen() {
             }}
             activeOpacity={0.8}
           >
-            <Tag size={14} color={marketMode === 'sell' ? '#080A08' : colors.textMute} />
+            <Tag size={14} color={marketMode === 'sell' ? COLORS.bgDark : colors.textMute} />
             <Text
               style={[
                 styles.modeTabText,
-                { color: marketMode === 'sell' ? '#080A08' : colors.textMute },
+                { color: marketMode === 'sell' ? COLORS.bgDark : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'UZA (SELL)' : 'SELL HARVEST'}
@@ -902,8 +905,8 @@ export default function MarketScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: 8,
-              backgroundColor: 'rgba(245, 158, 11, 0.12)',
-              borderColor: 'rgba(245, 158, 11, 0.35)',
+              backgroundColor: withAlpha(COLORS.amber[500], 0.12),
+              borderColor: withAlpha(COLORS.amber[500], 0.35),
               borderWidth: 1,
               borderRadius: 10,
               paddingHorizontal: 12,
@@ -911,13 +914,13 @@ export default function MarketScreen() {
               marginBottom: 10,
             }}
           >
-            <AlertTriangle size={14} color="#f59e0b" />
+            <AlertTriangle size={14} color={COLORS.amber[500]} />
             <Text
               style={{
                 flex: 1,
                 fontSize: 12,
                 fontFamily: 'Inter_600SemiBold',
-                color: '#f59e0b',
+                color: COLORS.amber[500],
               }}
             >
               {language === 'sw'
@@ -944,7 +947,7 @@ export default function MarketScreen() {
               style={[
                 styles.searchBar,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : colors.card,
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : colors.card,
                   borderColor: searchFocused ? colors.primary : colors.border,
                 },
               ]}
@@ -952,7 +955,11 @@ export default function MarketScreen() {
               <View
                 style={[
                   styles.searchIconWrap,
-                  { backgroundColor: (searchFocused ? colors.primary : colors.textMute) + '18' },
+                  {
+                    backgroundColor: searchFocused
+                      ? colors.primary
+                      : withAlpha(colors.textMute, 0.094),
+                  },
                 ]}
               >
                 <Search size={17} color={searchFocused ? colors.primary : colors.textMute} />
@@ -991,7 +998,7 @@ export default function MarketScreen() {
               <GlassCard style={styles.sellHeroCard}>
                 <View style={styles.sellHeroTop}>
                   <View style={styles.sellIconPill}>
-                    <Tag size={20} color="#22d15a" />
+                    <Tag size={20} color={COLORS.brandPrimary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
@@ -1015,7 +1022,7 @@ export default function MarketScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Plus size={18} color="#080A08" strokeWidth={2.5} />
+                  <Plus size={18} color={COLORS.bgDark} strokeWidth={2.5} />
                   <Text style={styles.createListingBtnText}>
                     {language === 'sw'
                       ? 'Weka Tangazo Jipya (Hatua 3)'
@@ -1028,16 +1035,16 @@ export default function MarketScreen() {
                     styles.createListingBtn,
                     {
                       marginTop: 10,
-                      backgroundColor: 'rgba(16,185,129,0.16)',
+                      backgroundColor: withAlpha(COLORS.teal[500], 0.16),
                       borderWidth: 1,
-                      borderColor: '#10b981',
+                      borderColor: COLORS.teal[500],
                     },
                   ]}
                   onPress={handleJoinCooperativeExportPool}
                   activeOpacity={0.85}
                 >
-                  <ShieldCheck size={17} color="#10b981" />
-                  <Text style={[styles.createListingBtnText, { color: '#10b981' }]}>
+                  <ShieldCheck size={17} color={COLORS.teal[500]} />
+                  <Text style={[styles.createListingBtnText, { color: COLORS.teal[500] }]}>
                     {language === 'sw'
                       ? 'Jiunge na Bahasha ya Ushirika (EUDR + Escrow)'
                       : 'Join Cooperative Export Pool (EUDR + Escrow)'}
@@ -1048,7 +1055,7 @@ export default function MarketScreen() {
                     style={{
                       fontSize: 11,
                       fontFamily: 'Inter_600SemiBold',
-                      color: '#10b981',
+                      color: COLORS.teal[500],
                       marginTop: 8,
                       textAlign: 'center',
                     }}
@@ -1069,7 +1076,7 @@ export default function MarketScreen() {
                 <GlassCard style={styles.offersOverviewCard}>
                   <View style={styles.offersOverviewRow}>
                     <View style={styles.offersIconCircle}>
-                      <MessageSquare size={18} color="#2E6F40" />
+                      <MessageSquare size={18} color={COLORS.brandPrimary} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
@@ -1160,7 +1167,9 @@ export default function MarketScreen() {
                         styles.storeCatPill,
                         {
                           borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected ? colors.primary + '18' : 'transparent',
+                          backgroundColor: selected
+                            ? withAlpha(colors.primary, 0.094)
+                            : 'transparent',
                         },
                       ]}
                     >
@@ -1207,7 +1216,7 @@ export default function MarketScreen() {
                           />
                           {listing.isAgroIdVerified && listing.source !== 'sample' && (
                             <View style={styles.verifiedBadgeMini}>
-                              <ShieldCheck size={12} color="#FFFFFF" />
+                              <ShieldCheck size={12} color={COLORS.cardLight} />
                             </View>
                           )}
                         </View>
@@ -1226,7 +1235,7 @@ export default function MarketScreen() {
                                 style={{
                                   fontSize: 9,
                                   fontFamily: 'Inter_700Bold',
-                                  color: '#f59e0b',
+                                  color: COLORS.amber[500],
                                   marginLeft: 6,
                                 }}
                               >
@@ -1246,7 +1255,7 @@ export default function MarketScreen() {
                           </View>
 
                           <View style={styles.sokoStockRow}>
-                            <Package size={12} color="#22d15a" />
+                            <Package size={12} color={COLORS.brandPrimary} />
                             <Text style={styles.sokoStockText}>
                               {listing.quantity}{' '}
                               {language === 'sw' ? listing.unitSw : listing.unitEn}{' '}
@@ -1276,7 +1285,7 @@ export default function MarketScreen() {
                               <Text style={styles.sokoViewOfferText}>
                                 {language === 'sw' ? 'Toa Ofa' : 'Offer'}
                               </Text>
-                              <ChevronRight size={14} color="#080A08" />
+                              <ChevronRight size={14} color={COLORS.bgDark} />
                             </TouchableOpacity>
                           </View>
                         </View>
@@ -1318,7 +1327,9 @@ export default function MarketScreen() {
                         styles.storeCatPill,
                         {
                           borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected ? colors.primary + '15' : 'transparent',
+                          backgroundColor: selected
+                            ? withAlpha(colors.primary, 0.082)
+                            : 'transparent',
                         },
                       ]}
                     >
@@ -1352,7 +1363,11 @@ export default function MarketScreen() {
                           onPress={() => toggleComparison(prod.id)}
                           style={[
                             styles.compareIconBtn,
-                            { backgroundColor: isCompared ? colors.primary : 'rgba(0,0,0,0.5)' },
+                            {
+                              backgroundColor: isCompared
+                                ? colors.primary
+                                : withAlpha(COLORS.black, 0.5),
+                            },
                           ]}
                           accessibilityRole="button"
                           accessibilityLabel={
@@ -1360,7 +1375,7 @@ export default function MarketScreen() {
                           }
                           accessibilityState={{ selected: isCompared }}
                         >
-                          <Scale size={12} color={isCompared ? '#000' : '#fff'} />
+                          <Scale size={12} color={isCompared ? COLORS.black : COLORS.cardLight} />
                         </TouchableOpacity>
                       </View>
                       <View style={{ padding: 12, gap: 4 }}>
@@ -1388,7 +1403,7 @@ export default function MarketScreen() {
                               : `Read reviews for ${prod.name}`
                           }
                         >
-                          <Star size={10} color="#f59e0b" fill="#f59e0b" />
+                          <Star size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
                           <Text style={styles.ratingText}>
                             {prod.rating} ({prod.reviewsCount} reviews)
                           </Text>
@@ -1408,7 +1423,7 @@ export default function MarketScreen() {
                                 : `Add ${prod.name} to cart`
                             }
                           >
-                            <ShoppingCart size={12} color="#fff" />
+                            <ShoppingCart size={12} color={COLORS.cardLight} />
                             <Text style={styles.addToCartText}>
                               {language === 'sw' ? 'Ongeza' : 'Add'}
                             </Text>
@@ -1502,7 +1517,7 @@ export default function MarketScreen() {
                                 paddingHorizontal: 6,
                                 paddingVertical: 2,
                                 borderRadius: 6,
-                                backgroundColor: colors.primary + '15',
+                                backgroundColor: withAlpha(colors.primary, 0.082),
                               }}
                             >
                               <Text
@@ -1582,7 +1597,7 @@ export default function MarketScreen() {
               {/* Benchmark Index Anti-Fabrication Notice */}
               <View style={styles.benchmarkNoticeCard}>
                 <View style={styles.benchmarkNoticeRow}>
-                  <ShieldCheck size={16} color="#22d15a" />
+                  <ShieldCheck size={16} color={COLORS.brandPrimary} />
                   <Text style={styles.benchmarkNoticeTitle}>
                     {language === 'sw'
                       ? 'KIELELEZO CHA BEI (BENCHMARK SAMPLE)'
@@ -1630,7 +1645,10 @@ export default function MarketScreen() {
                         style={[
                           styles.premiumCard,
                           { borderColor: colors.border },
-                          isExpanded && { borderColor: colors.primary + '40', borderWidth: 2 },
+                          isExpanded && {
+                            borderColor: withAlpha(colors.primary, 0.251),
+                            borderWidth: 2,
+                          },
                         ]}
                       >
                         <View style={styles.cardHeader}>
@@ -1639,8 +1657,8 @@ export default function MarketScreen() {
                               styles.emojiContainer,
                               {
                                 backgroundColor: isDark
-                                  ? 'rgba(255,255,255,0.05)'
-                                  : 'rgba(0,0,0,0.05)',
+                                  ? withAlpha(COLORS.cardLight, 0.05)
+                                  : withAlpha(COLORS.black, 0.05),
                               },
                             ]}
                           >
@@ -1660,8 +1678,8 @@ export default function MarketScreen() {
                               {
                                 backgroundColor:
                                   item.volatilitySw === 'High' || item.volatilityEn === 'High'
-                                    ? colors.error + '15'
-                                    : colors.success + '15',
+                                    ? withAlpha(colors.error, 0.082)
+                                    : withAlpha(colors.success, 0.082),
                               },
                             ]}
                           >
@@ -1696,8 +1714,8 @@ export default function MarketScreen() {
                                 styles.trendPill,
                                 {
                                   backgroundColor: item.positive
-                                    ? colors.success + '20'
-                                    : colors.error + '20',
+                                    ? withAlpha(colors.success, 0.125)
+                                    : withAlpha(colors.error, 0.125),
                                 },
                               ]}
                             >
@@ -1758,8 +1776,8 @@ export default function MarketScreen() {
                                   styles.contractBtn,
                                   {
                                     backgroundColor: isDark
-                                      ? 'rgba(255,255,255,0.1)'
-                                      : 'rgba(0,0,0,0.05)',
+                                      ? withAlpha(COLORS.cardLight, 0.1)
+                                      : withAlpha(COLORS.black, 0.05),
                                   },
                                 ]}
                                 onPress={() => {
@@ -1790,8 +1808,8 @@ export default function MarketScreen() {
                                   styles.contractBtn,
                                   {
                                     backgroundColor: isDark
-                                      ? 'rgba(255,255,255,0.1)'
-                                      : 'rgba(0,0,0,0.05)',
+                                      ? withAlpha(COLORS.cardLight, 0.1)
+                                      : withAlpha(COLORS.black, 0.05),
                                   },
                                 ]}
                                 onPress={() => {
@@ -1844,7 +1862,10 @@ export default function MarketScreen() {
                     </Text>
                     <View
                       style={{
-                        backgroundColor: ord.status === 'Delivered' ? '#2E6F4020' : '#f59e0b20',
+                        backgroundColor:
+                          ord.status === 'Delivered'
+                            ? withAlpha(COLORS.brandPrimary, 0.125)
+                            : withAlpha(COLORS.amber[500], 0.125),
                         paddingHorizontal: 8,
                         paddingVertical: 4,
                         borderRadius: 8,
@@ -1854,7 +1875,8 @@ export default function MarketScreen() {
                         style={{
                           fontSize: 12,
                           fontFamily: 'Inter_700Bold',
-                          color: ord.status === 'Delivered' ? '#2E6F40' : '#f59e0b',
+                          color:
+                            ord.status === 'Delivered' ? COLORS.brandPrimary : COLORS.amber[500],
                         }}
                       >
                         {ord.status}
@@ -1915,7 +1937,7 @@ export default function MarketScreen() {
                 language === 'sw' ? 'Fungua kikapu cha ununuzi' : 'Open shopping cart'
               }
             >
-              <ShoppingCart size={18} color="#fff" />
+              <ShoppingCart size={18} color={COLORS.cardLight} />
               <View style={styles.cartCountBadge}>
                 <Text style={styles.cartCountBadgeTxt}>
                   {cart.reduce((sum, c) => sum + c.qty, 0)}
@@ -1929,7 +1951,7 @@ export default function MarketScreen() {
         {comparedIds.length > 0 && (
           <Animated.View entering={FadeInUp} style={styles.compBar}>
             <View style={styles.compBarInner}>
-              <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
+              <Text style={{ color: COLORS.cardLight, fontSize: 12, fontFamily: 'Inter_700Bold' }}>
                 {comparedIds.length} {language === 'sw' ? 'kulinganisha' : 'to compare'}
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -1937,7 +1959,7 @@ export default function MarketScreen() {
                   onPress={() => setComparedIds([])}
                   style={{
                     padding: 8,
-                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
                     borderRadius: 8,
                     minHeight: 44,
                     justifyContent: 'center',
@@ -1945,7 +1967,13 @@ export default function MarketScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={language === 'sw' ? 'Futa ulinganisho' : 'Clear comparison'}
                 >
-                  <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}>
+                  <Text
+                    style={{
+                      color: COLORS.cardLight,
+                      fontSize: 12,
+                      fontFamily: 'Inter_600SemiBold',
+                    }}
+                  >
                     Clear
                   </Text>
                 </TouchableOpacity>
@@ -1967,7 +1995,9 @@ export default function MarketScreen() {
                       language === 'sw' ? 'Linganisha bidhaa' : 'Compare products'
                     }
                   >
-                    <Text style={{ color: '#000', fontSize: 12, fontFamily: 'Inter_700Bold' }}>
+                    <Text
+                      style={{ color: COLORS.black, fontSize: 12, fontFamily: 'Inter_700Bold' }}
+                    >
                       {language === 'sw' ? 'Linganisha' : 'Compare'}
                     </Text>
                   </TouchableOpacity>
@@ -1989,9 +2019,12 @@ export default function MarketScreen() {
               accessibilityRole="button"
               accessibilityLabel={language === 'sw' ? 'Weka tangazo la bidhaa' : 'Create listing'}
             >
-              <LinearGradient colors={['#22d15a', '#2E6F40']} style={styles.fabGrad}>
-                <Plus size={20} color="#080A08" strokeWidth={2.5} />
-                <Text style={[styles.fabText, { color: '#080A08', fontWeight: '800' }]}>
+              <LinearGradient
+                colors={[COLORS.brandPrimary, COLORS.brandPrimary]}
+                style={styles.fabGrad}
+              >
+                <Plus size={20} color={COLORS.bgDark} strokeWidth={2.5} />
+                <Text style={[styles.fabText, { color: COLORS.bgDark, fontWeight: '800' }]}>
                   {language === 'sw' ? 'TANGAZO' : 'LIST'}
                 </Text>
               </LinearGradient>
@@ -2013,8 +2046,8 @@ export default function MarketScreen() {
                 language === 'sw' ? 'Weka tangazo la kuza mazao' : 'Sell your crops'
               }
             >
-              <LinearGradient colors={[colors.success, '#0a3d18']} style={styles.fabGrad}>
-                <Package size={20} color="#fff" />
+              <LinearGradient colors={[colors.success, COLORS.brandShadow]} style={styles.fabGrad}>
+                <Package size={20} color={COLORS.cardLight} />
                 <Text style={styles.fabText}>{language === 'sw' ? 'UZA' : 'SELL'}</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -2211,7 +2244,12 @@ export default function MarketScreen() {
                     </Text>
                     <View style={{ flexDirection: 'row', gap: 2 }}>
                       {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} size={10} color="#f59e0b" fill="#f59e0b" />
+                        <Star
+                          key={i}
+                          size={10}
+                          color={COLORS.amber[500]}
+                          fill={COLORS.amber[500]}
+                        />
                       ))}
                     </View>
                   </View>
@@ -2334,7 +2372,7 @@ export default function MarketScreen() {
 
               {/* Mobile Money Integration Note */}
               <View style={styles.mobiMoneyNote}>
-                <CheckCircle2 size={12} color="#2E6F40" />
+                <CheckCircle2 size={12} color={COLORS.brandPrimary} />
                 <Text style={styles.mobiMoneyText}>
                   {language === 'sw'
                     ? 'Lipa salama kupitia M-Pesa / TigoPesa'
@@ -2486,7 +2524,8 @@ function PriceAlertsModal({
                       pm.pill,
                       {
                         borderColor: crop === c ? colors.primary : colors.border,
-                        backgroundColor: crop === c ? colors.primary + '18' : 'transparent',
+                        backgroundColor:
+                          crop === c ? withAlpha(colors.primary, 0.094) : 'transparent',
                       },
                     ]}
                   >
@@ -2527,8 +2566,8 @@ function PriceAlertsModal({
                           backgroundColor:
                             direction === d
                               ? d === 'above'
-                                ? colors.success + '18'
-                                : colors.error + '18'
+                                ? withAlpha(colors.success, 0.094)
+                                : withAlpha(colors.error, 0.094)
                               : 'transparent',
                         },
                       ]}
@@ -2599,10 +2638,10 @@ function PriceAlertsModal({
                   onPress={save}
                   style={[pm.saveBtn, { backgroundColor: colors.primary, flex: 1 }]}
                 >
-                  <Check size={16} color={isDark ? '#000' : '#fff'} />
+                  <Check size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
                   <Text
                     style={{
-                      color: isDark ? '#000' : '#fff',
+                      color: isDark ? COLORS.black : COLORS.cardLight,
                       fontFamily: 'InstrumentSerif_400Regular',
                     }}
                   >
@@ -2616,10 +2655,10 @@ function PriceAlertsModal({
               onPress={() => setAdding(true)}
               style={[pm.addBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={18} color={isDark ? '#000' : '#fff'} />
+              <Plus size={18} color={isDark ? COLORS.black : COLORS.cardLight} />
               <Text
                 style={{
-                  color: isDark ? '#000' : '#fff',
+                  color: isDark ? COLORS.black : COLORS.cardLight,
                   fontFamily: 'InstrumentSerif_400Regular',
                 }}
               >
@@ -2755,7 +2794,8 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                       flex: 1,
                       justifyContent: 'center',
                       borderColor: delivery === d ? colors.primary : colors.border,
-                      backgroundColor: delivery === d ? colors.primary + '18' : 'transparent',
+                      backgroundColor:
+                        delivery === d ? withAlpha(colors.primary, 0.094) : 'transparent',
                     },
                   ]}
                 >
@@ -2792,7 +2832,10 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
               <View
                 style={[
                   pm.preview,
-                  { backgroundColor: colors.primary + '12', borderColor: colors.primary + '30' },
+                  {
+                    backgroundColor: withAlpha(colors.primary, 0.071),
+                    borderColor: withAlpha(colors.primary, 0.188),
+                  },
                 ]}
               >
                 <Text
@@ -2815,10 +2858,10 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
               onPress={sendOffer}
               style={[pm.saveBtn, { backgroundColor: colors.primary, marginTop: 16 }]}
             >
-              <Check size={16} color={isDark ? '#000' : '#fff'} />
+              <Check size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
               <Text
                 style={{
-                  color: isDark ? '#000' : '#fff',
+                  color: isDark ? COLORS.black : COLORS.cardLight,
                   fontFamily: 'InstrumentSerif_400Regular',
                   fontSize: 15,
                 }}
@@ -2961,7 +3004,8 @@ function SellListingModal({
                     pm.pill,
                     {
                       borderColor: crop === c ? colors.success : colors.border,
-                      backgroundColor: crop === c ? colors.success + '18' : 'transparent',
+                      backgroundColor:
+                        crop === c ? withAlpha(colors.success, 0.094) : 'transparent',
                     },
                   ]}
                 >
@@ -3039,7 +3083,10 @@ function SellListingModal({
               <View
                 style={[
                   pm.preview,
-                  { backgroundColor: colors.success + '12', borderColor: colors.success + '30' },
+                  {
+                    backgroundColor: withAlpha(colors.success, 0.071),
+                    borderColor: withAlpha(colors.success, 0.188),
+                  },
                 ]}
               >
                 <Text
@@ -3069,10 +3116,10 @@ function SellListingModal({
               accessibilityLabel={language === 'sw' ? 'Chapisha tangazo' : 'Publish listing'}
               accessibilityState={{ disabled: submitting, busy: submitting }}
             >
-              <Globe size={16} color={isDark ? '#000' : '#fff'} />
+              <Globe size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
               <Text
                 style={{
-                  color: isDark ? '#000' : '#fff',
+                  color: isDark ? COLORS.black : COLORS.cardLight,
                   fontFamily: 'InstrumentSerif_400Regular',
                   fontSize: 15,
                 }}
@@ -3146,7 +3193,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginBottom: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(0,0,0,0.08)',
+    borderBottomColor: withAlpha(COLORS.black, 0.08),
   },
   tabItem: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   tabText: { fontSize: 13, fontFamily: 'Inter_600SemiBold' },
@@ -3177,14 +3224,14 @@ const styles = StyleSheet.create({
   prodSeller: { fontSize: 12, fontFamily: 'Inter_500Medium', marginTop: 1 },
   prodSpec: { fontSize: 12, fontFamily: 'Inter_500Medium' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  ratingText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#f59e0b' },
+  ratingText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: COLORS.amber[500] },
   prodCardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(0,0,0,0.08)',
+    borderTopColor: withAlpha(COLORS.black, 0.08),
     paddingTop: 6,
   },
   prodPrice: { fontSize: 12.5, fontFamily: 'Inter_800ExtraBold' },
@@ -3192,23 +3239,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 8,
     borderRadius: 8,
     minHeight: 44,
     justifyContent: 'center',
   },
-  addToCartText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#fff' },
+  addToCartText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.cardLight },
   cartFab: { position: 'absolute', bottom: 32, right: 24, zIndex: 100 },
   cartFabBtn: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.15,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -3218,20 +3265,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 12,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
     borderRadius: 8,
     width: 16,
     height: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cartCountBadgeTxt: { color: '#fff', fontSize: 12, fontFamily: 'Inter_800ExtraBold' },
+  cartCountBadgeTxt: { color: COLORS.cardLight, fontSize: 12, fontFamily: 'Inter_800ExtraBold' },
   compBar: { position: 'absolute', bottom: 32, left: 24, right: 24, zIndex: 90 },
   compBarInner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
     borderRadius: 16,
     padding: 12,
   },
@@ -3240,7 +3287,7 @@ const styles = StyleSheet.create({
   compHead: { fontSize: 12.5, fontFamily: 'Inter_700Bold' },
   compLabel: { fontSize: 12, fontFamily: 'Inter_600SemiBold', marginTop: 8 },
   compValue: { fontSize: 12, fontFamily: 'Inter_600SemiBold' },
-  compDivider: { width: 1, backgroundColor: 'rgba(0,0,0,0.08)' },
+  compDivider: { width: 1, backgroundColor: withAlpha(COLORS.black, 0.08) },
   cartRowItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3254,7 +3301,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3331,7 +3378,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(46, 111, 64, 0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -3362,7 +3409,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   fabText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontFamily: 'InstrumentSerif_400Regular',
     fontSize: 14,
     letterSpacing: 0.5,
@@ -3388,7 +3435,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3401,15 +3448,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
   },
-  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#000' },
+  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.black },
 
   // Benchmark Notice Styles
   benchmarkNoticeCard: {
     padding: 12,
     borderRadius: 14,
-    backgroundColor: 'rgba(34,209,90,0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     marginBottom: 4,
   },
   benchmarkNoticeRow: {
@@ -3419,7 +3466,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   benchmarkNoticeTitle: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -3435,11 +3482,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
     marginBottom: 8,
-    backgroundColor: 'rgba(0,0,0,0.2)',
+    backgroundColor: withAlpha(COLORS.black, 0.2),
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   modeTab: {
     flex: 1,
@@ -3451,10 +3498,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   modeTabActiveBuy: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   modeTabActiveSell: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   modeTabText: {
     fontSize: 12,
@@ -3477,7 +3524,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#1E2E1E',
+    backgroundColor: COLORS.ink[600],
   },
   sokoThumb: {
     width: '100%',
@@ -3487,7 +3534,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 6,
     left: 6,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     padding: 4,
     borderRadius: 6,
   },
@@ -3521,7 +3568,7 @@ const styles = StyleSheet.create({
   },
   sokoStockText: {
     fontSize: 12,
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontWeight: '600',
   },
   sokoBottomRow: {
@@ -3538,13 +3585,13 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontFamily: 'InstrumentSerif',
     fontWeight: '700',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   sokoViewOfferBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 12,
@@ -3552,7 +3599,7 @@ const styles = StyleSheet.create({
   sokoViewOfferText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#080A08',
+    color: COLORS.bgDark,
   },
 
   // Sell Hero Card Styles
@@ -3570,7 +3617,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3588,12 +3635,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 14,
     borderRadius: 14,
   },
   createListingBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -3612,7 +3659,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(46,111,64,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -3645,13 +3692,13 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   sellerStatusActivePill: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   sellerStatusActiveText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '800',
   },

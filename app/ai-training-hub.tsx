@@ -35,7 +35,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, {
   FadeIn,
   FadeOut as _FadeOut,
@@ -98,7 +98,7 @@ const MODULES_DATA = (colors: any): Module[] => [
   },
   {
     id: 'prompting',
-    icon: <Brain size={24} color="#3b82f6" />,
+    icon: <Brain size={24} color={COLORS.info} />,
     titleSw: '2. Kupiga Maswali Sahihi',
     titleEn: '2. Effective Prompting',
     subtitleSw: 'Kutoa maelezo maalum na ya kina',
@@ -123,7 +123,7 @@ const MODULES_DATA = (colors: any): Module[] => [
   },
   {
     id: 'photos',
-    icon: <Camera size={24} color="#eab308" />,
+    icon: <Camera size={24} color={COLORS.amber[500]} />,
     titleSw: '3. Piga Picha za Magonjwa kwa Usahihi',
     titleEn: '3. Capturing Crop Diseases',
     subtitleSw: 'Kanuni za kupata picha iliyo wazi',
@@ -148,7 +148,7 @@ const MODULES_DATA = (colors: any): Module[] => [
   },
   {
     id: 'confidence',
-    icon: <HelpCircle size={24} color="#8b5cf6" />,
+    icon: <HelpCircle size={24} color={COLORS.violet[500]} />,
     titleSw: '4. Kuelewa Viwango vya Uhakika',
     titleEn: '4. Understanding Confidence Scores',
     subtitleSw: 'Kutambua lini AI haina uhakika',
@@ -174,7 +174,7 @@ const MODULES_DATA = (colors: any): Module[] => [
   },
   {
     id: 'escalation',
-    icon: <ShieldAlert size={24} color="#ef4444" />,
+    icon: <ShieldAlert size={24} color={COLORS.red[500]} />,
     titleSw: '5. Kushauriana na Wataalamu',
     titleEn: '5. Action & Expert Escalation',
     subtitleSw: 'Mipaka ya AI na usalama wa kemikali',
@@ -523,8 +523,8 @@ export default function AITrainingHubScreen() {
       <View style={StyleSheet.absoluteFill}>
         <LinearGradient
           colors={[
-            isDark ? colors.slate[950] : '#f1f5f9',
-            isDark ? colors.slate[900] + 'ee' : colors.slate[100] + 'ee',
+            isDark ? colors.slate[950] : COLORS.slate[100],
+            isDark ? withAlpha(colors.slate[900], 0.933) : withAlpha(colors.slate[100], 0.933),
             'transparent',
           ]}
           style={styles.bgGradient}
@@ -537,7 +537,11 @@ export default function AITrainingHubScreen() {
           <TouchableOpacity
             style={[
               styles.backButton,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.06)
+                  : withAlpha(COLORS.black, 0.03),
+              },
             ]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -570,7 +574,7 @@ export default function AITrainingHubScreen() {
                 : {
                     borderColor: colors.border,
                     borderWidth: 1,
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.cardLight,
                   },
             ]}
             accessibilityRole="button"
@@ -579,7 +583,7 @@ export default function AITrainingHubScreen() {
             <Text
               style={[
                 styles.categoryPillText,
-                { color: currentTab === 'sankofa' ? '#FCFBF7' : colors.text },
+                { color: currentTab === 'sankofa' ? COLORS.cream[50] : colors.text },
               ]}
             >
               {language === 'sw' ? 'Mwongozo wa Sankofa' : 'Sankofa AI Guide'}
@@ -598,7 +602,7 @@ export default function AITrainingHubScreen() {
                 : {
                     borderColor: colors.border,
                     borderWidth: 1,
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.cardLight,
                   },
             ]}
             accessibilityRole="button"
@@ -607,7 +611,7 @@ export default function AITrainingHubScreen() {
             <Text
               style={[
                 styles.categoryPillText,
-                { color: currentTab === 'motion' ? '#FCFBF7' : colors.text },
+                { color: currentTab === 'motion' ? COLORS.cream[50] : colors.text },
               ]}
             >
               {language === 'sw' ? 'Sanaa ya Picha na Mwendo' : 'Creative Art & Motion'}
@@ -632,8 +636,8 @@ export default function AITrainingHubScreen() {
                   <LinearGradient
                     colors={
                       isDark
-                        ? [colors.primary + '33', 'rgba(30, 41, 59, 0.5)']
-                        : [colors.primary + '1A', 'rgba(255, 255, 255, 0.9)']
+                        ? [withAlpha(colors.primary, 0.2), withAlpha(COLORS.slate[800], 0.5)]
+                        : [withAlpha(colors.primary, 0.102), withAlpha(COLORS.cardLight, 0.9)]
                     }
                     style={StyleSheet.absoluteFill}
                     start={{ x: 0, y: 0 }}
@@ -641,8 +645,8 @@ export default function AITrainingHubScreen() {
                   />
 
                   <View style={styles.certIconBg}>
-                    <Award size={64} color="#eab308" />
-                    <Sparkles size={24} color="#eab308" style={styles.sparkleIcon} />
+                    <Award size={64} color={COLORS.amber[500]} />
+                    <Sparkles size={24} color={COLORS.amber[500]} style={styles.sparkleIcon} />
                   </View>
 
                   <Text style={[styles.certHeading, { color: colors.text }]}>
@@ -656,7 +660,7 @@ export default function AITrainingHubScreen() {
                   </Text>
 
                   <View style={styles.badgeShow}>
-                    <Sparkles size={14} color="#3b82f6" />
+                    <Sparkles size={14} color={COLORS.info} />
                     <Text style={styles.badgeShowText}>Sankofa AI Certified</Text>
                   </View>
 
@@ -716,7 +720,11 @@ export default function AITrainingHubScreen() {
                   <View
                     style={[
                       styles.progressBarBg,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                      {
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.08)
+                          : withAlpha(COLORS.black, 0.05),
+                      },
                     ]}
                   >
                     <View
@@ -757,11 +765,11 @@ export default function AITrainingHubScreen() {
                             borderColor: isActive ? colors.primary : colors.border,
                             backgroundColor: isActive
                               ? isDark
-                                ? colors.primary + '33'
-                                : colors.primary + '0D'
+                                ? withAlpha(colors.primary, 0.2)
+                                : withAlpha(colors.primary, 0.051)
                               : isDark
-                                ? 'rgba(255,255,255,0.03)'
-                                : 'rgba(0,0,0,0.02)',
+                                ? withAlpha(COLORS.cardLight, 0.03)
+                                : withAlpha(COLORS.black, 0.02),
                             opacity: isLocked ? 0.4 : 1,
                           },
                         ]}
@@ -772,7 +780,7 @@ export default function AITrainingHubScreen() {
                         {isLocked ? (
                           <Lock size={14} color={colors.textMute} />
                         ) : isCompleted ? (
-                          <CheckCircle size={14} color="#10b981" />
+                          <CheckCircle size={14} color={COLORS.teal[500]} />
                         ) : (
                           <View
                             style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]}
@@ -802,8 +810,8 @@ export default function AITrainingHubScreen() {
                       <LinearGradient
                         colors={
                           isDark
-                            ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                            : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                            ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                            : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                         }
                         style={StyleSheet.absoluteFill}
                       />
@@ -815,8 +823,8 @@ export default function AITrainingHubScreen() {
                             styles.moduleIconBg,
                             {
                               backgroundColor: isDark
-                                ? 'rgba(255,255,255,0.06)'
-                                : 'rgba(0,0,0,0.03)',
+                                ? withAlpha(COLORS.cardLight, 0.06)
+                                : withAlpha(COLORS.black, 0.03),
                             },
                           ]}
                         >
@@ -851,8 +859,8 @@ export default function AITrainingHubScreen() {
                       {/* Quiz Section */}
                       <Animated.View style={[styles.quizSection, shakeStyle]}>
                         <View style={styles.sectionHeaderRow}>
-                          <HelpCircle size={16} color="#3b82f6" />
-                          <Text style={[styles.sectionTitle, { color: '#3b82f6' }]}>
+                          <HelpCircle size={16} color={COLORS.info} />
+                          <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
                             {language === 'sw'
                               ? 'JARIBIO LA PAPI KWA PAPO / MINI QUIZ'
                               : 'POP QUIZ'}
@@ -869,19 +877,27 @@ export default function AITrainingHubScreen() {
                             : activeModule.optionsEn
                           ).map((option, idx) => {
                             const isSelected = selectedAns === idx;
-                            let optBg = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)';
+                            let optBg = isDark
+                              ? withAlpha(COLORS.cardLight, 0.03)
+                              : withAlpha(COLORS.black, 0.02);
                             let optBorder = colors.border;
 
                             if (isSelected) {
-                              optBg = isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)';
-                              optBorder = '#3b82f6';
+                              optBg = isDark
+                                ? withAlpha(COLORS.info, 0.1)
+                                : withAlpha(COLORS.info, 0.05);
+                              optBorder = COLORS.info;
                             }
                             if (quizStatus === 'success' && idx === activeModule.correctAnswerIdx) {
-                              optBg = isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.05)';
-                              optBorder = '#10b981';
+                              optBg = isDark
+                                ? withAlpha(COLORS.teal[500], 0.1)
+                                : withAlpha(COLORS.teal[500], 0.05);
+                              optBorder = COLORS.teal[500];
                             } else if (quizStatus === 'fail' && isSelected) {
-                              optBg = isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.05)';
-                              optBorder = '#ef4444';
+                              optBg = isDark
+                                ? withAlpha(COLORS.red[500], 0.1)
+                                : withAlpha(COLORS.red[500], 0.05);
+                              optBorder = COLORS.red[500];
                             }
 
                             return (
@@ -903,11 +919,11 @@ export default function AITrainingHubScreen() {
                                     {
                                       color: isSelected
                                         ? quizStatus === 'fail'
-                                          ? '#ef4444'
-                                          : '#3b82f6'
+                                          ? COLORS.red[500]
+                                          : COLORS.info
                                         : quizStatus === 'success' &&
                                             idx === activeModule.correctAnswerIdx
-                                          ? '#10b981'
+                                          ? COLORS.teal[500]
                                           : colors.text,
                                     },
                                   ]}
@@ -916,10 +932,10 @@ export default function AITrainingHubScreen() {
                                 </Text>
                                 {quizStatus === 'success' &&
                                   idx === activeModule.correctAnswerIdx && (
-                                    <CheckCircle size={18} color="#10b981" />
+                                    <CheckCircle size={18} color={COLORS.teal[500]} />
                                   )}
                                 {quizStatus === 'fail' && isSelected && (
-                                  <XCircle size={18} color="#ef4444" />
+                                  <XCircle size={18} color={COLORS.red[500]} />
                                 )}
                               </TouchableOpacity>
                             );
@@ -930,7 +946,7 @@ export default function AITrainingHubScreen() {
                         {quizStatus === 'success' ? (
                           <View style={styles.resultContainer}>
                             <View style={styles.successBanner}>
-                              <Sparkles size={16} color="#10b981" />
+                              <Sparkles size={16} color={COLORS.teal[500]} />
                               <Text style={styles.successText}>
                                 {language === 'sw'
                                   ? 'Jibu Sahihi! Umefaulu.'
@@ -947,16 +963,16 @@ export default function AITrainingHubScreen() {
                                 <Text style={styles.primaryBtnText}>
                                   {language === 'sw' ? 'Nenda Somo Linalofuata' : 'Next Lesson'}
                                 </Text>
-                                <ArrowRight size={18} color="#fff" />
+                                <ArrowRight size={18} color={COLORS.cardLight} />
                               </TouchableOpacity>
                             ) : (
                               <TouchableOpacity
-                                style={[styles.primaryBtn, { backgroundColor: '#eab308' }]}
+                                style={[styles.primaryBtn, { backgroundColor: COLORS.amber[500] }]}
                                 onPress={() => setShowCertificate(true)}
                                 accessibilityRole="button"
                                 accessibilityLabel="Finish Training"
                               >
-                                <Award size={18} color="#fff" />
+                                <Award size={18} color={COLORS.cardLight} />
                                 <Text style={styles.primaryBtnText}>
                                   {language === 'sw'
                                     ? 'Kamilisha & Pata Cheti'
@@ -1010,7 +1026,11 @@ export default function AITrainingHubScreen() {
                 <View
                   style={[
                     styles.progressBarBg,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.08)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
                   ]}
                 >
                   <View
@@ -1032,14 +1052,17 @@ export default function AITrainingHubScreen() {
                   style={[
                     styles.motionPill,
                     activeMotionIdx === 0
-                      ? { backgroundColor: colors.primary + '20', borderColor: colors.primary }
+                      ? {
+                          backgroundColor: withAlpha(colors.primary, 0.125),
+                          borderColor: colors.primary,
+                        }
                       : { borderColor: colors.border },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel="Squash & Stretch"
                 >
                   {completedModules.includes('motion_squash') ? (
-                    <CheckCircle size={12} color="#10b981" />
+                    <CheckCircle size={12} color={COLORS.teal[500]} />
                   ) : (
                     <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
                   )}
@@ -1056,14 +1079,17 @@ export default function AITrainingHubScreen() {
                   style={[
                     styles.motionPill,
                     activeMotionIdx === 1
-                      ? { backgroundColor: colors.primary + '20', borderColor: colors.primary }
+                      ? {
+                          backgroundColor: withAlpha(colors.primary, 0.125),
+                          borderColor: colors.primary,
+                        }
                       : { borderColor: colors.border },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel="Anticipation & Spacing"
                 >
                   {completedModules.includes('motion_anticipation') ? (
-                    <CheckCircle size={12} color="#10b981" />
+                    <CheckCircle size={12} color={COLORS.teal[500]} />
                   ) : (
                     <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
                   )}
@@ -1084,8 +1110,8 @@ export default function AITrainingHubScreen() {
                     <LinearGradient
                       colors={
                         isDark
-                          ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                          : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                       }
                       style={StyleSheet.absoluteFill}
                     />
@@ -1093,9 +1119,12 @@ export default function AITrainingHubScreen() {
                     {/* Lesson Header */}
                     <View style={styles.lessonHeader}>
                       <View
-                        style={[styles.moduleIconBg, { backgroundColor: 'rgba(59,130,246,0.1)' }]}
+                        style={[
+                          styles.moduleIconBg,
+                          { backgroundColor: withAlpha(COLORS.info, 0.1) },
+                        ]}
                       >
-                        <Sparkles size={24} color="#3b82f6" />
+                        <Sparkles size={24} color={COLORS.info} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.moduleTitle, { color: colors.text }]}>
@@ -1139,7 +1168,7 @@ export default function AITrainingHubScreen() {
                         style={[
                           styles.motionCanvas,
                           {
-                            backgroundColor: isDark ? '#080a06' : '#f8fafc',
+                            backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
                             borderColor: colors.border,
                           },
                         ]}
@@ -1196,7 +1225,10 @@ export default function AITrainingHubScreen() {
                             <Text
                               style={[
                                 styles.presetBtnText,
-                                { color: bounceDuration === item.val ? '#FCFBF7' : colors.text },
+                                {
+                                  color:
+                                    bounceDuration === item.val ? COLORS.cream[50] : colors.text,
+                                },
                               ]}
                             >
                               {item.label}
@@ -1231,7 +1263,9 @@ export default function AITrainingHubScreen() {
                             <Text
                               style={[
                                 styles.presetBtnText,
-                                { color: bounceHeight === item.val ? '#FCFBF7' : colors.text },
+                                {
+                                  color: bounceHeight === item.val ? COLORS.cream[50] : colors.text,
+                                },
                               ]}
                             >
                               {item.label}
@@ -1246,8 +1280,8 @@ export default function AITrainingHubScreen() {
                     {/* Creative prompt challenge */}
                     <View style={styles.lessonBody}>
                       <View style={styles.sectionHeaderRow}>
-                        <Brain size={16} color="#3b82f6" />
-                        <Text style={[styles.sectionTitle, { color: '#3b82f6' }]}>
+                        <Brain size={16} color={COLORS.info} />
+                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
                           {language === 'sw'
                             ? 'JARIBU MAELEZO YA KIFANISHAJI (PHYSICS PROMPTING)'
                             : 'PHYSICS PROMPT CHALLENGE'}
@@ -1292,13 +1326,13 @@ export default function AITrainingHubScreen() {
                             styles.promptFeedbackBox,
                             {
                               backgroundColor: isDark
-                                ? 'rgba(59,130,246,0.1)'
-                                : 'rgba(59,130,246,0.05)',
-                              borderColor: '#3b82f6',
+                                ? withAlpha(COLORS.info, 0.1)
+                                : withAlpha(COLORS.info, 0.05),
+                              borderColor: COLORS.info,
                             },
                           ]}
                         >
-                          <Sparkles size={14} color="#3b82f6" style={{ marginTop: 2 }} />
+                          <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
                           <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
                             {squashFeedback}
                           </Text>
@@ -1311,8 +1345,8 @@ export default function AITrainingHubScreen() {
                     {/* Checkpoint Quiz */}
                     <View style={styles.quizSection}>
                       <View style={styles.sectionHeaderRow}>
-                        <HelpCircle size={16} color="#3b82f6" />
-                        <Text style={[styles.sectionTitle, { color: '#3b82f6' }]}>
+                        <HelpCircle size={16} color={COLORS.info} />
+                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
                           {language === 'sw' ? 'MTIHANI WA MADA' : 'LESSON CHECKPOINT'}
                         </Text>
                       </View>
@@ -1339,19 +1373,27 @@ export default function AITrainingHubScreen() {
                           },
                         ].map((opt, idx) => {
                           const isSelected = squashQuizAns === idx;
-                          let optBg = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)';
+                          let optBg = isDark
+                            ? withAlpha(COLORS.cardLight, 0.03)
+                            : withAlpha(COLORS.black, 0.02);
                           let optBorder = colors.border;
 
                           if (isSelected) {
-                            optBg = isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)';
-                            optBorder = '#3b82f6';
+                            optBg = isDark
+                              ? withAlpha(COLORS.info, 0.1)
+                              : withAlpha(COLORS.info, 0.05);
+                            optBorder = COLORS.info;
                           }
                           if (squashQuizStatus === 'success' && idx === 0) {
-                            optBg = isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.05)';
-                            optBorder = '#10b981';
+                            optBg = isDark
+                              ? withAlpha(COLORS.teal[500], 0.1)
+                              : withAlpha(COLORS.teal[500], 0.05);
+                            optBorder = COLORS.teal[500];
                           } else if (squashQuizStatus === 'fail' && isSelected) {
-                            optBg = isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.05)';
-                            optBorder = '#ef4444';
+                            optBg = isDark
+                              ? withAlpha(COLORS.red[500], 0.1)
+                              : withAlpha(COLORS.red[500], 0.05);
+                            optBorder = COLORS.red[500];
                           }
 
                           return (
@@ -1378,7 +1420,7 @@ export default function AITrainingHubScreen() {
 
                       {squashQuizStatus === 'success' ? (
                         <View style={styles.successBanner}>
-                          <CheckCircle size={16} color="#10b981" />
+                          <CheckCircle size={16} color={COLORS.teal[500]} />
                           <Text style={styles.successText}>
                             {language === 'sw'
                               ? 'Hongera! Jibu Lako ni Sahihi.'
@@ -1419,8 +1461,8 @@ export default function AITrainingHubScreen() {
                     <LinearGradient
                       colors={
                         isDark
-                          ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                          : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                       }
                       style={StyleSheet.absoluteFill}
                     />
@@ -1428,9 +1470,12 @@ export default function AITrainingHubScreen() {
                     {/* Lesson Header */}
                     <View style={styles.lessonHeader}>
                       <View
-                        style={[styles.moduleIconBg, { backgroundColor: 'rgba(234,179,8,0.1)' }]}
+                        style={[
+                          styles.moduleIconBg,
+                          { backgroundColor: withAlpha(COLORS.amber[500], 0.1) },
+                        ]}
                       >
-                        <Play size={24} color="#eab308" />
+                        <Play size={24} color={COLORS.amber[500]} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.moduleTitle, { color: colors.text }]}>
@@ -1476,7 +1521,7 @@ export default function AITrainingHubScreen() {
                         style={[
                           styles.motionCanvas,
                           {
-                            backgroundColor: isDark ? '#080a06' : '#f8fafc',
+                            backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
                             borderColor: colors.border,
                           },
                         ]}
@@ -1487,8 +1532,8 @@ export default function AITrainingHubScreen() {
                         <View style={[styles.bowString, { backgroundColor: colors.textMute }]} />
                         {/* Animated Arrow */}
                         <Animated.View style={[styles.animatedArrow, animatedArrowStyle]}>
-                          <View style={[styles.arrowShaft, { backgroundColor: '#ef4444' }]} />
-                          <View style={[styles.arrowHead, { borderLeftColor: '#ef4444' }]} />
+                          <View style={[styles.arrowShaft, { backgroundColor: COLORS.red[500] }]} />
+                          <View style={[styles.arrowHead, { borderLeftColor: COLORS.red[500] }]} />
                         </Animated.View>
                       </View>
                     </View>
@@ -1533,7 +1578,9 @@ export default function AITrainingHubScreen() {
                             <Text
                               style={[
                                 styles.presetBtnText,
-                                { color: arrowTension === item.val ? '#FCFBF7' : colors.text },
+                                {
+                                  color: arrowTension === item.val ? COLORS.cream[50] : colors.text,
+                                },
                               ]}
                             >
                               {item.label}
@@ -1568,7 +1615,10 @@ export default function AITrainingHubScreen() {
                             <Text
                               style={[
                                 styles.presetBtnText,
-                                { color: arrowDuration === item.val ? '#FCFBF7' : colors.text },
+                                {
+                                  color:
+                                    arrowDuration === item.val ? COLORS.cream[50] : colors.text,
+                                },
                               ]}
                             >
                               {item.label}
@@ -1583,8 +1633,8 @@ export default function AITrainingHubScreen() {
                     {/* Creative prompt challenge */}
                     <View style={styles.lessonBody}>
                       <View style={styles.sectionHeaderRow}>
-                        <Brain size={16} color="#3b82f6" />
-                        <Text style={[styles.sectionTitle, { color: '#3b82f6' }]}>
+                        <Brain size={16} color={COLORS.info} />
+                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
                           {language === 'sw'
                             ? 'JARIBU MAELEZO YA KIFANISHAJI (PHYSICS PROMPTING)'
                             : 'PHYSICS PROMPT CHALLENGE'}
@@ -1629,13 +1679,13 @@ export default function AITrainingHubScreen() {
                             styles.promptFeedbackBox,
                             {
                               backgroundColor: isDark
-                                ? 'rgba(59,130,246,0.1)'
-                                : 'rgba(59,130,246,0.05)',
-                              borderColor: '#3b82f6',
+                                ? withAlpha(COLORS.info, 0.1)
+                                : withAlpha(COLORS.info, 0.05),
+                              borderColor: COLORS.info,
                             },
                           ]}
                         >
-                          <Sparkles size={14} color="#3b82f6" style={{ marginTop: 2 }} />
+                          <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
                           <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
                             {anticipationFeedback}
                           </Text>
@@ -1648,8 +1698,8 @@ export default function AITrainingHubScreen() {
                     {/* Checkpoint Quiz */}
                     <View style={styles.quizSection}>
                       <View style={styles.sectionHeaderRow}>
-                        <HelpCircle size={16} color="#3b82f6" />
-                        <Text style={[styles.sectionTitle, { color: '#3b82f6' }]}>
+                        <HelpCircle size={16} color={COLORS.info} />
+                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
                           {language === 'sw' ? 'MTIHANI WA MADA' : 'LESSON CHECKPOINT'}
                         </Text>
                       </View>
@@ -1676,19 +1726,27 @@ export default function AITrainingHubScreen() {
                           },
                         ].map((opt, idx) => {
                           const isSelected = anticipationQuizAns === idx;
-                          let optBg = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)';
+                          let optBg = isDark
+                            ? withAlpha(COLORS.cardLight, 0.03)
+                            : withAlpha(COLORS.black, 0.02);
                           let optBorder = colors.border;
 
                           if (isSelected) {
-                            optBg = isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)';
-                            optBorder = '#3b82f6';
+                            optBg = isDark
+                              ? withAlpha(COLORS.info, 0.1)
+                              : withAlpha(COLORS.info, 0.05);
+                            optBorder = COLORS.info;
                           }
                           if (anticipationQuizStatus === 'success' && idx === 0) {
-                            optBg = isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.05)';
-                            optBorder = '#10b981';
+                            optBg = isDark
+                              ? withAlpha(COLORS.teal[500], 0.1)
+                              : withAlpha(COLORS.teal[500], 0.05);
+                            optBorder = COLORS.teal[500];
                           } else if (anticipationQuizStatus === 'fail' && isSelected) {
-                            optBg = isDark ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.05)';
-                            optBorder = '#ef4444';
+                            optBg = isDark
+                              ? withAlpha(COLORS.red[500], 0.1)
+                              : withAlpha(COLORS.red[500], 0.05);
+                            optBorder = COLORS.red[500];
                           }
 
                           return (
@@ -1715,7 +1773,7 @@ export default function AITrainingHubScreen() {
 
                       {anticipationQuizStatus === 'success' ? (
                         <View style={styles.successBanner}>
-                          <CheckCircle size={16} color="#10b981" />
+                          <CheckCircle size={16} color={COLORS.teal[500]} />
                           <Text style={styles.successText}>
                             {language === 'sw'
                               ? 'Hongera! Jibu Lako ni Sahihi.'
@@ -1866,7 +1924,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.05,
     shadowRadius: 16,
@@ -1897,7 +1955,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
   },
   lessonBody: {
     padding: 24,
@@ -1956,7 +2014,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   primaryBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1967,14 +2025,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(16,185,129,0.1)',
+    backgroundColor: withAlpha(COLORS.teal[500], 0.1),
     paddingVertical: 10,
     borderRadius: 14,
     gap: 8,
     marginBottom: 12,
   },
   successText: {
-    color: '#10b981',
+    color: COLORS.teal[500],
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1987,7 +2045,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     padding: 32,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.15,
     shadowRadius: 24,
@@ -1997,7 +2055,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(234,179,8,0.1)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.1),
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -2024,7 +2082,7 @@ const styles = StyleSheet.create({
   badgeShow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(59,130,246,0.1)',
+    backgroundColor: withAlpha(COLORS.info, 0.1),
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -2032,7 +2090,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   badgeShowText: {
-    color: '#3b82f6',
+    color: COLORS.info,
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -2196,7 +2254,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   promptSubmitBtnText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },

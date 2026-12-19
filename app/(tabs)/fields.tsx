@@ -35,7 +35,7 @@ import MapView, {
 import { BlurView as _BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import _Animated, {
   useSharedValue,
@@ -137,19 +137,19 @@ export default function FarmHub() {
   const getZoneColor = (zone: ZoneData) => {
     if (activeFilter === 'productivity') {
       if (zone.productivity === 'High') return colors.primary;
-      if (zone.productivity === 'Average') return '#3D7A29';
-      return '#F59E0B'; // Low
+      if (zone.productivity === 'Average') return COLORS.brandPrimary;
+      return COLORS.amber[500]; // Low
     }
     if (activeFilter === 'ndvi') {
-      if (zone.ndvi >= 0.8) return '#0D3807';
-      if (zone.ndvi >= 0.6) return '#246219';
-      if (zone.ndvi >= 0.5) return '#4B8D3D';
-      return '#8EBD81';
+      if (zone.ndvi >= 0.8) return COLORS.brandShadow;
+      if (zone.ndvi >= 0.6) return COLORS.brandPrimaryDim;
+      if (zone.ndvi >= 0.5) return COLORS.brandPrimaryBright;
+      return COLORS.green[300];
     }
     // Soil pH
-    if (zone.ph < 6.0) return '#EA580C'; // Acidic (Orange)
+    if (zone.ph < 6.0) return COLORS.orange[600]; // Acidic (Orange)
     if (zone.ph <= 7.0) return colors.primary; // Optimal (Green)
-    return '#0891B2'; // Alkaline (Teal)
+    return COLORS.cyan[600]; // Alkaline (Teal)
   };
 
   const handleZoneSelect = (id: number) => {
@@ -196,7 +196,7 @@ export default function FarmHub() {
             style={[
               styles.searchBar,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
+                backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
                 borderColor: fieldSearchFocused ? colors.primary : colors.border,
               },
             ]}
@@ -205,7 +205,9 @@ export default function FarmHub() {
               style={[
                 styles.searchIconWrap,
                 {
-                  backgroundColor: (fieldSearchFocused ? colors.primary : colors.textMute) + '18',
+                  backgroundColor: fieldSearchFocused
+                    ? colors.primary
+                    : withAlpha(colors.textMute, 0.094),
                 },
               ]}
             >
@@ -231,7 +233,12 @@ export default function FarmHub() {
                 accessibilityRole="button"
                 accessibilityLabel="Clear"
               >
-                <View style={[styles.searchClearBtn, { backgroundColor: colors.textMute + '20' }]}>
+                <View
+                  style={[
+                    styles.searchClearBtn,
+                    { backgroundColor: withAlpha(colors.textMute, 0.125) },
+                  ]}
+                >
                   <X size={12} color={colors.textMute} />
                 </View>
               </TouchableOpacity>
@@ -259,8 +266,10 @@ export default function FarmHub() {
                   <MapPolygon
                     key={zone.id}
                     coordinates={(zone as any).coordinates}
-                    fillColor={isSelected ? fillColor + '80' : fillColor + '30'}
-                    strokeColor={isSelected ? '#FFFFFF' : 'rgba(255,255,255,0.4)'}
+                    fillColor={
+                      isSelected ? withAlpha(fillColor, 0.502) : withAlpha(fillColor, 0.188)
+                    }
+                    strokeColor={isSelected ? COLORS.cardLight : withAlpha(COLORS.cardLight, 0.4)}
                     strokeWidth={isSelected ? 3 : 1}
                     tappable={true}
                     onPress={() => handleZoneSelect(zone.id)}
@@ -272,7 +281,7 @@ export default function FarmHub() {
               {filteredZones.some((z) => z.id === 8) && (
                 <Marker coordinate={{ latitude: -6.829, longitude: 37.6688 }}>
                   <View style={[styles.hudBadge, { position: 'relative', left: 0, top: 0 }]}>
-                    <Droplets size={10} color="#3b82f6" />
+                    <Droplets size={10} color={COLORS.info} />
                     <Text style={styles.hudBadgeText}>
                       {language === 'sw' ? 'Unyevu 82%' : '82% Humidity'}
                     </Text>
@@ -315,7 +324,10 @@ export default function FarmHub() {
                     }}
                     style={[
                       styles.filterPill,
-                      { borderColor: colors.border, backgroundColor: 'rgba(255,255,255,0.9)' },
+                      {
+                        borderColor: colors.border,
+                        backgroundColor: withAlpha(COLORS.cardLight, 0.9),
+                      },
                       active && { backgroundColor: colors.primary, borderColor: colors.primary },
                     ]}
                   >
@@ -323,7 +335,7 @@ export default function FarmHub() {
                       style={[
                         styles.filterText,
                         active && styles.filterTextActive,
-                        { color: active ? '#FCFBF7' : colors.primary },
+                        { color: active ? COLORS.cream[50] : colors.primary },
                       ]}
                     >
                       {label}
@@ -348,13 +360,13 @@ export default function FarmHub() {
                 style={[
                   styles.bottomSheet,
                   {
-                    backgroundColor: isDark ? '#0b150d' : '#ffffff',
+                    backgroundColor: isDark ? COLORS.ink[800] : COLORS.cardLight,
                     borderColor:
                       activeZone.alertType === 'warning'
-                        ? 'rgba(245,158,11,0.35)'
+                        ? withAlpha(COLORS.amber[500], 0.35)
                         : isDark
-                          ? colors.primary + '33'
-                          : colors.primary + '40',
+                          ? withAlpha(colors.primary, 0.2)
+                          : withAlpha(colors.primary, 0.251),
                     padding: 0,
                     flexDirection: 'row',
                     overflow: 'hidden',
@@ -365,8 +377,8 @@ export default function FarmHub() {
                 <LinearGradient
                   colors={
                     activeZone.alertType === 'warning'
-                      ? ['#F59E0B', '#D97706']
-                      : [colors.primary, '#1C4A29']
+                      ? [COLORS.amber[500], COLORS.warning]
+                      : [colors.primary, COLORS.green[700]]
                   }
                   style={{ width: 4, alignSelf: 'stretch' }}
                 />
@@ -397,14 +409,19 @@ export default function FarmHub() {
                             height: 5,
                             borderRadius: 3,
                             backgroundColor:
-                              activeZone.alertType === 'warning' ? '#F59E0B' : colors.primary,
+                              activeZone.alertType === 'warning'
+                                ? COLORS.amber[500]
+                                : colors.primary,
                           }}
                         />
                         <Text
                           style={{
                             fontSize: 8.5,
                             fontFamily: 'Inter_700Bold',
-                            color: activeZone.alertType === 'warning' ? '#F59E0B' : colors.primary,
+                            color:
+                              activeZone.alertType === 'warning'
+                                ? COLORS.amber[500]
+                                : colors.primary,
                             letterSpacing: 1.6,
                             textTransform: 'uppercase',
                           }}
@@ -478,17 +495,17 @@ export default function FarmHub() {
                           pct: activeZone.ph / 14,
                           barColor:
                             activeZone.ph < 6.0
-                              ? '#EA580C'
+                              ? COLORS.orange[600]
                               : activeZone.ph <= 7.0
                                 ? colors.primary
-                                : '#0891B2',
+                                : COLORS.cyan[600],
                         },
                         {
                           key: 'moisture',
                           label: language === 'sw' ? 'UNYEVU' : 'MOIST.',
                           value: activeZone.moisture,
                           pct: parseInt(activeZone.moisture) / 100,
-                          barColor: '#3B82F6',
+                          barColor: COLORS.info,
                         },
                       ] as {
                         key: string;
@@ -502,7 +519,9 @@ export default function FarmHub() {
                         key={m.key}
                         style={{
                           flex: 1,
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.04)
+                            : withAlpha(COLORS.black, 0.025),
                           borderRadius: 11,
                           padding: 9,
                           borderWidth: 1,
@@ -556,7 +575,9 @@ export default function FarmHub() {
                   <View
                     style={{
                       marginTop: 10,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.03)
+                        : withAlpha(COLORS.black, 0.02),
                       borderRadius: 13,
                       padding: 11,
                       borderWidth: 1,
@@ -635,7 +656,7 @@ export default function FarmHub() {
                                 width: 18,
                                 height: 18,
                                 borderRadius: 5,
-                                backgroundColor: n.data.color + '22',
+                                backgroundColor: withAlpha(n.data.color, 0.133),
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}
@@ -663,7 +684,7 @@ export default function FarmHub() {
                           {/* Status pill */}
                           <View
                             style={{
-                              backgroundColor: n.data.color + '18',
+                              backgroundColor: withAlpha(n.data.color, 0.094),
                               paddingHorizontal: 7,
                               paddingVertical: 2,
                               borderRadius: 20,
@@ -687,14 +708,15 @@ export default function FarmHub() {
                           <LinearGradient
                             colors={
                               // Zone nutrient data (constants/FarmData.ts) marks "Optimal"
-                              // readings with '#22d15a', a green distinct from the theme's
+                              // readings with COLORS.brandPrimary, a green distinct from the theme's
                               // colors.primary — matching against colors.primary here made
                               // every optimal N/P/K bar fall through to the red gradient.
-                              n.data.color === '#22d15a' || n.data.color === colors.primary
-                                ? [colors.primary, '#1C4A29']
-                                : n.data.color === '#D97706'
-                                  ? ['#FBBF24', '#D97706']
-                                  : ['#F87171', '#DC2626']
+                              n.data.color === COLORS.brandPrimary ||
+                              n.data.color === colors.primary
+                                ? [colors.primary, COLORS.green[700]]
+                                : n.data.color === COLORS.warning
+                                  ? [COLORS.amber[400], COLORS.warning]
+                                  : [COLORS.red[400], COLORS.error]
                             }
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
@@ -744,7 +766,7 @@ export default function FarmHub() {
           accessibilityRole="button"
           accessibilityLabel="Add Field"
         >
-          <Plus size={24} color="#FCFBF7" />
+          <Plus size={24} color={COLORS.cream[50]} />
         </TouchableOpacity>
       </SafeAreaView>
     </View>
@@ -828,7 +850,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
   filterTextActive: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   mapContainer: {
     flex: 1,
@@ -847,7 +869,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     zIndex: 10,
     elevation: 3,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: withAlpha(COLORS.black, 0.5),
   },
   zoomBtn: {
     width: 38,
@@ -862,31 +884,31 @@ const styles = StyleSheet.create({
     position: 'absolute',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   hudBadgeIcon: {
     marginRight: 2,
   },
   hudBadgeText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
   },
   hudLabel: {
     position: 'absolute',
-    backgroundColor: 'rgba(217, 119, 6, 0.9)',
+    backgroundColor: withAlpha(COLORS.warning, 0.9),
     borderRadius: 10,
     paddingHorizontal: 6,
     paddingVertical: 3,
   },
   hudLabelText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 8,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -895,11 +917,11 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#EA580C',
+    backgroundColor: COLORS.orange[600],
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: COLORS.cardLight,
   },
   bottomSheetContainer: {
     position: 'absolute',
@@ -912,7 +934,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1.5,
     padding: 18,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -926,7 +948,7 @@ const styles = StyleSheet.create({
   activeSelectionLabel: {
     fontSize: 9,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1.2,
   },
   activeZoneTitle: {
@@ -1022,13 +1044,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -10,
     alignSelf: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     width: 50,
     height: 50,
     borderRadius: 25,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
@@ -1041,8 +1063,8 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: '#EA580C',
-    backgroundColor: 'rgba(234, 88, 12, 0.15)',
+    borderColor: COLORS.orange[600],
+    backgroundColor: withAlpha(COLORS.orange[600], 0.15),
   },
   hudWarningDotContainer: {
     position: 'absolute',
@@ -1057,7 +1079,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     borderWidth: 2,
-    borderColor: '#EA580C',
-    backgroundColor: 'rgba(234, 88, 12, 0.25)',
+    borderColor: COLORS.orange[600],
+    backgroundColor: withAlpha(COLORS.orange[600], 0.25),
   },
 });

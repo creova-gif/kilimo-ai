@@ -34,6 +34,7 @@ import {
   type SoilCondition,
 } from '../lib/irrigation-pilot/domain';
 import { createPilotStoragePort } from '../lib/irrigation-pilot/storage';
+import { COLORS, withAlpha } from '../constants/colors';
 
 export type PilotStoragePort = {
   initialize(): Promise<PilotEvent[]>;
@@ -721,7 +722,7 @@ export function IrrigationPilotScreen({
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.loading}>
-          <ActivityIndicator color="#205C3B" />
+          <ActivityIndicator color={COLORS.brandPrimaryDim} />
           <Text style={styles.loadingText}>{copy.loading}</Text>
         </View>
       </SafeAreaView>
@@ -843,7 +844,7 @@ export function IrrigationPilotScreen({
                   onChangeText={setRainfall}
                   keyboardType="decimal-pad"
                   placeholder="0"
-                  placeholderTextColor="#7D837A"
+                  placeholderTextColor={COLORS.slate[500]}
                   style={styles.input}
                 />
 
@@ -1085,7 +1086,7 @@ export function IrrigationPilotScreen({
                   value={decisionReason}
                   onChangeText={setDecisionReason}
                   placeholder={copy.reasonPlaceholder}
-                  placeholderTextColor="#7D837A"
+                  placeholderTextColor={COLORS.slate[500]}
                   multiline
                   style={[styles.input, styles.notesInput]}
                 />
@@ -1153,7 +1154,7 @@ export default function IrrigationPilotRoute() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F2F0E8' },
+  safeArea: { flex: 1, backgroundColor: COLORS.cream[100] },
   container: {
     width: '100%',
     maxWidth: 648,
@@ -1167,9 +1168,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
-    backgroundColor: '#F2F0E8',
+    backgroundColor: COLORS.cream[100],
   },
-  loadingText: { color: '#485047', fontFamily: 'InstrumentSans_500Medium', fontSize: 16 },
+  loadingText: { color: COLORS.slate[700], fontFamily: 'InstrumentSans_500Medium', fontSize: 16 },
   topRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1178,9 +1179,14 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   brandBlock: { flexGrow: 1, flexShrink: 1, minWidth: 180 },
-  brand: { color: '#173C2A', fontFamily: 'InstrumentSans_700Bold', fontSize: 20, letterSpacing: 2 },
+  brand: {
+    color: COLORS.green[700],
+    fontFamily: 'InstrumentSans_700Bold',
+    fontSize: 20,
+    letterSpacing: 2,
+  },
   pilotLabel: {
-    color: '#5C675E',
+    color: COLORS.slate[600],
     fontFamily: 'InstrumentSans_600SemiBold',
     fontSize: 12,
     letterSpacing: 1.2,
@@ -1191,132 +1197,141 @@ const styles = StyleSheet.create({
     minWidth: 88,
     flexShrink: 0,
     borderWidth: 1,
-    borderColor: '#9AA196',
+    borderColor: COLORS.slate[400],
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
   },
-  languageButtonText: { color: '#173C2A', fontFamily: 'InstrumentSans_600SemiBold', fontSize: 16 },
+  languageButtonText: {
+    color: COLORS.green[700],
+    fontFamily: 'InstrumentSans_600SemiBold',
+    fontSize: 16,
+  },
   trustRail: {
-    backgroundColor: '#173C2A',
+    backgroundColor: COLORS.green[700],
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderLeftWidth: 5,
-    borderLeftColor: '#D8B84B',
+    borderLeftColor: COLORS.accentGold,
   },
   trustPrimary: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 13,
     letterSpacing: 0.5,
   },
   trustSecondary: {
-    color: '#DDE8DF',
+    color: COLORS.slate[200],
     fontFamily: 'InstrumentSans_600SemiBold',
     fontSize: 12,
     marginTop: 5,
   },
   headingBlock: { gap: 8 },
   stageLabel: {
-    color: '#836B20',
+    color: COLORS.amber[800],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 12,
     letterSpacing: 1,
   },
   title: {
-    color: '#17231C',
+    color: COLORS.ink[700],
     fontFamily: 'InstrumentSerif_400Regular',
     fontSize: 39,
     lineHeight: 43,
   },
   subtitle: {
-    color: '#4F584F',
+    color: COLORS.slate[600],
     fontFamily: 'InstrumentSans_400Regular',
     fontSize: 16,
     lineHeight: 24,
     maxWidth: 580,
   },
   card: {
-    backgroundColor: '#FCFBF6',
+    backgroundColor: COLORS.cream[50],
     borderWidth: 1,
-    borderColor: '#D5D5C9',
+    borderColor: COLORS.slate[300],
     padding: 20,
     gap: 16,
   },
   failureCard: {
-    backgroundColor: '#FCFBF6',
+    backgroundColor: COLORS.cream[50],
     borderWidth: 2,
-    borderColor: '#A34235',
+    borderColor: COLORS.amber[800],
     padding: 20,
     gap: 16,
   },
   failureEyebrow: {
-    color: '#A34235',
+    color: COLORS.amber[800],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 12,
     letterSpacing: 1,
   },
   failureTitle: {
-    color: '#54241E',
+    color: COLORS.red[900],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 23,
     lineHeight: 30,
   },
   failureDetail: {
-    color: '#6B4A45',
+    color: COLORS.slate[600],
     fontFamily: 'InstrumentSans_600SemiBold',
     fontSize: 16,
     lineHeight: 24,
   },
   replayEyebrow: {
-    color: '#836B20',
+    color: COLORS.amber[800],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 12,
     letterSpacing: 1,
   },
-  replayTitle: { color: '#17231C', fontFamily: 'InstrumentSerif_400Regular', fontSize: 30 },
+  replayTitle: { color: COLORS.ink[700], fontFamily: 'InstrumentSerif_400Regular', fontSize: 30 },
   timelineRow: {
     flexDirection: 'row',
     gap: 14,
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E2E1D7',
+    borderTopColor: COLORS.cream[200],
   },
-  timelineIndex: { color: '#836B20', fontFamily: 'InstrumentSans_700Bold', fontSize: 13 },
+  timelineIndex: { color: COLORS.amber[800], fontFamily: 'InstrumentSans_700Bold', fontSize: 13 },
   timelineText: {
     flex: 1,
-    color: '#39423A',
+    color: COLORS.slate[700],
     fontFamily: 'InstrumentSans_400Regular',
     fontSize: 16,
     lineHeight: 24,
   },
   saveError: {
     borderWidth: 2,
-    borderColor: '#A34235',
-    backgroundColor: '#FFF5F2',
+    borderColor: COLORS.amber[800],
+    backgroundColor: COLORS.red[50],
     padding: 16,
     gap: 6,
   },
-  saveErrorTitle: { color: '#8F3025', fontFamily: 'InstrumentSans_700Bold', fontSize: 16 },
+  saveErrorTitle: { color: COLORS.red[800], fontFamily: 'InstrumentSans_700Bold', fontSize: 16 },
   saveErrorText: {
-    color: '#5A3530',
+    color: COLORS.red[900],
     fontFamily: 'InstrumentSans_400Regular',
     fontSize: 16,
     lineHeight: 24,
   },
   sectionNumber: {
-    color: '#667067',
+    color: COLORS.slate[500],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 11,
     letterSpacing: 1.1,
   },
   question: {
-    color: '#17231C',
+    color: COLORS.ink[700],
     fontFamily: 'InstrumentSans_600SemiBold',
     fontSize: 18,
     lineHeight: 25,
   },
-  body: { color: '#485047', fontFamily: 'InstrumentSans_400Regular', fontSize: 16, lineHeight: 24 },
+  body: {
+    color: COLORS.slate[700],
+    fontFamily: 'InstrumentSans_400Regular',
+    fontSize: 16,
+    lineHeight: 24,
+  },
   choiceGroup: { gap: 8 },
   choice: {
     minHeight: 52,
@@ -1324,30 +1339,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: '#BFC3BA',
-    backgroundColor: '#FFFFFF',
+    borderColor: COLORS.green[200],
+    backgroundColor: COLORS.cardLight,
     paddingHorizontal: 14,
   },
-  choiceSelected: { borderColor: '#205C3B', backgroundColor: '#EAF1EA' },
+  choiceSelected: { borderColor: COLORS.brandPrimaryDim, backgroundColor: COLORS.green[50] },
   choiceText: {
     flex: 1,
-    color: '#3E473F',
+    color: COLORS.slate[700],
     fontFamily: 'InstrumentSans_500Medium',
     fontSize: 16,
     lineHeight: 23,
   },
-  choiceTextSelected: { color: '#173C2A', fontFamily: 'InstrumentSans_700Bold' },
+  choiceTextSelected: { color: COLORS.green[700], fontFamily: 'InstrumentSans_700Bold' },
   radio: {
     width: 18,
     height: 18,
     flexShrink: 0,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: '#899087',
+    borderColor: COLORS.green[300],
   },
-  radioSelected: { borderWidth: 5, borderColor: '#205C3B', backgroundColor: '#FFFFFF' },
+  radioSelected: {
+    borderWidth: 5,
+    borderColor: COLORS.brandPrimaryDim,
+    backgroundColor: COLORS.cardLight,
+  },
   fieldLabel: {
-    color: '#39423A',
+    color: COLORS.slate[700],
     fontFamily: 'InstrumentSans_600SemiBold',
     fontSize: 16,
     marginTop: 2,
@@ -1355,9 +1374,9 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 50,
     borderWidth: 1,
-    borderColor: '#AEB3AA',
-    backgroundColor: '#FFFFFF',
-    color: '#17231C',
+    borderColor: COLORS.slate[400],
+    backgroundColor: COLORS.cardLight,
+    color: COLORS.ink[700],
     paddingHorizontal: 14,
     fontFamily: 'InstrumentSans_500Medium',
     fontSize: 16,
@@ -1365,14 +1384,14 @@ const styles = StyleSheet.create({
   notesInput: { minHeight: 88, paddingTop: 13, textAlignVertical: 'top' },
   primaryButton: {
     minHeight: 52,
-    backgroundColor: '#205C3B',
+    backgroundColor: COLORS.brandPrimaryDim,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     marginTop: 4,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 16,
     lineHeight: 23,
@@ -1381,13 +1400,13 @@ const styles = StyleSheet.create({
   secondaryButton: {
     minHeight: 50,
     borderWidth: 1,
-    borderColor: '#205C3B',
+    borderColor: COLORS.brandPrimaryDim,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   secondaryButtonText: {
-    color: '#205C3B',
+    color: COLORS.brandPrimaryDim,
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 16,
     lineHeight: 23,
@@ -1397,75 +1416,79 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.55 },
   resultPanel: {
     borderLeftWidth: 4,
-    borderLeftColor: '#D8B84B',
-    backgroundColor: '#F4F1DF',
+    borderLeftColor: COLORS.accentGold,
+    backgroundColor: COLORS.cream[100],
     padding: 16,
     gap: 8,
   },
   resultDisposition: {
-    color: '#6D5718',
+    color: COLORS.amber[800],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 14,
     letterSpacing: 0.8,
   },
   nonOperational: {
-    color: '#8F3025',
+    color: COLORS.red[800],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 11,
     letterSpacing: 0.5,
   },
   receiptPanel: {
     borderWidth: 1,
-    borderColor: '#89A18F',
-    backgroundColor: '#EEF4ED',
+    borderColor: COLORS.green[300],
+    backgroundColor: COLORS.green[50],
     padding: 18,
     gap: 8,
   },
   readOnlyDecision: {
     borderWidth: 1,
-    borderColor: '#89A18F',
-    backgroundColor: '#EEF4ED',
+    borderColor: COLORS.green[300],
+    backgroundColor: COLORS.green[50],
     padding: 16,
     gap: 8,
   },
   receiptStatus: {
-    color: '#205C3B',
+    color: COLORS.brandPrimaryDim,
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 12,
     letterSpacing: 0.8,
   },
   assignmentLabel: {
-    color: '#173C2A',
+    color: COLORS.green[700],
     fontFamily: 'InstrumentSans_700Bold',
     fontSize: 18,
     lineHeight: 24,
   },
-  receiptMeta: { color: '#4F584F', fontFamily: 'InstrumentSans_500Medium', fontSize: 16 },
+  receiptMeta: { color: COLORS.slate[600], fontFamily: 'InstrumentSans_500Medium', fontSize: 16 },
   trailText: {
-    color: '#39423A',
+    color: COLORS.slate[700],
     fontFamily: 'InstrumentSans_400Regular',
     fontSize: 16,
     lineHeight: 24,
     borderTopWidth: 1,
-    borderTopColor: '#D5D5C9',
+    borderTopColor: COLORS.slate[300],
     paddingTop: 14,
   },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(17, 28, 21, 0.62)', justifyContent: 'flex-end' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: withAlpha(COLORS.cardDark, 0.62),
+    justifyContent: 'flex-end',
+  },
   modalScroll: { width: '100%', maxHeight: '100%' },
   modalScrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   modalSheet: {
     width: '100%',
     maxWidth: 648,
     alignSelf: 'center',
-    backgroundColor: '#FCFBF6',
+    backgroundColor: COLORS.cream[50],
     paddingTop: 26,
     paddingBottom: 34,
     gap: 16,
     borderTopWidth: 4,
-    borderTopColor: '#D8B84B',
+    borderTopColor: COLORS.accentGold,
   },
   modalTitle: {
-    color: '#17231C',
+    color: COLORS.ink[700],
     fontFamily: 'InstrumentSerif_400Regular',
     fontSize: 29,
     lineHeight: 34,

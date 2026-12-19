@@ -42,7 +42,7 @@ import {
   Sparkles as _Sparkles,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme, COLORS } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   StapleCrop,
@@ -233,38 +233,38 @@ export function OfflineVoiceAgronomyModal({
     switch (urgency) {
       case 'EMERGENCY':
         return {
-          bg: isDark ? 'rgba(239, 68, 68, 0.22)' : '#FEE2E2',
-          border: '#EF4444',
-          text: isDark ? '#FCA5A5' : '#991B1B',
-          icon: <AlertOctagon size={18} color="#EF4444" />,
+          bg: isDark ? withAlpha(COLORS.red[500], 0.22) : COLORS.red[100],
+          border: COLORS.red[500],
+          text: isDark ? COLORS.red[300] : COLORS.red[800],
+          icon: <AlertOctagon size={18} color={COLORS.red[500]} />,
           labelSw: 'DHARURA YA SHAMBA (EMERGENCY)',
           labelEn: 'REGIONAL EMERGENCY ALERT',
         };
       case 'HIGH':
         return {
-          bg: isDark ? 'rgba(249, 115, 22, 0.22)' : '#FFEDD5',
-          border: '#F97316',
-          text: isDark ? '#FDBA74' : '#9A3412',
-          icon: <AlertTriangle size={18} color="#F97316" />,
+          bg: isDark ? withAlpha(COLORS.orange[500], 0.22) : COLORS.orange[100],
+          border: COLORS.orange[500],
+          text: isDark ? COLORS.orange[300] : COLORS.amber[800],
+          icon: <AlertTriangle size={18} color={COLORS.orange[500]} />,
           labelSw: 'HATARI KUBWA (HIGH URGENCY)',
           labelEn: 'HIGH SPREAD RISK',
         };
       case 'MEDIUM':
         return {
-          bg: isDark ? 'rgba(245, 158, 11, 0.22)' : '#FEF3C7',
-          border: '#F59E0B',
-          text: isDark ? '#FCD34D' : '#92400E',
-          icon: <AlertTriangle size={18} color="#F59E0B" />,
+          bg: isDark ? withAlpha(COLORS.amber[500], 0.22) : COLORS.amber[100],
+          border: COLORS.amber[500],
+          text: isDark ? COLORS.amber[300] : COLORS.amber[800],
+          icon: <AlertTriangle size={18} color={COLORS.amber[500]} />,
           labelSw: 'TAHADHARI YA WASTANI (MEDIUM)',
           labelEn: 'MODERATE URGENCY',
         };
       case 'LOW':
       default:
         return {
-          bg: isDark ? 'rgba(34, 197, 94, 0.18)' : '#DCFCE7',
-          border: '#22C55E',
-          text: isDark ? '#86EFAC' : '#166534',
-          icon: <CheckCircle2 size={18} color="#22C55E" />,
+          bg: isDark ? withAlpha(COLORS.success, 0.18) : COLORS.green[50],
+          border: COLORS.success,
+          text: isDark ? COLORS.green[200] : COLORS.brandPrimaryDim,
+          icon: <CheckCircle2 size={18} color={COLORS.success} />,
           labelSw: 'UDHIBITI WA KAWAIDA (LOW)',
           labelEn: 'STANDARD MANAGEMENT',
         };
@@ -299,7 +299,12 @@ export function OfflineVoiceAgronomyModal({
                     {sw ? 'SAUTI AI · WADUDU NJE YA MTANDAO' : 'SAUTI AI · OFFLINE AGRONOMY'}
                   </Text>
                 </View>
-                <View style={[S.offlinePill, { backgroundColor: isDark ? '#1F2937' : '#F3F4F6' }]}>
+                <View
+                  style={[
+                    S.offlinePill,
+                    { backgroundColor: isDark ? COLORS.slate[800] : COLORS.slate[100] },
+                  ]}
+                >
                   <Text style={[S.offlinePillText, { color: colors.textMute }]}>
                     {sw ? '100% Nje ya Mtandao' : '100% Offline'}
                   </Text>
@@ -315,7 +320,11 @@ export function OfflineVoiceAgronomyModal({
               onPress={onClose}
               style={[
                 S.closeBtn,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.05),
+                },
               ]}
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Funga Dirisha' : 'Close Modal'}
@@ -348,8 +357,8 @@ export function OfflineVoiceAgronomyModal({
                         backgroundColor: isSelected
                           ? colors.primary
                           : isDark
-                            ? 'rgba(255,255,255,0.06)'
-                            : '#F3F4F6',
+                            ? withAlpha(COLORS.cardLight, 0.06)
+                            : COLORS.slate[100],
                         borderColor: isSelected ? colors.primary : colors.border,
                       },
                     ]}
@@ -358,7 +367,12 @@ export function OfflineVoiceAgronomyModal({
                     accessibilityLabel={sw ? c.nameSw : c.nameEn}
                   >
                     <Text style={S.cropIcon}>{c.icon}</Text>
-                    <Text style={[S.cropPillText, { color: isSelected ? '#FFFFFF' : colors.text }]}>
+                    <Text
+                      style={[
+                        S.cropPillText,
+                        { color: isSelected ? COLORS.cardLight : colors.text },
+                      ]}
+                    >
                       {sw ? c.nameSw : c.nameEn}
                     </Text>
                   </TouchableOpacity>
@@ -410,8 +424,8 @@ export function OfflineVoiceAgronomyModal({
                     S.cardSection,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(255,255,255,0.04)'
-                        : 'rgba(46, 111, 64, 0.04)',
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : withAlpha(COLORS.brandPrimary, 0.04),
                       borderColor: colors.border,
                     },
                   ]}
@@ -481,7 +495,7 @@ export function OfflineVoiceAgronomyModal({
                       accessibilityLabel="Sikiliza Maelekezo ya Sauti"
                     >
                       {activeAudioPromptId === decisionCard.audioPlayerPayload.audioPromptId ? (
-                        <VolumeX size={18} color="#FFFFFF" />
+                        <VolumeX size={18} color={COLORS.cardLight} />
                       ) : (
                         <Volume2 size={18} color={colors.primary} />
                       )}
@@ -493,7 +507,7 @@ export function OfflineVoiceAgronomyModal({
                               color:
                                 activeAudioPromptId ===
                                 decisionCard.audioPlayerPayload.audioPromptId
-                                  ? '#FFFFFF'
+                                  ? COLORS.cardLight
                                   : colors.primary,
                             },
                           ]}
@@ -513,7 +527,7 @@ export function OfflineVoiceAgronomyModal({
                               color:
                                 activeAudioPromptId ===
                                 decisionCard.audioPlayerPayload.audioPromptId
-                                  ? 'rgba(255,255,255,0.85)'
+                                  ? withAlpha(COLORS.cardLight, 0.85)
                                   : colors.textMute,
                             },
                           ]}
@@ -552,8 +566,8 @@ export function OfflineVoiceAgronomyModal({
                     S.cardSection,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(34, 197, 94, 0.08)'
-                        : 'rgba(34, 197, 94, 0.07)',
+                        ? withAlpha(COLORS.success, 0.08)
+                        : withAlpha(COLORS.success, 0.07),
                       borderColor: `${COLORS.success}50`,
                     },
                   ]}
@@ -578,8 +592,8 @@ export function OfflineVoiceAgronomyModal({
                     S.cardSection,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(239, 68, 68, 0.05)'
-                        : 'rgba(239, 68, 68, 0.03)',
+                        ? withAlpha(COLORS.red[500], 0.05)
+                        : withAlpha(COLORS.red[500], 0.03),
                       borderColor: colors.border,
                     },
                   ]}
@@ -660,7 +674,7 @@ export function OfflineVoiceAgronomyModal({
                         style={[
                           S.safetyBadge,
                           {
-                            backgroundColor: isDark ? '#1F2937' : '#F3F4F6',
+                            backgroundColor: isDark ? COLORS.slate[800] : COLORS.slate[100],
                             borderColor: colors.border,
                           },
                         ]}
@@ -687,8 +701,8 @@ export function OfflineVoiceAgronomyModal({
                     S.cardSection,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(59, 130, 246, 0.08)'
-                        : 'rgba(59, 130, 246, 0.06)',
+                        ? withAlpha(COLORS.info, 0.08)
+                        : withAlpha(COLORS.info, 0.06),
                       borderColor: `${COLORS.info}40`,
                     },
                   ]}
@@ -731,8 +745,8 @@ export function OfflineVoiceAgronomyModal({
                     S.questionCard,
                     {
                       backgroundColor: isDark
-                        ? 'rgba(255,255,255,0.04)'
-                        : 'rgba(46, 111, 64, 0.04)',
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : withAlpha(COLORS.brandPrimary, 0.04),
                       borderColor: colors.border,
                     },
                   ]}
@@ -768,7 +782,7 @@ export function OfflineVoiceAgronomyModal({
                       accessibilityLabel="Sikiliza Swali kwa Sauti"
                     >
                       {activeAudioPromptId === currentNode.audioPromptId ? (
-                        <VolumeX size={16} color="#FFFFFF" />
+                        <VolumeX size={16} color={COLORS.cardLight} />
                       ) : (
                         <Volume2 size={16} color={colors.primary} />
                       )}
@@ -778,7 +792,7 @@ export function OfflineVoiceAgronomyModal({
                           {
                             color:
                               activeAudioPromptId === currentNode.audioPromptId
-                                ? '#FFFFFF'
+                                ? COLORS.cardLight
                                 : colors.primary,
                           },
                         ]}
@@ -841,7 +855,7 @@ export function OfflineVoiceAgronomyModal({
                 accessibilityRole="button"
                 accessibilityLabel="Chunguza Tena"
               >
-                <RotateCcw size={16} color="#FFFFFF" />
+                <RotateCcw size={16} color={COLORS.cardLight} />
                 <Text style={S.primaryFooterBtnText}>
                   {sw ? 'Chunguza Tatizo Jingine' : 'Diagnose Another Problem'}
                 </Text>
@@ -892,7 +906,7 @@ export function OfflineVoiceAgronomyModal({
 const S = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: withAlpha(COLORS.black, 0.65),
     justifyContent: 'flex-end',
   },
   modalCard: {
@@ -1234,7 +1248,7 @@ const S = StyleSheet.create({
   primaryFooterBtnText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 13.5,
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
   },
   footerNavGroup: {
     flexDirection: 'row',

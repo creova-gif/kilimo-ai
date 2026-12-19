@@ -36,7 +36,7 @@ import {
   Zap,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import PageScaffold from '../../components/PageScaffold';
 import { AgroIdPassportCard } from '../../components/agroid/AgroIdPassportCard';
@@ -193,11 +193,11 @@ export default function AgroIdScreen() {
         >
           <View style={styles.saccoCtaTopRow}>
             <View style={styles.saccoIconCircle}>
-              <Building2 size={20} color="#22d15a" />
+              <Building2 size={20} color={COLORS.brandPrimary} />
             </View>
             <View style={{ flex: 1 }}>
               <View style={styles.saccoBadgeRow}>
-                <Zap size={11} color="#22d15a" />
+                <Zap size={11} color={COLORS.brandPrimary} />
                 <Text style={styles.saccoBadgeText}>
                   {sw ? 'HAKIKI NDANI YA 60s' : '60-SECOND INSTANT EVALUATION'}
                 </Text>
@@ -206,7 +206,7 @@ export default function AgroIdScreen() {
                 Omba Mkopo wa SACCO (Input Loan Pre-Qualification)
               </Text>
             </View>
-            <ChevronRight size={18} color="#22d15a" />
+            <ChevronRight size={18} color={COLORS.brandPrimary} />
           </View>
 
           <Text style={styles.saccoCtaSubtitle}>
@@ -248,7 +248,7 @@ export default function AgroIdScreen() {
               </Text>
             </View>
             <View style={styles.secureBadge}>
-              <Lock size={12} color="#22d15a" />
+              <Lock size={12} color={COLORS.brandPrimary} />
               <Text style={styles.secureBadgeText}>OFFLINE</Text>
             </View>
           </View>
@@ -274,7 +274,7 @@ export default function AgroIdScreen() {
                 >
                   <View style={styles.waybillCardTop}>
                     <View style={styles.waybillIconCircle}>
-                      <FileText size={18} color="#22d15a" />
+                      <FileText size={18} color={COLORS.brandPrimary} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.waybillIdText}>{p.waybill_id}</Text>
@@ -283,7 +283,7 @@ export default function AgroIdScreen() {
                       </Text>
                     </View>
                     <View style={styles.disbursedChip}>
-                      <CheckCircle2 size={11} color="#041C0B" />
+                      <CheckCircle2 size={11} color={COLORS.ink[900]} />
                       <Text style={styles.disbursedChipText}>{sw ? 'IMELIPWA' : 'DISBURSED'}</Text>
                     </View>
                   </View>
@@ -325,7 +325,7 @@ export default function AgroIdScreen() {
                       <Text style={styles.inspectActionText}>
                         {sw ? 'Kagua Sahihi' : 'Verify Signature'}
                       </Text>
-                      <ChevronRight size={14} color="#22d15a" />
+                      <ChevronRight size={14} color={COLORS.brandPrimary} />
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -365,13 +365,13 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   saccoCtaCard: {
-    backgroundColor: '#0A1D11',
+    backgroundColor: COLORS.cardDark,
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
     padding: 16,
     gap: 12,
-    shadowColor: '#22d15a',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 10,
@@ -386,11 +386,11 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(34, 209, 90, 0.18)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.18),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.4)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.4),
   },
   saccoBadgeRow: {
     flexDirection: 'row',
@@ -401,19 +401,19 @@ const styles = StyleSheet.create({
   saccoBadgeText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.6,
   },
   saccoCtaTitle: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     lineHeight: 19,
   },
   saccoCtaSubtitle: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.75)',
+    color: withAlpha(COLORS.cream[50], 0.75),
     lineHeight: 16,
   },
   saccoCtaFooter: {
@@ -423,17 +423,17 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   saccoFeaturePill: {
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
   },
   saccoFeatureText: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   waybillsSection: {
     gap: 12,
@@ -447,13 +447,13 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#059669',
+    color: COLORS.teal[600],
     letterSpacing: 0.8,
   },
   sectionSubheading: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
     marginTop: 1,
   },
   secureBadge: {
@@ -463,26 +463,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   secureBadgeText: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   waybillsList: {
     gap: 12,
   },
   waybillCard: {
     borderRadius: 18,
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     padding: 14,
     gap: 12,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -497,19 +497,19 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
   waybillIdText: {
     fontSize: 15,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   waybillMetaText: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     marginTop: 1,
   },
   disbursedChip: {
@@ -519,16 +519,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   disbursedChipText: {
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   waybillMetricsRow: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -541,16 +541,16 @@ const styles = StyleSheet.create({
   metricLabelSmall: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   metricValueLarge: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   metricDivider: {
     width: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
   },
   waybillCardFooter: {
     flexDirection: 'row',
@@ -558,16 +558,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   checksumLabel: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
   },
   checksumMono: {
     fontFamily: 'Inter_700Bold',
-    color: '#34d399',
+    color: COLORS.teal[400],
   },
   inspectActionPill: {
     flexDirection: 'row',
@@ -580,6 +580,6 @@ const styles = StyleSheet.create({
   inspectActionText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewProps } from 'react-native';
 import { BlurView } from 'expo-blur';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 
 interface CardProps extends ViewProps {
   variant?: 'glass' | 'solid';
@@ -47,7 +47,9 @@ export function Card({
         styles.card,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(19, 23, 20, 0.45)' : 'rgba(255, 255, 255, 0.65)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.cardDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.65),
         },
         style,
       ]}

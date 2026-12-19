@@ -39,7 +39,7 @@ import {
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, { FadeIn as _FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useTasks, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
@@ -82,35 +82,35 @@ const CAT_LABEL: Record<TaskCategory, string> = {
 };
 
 const CAT_COLOR: Record<TaskCategory, string> = {
-  irrigation: '#3b82f6',
-  planting: '#2E6F40',
-  harvest: '#f59e0b',
-  scouting: '#a855f7',
-  finance: '#10b981',
-  general: '#94a3b8',
+  irrigation: COLORS.info,
+  planting: COLORS.brandPrimary,
+  harvest: COLORS.amber[500],
+  scouting: COLORS.violet[500],
+  finance: COLORS.teal[500],
+  general: COLORS.slate[400],
 };
 
 const CAT_ICON: Record<TaskCategory, React.ReactNode> = {
-  irrigation: <Droplets size={14} color="#3b82f6" />,
-  planting: <Leaf size={14} color="#2E6F40" />,
-  harvest: <Wheat size={14} color="#f59e0b" />,
-  scouting: <Eye size={14} color="#a855f7" />,
-  finance: <Wallet size={14} color="#10b981" />,
-  general: <LayoutGrid size={14} color="#94a3b8" />,
+  irrigation: <Droplets size={14} color={COLORS.info} />,
+  planting: <Leaf size={14} color={COLORS.brandPrimary} />,
+  harvest: <Wheat size={14} color={COLORS.amber[500]} />,
+  scouting: <Eye size={14} color={COLORS.violet[500]} />,
+  finance: <Wallet size={14} color={COLORS.teal[500]} />,
+  general: <LayoutGrid size={14} color={COLORS.slate[400]} />,
 };
 
 const PRI_COLOR: Record<TaskPriority, string> = {
-  low: '#22c55e',
-  medium: '#f59e0b',
-  high: '#f97316',
-  critical: '#ef4444',
+  low: COLORS.success,
+  medium: COLORS.amber[500],
+  high: COLORS.orange[500],
+  critical: COLORS.red[500],
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: '#f59e0b',
-  in_progress: '#3b82f6',
-  done: '#2E6F40',
-  cancelled: '#94a3b8',
+  pending: COLORS.amber[500],
+  in_progress: COLORS.info,
+  done: COLORS.brandPrimary,
+  cancelled: COLORS.slate[400],
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -270,7 +270,10 @@ export default function TasksScreen() {
             accessibilityRole="button"
             accessibilityLabel={language === 'sw' ? 'Rudi Nyuma' : 'Go Back'}
           >
-            <ChevronLeft size={22} color={isDark ? 'rgba(255,255,255,0.8)' : colors.text} />
+            <ChevronLeft
+              size={22}
+              color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
+            />
           </TouchableOpacity>
 
           <View style={{ alignItems: 'center' }}>
@@ -287,12 +290,12 @@ export default function TasksScreen() {
               setShowCreate(true);
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             }}
-            style={[st.iconBtn, isOffline && { borderColor: '#ef444450' }]}
+            style={[st.iconBtn, isOffline && { borderColor: withAlpha(COLORS.red[500], 0.314) }]}
             accessibilityRole="button"
             accessibilityLabel={language === 'sw' ? 'Ongeza kazi mpya' : 'Add new task'}
           >
             {isOffline ? (
-              <WifiOff size={18} color="#ef4444" />
+              <WifiOff size={18} color={COLORS.red[500]} />
             ) : (
               <Plus size={22} color={colors.primary} />
             )}
@@ -305,13 +308,13 @@ export default function TasksScreen() {
             style={[
               st.dashCard,
               {
-                backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                borderColor: colors.primary + '26',
+                backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                borderColor: withAlpha(colors.primary, 0.149),
               },
             ]}
           >
             <LinearGradient
-              colors={[colors.primary + '1A', 'transparent']}
+              colors={[withAlpha(colors.primary, 0.102), 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}
@@ -330,17 +333,21 @@ export default function TasksScreen() {
               </View>
             </View>
             <View style={st.xpRow}>
-              <Zap size={13} color="#f59e0b" />
+              <Zap size={13} color={COLORS.amber[500]} />
               <Text style={st.xpText}>{totalXP} XP iliyopatikana</Text>
             </View>
             <View
               style={[
                 st.barTrack,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.06),
+                },
               ]}
             >
               <LinearGradient
-                colors={[colors.primary, '#1C4A29']}
+                colors={[colors.primary, COLORS.green[700]]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={[st.barFill, { width: `${progress}%` as any }]}
@@ -351,7 +358,7 @@ export default function TasksScreen() {
           {/* IoT Alerts Simulator Trigger */}
           <GlassCard style={st.iotAlertsCard}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={16} color="#f59e0b" />
+              <Sparkles size={16} color={COLORS.amber[500]} />
               <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
                 {language === 'sw'
                   ? 'Jaribu Simulizi za IoT (Alarms)'
@@ -378,13 +385,13 @@ export default function TasksScreen() {
                     assignedRole: 'vet',
                   });
                 }}
-                style={[st.iotTriggerBtn, { borderColor: '#ef4444' }]}
+                style={[st.iotTriggerBtn, { borderColor: COLORS.red[500] }]}
                 accessibilityRole="button"
                 accessibilityLabel={
                   language === 'sw' ? "Simulate Homa ya Ng'ombe" : 'Simulate Cow Fever Alert'
                 }
               >
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: '#ef4444' }}>
+                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.red[500] }}>
                   {language === 'sw' ? "Homa Ng'ombe" : 'Cow Fever'}
                 </Text>
               </TouchableOpacity>
@@ -404,13 +411,15 @@ export default function TasksScreen() {
                     assignedRole: 'mechanic',
                   });
                 }}
-                style={[st.iotTriggerBtn, { borderColor: '#f59e0b' }]}
+                style={[st.iotTriggerBtn, { borderColor: COLORS.amber[500] }]}
                 accessibilityRole="button"
                 accessibilityLabel={
                   language === 'sw' ? 'Simulate Itilafu ya Bomba' : 'Simulate Pump Failure Alert'
                 }
               >
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                <Text
+                  style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
+                >
                   {language === 'sw' ? 'Itilafu ya Bomba' : 'Pump Failure'}
                 </Text>
               </TouchableOpacity>
@@ -430,13 +439,13 @@ export default function TasksScreen() {
                     assignedRole: 'employee',
                   });
                 }}
-                style={[st.iotTriggerBtn, { borderColor: '#3b82f6' }]}
+                style={[st.iotTriggerBtn, { borderColor: COLORS.info }]}
                 accessibilityRole="button"
                 accessibilityLabel={
                   language === 'sw' ? 'Simulate pH imeshuka' : 'Simulate pH Drop Alert'
                 }
               >
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: '#3b82f6' }}>
+                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.info }}>
                   {language === 'sw' ? 'pH imeshuka' : 'pH Drop'}
                 </Text>
               </TouchableOpacity>
@@ -446,7 +455,7 @@ export default function TasksScreen() {
           {/* Offline Banner */}
           {isOffline && (
             <Animated.View entering={FadeInDown} exiting={FadeOut} style={[st.offlineCard]}>
-              <AlertCircle size={18} color="#ef4444" />
+              <AlertCircle size={18} color={COLORS.red[500]} />
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={st.offlineTitle}>Nje ya Mtandao</Text>
                 <Text style={st.offlineDesc}>Kazi zitahifadhiwa na kutumwa baadaye.</Text>
@@ -469,10 +478,10 @@ export default function TasksScreen() {
                   {
                     backgroundColor:
                       viewMode === 'calendar'
-                        ? colors.primary + '1F'
+                        ? withAlpha(colors.primary, 0.122)
                         : isDark
-                          ? 'rgba(255,255,255,0.05)'
-                          : 'rgba(0,0,0,0.04)',
+                          ? withAlpha(COLORS.cardLight, 0.05)
+                          : withAlpha(COLORS.black, 0.04),
                     borderColor: viewMode === 'calendar' ? colors.primary : colors.border,
                   },
                 ]}
@@ -518,8 +527,8 @@ export default function TasksScreen() {
                           filter === f
                             ? colors.primary
                             : isDark
-                              ? 'rgba(255,255,255,0.05)'
-                              : 'rgba(0,0,0,0.04)',
+                              ? withAlpha(COLORS.cardLight, 0.05)
+                              : withAlpha(COLORS.black, 0.04),
                         borderColor: filter === f ? colors.primary : colors.border,
                         paddingHorizontal: 10,
                       },
@@ -532,7 +541,7 @@ export default function TasksScreen() {
                       style={{
                         fontFamily: 'Inter_700Bold',
                         fontSize: 12,
-                        color: filter === f ? '#000' : colors.textMute,
+                        color: filter === f ? COLORS.black : colors.textMute,
                       }}
                     >
                       {f === 'all' ? 'ZOTE' : f === 'pending' ? 'ZINAZO' : 'ZIMEKAM'}
@@ -563,7 +572,7 @@ export default function TasksScreen() {
                     st.roleFilterPill,
                     {
                       borderColor: selected ? colors.primary : colors.border,
-                      backgroundColor: selected ? colors.primary + '15' : 'transparent',
+                      backgroundColor: selected ? withAlpha(colors.primary, 0.082) : 'transparent',
                     },
                   ]}
                   accessibilityRole="button"
@@ -590,13 +599,13 @@ export default function TasksScreen() {
                 style={[
                   st.calCard,
                   {
-                    backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                    borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                    backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                    borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
                   },
                 ]}
               >
                 <LinearGradient
-                  colors={[colors.primary + '12', 'transparent']}
+                  colors={[withAlpha(colors.primary, 0.071), 'transparent']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={{
@@ -618,7 +627,10 @@ export default function TasksScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Mwezi uliopita' : 'Previous month'}
                   >
-                    <ChevronLeft size={18} color={isDark ? 'rgba(255,255,255,0.6)' : colors.text} />
+                    <ChevronLeft
+                      size={18}
+                      color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
+                    />
                   </TouchableOpacity>
                   <Text style={[st.calMonthLabel, { color: colors.text }]}>
                     {MONTH_NAMES[calMonth]} {calYear}
@@ -631,7 +643,7 @@ export default function TasksScreen() {
                   >
                     <ChevronRight
                       size={18}
-                      color={isDark ? 'rgba(255,255,255,0.6)' : colors.text}
+                      color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
                     />
                   </TouchableOpacity>
                 </View>
@@ -668,7 +680,7 @@ export default function TasksScreen() {
                         <View
                           style={[
                             st.calDayNum,
-                            isToday && { backgroundColor: colors.primary + '33' },
+                            isToday && { backgroundColor: withAlpha(colors.primary, 0.2) },
                             isSel && { backgroundColor: colors.primary },
                           ]}
                         >
@@ -677,11 +689,11 @@ export default function TasksScreen() {
                               fontSize: 13,
                               fontFamily: isToday ? 'Inter_700Bold' : 'Inter_500Medium',
                               color: isSel
-                                ? '#000'
+                                ? COLORS.black
                                 : isToday
                                   ? colors.primary
                                   : isDark
-                                    ? 'rgba(255,255,255,0.8)'
+                                    ? withAlpha(COLORS.cardLight, 0.8)
                                     : colors.text,
                             }}
                           >
@@ -714,8 +726,8 @@ export default function TasksScreen() {
                     style={[
                       st.calSelBanner,
                       {
-                        backgroundColor: colors.primary + '1A',
-                        borderColor: colors.primary + '33',
+                        backgroundColor: withAlpha(colors.primary, 0.102),
+                        borderColor: withAlpha(colors.primary, 0.2),
                       },
                     ]}
                   >
@@ -765,7 +777,7 @@ export default function TasksScreen() {
                 style={[
                   st.emptyCard,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : colors.card,
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : colors.card,
                     borderColor: colors.border,
                   },
                 ]}
@@ -777,18 +789,18 @@ export default function TasksScreen() {
               </View>
             )}
             {displayTasks.map((task, idx) => {
-              const priColor = PRI_COLOR[task.priority as TaskPriority] ?? '#94a3b8';
-              const catColor = CAT_COLOR[task.category] ?? '#94a3b8';
-              const statusColor = STATUS_COLOR[task.status] ?? '#94a3b8';
+              const priColor = PRI_COLOR[task.priority as TaskPriority] ?? COLORS.slate[400];
+              const catColor = CAT_COLOR[task.category] ?? COLORS.slate[400];
+              const statusColor = STATUS_COLOR[task.status] ?? COLORS.slate[400];
               const isDone = task.status === 'done';
               const _isProgress = task.status === 'in_progress';
 
               const roleColor =
                 task.assignedRole === 'vet'
-                  ? '#ef4444'
+                  ? COLORS.red[500]
                   : task.assignedRole === 'mechanic'
-                    ? '#f59e0b'
-                    : '#3b82f6';
+                    ? COLORS.amber[500]
+                    : COLORS.info;
               const roleLabel =
                 task.assignedRole === 'vet'
                   ? 'DAKTARI (VET)'
@@ -802,8 +814,8 @@ export default function TasksScreen() {
                     style={[
                       st.taskCard,
                       {
-                        backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                        borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+                        backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                        borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
                         borderLeftColor: isDone ? colors.primary : priColor,
                         opacity: isDone ? 0.72 : 1,
                       },
@@ -834,7 +846,7 @@ export default function TasksScreen() {
 
                       {task.coopId && (
                         <View style={st.coopBadge}>
-                          <Users size={9} color="#3b82f6" />
+                          <Users size={9} color={COLORS.info} />
                           <Text style={st.coopText}>AMCOS</Text>
                         </View>
                       )}
@@ -863,7 +875,7 @@ export default function TasksScreen() {
                             borderColor: isDone
                               ? colors.primary
                               : isDark
-                                ? 'rgba(255,255,255,0.18)'
+                                ? withAlpha(COLORS.cardLight, 0.18)
                                 : colors.border,
                           },
                         ]}
@@ -876,13 +888,17 @@ export default function TasksScreen() {
                         }
                         accessibilityState={{ checked: isDone }}
                       >
-                        {isDone && <Check size={12} color="#000" strokeWidth={3} />}
+                        {isDone && <Check size={12} color={COLORS.black} strokeWidth={3} />}
                       </TouchableOpacity>
                       <Text
                         style={[
                           st.taskTitle,
                           {
-                            color: isDone ? colors.textMute : isDark ? '#fff' : colors.text,
+                            color: isDone
+                              ? colors.textMute
+                              : isDark
+                                ? COLORS.cardLight
+                                : colors.text,
                             textDecorationLine: isDone ? 'line-through' : 'none',
                           },
                         ]}
@@ -910,13 +926,15 @@ export default function TasksScreen() {
                         style={[
                           st.chip,
                           {
-                            backgroundColor: 'rgba(245,158,11,0.1)',
-                            borderColor: 'rgba(245,158,11,0.3)',
+                            backgroundColor: withAlpha(COLORS.amber[500], 0.1),
+                            borderColor: withAlpha(COLORS.amber[500], 0.3),
                           },
                         ]}
                       >
-                        <Sparkles size={9} color="#f59e0b" />
-                        <Text style={[st.chipText, { color: '#f59e0b' }]}>+{task.xpReward} XP</Text>
+                        <Sparkles size={9} color={COLORS.amber[500]} />
+                        <Text style={[st.chipText, { color: COLORS.amber[500] }]}>
+                          +{task.xpReward} XP
+                        </Text>
                       </View>
                       <View
                         style={[
@@ -946,8 +964,19 @@ export default function TasksScreen() {
         animationType="slide"
         onRequestClose={() => setShowCreate(false)}
       >
-        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.65)' }}>
-          <View style={[st.modalSheet, { backgroundColor: isDark ? '#0a140a' : '#fff' }]}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'flex-end',
+            backgroundColor: withAlpha(COLORS.black, 0.65),
+          }}
+        >
+          <View
+            style={[
+              st.modalSheet,
+              { backgroundColor: isDark ? COLORS.ink[900] : COLORS.cardLight },
+            ]}
+          >
             <View style={st.modalHandle} />
 
             <View style={st.modalHeader}>
@@ -975,7 +1004,9 @@ export default function TasksScreen() {
                 {
                   color: colors.text,
                   borderColor: colors.border,
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.04)
+                    : withAlpha(COLORS.black, 0.03),
                 },
               ]}
               accessibilityLabel={
@@ -997,7 +1028,9 @@ export default function TasksScreen() {
                 {
                   color: colors.text,
                   borderColor: colors.border,
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.04)
+                    : withAlpha(COLORS.black, 0.03),
                 },
               ]}
               accessibilityLabel={
@@ -1019,7 +1052,9 @@ export default function TasksScreen() {
                 {
                   color: colors.text,
                   borderColor: colors.border,
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.04)
+                    : withAlpha(COLORS.black, 0.03),
                 },
               ]}
               accessibilityLabel={language === 'sw' ? 'Eneo la shamba' : 'Farm block location'}
@@ -1038,7 +1073,7 @@ export default function TasksScreen() {
                 style={[
                   st.stepBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
                     borderColor: colors.border,
                   },
                 ]}
@@ -1057,7 +1092,10 @@ export default function TasksScreen() {
               <View
                 style={[
                   st.stepVal,
-                  { backgroundColor: colors.primary + '1A', borderColor: colors.primary + '40' },
+                  {
+                    backgroundColor: withAlpha(colors.primary, 0.102),
+                    borderColor: withAlpha(colors.primary, 0.251),
+                  },
                 ]}
               >
                 <Text
@@ -1080,7 +1118,7 @@ export default function TasksScreen() {
                 style={[
                   st.stepBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
                     borderColor: colors.border,
                   },
                 ]}
@@ -1117,7 +1155,8 @@ export default function TasksScreen() {
                     st.priBtn,
                     {
                       flex: 1,
-                      backgroundColor: newRole === role.id ? colors.primary + '1F' : 'transparent',
+                      backgroundColor:
+                        newRole === role.id ? withAlpha(colors.primary, 0.122) : 'transparent',
                       borderColor: newRole === role.id ? colors.primary : colors.border,
                       height: 44,
                       justifyContent: 'center',
@@ -1225,12 +1264,12 @@ export default function TasksScreen() {
               accessibilityLabel={language === 'sw' ? 'Ongeza Kazi mpya' : 'Add Task'}
             >
               <LinearGradient
-                colors={[colors.primary, '#1C4A29']}
+                colors={[colors.primary, COLORS.green[700]]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={st.createBtnGrad}
               >
-                <Plus size={18} color="#fff" />
+                <Plus size={18} color={COLORS.cardLight} />
                 <Text style={st.createBtnText}>Ongeza Kazi</Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1251,7 +1290,7 @@ const st = StyleSheet.create({
     width: 320,
     height: 320,
     borderRadius: 160,
-    backgroundColor: 'rgba(46, 111, 64,0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
   },
   glowBL: {
     position: 'absolute',
@@ -1260,7 +1299,7 @@ const st = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
-    backgroundColor: 'rgba(46, 111, 64,0.05)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.05),
   },
   header: {
     flexDirection: 'row',
@@ -1275,9 +1314,9 @@ const st = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   commandBadge: {
     flexDirection: 'row',
@@ -1286,10 +1325,15 @@ const st = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     marginBottom: 4,
   },
-  commandText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#2E6F40', letterSpacing: 1 },
+  commandText: {
+    fontSize: 12,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.brandPrimary,
+    letterSpacing: 1,
+  },
   headerTitle: { fontSize: 21, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.5 },
   scrollContent: { padding: 16, gap: 14 },
   dashCard: { borderRadius: 22, borderWidth: 1, overflow: 'hidden', padding: 20 },
@@ -1297,7 +1341,7 @@ const st = StyleSheet.create({
   dashLabel: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1,
     marginBottom: 6,
   },
@@ -1313,13 +1357,13 @@ const st = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     borderWidth: 3,
-    borderColor: 'rgba(46, 111, 64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     justifyContent: 'center',
     alignItems: 'center',
   },
-  dashPct: { fontSize: 18, fontFamily: 'InstrumentSerif_400Regular', color: '#2E6F40' },
+  dashPct: { fontSize: 18, fontFamily: 'InstrumentSerif_400Regular', color: COLORS.brandPrimary },
   xpRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 12 },
-  xpText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#f59e0b' },
+  xpText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: COLORS.amber[500] },
   barTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 4 },
   offlineCard: {
@@ -1327,12 +1371,17 @@ const st = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderRadius: 16,
-    backgroundColor: 'rgba(239,68,68,0.1)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.1),
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.25)',
+    borderColor: withAlpha(COLORS.red[500], 0.25),
   },
-  offlineTitle: { fontSize: 13, fontFamily: 'Inter_700Bold', color: '#ef4444', marginBottom: 2 },
-  offlineDesc: { fontSize: 12, fontFamily: 'Inter_500Medium', color: '#fca5a5' },
+  offlineTitle: {
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.red[500],
+    marginBottom: 2,
+  },
+  offlineDesc: { fontSize: 12, fontFamily: 'Inter_500Medium', color: COLORS.red[300] },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { fontSize: 20, fontFamily: 'InstrumentSerif_400Regular' },
   filterBtn: {
@@ -1382,9 +1431,9 @@ const st = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
   },
-  calAddText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' },
+  calAddText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.brandPrimary },
   emptyCard: { padding: 32, borderRadius: 18, borderWidth: 1, alignItems: 'center', gap: 8 },
   emptyText: { fontSize: 13, fontFamily: 'Inter_600SemiBold' },
   taskCard: {
@@ -1408,12 +1457,12 @@ const st = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(59,130,246,0.1)',
+    backgroundColor: withAlpha(COLORS.info, 0.1),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
-  coopText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#3b82f6' },
+  coopText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.info },
   priPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1440,9 +1489,9 @@ const st = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.03)',
+    backgroundColor: withAlpha(COLORS.black, 0.03),
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.06)',
+    borderColor: withAlpha(COLORS.black, 0.06),
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1493,7 +1542,7 @@ const st = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(0,0,0,0.1)',
+    backgroundColor: withAlpha(COLORS.black, 0.1),
     alignSelf: 'center',
     marginBottom: 8,
   },
@@ -1561,5 +1610,5 @@ const st = StyleSheet.create({
     gap: 8,
     height: 48,
   },
-  createBtnText: { color: '#fff', fontSize: 14, fontFamily: 'Inter_800ExtraBold' },
+  createBtnText: { color: COLORS.cardLight, fontSize: 14, fontFamily: 'Inter_800ExtraBold' },
 });

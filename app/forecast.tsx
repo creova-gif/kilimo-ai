@@ -34,7 +34,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useRouter } from 'expo-router';
 import { useKilimoStore } from '../store/useKilimoStore';
 
@@ -111,7 +111,7 @@ export default function ForecastScreen() {
     }
   }, [language]);
 
-  const renderWeatherIcon = (condition: string, size = 24, color = '#fff') => {
+  const renderWeatherIcon = (condition: string, size = 24, color = COLORS.cardLight) => {
     switch (condition) {
       case 'sun':
         return <Sun size={size} color={color} strokeWidth={2} />;
@@ -175,7 +175,7 @@ export default function ForecastScreen() {
         resizeMode="cover"
       >
         <LinearGradient
-          colors={['rgba(6, 23, 12, 0.85)', 'rgba(2, 10, 5, 0.95)']}
+          colors={[withAlpha(COLORS.ink[900], 0.85), withAlpha(COLORS.bgDark, 0.95)]}
           style={StyleSheet.absoluteFillObject}
         />
       </ImageBackground>
@@ -193,7 +193,7 @@ export default function ForecastScreen() {
             }}
           >
             <BlurView intensity={30} tint="dark" style={styles.backBlur}>
-              <ArrowLeft size={20} color="#fff" />
+              <ArrowLeft size={20} color={COLORS.cardLight} />
             </BlurView>
           </TouchableOpacity>
 
@@ -201,7 +201,7 @@ export default function ForecastScreen() {
 
           <View style={styles.locationBadge}>
             <BlurView intensity={25} tint="dark" style={styles.badgeBlur}>
-              <MapPin size={12} color="#a3e635" />
+              <MapPin size={12} color={COLORS.lime[400]} />
               <Text style={styles.badgeText}>{realCurrent?.location || location}</Text>
             </BlurView>
           </View>
@@ -212,7 +212,11 @@ export default function ForecastScreen() {
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#a3e635" />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={COLORS.lime[400]}
+            />
           }
           contentContainerStyle={styles.scrollContent}
         >
@@ -243,7 +247,7 @@ export default function ForecastScreen() {
                   </View>
                 </View>
                 <View style={styles.heroIconContainer}>
-                  {renderWeatherIcon(current?.condition ?? 'cloud', 90, '#a3e635')}
+                  {renderWeatherIcon(current?.condition ?? 'cloud', 90, COLORS.lime[400])}
                 </View>
               </View>
 
@@ -260,7 +264,12 @@ export default function ForecastScreen() {
                   </View>
                   <View style={styles.sliderTrack}>
                     <LinearGradient
-                      colors={['#2e7d32', '#a3e635', '#f59e0b', '#ef4444']}
+                      colors={[
+                        COLORS.brandPrimary,
+                        COLORS.lime[400],
+                        COLORS.amber[500],
+                        COLORS.red[500],
+                      ]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.sliderGradient}
@@ -293,13 +302,13 @@ export default function ForecastScreen() {
             >
               <BlurView intensity={30} tint="dark" style={styles.bentoCard}>
                 <View style={styles.bentoHeader}>
-                  <Zap size={14} color="#f59e0b" />
+                  <Zap size={14} color={COLORS.amber[500]} />
                   <Text style={styles.bentoTitle}>
                     {language === 'sw' ? 'Kielezo cha UV' : 'UV Index'}
                   </Text>
                 </View>
                 <Text style={styles.bentoValue}>—</Text>
-                <Text style={[styles.bentoSubText, { color: '#f59e0b' }]}>
+                <Text style={[styles.bentoSubText, { color: COLORS.amber[500] }]}>
                   {language === 'sw' ? 'Haipatikani' : 'Unavailable'}
                 </Text>
               </BlurView>
@@ -312,7 +321,7 @@ export default function ForecastScreen() {
             >
               <BlurView intensity={30} tint="dark" style={styles.bentoCard}>
                 <View style={styles.bentoHeader}>
-                  <Droplets size={14} color="#3b82f6" />
+                  <Droplets size={14} color={COLORS.info} />
                   <Text style={styles.bentoTitle}>
                     {language === 'sw' ? 'Unyevunyevu' : 'Humidity'}
                   </Text>
@@ -320,7 +329,7 @@ export default function ForecastScreen() {
                 <Text style={styles.bentoValue}>
                   {current?.humidity == null ? '—' : `${current.humidity}%`}
                 </Text>
-                <Text style={[styles.bentoSubText, { color: '#3b82f6' }]}>
+                <Text style={[styles.bentoSubText, { color: COLORS.info }]}>
                   {current
                     ? language === 'sw'
                       ? 'Soma la sasa'
@@ -337,7 +346,7 @@ export default function ForecastScreen() {
           <Animated.View entering={FadeInDown.delay(300).duration(600).springify()}>
             <BlurView intensity={35} tint="dark" style={styles.alertCard}>
               <View style={styles.alertHeader}>
-                <Sparkles size={16} color="#a3e635" />
+                <Sparkles size={16} color={COLORS.lime[400]} />
                 <Text style={styles.alertTitle}>
                   {language === 'sw' ? 'DOKEZO LA HALI YA HEWA' : 'WEATHER-BASED FIELD NOTE'}
                 </Text>
@@ -357,7 +366,7 @@ export default function ForecastScreen() {
           {configured && !!error && (
             <Animated.View entering={FadeIn}>
               <BlurView intensity={20} tint="dark" style={styles.errorCard}>
-                <Zap size={16} color="#ef4444" />
+                <Zap size={16} color={COLORS.red[500]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.errorTitle}>{errorCopy.title}</Text>
                   <Text style={styles.errorText}>{errorCopy.body}</Text>
@@ -370,7 +379,7 @@ export default function ForecastScreen() {
           {!configured && (
             <Animated.View entering={FadeIn}>
               <BlurView intensity={20} tint="dark" style={styles.demoBanner}>
-                <Sparkles size={14} color="#a3e635" />
+                <Sparkles size={14} color={COLORS.lime[400]} />
                 <Text style={styles.demoText}>
                   {language === 'sw'
                     ? 'Data ya hali ya hewa ya moja kwa moja haipatikani sasa.'
@@ -390,7 +399,7 @@ export default function ForecastScreen() {
 
           {loading && realForecast?.length === 0 && (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator color="#a3e635" size="large" />
+              <ActivityIndicator color={COLORS.lime[400]} size="large" />
             </View>
           )}
 
@@ -415,10 +424,10 @@ export default function ForecastScreen() {
 
                     <View style={styles.dayIconSection}>
                       <View style={styles.dayIconBg}>
-                        {renderWeatherIcon(item.condition, 20, '#a3e635')}
+                        {renderWeatherIcon(item.condition, 20, COLORS.lime[400])}
                       </View>
                       <View style={styles.popBadge}>
-                        <Droplets size={10} color="#a3e635" />
+                        <Droplets size={10} color={COLORS.lime[400]} />
                         <Text style={styles.popText}>{item.pop}</Text>
                       </View>
                     </View>
@@ -427,7 +436,7 @@ export default function ForecastScreen() {
                       <Text style={styles.dayHighTemp}>{item.high}°</Text>
                       <View style={styles.dayTempBarBg}>
                         <LinearGradient
-                          colors={['#2e7d32', '#a3e635']}
+                          colors={[COLORS.brandPrimary, COLORS.lime[400]]}
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 0 }}
                           style={styles.dayTempBarFill}
@@ -451,7 +460,7 @@ export default function ForecastScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#06170c',
+    backgroundColor: COLORS.ink[900],
   },
   safeArea: {
     flex: 1,
@@ -486,7 +495,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: -0.5,
   },
   locationBadge: {
@@ -503,7 +512,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   mainCard: {
     borderRadius: 32,
@@ -511,7 +520,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: withAlpha(COLORS.cardLight, 0.12),
   },
   heroTop: {
     flexDirection: 'row',
@@ -525,7 +534,7 @@ const styles = StyleSheet.create({
   todayText: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: withAlpha(COLORS.cardLight, 0.5),
     letterSpacing: 1.5,
     marginBottom: 4,
     textTransform: 'uppercase',
@@ -537,14 +546,14 @@ const styles = StyleSheet.create({
   tempMain: {
     fontSize: 72,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: -2,
     lineHeight: 76,
   },
   tempDegree: {
     fontSize: 28,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#a3e635',
+    color: COLORS.lime[400],
     marginTop: 4,
     marginLeft: 2,
   },
@@ -558,12 +567,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#a3e635',
+    backgroundColor: COLORS.lime[400],
   },
   conditionMain: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: withAlpha(COLORS.cardLight, 0.85),
   },
   heroIconContainer: {
     width: 100,
@@ -582,7 +591,7 @@ const styles = StyleSheet.create({
   sliderLabelText: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   sliderTrack: {
     height: 6,
@@ -600,22 +609,22 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.cardLight,
     borderWidth: 2,
-    borderColor: '#2e7d32',
+    borderColor: COLORS.brandPrimary,
     position: 'absolute',
     transform: [{ translateX: -7 }],
   },
   cardDivider: {
     height: 1,
     width: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
     marginBottom: 20,
   },
   hourlyTitle: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
     marginBottom: 14,
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -632,17 +641,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     overflow: 'hidden',
   },
   activeHourlyCapsule: {
-    borderColor: 'rgba(163, 230, 53, 0.4)',
-    backgroundColor: 'rgba(6, 23, 12, 0.5)',
+    borderColor: withAlpha(COLORS.lime[400], 0.4),
+    backgroundColor: withAlpha(COLORS.ink[900], 0.5),
   },
   hourlyTime: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: withAlpha(COLORS.cardLight, 0.6),
   },
   hourlyIconCircle: {
     width: 32,
@@ -654,7 +663,7 @@ const styles = StyleSheet.create({
   hourlyTemp: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   bentoContainer: {
     flexDirection: 'row',
@@ -668,7 +677,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     overflow: 'hidden',
     height: 150,
     position: 'relative',
@@ -682,14 +691,14 @@ const styles = StyleSheet.create({
   bentoTitle: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: withAlpha(COLORS.cardLight, 0.5),
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   bentoValue: {
     fontSize: 28,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   bentoSubText: {
     fontSize: 11,
@@ -708,7 +717,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(163, 230, 53, 0.25)',
+    borderColor: withAlpha(COLORS.lime[400], 0.25),
     marginBottom: 28,
     overflow: 'hidden',
   },
@@ -721,7 +730,7 @@ const styles = StyleSheet.create({
   alertTitle: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#a3e635',
+    color: COLORS.lime[400],
     letterSpacing: 1.2,
   },
   alertBody: {
@@ -730,7 +739,7 @@ const styles = StyleSheet.create({
   alertWarningBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.15),
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -740,12 +749,12 @@ const styles = StyleSheet.create({
   alertWarningText: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#f59e0b',
+    color: COLORS.amber[500],
   },
   alertText: {
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: withAlpha(COLORS.cardLight, 0.8),
     lineHeight: 19,
   },
   errorCard: {
@@ -753,7 +762,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.25)',
+    borderColor: withAlpha(COLORS.red[500], 0.25),
     marginBottom: 20,
     gap: 12,
     overflow: 'hidden',
@@ -761,13 +770,13 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#ef4444',
+    color: COLORS.red[500],
     marginBottom: 4,
   },
   errorText: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
     lineHeight: 16,
   },
   demoBanner: {
@@ -778,19 +787,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(163, 230, 53, 0.2)',
+    borderColor: withAlpha(COLORS.lime[400], 0.2),
     marginBottom: 24,
     overflow: 'hidden',
   },
   demoText: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255, 255, 255, 0.65)',
+    color: withAlpha(COLORS.cardLight, 0.65),
   },
   unavailableText: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255, 255, 255, 0.65)',
+    color: withAlpha(COLORS.cardLight, 0.65),
     lineHeight: 18,
   },
   sectionHeader: {
@@ -802,13 +811,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: -0.3,
   },
   sectionLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
   },
   loadingContainer: {
     paddingVertical: 32,
@@ -823,7 +832,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     overflow: 'hidden',
   },
   dayMain: {
@@ -832,12 +841,12 @@ const styles = StyleSheet.create({
   dayName: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   dayDate: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
     marginTop: 2,
   },
   dayIconSection: {
@@ -850,7 +859,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -861,12 +870,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: 'rgba(163, 230, 53, 0.08)',
+    backgroundColor: withAlpha(COLORS.lime[400], 0.08),
   },
   popText: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    color: '#a3e635',
+    color: COLORS.lime[400],
   },
   dayTempRange: {
     flexDirection: 'row',
@@ -876,14 +885,14 @@ const styles = StyleSheet.create({
   dayHighTemp: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
     width: 24,
     textAlign: 'right',
   },
   dayLowTemp: {
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
     width: 24,
     textAlign: 'left',
   },
@@ -891,7 +900,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
     overflow: 'hidden',
   },
   dayTempBarFill: {

@@ -29,7 +29,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react-native';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
 import {
   hydrateErpOps,
@@ -147,8 +147,9 @@ export default function EnterpriseOperationsScreen() {
 
   const statusIcon = (s: string) => {
     if (s === 'received' || s === 'completed' || s === 'approved')
-      return <CheckCircle2 size={13} color="#16a34a" />;
-    if (s === 'cancelled' || s === 'failed') return <AlertTriangle size={13} color="#dc2626" />;
+      return <CheckCircle2 size={13} color={COLORS.success} />;
+    if (s === 'cancelled' || s === 'failed')
+      return <AlertTriangle size={13} color={COLORS.error} />;
     return <Clock size={13} color={colors.textMute} />;
   };
 
@@ -188,8 +189,8 @@ export default function EnterpriseOperationsScreen() {
       </View>
 
       {syncError && (
-        <View style={[styles.errorBar, { borderColor: '#dc262640' }]}>
-          <Text style={{ color: '#dc2626', fontSize: 12 }}>
+        <View style={[styles.errorBar, { borderColor: withAlpha(COLORS.error, 0.251) }]}>
+          <Text style={{ color: COLORS.error, fontSize: 12 }}>
             {syncError === 'unavailable'
               ? 'No backend data — sign in with an org membership to load operations.'
               : `Sync error: ${syncError}`}
@@ -206,8 +207,10 @@ export default function EnterpriseOperationsScreen() {
           {tab === 'inventory' && (
             <View style={styles.section}>
               {lowStock.length > 0 && (
-                <View style={[styles.warnCard, { borderColor: '#f59e0b40' }]}>
-                  <AlertTriangle size={15} color="#f59e0b" />
+                <View
+                  style={[styles.warnCard, { borderColor: withAlpha(COLORS.amber[500], 0.251) }]}
+                >
+                  <AlertTriangle size={15} color={COLORS.amber[500]} />
                   <Text style={[styles.warnText, { color: colors.text }]}>
                     {lowStock.length} item{lowStock.length > 1 ? 's' : ''} at/below reorder level
                   </Text>
@@ -245,7 +248,7 @@ export default function EnterpriseOperationsScreen() {
                     <Text
                       style={[
                         styles.chipText,
-                        { color: itemCategory === c ? '#fff' : colors.text },
+                        { color: itemCategory === c ? COLORS.cardLight : colors.text },
                       ]}
                     >
                       {c}
@@ -271,7 +274,7 @@ export default function EnterpriseOperationsScreen() {
                   })
                 }
               >
-                <Plus size={15} color="#fff" />
+                <Plus size={15} color={COLORS.cardLight} />
                 <Text style={styles.btnText}>Add item</Text>
               </TouchableOpacity>
 
@@ -282,7 +285,10 @@ export default function EnterpriseOperationsScreen() {
                 const low =
                   item.reorder_level != null && item.quantity_on_hand <= item.reorder_level;
                 return (
-                  <View key={item.id} style={[styles.card, low && { borderColor: '#f59e0b' }]}>
+                  <View
+                    key={item.id}
+                    style={[styles.card, low && { borderColor: COLORS.amber[500] }]}
+                  >
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.cardTitle, { color: colors.text }]}>{item.name}</Text>
                       <Text style={[styles.cardMeta, { color: colors.textMute }]}>
@@ -311,7 +317,7 @@ export default function EnterpriseOperationsScreen() {
                               <Text
                                 style={[
                                   styles.chipText,
-                                  { color: moveType === t ? '#fff' : colors.text },
+                                  { color: moveType === t ? COLORS.cardLight : colors.text },
                                 ]}
                               >
                                 {t}
@@ -431,7 +437,7 @@ export default function EnterpriseOperationsScreen() {
                   })
                 }
               >
-                <Plus size={15} color="#fff" />
+                <Plus size={15} color={COLORS.cardLight} />
                 <Text style={styles.btnText}>Create PO</Text>
               </TouchableOpacity>
 
@@ -542,7 +548,7 @@ export default function EnterpriseOperationsScreen() {
                   })
                 }
               >
-                <Plus size={15} color="#fff" />
+                <Plus size={15} color={COLORS.cardLight} />
                 <Text style={styles.btnText}>Create batch</Text>
               </TouchableOpacity>
 
@@ -652,7 +658,7 @@ export default function EnterpriseOperationsScreen() {
                   })
                 }
               >
-                <Plus size={15} color="#fff" />
+                <Plus size={15} color={COLORS.cardLight} />
                 <Text style={styles.btnText}>Log shift</Text>
               </TouchableOpacity>
 
@@ -773,7 +779,7 @@ function makeStyles(colors: any) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    btnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+    btnText: { color: COLORS.cardLight, fontWeight: '700', fontSize: 13 },
     linkBtn: { fontSize: 12, fontWeight: '700' },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     inlineForm: { marginTop: 8, gap: 8, flex: 1 },

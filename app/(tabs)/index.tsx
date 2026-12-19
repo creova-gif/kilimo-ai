@@ -89,7 +89,7 @@ import Svg, {
   Text as SvgText,
   Circle,
 } from 'react-native-svg';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   FarmerPersona,
@@ -185,14 +185,14 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
       style={[
         styles.trackCard,
         {
-          backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-          borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+          backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+          borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
         },
       ]}
     >
       {/* Shimmer strip */}
       <LinearGradient
-        colors={[colors.primary + '14', 'transparent']}
+        colors={[withAlpha(colors.primary, 0.078), 'transparent']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={StyleSheet.absoluteFill}
@@ -202,7 +202,7 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
       {/* Header */}
       <View style={styles.trackHeader}>
         <View style={{ gap: 2 }}>
-          <Text style={[styles.trackTitle, { color: isDark ? '#fff' : colors.text }]}>
+          <Text style={[styles.trackTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
             {language === 'sw' ? 'Marekodi ya Ufuatiliaji' : 'Track Records'}
           </Text>
           <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
@@ -241,15 +241,15 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
           const dotBorder = isCompleted
             ? colors.primary
             : isNext
-              ? '#f59e0b'
+              ? COLORS.amber[500]
               : isDark
-                ? 'rgba(255,255,255,0.22)'
+                ? withAlpha(COLORS.cardLight, 0.22)
                 : colors.border;
           const lineColor = isCompleted
-            ? colors.primary + '59'
+            ? withAlpha(colors.primary, 0.349)
             : isDark
-              ? 'rgba(255,255,255,0.07)'
-              : 'rgba(0,0,0,0.08)';
+              ? withAlpha(COLORS.cardLight, 0.07)
+              : withAlpha(COLORS.black, 0.08);
 
           return (
             <TouchableOpacity
@@ -272,9 +272,9 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                       backgroundColor: isCompleted
                         ? colors.primary
                         : isNext
-                          ? 'rgba(245,158,11,0.12)'
+                          ? withAlpha(COLORS.amber[500], 0.12)
                           : isDark
-                            ? 'rgba(255,255,255,0.05)'
+                            ? withAlpha(COLORS.cardLight, 0.05)
                             : colors.background,
                       borderColor: dotBorder,
                       borderWidth: isNext ? 2.5 : 2,
@@ -282,10 +282,15 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={11} color="#000" strokeWidth={3} />
+                    <Check size={11} color={COLORS.black} strokeWidth={3} />
                   ) : isNext ? (
                     <View
-                      style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#f59e0b' }}
+                      style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: 3,
+                        backgroundColor: COLORS.amber[500],
+                      }}
                     />
                   ) : null}
                 </View>
@@ -300,16 +305,16 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                       styles.trackRowDateChip,
                       {
                         backgroundColor: isCompleted
-                          ? colors.primary + '1A'
+                          ? withAlpha(colors.primary, 0.102)
                           : isNext
-                            ? 'rgba(245,158,11,0.1)'
+                            ? withAlpha(COLORS.amber[500], 0.1)
                             : isDark
-                              ? 'rgba(255,255,255,0.05)'
-                              : 'rgba(0,0,0,0.05)',
+                              ? withAlpha(COLORS.cardLight, 0.05)
+                              : withAlpha(COLORS.black, 0.05),
                         borderColor: isCompleted
-                          ? colors.primary + '40'
+                          ? withAlpha(colors.primary, 0.251)
                           : isNext
-                            ? 'rgba(245,158,11,0.3)'
+                            ? withAlpha(COLORS.amber[500], 0.3)
                             : 'transparent',
                       },
                     ]}
@@ -321,7 +326,7 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                           color: isCompleted
                             ? colors.primary
                             : isNext
-                              ? '#f59e0b'
+                              ? COLORS.amber[500]
                               : colors.textMute,
                         },
                       ]}
@@ -334,9 +339,9 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                       styles.trackRowStatusChip,
                       {
                         backgroundColor: isCompleted
-                          ? colors.primary + '1A'
+                          ? withAlpha(colors.primary, 0.102)
                           : isNext
-                            ? 'rgba(245,158,11,0.08)'
+                            ? withAlpha(COLORS.amber[500], 0.08)
                             : 'transparent',
                       },
                     ]}
@@ -348,7 +353,7 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                           color: isCompleted
                             ? colors.primary
                             : isNext
-                              ? '#f59e0b'
+                              ? COLORS.amber[500]
                               : colors.textMute,
                         },
                       ]}
@@ -367,7 +372,9 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                     </Text>
                   </View>
                 </View>
-                <Text style={[styles.trackRowTitle, { color: isDark ? '#fff' : colors.text }]}>
+                <Text
+                  style={[styles.trackRowTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+                >
                   {item.title}
                 </Text>
                 <Text style={[styles.trackRowSub, { color: colors.textMute }]}>
@@ -386,8 +393,10 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
           style={[
             styles.trackExpanded,
             {
-              backgroundColor: isDark ? colors.primary + '0D' : colors.primary + '0A',
-              borderColor: colors.primary + '26',
+              backgroundColor: isDark
+                ? withAlpha(colors.primary, 0.051)
+                : withAlpha(colors.primary, 0.039),
+              borderColor: withAlpha(colors.primary, 0.149),
             },
           ]}
         >
@@ -521,7 +530,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
     ? colors.textMute
     : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
       ? colors.primary
-      : '#f59e0b';
+      : COLORS.amber[500];
   const healthLabel = !hasFarmVitals
     ? language === 'sw'
       ? 'Hakuna data'
@@ -540,13 +549,17 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
         style={[
           styles.cropValueCard,
           {
-            backgroundColor: isDark ? 'rgba(4,12,6,0.98)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.bgDark, 0.98) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
           },
         ]}
       >
         <LinearGradient
-          colors={[colors.primary + '17', colors.primary + '08', 'transparent']}
+          colors={[
+            withAlpha(colors.primary, 0.09),
+            withAlpha(colors.primary, 0.031),
+            'transparent',
+          ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -556,7 +569,9 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
         {/* Header row */}
         <View style={styles.cropValueHeader}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.cropValueTitle, { color: isDark ? '#fff' : colors.text }]}>
+            <Text
+              style={[styles.cropValueTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+            >
               {cropMeta.displayName}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 }}>
@@ -602,7 +617,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
           <View
             style={[
               styles.cropHealthBadge,
-              { backgroundColor: healthColor + '18', borderColor: healthColor + '35' },
+              {
+                backgroundColor: withAlpha(healthColor, 0.094),
+                borderColor: withAlpha(healthColor, 0.208),
+              },
             ]}
           >
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: healthColor }} />
@@ -620,7 +638,12 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
               {language === 'sw' ? 'Est. Mavuno' : 'Est. Total'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-              <Text style={[styles.cropValueStatBig, { color: isDark ? '#fff' : colors.text }]}>
+              <Text
+                style={[
+                  styles.cropValueStatBig,
+                  { color: isDark ? COLORS.cardLight : colors.text },
+                ]}
+              >
                 {(estYieldKg / 1000).toFixed(1)}
               </Text>
               <Text style={[styles.cropValueStatUnit, { color: colors.textMute }]}>T</Text>
@@ -633,7 +656,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
           <View
             style={[
               styles.cropValueDivider,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border },
+              { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border },
             ]}
           />
 
@@ -655,7 +678,12 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
         {/* Harvest countdown + labor */}
         <View style={styles.cropValueCountdown}>
           <View style={styles.cropValueCountdownLeft}>
-            <Text style={[styles.cropValueCountdownNum, { color: isDark ? '#fff' : colors.text }]}>
+            <Text
+              style={[
+                styles.cropValueCountdownNum,
+                { color: isDark ? COLORS.cardLight : colors.text },
+              ]}
+            >
               {daysLeft}
             </Text>
             <View>
@@ -671,8 +699,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
             style={[
               styles.cropValueLaborBadge,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
-                borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.04)
+                  : withAlpha(COLORS.black, 0.04),
+                borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
               },
             ]}
           >
@@ -688,8 +718,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
           style={[
             styles.cropValueTipRow,
             {
-              backgroundColor: isDark ? colors.primary + '0D' : colors.primary + '0A',
-              borderColor: colors.primary + '21',
+              backgroundColor: isDark
+                ? withAlpha(colors.primary, 0.051)
+                : withAlpha(colors.primary, 0.039),
+              borderColor: withAlpha(colors.primary, 0.129),
             },
           ]}
         >
@@ -709,8 +741,8 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
             style={[
               styles.cropValueCtaBtn,
               {
-                backgroundColor: isDark ? colors.primary + '1F' : colors.primaryLight,
-                borderColor: colors.primary + '40',
+                backgroundColor: isDark ? withAlpha(colors.primary, 0.122) : colors.primaryLight,
+                borderColor: withAlpha(colors.primary, 0.251),
               },
             ]}
             accessibilityRole="button"
@@ -729,15 +761,17 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
             style={[
               styles.cropValueCtaBtn,
               {
-                backgroundColor: isDark ? 'rgba(245,158,11,0.1)' : 'rgba(245,158,11,0.08)',
-                borderColor: 'rgba(245,158,11,0.25)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.amber[500], 0.1)
+                  : withAlpha(COLORS.amber[500], 0.08),
+                borderColor: withAlpha(COLORS.amber[500], 0.25),
               },
             ]}
             accessibilityRole="button"
             accessibilityLabel={language === 'sw' ? 'Fungua Bei za Masoko' : 'Open Market Prices'}
           >
-            <TrendingUp size={12} color="#f59e0b" />
-            <Text style={[styles.cropValueCtaText, { color: '#f59e0b' }]}>
+            <TrendingUp size={12} color={COLORS.amber[500]} />
+            <Text style={[styles.cropValueCtaText, { color: COLORS.amber[500] }]}>
               {language === 'sw' ? 'Angalia Soko' : 'Market Prices'}
             </Text>
           </TouchableOpacity>
@@ -771,13 +805,13 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
   const catIcon = (cat: string) => {
     switch (cat) {
       case 'irrigation':
-        return <Droplets size={13} color="#3b82f6" />;
+        return <Droplets size={13} color={COLORS.info} />;
       case 'planting':
         return <Leaf size={13} color={colors.primary} />;
       case 'harvest':
-        return <Sparkles size={13} color="#f59e0b" />;
+        return <Sparkles size={13} color={COLORS.amber[500]} />;
       case 'scouting':
-        return <Microscope size={13} color="#a78bfa" />;
+        return <Microscope size={13} color={COLORS.violet[400]} />;
       case 'finance':
         return <BarChart3 size={13} color={colors.primary} />;
       default:
@@ -786,8 +820,8 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
   };
   const priorityColor = (p: string) =>
     ({
-      critical: '#ef4444',
-      high: '#f59e0b',
+      critical: COLORS.red[500],
+      high: COLORS.amber[500],
       medium: colors.primary,
       low: colors.textMute,
     })[p] ?? colors.textMute;
@@ -807,13 +841,13 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
         style={[
           styles.organizerCard,
           {
-            backgroundColor: isDark ? 'rgba(6,14,8,0.98)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.bgDark, 0.98) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
           },
         ]}
       >
         <LinearGradient
-          colors={[colors.primary + '0F', 'transparent']}
+          colors={[withAlpha(colors.primary, 0.059), 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
@@ -823,7 +857,9 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
         {/* Header */}
         <View style={styles.organizerHeader}>
           <View style={{ gap: 1 }}>
-            <Text style={[styles.organizerTitle, { color: isDark ? '#fff' : colors.text }]}>
+            <Text
+              style={[styles.organizerTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+            >
               {language === 'sw' ? 'Leo Shambani' : "Today's Schedule"}
             </Text>
             <Text style={{ fontSize: 10, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
@@ -838,15 +874,21 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
             style={[
               styles.organizerBadge,
               {
-                backgroundColor: pendingTotal > 0 ? 'rgba(239,68,68,0.12)' : colors.primary + '1A',
-                borderColor: pendingTotal > 0 ? 'rgba(239,68,68,0.25)' : colors.primary + '33',
+                backgroundColor:
+                  pendingTotal > 0
+                    ? withAlpha(COLORS.red[500], 0.12)
+                    : withAlpha(colors.primary, 0.102),
+                borderColor:
+                  pendingTotal > 0
+                    ? withAlpha(COLORS.red[500], 0.25)
+                    : withAlpha(colors.primary, 0.2),
               },
             ]}
           >
             <Text
               style={[
                 styles.organizerBadgeText,
-                { color: pendingTotal > 0 ? '#ef4444' : colors.primary },
+                { color: pendingTotal > 0 ? COLORS.red[500] : colors.primary },
               ]}
             >
               {pendingTotal} {language === 'sw' ? 'zingooja' : 'pending'}
@@ -876,7 +918,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
                   styles.organizerRow,
                   {
                     borderTopWidth: i > 0 ? 1 : 0,
-                    borderTopColor: isDark ? 'rgba(255,255,255,0.05)' : colors.border,
+                    borderTopColor: isDark ? withAlpha(COLORS.cardLight, 0.05) : colors.border,
                   },
                 ]}
               >
@@ -884,7 +926,9 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
                   style={[
                     styles.organizerIconWrap,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : withAlpha(COLORS.black, 0.04),
                     },
                   ]}
                 >
@@ -892,7 +936,10 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
-                    style={[styles.organizerTaskTitle, { color: isDark ? '#fff' : colors.text }]}
+                    style={[
+                      styles.organizerTaskTitle,
+                      { color: isDark ? COLORS.cardLight : colors.text },
+                    ]}
                     numberOfLines={1}
                   >
                     {language === 'sw' && task.titleSw ? task.titleSw : task.title}
@@ -927,7 +974,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
           }}
           style={[
             styles.organizerFooterBtn,
-            { backgroundColor: isDark ? colors.primary + '1A' : colors.primaryLight },
+            { backgroundColor: isDark ? withAlpha(colors.primary, 0.102) : colors.primaryLight },
           ]}
         >
           <LayoutGrid size={12} color={colors.primary} />
@@ -953,7 +1000,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
     try {
       const html = `
         <html>
-          <body style="font-family: sans-serif; padding: 40px; color: #1a1a1a;">
+          <body style="font-family: sans-serif; padding: 40px; color: ${COLORS.slate[900]};">
             <h1 style="color: ${colors.primary};">Kilimo AI - Growth Report</h1>
             <h2>Growth Rate: 0.75 kg/ha</h2>
             <p>Exported on ${new Date().toLocaleDateString()}</p>
@@ -1008,7 +1055,12 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
               Export
             </Text>
           </TouchableOpacity>
-          <View style={[styles.rangeSelector, { backgroundColor: isDark ? '#121711' : '#EDF1EC' }]}>
+          <View
+            style={[
+              styles.rangeSelector,
+              { backgroundColor: isDark ? COLORS.cardDark : COLORS.green[50] },
+            ]}
+          >
             {['W', 'M', 'Y'].map((range) => (
               <TouchableOpacity
                 key={range}
@@ -1021,7 +1073,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
                 <Text
                   style={[
                     styles.rangeText,
-                    { color: selectedRange === range ? '#FFFFFF' : colors.textMute },
+                    { color: selectedRange === range ? COLORS.cardLight : colors.textMute },
                   ]}
                 >
                   {range}
@@ -1037,7 +1089,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
           <Defs>
             <SvgLinearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0%" stopColor={colors.primary} stopOpacity="1" />
-              <Stop offset="100%" stopColor="#0a3d18" stopOpacity="0.7" />
+              <Stop offset="100%" stopColor={COLORS.brandShadow} stopOpacity="0.7" />
             </SvgLinearGradient>
           </Defs>
           {GROWTH_DATA.map((d, i) => {
@@ -1072,7 +1124,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
                   x={x + barW / 2}
                   y={chartH - 6}
                   fontSize={12}
-                  fill={isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.35)'}
+                  fill={isDark ? withAlpha(COLORS.cardLight, 0.35) : withAlpha(COLORS.black, 0.35)}
                   textAnchor="middle"
                 >
                   {d.label.slice(-2)}
@@ -1116,8 +1168,8 @@ const MoistureChart = () => (
     <Svg height="30" width="130">
       <Defs>
         <SvgLinearGradient id="moistGrad" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0%" stopColor="#2563EB" stopOpacity="0.4" />
-          <Stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
+          <Stop offset="0%" stopColor={COLORS.info} stopOpacity="0.4" />
+          <Stop offset="100%" stopColor={COLORS.info} stopOpacity="0.0" />
         </SvgLinearGradient>
       </Defs>
       <Path
@@ -1127,7 +1179,7 @@ const MoistureChart = () => (
       <Path
         d="M0 12 C 25 28, 50 2, 75 22 C 100 32, 115 12, 130 15"
         fill="none"
-        stroke="#2563EB"
+        stroke={COLORS.info}
         strokeWidth="2"
       />
     </Svg>
@@ -1144,7 +1196,8 @@ const TemperatureChart = () => {
           style={{
             width: 4,
             height: h,
-            backgroundColor: i === heights.length - 1 ? '#F59E0B' : 'rgba(245, 158, 11, 0.35)',
+            backgroundColor:
+              i === heights.length - 1 ? COLORS.amber[500] : withAlpha(COLORS.amber[500], 0.35),
             borderRadius: 2,
           }}
         />
@@ -1158,12 +1211,17 @@ const YieldChart = () => (
     <Svg height="30" width="130">
       <Defs>
         <SvgLinearGradient id="yieldGrad" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.4" />
-          <Stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.0" />
+          <Stop offset="0%" stopColor={COLORS.violet[500]} stopOpacity="0.4" />
+          <Stop offset="100%" stopColor={COLORS.violet[500]} stopOpacity="0.0" />
         </SvgLinearGradient>
       </Defs>
       <Path d="M0 28 Q 35 24, 65 15 T 130 3 L 130 30 L 0 30 Z" fill="url(#yieldGrad)" />
-      <Path d="M0 28 Q 35 24, 65 15 T 130 3" fill="none" stroke="#8b5cf6" strokeWidth="2" />
+      <Path
+        d="M0 28 Q 35 24, 65 15 T 130 3"
+        fill="none"
+        stroke={COLORS.violet[500]}
+        strokeWidth="2"
+      />
     </Svg>
   </View>
 );
@@ -1203,7 +1261,7 @@ function Step1SoilPrepAnimation() {
       <Animated.View
         style={[
           styles.animatedCompostCircle,
-          { backgroundColor: colors.primary + '20', borderColor: colors.primary },
+          { backgroundColor: withAlpha(colors.primary, 0.125), borderColor: colors.primary },
           pulseStyle,
         ]}
       >
@@ -1242,7 +1300,9 @@ function Step2SpacingAnimation() {
         <Animated.View style={[styles.spacingIndicatorLine, lineStyle]} />
         <Animated.Text style={[styles.spacingIndicatorText, lineStyle]}>75cm</Animated.Text>
         {/* Seed dropping */}
-        <Animated.View style={[styles.animatedSeed, { backgroundColor: '#F59E0B' }, seedStyle]} />
+        <Animated.View
+          style={[styles.animatedSeed, { backgroundColor: COLORS.amber[500] }, seedStyle]}
+        />
       </View>
     </View>
   );
@@ -1279,7 +1339,7 @@ function Step3BasalFertilizerAnimation() {
     <View style={styles.animationContainer}>
       <View style={styles.fertilizerPlacementDiagram}>
         <Animated.View
-          style={[styles.animatedSeedStatic, { backgroundColor: '#F59E0B' }, dropStyle]}
+          style={[styles.animatedSeedStatic, { backgroundColor: COLORS.amber[500] }, dropStyle]}
         />
         <Animated.View
           style={[styles.animatedFertilizerStatic, { backgroundColor: colors.primary }, dropStyle]}
@@ -1672,12 +1732,12 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
   const thumbPct = Math.max(8, Math.min(88, ((displayTemp - 14) / 22) * 100));
   const conditionColor =
     condition === 'rain'
-      ? '#3b82f6'
+      ? COLORS.info
       : condition === 'storm'
-        ? '#6366f1'
+        ? COLORS.indigo[500]
         : condition === 'cloud'
-          ? '#64748b'
-          : '#F59E0B';
+          ? COLORS.slate[500]
+          : COLORS.amber[500];
 
   return (
     <Animated.View
@@ -1732,7 +1792,10 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
           <View
             style={[
               styles.wxIconRing,
-              { backgroundColor: conditionColor + '14', borderColor: conditionColor + '28' },
+              {
+                backgroundColor: withAlpha(conditionColor, 0.078),
+                borderColor: withAlpha(conditionColor, 0.157),
+              },
             ]}
           >
             {condition === 'rain' || condition === 'storm' ? (
@@ -1748,7 +1811,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
         {/* Gradient Range Bar */}
         <View style={styles.wxBarWrap}>
           <LinearGradient
-            colors={['#2e7d32', '#a3e635', '#f59e0b', '#ef4444']}
+            colors={[COLORS.brandPrimary, COLORS.lime[400], COLORS.amber[500], COLORS.red[500]]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.wxBar}
@@ -1782,11 +1845,11 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
                 {h.label}
               </Text>
               {h.isRain ? (
-                <CloudRain size={15} color="#60a5fa" strokeWidth={1.8} />
+                <CloudRain size={15} color={COLORS.indigo[400]} strokeWidth={1.8} />
               ) : h.isCloud ? (
-                <Cloud size={15} color="#94a3b8" strokeWidth={1.8} />
+                <Cloud size={15} color={COLORS.slate[400]} strokeWidth={1.8} />
               ) : (
-                <Sun size={15} color="#F59E0B" strokeWidth={1.8} />
+                <Sun size={15} color={COLORS.amber[500]} strokeWidth={1.8} />
               )}
               <Text style={[styles.wxHourTemp, { color: colors.text }]}>{h.temp}°</Text>
             </View>
@@ -1797,7 +1860,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
         <View style={[styles.wxStats, { borderTopColor: colors.border }]}>
           {[
             {
-              icon: <Droplets size={13} color="#3b82f6" />,
+              icon: <Droplets size={13} color={COLORS.info} />,
               val: `${humidity}%`,
               lbl: language === 'sw' ? 'Unyevu' : 'Humidity',
             },
@@ -1977,8 +2040,8 @@ export default function HomeScreen() {
       label: language === 'sw' ? 'Unyevu' : 'Moisture',
       value: hasFarmVitals ? `${farmVitals.moisture}%` : '—',
       chart: <MoistureChart />,
-      icon: <Droplets size={18} color="#2563EB" />,
-      color: '#2563EB',
+      icon: <Droplets size={18} color={COLORS.info} />,
+      color: COLORS.info,
       trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
     },
     {
@@ -1991,8 +2054,8 @@ export default function HomeScreen() {
             ? `${Math.round(farmVitals.temperature)}°C`
             : '—',
       chart: <TemperatureChart />,
-      icon: <Sun size={18} color="#F59E0B" />,
-      color: '#F59E0B',
+      icon: <Sun size={18} color={COLORS.amber[500]} />,
+      color: COLORS.amber[500],
       trend:
         weather.current?.conditionLabel ??
         (hasFarmVitals ? (language === 'sw' ? 'Imara' : 'Optimal') : noDataLabel),
@@ -2002,8 +2065,8 @@ export default function HomeScreen() {
       label: language === 'sw' ? 'Kadirio Mavuno' : 'Yield Est.',
       value: hasFarmVitals ? `${farmVitals.yieldEstimate}t` : '—',
       chart: <YieldChart />,
-      icon: <TrendingUp size={18} color="#8b5cf6" />,
-      color: '#8b5cf6',
+      icon: <TrendingUp size={18} color={COLORS.violet[500]} />,
+      color: COLORS.violet[500],
       trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
     },
   ];
@@ -2283,14 +2346,23 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={COLORS.cardLight}
+          />
         }
       >
         {/* Immersive Hero Header */}
         <View style={styles.heroWrapper}>
           <Image source={cropMeta.image} style={styles.heroImage} />
           <LinearGradient
-            colors={['#040e07f2', '#0a2010c0', '#0d2b1540', colors.background]}
+            colors={[
+              withAlpha(COLORS.bgDark, 0.949),
+              withAlpha(COLORS.cardDark, 0.753),
+              withAlpha(COLORS.green[800], 0.251),
+              colors.background,
+            ]}
             locations={[0, 0.28, 0.6, 1]}
             style={StyleSheet.absoluteFill}
           />
@@ -2466,7 +2538,11 @@ export default function HomeScreen() {
                         }}
                       >
                         <Text
-                          style={{ fontSize: 18, color: '#fff', fontFamily: 'Inter_800ExtraBold' }}
+                          style={{
+                            fontSize: 18,
+                            color: COLORS.cardLight,
+                            fontFamily: 'Inter_800ExtraBold',
+                          }}
                         >
                           {agroId?.name?.[0]?.toUpperCase() || 'K'}
                         </Text>
@@ -2478,7 +2554,7 @@ export default function HomeScreen() {
                   <Text
                     style={{
                       fontSize: 12,
-                      color: 'rgba(255,255,255,0.55)',
+                      color: withAlpha(COLORS.cardLight, 0.55),
                       fontFamily: 'Inter_500Medium',
                     }}
                   >
@@ -2487,7 +2563,7 @@ export default function HomeScreen() {
                   <Text
                     style={{
                       fontSize: 21,
-                      color: '#fff',
+                      color: COLORS.cardLight,
                       fontFamily: 'InstrumentSerif_400Regular',
                       letterSpacing: 0.1,
                     }}
@@ -2512,7 +2588,7 @@ export default function HomeScreen() {
                     <Text
                       style={{
                         fontSize: 9,
-                        color: 'rgba(255,255,255,0.7)',
+                        color: withAlpha(COLORS.cardLight, 0.7),
                         fontFamily: 'Inter_700Bold',
                         letterSpacing: 0.9,
                       }}
@@ -2532,8 +2608,8 @@ export default function HomeScreen() {
                     router.push('/forecast' as any);
                   }}
                   style={{
-                    backgroundColor: 'rgba(255,255,255,0.1)',
-                    borderColor: 'rgba(255,255,255,0.18)',
+                    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
+                    borderColor: withAlpha(COLORS.cardLight, 0.18),
                     borderWidth: 1,
                     paddingHorizontal: 13,
                     paddingVertical: 7,
@@ -2544,16 +2620,16 @@ export default function HomeScreen() {
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                     {weather.current?.condition === 'cloud' ? (
-                      <Cloud size={13} color="#94a3b8" />
+                      <Cloud size={13} color={COLORS.slate[400]} />
                     ) : weather.current?.condition === 'rain' ||
                       weather.current?.condition === 'storm' ? (
-                      <CloudRain size={13} color="#7dd3fc" />
+                      <CloudRain size={13} color={COLORS.sky[300]} />
                     ) : (
-                      <Sun size={13} color="#fcd34d" />
+                      <Sun size={13} color={COLORS.amber[300]} />
                     )}
                     <Text
                       style={{
-                        color: '#fff',
+                        color: COLORS.cardLight,
                         fontSize: 20,
                         fontFamily: 'InstrumentSerif_400Regular',
                         lineHeight: 24,
@@ -2564,7 +2640,7 @@ export default function HomeScreen() {
                   </View>
                   <Text
                     style={{
-                      color: 'rgba(255,255,255,0.4)',
+                      color: withAlpha(COLORS.cardLight, 0.4),
                       fontSize: 8,
                       fontFamily: 'Inter_700Bold',
                       letterSpacing: 0.7,
@@ -2582,8 +2658,8 @@ export default function HomeScreen() {
                   style={[
                     styles.heroActionCircle,
                     {
-                      backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                      borderColor: 'rgba(255,255,255,0.15)',
+                      backgroundColor: withAlpha(COLORS.black, 0.4),
+                      borderColor: withAlpha(COLORS.cardLight, 0.15),
                       borderWidth: 1,
                       width: 42,
                       height: 42,
@@ -2595,7 +2671,7 @@ export default function HomeScreen() {
                   accessibilityLabel="Notifications"
                   accessibilityRole="button"
                 >
-                  <Bell size={18} color="#fff" />
+                  <Bell size={18} color={COLORS.cardLight} />
                   {unreadCount > 0 && !isOffline && (
                     <View style={[styles.heroNotificationDot, { top: 10, right: 12 }]} />
                   )}
@@ -2627,19 +2703,19 @@ export default function HomeScreen() {
                         {pKey === 'smallholder' ? (
                           <Leaf
                             size={14}
-                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
                             strokeWidth={2.4}
                           />
                         ) : pKey === 'commercial' ? (
                           <Layers
                             size={14}
-                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
                             strokeWidth={2.4}
                           />
                         ) : (
                           <Scale
                             size={14}
-                            color={isSelected ? '#041C0B' : '#FCFBF7'}
+                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
                             strokeWidth={2.4}
                           />
                         )}
@@ -2692,7 +2768,7 @@ export default function HomeScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                  backgroundColor: withAlpha(COLORS.red[500], 0.8),
                   paddingHorizontal: 12,
                   paddingVertical: 4,
                   borderRadius: 12,
@@ -2700,10 +2776,10 @@ export default function HomeScreen() {
                   marginTop: 12,
                 }}
               >
-                <WifiOff size={12} color="#fff" />
+                <WifiOff size={12} color={COLORS.cardLight} />
                 <Text
                   style={{
-                    color: '#fff',
+                    color: COLORS.cardLight,
                     fontSize: 11,
                     fontFamily: 'Inter_800ExtraBold',
                     marginLeft: 4,
@@ -2726,13 +2802,15 @@ export default function HomeScreen() {
                 style={[
                   styles.noCropCard,
                   {
-                    borderColor: colors.primary + '30',
-                    backgroundColor: isDark ? colors.primary + '40' : colors.primary + '0D',
+                    borderColor: withAlpha(colors.primary, 0.188),
+                    backgroundColor: isDark
+                      ? withAlpha(colors.primary, 0.251)
+                      : withAlpha(colors.primary, 0.051),
                   },
                 ]}
               >
-                <View style={[styles.noCropWarningBadge, { backgroundColor: '#F59E0B' }]}>
-                  <Sparkles size={12} color="#000" />
+                <View style={[styles.noCropWarningBadge, { backgroundColor: COLORS.amber[500] }]}>
+                  <Sparkles size={12} color={COLORS.black} />
                   <Text style={styles.noCropWarningBadgeText}>
                     {language === 'sw' ? 'MIPANGILIO INAHITAJIKA' : 'SETUP REQUIRED'}
                   </Text>
@@ -2746,10 +2824,10 @@ export default function HomeScreen() {
                     : 'Click here to configure your primary crops in Settings and unlock guides & AI analysis.'}
                 </Text>
                 <View style={[styles.noCropActionBtn, { backgroundColor: colors.primary }]}>
-                  <Text style={[styles.noCropActionBtnText, { color: '#FCFBF7' }]}>
+                  <Text style={[styles.noCropActionBtnText, { color: COLORS.cream[50] }]}>
                     {language === 'sw' ? 'Kamilisha Wasifu' : 'Complete Profile'}
                   </Text>
-                  <ArrowRight size={14} color="#FCFBF7" />
+                  <ArrowRight size={14} color={COLORS.cream[50]} />
                 </View>
               </TouchableOpacity>
             ) : (
@@ -2769,9 +2847,9 @@ export default function HomeScreen() {
                     style={[
                       styles.liveBadge,
                       {
-                        backgroundColor: 'rgba(239,68,68,0.15)',
+                        backgroundColor: withAlpha(COLORS.red[500], 0.15),
                         borderWidth: 1,
-                        borderColor: 'rgba(239,68,68,0.3)',
+                        borderColor: withAlpha(COLORS.red[500], 0.3),
                       },
                     ]}
                   >
@@ -2783,9 +2861,9 @@ export default function HomeScreen() {
 
                 <View
                   style={{
-                    backgroundColor: 'rgba(255,255,255,0.07)',
+                    backgroundColor: withAlpha(COLORS.cardLight, 0.07),
                     borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.11)',
+                    borderColor: withAlpha(COLORS.cardLight, 0.11),
                     borderRadius: 18,
                     padding: 14,
                     flexDirection: 'row',
@@ -2815,11 +2893,11 @@ export default function HomeScreen() {
                             }
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                           >
-                            <ChevronLeft size={16} color="rgba(255,255,255,0.7)" />
+                            <ChevronLeft size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
                           </TouchableOpacity>
                           <Text
                             style={{
-                              color: 'rgba(255,255,255,0.5)',
+                              color: withAlpha(COLORS.cardLight, 0.5),
                               fontSize: 10,
                               fontFamily: 'Inter_700Bold',
                             }}
@@ -2834,7 +2912,7 @@ export default function HomeScreen() {
                             }
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                           >
-                            <ChevronRight size={16} color="rgba(255,255,255,0.7)" />
+                            <ChevronRight size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
                           </TouchableOpacity>
                         </View>
                       )}
@@ -2850,7 +2928,9 @@ export default function HomeScreen() {
                               flex: 1,
                               height: 4,
                               borderRadius: 2,
-                              backgroundColor: filled ? colors.primary : 'rgba(255,255,255,0.15)',
+                              backgroundColor: filled
+                                ? colors.primary
+                                : withAlpha(COLORS.cardLight, 0.15),
                             }}
                           />
                         );
@@ -2858,7 +2938,7 @@ export default function HomeScreen() {
                     </View>
                     <Text
                       style={{
-                        color: 'rgba(255,255,255,0.45)',
+                        color: withAlpha(COLORS.cardLight, 0.45),
                         fontSize: 9,
                         fontFamily: 'Inter_600SemiBold',
                         letterSpacing: 0.3,
@@ -2873,9 +2953,9 @@ export default function HomeScreen() {
                   <View style={{ gap: 6 }}>
                     <View
                       style={{
-                        backgroundColor: colors.primary + '2E',
+                        backgroundColor: withAlpha(colors.primary, 0.18),
                         borderWidth: 1,
-                        borderColor: colors.primary + '4D',
+                        borderColor: withAlpha(colors.primary, 0.302),
                         borderRadius: 12,
                         paddingHorizontal: 11,
                         paddingVertical: 6,
@@ -2894,7 +2974,7 @@ export default function HomeScreen() {
                       </Text>
                       <Text
                         style={{
-                          color: 'rgba(255,255,255,0.4)',
+                          color: withAlpha(COLORS.cardLight, 0.4),
                           fontSize: 7,
                           fontFamily: 'Inter_700Bold',
                           letterSpacing: 0.5,
@@ -2905,9 +2985,9 @@ export default function HomeScreen() {
                     </View>
                     <View
                       style={{
-                        backgroundColor: 'rgba(255,255,255,0.08)',
+                        backgroundColor: withAlpha(COLORS.cardLight, 0.08),
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.13)',
+                        borderColor: withAlpha(COLORS.cardLight, 0.13),
                         borderRadius: 12,
                         paddingHorizontal: 11,
                         paddingVertical: 6,
@@ -2916,7 +2996,7 @@ export default function HomeScreen() {
                     >
                       <Text
                         style={{
-                          color: '#fff',
+                          color: COLORS.cardLight,
                           fontSize: 17,
                           fontFamily: 'InstrumentSerif_400Regular',
                           lineHeight: 20,
@@ -2926,7 +3006,7 @@ export default function HomeScreen() {
                       </Text>
                       <Text
                         style={{
-                          color: 'rgba(255,255,255,0.4)',
+                          color: withAlpha(COLORS.cardLight, 0.4),
                           fontSize: 7,
                           fontFamily: 'Inter_700Bold',
                           letterSpacing: 0.5,
@@ -2950,13 +3030,18 @@ export default function HomeScreen() {
               style={[
                 styles.searchBarContainer,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.035)' : colors.card,
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.035) : colors.card,
                   borderColor: ragFocused ? colors.primary : colors.border,
                 },
               ]}
             >
               <View style={styles.searchBarLeft}>
-                <View style={[styles.searchAiBadge, { backgroundColor: colors.primary + '1A' }]}>
+                <View
+                  style={[
+                    styles.searchAiBadge,
+                    { backgroundColor: withAlpha(colors.primary, 0.102) },
+                  ]}
+                >
                   <Sparkles size={10} color={colors.primary} />
                   <Text style={[styles.searchAiBadgeText, { color: colors.primary }]}>AI</Text>
                 </View>
@@ -2992,7 +3077,10 @@ export default function HomeScreen() {
                   accessibilityLabel="Clear Search"
                 >
                   <View
-                    style={[styles.searchClearBtn, { backgroundColor: colors.textMute + '22' }]}
+                    style={[
+                      styles.searchClearBtn,
+                      { backgroundColor: withAlpha(colors.textMute, 0.133) },
+                    ]}
                   >
                     <X size={12} color={colors.textMute} />
                   </View>
@@ -3019,7 +3107,9 @@ export default function HomeScreen() {
                 style={[
                   styles.searchResultCard,
                   {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.01)',
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.02)
+                      : withAlpha(COLORS.black, 0.01),
                     borderColor: colors.border,
                   },
                 ]}
@@ -3039,8 +3129,8 @@ export default function HomeScreen() {
                   style={[
                     styles.citedCard,
                     {
-                      backgroundColor: isDark ? '#171D15' : '#EAF0E8',
-                      borderColor: colors.primary + '30',
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.green[50],
+                      borderColor: withAlpha(colors.primary, 0.188),
                     },
                   ]}
                 >
@@ -3115,7 +3205,11 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.tileIcon,
-                      { backgroundColor: action.color + '1F', minWidth: 48, minHeight: 48 },
+                      {
+                        backgroundColor: withAlpha(action.color, 0.122),
+                        minWidth: 48,
+                        minHeight: 48,
+                      },
                     ]}
                   >
                     {renderActionIcon(action.iconName, action.color)}
@@ -3143,14 +3237,17 @@ export default function HomeScreen() {
               <View
                 style={[
                   styles.personaModuleCard,
-                  { backgroundColor: '#071A0D', borderColor: colors.primary + '55' },
+                  {
+                    backgroundColor: COLORS.ink[800],
+                    borderColor: withAlpha(colors.primary, 0.333),
+                  },
                 ]}
               >
                 <View style={styles.personaModuleHeader}>
                   <View
                     style={[
                       styles.personaModuleIconCircle,
-                      { backgroundColor: colors.primary + '22' },
+                      { backgroundColor: withAlpha(colors.primary, 0.133) },
                     ]}
                   >
                     <Sparkles size={18} color={colors.primary} />
@@ -3183,8 +3280,8 @@ export default function HomeScreen() {
                       language === 'sw' ? 'Ongea na Daktari wa Sauti' : 'Voice Ag Doctor'
                     }
                   >
-                    <Mic size={18} color="#041C0B" />
-                    <Text style={[styles.personaPrimaryBtnText, { color: '#041C0B' }]}>
+                    <Mic size={18} color={COLORS.ink[900]} />
+                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.ink[900] }]}>
                       {language === 'sw' ? 'Ongea na Daktari' : 'Voice Doctor'}
                     </Text>
                   </TouchableOpacity>
@@ -3211,7 +3308,7 @@ export default function HomeScreen() {
 
                 <View style={styles.personaFooterStrip}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                    <Fingerprint size={16} color="#3B82F6" />
+                    <Fingerprint size={16} color={COLORS.info} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
                       {language === 'sw'
                         ? `Agro-ID: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
@@ -3248,12 +3345,20 @@ export default function HomeScreen() {
               <View
                 style={[
                   styles.personaModuleCard,
-                  { backgroundColor: '#04180F', borderColor: '#05966966' },
+                  {
+                    backgroundColor: COLORS.ink[900],
+                    borderColor: withAlpha(COLORS.teal[600], 0.4),
+                  },
                 ]}
               >
                 <View style={styles.personaModuleHeader}>
-                  <View style={[styles.personaModuleIconCircle, { backgroundColor: '#05966926' }]}>
-                    <Layers size={18} color="#34D399" />
+                  <View
+                    style={[
+                      styles.personaModuleIconCircle,
+                      { backgroundColor: withAlpha(COLORS.teal[600], 0.149) },
+                    ]}
+                  >
+                    <Layers size={18} color={COLORS.teal[400]} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
@@ -3298,14 +3403,14 @@ export default function HomeScreen() {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       router.push('/fields' as any);
                     }}
-                    style={[styles.personaPrimaryBtn, { backgroundColor: '#059669' }]}
+                    style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.teal[600] }]}
                     accessibilityRole="button"
                     accessibilityLabel={
                       language === 'sw' ? 'Ramani ya Vitalu' : 'Field Satellite Map'
                     }
                   >
-                    <Layers size={18} color="#FCFBF7" />
-                    <Text style={[styles.personaPrimaryBtnText, { color: '#FCFBF7' }]}>
+                    <Layers size={18} color={COLORS.cream[50]} />
+                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
                       {language === 'sw' ? 'Ramani ya Vitalu' : 'Field Map'}
                     </Text>
                   </TouchableOpacity>
@@ -3321,7 +3426,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Pacha wa Shamba' : 'Digital Farm Twin'}
                   >
-                    <BrainCircuit size={18} color="#34D399" />
+                    <BrainCircuit size={18} color={COLORS.teal[400]} />
                     <Text style={styles.personaSecondaryBtnText}>
                       {language === 'sw' ? 'Pacha wa Shamba (3D)' : 'Farm Twin (3D)'}
                     </Text>
@@ -3330,7 +3435,7 @@ export default function HomeScreen() {
 
                 <View style={styles.personaFooterStrip}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                    <BarChart3 size={16} color="#34D399" />
+                    <BarChart3 size={16} color={COLORS.teal[400]} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
                       {language === 'sw'
                         ? 'Mikataba 2 ya Kahawa Inasubiri'
@@ -3348,7 +3453,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Pembejeo Jumla' : 'Bulk Inputs'}
                   >
-                    <Package size={14} color="#34D399" />
+                    <Package size={14} color={COLORS.teal[400]} />
                     <Text style={styles.personaSmallActionText}>
                       {language === 'sw' ? 'Pembejeo Jumla' : 'Bulk Inputs'}
                     </Text>
@@ -3367,12 +3472,20 @@ export default function HomeScreen() {
               <View
                 style={[
                   styles.personaModuleCard,
-                  { backgroundColor: '#031726', borderColor: '#0284C788' },
+                  {
+                    backgroundColor: COLORS.slate[900],
+                    borderColor: withAlpha(COLORS.sky[600], 0.533),
+                  },
                 ]}
               >
                 <View style={styles.personaModuleHeader}>
-                  <View style={[styles.personaModuleIconCircle, { backgroundColor: '#0284C726' }]}>
-                    <Scale size={18} color="#38BDF8" />
+                  <View
+                    style={[
+                      styles.personaModuleIconCircle,
+                      { backgroundColor: withAlpha(COLORS.sky[600], 0.149) },
+                    ]}
+                  >
+                    <Scale size={18} color={COLORS.sky[400]} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
@@ -3402,7 +3515,7 @@ export default function HomeScreen() {
                     language === 'sw' ? 'Fungua Kipimo cha Sekunde 8' : 'Launch 8-Sec Fast Intake'
                   }
                 >
-                  <Zap size={22} color="#041C0B" />
+                  <Zap size={22} color={COLORS.ink[900]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.fastIntakeHeroBtnTitle}>
                       {language === 'sw'
@@ -3415,7 +3528,7 @@ export default function HomeScreen() {
                         : 'Cherry Scale, Tare Math & SMS Receipt'}
                     </Text>
                   </View>
-                  <ArrowRight size={20} color="#041C0B" />
+                  <ArrowRight size={20} color={COLORS.ink[900]} />
                 </TouchableOpacity>
 
                 {/* Tare Deduction Presets Row */}
@@ -3438,14 +3551,14 @@ export default function HomeScreen() {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       router.push('/enterprise' as any);
                     }}
-                    style={[styles.personaPrimaryBtn, { backgroundColor: '#0284C7' }]}
+                    style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
                     accessibilityRole="button"
                     accessibilityLabel={
                       language === 'sw' ? 'Fungua ERP ya Ushirika' : 'Open Enterprise SaaS'
                     }
                   >
-                    <Building size={18} color="#FCFBF7" />
-                    <Text style={[styles.personaPrimaryBtnText, { color: '#FCFBF7' }]}>
+                    <Building size={18} color={COLORS.cream[50]} />
+                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
                       {language === 'sw' ? 'ERP ya Ushirika' : 'Enterprise SaaS'}
                     </Text>
                   </TouchableOpacity>
@@ -3461,7 +3574,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={language === 'sw' ? 'Sawazisha Nje' : 'Outbox Sync'}
                   >
-                    <WifiOff size={18} color="#F59E0B" />
+                    <WifiOff size={18} color={COLORS.amber[500]} />
                     <Text style={styles.personaSecondaryBtnText}>
                       {language === 'sw' ? 'Sawazisha Nje' : 'Outbox Sync'}
                     </Text>
@@ -3497,12 +3610,12 @@ export default function HomeScreen() {
                 style={styles.guideCardImage}
               />
               <LinearGradient
-                colors={['rgba(0,0,0,0.1)', 'rgba(0,0,0,0.85)']}
+                colors={[withAlpha(COLORS.black, 0.1), withAlpha(COLORS.black, 0.85)]}
                 style={StyleSheet.absoluteFill}
               />
               <View style={styles.guideCardContent}>
                 <View style={[styles.guideBadge, { backgroundColor: colors.primary }]}>
-                  <Sparkles size={10} color="#FCFBF7" />
+                  <Sparkles size={10} color={COLORS.cream[50]} />
                   <Text style={styles.guideBadgeText}>TARI RECOMMENDED</Text>
                 </View>
                 <Text style={styles.guideCardTitle}>
@@ -3517,7 +3630,7 @@ export default function HomeScreen() {
                   <Text style={styles.showStepsBtnText}>
                     {language === 'sw' ? 'Onyesha Hatua' : 'Show steps'}
                   </Text>
-                  <ArrowRight size={12} color="#000" />
+                  <ArrowRight size={12} color={COLORS.black} />
                 </View>
               </View>
             </TouchableOpacity>
@@ -3529,15 +3642,24 @@ export default function HomeScreen() {
               variant="solid"
               style={[
                 styles.walletCard,
-                { backgroundColor: '#0F4D2A', borderColor: '#0F4D2A', ...shadows.premium },
+                {
+                  backgroundColor: COLORS.green[700],
+                  borderColor: COLORS.green[700],
+                  ...shadows.premium,
+                },
               ]}
             >
               <View style={styles.walletHeader}>
                 <View
-                  style={[styles.agroIdBadge, { backgroundColor: 'rgba(255, 255, 255, 0.08)' }]}
+                  style={[
+                    styles.agroIdBadge,
+                    { backgroundColor: withAlpha(COLORS.cardLight, 0.08) },
+                  ]}
                 >
-                  <Fingerprint size={12} color="#FCFBF7" />
-                  <Text style={[styles.agroIdText, { color: '#FCFBF7' }]}>AGRO ID SECURED</Text>
+                  <Fingerprint size={12} color={COLORS.cream[50]} />
+                  <Text style={[styles.agroIdText, { color: COLORS.cream[50] }]}>
+                    AGRO ID SECURED
+                  </Text>
                 </View>
                 <View style={[styles.mobileMoneyTag, { backgroundColor: colors.primary }]}>
                   <Text style={styles.mobileMoneyText}>
@@ -3546,21 +3668,21 @@ export default function HomeScreen() {
                 </View>
               </View>
 
-              <Text style={[styles.balanceLabel, { color: 'rgba(252, 251, 247, 0.6)' }]}>
+              <Text style={[styles.balanceLabel, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
                 {language === 'sw' ? 'Akiba Yako (TZS)' : 'Your Savings (TZS)'}
               </Text>
               <View style={styles.balanceRow}>
-                <Text style={[styles.balanceAmount, { color: '#FCFBF7' }]}>
+                <Text style={[styles.balanceAmount, { color: COLORS.cream[50] }]}>
                   {wallet.balanceTZS.toLocaleString()}
                 </Text>
-                <Text style={[styles.balanceDecimals, { color: 'rgba(252, 251, 247, 0.6)' }]}>
+                <Text style={[styles.balanceDecimals, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
                   .00
                 </Text>
               </View>
 
               <View style={styles.walletActions}>
                 <TouchableOpacity
-                  style={[styles.walletBtn, { backgroundColor: '#FCFBF7' }]}
+                  style={[styles.walletBtn, { backgroundColor: COLORS.cream[50] }]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     router.push('/agro-id' as any);
@@ -3568,8 +3690,8 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Deposit funds"
                 >
-                  <ArrowDownLeft size={16} color="#080A08" />
-                  <Text style={[styles.walletBtnText, { color: '#080A08' }]}>
+                  <ArrowDownLeft size={16} color={COLORS.bgDark} />
+                  <Text style={[styles.walletBtnText, { color: COLORS.bgDark }]}>
                     {language === 'sw' ? 'Weka Pesa' : 'Deposit'}
                   </Text>
                 </TouchableOpacity>
@@ -3577,9 +3699,9 @@ export default function HomeScreen() {
                   style={[
                     styles.walletBtn,
                     {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      backgroundColor: withAlpha(COLORS.cardLight, 0.1),
                       borderWidth: 1,
-                      borderColor: 'rgba(255, 255, 255, 0.15)',
+                      borderColor: withAlpha(COLORS.cardLight, 0.15),
                     },
                   ]}
                   onPress={() => {
@@ -3589,8 +3711,8 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Pay cooperative dues"
                 >
-                  <ArrowUpRight size={16} color="#FCFBF7" />
-                  <Text style={[styles.walletBtnText, { color: '#FCFBF7' }]}>
+                  <ArrowUpRight size={16} color={COLORS.cream[50]} />
+                  <Text style={[styles.walletBtnText, { color: COLORS.cream[50] }]}>
                     {language === 'sw' ? 'Lipa Co-op' : 'Pay Co-op'}
                   </Text>
                 </TouchableOpacity>
@@ -3644,7 +3766,12 @@ export default function HomeScreen() {
                       ]}
                     >
                       <View style={styles.statHeaderRow}>
-                        <View style={[styles.statIconBg, { backgroundColor: stat.color + '12' }]}>
+                        <View
+                          style={[
+                            styles.statIconBg,
+                            { backgroundColor: withAlpha(stat.color, 0.071) },
+                          ]}
+                        >
                           {stat.icon}
                         </View>
                         <View
@@ -3717,7 +3844,7 @@ export default function HomeScreen() {
                   }}
                   style={[
                     styles.suggestionPill,
-                    { backgroundColor: isDark ? '#1C221A' : '#EDF1EC' },
+                    { backgroundColor: isDark ? COLORS.ink[600] : COLORS.green[50] },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel={`Ask suggestion: ${query}`}
@@ -3753,9 +3880,12 @@ export default function HomeScreen() {
                 accessibilityLabel="Send message"
               >
                 {chatLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={COLORS.cardLight} />
                 ) : (
-                  <ArrowRight size={18} color={chatInput.trim() ? '#fff' : colors.textMute} />
+                  <ArrowRight
+                    size={18}
+                    color={chatInput.trim() ? COLORS.cardLight : colors.textMute}
+                  />
                 )}
               </TouchableOpacity>
             </View>
@@ -3766,8 +3896,8 @@ export default function HomeScreen() {
                 style={[
                   styles.chatWidgetReply,
                   {
-                    backgroundColor: isDark ? '#121711' : '#F6F9F5',
-                    borderColor: colors.primary + '20',
+                    backgroundColor: isDark ? COLORS.cardDark : COLORS.bgLight,
+                    borderColor: withAlpha(colors.primary, 0.125),
                   },
                 ]}
               >
@@ -3854,7 +3984,7 @@ export default function HomeScreen() {
                 >
                   <View style={styles.weeklyHeroCard}>
                     <LinearGradient
-                      colors={['#0a2e12', '#063d18', '#022b10']}
+                      colors={[COLORS.green[800], COLORS.brandShadow, COLORS.brandShadow]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFill}
@@ -3950,13 +4080,15 @@ export default function HomeScreen() {
                       ]}
                     >
                       <LinearGradient
-                        colors={[col + '22', col + '08', 'transparent']}
+                        colors={[withAlpha(col, 0.133), withAlpha(col, 0.031), 'transparent']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
                       />
                       <View style={styles.recCardTopRow}>
-                        <View style={[styles.recIconSquare, { backgroundColor: col + '25' }]}>
+                        <View
+                          style={[styles.recIconSquare, { backgroundColor: withAlpha(col, 0.145) }]}
+                        >
                           <CatIcon size={16} color={col} />
                         </View>
                         <Text style={[styles.recCatNew, { color: col }]}>
@@ -3966,7 +4098,10 @@ export default function HomeScreen() {
                         <View
                           style={[
                             styles.recSeverityPill,
-                            { backgroundColor: col + '18', borderColor: col + '35' },
+                            {
+                              backgroundColor: withAlpha(col, 0.094),
+                              borderColor: withAlpha(col, 0.208),
+                            },
                           ]}
                         >
                           <Text style={[styles.recSeverityText, { color: col }]}>{sevLabel}</Text>
@@ -3981,7 +4116,10 @@ export default function HomeScreen() {
                         <View
                           style={[
                             styles.recCtaChip,
-                            { backgroundColor: col + '18', borderColor: col + '35' },
+                            {
+                              backgroundColor: withAlpha(col, 0.094),
+                              borderColor: withAlpha(col, 0.208),
+                            },
                           ]}
                         >
                           <Text style={[styles.recCtaLabel, { color: col }]}>{rec.cta.label}</Text>
@@ -4006,11 +4144,16 @@ export default function HomeScreen() {
         onRequestClose={() => setActiveGuideModal(false)}
       >
         <View style={styles.guideModalContainer}>
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)' }]} />
+          <View
+            style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(COLORS.black, 0.6) }]}
+          />
           <View
             style={[
               styles.guideModalContent,
-              { backgroundColor: isDark ? '#0c0f0a' : '#FCFBF7', borderColor: colors.border },
+              {
+                backgroundColor: isDark ? COLORS.ink[900] : COLORS.cream[50],
+                borderColor: colors.border,
+              },
             ]}
           >
             {/* Header */}
@@ -4052,8 +4195,8 @@ export default function HomeScreen() {
                           : isActive
                             ? colors.primary
                             : isDark
-                              ? '#2D352B'
-                              : '#E2E8DF',
+                              ? COLORS.ink[500]
+                              : COLORS.slate[200],
                         flex: 1,
                         height: 4,
                         borderRadius: 2,
@@ -4193,7 +4336,10 @@ export default function HomeScreen() {
                   accessibilityLabel="Next"
                 >
                   <Text
-                    style={[styles.guideFooterBtnTextPrim, { color: isDark ? '#000' : '#FCFBF7' }]}
+                    style={[
+                      styles.guideFooterBtnTextPrim,
+                      { color: isDark ? COLORS.black : COLORS.cream[50] },
+                    ]}
                   >
                     {language === 'sw' ? 'Mbele' : 'Next'}
                   </Text>
@@ -4257,7 +4403,10 @@ export default function HomeScreen() {
                   accessibilityLabel="Add to Tasks"
                 >
                   <Text
-                    style={[styles.guideFooterBtnTextPrim, { color: isDark ? '#000' : '#FCFBF7' }]}
+                    style={[
+                      styles.guideFooterBtnTextPrim,
+                      { color: isDark ? COLORS.black : COLORS.cream[50] },
+                    ]}
                   >
                     {language === 'sw' ? 'Weka Kazi' : 'Schedule Tasks'}
                   </Text>
@@ -4278,7 +4427,9 @@ export default function HomeScreen() {
               alignItems: 'center',
               padding: 24,
               zIndex: 1000,
-              backgroundColor: isDark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.85)',
+              backgroundColor: isDark
+                ? withAlpha(COLORS.black, 0.85)
+                : withAlpha(COLORS.cardLight, 0.85),
             },
           ]}
         >
@@ -4305,8 +4456,8 @@ export default function HomeScreen() {
                     left: 0,
                     right: 0,
                     height: 3,
-                    backgroundColor: '#22c55e',
-                    shadowColor: '#22c55e',
+                    backgroundColor: COLORS.success,
+                    shadowColor: COLORS.success,
                     shadowOffset: { width: 0, height: 0 },
                     shadowOpacity: 1,
                     shadowRadius: 8,
@@ -4324,7 +4475,7 @@ export default function HomeScreen() {
                   width: 72,
                   height: 72,
                   borderRadius: 36,
-                  backgroundColor: colors.primary + '15',
+                  backgroundColor: withAlpha(colors.primary, 0.082),
                   justifyContent: 'center',
                   alignItems: 'center',
                   marginBottom: 16,
@@ -4371,19 +4522,19 @@ export default function HomeScreen() {
                         width: 48,
                         height: 48,
                         borderRadius: 24,
-                        backgroundColor: '#22c55e20',
+                        backgroundColor: withAlpha(COLORS.success, 0.125),
                         justifyContent: 'center',
                         alignItems: 'center',
                         marginBottom: 10,
                       }}
                     >
-                      <Check size={28} color="#22c55e" />
+                      <Check size={28} color={COLORS.success} />
                     </View>
                     <Text
                       style={{
                         fontFamily: 'Inter_700Bold',
                         fontSize: 14,
-                        color: '#22c55e',
+                        color: COLORS.success,
                         textAlign: 'center',
                       }}
                     >
@@ -4412,7 +4563,9 @@ export default function HomeScreen() {
                 {/* Show details of their entered document */}
                 <View
                   style={{
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.03)
+                      : withAlpha(COLORS.black, 0.02),
                     borderWidth: 1,
                     borderColor: colors.border,
                     borderRadius: 12,
@@ -4496,32 +4649,32 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   markerLabelTitle: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowColor: withAlpha(COLORS.black, 0.5),
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },
   markerLabelSub: {
-    color: 'rgba(255,255,255,0.75)',
+    color: withAlpha(COLORS.cardLight, 0.75),
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
     marginTop: 1,
-    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowColor: withAlpha(COLORS.black, 0.5),
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   markerLineH: {
     position: 'absolute',
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.4),
     zIndex: 1,
   },
   markerLineV: {
     position: 'absolute',
     width: 1,
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.4),
     zIndex: 1,
   },
   markerDot: {
@@ -4529,7 +4682,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderWidth: 2,
     zIndex: 3,
   },
@@ -4550,12 +4703,12 @@ const styles = StyleSheet.create({
   },
   personaSwitcherTrack: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: withAlpha(COLORS.black, 0.55),
     padding: 4,
     borderRadius: 16,
     gap: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: withAlpha(COLORS.cardLight, 0.14),
   },
   personaTabBtn: {
     flex: 1,
@@ -4567,14 +4720,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     borderWidth: 1,
     borderColor: 'transparent',
   },
   personaTabBtnActive: {
-    backgroundColor: '#2E6F40',
-    borderColor: '#3A8D52',
-    shadowColor: '#0A3D18',
+    backgroundColor: COLORS.brandPrimary,
+    borderColor: COLORS.brandPrimaryBright,
+    shadowColor: COLORS.brandShadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
@@ -4585,11 +4738,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   personaTabTextActive: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontFamily: 'Inter_800ExtraBold',
   },
   personaTabTextInactive: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: 'Inter_600SemiBold',
   },
   personaTaglineBar: {
@@ -4598,10 +4751,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   personaTaglineLeft: {
     flexDirection: 'row',
@@ -4617,19 +4770,19 @@ const styles = StyleSheet.create({
   },
   personaTaglineText: {
     fontSize: 11,
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: 'Inter_500Medium',
     flex: 1,
   },
   personaAcresChip: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.12),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
   },
   personaAcresText: {
     fontSize: 10,
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: 'Inter_700Bold',
   },
 
@@ -4639,7 +4792,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     gap: 12,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -4660,12 +4813,12 @@ const styles = StyleSheet.create({
   personaModuleTitle: {
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   personaModuleSub: {
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
-    color: 'rgba(252, 251, 247, 0.75)',
+    color: withAlpha(COLORS.cream[50], 0.75),
     marginTop: 2,
     lineHeight: 17,
   },
@@ -4695,9 +4848,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: withAlpha(COLORS.cardLight, 0.16),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -4706,7 +4859,7 @@ const styles = StyleSheet.create({
   personaSecondaryBtnText: {
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   personaFooterStrip: {
     flexDirection: 'row',
@@ -4714,11 +4867,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   personaFooterText: {
     fontSize: 11,
-    color: 'rgba(252, 251, 247, 0.8)',
+    color: withAlpha(COLORS.cream[50], 0.8),
     fontFamily: 'Inter_500Medium',
   },
   personaSmallActionBtn: {
@@ -4728,19 +4881,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
   },
   personaSmallActionText: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
 
   // Commercial metrics row
   personaMetricsRow: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: withAlpha(COLORS.black, 0.25),
     padding: 10,
     borderRadius: 12,
   },
@@ -4752,12 +4905,12 @@ const styles = StyleSheet.create({
   personaMetricValue: {
     fontSize: 16,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#34D399',
+    color: COLORS.teal[400],
   },
   personaMetricLabel: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
 
   // Cooperative Fast Intake CTA
@@ -4769,7 +4922,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#0A3D18',
+    shadowColor: COLORS.brandShadow,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -4778,13 +4931,13 @@ const styles = StyleSheet.create({
   fastIntakeHeroBtnTitle: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
     letterSpacing: 0.5,
   },
   fastIntakeHeroBtnSub: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(4, 28, 11, 0.85)',
+    color: withAlpha(COLORS.ink[900], 0.85),
     marginTop: 1,
   },
   tarePresetsRow: {
@@ -4793,22 +4946,22 @@ const styles = StyleSheet.create({
   },
   tarePresetChip: {
     flex: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.07),
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: withAlpha(COLORS.cardLight, 0.12),
   },
   tarePresetChipName: {
     fontSize: 10,
-    color: 'rgba(252, 251, 247, 0.75)',
+    color: withAlpha(COLORS.cream[50], 0.75),
     fontFamily: 'Inter_500Medium',
   },
   tarePresetChipWeight: {
     fontSize: 13,
-    color: '#38BDF8',
+    color: COLORS.sky[400],
     fontFamily: 'Inter_700Bold',
     marginTop: 2,
   },
@@ -4843,7 +4996,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
   },
   heroAvatarBorder: {
     width: 38,
@@ -4860,21 +5013,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroAvatarText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontFamily: 'Inter_800ExtraBold',
     fontSize: 14,
   },
   offlineIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fee2e2',
+    backgroundColor: COLORS.red[100],
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
     gap: 4,
   },
   offlineText: {
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -4892,7 +5045,7 @@ const styles = StyleSheet.create({
   cropLabel: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: 'rgba(255,255,255,0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
     letterSpacing: 1,
   },
   liveBadge: {
@@ -4913,17 +5066,17 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
     position: 'absolute',
   },
   liveInnerDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
   },
   liveText: {
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 12,
     fontFamily: 'InstrumentSerif_400Regular',
   },
@@ -4936,18 +5089,18 @@ const styles = StyleSheet.create({
   cropName: {
     fontSize: 26,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     letterSpacing: -0.5,
   },
   slideshowIndicator: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.18),
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     marginLeft: 4,
   },
   slideshowIndicatorText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -4963,17 +5116,17 @@ const styles = StyleSheet.create({
   timelineLeft: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255,255,255,0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
   },
   timelineRight: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
   },
   timelineProgressBg: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.2),
     overflow: 'hidden',
   },
   timelineProgressFill: {
@@ -4997,7 +5150,7 @@ const styles = StyleSheet.create({
     height: 56,
     paddingHorizontal: 14,
     gap: 10,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.07,
     shadowRadius: 10,
@@ -5127,21 +5280,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
   },
   trackProgressTrack: {
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.07),
     marginTop: 12,
     overflow: 'hidden',
   },
   trackProgressFill: {
     height: '100%',
     borderRadius: 2,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   trackRow: {
     flexDirection: 'row',
@@ -5221,7 +5374,7 @@ const styles = StyleSheet.create({
   trackExpandedBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
 
   // ── Crop Value Card Styles ─────────────────────────────────────────────────
@@ -5247,13 +5400,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     alignSelf: 'flex-start',
   },
   cropValueFieldText: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255,255,255,0.45)',
+    color: withAlpha(COLORS.cardLight, 0.45),
     letterSpacing: 0.2,
   },
   cropHealthBadge: {
@@ -5374,7 +5527,7 @@ const styles = StyleSheet.create({
   cropValueCtaText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
 
   // ── Daily Organizer Strip Styles ───────────────────────────────────────────
@@ -5466,7 +5619,7 @@ const styles = StyleSheet.create({
   organizerFooterText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
 
   // Quick Action List Styles
@@ -5510,7 +5663,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   tileBadgeText: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontSize: 8,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -5610,7 +5763,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   mobileMoneyText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -5739,7 +5892,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 18,
     gap: 12,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
     shadowRadius: 12,
@@ -5845,7 +5998,7 @@ const styles = StyleSheet.create({
   weeklyInsightSource: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
     marginTop: 8,
   },
   recCat: {
@@ -5871,7 +6024,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     minHeight: 210,
     position: 'relative',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
@@ -5882,7 +6035,7 @@ const styles = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 100,
-    backgroundColor: 'rgba(46, 111, 64,0.07)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.07),
     top: -70,
     right: -50,
   },
@@ -5891,7 +6044,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(46, 111, 64,0.05)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.05),
     bottom: -40,
     left: 10,
   },
@@ -5905,9 +6058,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(46, 111, 64,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.28)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.28),
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
@@ -5915,11 +6068,11 @@ const styles = StyleSheet.create({
   weeklyHeroAiBadgeText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.8,
   },
   weeklyHeroLivePill: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 20,
@@ -5927,20 +6080,20 @@ const styles = StyleSheet.create({
   weeklyHeroLiveText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: 1.2,
   },
   weeklyHeroTitle: {
     fontSize: 22,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     marginBottom: 8,
     lineHeight: 28,
   },
   weeklyHeroBody: {
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.72)',
+    color: withAlpha(COLORS.cardLight, 0.72),
     lineHeight: 20,
     marginBottom: 18,
   },
@@ -5952,16 +6105,16 @@ const styles = StyleSheet.create({
   weeklyHeroSource: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.35)',
+    color: withAlpha(COLORS.cardLight, 0.35),
     flex: 1,
   },
   weeklyHeroCtaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(46, 111, 64,0.18)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.18),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.32)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.32),
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 20,
@@ -5969,7 +6122,7 @@ const styles = StyleSheet.create({
   weeklyHeroCtaText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.4,
   },
   // ── Regular Rec Card Redesign ─────────────────────────────
@@ -5978,7 +6131,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
@@ -6053,7 +6206,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'flex-end',
     padding: 20,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 12,
@@ -6077,19 +6230,19 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   guideBadgeText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 0.5,
   },
   guideCardTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 20,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: -0.5,
   },
   guideCardDesc: {
-    color: 'rgba(252,251,247,0.8)',
+    color: withAlpha(COLORS.cream[50], 0.8),
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
     lineHeight: 16,
@@ -6107,7 +6260,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     padding: 24,
     gap: 16,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 20 },
     shadowOpacity: 0.3,
     shadowRadius: 24,
@@ -6169,7 +6322,7 @@ const styles = StyleSheet.create({
     height: 60,
     width: 200,
     borderBottomWidth: 4,
-    borderColor: '#8B5A2B',
+    borderColor: COLORS.amber[800],
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
@@ -6180,14 +6333,14 @@ const styles = StyleSheet.create({
     right: 20,
     bottom: 20,
     height: 2,
-    backgroundColor: '#3b82f6',
+    backgroundColor: COLORS.info,
     borderStyle: 'dashed',
     borderWidth: 1,
   },
   spacingIndicatorText: {
     position: 'absolute',
     bottom: 26,
-    color: '#3b82f6',
+    color: COLORS.info,
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -6205,7 +6358,7 @@ const styles = StyleSheet.create({
     height: 60,
     width: 200,
     borderBottomWidth: 4,
-    borderColor: '#8B5A2B',
+    borderColor: COLORS.amber[800],
     position: 'relative',
   },
   animatedSeedStatic: {
@@ -6225,12 +6378,12 @@ const styles = StyleSheet.create({
     right: 76,
     bottom: 14,
     height: 1,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
   },
   fertilizerOffsetText: {
     position: 'absolute',
     bottom: 20,
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -6323,7 +6476,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1.5,
     gap: 10,
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -6340,7 +6493,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   noCropWarningBadgeText: {
-    color: '#000',
+    color: COLORS.black,
     fontSize: 12,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.5,
@@ -6373,7 +6526,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#FCFBF7',
+    backgroundColor: COLORS.cream[50],
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -6381,7 +6534,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   showStepsBtnText: {
-    color: '#000',
+    color: COLORS.black,
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -6391,7 +6544,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
@@ -6450,9 +6603,9 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.cardLight,
     borderWidth: 2.5,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.18,
     shadowRadius: 3,

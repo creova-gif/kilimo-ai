@@ -7,6 +7,7 @@ import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { DEMO_LABELS } from '../lib/demo/demoData';
+import { COLORS } from '../constants/Theme';
 
 export function DemoBanner() {
   const isDemoMode = useKilimoStore((s) => s.isDemoMode);
@@ -40,7 +41,7 @@ export function DemoBanner() {
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: '#B45309',
+    backgroundColor: COLORS.warningText,
     paddingBottom: 6,
     paddingHorizontal: 12,
     flexDirection: 'row',
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   text: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -62,9 +63,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#FFFFFF',
+    borderColor: COLORS.cardLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  exitText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  exitText: { color: COLORS.cardLight, fontSize: 12, fontWeight: '700' },
 });

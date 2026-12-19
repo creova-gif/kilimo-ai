@@ -32,7 +32,7 @@ import {
   RefreshCw,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   aggregate15MinuteRollup,
@@ -318,7 +318,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
         styles.cardContainer,
         {
           backgroundColor: colors.card,
-          borderColor: isDark ? 'rgba(58, 141, 82, 0.25)' : '#D8EDD8',
+          borderColor: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.25) : COLORS.green[100],
         },
         style,
       ]}
@@ -328,7 +328,9 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
       {/* ─────────────────────────────────────────────────────────────────── */}
       <View style={styles.headerRow}>
         <View style={styles.headerLeft}>
-          <View style={[styles.headerIconBadge, { backgroundColor: colors.primary + '18' }]}>
+          <View
+            style={[styles.headerIconBadge, { backgroundColor: withAlpha(colors.primary, 0.094) }]}
+          >
             <Radio size={20} color={colors.primary} />
           </View>
           <View style={{ flex: 1 }}>
@@ -347,10 +349,16 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
         </View>
 
         <View
-          style={[styles.liveMeshBadge, { backgroundColor: '#22c55e1A', borderColor: '#22c55e40' }]}
+          style={[
+            styles.liveMeshBadge,
+            {
+              backgroundColor: withAlpha(COLORS.success, 0.102),
+              borderColor: withAlpha(COLORS.success, 0.251),
+            },
+          ]}
         >
-          <Activity size={12} color="#22c55e" style={{ marginRight: 4 }} />
-          <Text style={[styles.liveMeshBadgeText, { color: '#22c55e' }]}>
+          <Activity size={12} color={COLORS.success} style={{ marginRight: 4 }} />
+          <Text style={[styles.liveMeshBadgeText, { color: COLORS.success }]}>
             {activeLang === 'sw' ? 'Mtandao Uko Hewani' : 'ChirpStack v4'}
           </Text>
         </View>
@@ -374,12 +382,12 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
               styles.modelButton,
               sensorModel === 'DRAGINO_LSE01'
                 ? {
-                    backgroundColor: colors.primary + '18',
+                    backgroundColor: withAlpha(colors.primary, 0.094),
                     borderColor: colors.primary,
                     borderWidth: 1.5,
                   }
                 : {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F3F4F6',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.slate[100],
                     borderColor: colors.border,
                   },
             ]}
@@ -412,12 +420,12 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
               styles.modelButton,
               sensorModel === 'MILESIGHT_EM500'
                 ? {
-                    backgroundColor: colors.primary + '18',
+                    backgroundColor: withAlpha(colors.primary, 0.094),
                     borderColor: colors.primary,
                     borderWidth: 1.5,
                   }
                 : {
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F3F4F6',
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : COLORS.slate[100],
                     borderColor: colors.border,
                   },
             ]}
@@ -451,8 +459,8 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
         style={[
           styles.bandwidthBanner,
           {
-            backgroundColor: isDark ? 'rgba(58, 141, 82, 0.12)' : '#EAF3EC',
-            borderColor: isDark ? 'rgba(58, 141, 82, 0.3)' : '#D4E9CD',
+            backgroundColor: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.12) : COLORS.green[50],
+            borderColor: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.3) : COLORS.green[100],
           },
         ]}
       >
@@ -504,7 +512,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
               style={[
                 styles.bucketCard,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#F9FAFB',
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.slate[50],
                   borderColor: colors.border,
                 },
               ]}
@@ -516,7 +524,10 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                     {formatTimeBucket(rollup.timeBucketStart)}
                   </Text>
                   <View
-                    style={[styles.bucketSamplePill, { backgroundColor: colors.primary + '14' }]}
+                    style={[
+                      styles.bucketSamplePill,
+                      { backgroundColor: withAlpha(colors.primary, 0.078) },
+                    ]}
                   >
                     <Text style={[styles.bucketSamplePillText, { color: colors.primary }]}>
                       {activeLang === 'sw'
@@ -532,7 +543,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 {/* Moisture VWC */}
                 <View style={styles.metricCell}>
                   <View style={styles.metricLabelRow}>
-                    <Droplets size={14} color="#3b82f6" />
+                    <Droplets size={14} color={COLORS.info} />
                     <Text style={[styles.metricLabel, { color: colors.textMute }]}>
                       {activeLang === 'sw' ? 'Unyevu' : 'Moisture'}
                     </Text>
@@ -551,7 +562,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 {/* Soil Temperature */}
                 <View style={styles.metricCell}>
                   <View style={styles.metricLabelRow}>
-                    <Thermometer size={14} color="#f59e0b" />
+                    <Thermometer size={14} color={COLORS.amber[500]} />
                     <Text style={[styles.metricLabel, { color: colors.textMute }]}>
                       {activeLang === 'sw' ? 'Joto' : 'Temp'}
                     </Text>
@@ -576,7 +587,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 {/* Soil Salinity EC */}
                 <View style={styles.metricCell}>
                   <View style={styles.metricLabelRow}>
-                    <Zap size={14} color="#a855f7" />
+                    <Zap size={14} color={COLORS.violet[500]} />
                     <Text style={[styles.metricLabel, { color: colors.textMute }]}>EC</Text>
                   </View>
                   <Text
@@ -591,7 +602,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 {/* Battery Voltage */}
                 <View style={styles.metricCell}>
                   <View style={styles.metricLabelRow}>
-                    <Zap size={14} color="#22c55e" />
+                    <Zap size={14} color={COLORS.success} />
                     <Text style={[styles.metricLabel, { color: colors.textMute }]}>
                       {activeLang === 'sw' ? 'Betri' : 'Bat'}
                     </Text>
@@ -639,8 +650,8 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 style={[
                   styles.alertCard,
                   {
-                    backgroundColor: alertColor + '12',
-                    borderColor: alertColor + '40',
+                    backgroundColor: withAlpha(alertColor, 0.071),
+                    borderColor: withAlpha(alertColor, 0.251),
                   },
                 ]}
               >
@@ -684,7 +695,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                   {activeLang === 'sw' ? alert.messageSw : alert.messageEn}
                 </Text>
 
-                <View style={[styles.actionRow, { borderTopColor: alertColor + '20' }]}>
+                <View style={[styles.actionRow, { borderTopColor: withAlpha(alertColor, 0.125) }]}>
                   <ShieldCheck
                     size={14}
                     color={alertColor}
@@ -703,8 +714,8 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
             style={[
               styles.optimalCard,
               {
-                backgroundColor: isDark ? 'rgba(34, 197, 94, 0.10)' : '#EAF3EC',
-                borderColor: isDark ? 'rgba(34, 197, 94, 0.3)' : '#A9CFA8',
+                backgroundColor: isDark ? withAlpha(COLORS.success, 0.1) : COLORS.green[50],
+                borderColor: isDark ? withAlpha(COLORS.success, 0.3) : COLORS.green[200],
               },
             ]}
           >
@@ -759,7 +770,9 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
                 selectedScenario === sc.key
                   ? { backgroundColor: colors.primary, borderColor: colors.primary }
                   : {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#F3F4F6',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : COLORS.slate[100],
                       borderColor: colors.border,
                     },
               ]}
@@ -767,7 +780,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
               <Text
                 style={[
                   styles.scenarioChipText,
-                  { color: selectedScenario === sc.key ? '#FFFFFF' : colors.text },
+                  { color: selectedScenario === sc.key ? COLORS.cardLight : colors.text },
                 ]}
               >
                 {activeLang === 'sw' ? sc.labelSw : sc.labelEn}
@@ -784,7 +797,7 @@ export const IotTelemetryRollupCard: React.FC<IotTelemetryRollupCardProps> = ({
           onPress={handleSimulateUplink}
           style={[styles.simulateButton, { backgroundColor: colors.primary }]}
         >
-          <RefreshCw size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+          <RefreshCw size={18} color={COLORS.cardLight} style={{ marginRight: 8 }} />
           <Text style={styles.simulateButtonText}>
             {activeLang === 'sw'
               ? 'Iga Mawimbi ya LoRaWAN / Simulate Sensor Uplink'
@@ -917,7 +930,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   lowDataPillText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
     textTransform: 'uppercase',
@@ -1032,7 +1045,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   severityBadgeText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
     textTransform: 'uppercase',
@@ -1105,7 +1118,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   simulateButtonText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
   },

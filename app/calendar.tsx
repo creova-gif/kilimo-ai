@@ -53,7 +53,7 @@ import {
   RefreshCw as _RefreshCw,
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useTasks, Task, TaskPriority, TaskCategory } from '../hooks/useTasks';
 import { chat, aiConfigured } from '../lib/ai';
@@ -93,10 +93,10 @@ const DAYS_SW = ['J', 'A', 'J', 'A', 'A', 'I', 'J'];
 const DAYS_EN = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 const PRIORITY_COLOR: Record<string, string> = {
-  critical: '#ef4444',
-  high: '#f59e0b',
-  medium: '#2E6F40',
-  low: '#94a3b8',
+  critical: COLORS.red[500],
+  high: COLORS.amber[500],
+  medium: COLORS.brandPrimary,
+  low: COLORS.slate[400],
 };
 const PRIORITY_LABEL_SW: Record<string, string> = {
   critical: 'DHARURA',
@@ -271,8 +271,8 @@ const CompletionBurst = ({ onDone }: { onDone: () => void }) => {
         style,
       ]}
     >
-      <View style={{ backgroundColor: '#2E6F40', borderRadius: 20, padding: 10 }}>
-        <Check size={20} color="#000" strokeWidth={3} />
+      <View style={{ backgroundColor: COLORS.brandPrimary, borderRadius: 20, padding: 10 }}>
+        <Check size={20} color={COLORS.black} strokeWidth={3} />
       </View>
     </Animated.View>
   );
@@ -571,13 +571,13 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         style={[
           styles.gridCard,
           {
-            backgroundColor: isDark ? 'rgba(6,14,8,0.98)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.bgDark, 0.98) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
           },
         ]}
       >
         <LinearGradient
-          colors={[colors.primary + '12', 'transparent']}
+          colors={[withAlpha(colors.primary, 0.071), 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -595,7 +595,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             <ChevronLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={{ alignItems: 'center' }}>
-            <Text style={[styles.monthTitle, { color: isDark ? '#fff' : colors.text }]}>
+            <Text style={[styles.monthTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
               {months[curMonth]}
             </Text>
             <Text style={[styles.yearLabel, { color: colors.textMute }]}>{curYear}</Text>
@@ -649,13 +649,13 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                     styles.cellNum,
                     {
                       color: isSel
-                        ? '#000'
+                        ? COLORS.black
                         : isToday
                           ? colors.primary
                           : isPast
-                            ? colors.textMute + '60'
+                            ? withAlpha(colors.textMute, 0.376)
                             : isDark
-                              ? '#fff'
+                              ? COLORS.cardLight
                               : colors.text,
                     },
                     isSel && { fontFamily: 'Inter_700Bold' },
@@ -709,13 +709,18 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               styles.filterPill,
               filter === f.id && { backgroundColor: colors.primary, borderColor: colors.primary },
               filter !== f.id && {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-                borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.05)
+                  : withAlpha(COLORS.black, 0.04),
+                borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
               },
             ]}
           >
             <Text
-              style={[styles.filterText, { color: filter === f.id ? '#000' : colors.textMute }]}
+              style={[
+                styles.filterText,
+                { color: filter === f.id ? COLORS.black : colors.textMute },
+              ]}
             >
               {language === 'sw' ? f.sw : f.en}
             </Text>
@@ -736,7 +741,9 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         {/* Day header */}
         <View style={styles.dayHeader}>
           <View>
-            <Text style={[styles.dayHeaderTitle, { color: isDark ? '#fff' : colors.text }]}>
+            <Text
+              style={[styles.dayHeaderTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+            >
               {dateLabel}
             </Text>
             <Text style={[styles.dayHeaderSub, { color: colors.textMute }]}>
@@ -749,7 +756,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => openAdd()}
             style={[
               styles.addDayBtn,
-              { backgroundColor: colors.primary + '1F', borderColor: colors.primary + '40' },
+              {
+                backgroundColor: withAlpha(colors.primary, 0.122),
+                borderColor: withAlpha(colors.primary, 0.251),
+              },
             ]}
           >
             <Plus size={14} color={colors.primary} />
@@ -760,7 +770,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         {/* Task rows */}
         {dayTasks.length === 0 ? (
           <Animated.View entering={FadeIn} style={styles.emptyDay}>
-            <Calendar size={28} color={colors.textMute + '60'} />
+            <Calendar size={28} color={withAlpha(colors.textMute, 0.376)} />
             <Text style={[styles.emptyDayText, { color: colors.textMute }]}>
               {language === 'sw' ? 'Hakuna kazi kwa tarehe hii' : 'No tasks for this date'}
             </Text>
@@ -768,7 +778,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               onPress={() => openAdd()}
               style={[styles.emptyDayBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={13} color="#000" />
+              <Plus size={13} color={COLORS.black} />
               <Text style={styles.emptyDayBtnText}>
                 {language === 'sw' ? 'Ongeza Kazi' : 'Add a Task'}
               </Text>
@@ -792,15 +802,15 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                       {
                         backgroundColor: isDark
                           ? isDone
-                            ? 'rgba(255,255,255,0.02)'
-                            : 'rgba(255,255,255,0.04)'
+                            ? withAlpha(COLORS.cardLight, 0.02)
+                            : withAlpha(COLORS.cardLight, 0.04)
                           : isDone
-                            ? 'rgba(0,0,0,0.02)'
+                            ? withAlpha(COLORS.black, 0.02)
                             : colors.card,
                         borderColor: isDone
                           ? 'transparent'
                           : isDark
-                            ? 'rgba(255,255,255,0.07)'
+                            ? withAlpha(COLORS.cardLight, 0.07)
                             : colors.border,
                         opacity: isDone ? 0.55 : 1,
                       },
@@ -809,7 +819,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                     {isCompleting && <CompletionBurst onDone={() => {}} />}
 
                     {/* Left: icon */}
-                    <View style={[styles.taskIcon, { backgroundColor: pc + '18' }]}>
+                    <View style={[styles.taskIcon, { backgroundColor: withAlpha(pc, 0.094) }]}>
                       <CatIcon cat={task.category} size={15} color={pc} />
                     </View>
 
@@ -819,7 +829,11 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                         style={[
                           styles.taskTitle,
                           {
-                            color: isDone ? colors.textMute : isDark ? '#fff' : colors.text,
+                            color: isDone
+                              ? colors.textMute
+                              : isDark
+                                ? COLORS.cardLight
+                                : colors.text,
                             textDecorationLine: isDone ? 'line-through' : 'none',
                           },
                         ]}
@@ -833,7 +847,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                         <View
                           style={[
                             styles.priBadge,
-                            { backgroundColor: pc + '18', borderColor: pc + '35' },
+                            {
+                              backgroundColor: withAlpha(pc, 0.094),
+                              borderColor: withAlpha(pc, 0.208),
+                            },
                           ]}
                         >
                           <Text style={[styles.priBadgeText, { color: pc }]}>
@@ -858,8 +875,8 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                           style={[
                             styles.completeBtn,
                             {
-                              backgroundColor: colors.primary + '1F',
-                              borderColor: colors.primary + '40',
+                              backgroundColor: withAlpha(colors.primary, 0.122),
+                              borderColor: withAlpha(colors.primary, 0.251),
                             },
                           ]}
                         >
@@ -874,12 +891,12 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                         style={[
                           styles.deleteBtn,
                           {
-                            backgroundColor: 'rgba(239,68,68,0.08)',
-                            borderColor: 'rgba(239,68,68,0.2)',
+                            backgroundColor: withAlpha(COLORS.red[500], 0.08),
+                            borderColor: withAlpha(COLORS.red[500], 0.2),
                           },
                         ]}
                       >
-                        <Trash2 size={11} color="#ef4444" />
+                        <Trash2 size={11} color={COLORS.red[500]} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -908,13 +925,13 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             style={[
               styles.modalSheet,
               {
-                backgroundColor: isDark ? '#0a130b' : colors.card,
-                borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                backgroundColor: isDark ? COLORS.ink[900] : colors.card,
+                borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
               },
             ]}
           >
             <LinearGradient
-              colors={[colors.primary + '14', 'transparent']}
+              colors={[withAlpha(colors.primary, 0.078), 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -924,7 +941,9 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             {/* Modal header */}
             <View style={styles.modalHeader}>
               <View>
-                <Text style={[styles.modalTitle, { color: isDark ? '#fff' : colors.text }]}>
+                <Text
+                  style={[styles.modalTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+                >
                   {language === 'sw' ? 'Ongeza Kazi' : 'Add Task'}
                 </Text>
                 <Text style={[styles.modalSub, { color: colors.textMute }]}>
@@ -937,7 +956,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 onPress={() => setShowAdd(false)}
                 style={[
                   styles.closeBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border },
+                  { borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border },
                 ]}
               >
                 <X size={18} color={colors.text} />
@@ -949,13 +968,13 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               style={[
                 styles.inputWrap,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.background,
-                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border,
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.05) : colors.background,
+                  borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
                 },
               ]}
             >
               <TextInput
-                style={[styles.taskInput, { color: isDark ? '#fff' : colors.text }]}
+                style={[styles.taskInput, { color: isDark ? COLORS.cardLight : colors.text }]}
                 placeholder={language === 'sw' ? 'Jina la kazi...' : 'Task title...'}
                 placeholderTextColor={colors.textMute}
                 value={newTitle}
@@ -987,7 +1006,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                   <Text
                     style={[
                       styles.priBtnText,
-                      { color: newPriority === p ? '#000' : PRIORITY_COLOR[p] },
+                      { color: newPriority === p ? COLORS.black : PRIORITY_COLOR[p] },
                     ]}
                   >
                     {language === 'sw' ? PRIORITY_LABEL_SW[p] : PRIORITY_LABEL_EN[p]}
@@ -1017,12 +1036,12 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                       styles.catBtn,
                       {
                         backgroundColor:
-                          newCategory === c.id ? colors.primary + '26' : 'transparent',
+                          newCategory === c.id ? withAlpha(colors.primary, 0.149) : 'transparent',
                         borderColor:
                           newCategory === c.id
                             ? colors.primary
                             : isDark
-                              ? 'rgba(255,255,255,0.1)'
+                              ? withAlpha(COLORS.cardLight, 0.1)
                               : colors.border,
                       },
                     ]}
@@ -1053,7 +1072,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               }}
               style={[
                 styles.aiHint,
-                { backgroundColor: colors.primary + '12', borderColor: colors.primary + '33' },
+                {
+                  backgroundColor: withAlpha(colors.primary, 0.071),
+                  borderColor: withAlpha(colors.primary, 0.2),
+                },
               ]}
             >
               <BrainCircuit size={13} color={colors.primary} />
@@ -1070,7 +1092,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 onPress={() => setShowAdd(false)}
                 style={[
                   styles.cancelBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border },
+                  { borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border },
                 ]}
               >
                 <Text style={[styles.cancelBtnText, { color: colors.textMute }]}>
@@ -1082,14 +1104,18 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 disabled={!newTitle.trim() || saving}
                 style={[
                   styles.saveBtn,
-                  { backgroundColor: newTitle.trim() ? colors.primary : colors.textMute + '40' },
+                  {
+                    backgroundColor: newTitle.trim()
+                      ? colors.primary
+                      : withAlpha(colors.textMute, 0.251),
+                  },
                 ]}
               >
                 {saving ? (
-                  <ActivityIndicator size="small" color="#000" />
+                  <ActivityIndicator size="small" color={COLORS.black} />
                 ) : (
                   <>
-                    <Check size={14} color="#000" strokeWidth={3} />
+                    <Check size={14} color={COLORS.black} strokeWidth={3} />
                     <Text style={styles.saveBtnText}>{language === 'sw' ? 'Hifadhi' : 'Save'}</Text>
                   </>
                 )}
@@ -1132,13 +1158,17 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             style={[
               styles.aiSheet,
               {
-                backgroundColor: isDark ? '#08110a' : colors.card,
-                borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                backgroundColor: isDark ? COLORS.ink[900] : colors.card,
+                borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
               },
             ]}
           >
             <LinearGradient
-              colors={[colors.primary + '1A', colors.primary + '08', 'transparent']}
+              colors={[
+                withAlpha(colors.primary, 0.102),
+                withAlpha(colors.primary, 0.031),
+                'transparent',
+              ]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -1152,7 +1182,9 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                   <BrainCircuit size={18} color={colors.primary} />
                 </View>
                 <View>
-                  <Text style={[styles.aiTitle, { color: isDark ? '#fff' : colors.text }]}>
+                  <Text
+                    style={[styles.aiTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
+                  >
                     Sankofa AI
                   </Text>
                   <Text style={[styles.aiSub, { color: colors.textMute }]}>
@@ -1162,7 +1194,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 <View
                   style={[
                     styles.aiLiveDot,
-                    { backgroundColor: colors.primary + '26', borderColor: colors.primary + '4D' },
+                    {
+                      backgroundColor: withAlpha(colors.primary, 0.149),
+                      borderColor: withAlpha(colors.primary, 0.302),
+                    },
                   ]}
                 >
                   <View
@@ -1182,7 +1217,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 onPress={() => setShowAI(false)}
                 style={[
                   styles.closeBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border },
+                  { borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border },
                 ]}
               >
                 <X size={18} color={colors.text} />
@@ -1202,8 +1237,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                   style={[
                     styles.quickPill,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-                      borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border,
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.05)
+                        : withAlpha(COLORS.black, 0.04),
+                      borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
                     },
                   ]}
                 >
@@ -1233,8 +1270,8 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                             styles.chatAI,
                             {
                               backgroundColor: isDark
-                                ? 'rgba(255,255,255,0.06)'
-                                : 'rgba(0,0,0,0.05)',
+                                ? withAlpha(COLORS.cardLight, 0.06)
+                                : withAlpha(COLORS.black, 0.05),
                             },
                           ],
                     ]}
@@ -1242,7 +1279,14 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                     <Text
                       style={[
                         styles.chatText,
-                        { color: msg.role === 'user' ? '#000' : isDark ? '#fff' : colors.text },
+                        {
+                          color:
+                            msg.role === 'user'
+                              ? COLORS.black
+                              : isDark
+                                ? COLORS.cardLight
+                                : colors.text,
+                        },
                       ]}
                     >
                       {msg.text}
@@ -1255,7 +1299,11 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                   style={[
                     styles.chatAI,
                     styles.chatBubble,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.06)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
                   ]}
                 >
                   <ActivityIndicator size="small" color={colors.primary} />
@@ -1268,13 +1316,13 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               style={[
                 styles.aiInputRow,
                 {
-                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border,
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : colors.background,
+                  borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : colors.background,
                 },
               ]}
             >
               <TextInput
-                style={[styles.aiInput, { color: isDark ? '#fff' : colors.text }]}
+                style={[styles.aiInput, { color: isDark ? COLORS.cardLight : colors.text }]}
                 placeholder={language === 'sw' ? 'Uliza au ongeza kazi...' : 'Ask or add a task...'}
                 placeholderTextColor={colors.textMute}
                 value={aiInput}
@@ -1293,7 +1341,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 {aiLoading ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Send size={16} color={aiInput.trim() ? '#000' : colors.textMute} />
+                  <Send size={16} color={aiInput.trim() ? COLORS.black : colors.textMute} />
                 )}
               </TouchableOpacity>
             </View>
@@ -1316,10 +1364,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => router.back()}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <ChevronLeft size={24} color={isDark ? '#fff' : colors.text} />
+            <ChevronLeft size={24} color={isDark ? COLORS.cardLight : colors.text} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.headerTitle, { color: isDark ? '#fff' : colors.text }]}>
+            <Text style={[styles.headerTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
               {language === 'sw' ? 'Kalenda ya Shamba' : 'Farm Calendar'}
             </Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
@@ -1330,7 +1378,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => setShowAI(true)}
             style={[
               styles.aiHeaderBtn,
-              { backgroundColor: colors.primary + '1F', borderColor: colors.primary + '40' },
+              {
+                backgroundColor: withAlpha(colors.primary, 0.122),
+                borderColor: withAlpha(colors.primary, 0.251),
+              },
             ]}
           >
             <BrainCircuit size={16} color={colors.primary} />
@@ -1340,7 +1391,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => openAdd()}
             style={[styles.addHeaderBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={16} color="#000" strokeWidth={2.5} />
+            <Plus size={16} color={COLORS.black} strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
@@ -1360,7 +1411,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         style={[styles.fab, { backgroundColor: colors.primary }]}
         activeOpacity={0.85}
       >
-        <Plus size={24} color="#000" strokeWidth={2.5} />
+        <Plus size={24} color={COLORS.black} strokeWidth={2.5} />
       </TouchableOpacity>
 
       {/* Modals */}
@@ -1392,7 +1443,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  aiHeaderBtnText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: '#2E6F40' },
+  aiHeaderBtnText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.brandPrimary },
   addHeaderBtn: {
     width: 34,
     height: 34,
@@ -1429,8 +1480,8 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     borderRadius: 10,
   },
-  cellSelected: { backgroundColor: '#2E6F40' },
-  cellToday: { borderWidth: 1.5, borderColor: '#2E6F40', borderRadius: 10 },
+  cellSelected: { backgroundColor: COLORS.brandPrimary },
+  cellToday: { borderWidth: 1.5, borderColor: COLORS.brandPrimary, borderRadius: 10 },
   cellNum: { fontSize: 13, fontFamily: 'InstrumentSerif_400Regular' },
   dotRow: { flexDirection: 'row', gap: 2, marginTop: 2 },
   taskDot: { width: 4, height: 4, borderRadius: 2 },
@@ -1452,7 +1503,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  addDayBtnText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: '#2E6F40' },
+  addDayBtnText: { fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.brandPrimary },
 
   emptyDay: { alignItems: 'center', paddingTop: 32, gap: 10 },
   emptyDayText: { fontSize: 13, fontFamily: 'Inter_500Medium', textAlign: 'center' },
@@ -1465,7 +1516,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
   },
-  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#000' },
+  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.black },
 
   taskRow: {
     flexDirection: 'row',
@@ -1514,7 +1565,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 12,
@@ -1598,7 +1649,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 14,
   },
-  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: '#000' },
+  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
 
   // ── AI panel ──────────────────────────────────────────────────────────────
   aiOverlay: { flex: 1, justifyContent: 'flex-end' },
@@ -1624,9 +1675,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(46, 111, 64,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   aiTitle: { fontSize: 15, fontFamily: 'InstrumentSerif_400Regular' },
   aiSub: { fontSize: 10, fontFamily: 'Inter_500Medium' },

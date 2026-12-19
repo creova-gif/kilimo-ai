@@ -13,7 +13,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Cloud, CloudOff } from 'lucide-react-native';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore, type SyncQueueItem } from '../../store/useKilimoStore';
 
 interface SyncBadgeProps {
@@ -28,14 +28,14 @@ export default function SyncBadge({ types, onPress }: SyncBadgeProps) {
   const count = types ? queue.filter((i) => types.includes(i.type)).length : queue.length;
 
   const pending = count > 0;
-  const fg = pending ? '#B45309' : (colors.success ?? '#166534');
+  const fg = pending ? COLORS.warningText : (colors.success ?? COLORS.brandPrimaryDim);
   const bg = pending
     ? isDark
-      ? 'rgba(217,164,65,0.14)'
-      : 'rgba(217,164,65,0.10)'
+      ? withAlpha(COLORS.accentGold, 0.14)
+      : withAlpha(COLORS.accentGold, 0.1)
     : isDark
-      ? 'rgba(34,197,94,0.12)'
-      : 'rgba(34,197,94,0.10)';
+      ? withAlpha(COLORS.success, 0.12)
+      : withAlpha(COLORS.success, 0.1);
   const Icon = pending ? CloudOff : Cloud;
 
   const content = (

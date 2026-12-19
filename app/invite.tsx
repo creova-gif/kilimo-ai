@@ -21,7 +21,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { TicketCheck } from 'lucide-react-native';
 import PageScaffold from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { invokeAuthedFunction } from '../lib/supabase';
 import { hydrateEnterpriseOrgs } from '../lib/enterprise/orgHydration';
@@ -154,7 +154,7 @@ export default function InviteScreen() {
           autoCorrect={false}
           maxLength={12}
           style={{
-            backgroundColor: isDark ? '#1a1f1a' : '#f4f6f4',
+            backgroundColor: isDark ? COLORS.ink[700] : COLORS.slate[100],
             borderRadius: 14,
             borderWidth: 1,
             borderColor: colors.border,
@@ -173,7 +173,7 @@ export default function InviteScreen() {
             style={{
               fontFamily: 'Inter_500Medium',
               fontSize: 12,
-              color: '#ef4444',
+              color: COLORS.red[500],
               textAlign: 'center',
             }}
           >
@@ -195,9 +195,9 @@ export default function InviteScreen() {
           accessibilityLabel={sw ? 'Kamilisha mwaliko' : 'Redeem invite'}
         >
           {busy ? (
-            <ActivityIndicator color="#080A08" />
+            <ActivityIndicator color={COLORS.bgDark} />
           ) : (
-            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 15, color: '#080A08' }}>
+            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 15, color: COLORS.bgDark }}>
               {sw ? 'Kamilisha Mwaliko' : 'Redeem Invite'}
             </Text>
           )}

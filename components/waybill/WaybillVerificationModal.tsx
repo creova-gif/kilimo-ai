@@ -37,7 +37,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   verifyWaybillPayload,
@@ -204,7 +204,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Lock size={14} color="#22d15a" />
+                <Lock size={14} color={COLORS.brandPrimary} />
                 <Text style={styles.microHeaderTitle}>
                   {sw ? 'UKAGUZI WA WAYBILL YA KIDIITALI' : 'DIGITAL WAYBILL VERIFICATION'}
                 </Text>
@@ -220,7 +220,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Funga' : 'Close'}
             >
-              <X size={20} color="#080A08" />
+              <X size={20} color={COLORS.bgDark} />
             </TouchableOpacity>
           </View>
 
@@ -231,7 +231,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             {/* Cryptographic Verification Banner */}
             {verifying ? (
               <View style={styles.statusBannerLoading}>
-                <ActivityIndicator size="small" color="#22d15a" />
+                <ActivityIndicator size="small" color={COLORS.brandPrimary} />
                 <Text style={styles.statusLoadingText}>
                   {sw
                     ? 'Inathibitisha sahihi ya Ed25519 nje ya mtandao...'
@@ -241,7 +241,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             ) : result?.valid ? (
               <View testID="waybill-verified-badge" style={styles.statusBannerVerified}>
                 <View style={styles.statusIconCircle}>
-                  <ShieldCheck size={20} color="#041C0B" />
+                  <ShieldCheck size={20} color={COLORS.ink[900]} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.statusBannerTitle}>
@@ -256,7 +256,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               </View>
             ) : (
               <View testID="waybill-invalid-badge" style={styles.statusBannerInvalid}>
-                <AlertTriangle size={20} color="#ef4444" />
+                <AlertTriangle size={20} color={COLORS.red[500]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.statusInvalidTitle}>
                     {sw ? 'ONYO: SAHIHI IMEBADILISHWA AU IMESHINDWA' : 'VERIFICATION FAILED'}
@@ -299,7 +299,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             {/* Produce & Cherries / Parchment Breakdown */}
             <View style={styles.sectionBox}>
               <View style={styles.sectionTitleRow}>
-                <Scale size={16} color="#22d15a" />
+                <Scale size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'UZITO & UWIANO WA MAZAO' : 'NET WEIGHT & PRODUCE YIELD'}
                 </Text>
@@ -331,7 +331,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
                   <Text style={styles.conversionStepValue}>{cherryKg.toLocaleString()} kg</Text>
                 </View>
 
-                <ArrowRight size={18} color="#22d15a" />
+                <ArrowRight size={18} color={COLORS.brandPrimary} />
 
                 <View style={styles.conversionStep}>
                   <Text style={styles.conversionStepLabel}>
@@ -345,7 +345,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             {/* Advance Payment Status (Malipo ya Awali) */}
             <View style={styles.sectionBox}>
               <View style={styles.sectionTitleRow}>
-                <DollarSign size={16} color="#22d15a" />
+                <DollarSign size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'MALIPO YA AWALI (ADVANCE DISBURSEMENT)' : 'ADVANCE PAYMENT STATUS'}
                 </Text>
@@ -379,10 +379,10 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
                     size={12}
                     color={
                       advancePaymentStatus === 'disbursed'
-                        ? '#041C0B'
+                        ? COLORS.ink[900]
                         : advancePaymentStatus === 'pending'
-                          ? '#92400E'
-                          : '#1E40AF'
+                          ? COLORS.amber[800]
+                          : COLORS.indigo[800]
                     }
                   />
                   <Text
@@ -414,7 +414,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
             {/* Logistics & Transit Route */}
             <View style={styles.logisticsCard}>
               <View style={styles.logisticsRow}>
-                <Truck size={16} color="#9CA3AF" />
+                <Truck size={16} color={COLORS.slate[400]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.logisticsLabel}>
                     {sw ? 'Gari & Dereva' : 'Truck & Driver'}
@@ -426,7 +426,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               </View>
               <View style={styles.divider} />
               <View style={styles.logisticsRow}>
-                <Layers size={16} color="#9CA3AF" />
+                <Layers size={16} color={COLORS.slate[400]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.logisticsLabel}>
                     {sw ? 'Kituo cha Kutoka ➔ Mwisho' : 'Origin ➔ Destination'}
@@ -449,7 +449,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Shiriki Risiti' : 'Share Receipt'}
             >
-              <Share2 size={16} color="#080A08" />
+              <Share2 size={16} color={COLORS.bgDark} />
               <Text style={styles.shareBtnText}>{sw ? 'Shiriki' : 'Share'}</Text>
             </TouchableOpacity>
 
@@ -472,18 +472,18 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: withAlpha(COLORS.black, 0.85),
     justifyContent: 'flex-end',
   },
   modalCard: {
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: Platform.OS === 'ios' ? 36 : 24,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: -6 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
@@ -495,18 +495,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: COLORS.slate[200],
   },
   microHeaderTitle: {
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#059669',
+    color: COLORS.teal[600],
     letterSpacing: 0.8,
   },
   waybillIdTitle: {
     fontSize: 20,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#080A08',
+    color: COLORS.bgDark,
     marginTop: 2,
   },
   closeBtn: {
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 24,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.slate[100],
   },
   scrollBody: {
     paddingVertical: 16,
@@ -527,12 +527,12 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: 14,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.slate[100],
   },
   statusLoadingText: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: '#4B5563',
+    color: COLORS.slate[600],
   },
   statusBannerVerified: {
     flexDirection: 'row',
@@ -540,28 +540,28 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1.5,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   statusIconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusBannerTitle: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
     letterSpacing: 0.5,
   },
   statusBannerSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: '#064E3B',
+    color: COLORS.green[700],
     marginTop: 2,
     lineHeight: 15,
   },
@@ -571,27 +571,27 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: COLORS.red[100],
     borderWidth: 1.5,
-    borderColor: '#EF4444',
+    borderColor: COLORS.red[500],
   },
   statusInvalidTitle: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#991B1B',
+    color: COLORS.red[800],
   },
   statusInvalidSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: '#7F1D1D',
+    color: COLORS.red[900],
     marginTop: 2,
   },
   infoCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: COLORS.slate[50],
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.slate[200],
   },
   infoRow: {
     flexDirection: 'row',
@@ -602,29 +602,29 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   checksumValue: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#059669',
+    color: COLORS.teal[600],
   },
   infoMonoValue: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#111827',
+    color: COLORS.slate[900],
   },
   divider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: COLORS.slate[200],
     marginVertical: 8,
   },
   sectionBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.slate[200],
     gap: 10,
   },
   sectionTitleRow: {
@@ -635,42 +635,42 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#059669',
+    color: COLORS.teal[600],
     letterSpacing: 0.8,
   },
   weightHeroBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: COLORS.teal[50],
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
   },
   weightHeroLabel: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#065F46',
+    color: COLORS.teal[800],
   },
   weightHeroValue: {
     fontSize: 26,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   weightHeroUnit: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: '#047857',
+    color: COLORS.teal[700],
   },
   bagsChip: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,
   },
   bagsChipText: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -678,11 +678,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: COLORS.slate[50],
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.slate[200],
   },
   conversionStep: {
     alignItems: 'center',
@@ -691,12 +691,12 @@ const styles = StyleSheet.create({
   conversionStepLabel: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   conversionStepValue: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#111827',
+    color: COLORS.slate[900],
     marginTop: 2,
   },
   advanceSummaryRow: {
@@ -708,12 +708,12 @@ const styles = StyleSheet.create({
   advanceRateLabel: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   advanceAmountValue: {
     fontSize: 22,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#080A08',
+    color: COLORS.bgDark,
     marginTop: 1,
   },
   statusPill: {
@@ -725,37 +725,37 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   statusPillDisbursed: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   statusPillPending: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.amber[100],
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: COLORS.amber[500],
   },
   statusPillProcessing: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: COLORS.indigo[100],
     borderWidth: 1,
-    borderColor: '#3B82F6',
+    borderColor: COLORS.info,
   },
   statusPillText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
   },
   statusPillTextDisbursed: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   statusPillTextPending: {
-    color: '#92400E',
+    color: COLORS.amber[800],
   },
   statusPillTextProcessing: {
-    color: '#1E40AF',
+    color: COLORS.indigo[800],
   },
   logisticsCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: COLORS.slate[50],
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.slate[200],
   },
   logisticsRow: {
     flexDirection: 'row',
@@ -766,12 +766,12 @@ const styles = StyleSheet.create({
   logisticsLabel: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   logisticsValue: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#111827',
+    color: COLORS.slate[900],
     marginTop: 1,
   },
   bottomActionsRow: {
@@ -779,13 +779,13 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: COLORS.slate[200],
   },
   shareBtn: {
     minHeight: 48,
     flex: 1,
     borderRadius: 14,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.slate[100],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -794,19 +794,19 @@ const styles = StyleSheet.create({
   shareBtnText: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#111827',
+    color: COLORS.slate[900],
   },
   doneBtn: {
     minHeight: 48,
     flex: 2,
     borderRadius: 14,
-    backgroundColor: '#041C0B',
+    backgroundColor: COLORS.ink[900],
     alignItems: 'center',
     justifyContent: 'center',
   },
   doneBtnText: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
 });

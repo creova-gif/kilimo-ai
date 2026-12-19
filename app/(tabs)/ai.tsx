@@ -44,7 +44,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView as _BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import Animated, {
   FadeIn as _FadeIn,
   FadeOut,
@@ -499,18 +499,22 @@ export default function SankofaScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={styles.iconBtn}
           >
-            <ChevronLeft size={22} color="rgba(255,255,255,0.8)" />
+            <ChevronLeft size={22} color={withAlpha(COLORS.cardLight, 0.8)} />
           </TouchableOpacity>
 
           <View style={styles.headerCenter}>
             <View style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-              <LinearGradient colors={['#112519', '#060e08']} style={styles.aiAvatar}>
+              <LinearGradient colors={[COLORS.ink[700], COLORS.bgDark]} style={styles.aiAvatar}>
                 <BrainCircuit size={19} color={colors.primary} />
               </LinearGradient>
               <View
                 style={[
                   styles.avatarRing,
-                  { borderColor: isOffline ? 'rgba(239,68,68,0.55)' : colors.primary + '80' },
+                  {
+                    borderColor: isOffline
+                      ? withAlpha(COLORS.red[500], 0.55)
+                      : withAlpha(colors.primary, 0.502),
+                  },
                 ]}
               />
             </View>
@@ -527,9 +531,9 @@ export default function SankofaScreen() {
                     styles.statusDot,
                     {
                       backgroundColor: isOffline
-                        ? '#ef4444'
+                        ? COLORS.red[500]
                         : !aiConfigured()
-                          ? '#f59e0b'
+                          ? COLORS.amber[500]
                           : colors.primary,
                     },
                   ]}
@@ -555,9 +559,9 @@ export default function SankofaScreen() {
             style={styles.iconBtn}
           >
             {isOffline ? (
-              <CloudOff size={20} color="#ef4444" />
+              <CloudOff size={20} color={COLORS.red[500]} />
             ) : (
-              <MoreVertical size={20} color="rgba(255,255,255,0.4)" />
+              <MoreVertical size={20} color={withAlpha(COLORS.cardLight, 0.4)} />
             )}
           </TouchableOpacity>
         </Animated.View>
@@ -661,19 +665,22 @@ export default function SankofaScreen() {
                 <LinearGradient
                   colors={
                     voiceState === 'LISTENING'
-                      ? [colors.primary, '#3A8D52']
+                      ? [colors.primary, COLORS.brandPrimaryBright]
                       : voiceState === 'PROCESSING'
-                        ? ['rgba(139,92,246,0.4)', 'rgba(139,92,246,0.1)']
-                        : [colors.primary + '33', colors.primary + '0D']
+                        ? [withAlpha(COLORS.violet[500], 0.4), withAlpha(COLORS.violet[500], 0.1)]
+                        : [withAlpha(colors.primary, 0.2), withAlpha(colors.primary, 0.051)]
                   }
                   style={styles.voiceOrbCore}
                 >
                   {voiceState === 'PROCESSING' ? (
-                    <BrainCircuit size={44} color="#a78bfa" />
+                    <BrainCircuit size={44} color={COLORS.violet[400]} />
                   ) : voiceState === 'SPEAKING' ? (
                     <Zap size={44} color={colors.primary} />
                   ) : (
-                    <Mic size={44} color={voiceState === 'LISTENING' ? '#fff' : colors.primary} />
+                    <Mic
+                      size={44}
+                      color={voiceState === 'LISTENING' ? COLORS.cardLight : colors.primary}
+                    />
                   )}
                 </LinearGradient>
               </TouchableOpacity>
@@ -683,7 +690,7 @@ export default function SankofaScreen() {
               style={[
                 styles.exitVoiceBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card,
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.05) : colors.card,
                   borderColor: colors.border,
                 },
               ]}
@@ -691,7 +698,10 @@ export default function SankofaScreen() {
               accessibilityRole="button"
               accessibilityLabel={language === 'sw' ? 'Rudi kwenye maandishi' : 'Switch to Text'}
             >
-              <MessageSquare size={16} color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute} />
+              <MessageSquare
+                size={16}
+                color={isDark ? withAlpha(COLORS.cardLight, 0.5) : colors.textMute}
+              />
               <Text style={[styles.exitVoiceText, { color: colors.textMute }]}>Rudi maandishi</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -715,7 +725,9 @@ export default function SankofaScreen() {
                       key={i}
                       style={[
                         styles.suggestionBtn,
-                        { backgroundColor: isDark ? colors.primary + '12' : colors.card },
+                        {
+                          backgroundColor: isDark ? withAlpha(colors.primary, 0.071) : colors.card,
+                        },
                       ]}
                       onPress={() => {
                         setInputText(prompt);
@@ -739,7 +751,7 @@ export default function SankofaScreen() {
             <View
               style={[
                 styles.inputArea,
-                { backgroundColor: isDark ? 'rgba(10,18,10,0.97)' : colors.card },
+                { backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card },
               ]}
             >
               <View style={styles.inputRow}>
@@ -747,7 +759,7 @@ export default function SankofaScreen() {
                   style={[
                     styles.plusBtn,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card,
+                      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
                       borderColor: colors.border,
                     },
                   ]}
@@ -760,19 +772,24 @@ export default function SankofaScreen() {
                     language === 'sw' ? 'Fungua zana za ziada' : 'Open additional tools'
                   }
                 >
-                  <Plus size={20} color={isDark ? 'rgba(255,255,255,0.5)' : colors.textMute} />
+                  <Plus
+                    size={20}
+                    color={isDark ? withAlpha(COLORS.cardLight, 0.5) : colors.textMute}
+                  />
                 </TouchableOpacity>
 
                 <View
                   style={[
                     styles.inputContainer,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card },
+                    { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card },
                   ]}
                 >
                   <TextInput
                     style={[styles.input, { color: colors.text }]}
                     placeholder={isOffline ? 'Tuma SMS...' : 'Uliza Sankofa...'}
-                    placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : colors.textMute}
+                    placeholderTextColor={
+                      isDark ? withAlpha(COLORS.cardLight, 0.3) : colors.textMute
+                    }
                     value={inputText}
                     onChangeText={setInputText}
                     multiline
@@ -793,7 +810,10 @@ export default function SankofaScreen() {
                         language === 'sw' ? 'Washa kurekodi sauti' : 'Enable voice recording'
                       }
                     >
-                      <Mic size={19} color={isDark ? 'rgba(255,255,255,0.4)' : colors.textMute} />
+                      <Mic
+                        size={19}
+                        color={isDark ? withAlpha(COLORS.cardLight, 0.4) : colors.textMute}
+                      />
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[
@@ -803,7 +823,7 @@ export default function SankofaScreen() {
                             inputText.trim() && !isTyping
                               ? colors.primary
                               : isDark
-                                ? 'rgba(255,255,255,0.1)'
+                                ? withAlpha(COLORS.cardLight, 0.1)
                                 : colors.border,
                         },
                       ]}
@@ -818,9 +838,9 @@ export default function SankofaScreen() {
                         size={15}
                         color={
                           inputText.trim()
-                            ? '#fff'
+                            ? COLORS.cardLight
                             : isDark
-                              ? 'rgba(255,255,255,0.3)'
+                              ? withAlpha(COLORS.cardLight, 0.3)
                               : colors.textMute
                         }
                       />
@@ -846,12 +866,15 @@ export default function SankofaScreen() {
           onPress={() => setAttachmentMenuVisible(false)}
         >
           <View
-            style={[styles.attachmentSheet, { backgroundColor: isDark ? '#111a10' : colors.card }]}
+            style={[
+              styles.attachmentSheet,
+              { backgroundColor: isDark ? COLORS.cardDark : colors.card },
+            ]}
           >
             <View
               style={[
                 styles.sheetHandle,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : colors.border },
+                { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.15) : colors.border },
               ]}
             />
             <Text style={[styles.sheetTitle, { color: colors.text }]}>
@@ -898,14 +921,17 @@ export default function SankofaScreen() {
                     {item.sub}
                   </Text>
                 </View>
-                <ArrowRight size={16} color={isDark ? 'rgba(255,255,255,0.2)' : colors.textMute} />
+                <ArrowRight
+                  size={16}
+                  color={isDark ? withAlpha(COLORS.cardLight, 0.2) : colors.textMute}
+                />
               </TouchableOpacity>
             ))}
 
             <TouchableOpacity
               style={[
                 styles.sheetCancel,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : colors.card },
+                { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.05) : colors.card },
               ]}
               onPress={() => setAttachmentMenuVisible(false)}
             >
@@ -921,7 +947,9 @@ export default function SankofaScreen() {
 
       {isParsingExcel && (
         <View style={styles.loaderOverlay}>
-          <View style={[styles.loaderCard, { backgroundColor: isDark ? '#111a10' : colors.card }]}>
+          <View
+            style={[styles.loaderCard, { backgroundColor: isDark ? COLORS.cardDark : colors.card }]}
+          >
             <ActivityIndicator size="large" color={colors.primary} />
             <Text style={[styles.loaderText, { color: colors.text }]}>
               {language === 'sw' ? 'Inasoma lahajedwali…' : 'Parsing spreadsheet…'}
@@ -957,10 +985,13 @@ function ChatMessage({
           entering={FadeInDown}
           style={[
             styles.detachedCard,
-            { borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border },
+            { borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border },
           ]}
         >
-          <FileSpreadsheet size={14} color={isDark ? 'rgba(255,255,255,0.3)' : colors.textMute} />
+          <FileSpreadsheet
+            size={14}
+            color={isDark ? withAlpha(COLORS.cardLight, 0.3) : colors.textMute}
+          />
           <Text style={[styles.detachedText, { color: colors.text }]}>
             {language === 'sw'
               ? `Lahajedwali imetenganishwa: ${item.excelData.fileName}`
@@ -988,7 +1019,7 @@ function ChatMessage({
       style={[styles.msgRow, isAi ? styles.msgRowAi : styles.msgRowUser]}
     >
       {isAi && (
-        <LinearGradient colors={['#112519', '#060e08']} style={styles.avatar}>
+        <LinearGradient colors={[COLORS.ink[700], COLORS.bgDark]} style={styles.avatar}>
           <BrainCircuit size={14} color={colors.primary} />
         </LinearGradient>
       )}
@@ -996,7 +1027,7 @@ function ChatMessage({
       {isAi ? (
         <View style={styles.aiBubble}>
           <LinearGradient
-            colors={[colors.primary + '21', 'transparent']}
+            colors={[withAlpha(colors.primary, 0.129), 'transparent']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.aiBubbleShimmer}
@@ -1012,7 +1043,7 @@ function ChatMessage({
         </View>
       ) : (
         <LinearGradient
-          colors={['#3A8D52', colors.primary]}
+          colors={[COLORS.brandPrimaryBright, colors.primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.bubble, styles.userBubble]}
@@ -1026,7 +1057,7 @@ function ChatMessage({
 
       {!isAi && (
         <View style={styles.userAvatar}>
-          <User size={14} color="rgba(255,255,255,0.75)" />
+          <User size={14} color={withAlpha(COLORS.cardLight, 0.75)} />
         </View>
       )}
     </Animated.View>
@@ -1052,12 +1083,12 @@ function TypingDot({ delay }: { delay: number }) {
 function TypingIndicator() {
   return (
     <View style={styles.typingRow}>
-      <LinearGradient colors={['#112519', '#060e08']} style={styles.avatar}>
-        <BrainCircuit size={14} color="#2E6F40" />
+      <LinearGradient colors={[COLORS.ink[700], COLORS.bgDark]} style={styles.avatar}>
+        <BrainCircuit size={14} color={COLORS.brandPrimary} />
       </LinearGradient>
       <View>
         <View style={styles.aiBubbleSourceRow}>
-          <BrainCircuit size={8} color="#2E6F40" />
+          <BrainCircuit size={8} color={COLORS.brandPrimary} />
           <Text style={styles.aiBubbleSourceText}>SANKOFA</Text>
         </View>
         <View style={styles.typingBubble}>
@@ -1094,7 +1125,7 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
           onPress={onClear}
           style={styles.excelTrash}
         >
-          <Trash2 size={16} color="#ef4444" />
+          <Trash2 size={16} color={COLORS.red[500]} />
         </TouchableOpacity>
       </View>
 
@@ -1104,13 +1135,13 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
             key={i}
             style={[
               styles.headerChip,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.primaryLight },
+              { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.primaryLight },
             ]}
           >
             <Text
               style={[
                 styles.headerChipText,
-                { color: isDark ? 'rgba(255,255,255,0.7)' : colors.text },
+                { color: isDark ? withAlpha(COLORS.cardLight, 0.7) : colors.text },
               ]}
             >
               {h}
@@ -1153,7 +1184,7 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
                   <Text
                     style={[
                       styles.tableHeaderText,
-                      { color: isDark ? 'rgba(255,255,255,0.7)' : colors.textMute },
+                      { color: isDark ? withAlpha(COLORS.cardLight, 0.7) : colors.textMute },
                     ]}
                     numberOfLines={1}
                   >
@@ -1169,7 +1200,7 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
                     <Text
                       style={[
                         styles.tableCellText,
-                        { color: isDark ? 'rgba(255,255,255,0.6)' : colors.text },
+                        { color: isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text },
                       ]}
                       numberOfLines={1}
                     >
@@ -1209,7 +1240,7 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a120a',
+    backgroundColor: COLORS.ink[900],
   },
 
   // Background glows
@@ -1220,7 +1251,7 @@ const styles = StyleSheet.create({
     width: 340,
     height: 340,
     borderRadius: 170,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     ...(Platform.OS === 'web' ? ({ filter: 'blur(90px)' } as any) : {}),
   },
   glowBL: {
@@ -1230,7 +1261,7 @@ const styles = StyleSheet.create({
     width: 260,
     height: 260,
     borderRadius: 130,
-    backgroundColor: 'rgba(46, 111, 64,0.06)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
     ...(Platform.OS === 'web' ? ({ filter: 'blur(70px)' } as any) : {}),
   },
 
@@ -1243,8 +1274,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(46, 111, 64,0.12)',
-    backgroundColor: 'rgba(6,12,7,0.97)',
+    borderBottomColor: withAlpha(COLORS.brandPrimary, 0.12),
+    backgroundColor: withAlpha(COLORS.bgDark, 0.97),
   },
   iconBtn: {
     width: 40,
@@ -1252,7 +1283,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
   },
   headerCenter: {
     flex: 1,
@@ -1268,7 +1299,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.35)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.35),
   },
   avatarRing: {
     position: 'absolute',
@@ -1279,9 +1310,9 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   engineBadge: {
-    backgroundColor: 'rgba(46, 111, 64,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.28)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.28),
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1289,13 +1320,13 @@ const styles = StyleSheet.create({
   engineBadgeText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.5,
   },
   headerTitle: {
     fontSize: 17,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: 0.2,
   },
   statusRow: {
@@ -1312,7 +1343,7 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
   },
 
   // Chat
@@ -1341,7 +1372,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 8,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   userAvatar: {
     width: 34,
@@ -1350,9 +1381,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: withAlpha(COLORS.cardLight, 0.12),
   },
 
   bubble: {
@@ -1362,13 +1393,13 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   aiBubble: {
-    backgroundColor: 'rgba(9,20,11,0.97)',
+    backgroundColor: withAlpha(COLORS.ink[900], 0.97),
     borderRadius: 18,
     borderTopLeftRadius: 4,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderLeftWidth: 3,
-    borderLeftColor: '#2E6F40',
+    borderLeftColor: COLORS.brandPrimary,
     paddingHorizontal: 14,
     paddingVertical: 12,
     maxWidth: '100%',
@@ -1390,7 +1421,7 @@ const styles = StyleSheet.create({
   aiBubbleSourceText: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1,
   },
   userBubble: {
@@ -1403,19 +1434,19 @@ const styles = StyleSheet.create({
   },
   aiText: {
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.9)',
+    color: withAlpha(COLORS.cardLight, 0.9),
   },
   userText: {
     fontFamily: 'Inter_600SemiBold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   msgTime: {
     fontSize: 12,
     marginTop: 6,
     fontFamily: 'Inter_500Medium',
   },
-  aiTime: { color: 'rgba(255,255,255,0.28)' },
-  userTime: { color: 'rgba(255,255,255,0.65)' },
+  aiTime: { color: withAlpha(COLORS.cardLight, 0.28) },
+  userTime: { color: withAlpha(COLORS.cardLight, 0.65) },
 
   // Typing indicator
   typingRow: {
@@ -1429,20 +1460,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 13,
-    backgroundColor: 'rgba(9,20,11,0.97)',
+    backgroundColor: withAlpha(COLORS.ink[900], 0.97),
     borderRadius: 18,
     borderTopLeftRadius: 4,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderLeftWidth: 3,
-    borderLeftColor: '#2E6F40',
+    borderLeftColor: COLORS.brandPrimary,
     gap: 5,
   },
   typingDot: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
 
   // Suggestions
@@ -1459,15 +1490,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 20,
-    backgroundColor: 'rgba(46, 111, 64,0.06)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.22)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.22),
     marginRight: 8,
   },
   suggestionText: {
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.75)',
+    color: withAlpha(COLORS.cardLight, 0.75),
   },
 
   // Input
@@ -1476,8 +1507,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     paddingBottom: Platform.OS === 'ios' ? 30 : 18,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(46, 111, 64,0.12)',
-    backgroundColor: 'rgba(5,10,6,0.99)',
+    borderTopColor: withAlpha(COLORS.brandPrimary, 0.12),
+    backgroundColor: withAlpha(COLORS.bgDark, 0.99),
   },
   inputRow: {
     flexDirection: 'row',
@@ -1490,9 +1521,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   inputContainer: {
     flex: 1,
@@ -1501,15 +1532,15 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     paddingHorizontal: 16,
     paddingVertical: 4,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.04),
     borderWidth: 1.5,
-    borderColor: 'rgba(46, 111, 64,0.28)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.28),
   },
   input: {
     flex: 1,
     fontSize: 15,
     fontFamily: 'Inter_500Medium',
-    color: '#fff',
+    color: COLORS.cardLight,
     maxHeight: 100,
     paddingVertical: 10,
   },
@@ -1544,14 +1575,14 @@ const styles = StyleSheet.create({
   voicePhaseText: {
     fontSize: 26,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     textAlign: 'center',
     marginBottom: 16,
   },
   voiceTranscript: {
     fontSize: 16,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.5)',
+    color: withAlpha(COLORS.cardLight, 0.5),
     textAlign: 'center',
     lineHeight: 26,
     fontStyle: 'italic',
@@ -1579,7 +1610,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.4)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.4),
   },
   exitVoiceBtn: {
     flexDirection: 'row',
@@ -1588,28 +1619,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   exitVoiceText: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255,255,255,0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
   },
 
   // Attachment sheet
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: withAlpha(COLORS.black, 0.6),
   },
   attachmentSheet: {
-    backgroundColor: '#111a10',
+    backgroundColor: COLORS.cardDark,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.12)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.12),
     padding: 24,
     paddingBottom: Platform.OS === 'ios' ? 44 : 28,
   },
@@ -1617,14 +1648,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.15),
     alignSelf: 'center',
     marginBottom: 20,
   },
   sheetTitle: {
     fontSize: 18,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     marginBottom: 16,
   },
   sheetOption: {
@@ -1635,7 +1666,7 @@ const styles = StyleSheet.create({
   },
   sheetOptionBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.06),
   },
   sheetIconWrap: {
     width: 44,
@@ -1643,19 +1674,19 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   sheetOptionTitle: {
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   sheetOptionSub: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
     marginTop: 2,
   },
   sheetCancel: {
@@ -1663,12 +1694,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 16,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
   },
   sheetCancelText: {
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(255,255,255,0.5)',
+    color: withAlpha(COLORS.cardLight, 0.5),
   },
 
   // Loader
@@ -1676,30 +1707,30 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: withAlpha(COLORS.black, 0.5),
     zIndex: 9999,
   },
   loaderCard: {
-    backgroundColor: '#111a10',
+    backgroundColor: COLORS.cardDark,
     borderRadius: 20,
     padding: 28,
     alignItems: 'center',
     gap: 14,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   loaderText: {
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255,255,255,0.8)',
+    color: withAlpha(COLORS.cardLight, 0.8),
   },
 
   // Excel card
   excelCard: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
-    backgroundColor: 'rgba(46, 111, 64,0.04)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.04),
     padding: 16,
     marginBottom: 20,
   },
@@ -1713,53 +1744,53 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(46, 111, 64,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
   },
   excelFileName: {
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
   excelMeta: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
     marginTop: 2,
   },
   excelTrash: {
     padding: 8,
-    backgroundColor: 'rgba(239,68,68,0.08)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.08),
     borderRadius: 10,
   },
   headerChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     marginRight: 6,
   },
   headerChipText: {
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(255,255,255,0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
   },
   excelToggle: {
     marginTop: 12,
     paddingVertical: 9,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderRadius: 10,
     alignItems: 'center',
-    backgroundColor: 'rgba(46, 111, 64,0.05)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.05),
   },
   excelToggleText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   table: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
     borderRadius: 10,
     overflow: 'hidden',
   },
@@ -1770,21 +1801,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.05),
     alignItems: 'center',
   },
   tableHeaderCell: {
-    backgroundColor: 'rgba(46, 111, 64,0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
   },
   tableHeaderText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(255,255,255,0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
   },
   tableCellText: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.6)',
+    color: withAlpha(COLORS.cardLight, 0.6),
   },
   shortcutRow: {
     flexDirection: 'row',
@@ -1798,14 +1829,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 9,
     borderRadius: 10,
-    backgroundColor: 'rgba(46, 111, 64,0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   shortcutText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
 
   // Detached
@@ -1816,12 +1847,12 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
     marginBottom: 16,
   },
   detachedText: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.3)',
+    color: withAlpha(COLORS.cardLight, 0.3),
   },
 });

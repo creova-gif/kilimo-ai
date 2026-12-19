@@ -21,7 +21,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Phone, ChevronLeft, ShieldCheck, AlertCircle } from 'lucide-react-native';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { cacheAccessToken, getSupabase } from '../lib/supabase';
 
@@ -124,7 +124,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
   if (step === 'not_configured') {
     return (
       <View style={[s.notConfigured, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <AlertCircle size={28} color="#f59e0b" />
+        <AlertCircle size={28} color={COLORS.amber[500]} />
         <Text style={[s.ncTitle, { color: colors.text }]}>
           {isSw ? 'Uthibitishaji wa OTP haujawekwa' : 'OTP Auth Not Configured'}
         </Text>
@@ -176,7 +176,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
                 s.input,
                 {
                   color: colors.text,
-                  borderColor: error ? '#ef4444' : colors.border,
+                  borderColor: error ? COLORS.red[500] : colors.border,
                   backgroundColor: colors.background,
                 },
               ]}
@@ -200,7 +200,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               accessibilityLabel={isSw ? 'Tuma OTP' : 'Send OTP'}
             >
               {loading ? (
-                <ActivityIndicator color="#000" />
+                <ActivityIndicator color={COLORS.black} />
               ) : (
                 <Text style={s.btnText}>{isSw ? 'Tuma Nambari' : 'Send Code'}</Text>
               )}
@@ -230,7 +230,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
                 s.otpInput,
                 {
                   color: colors.text,
-                  borderColor: error ? '#ef4444' : colors.border,
+                  borderColor: error ? COLORS.red[500] : colors.border,
                   backgroundColor: colors.background,
                 },
               ]}
@@ -254,7 +254,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               accessibilityLabel={isSw ? 'Thibitisha' : 'Verify'}
             >
               {loading ? (
-                <ActivityIndicator color="#000" />
+                <ActivityIndicator color={COLORS.black} />
               ) : (
                 <Text style={s.btnText}>{isSw ? 'Thibitisha' : 'Verify'}</Text>
               )}
@@ -293,7 +293,7 @@ export default function OtpAuthScreen() {
     <View style={[s.root, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <LinearGradient
-        colors={[colors.primary + '1F', 'transparent']}
+        colors={[withAlpha(colors.primary, 0.122), 'transparent']}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.5 }}
@@ -349,9 +349,14 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   otpInput: { textAlign: 'center', letterSpacing: 8, fontSize: 24 },
-  errorText: { color: '#ef4444', fontSize: 12, fontFamily: 'Inter_500Medium', marginBottom: 10 },
+  errorText: {
+    color: COLORS.red[500],
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    marginBottom: 10,
+  },
   btn: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
-  btnText: { fontSize: 15, fontFamily: 'Inter_800ExtraBold', color: '#020617' },
+  btnText: { fontSize: 15, fontFamily: 'Inter_800ExtraBold', color: COLORS.slate[950] },
   skipLink: { alignItems: 'center', marginTop: 14 },
   skipLinkText: { fontSize: 13, fontFamily: 'Inter_500Medium' },
   notConfigured: { borderRadius: 20, borderWidth: 1, padding: 24, alignItems: 'center', gap: 12 },

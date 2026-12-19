@@ -31,7 +31,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 
 const { width: _SW } = Dimensions.get('window');
@@ -115,10 +115,28 @@ const SAMPLE_TXNS: Txn[] = [
 ];
 
 const QUICK_ACTIONS = [
-  { id: 'send', icon: ArrowUpRight, label: 'Tuma Pesa', labelEn: 'Send', color: '#ef4444' },
-  { id: 'receive', icon: ArrowDownLeft, label: 'Pokea Pesa', labelEn: 'Receive', color: '#2E6F40' },
-  { id: 'airtime', icon: Smartphone, label: 'Nunua Airtime', labelEn: 'Airtime', color: '#8b5cf6' },
-  { id: 'bills', icon: Receipt, label: 'Lipa Bili', labelEn: 'Pay Bills', color: '#f59e0b' },
+  { id: 'send', icon: ArrowUpRight, label: 'Tuma Pesa', labelEn: 'Send', color: COLORS.red[500] },
+  {
+    id: 'receive',
+    icon: ArrowDownLeft,
+    label: 'Pokea Pesa',
+    labelEn: 'Receive',
+    color: COLORS.brandPrimary,
+  },
+  {
+    id: 'airtime',
+    icon: Smartphone,
+    label: 'Nunua Airtime',
+    labelEn: 'Airtime',
+    color: COLORS.violet[500],
+  },
+  {
+    id: 'bills',
+    icon: Receipt,
+    label: 'Lipa Bili',
+    labelEn: 'Pay Bills',
+    color: COLORS.amber[500],
+  },
 ];
 
 function fmtTZS(n: number) {
@@ -133,8 +151,16 @@ function fmtAge(ts: number) {
 
 function ProviderTag({ p }: { p: Provider }) {
   return (
-    <View style={[pt.tag, { backgroundColor: p === 'mpesa' ? '#00a54f18' : '#ef444418' }]}>
-      <Text style={[pt.txt, { color: p === 'mpesa' ? '#00a54f' : '#ef4444' }]}>
+    <View
+      style={[
+        pt.tag,
+        {
+          backgroundColor:
+            p === 'mpesa' ? withAlpha(COLORS.mpesa, 0.094) : withAlpha(COLORS.red[500], 0.094),
+        },
+      ]}
+    >
+      <Text style={[pt.txt, { color: p === 'mpesa' ? COLORS.mpesa : COLORS.red[500] }]}>
         {p === 'mpesa' ? 'M-PESA' : 'AIRTEL'}
       </Text>
     </View>
@@ -202,8 +228,8 @@ export default function MobileMoneyScreen() {
       <LinearGradient
         colors={
           isDark
-            ? ['#060a04', '#080e05', colors.background]
-            : ['#f0fdf4', '#f8fafc', colors.background]
+            ? [COLORS.bgDark, COLORS.bgDark, colors.background]
+            : [COLORS.teal[50], COLORS.slate[50], colors.background]
         }
         style={StyleSheet.absoluteFill}
         locations={[0, 0.3, 1]}
@@ -236,12 +262,21 @@ export default function MobileMoneyScreen() {
                   s.provBtn,
                   {
                     backgroundColor:
-                      provider === p ? (p === 'mpesa' ? '#00a54f' : '#ef4444') : colors.card,
+                      provider === p
+                        ? p === 'mpesa'
+                          ? COLORS.mpesa
+                          : COLORS.red[500]
+                        : colors.card,
                     borderColor: provider === p ? 'transparent' : colors.border,
                   },
                 ]}
               >
-                <Text style={[s.provTxt, { color: provider === p ? '#fff' : colors.textMute }]}>
+                <Text
+                  style={[
+                    s.provTxt,
+                    { color: provider === p ? COLORS.cardLight : colors.textMute },
+                  ]}
+                >
                   {p === 'mpesa' ? 'M-Pesa' : 'Airtel'}
                 </Text>
               </TouchableOpacity>
@@ -256,8 +291,15 @@ export default function MobileMoneyScreen() {
           {/* Balance Card */}
           <Animated.View entering={FadeInUp.springify()} style={{ paddingHorizontal: 16 }}>
             <LinearGradient
-              colors={provider === 'mpesa' ? ['#00a54f', '#007a3a'] : ['#ef4444', '#c92020']}
-              style={[s.balCard, { shadowColor: provider === 'mpesa' ? '#00a54f' : '#ef4444' }]}
+              colors={
+                provider === 'mpesa'
+                  ? [COLORS.mpesa, COLORS.mpesaDark]
+                  : [COLORS.red[500], COLORS.red[700]]
+              }
+              style={[
+                s.balCard,
+                { shadowColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
+              ]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
             >
@@ -281,8 +323,8 @@ export default function MobileMoneyScreen() {
                 {/* No real M-Pesa/Airtel account linkage exists in this app
                     (wallet.mpesaPhone is never set anywhere) — this used to
                     unconditionally claim "Active Account" regardless. */}
-                <View style={[s.balBadge, { backgroundColor: 'rgba(255,255,255,0.15)' }]}>
-                  <AlertCircle size={11} color="rgba(255,255,255,0.9)" />
+                <View style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}>
+                  <AlertCircle size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
                   <Text style={s.balBadgeTxt}>
                     {language === 'sw' ? 'Haijaunganishwa' : 'Not Linked'}
                   </Text>
@@ -290,9 +332,9 @@ export default function MobileMoneyScreen() {
                 <TouchableOpacity
                   disabled={!MOBILE_MONEY_LIVE}
                   onPress={() => Haptics.selectionAsync()}
-                  style={[s.balBadge, { backgroundColor: 'rgba(255,255,255,0.15)' }]}
+                  style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}
                 >
-                  <RefreshCw size={11} color="rgba(255,255,255,0.9)" />
+                  <RefreshCw size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
                   <Text style={s.balBadgeTxt}>
                     {language === 'sw' ? 'Haipatikani' : 'Unavailable'}
                   </Text>
@@ -328,16 +370,21 @@ export default function MobileMoneyScreen() {
                         s.actionIcon,
                         {
                           backgroundColor:
-                            activeAction === a.id ? 'rgba(255,255,255,0.2)' : a.color + '18',
+                            activeAction === a.id
+                              ? withAlpha(COLORS.cardLight, 0.2)
+                              : withAlpha(a.color, 0.094),
                         },
                       ]}
                     >
-                      <a.icon size={20} color={activeAction === a.id ? '#fff' : a.color} />
+                      <a.icon
+                        size={20}
+                        color={activeAction === a.id ? COLORS.cardLight : a.color}
+                      />
                     </View>
                     <Text
                       style={[
                         s.actionLabel,
-                        { color: activeAction === a.id ? '#fff' : colors.text },
+                        { color: activeAction === a.id ? COLORS.cardLight : colors.text },
                       ]}
                     >
                       {language === 'sw' ? a.label : a.labelEn}
@@ -408,7 +455,7 @@ export default function MobileMoneyScreen() {
                   onPress={handleSubmit}
                   style={[
                     s.submitBtn,
-                    { backgroundColor: provider === 'mpesa' ? '#00a54f' : '#ef4444' },
+                    { backgroundColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
                   ]}
                 >
                   <Text style={s.submitTxt}>{language === 'sw' ? 'Thibitisha' : 'Confirm'}</Text>
@@ -433,10 +480,12 @@ export default function MobileMoneyScreen() {
                     paddingHorizontal: 6,
                     paddingVertical: 2,
                     borderRadius: 6,
-                    backgroundColor: '#f59e0b22',
+                    backgroundColor: withAlpha(COLORS.amber[500], 0.133),
                   }}
                 >
-                  <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#b45309' }}>
+                  <Text
+                    style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: COLORS.warningText }}
+                  >
                     {language === 'sw' ? 'MFANO' : 'SAMPLE'}
                   </Text>
                 </View>
@@ -456,13 +505,18 @@ export default function MobileMoneyScreen() {
                     <View
                       style={[
                         s.txnDot,
-                        { backgroundColor: t.direction === 'in' ? '#2E6F4022' : '#ef444422' },
+                        {
+                          backgroundColor:
+                            t.direction === 'in'
+                              ? withAlpha(COLORS.brandPrimary, 0.133)
+                              : withAlpha(COLORS.red[500], 0.133),
+                        },
                       ]}
                     >
                       {t.direction === 'in' ? (
-                        <ArrowDownLeft size={16} color="#2E6F40" />
+                        <ArrowDownLeft size={16} color={COLORS.brandPrimary} />
                       ) : (
-                        <ArrowUpRight size={16} color="#ef4444" />
+                        <ArrowUpRight size={16} color={COLORS.red[500]} />
                       )}
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
@@ -475,11 +529,16 @@ export default function MobileMoneyScreen() {
                         <Text style={[s.txnMeta, { color: colors.textMute }]}>
                           {fmtAge(t.ts)} {language === 'sw' ? 'iliyopita' : 'ago'}
                         </Text>
-                        {t.status === 'pending' && <AlertCircle size={10} color="#f59e0b" />}
+                        {t.status === 'pending' && (
+                          <AlertCircle size={10} color={COLORS.amber[500]} />
+                        )}
                       </View>
                     </View>
                     <Text
-                      style={[s.txnAmount, { color: t.direction === 'in' ? '#2E6F40' : '#ef4444' }]}
+                      style={[
+                        s.txnAmount,
+                        { color: t.direction === 'in' ? COLORS.brandPrimary : COLORS.red[500] },
+                      ]}
                     >
                       {t.direction === 'in' ? '+' : '-'}
                       {fmtTZS(t.amount)}
@@ -543,11 +602,15 @@ const s = StyleSheet.create({
     elevation: 8,
   },
   balCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  balLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.75)' },
+  balLabel: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 12,
+    color: withAlpha(COLORS.cardLight, 0.75),
+  },
   balProvider: {
     fontFamily: 'Inter_800ExtraBold',
     fontSize: 10,
-    color: 'rgba(255,255,255,0.5)',
+    color: withAlpha(COLORS.cardLight, 0.5),
     letterSpacing: 1,
     marginTop: 2,
   },
@@ -555,7 +618,7 @@ const s = StyleSheet.create({
   balAmount: {
     fontFamily: 'InstrumentSerif_400Regular',
     fontSize: 36,
-    color: '#fff',
+    color: COLORS.cardLight,
     marginVertical: 12,
   },
   balFooter: { flexDirection: 'row', gap: 8 },
@@ -567,7 +630,11 @@ const s = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
   },
-  balBadgeTxt: { fontFamily: 'Inter_600SemiBold', fontSize: 11, color: 'rgba(255,255,255,0.9)' },
+  balBadgeTxt: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: withAlpha(COLORS.cardLight, 0.9),
+  },
   section: { paddingTop: 16 },
   sectionRow: {
     flexDirection: 'row',
@@ -605,7 +672,7 @@ const s = StyleSheet.create({
     fontSize: 14,
   },
   submitBtn: { height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  submitTxt: { fontFamily: 'Inter_700Bold', fontSize: 15, color: '#fff' },
+  submitTxt: { fontFamily: 'Inter_700Bold', fontSize: 15, color: COLORS.cardLight },
   txnRow: {
     flexDirection: 'row',
     alignItems: 'center',

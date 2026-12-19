@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
+import { COLORS as KilimoColors, withAlpha } from '../constants/Theme';
 
 interface Props {
   name?: string | null;
@@ -10,21 +11,21 @@ interface Props {
 }
 
 function nameToColor(name: string): string {
-  const COLORS = [
-    '#2E6F40',
-    '#3b82f6',
-    '#f59e0b',
-    '#8b5cf6',
-    '#ec4899',
-    '#06b6d4',
-    '#ef4444',
-    '#2E6F40',
+  const PALETTE = [
+    KilimoColors.brandPrimary,
+    KilimoColors.info,
+    KilimoColors.amber[500],
+    KilimoColors.violet[500],
+    KilimoColors.rose[400],
+    KilimoColors.cyan[500],
+    KilimoColors.red[500],
+    KilimoColors.brandPrimary,
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return COLORS[Math.abs(hash) % COLORS.length];
+  return PALETTE[Math.abs(hash) % PALETTE.length];
 }
 
 function getInitials(name?: string | null): string {
@@ -60,8 +61,8 @@ export function InitialsAvatar({ name, avatarUrl, size = 68, fontSize, primaryCo
           width: size,
           height: size,
           borderRadius: size * 0.32,
-          backgroundColor: color + '22',
-          borderColor: color + '40',
+          backgroundColor: withAlpha(color, 0.133),
+          borderColor: withAlpha(color, 0.251),
         },
       ]}
     >

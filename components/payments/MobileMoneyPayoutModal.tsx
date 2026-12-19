@@ -40,7 +40,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   MobileMoneyGateway,
@@ -91,81 +91,81 @@ export function getProviderDisplayInfo(provider: MobileMoneyProvider): ProviderD
         provider,
         name: 'Safaricom M-Pesa',
         shortName: 'M-Pesa (Kenya)',
-        badgeBg: '#E8F5E9',
-        badgeTextColor: '#1B5E20',
-        accentColor: '#00A859',
+        badgeBg: COLORS.green[50],
+        badgeTextColor: COLORS.green[700],
+        accentColor: COLORS.success,
       };
     case 'AIRTEL_KE':
       return {
         provider,
         name: 'Airtel Money Kenya',
         shortName: 'Airtel Money',
-        badgeBg: '#FFEBEE',
-        badgeTextColor: '#B71C1C',
-        accentColor: '#E11900',
+        badgeBg: COLORS.rose[50],
+        badgeTextColor: COLORS.red[700],
+        accentColor: COLORS.error,
       };
     case 'VODACOM_TZ':
       return {
         provider,
         name: 'Vodacom M-Pesa',
         shortName: 'Vodacom M-Pesa',
-        badgeBg: '#FFEBEE',
-        badgeTextColor: '#C62828',
-        accentColor: '#E60000',
+        badgeBg: COLORS.rose[50],
+        badgeTextColor: COLORS.red[700],
+        accentColor: COLORS.error,
       };
     case 'TIGO_TZ':
       return {
         provider,
         name: 'Tigo Pesa',
         shortName: 'Tigo Pesa',
-        badgeBg: '#E1F5FE',
-        badgeTextColor: '#01579B',
-        accentColor: '#00377B',
+        badgeBg: COLORS.sky[100],
+        badgeTextColor: COLORS.sky[700],
+        accentColor: COLORS.sky[800],
       };
     case 'AIRTEL_TZ':
       return {
         provider,
         name: 'Airtel Money Tanzania',
         shortName: 'Airtel Money',
-        badgeBg: '#FFEBEE',
-        badgeTextColor: '#B71C1C',
-        accentColor: '#E11900',
+        badgeBg: COLORS.rose[50],
+        badgeTextColor: COLORS.red[700],
+        accentColor: COLORS.error,
       };
     case 'MTN_UG':
       return {
         provider,
         name: 'MTN MoMo',
         shortName: 'MTN MoMo Uganda',
-        badgeBg: '#FFFDE7',
-        badgeTextColor: '#F57F17',
-        accentColor: '#FFCC00',
+        badgeBg: COLORS.amber[50],
+        badgeTextColor: COLORS.orange[500],
+        accentColor: COLORS.amber[400],
       };
     case 'AIRTEL_UG':
       return {
         provider,
         name: 'Airtel Money Uganda',
         shortName: 'Airtel Money',
-        badgeBg: '#FFEBEE',
-        badgeTextColor: '#B71C1C',
-        accentColor: '#E11900',
+        badgeBg: COLORS.rose[50],
+        badgeTextColor: COLORS.red[700],
+        accentColor: COLORS.error,
       };
     case 'MTN_GH':
       return {
         provider,
         name: 'MTN MoMo Ghana',
         shortName: 'MTN Mobile Money',
-        badgeBg: '#FFFDE7',
-        badgeTextColor: '#F57F17',
-        accentColor: '#FFCC00',
+        badgeBg: COLORS.amber[50],
+        badgeTextColor: COLORS.orange[500],
+        accentColor: COLORS.amber[400],
       };
     case 'MTN_NG':
       return {
         provider,
         name: 'MTN MoMo PSB',
         shortName: 'MoMo Nigeria',
-        badgeBg: '#FFFDE7',
-        badgeTextColor: '#F57F17',
-        accentColor: '#FFCC00',
+        badgeBg: COLORS.amber[50],
+        badgeTextColor: COLORS.orange[500],
+        accentColor: COLORS.amber[400],
       };
     case 'PAWAPAY_B2C':
     default:
@@ -173,9 +173,9 @@ export function getProviderDisplayInfo(provider: MobileMoneyProvider): ProviderD
         provider: 'PAWAPAY_B2C',
         name: 'PawaPay B2C',
         shortName: 'PawaPay Gateway',
-        badgeBg: '#EDE7F6',
-        badgeTextColor: '#4A148C',
-        accentColor: '#6366F1',
+        badgeBg: COLORS.violet[100],
+        badgeTextColor: COLORS.indigo[800],
+        accentColor: COLORS.indigo[500],
       };
   }
 }
@@ -478,7 +478,7 @@ export function MobileMoneyPayoutModal({
           style={[
             styles.modalContainer,
             {
-              backgroundColor: isDark ? '#0D110E' : colors.card,
+              backgroundColor: isDark ? COLORS.ink[800] : colors.card,
               borderColor: colors.border,
             },
           ]}
@@ -506,7 +506,11 @@ export function MobileMoneyPayoutModal({
             <TouchableOpacity
               style={[
                 styles.closeBtn,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.05),
+                },
               ]}
               onPress={onClose}
               disabled={isSubmitting}
@@ -542,7 +546,7 @@ export function MobileMoneyPayoutModal({
                 {/* Offline Status or Online Status */}
                 {offlineStatusText ? (
                   <View style={styles.offlineStatusBadge} testID="offline-status-badge">
-                    <AlertTriangle size={15} color="#D97706" />
+                    <AlertTriangle size={15} color={COLORS.warning} />
                     <Text style={styles.offlineStatusText}>{offlineStatusText}</Text>
                   </View>
                 ) : (
@@ -563,7 +567,11 @@ export function MobileMoneyPayoutModal({
                 <View
                   style={[
                     styles.idempotencyCard,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : withAlpha(COLORS.black, 0.03),
+                    },
                   ]}
                 >
                   <Text style={[styles.idempotencyLabel, { color: colors.textMute }]}>
@@ -581,7 +589,7 @@ export function MobileMoneyPayoutModal({
 
                 {/* SMS & WhatsApp Notification Badge */}
                 <View style={styles.notificationBadgeRow} testID="notification-badge">
-                  <MessageSquare size={16} color="#00A859" />
+                  <MessageSquare size={16} color={COLORS.success} />
                   <Text style={[styles.notificationBadgeText, { color: colors.text }]}>
                     {language === 'sw'
                       ? 'Arifa ya malipo itatumwa baada ya uthibitisho wa gateway. Risiti ya SMS tayari imetumwa wakati wa kupokea mazao.'
@@ -594,7 +602,7 @@ export function MobileMoneyPayoutModal({
                   style={[
                     styles.receiptCard,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#F9FAF8',
+                      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.bgLight,
                       borderColor: colors.border,
                     },
                   ]}
@@ -662,7 +670,9 @@ export function MobileMoneyPayoutModal({
                   style={[
                     styles.farmerCard,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : colors.primaryLight,
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.04)
+                        : colors.primaryLight,
                       borderColor: colors.primary,
                     },
                   ]}
@@ -694,7 +704,9 @@ export function MobileMoneyPayoutModal({
                     style={[
                       styles.phoneInputRow,
                       {
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F3F4F6',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.05)
+                          : COLORS.slate[100],
                         borderColor: colors.border,
                       },
                     ]}
@@ -754,8 +766,8 @@ export function MobileMoneyPayoutModal({
                               backgroundColor: isSelected
                                 ? colors.primaryLight
                                 : isDark
-                                  ? 'rgba(255,255,255,0.05)'
-                                  : '#F3F4F6',
+                                  ? withAlpha(COLORS.cardLight, 0.05)
+                                  : COLORS.slate[100],
                               borderColor: isSelected ? colors.primary : colors.border,
                             },
                           ]}
@@ -818,7 +830,9 @@ export function MobileMoneyPayoutModal({
                   style={[
                     styles.feeBreakdownCard,
                     {
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#FAFAFA',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.03)
+                        : COLORS.slate[50],
                       borderColor: colors.border,
                     },
                   ]}
@@ -843,7 +857,7 @@ export function MobileMoneyPayoutModal({
                         : `Carrier Telco Fee (${providerInfo.name}):`}
                     </Text>
                     <Text
-                      style={[styles.breakdownVal, { color: '#DC2626' }]}
+                      style={[styles.breakdownVal, { color: COLORS.error }]}
                       testID="breakdown-fee-amount"
                     >
                       - {currency} {feeAmount.toLocaleString()}
@@ -868,7 +882,7 @@ export function MobileMoneyPayoutModal({
                 {/* Circuit Breaker Warning if triggered or approaching */}
                 {(circuitWarning || circuitBreakerError) && (
                   <View style={styles.circuitWarningCard} testID="circuit-breaker-warning">
-                    <AlertTriangle size={18} color="#DC2626" />
+                    <AlertTriangle size={18} color={COLORS.error} />
                     <View style={{ flex: 1, marginLeft: 8 }}>
                       <Text style={styles.circuitWarningTitle}>
                         {language === 'sw'
@@ -897,10 +911,10 @@ export function MobileMoneyPayoutModal({
                   activeOpacity={0.8}
                 >
                   {isSubmitting ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={COLORS.cardLight} />
                   ) : (
                     <>
-                      <Zap size={18} color="#FFFFFF" />
+                      <Zap size={18} color={COLORS.cardLight} />
                       <Text style={styles.primaryActionBtnText}>
                         {language === 'sw'
                           ? `Tuma Malipo (${currency} ${netToFarmer.toLocaleString()})`
@@ -921,7 +935,7 @@ export function MobileMoneyPayoutModal({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: withAlpha(COLORS.black, 0.65),
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -933,7 +947,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
@@ -946,7 +960,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.06)',
+    borderBottomColor: withAlpha(COLORS.black, 0.06),
   },
   headerTitleWrap: {
     flexDirection: 'row',
@@ -1006,7 +1020,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   advanceBadgeText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontWeight: '800',
     fontSize: 13,
   },
@@ -1073,7 +1087,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.1)',
+    borderColor: withAlpha(COLORS.black, 0.1),
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -1113,7 +1127,7 @@ const styles = StyleSheet.create({
   },
   breakdownRowDivider: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.06)',
+    borderTopColor: withAlpha(COLORS.black, 0.06),
     paddingTop: 8,
     marginTop: 4,
   },
@@ -1128,20 +1142,20 @@ const styles = StyleSheet.create({
   circuitWarningCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: COLORS.red[50],
     borderWidth: 1,
-    borderColor: '#F87171',
+    borderColor: COLORS.red[400],
     borderRadius: 12,
     padding: 12,
   },
   circuitWarningTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#991B1B',
+    color: COLORS.red[800],
   },
   circuitWarningText: {
     fontSize: 11,
-    color: '#B91C1C',
+    color: COLORS.red[700],
     marginTop: 2,
   },
   primaryActionBtn: {
@@ -1154,7 +1168,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryActionBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontWeight: '800',
   },
@@ -1180,13 +1194,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: COLORS.amber[100],
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
   },
   offlineStatusText: {
-    color: '#92400E',
+    color: COLORS.amber[800],
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1222,7 +1236,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(0, 168, 89, 0.08)',
+    backgroundColor: withAlpha(COLORS.success, 0.08),
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -1252,7 +1266,7 @@ const styles = StyleSheet.create({
   },
   receiptRowTotal: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.06)',
+    borderTopColor: withAlpha(COLORS.black, 0.06),
     paddingTop: 8,
     marginTop: 4,
   },

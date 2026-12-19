@@ -21,7 +21,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import PageScaffold, { GlassCard, SectionHeader } from '../../components/PageScaffold';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { runAnalytics } from '../../lib/analytics/predictions';
@@ -102,7 +102,7 @@ function YieldProjectionChart({
               borderRadius: 1,
             }}
           />
-          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 9, color: '#6B7280' }}>
+          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 9, color: COLORS.slate[500] }}>
             Utabiri
           </Text>
         </View>
@@ -110,7 +110,7 @@ function YieldProjectionChart({
           <Text style={{ fontFamily: 'InstrumentSerif_400Regular', fontSize: 11, color: color }}>
             {forecast.toFixed(1)} t/ha
           </Text>
-          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 9, color: '#6B7280' }}>
+          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 9, color: COLORS.slate[500] }}>
             lengo
           </Text>
         </View>
@@ -134,7 +134,7 @@ function YieldProjectionChart({
                 y1={gy.toFixed(1)}
                 x2={(W - PAD_RIGHT).toString()}
                 y2={gy.toFixed(1)}
-                stroke="#94a3b8"
+                stroke={COLORS.slate[400]}
                 strokeWidth="0.6"
                 strokeDasharray="3,3"
                 opacity="0.4"
@@ -144,7 +144,7 @@ function YieldProjectionChart({
                 y={(gy + 3.5).toFixed(1)}
                 fontSize="7"
                 fontFamily="Inter_600SemiBold"
-                fill="#9CA3AF"
+                fill={COLORS.slate[400]}
                 textAnchor="end"
               >
                 {(lo + (hi - lo) * pct).toFixed(1)}
@@ -159,7 +159,7 @@ function YieldProjectionChart({
           y1={PAD_TOP.toString()}
           x2={PAD_LEFT.toString()}
           y2={axisBaseY.toString()}
-          stroke="#94a3b8"
+          stroke={COLORS.slate[400]}
           strokeWidth="0.8"
           opacity="0.5"
         />
@@ -201,7 +201,7 @@ function YieldProjectionChart({
           y1={axisBaseY.toString()}
           x2={(W - PAD_RIGHT).toString()}
           y2={axisBaseY.toString()}
-          stroke="#94a3b8"
+          stroke={COLORS.slate[400]}
           strokeWidth="0.8"
           opacity="0.5"
         />
@@ -213,7 +213,7 @@ function YieldProjectionChart({
             y={(axisBaseY + 13).toFixed(1)}
             fontSize="8"
             fontFamily="Inter_700Bold"
-            fill={lbl.label === 'Sasa' ? color : '#9CA3AF'}
+            fill={lbl.label === 'Sasa' ? color : COLORS.slate[400]}
             textAnchor="middle"
           >
             {lbl.label}
@@ -225,9 +225,9 @@ function YieldProjectionChart({
 }
 
 function TrendIcon({ dir, size = 16 }: { dir: 'up' | 'down' | 'flat'; size?: number }) {
-  if (dir === 'up') return <TrendingUp size={size} color="#22c55e" />;
-  if (dir === 'down') return <TrendingDown size={size} color="#ef4444" />;
-  return <Minus size={size} color="#94a3b8" />;
+  if (dir === 'up') return <TrendingUp size={size} color={COLORS.success} />;
+  if (dir === 'down') return <TrendingDown size={size} color={COLORS.red[500]} />;
+  return <Minus size={size} color={COLORS.slate[400]} />;
 }
 
 // Simple bar chart row for price comparison
@@ -242,9 +242,9 @@ export default function AnalyticsDashboard() {
   );
 
   const confColor: Record<typeof yieldForecast.confidence, string> = {
-    high: '#22c55e',
-    medium: '#f59e0b',
-    low: '#ef4444',
+    high: COLORS.success,
+    medium: COLORS.amber[500],
+    low: COLORS.red[500],
   };
   return (
     <Gate
@@ -300,9 +300,9 @@ export default function AnalyticsDashboard() {
                     {
                       color:
                         yieldForecast.trend === 'up'
-                          ? '#22c55e'
+                          ? COLORS.success
                           : yieldForecast.trend === 'down'
-                            ? '#ef4444'
+                            ? COLORS.red[500]
                             : colors.text,
                     },
                   ]}
@@ -338,7 +338,7 @@ export default function AnalyticsDashboard() {
                 style={[
                   s.changePct,
                   {
-                    color: yieldForecast.changePct >= 0 ? '#22c55e' : '#ef4444',
+                    color: yieldForecast.changePct >= 0 ? COLORS.success : COLORS.red[500],
                   },
                 ]}
               >

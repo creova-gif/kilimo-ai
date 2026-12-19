@@ -52,7 +52,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useAccess, useCan, Feature, roleLabel } from '../../lib/access';
 import { scorePestRisk } from '../../lib/analytics/predictions';
@@ -86,15 +86,15 @@ function ActivitySparkline({ isDark: _isDark }: { isDark: boolean }) {
     <Svg width={CHART_W} height={CHART_H}>
       <Defs>
         <SvgGrad id="spkGrad" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#2E6F40" stopOpacity="0.28" />
-          <Stop offset="1" stopColor="#2E6F40" stopOpacity="0" />
+          <Stop offset="0" stopColor={COLORS.brandPrimary} stopOpacity="0.28" />
+          <Stop offset="1" stopColor={COLORS.brandPrimary} stopOpacity="0" />
         </SvgGrad>
       </Defs>
       <Path d={area} fill="url(#spkGrad)" />
       <Path
         d={line}
         fill="none"
-        stroke="#2E6F40"
+        stroke={COLORS.brandPrimary}
         strokeWidth={2.5}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -122,8 +122,8 @@ function buildStatChips(vitals: { moisture: number; soilPh: number }, pestScore:
             ? 'Kiwango cha Kati'
             : 'Kiwango cha Juu',
       subEn: pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
-      bg: '#2E6F40',
-      text: '#fff',
+      bg: COLORS.brandPrimary,
+      text: COLORS.cardLight,
     },
     {
       key: 'water',
@@ -132,8 +132,8 @@ function buildStatChips(vitals: { moisture: number; soilPh: number }, pestScore:
       value: `${Math.round(vitals.moisture)}%`,
       subSw: 'Unyevu wa Udongo',
       subEn: 'Soil Moisture',
-      bg: '#0a1d08',
-      text: '#fff',
+      bg: COLORS.ink[800],
+      text: COLORS.cardLight,
     },
     {
       key: 'soil',
@@ -142,8 +142,8 @@ function buildStatChips(vitals: { moisture: number; soilPh: number }, pestScore:
       value: vitals.soilPh.toFixed(1),
       subSw: 'pH ya Udongo',
       subEn: 'Soil pH',
-      bg: '#a3e635',
-      text: '#000',
+      bg: COLORS.lime[400],
+      text: COLORS.black,
     },
   ];
 }
@@ -167,7 +167,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Mshauri wako wa AI',
     route: '/(tabs)/ai',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -176,7 +176,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Ongea na AI kwa sauti',
     route: '/ai-voice',
     icon: null,
-    color: '#F59E0B',
+    color: COLORS.amber[500],
   },
   {
     feature: 'photo_diagnosis',
@@ -184,7 +184,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Tambua magonjwa ya mazao',
     route: '/scan',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -193,7 +193,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Utabiri na takwimu',
     route: '/analytics',
     icon: null,
-    color: '#F59E0B',
+    color: COLORS.amber[500],
   },
   {
     feature: 'digital_farm_twin',
@@ -201,7 +201,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Mfano wa kidijiti',
     route: '/farm-twin',
     icon: null,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
   },
   {
     feature: 'crop_planning',
@@ -209,7 +209,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Panga mzunguko wa mazao',
     route: '/crop-planning',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'crop_library',
@@ -217,7 +217,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Miongozo ya kilimo & magonjwa',
     route: '/crop-library',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -226,7 +226,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Bei za mazao ya sasa hivi',
     route: '/market',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -235,7 +235,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Mkataba wa ukulima',
     route: '/contracts',
     icon: null,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
   },
   {
     feature: 'input_supply',
@@ -243,7 +243,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Vifaa vya kilimo',
     route: '/input-supply',
     icon: null,
-    color: '#3b82f6',
+    color: COLORS.info,
   },
   {
     feature: 'marketplace',
@@ -251,7 +251,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Nunua na uza mazao',
     route: '/market',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'farm_mapping',
@@ -259,7 +259,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'GPS na safu za NDVI',
     route: '/map',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -268,7 +268,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Shamba, vitunguu na mavuno',
     route: '/farms',
     icon: null,
-    color: '#16a34a',
+    color: COLORS.success,
   },
   {
     feature: 'livestock',
@@ -276,7 +276,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Simamia mifugo yako',
     route: '/livestock',
     icon: null,
-    color: '#F59E0B',
+    color: COLORS.amber[500],
   },
   {
     feature: 'inventory',
@@ -284,7 +284,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Ghala na vifaa',
     route: '/inventory',
     icon: null,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
   },
   {
     feature: 'task_management',
@@ -292,7 +292,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Orodha ya kazi za shamba',
     route: '/tasks',
     icon: null,
-    color: '#64748b',
+    color: COLORS.slate[500],
   },
   {
     feature: 'offline_mode',
@@ -300,7 +300,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Skani bila mtandao',
     route: '/offline-queue',
     icon: null,
-    color: '#64748b',
+    color: COLORS.slate[500],
   },
   {
     feature: 'iot_systems',
@@ -308,7 +308,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Mifumo ya kisasa ya shamba',
     route: '/iot-systems',
     icon: null,
-    color: '#0ea5e9',
+    color: COLORS.sky[500],
   },
   {
     feature: 'device_registry',
@@ -316,7 +316,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Visambaza na takwimu halisi',
     route: '/devices',
     icon: null,
-    color: '#0891b2',
+    color: COLORS.cyan[600],
   },
   {
     feature: 'soil_analysis',
@@ -324,7 +324,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Uchambuzi wa afya ya udongo',
     route: '/soil-analysis',
     icon: null,
-    color: '#a3e635',
+    color: COLORS.lime[400],
   },
   {
     feature: 'finance_tracker',
@@ -332,7 +332,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Matumizi na mapato',
     route: '/finance',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -341,7 +341,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Tuma na pokea pesa',
     route: '/mobile-money',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'wallet_admin',
@@ -349,7 +349,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Malipo na akaunti',
     route: '/wallet-admin',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'insurance',
@@ -357,7 +357,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Ulinzi wa mazao yako',
     route: '/insurance',
     icon: null,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
   },
   {
     feature: 'agro_id',
@@ -365,7 +365,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Kitambulisho · PDF ya P&L',
     route: '/agro-id',
     icon: null,
-    color: '#3b82f6',
+    color: COLORS.info,
   },
   {
     feature: 'peer_groups',
@@ -373,7 +373,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Vikundi vya wakulima',
     route: '/peer-groups',
     icon: null,
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
   },
   {
     feature: 'expert_consultations',
@@ -381,7 +381,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Ushauri wa wataalamu',
     route: '/consultations',
     icon: null,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'weather_alerts',
@@ -389,7 +389,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Utabiri wa hali ya hewa',
     route: '/forecast',
     icon: null,
-    color: '#F59E0B',
+    color: COLORS.amber[500],
   },
   {
     feature: 'enterprise_intake',
@@ -397,7 +397,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Clerk intake & stakabadhi',
     route: '/enterprise/intake',
     icon: null,
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     pinned: true,
   },
   {
@@ -406,7 +406,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Hesabu za ushirika & malimbikizo',
     route: '/enterprise/reconciliation',
     icon: null,
-    color: '#F59E0B',
+    color: COLORS.amber[500],
   },
   {
     feature: 'enterprise_lots',
@@ -414,7 +414,7 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Ufuatiliaji wa satelaiti & cheti',
     route: '/enterprise/lots',
     icon: null,
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   {
     feature: 'precision_vra',
@@ -422,44 +422,44 @@ const ALL_FEATURES: FeatureEntry[] = [
     sub: 'Uchambuzi wa mbolea & pH ya udongo',
     route: '/precision',
     icon: null,
-    color: '#a3e635',
+    color: COLORS.lime[400],
     pinned: true,
   },
 ];
 
 const ICONS: Record<Feature, React.ReactNode> = {
-  ai_chat: <Sparkles size={20} color="#2E6F40" />,
-  photo_diagnosis: <Camera size={20} color="#2E6F40" />,
-  analytics_predictive: <BarChart3 size={20} color="#F59E0B" />,
-  digital_farm_twin: <Cpu size={20} color="#8b5cf6" />,
-  crop_planning: <Sprout size={20} color="#2E6F40" />,
-  crop_library: <Leaf size={20} color="#2E6F40" />,
-  market_prices: <TrendingUp size={20} color="#2E6F40" />,
-  contract_farming: <FileText size={20} color="#8b5cf6" />,
-  input_supply: <Truck size={20} color="#3b82f6" />,
-  marketplace: <ShoppingBag size={20} color="#2E6F40" />,
-  farm_mapping: <MapPin size={20} color="#2E6F40" />,
-  livestock: <Beef size={20} color="#F59E0B" />,
-  inventory: <Package size={20} color="#8b5cf6" />,
-  task_management: <ClipboardList size={20} color="#64748b" />,
-  wallet_admin: <Wallet size={20} color="#2E6F40" />,
-  insurance: <ShieldCheck size={20} color="#8b5cf6" />,
-  agro_id: <User size={20} color="#3b82f6" />,
-  peer_groups: <Users size={20} color="#8b5cf6" />,
-  expert_consultations: <GraduationCap size={20} color="#2E6F40" />,
-  weather_alerts: <Bell size={20} color="#F59E0B" />,
-  voice_assistant: <Zap size={20} color="#F59E0B" />,
-  finance_tracker: <BarChart3 size={20} color="#2E6F40" />,
-  mobile_money: <Wallet size={20} color="#2E6F40" />,
-  offline_mode: <Zap size={20} color="#64748b" />,
-  iot_systems: <Cpu size={20} color="#0ea5e9" />,
-  soil_analysis: <Leaf size={20} color="#a3e635" />,
-  enterprise_intake: <Scale size={20} color="#22d15a" />,
-  enterprise_reconciliation: <Building2 size={20} color="#F59E0B" />,
-  enterprise_lots: <Layers size={20} color="#22d15a" />,
-  precision_vra: <FlaskConical size={20} color="#a3e635" />,
-  farm_ops: <Sprout size={20} color="#16a34a" />,
-  device_registry: <Radio size={20} color="#0891b2" />,
+  ai_chat: <Sparkles size={20} color={COLORS.brandPrimary} />,
+  photo_diagnosis: <Camera size={20} color={COLORS.brandPrimary} />,
+  analytics_predictive: <BarChart3 size={20} color={COLORS.amber[500]} />,
+  digital_farm_twin: <Cpu size={20} color={COLORS.violet[500]} />,
+  crop_planning: <Sprout size={20} color={COLORS.brandPrimary} />,
+  crop_library: <Leaf size={20} color={COLORS.brandPrimary} />,
+  market_prices: <TrendingUp size={20} color={COLORS.brandPrimary} />,
+  contract_farming: <FileText size={20} color={COLORS.violet[500]} />,
+  input_supply: <Truck size={20} color={COLORS.info} />,
+  marketplace: <ShoppingBag size={20} color={COLORS.brandPrimary} />,
+  farm_mapping: <MapPin size={20} color={COLORS.brandPrimary} />,
+  livestock: <Beef size={20} color={COLORS.amber[500]} />,
+  inventory: <Package size={20} color={COLORS.violet[500]} />,
+  task_management: <ClipboardList size={20} color={COLORS.slate[500]} />,
+  wallet_admin: <Wallet size={20} color={COLORS.brandPrimary} />,
+  insurance: <ShieldCheck size={20} color={COLORS.violet[500]} />,
+  agro_id: <User size={20} color={COLORS.info} />,
+  peer_groups: <Users size={20} color={COLORS.violet[500]} />,
+  expert_consultations: <GraduationCap size={20} color={COLORS.brandPrimary} />,
+  weather_alerts: <Bell size={20} color={COLORS.amber[500]} />,
+  voice_assistant: <Zap size={20} color={COLORS.amber[500]} />,
+  finance_tracker: <BarChart3 size={20} color={COLORS.brandPrimary} />,
+  mobile_money: <Wallet size={20} color={COLORS.brandPrimary} />,
+  offline_mode: <Zap size={20} color={COLORS.slate[500]} />,
+  iot_systems: <Cpu size={20} color={COLORS.sky[500]} />,
+  soil_analysis: <Leaf size={20} color={COLORS.lime[400]} />,
+  enterprise_intake: <Scale size={20} color={COLORS.brandPrimary} />,
+  enterprise_reconciliation: <Building2 size={20} color={COLORS.amber[500]} />,
+  enterprise_lots: <Layers size={20} color={COLORS.brandPrimary} />,
+  precision_vra: <FlaskConical size={20} color={COLORS.lime[400]} />,
+  farm_ops: <Sprout size={20} color={COLORS.success} />,
+  device_registry: <Radio size={20} color={COLORS.cyan[600]} />,
 };
 
 const CATEGORIES = [
@@ -467,14 +467,14 @@ const CATEGORIES = [
     key: 'enterprise',
     title: 'Biashara & Ushirika',
     titleEn: 'Enterprise & Co-op',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     features: ['enterprise_intake', 'enterprise_reconciliation', 'enterprise_lots'] as Feature[],
   },
   {
     key: 'ai',
     title: 'Akili Bandia',
     titleEn: 'AI',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     features: [
       'ai_chat',
       'voice_assistant',
@@ -489,14 +489,14 @@ const CATEGORIES = [
     key: 'market',
     title: 'Soko',
     titleEn: 'Market',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     features: ['market_prices', 'contract_farming', 'input_supply', 'marketplace'] as Feature[],
   },
   {
     key: 'farm',
     title: 'Shamba',
     titleEn: 'Farm',
-    color: '#F59E0B',
+    color: COLORS.amber[500],
     features: [
       'farm_mapping',
       'livestock',
@@ -513,7 +513,7 @@ const CATEGORIES = [
     key: 'finance',
     title: 'Fedha',
     titleEn: 'Finance',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     features: [
       'finance_tracker',
       'mobile_money',
@@ -526,7 +526,7 @@ const CATEGORIES = [
     key: 'community',
     title: 'Jamii',
     titleEn: 'Community',
-    color: '#8b5cf6',
+    color: COLORS.violet[500],
     features: ['peer_groups', 'expert_consultations', 'weather_alerts'] as Feature[],
   },
 ];
@@ -548,13 +548,16 @@ function PinnedCard({ item }: { item: FeatureEntry }) {
       style={{ width: (SW - 56) / 2, opacity: can ? 1 : 0.4 }}
     >
       <LinearGradient
-        colors={[item.color + '22', item.color + '08']}
-        style={[pc.card, { borderColor: item.color + '30' }]}
+        colors={[withAlpha(item.color, 0.133), withAlpha(item.color, 0.031)]}
+        style={[pc.card, { borderColor: withAlpha(item.color, 0.188) }]}
       >
         <View
           style={[
             pc.iconRing,
-            { backgroundColor: item.color + '18', borderColor: item.color + '30' },
+            {
+              backgroundColor: withAlpha(item.color, 0.094),
+              borderColor: withAlpha(item.color, 0.188),
+            },
           ]}
         >
           {React.cloneElement(ICONS[item.feature] as React.ReactElement<any>, {
@@ -588,7 +591,7 @@ function FeatureRow({ item }: { item: FeatureEntry }) {
       activeOpacity={locked ? 1 : 0.75}
       style={[fr.row, { opacity: locked ? 0.38 : 1 }]}
     >
-      <View style={[fr.iconWrap, { backgroundColor: item.color + '15' }]}>
+      <View style={[fr.iconWrap, { backgroundColor: withAlpha(item.color, 0.082) }]}>
         {React.cloneElement(ICONS[item.feature] as React.ReactElement<any>, { color: item.color })}
       </View>
       <View style={{ flex: 1 }}>
@@ -652,13 +655,21 @@ export default function FeaturesScreen() {
       <View
         style={[
           s.orb1,
-          { backgroundColor: isDark ? 'rgba(46, 111, 64,0.1)' : 'rgba(46, 111, 64,0.05)' },
+          {
+            backgroundColor: isDark
+              ? withAlpha(COLORS.brandPrimary, 0.1)
+              : withAlpha(COLORS.brandPrimary, 0.05),
+          },
         ]}
       />
       <View
         style={[
           s.orb2,
-          { backgroundColor: isDark ? 'rgba(46,90,39,0.08)' : 'rgba(46,90,39,0.04)' },
+          {
+            backgroundColor: isDark
+              ? withAlpha(COLORS.brandPrimaryDim, 0.08)
+              : withAlpha(COLORS.brandPrimaryDim, 0.04),
+          },
         ]}
       />
 
@@ -667,10 +678,16 @@ export default function FeaturesScreen() {
           {/* ── Hero + sparkline ──────────────────────────────────────── */}
           <Animated.View entering={FadeInDown.springify()}>
             <LinearGradient
-              colors={isDark ? ['#0c250c', '#080f08'] : ['#f0fdf4', '#f8fafc']}
+              colors={
+                isDark ? [COLORS.cardDark, COLORS.ink[900]] : [COLORS.teal[50], COLORS.slate[50]]
+              }
               style={[
                 s.hero,
-                { borderColor: isDark ? 'rgba(46, 111, 64,0.22)' : 'rgba(46, 111, 64,0.15)' },
+                {
+                  borderColor: isDark
+                    ? withAlpha(COLORS.brandPrimary, 0.22)
+                    : withAlpha(COLORS.brandPrimary, 0.15),
+                },
               ]}
             >
               {/* Top row */}
@@ -687,23 +704,31 @@ export default function FeaturesScreen() {
                       s.heroBadge,
                       {
                         backgroundColor: isDark
-                          ? 'rgba(46, 111, 64,0.25)'
-                          : 'rgba(46, 111, 64,0.1)',
+                          ? withAlpha(COLORS.brandPrimary, 0.25)
+                          : withAlpha(COLORS.brandPrimary, 0.1),
                       },
                     ]}
                   >
-                    <Sparkles size={11} color={isDark ? '#6B9E5F' : colors.primary} />
-                    <Text style={[s.heroBadgeText, { color: isDark ? '#6B9E5F' : colors.primary }]}>
+                    <Sparkles size={11} color={isDark ? COLORS.green[300] : colors.primary} />
+                    <Text
+                      style={[
+                        s.heroBadgeText,
+                        { color: isDark ? COLORS.green[300] : colors.primary },
+                      ]}
+                    >
                       FEATURES HUB
                     </Text>
                   </View>
-                  <Text style={[s.heroTitle, { color: isDark ? '#fff' : colors.text }]}>
+                  <Text style={[s.heroTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
                     {lang === 'sw' ? 'Vipengele Vyako' : 'Your Features'}
                   </Text>
                   <Text style={[s.heroRole, { color: colors.textMute }]}>{roleLabel(role)}</Text>
                 </View>
-                <LinearGradient colors={['#2E6F40', '#0a3d18']} style={s.heroCircle}>
-                  <LayoutGrid size={22} color="#fff" strokeWidth={2.5} />
+                <LinearGradient
+                  colors={[COLORS.brandPrimary, COLORS.brandShadow]}
+                  style={s.heroCircle}
+                >
+                  <LayoutGrid size={22} color={COLORS.cardLight} strokeWidth={2.5} />
                 </LinearGradient>
               </View>
 
@@ -717,12 +742,12 @@ export default function FeaturesScreen() {
                   marginBottom: 10,
                 }}
               >
-                <Activity size={11} color="#2E6F40" />
+                <Activity size={11} color={COLORS.brandPrimary} />
                 <Text
                   style={{
                     fontFamily: 'Inter_700Bold',
                     fontSize: 9,
-                    color: '#2E6F40',
+                    color: COLORS.brandPrimary,
                     letterSpacing: 1,
                   }}
                 >
@@ -776,12 +801,16 @@ export default function FeaturesScreen() {
               <LinearGradient
                 colors={
                   isDark
-                    ? ['rgba(14,165,233,0.14)', 'rgba(14,165,233,0.04)']
-                    : ['rgba(14,165,233,0.07)', 'rgba(14,165,233,0.02)']
+                    ? [withAlpha(COLORS.sky[500], 0.14), withAlpha(COLORS.sky[500], 0.04)]
+                    : [withAlpha(COLORS.sky[500], 0.07), withAlpha(COLORS.sky[500], 0.02)]
                 }
                 style={[
                   s.iotCard,
-                  { borderColor: isDark ? 'rgba(14,165,233,0.28)' : 'rgba(14,165,233,0.2)' },
+                  {
+                    borderColor: isDark
+                      ? withAlpha(COLORS.sky[500], 0.28)
+                      : withAlpha(COLORS.sky[500], 0.2),
+                  },
                 ]}
               >
                 {/* Header row */}
@@ -795,14 +824,14 @@ export default function FeaturesScreen() {
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={s.iotIconRing}>
-                      <Cpu size={15} color="#0ea5e9" />
+                      <Cpu size={15} color={COLORS.sky[500]} />
                     </View>
                     <View>
                       <Text
                         style={{
                           fontFamily: 'Inter_800ExtraBold',
                           fontSize: 13,
-                          color: isDark ? '#fff' : colors.text,
+                          color: isDark ? COLORS.cardLight : colors.text,
                         }}
                       >
                         {lang === 'sw' ? 'KITUO CHA VIFAA' : 'EQUIPMENT HUB'}
@@ -822,12 +851,12 @@ export default function FeaturesScreen() {
                 </View>
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Wifi size={12} color="#0ea5e9" />
+                  <Wifi size={12} color={COLORS.sky[500]} />
                   <Text
                     style={{
                       fontFamily: 'Inter_600SemiBold',
                       fontSize: 12,
-                      color: isDark ? '#e0f2e9' : colors.text,
+                      color: isDark ? COLORS.green[50] : colors.text,
                       flex: 1,
                     }}
                   >
@@ -871,7 +900,7 @@ export default function FeaturesScreen() {
               {CATEGORIES.map((cat) => {
                 const isActive = cat.key === activeTab;
                 const activeBg = cat.color;
-                const activeText = '#000';
+                const activeText = COLORS.black;
                 return (
                   <TouchableOpacity
                     key={cat.key}
@@ -885,8 +914,10 @@ export default function FeaturesScreen() {
                       isActive
                         ? { backgroundColor: activeBg, borderColor: 'transparent' }
                         : {
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
-                            borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border,
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.06)
+                              : withAlpha(COLORS.black, 0.05),
+                            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
                           },
                     ]}
                   >
@@ -997,7 +1028,7 @@ const s = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: 'rgba(14,165,233,0.12)',
+    backgroundColor: withAlpha(COLORS.sky[500], 0.12),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1053,15 +1084,15 @@ const fr = StyleSheet.create({
   label: { fontSize: 14, fontFamily: 'Inter_800ExtraBold', marginBottom: 1 },
   sub: { fontSize: 11, fontFamily: 'Inter_500Medium', lineHeight: 15 },
   basicBadge: {
-    backgroundColor: 'rgba(245,158,11,0.14)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.14),
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.25)',
+    borderColor: withAlpha(COLORS.amber[500], 0.25),
   },
   basicText: {
-    color: '#f59e0b',
+    color: COLORS.amber[500],
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 0.8,

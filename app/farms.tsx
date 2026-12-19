@@ -14,7 +14,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmOpsStore } from '../store/useFarmOpsStore';
 import type { CropCycle, Farm, Plot } from '../lib/farm/types';
 
@@ -32,9 +32,9 @@ const statusColor = (status: CropCycle['status'], colors: any) =>
   status === 'growing'
     ? colors.primary
     : status === 'harvested'
-      ? '#16a34a'
+      ? COLORS.success
       : status === 'failed'
-        ? '#dc2626'
+        ? COLORS.error
         : colors.textMute;
 
 export default function FarmsScreen() {
@@ -241,7 +241,7 @@ export default function FarmsScreen() {
               {cycle.season_label ? ` · ${cycle.season_label}` : ''}
             </Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: sc + '22' }]}>
+          <View style={[styles.statusPill, { backgroundColor: withAlpha(sc, 0.133) }]}>
             <Text style={[styles.statusText, { color: sc }]}>{cycle.status.toUpperCase()}</Text>
           </View>
         </View>
@@ -372,7 +372,12 @@ export default function FarmsScreen() {
                   style={[styles.chip, obsKind === k && { backgroundColor: colors.primary }]}
                   onPress={() => setObsKind(k)}
                 >
-                  <Text style={[styles.chipText, { color: obsKind === k ? '#fff' : colors.text }]}>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      { color: obsKind === k ? COLORS.cardLight : colors.text },
+                    ]}
+                  >
                     {k}
                   </Text>
                 </TouchableOpacity>
@@ -611,7 +616,7 @@ export default function FarmsScreen() {
                               <Text
                                 style={[
                                   styles.chipText,
-                                  { color: cycleCrop === c ? '#fff' : colors.text },
+                                  { color: cycleCrop === c ? COLORS.cardLight : colors.text },
                                 ]}
                               >
                                 {c}
@@ -760,7 +765,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 2,
   },
-  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  primaryBtnText: { color: COLORS.cardLight, fontWeight: '700', fontSize: 13 },
   addPlotBtn: {
     flexDirection: 'row',
     alignItems: 'center',
