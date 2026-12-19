@@ -8,7 +8,7 @@
 ![Platform](https://img.shields.io/badge/platform-Expo_%2F_React_Native_%2F_Web-0a3d18)
 ![License](https://img.shields.io/badge/license-proprietary-red)
 
-![Kilimo AI onboarding](docs/screenshots/dashboard.png)
+
 
 ---
 
