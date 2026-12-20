@@ -44,9 +44,17 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+        env:
+          # Self-hosted runner VM has ~4GB total; cap tsc heap so it fails
+          # cleanly instead of OOM-killing the runner mid-step.
+          NODE_OPTIONS: --max-old-space-size=3072
 
       - name: Run Tests
-        run: npm run test
+        # Cap jest workers + heap: default worker count on the 8-vCPU runner
+        # VM OOM-kills the container during the suite.
+        run: npm run test -- --maxWorkers=2
+        env:
+          NODE_OPTIONS: --max-old-space-size=1536
 
       - name: Credit score legal hold (no real-data flag)
         # CRE-179: credit score is synthetic-only until Legal clears it.
@@ -60,6 +68,8 @@ jobs:
         # --clear: never reuse cached transforms, so the CRE-179 checks in
         # babel.config.js run on a cold cache (metro.config.js runs them anyway).
         run: npx expo export --platform web --clear
+        env:
+          NODE_OPTIONS: --max-old-space-size=3072
 
   # STAGING: dress-rehearsal signal on merge to staging.
   # No deploy step yet — this repo ships via EAS builds (see eas-build.yml,
