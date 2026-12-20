@@ -1,0 +1,28 @@
+# Self-hosted GitHub Actions runner for Kilimo AI.
+#
+# Usage:
+#   ./scripts/ci-runner-up.sh        # fetch token, build, start
+#   docker compose -f docker/ci-runner/docker-compose.yml logs -f
+#   docker compose -f docker/ci-runner/docker-compose.yml down
+#
+# To unregister: docker compose down, then
+#   gh api -X DELETE repos/creova-gif/kilimo-ai/actions/runners/<id>
+
+services:
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kilimo-ci-runner:latest
+    container_name: kilimo-ci-runner
+    restart: unless-stopped
+    environment:
+      REPO_URL: https://github.com/creova-gif/kilimo-ai
+      RUNNER_NAME: ${RUNNER_NAME:-kilimo-docker-runner}
+      RUNNER_LABELS: ${RUNNER_LABELS:-kilimo}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+    volumes:
+      # Persists runner registration across container recreation. The
+      # actions-runner binaries stay in the image; only the small state
+      # files are mirrored here by entrypoint.sh.
+      - ./state:/state

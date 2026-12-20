@@ -20,7 +20,7 @@ jobs:
   # VALIDATION: runs on every PR targeting dev, staging, or main.
   validate:
     name: Validate Code Changes
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
     name: Staging Merge Check
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Staging validated
         run: echo "staging branch passed validation — trigger an EAS staging build manually or via workflow_dispatch on eas-build.yml"
@@ -85,7 +85,7 @@ jobs:
     name: Production Merge Check
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Production validated
         run: echo "main branch passed validation — cut a v* tag to trigger an EAS production build"

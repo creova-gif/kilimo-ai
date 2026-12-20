@@ -63,3 +63,6 @@ supabase/.temp
 
 # Generated proof artifacts (rewritten on every verify-kilimo-ai run)
 .cursor/skills/verify-kilimo-ai/artifacts/
+
+# Self-hosted CI runner registration state (contains runner credentials)
+docker/ci-runner/state/
