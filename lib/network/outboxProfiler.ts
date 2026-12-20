@@ -12,6 +12,7 @@ import {
   NetworkProfileType,
   NetworkProfile,
 } from './fieldNetworkSimulator';
+import { utf8ByteLength } from '../utils/bytes';
 
 export const MAX_2G_BANDWIDTH_BUDGET_BYTES = 25000; // 25 KB constraint for 2G EDGE reliability
 
@@ -69,21 +70,11 @@ export function measurePayloadSizeBytes(payload: any): number {
   }
 
   if (typeof payload === 'string') {
-    if (typeof Buffer !== 'undefined') {
-      return Buffer.byteLength(payload, 'utf8');
-    }
-    if (typeof TextEncoder !== 'undefined') {
-      return new TextEncoder().encode(payload).length;
-    }
-    // Fallback UTF-8 byte counter
-    return unescape(encodeURIComponent(payload)).length;
+    return utf8ByteLength(payload);
   }
 
-  if (
-    payload instanceof Uint8Array ||
-    (typeof Buffer !== 'undefined' && Buffer.isBuffer(payload))
-  ) {
-    return payload.byteLength || (payload as any).length || 0;
+  if (payload instanceof Uint8Array) {
+    return payload.byteLength || payload.length || 0;
   }
 
   if (payload instanceof ArrayBuffer) {

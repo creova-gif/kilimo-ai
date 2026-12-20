@@ -15,6 +15,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import type { CreditRatingTier, AgroIdScoreResult } from '../agroid/scoreEngine';
+import { base64UrlToBytes, bytesToBase64Url, bytesToUtf8, utf8ToBytes } from '../utils/bytes';
 
 // ============================================================================
 // 1. Lender Registry & Risk Appetite Policies
@@ -677,22 +678,11 @@ export function computePassportIntegrityHash(payload: CreditPassportPayload): st
 }
 
 function encodeBase64Url(str: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(str, 'utf-8').toString('base64url');
-  }
-  const base64 = btoa(unescape(encodeURIComponent(str)));
-  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return bytesToBase64Url(utf8ToBytes(str));
 }
 
 function decodeBase64Url(base64url: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(base64url, 'base64url').toString('utf-8');
-  }
-  let base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
-  while (base64.length % 4) {
-    base64 += '=';
-  }
-  return decodeURIComponent(escape(atob(base64)));
+  return bytesToUtf8(base64UrlToBytes(base64url));
 }
 
 /**

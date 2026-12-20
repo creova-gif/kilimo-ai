@@ -1,3 +1,5 @@
+import { base64ToBytes, bytesToHex } from '../utils/bytes';
+
 /**
  * Kilimo AI - Hardware Telemetry Fleet & Pilot Sensor Integrations
  *
@@ -103,8 +105,7 @@ export function parseHerdTagLoraPayload(
   let hex = rawPayload.trim();
   // Detect if base64 and decode to hex
   if (!/^[0-9a-fA-F]+$/.test(hex)) {
-    const binaryStr = Buffer.from(rawPayload, 'base64');
-    hex = binaryStr.toString('hex');
+    hex = bytesToHex(base64ToBytes(rawPayload));
   }
 
   // Ensure minimum length of 18 hex chars (9 bytes)
