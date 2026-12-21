@@ -1,5 +1,5 @@
 /**
- * CropPalm — Tasks Hook (Offline-First)
+ * RillField — Tasks Hook (Offline-First)
  *
  * Full task management with:
  * - Supabase persistence

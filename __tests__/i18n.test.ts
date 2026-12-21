@@ -35,9 +35,7 @@ describe('i18n', () => {
       '2/4 zimekamilika'
     );
     setAppLanguage('en');
-    expect(i18n.t('home:trackRecords.completedCount', { done: 2, total: 4 })).toBe(
-      '2/4 completed'
-    );
+    expect(i18n.t('home:trackRecords.completedCount', { done: 2, total: 4 })).toBe('2/4 completed');
   });
 
   it('falls back to Swahili (source language) for missing keys', () => {

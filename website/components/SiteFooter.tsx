@@ -8,7 +8,7 @@ export default function SiteFooter() {
           <div>
             <Link href="/" className="brand">
               <span className="brand-mark">T</span>
-              Teravy Labs
+              Rillstone Labs
             </Link>
             <p>
               The operating system for agriculture — records, verification,
@@ -17,10 +17,10 @@ export default function SiteFooter() {
           </div>
           <div>
             <h4>Product</h4>
-            <Link href="/croppalm">CropPalm</Link>
+            <Link href="/rillfield">RillField</Link>
             <Link href="/farmmantle">FarmMantle</Link>
             <Link href="/pricing">CropStall &amp; pricing</Link>
-            <Link href="/about">PlotBadge</Link>
+            <Link href="/about">RillBadge</Link>
           </div>
           <div>
             <h4>Company</h4>
@@ -36,7 +36,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Teravy Labs. Built for East African farms.</span>
+          <span>© {new Date().getFullYear()} Rillstone Labs. Built for East African farms.</span>
           <span>Demo surfaces are always labelled.</span>
         </div>
       </div>

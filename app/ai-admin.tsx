@@ -46,7 +46,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-const DEFAULT_SYSTEM_PROMPT = `Wewe ni AgroNudge — mshauri mkuu wa kilimo wa CropPalm, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
+const DEFAULT_SYSTEM_PROMPT = `Wewe ni AgroNudge — mshauri mkuu wa kilimo wa RillField, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
 
 KANUNI ZA LAZIMA (zifuatwe KILA wakati bila ubaguzi):
 

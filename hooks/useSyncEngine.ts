@@ -1,5 +1,5 @@
 /**
- * CropPalm — Offline Sync Engine
+ * RillField — Offline Sync Engine
  *
  * Thin hook over the real sync path in lib/offline.ts (processSyncQueue).
  * Connectivity monitoring + reconnect handling live in
@@ -45,7 +45,7 @@ export function useSyncEngine() {
       setLastSyncedAt(new Date().toISOString());
       addNotification({
         title: `Sync Imekamilika ✓`,
-        body: `${synced} record(s) synced to your PlotBadge cloud.`,
+        body: `${synced} record(s) synced to your RillBadge cloud.`,
         type: 'success',
       });
     }

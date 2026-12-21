@@ -239,7 +239,7 @@ export default function AgroIdScreen() {
         ]}
       >
         <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
-          Sign in to view your PlotBadge.
+          Sign in to view your RillBadge.
         </Text>
       </SafeAreaView>
     );
@@ -280,7 +280,7 @@ export default function AgroIdScreen() {
                 fontFamily: 'Inter_500Medium',
               }}
             >
-              Your tier does not support PlotBadge verification passport.
+              Your tier does not support RillBadge verification passport.
             </Text>
           </Card>
         </SafeAreaView>
@@ -894,7 +894,7 @@ export default function AgroIdScreen() {
               <View style={styles.modalHeader}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {SHARING_ALLOWED ? 'Verified Crop Passport' : 'PlotBadge'}
+                  {SHARING_ALLOWED ? 'Verified Crop Passport' : 'RillBadge'}
                 </Text>
               </View>
               <Text style={[styles.modalDesc, { color: colors.textMute }]}>
@@ -922,7 +922,7 @@ export default function AgroIdScreen() {
                   </View>
 
                   <Text style={[styles.modalHint, { color: colors.textMute }]}>
-                    Scanning this code shows the current verification status of this PlotBadge.
+                    Scanning this code shows the current verification status of this RillBadge.
                   </Text>
 
                   <TouchableOpacity
@@ -996,8 +996,8 @@ export default function AgroIdScreen() {
                   </Text>
                   <Text style={[styles.addSheetSub, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Ledger ya PlotBadge yako'
-                      : 'Your verified PlotBadge ledger'}
+                      ? 'Ledger ya RillBadge yako'
+                      : 'Your verified RillBadge ledger'}
                   </Text>
                 </View>
                 <TouchableOpacity

@@ -1,5 +1,5 @@
 /**
- * CropPalm — Enterprise Copernicus EUDR Deforestation Radar Test Suite
+ * RillField — Enterprise Copernicus EUDR Deforestation Radar Test Suite
  *
  * Verifies:
  *   1. CopernicusEudrAuditModal component rendering with lot polygon & centroid details.

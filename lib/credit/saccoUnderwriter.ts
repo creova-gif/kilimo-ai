@@ -1,5 +1,5 @@
 /**
- * CropPalm — Open Banking PlotBadge Credit Passport & SACCO Underwriting Gateway
+ * RillField — Open Banking RillBadge Credit Passport & SACCO Underwriting Gateway
  *
  * Implements deterministic credit evaluation for East African smallholder farmers
  * under Proposal 3 & Section 3 of CEO Expansion Plan.
@@ -9,7 +9,7 @@
  * 2. Agricultural Loan Product Configurations (LOAN_PRODUCTS) with seasonal terms
  * 3. Debt-to-Production Ratio (DPR) Evaluator against regional agronomic benchmarks
  * 4. 60-Second Deterministic Loan Underwriting with off-taker harvest deduction schedules
- * 5. Tamper-Evident SHA-256 Sealed PlotBadge Credit Passport Token generation & verification
+ * 5. Tamper-Evident SHA-256 Sealed RillBadge Credit Passport Token generation & verification
  */
 
 import { sha256 } from '@noble/hashes/sha2.js';
@@ -24,9 +24,9 @@ import { base64UrlToBytes, bytesToBase64Url, bytesToUtf8, utf8ToBytes } from '..
 export type InstitutionType = 'COMMERCIAL_BANK' | 'SACCO' | 'MICROFINANCE' | 'DEVELOPMENT_BANK';
 
 export interface LenderRiskPolicy {
-  /** Minimum PlotBadge credit tier accepted by this institution */
+  /** Minimum RillBadge credit tier accepted by this institution */
   minTier: CreditRatingTier;
-  /** Minimum numerical PlotBadge score accepted (300-850) */
+  /** Minimum numerical RillBadge score accepted (300-850) */
   minAgroIdScore: number;
   /** Maximum loan ticket size in Tanzanian Shillings (TZS) */
   maxTicketSizeTzs: number;
@@ -686,7 +686,7 @@ function decodeBase64Url(base64url: string): string {
 }
 
 /**
- * Generates an immutable, verifiable Credit Passport Token containing farmer PlotBadge credentials,
+ * Generates an immutable, verifiable Credit Passport Token containing farmer RillBadge credentials,
  * verified acreage, a 90-day expiry, and a SHA-256 integrity hash.
  */
 export function generateCreditPassportToken(
@@ -872,7 +872,7 @@ const TIER_RANK: Record<CreditRatingTier, number> = {
 
 /**
  * Deterministic 60-Second SACCO & Agribusiness Underwriting Gateway.
- * Evaluates PlotBadge deterministic credit scores, off-taker agreements, and
+ * Evaluates RillBadge deterministic credit scores, off-taker agreements, and
  * Debt-to-Production Ratio (DPR) to deliver instant loan approvals or caps.
  */
 export function underwriteLoanApplication(request: LoanApplicationRequest): UnderwritingResult {
@@ -971,7 +971,7 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
   // Check Numerical Score Requirement
   if (request.scoreResult.total_score < lender.policy.minAgroIdScore) {
     decisionReasons.push(
-      `DECLINED: PlotBadge score (${request.scoreResult.total_score}) is below lender requirement of ${lender.policy.minAgroIdScore}.`
+      `DECLINED: RillBadge score (${request.scoreResult.total_score}) is below lender requirement of ${lender.policy.minAgroIdScore}.`
     );
     return {
       applicationId,
@@ -1088,7 +1088,7 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
   const appliedAprPercentage = Math.max(5.0, lender.policy.baseAprPercentage + riskDelta);
 
   // 5. Compute Maximum Approved Amount Across All Constraining Caps
-  // Cap 1: Tier max credit limit from PlotBadge engine
+  // Cap 1: Tier max credit limit from RillBadge engine
   const tierMaxLimit = request.scoreResult.max_credit_limit_tzs;
   // Cap 2: Lender max ticket size
   const lenderMaxLimit = lender.policy.maxTicketSizeTzs;
@@ -1136,7 +1136,7 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
     }
     if (request.requestedAmountTzs > tierMaxLimit) {
       decisionReasons.push(
-        `Requested loan exceeds PlotBadge Tier ${request.scoreResult.tier} maximum credit limit (${tierMaxLimit.toLocaleString()} TZS).`
+        `Requested loan exceeds RillBadge Tier ${request.scoreResult.tier} maximum credit limit (${tierMaxLimit.toLocaleString()} TZS).`
       );
     }
     if (request.requestedAmountTzs > lenderMaxLimit) {
@@ -1146,7 +1146,7 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
     }
   } else {
     decisionReasons.push(
-      `Loan approved for full requested ticket size (${approvedAmountTzs.toLocaleString()} TZS) backed by PlotBadge Tier ${request.scoreResult.tier} rating.`
+      `Loan approved for full requested ticket size (${approvedAmountTzs.toLocaleString()} TZS) backed by RillBadge Tier ${request.scoreResult.tier} rating.`
     );
   }
 

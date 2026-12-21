@@ -1,5 +1,5 @@
 /**
- * CropPalm - Hardware Scale Driver & IoT Telemetry Fleet Test Suite
+ * RillField - Hardware Scale Driver & IoT Telemetry Fleet Test Suite
  *
  * Covers:
  * 1. RS-232 / BLE Scale Driver: Avery Weigh-Tronix, Scaletec, Mettler Toledo, Cardinal
@@ -217,13 +217,13 @@ describe('3. ESC/POS Thermal Printer Calibration Slip & Pairing Workflow', () =>
   test('generates calibration slip pattern with font checks, density bars & cut trigger', () => {
     const calibration = generateCalibrationSlip({
       stationId: 'STA-WETMILL-01',
-      customHeader: 'CropPalm PILOT CALIBRATION',
+      customHeader: 'RillField PILOT CALIBRATION',
       includeFontStyles: true,
       includeBurnDensityGrid: true,
       includeBarcodes: true,
     });
 
-    expect(calibration.rawText).toContain('CROPPALM PILOT CALIBRATION');
+    expect(calibration.rawText).toContain('RILLFIELD PILOT CALIBRATION');
     expect(calibration.rawText).toContain('PRINTER CALIBRATION SLIP');
     expect(calibration.rawText).toContain('PRINT HEAD BURN DENSITY');
     expect(calibration.rawText).toContain('CALIBRATION PASS - OK');

@@ -1,11 +1,11 @@
 /**
- * CropPalm — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
+ * RillField — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
  * Order Tracking, Dispatch Timeline & Tamper-Proof Cryptographic Receipt
  *
  * Implements screens from Figma Soko & Finance specifications:
  *   - 4-stage connected milestone tracker (Confirmed -> Packaging -> Dispatched -> Delivered)
  *   - Driver / Carrier contact & Live dispatch coordinates
- *   - Tamper-proof cryptographic receipt with SHA-256 checksum and PlotBadge verification
+ *   - Tamper-proof cryptographic receipt with SHA-256 checksum and RillBadge verification
  *   - Interactive step progression for buyer/seller demonstration
  */
 
@@ -125,7 +125,7 @@ export default function SokoFulfillmentScreen() {
       cropOrItemName: 'Mahindi Meupe ya Msimu (Grade 1)',
       quantity: 50,
       unit: 'Magunia (100kg)',
-      buyerName: 'Mteja wa Kilimo (PlotBadge #8842)',
+      buyerName: 'Mteja wa Kilimo (RillBadge #8842)',
       buyerPhone: '+255 768 000 000',
       sellerName: 'Juma Mkwawa',
       sellerPhone: '+255 754 112 334',
@@ -173,7 +173,7 @@ export default function SokoFulfillmentScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       await Share.share({
-        message: `CropPalm — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${fulfillment.id}\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${fulfillment.unit}\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${fulfillment.receiptChecksum}\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
+        message: `RillField — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${fulfillment.id}\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${fulfillment.unit}\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${fulfillment.receiptChecksum}\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
       });
     } catch {
       // Ignored
@@ -551,7 +551,7 @@ export default function SokoFulfillmentScreen() {
                     <Rect x="96" y="96" width="12" height="12" fill={COLORS.bgDark} />
                     <Rect x="116" y="104" width="12" height="20" fill={COLORS.brandPrimary} />
                   </Svg>
-                  <Text style={styles.qrLabel}>Scan to verify on PlotBadge Ledger</Text>
+                  <Text style={styles.qrLabel}>Scan to verify on RillBadge Ledger</Text>
                 </View>
 
                 {/* Amount in InstrumentSerif */}

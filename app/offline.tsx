@@ -1,5 +1,5 @@
 /**
- * CropPalm — Offline & Field Network Simulator Screen
+ * RillField — Offline & Field Network Simulator Screen
  * Exposes offline queue management, bandwidth profiling, and network simulation.
  */
 

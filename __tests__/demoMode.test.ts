@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe('demo data', () => {
-  it('uses an unmistakable DEMO- identity that a minted PlotBadge can never match', () => {
+  it('uses an unmistakable DEMO- identity that a minted RillBadge can never match', () => {
     expect(DEMO_AGRO_ID.id.startsWith(DEMO_ID_PREFIX)).toBe(true);
     expect(isDemoId(DEMO_AGRO_ID.id)).toBe(true);
     expect(isDemoId('12345678901234567890')).toBe(false);

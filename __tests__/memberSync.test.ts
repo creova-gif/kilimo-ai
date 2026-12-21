@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unit Tests for co-op member registry sync
+ * RillField — Unit Tests for co-op member registry sync
  *
  * Verifies:
  * 1. Real members push to co_op_members keyed on (organization_id, member_number).

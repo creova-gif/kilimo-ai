@@ -1,8 +1,8 @@
 /**
- * CropPalm — Mobile PlotBadge Credit Passport & Waybill Verification Route
+ * RillField — Mobile RillBadge Credit Passport & Waybill Verification Route
  *
  * Dedicated route for smallholder and commercial farmers to:
- *   - View their live PlotBadge credit passport card with score, tier badge,
+ *   - View their live RillBadge credit passport card with score, tier badge,
  *     maximum credit limit in KES, delivery consistency, and tare honesty rating.
  *   - Inspect signed digital transit waybills and verify Ed25519 signatures offline.
  *   - Monitor cherries / parchment yield conversion and advance payment status.
@@ -157,14 +157,14 @@ export default function AgroIdScreen() {
 
   return (
     <PageScaffold
-      title={sw ? 'Pasipoti ya PlotBadge' : 'PlotBadge Credit Passport'}
+      title={sw ? 'Pasipoti ya RillBadge' : 'RillBadge Credit Passport'}
       subtitle={
         sw ? 'Leja ya Mikopo & Waybill za Kidijitali' : 'Underwriting Passport & Digital Waybills'
       }
       badge="ED25519 VERIFIED"
     >
       <View testID="agroid-screen" style={styles.container}>
-        {/* Visual PlotBadge Passport Card */}
+        {/* Visual RillBadge Passport Card */}
         <AgroIdPassportCard
           farmerId={farmerIdStr}
           farmerName={farmerName}

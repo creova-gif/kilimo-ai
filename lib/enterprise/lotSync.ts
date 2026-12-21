@@ -1,5 +1,5 @@
 /**
- * CropPalm — EUDR lot → Supabase sync.
+ * RillField — EUDR lot → Supabase sync.
  *
  * Persists SourcedLot records into public.eudr_lots
  * (supabase/migrations/20261123000000_eudr_lots.sql) and hydrates the
