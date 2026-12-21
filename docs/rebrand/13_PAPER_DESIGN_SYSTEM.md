@@ -9,12 +9,13 @@
 
 | Artifact | Role |
 |---|---|
-| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy Labs — Master Brand Identity & Design System") | Visual + editorial source of truth. 14 pages. |
+| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy Labs — Master Brand Identity & Design System") | Visual + editorial source of truth. 17 pages. |
 | `config/branding/teravy-labs-tokens.json` | Engineering mirror of the Paper tokens. Hand-edited; keep in sync per change process below. |
-| `docs/brand/kilimo-tokens.json` v1.1.0 | Legacy tokens still consumed by `website/app/globals.css`. **Not yet retired.** |
-| `constants/colors.ts` | Live app tokens. Still on legacy `#2E6F40` brand primary. |
+| `docs/brand/kilimo-tokens.json` v1.1.0 | Legacy tokens — **superseded**; filename removal deferred per doc 12. |
+| `constants/colors.ts` | Live app tokens — migrated to Teravy values (`#2E6B3C` brandPrimary). |
+| `website/app/globals.css` | Live site tokens — migrated to Teravy values; mirrors Paper vars 1:1. |
 
-## Paper file structure (14 pages)
+## Paper file structure (17 pages)
 
 | Page | Contents | Basis |
 |---|---|---|
@@ -32,6 +33,9 @@
 | 11 Offline & Sync | Sync lifecycle state machine, queue rules | `lib/offline.ts` |
 | 12 Website & Marketing | Hero mock, claimability + status disclosure rules | |
 | 13 Governance & Handoff | Token pipeline, ownership map, open questions, change process | this doc + doc 12 |
+| 14 Motion & Interaction | Duration scale, easing, named patterns (sync-pulse, queue-tick), reduced-motion rule | pattern follows Kilimo kit page 06 |
+| 15 Iconography | Lucide-only spec, color rules, canonical product icons, honesty rule | pattern follows Kilimo kit page 12 |
+| 16 Engineering Handoff | Paper→code token map, fonts, stack, app↔site palette map, launch checklist | pattern follows Kilimo kit page 10 |
 
 ## Token reconciliation — legacy → Teravy
 
