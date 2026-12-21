@@ -965,7 +965,7 @@ const _GrowthChart = ({ colors, isDark, language: _language }: any) => {
       const html = `
         <html>
           <body style="font-family: sans-serif; padding: 40px; color: ${COLORS.slate[900]};">
-            <h1 style="color: ${colors.primary};">CropPalm - Growth Report</h1>
+            <h1 style="color: ${colors.primary};">RillField - Growth Report</h1>
             <h2>Growth Rate: 0.75 kg/ha</h2>
             <p>Exported on ${new Date().toLocaleDateString()}</p>
             <hr />
@@ -1703,7 +1703,7 @@ export default function HomeScreen() {
     progress.value = withTiming(1, { duration: 1500 });
 
     setTimeout(async () => {
-      // The PlotBadge is embedded in a PUBLIC verification QR, so it must be
+      // The RillBadge is embedded in a PUBLIC verification QR, so it must be
       // high-entropy and must NOT encode identifying document numbers. Keep a
       // readable doc-type tag; the unique part is minted server-side (or via a
       // local CSPRNG fallback when offline) so IDs cannot be enumerated and no
@@ -1755,7 +1755,7 @@ export default function HomeScreen() {
   const [ragLoading, setRagLoading] = useState(false);
   const [ragResult, setRagResult] = useState<{ summary: string; source: string } | null>(null);
 
-  // Ask CropPalm Chat Widget State
+  // Ask RillField Chat Widget State
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatReply, setChatReply] = useState<string | null>(null);
@@ -1918,7 +1918,7 @@ export default function HomeScreen() {
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
           "summary": "AI summary text here...",
-          "source": "CropPalm"
+          "source": "RillField"
         }`;
         const resText = await chat([{ role: 'user', content: prompt }]);
         const parsed = JSON.parse(resText.replace(/```json\s*|\s*```/g, '').trim());
@@ -1958,7 +1958,7 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const promptText = `Wewe ni msaidizi wa CropPalm. Jibu kwa kifupi swali hili kwa ${t('english')}: "${query}"`;
+        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${t('english')}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
@@ -1995,7 +1995,7 @@ export default function HomeScreen() {
         {
           "title": "short catchy title",
           "body": "actionable 2-sentence recommendation detail",
-          "source": "CropPalm"
+          "source": "RillField"
         }`;
 
         let insightText = '';
@@ -2005,7 +2005,7 @@ export default function HomeScreen() {
           insightText = JSON.stringify({
             title: t('insight.fallbackTitle'),
             body: t('insight.fallbackBody', { region: farmProfile?.region || 'Mbeya' }),
-            source: 'CropPalm',
+            source: 'RillField',
           });
         }
 
@@ -2018,7 +2018,7 @@ export default function HomeScreen() {
           setWeeklyInsight({
             title: t('fertilizationAdvice'),
             body: insightText.slice(0, 150),
-            source: 'CropPalm',
+            source: 'RillField',
           });
         }
       } catch {
@@ -2027,7 +2027,7 @@ export default function HomeScreen() {
           setWeeklyInsight({
             title: t('manageSoilMoisture'),
             body: t('waterYourCropsInThe'),
-            source: 'CropPalm',
+            source: 'RillField',
           });
         }
       } finally {
@@ -3424,7 +3424,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* ASK CropPalm LLM WIDGET */}
+          {/* ASK RillField LLM WIDGET */}
           <Animated.View
             entering={FadeInDown.delay(150).springify()}
             style={[
@@ -3435,7 +3435,7 @@ export default function HomeScreen() {
             <View style={styles.chatWidgetHeader}>
               <BrainCircuit size={20} color={colors.primary} />
               <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
-                {t('askCroppalm')}
+                {t('askRillfield')}
               </Text>
               <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
             </View>
@@ -3472,12 +3472,12 @@ export default function HomeScreen() {
             >
               <TextInput
                 style={[styles.chatWidgetInput, { color: colors.text }]}
-                placeholder={t('askCroppalm2')}
+                placeholder={t('askRillfield2')}
                 placeholderTextColor={colors.textMute}
                 value={chatInput}
                 onChangeText={setChatInput}
                 onSubmitEditing={() => handleChatWidgetSubmit()}
-                accessibilityLabel="Ask CropPalm Input"
+                accessibilityLabel="Ask RillField Input"
               />
               <TouchableOpacity
                 onPress={() => handleChatWidgetSubmit()}
@@ -3512,7 +3512,7 @@ export default function HomeScreen() {
                 ]}
               >
                 <Text style={[styles.chatWidgetReplyHeader, { color: colors.primary }]}>
-                  CropPalm:
+                  RillField:
                 </Text>
                 <Text style={[styles.chatWidgetReplyText, { color: colors.text }]}>
                   {chatReply}
@@ -4164,7 +4164,7 @@ export default function HomeScreen() {
                 </View>
 
                 <Button
-                  label={t('beginPlotbadgeActivation')}
+                  label={t('beginRillbadgeActivation')}
                   onPress={handleActivateHome}
                   style={{ width: '100%' }}
                 />
@@ -5452,7 +5452,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
 
-  // Ask CropPalm Widget Styles
+  // Ask RillField Widget Styles
   chatWidgetCard: {
     borderRadius: 24,
     borderWidth: 1,

@@ -218,7 +218,7 @@
     }
   },
   "rag": {
-    "offlineSource": "CropPalm — offline guidance",
+    "offlineSource": "RillField — offline guidance",
     "maizeSummary": "Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.",
     "nitrogenSummary": "Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.",
     "genericSummary": "Search results for \"{{query}}\": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions."
@@ -228,8 +228,8 @@
     "fallbackBody": "Since your maize is at week 4 in {{region}}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth."
   },
   "persona": {
-    "badgeVerified": "PlotBadge: Verified",
-    "badgeReady": "PlotBadge: Ready"
+    "badgeVerified": "RillBadge: Verified",
+    "badgeReady": "RillBadge: Ready"
   },
   "weather": {
     "title": "WEATHER",
@@ -308,11 +308,9 @@
   "payCoOp": "Pay Co-op",
   "farmData": "Farm Data",
   "data": "DATA →",
-  "askCroppalm": "Ask CropPalm",
   "askAboutNitrogenLevelsDisease": "Ask about Nitrogen levels, disease control, or localized markets.",
   "whyIsNitrogenLowIn": "Why is Nitrogen low in Zone 42?",
   "maizeMarketPriceInMbeya": "Maize market price in Mbeya?",
-  "askCroppalm2": "Ask CropPalm...",
   "openFullChat": "Open Full Chat →",
   "agronudge": "AgroNudge",
   "generatingWeeklyInsights": "Generating Weekly Insights...",
@@ -339,11 +337,10 @@
   "aScheduleOfMaizePlanting": "A schedule of maize planting tasks matching TARI guidelines has been added to your Tasks tab.",
   "scheduleTasks": "Schedule Tasks",
   "identityVerification": "Identity Verification",
-  "yourAccountIsPendingActivation": "Your account is pending activation. Click below to scan and activate your digital PlotBadge.",
+  "yourAccountIsPendingActivation": "Your account is pending activation. Click below to scan and activate your digital RillBadge.",
   "activatedSuccessfully": "Activated Successfully!",
   "verifyingCredentials": "Verifying credentials...",
   "registeredDocument": "Registered Document",
-  "beginPlotbadgeActivation": "Begin PlotBadge Activation",
   "later": "Later",
   "growthSectionTitle": "GROWTH",
   "growth": {
@@ -351,5 +348,8 @@
     "export": "Export",
     "exportErrorTitle": "Error",
     "exportErrorBody": "Failed to export report"
-  }
+  },
+  "askRillfield": "Ask RillField",
+  "askRillfield2": "Ask RillField...",
+  "beginRillbadgeActivation": "Begin RillBadge Activation"
 }

@@ -11,14 +11,14 @@
   ~10 files are unrelated (store locales, device settings).
 - No i18n dependency in `package.json` today.
 - Swahili words `kilimo`/`soko`/`mkulima` are also **brand/product names**
-  (CropPalm legacy names, CropStall surface) — extraction must distinguish
+  (RillField legacy names, CropStall surface) — extraction must distinguish
   language from brand (see doc 02 + `legacy-aliases.json`).
 - `brand-registry.json` already declares `localizationKeys` for corporate +
   product names, anticipating a key-based system.
 
 ## Decision needed
 
-Which i18n framework owns strings for CropPalm (RN/Expo) and FarmMantle
+Which i18n framework owns strings for RillField (RN/Expo) and FarmMantle
 (RN-web surfaces) — and whether the marketing site (Next.js) shares the
 same system or keeps its own.
 

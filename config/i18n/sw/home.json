@@ -218,7 +218,7 @@
     }
   },
   "rag": {
-    "offlineSource": "CropPalm — mwongozo wa nje ya mtandao",
+    "offlineSource": "RillField — mwongozo wa nje ya mtandao",
     "maizeSummary": "Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.",
     "nitrogenSummary": "Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.",
     "genericSummary": "Majibu ya utafutaji wa \"{{query}}\": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi."
@@ -228,8 +228,8 @@
     "fallbackBody": "Kwa kuwa mahindi yako yana wiki 4 sasa mkoani {{region}}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka."
   },
   "persona": {
-    "badgeVerified": "PlotBadge: Imethibitishwa",
-    "badgeReady": "PlotBadge: Tayari"
+    "badgeVerified": "RillBadge: Imethibitishwa",
+    "badgeReady": "RillBadge: Tayari"
   },
   "weather": {
     "title": "HALI YA HEWA",
@@ -308,11 +308,9 @@
   "payCoOp": "Lipa Co-op",
   "farmData": "Taarifa za Shamba",
   "data": "DATA →",
-  "askCroppalm": "Uliza CropPalm",
   "askAboutNitrogenLevelsDisease": "Uliza lolote kuhusu nitrojeni, wadudu au masoko ya karibu.",
   "whyIsNitrogenLowIn": "Mbona nitrogen iko chini Zone 42?",
   "maizeMarketPriceInMbeya": "Bei ya mahindi Mbeya?",
-  "askCroppalm2": "Uliza CropPalm...",
   "openFullChat": "Fungua Mazungumzo Kamili →",
   "agronudge": "Mapendekezo ya AI",
   "generatingWeeklyInsights": "Inapakia Ushauri wa AI...",
@@ -339,11 +337,10 @@
   "aScheduleOfMaizePlanting": "Ratiba ya kazi za kupanda mahindi kulingana na TARI imeongezwa kwenye ukurasa wako wa Kazi.",
   "scheduleTasks": "Weka Kazi",
   "identityVerification": "Uhakiki wa Kitambulisho",
-  "yourAccountIsPendingActivation": "Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha PlotBadge.",
+  "yourAccountIsPendingActivation": "Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha RillBadge.",
   "activatedSuccessfully": "Imewezeshwa!",
   "verifyingCredentials": "Kuhakiki kitambulisho...",
   "registeredDocument": "Hati Iliyosajiliwa",
-  "beginPlotbadgeActivation": "Anza Uhakiki wa PlotBadge",
   "later": "Baadaye",
   "growthSectionTitle": "UKUAJI",
   "growth": {
@@ -351,5 +348,8 @@
     "export": "Hamisha",
     "exportErrorTitle": "Hitilafu",
     "exportErrorBody": "Imeshindwa kuhamisha ripoti"
-  }
+  },
+  "askRillfield": "Uliza RillField",
+  "askRillfield2": "Uliza RillField...",
+  "beginRillbadgeActivation": "Anza Uhakiki wa RillBadge"
 }
