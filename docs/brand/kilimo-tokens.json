@@ -1,7 +1,7 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
   "brand": "Kilimo AI",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "tagline": "Farm smarter. Grow further.",
   "color": {
     "brand": {
@@ -24,6 +24,26 @@
       "textMutedDark":  { "value": "#9CA3AF" },
       "borderLight":    { "value": "#D8EDD8" },
       "borderDark":     { "value": "rgba(58,141,82,0.14)" }
+    },
+    "surface": {
+      "_comment": "Light marketing/editorial palette — Paper brand kit (file 01M7WK7WPJ9557Q2NYB3XXEJBZ, pages 02–11) and website/app/globals.css. Warm paper neutrals + deep forest greens; distinct from the app's cool neutral ramp above.",
+      "paper":   { "value": "#FAF9F4", "usage": "Default page background" },
+      "well":    { "value": "#F0EFE7", "usage": "Inset/secondary surfaces" },
+      "ivory":   { "value": "#FCFCFA", "usage": "Raised cards on paper" },
+      "tint":    { "value": "#D8F3DC", "usage": "Success-tinted fills" },
+      "mist":    { "value": "#D4E9CD", "usage": "Light green accent fill (= greenRamp.100)" },
+      "fern":    { "value": "#7DB583", "usage": "Mid green accent (= greenRamp.300); fails AA on paper — large text only" },
+      "night":   { "value": "#0A3D18", "usage": "Dark sections/footers (= greenRamp.900 = brand.shadow)" },
+      "ink":     { "value": "#1A1C18", "usage": "Primary text on light surfaces" },
+      "muted":   { "value": "#6B6F66", "usage": "Secondary text; 4.9:1 on paper (AA), 4.5:1 on well — borderline" },
+      "rule":    { "value": "#DCDACD", "usage": "Hairline borders/dividers" },
+      "forest":  { "value": "#1B4332", "usage": "Deep green headings/brand surfaces" },
+      "moss":    { "value": "#2D6A4F", "usage": "Primary green actions on light (= between greenRamp.500/600)" },
+      "leaf":    { "value": "#40916C", "usage": "Mid green accent" },
+      "sprout":  { "value": "#3A8D52", "usage": "Bright green accent (= brand.primaryBright)" },
+      "ochre":   { "value": "#D9A441", "usage": "Harvest Gold accent (= brand.accent); demo/verified marker" },
+      "error":   { "value": "#B4432F", "usage": "Error/destructive on light surfaces" },
+      "info":    { "value": "#4A6E8A", "usage": "Informational on light surfaces" }
     },
     "semantic": {
       "success":      { "value": "#16A34A", "usage": "UI fills/icons, large text" },
