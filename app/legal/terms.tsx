@@ -12,7 +12,7 @@ export default function TermsOfService() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <FileText size={48} color={colors.primary} />
-          <Text style={[styles.title, { color: colors.text }]}>CropPalm Terms of Service</Text>
+          <Text style={[styles.title, { color: colors.text }]}>RillField Terms of Service</Text>
           <Text style={[styles.lastUpdated, { color: colors.textMute }]}>
             Last Updated: May 2026
           </Text>
@@ -21,7 +21,7 @@ export default function TermsOfService() {
         <GlassCard style={styles.card}>
           <Text style={[styles.heading, { color: colors.text }]}>1. Acceptance of Terms</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            By accessing or using the CropPalm application, you agree to be bound by these Terms of
+            By accessing or using the RillField application, you agree to be bound by these Terms of
             Service. If you do not agree to these terms, please do not use our services.
           </Text>
 
@@ -30,7 +30,7 @@ export default function TermsOfService() {
           </Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
             Users must be at least 18 years old. Access to financial features (such as Smart
-            Contracts and the CropPalm Wallet) requires successful identity verification using a
+            Contracts and the RillField Wallet) requires successful identity verification using a
             valid NIDA ID or Passport.
           </Text>
 
@@ -38,7 +38,7 @@ export default function TermsOfService() {
             3. Smart Contracts and Payments
           </Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            CropPalm acts as an intermediary facilitating smart contracts between farmers and
+            RillField acts as an intermediary facilitating smart contracts between farmers and
             buyers. We do not guarantee crop yields or market prices. All wallet transactions are
             subject to Mobile Network Operator (MNO) fees and processing times.
           </Text>
@@ -52,8 +52,9 @@ export default function TermsOfService() {
 
           <Text style={[styles.heading, { color: colors.text }]}>5. Limitation of Liability</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Teravy Labs shall not be liable for any indirect, incidental, or consequential damages
-            resulting from crop failure, market fluctuations, or reliance on AI-generated advice.
+            Rillstone Labs shall not be liable for any indirect, incidental, or consequential
+            damages resulting from crop failure, market fluctuations, or reliance on AI-generated
+            advice.
           </Text>
 
           <Text style={[styles.heading, { color: colors.text }]}>6. Termination</Text>

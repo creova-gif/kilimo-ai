@@ -1,7 +1,7 @@
 /**
  * Demo mode sample data.
  *
- * CropPalm has an explicit anti-fabrication standard: real screens must never show
+ * RillField has an explicit anti-fabrication standard: real screens must never show
  * invented farm data. Demo mode is the only place sample data is allowed, and it is
  * opt-in (a visible "Try the demo" entry), clearly labelled on every screen via the
  * persistent DemoBanner, and never written to a backend (see useSyncEngine).
@@ -12,7 +12,7 @@
 import type { AgroID, FarmProfile, FarmVitals } from '../../store/useKilimoStore';
 import type { CurrentWeather, ForecastDay, WeatherCondition } from '../weather';
 
-/** Prefix on every demo identity so it can never be mistaken for a minted PlotBadge. */
+/** Prefix on every demo identity so it can never be mistaken for a minted RillBadge. */
 export const DEMO_ID_PREFIX = 'DEMO-';
 
 export const DEMO_LABELS = {

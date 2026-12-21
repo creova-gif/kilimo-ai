@@ -1,5 +1,5 @@
 /**
- * CropPalm — Network Profile Selector & Field Simulator Card
+ * RillField — Network Profile Selector & Field Simulator Card
  * Interactive developer & field QA tool for benchmarking outbox sync and airtime costs
  * across rural 2G/3G/4G connectivity profiles in East Africa.
  */

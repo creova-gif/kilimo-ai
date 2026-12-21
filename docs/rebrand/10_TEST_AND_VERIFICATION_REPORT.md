@@ -14,10 +14,10 @@
 ## Test updates necessitated by renames
 
 - `__tests__/hardwareScaleAndIoT.test.ts` — calibration-slip assertion now
-  expects `CROPPALM PILOT CALIBRATION` (printer uppercases headers; the
+  expects `RILLFIELD PILOT CALIBRATION` (printer uppercases headers; the
   `* KILIMO-CAL-2026 *` barcode is a preserved data-format identifier).
 - `__tests__/enterpriseErp.test.ts` — `Kilimo Risiti`/`Kilimo Receipt` →
-  CropPalm.
+  RillField.
 - All other brand-assertion updates made where tests asserted display strings.
 
 ## Legacy-name detection pass (post-change)

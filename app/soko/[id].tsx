@@ -1,8 +1,8 @@
 /**
- * CropPalm — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
+ * RillField — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
  *
  * Implements high-fidelity detail view matching Figma Soko specs:
- *   - PlotBadge Verified badge and seller rating
+ *   - RillBadge Verified badge and seller rating
  *   - Hero image, price in InstrumentSerif, and stock counters
  *   - Interactive "Toa Ofa" (Make Offer) bottom sheet negotiation modal
  */

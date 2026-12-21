@@ -1,5 +1,5 @@
 /**
- * CropPalm — Mobile VRA Prescription Card
+ * RillField — Mobile VRA Prescription Card
  *
  * Implements the precision agronomy & variable rate application interface:
  *   - Integrates with generateVraPrescription from lib/precision/vraEngine.ts
@@ -96,7 +96,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
 
   const handleShare = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const text = `CropPalm — VRA PRESCRIPTION\n${blockName} (${summary.total_area_hectares} Ha)\nSoil pH: ${soilPh} (${limeReq.isRequired ? 'LIME REQUIRED' : 'OPTIMAL'})\nTotal N: ${summary.total_nitrogen_kg} kg (Saved ${summary.nitrogen_saved_kg} kg)\nEstimated Cost: KES ${blendsResult.totalInputCostKes.toLocaleString()}\nLime Needed: ${limeReq.totalLimeKg.toLocaleString()} kg (${limeReq.bags50kg} bags)`;
+    const text = `RillField — VRA PRESCRIPTION\n${blockName} (${summary.total_area_hectares} Ha)\nSoil pH: ${soilPh} (${limeReq.isRequired ? 'LIME REQUIRED' : 'OPTIMAL'})\nTotal N: ${summary.total_nitrogen_kg} kg (Saved ${summary.nitrogen_saved_kg} kg)\nEstimated Cost: KES ${blendsResult.totalInputCostKes.toLocaleString()}\nLime Needed: ${limeReq.totalLimeKg.toLocaleString()} kg (${limeReq.bags50kg} bags)`;
     if (onPressShare) {
       onPressShare(text);
     }
@@ -110,7 +110,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Sparkles size={14} color={COLORS.brandPrimary} />
             <Text style={styles.microHeaderTitle}>
-              {sw ? 'CropPalm · KILIMO CHA USAHIHI (VRA)' : 'CropPalm · PRECISION AGRONOMY (VRA)'}
+              {sw ? 'RillField · KILIMO CHA USAHIHI (VRA)' : 'RillField · PRECISION AGRONOMY (VRA)'}
             </Text>
           </View>
           <Text testID="vra-block-title" style={styles.blockTitle}>

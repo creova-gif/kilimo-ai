@@ -29,6 +29,8 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
 import '../lib/auth/mockAuthPolicy';
+// Initialise i18next with bundled sw/en catalogs; follows store `language`.
+import '../lib/i18n';
 
 // Initialise crash reporting as early as possible (no-op without a DSN).
 initSentry();

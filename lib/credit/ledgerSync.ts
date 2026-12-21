@@ -1,5 +1,5 @@
 /**
- * CropPalm — PlotBadge ledger server sync (offline-first).
+ * RillField — RillBadge ledger server sync (offline-first).
  *
  * The ledger is the backbone of the credit passport, so it must live on the
  * server (not just device AsyncStorage) to be trustworthy and verifiable.

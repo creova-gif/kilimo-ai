@@ -1,5 +1,5 @@
 /**
- * CropPalm — Automated Intake Receipt Communications
+ * RillField — Automated Intake Receipt Communications
  *
  * WhatsApp & SMS bilingual receipt notification system for smallholder delivery tickets.
  * Handles instant proof-of-weight, advance calculation, tamper-evident verification links,
@@ -120,7 +120,7 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
 
   if (payload.language === 'sw') {
     return [
-      `*CropPalm — UTHIBITISHO WA MAPOKEZI* 🛡️`,
+      `*RillField — UTHIBITISHO WA MAPOKEZI* 🛡️`,
       ``,
       `*Nambari ya Risiti:* #${payload.ticketNumber}`,
       `*Mkulima:* ${payload.farmerName}`,
@@ -133,12 +133,12 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
       `🛡️ *Uthibitisho wa Risiti:*`,
       `${verificationUrl}`,
       ``,
-      `_Asante kwa kupeleka mazao yako. Risiti hii imethibitishwa na CropPalm._`,
+      `_Asante kwa kupeleka mazao yako. Risiti hii imethibitishwa na RillField._`,
     ].join('\n');
   }
 
   return [
-    `*CropPalm — INTAKE DELIVERY RECEIPT* 🛡️`,
+    `*RillField — INTAKE DELIVERY RECEIPT* 🛡️`,
     ``,
     `*Ticket #:* #${payload.ticketNumber}`,
     `*Farmer:* ${payload.farmerName}`,
@@ -151,7 +151,7 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
     `🛡️ *Verify Receipt:*`,
     `${verificationUrl}`,
     ``,
-    `_Thank you for delivering your produce. This receipt is digitally verified by CropPalm._`,
+    `_Thank you for delivering your produce. This receipt is digitally verified by RillField._`,
   ].join('\n');
 }
 
@@ -166,8 +166,8 @@ export function formatSmsReceiptMessage(payload: ReceiptNotificationPayload): st
 
   const isSw = payload.language === 'sw';
   const prefix = isSw
-    ? `CropPalm: Risiti #${payload.ticketNumber}.`
-    : `CropPalm: Receipt #${payload.ticketNumber}.`;
+    ? `RillField: Risiti #${payload.ticketNumber}.`
+    : `RillField: Receipt #${payload.ticketNumber}.`;
   const payment = isSw ? `Malipo KES ${advanceFormatted}.` : `Advance KES ${advanceFormatted}.`;
   const verify = isSw ? `Uthibitisho: ${shortChecksum}.` : `Verify: ${shortChecksum}.`;
   const thanks = isSw ? `Asante!` : `Thanks!`;

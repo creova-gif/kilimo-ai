@@ -32,7 +32,7 @@ Its path and name are external contract: **unchanged**.
 ## API surface
 
 - No REST/GraphQL route changed. No request/response field renamed.
-- Minted-data prefixes preserved: `KAI-` (PlotBadge IDs, verified in
+- Minted-data prefixes preserved: `KAI-` (RillBadge IDs, verified in
   `__tests__/verifyAgroId.hardOff.test.ts`), `KIL-` (invite codes minted in
   `beta-admin`), `KILIMO-CAL` (thermal-printer barcode).
 - External provider identifiers (OpenAI model slugs, PawaPay, mobile-money

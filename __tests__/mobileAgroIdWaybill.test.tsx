@@ -32,9 +32,9 @@ import { COLORS } from '../constants/colors';
 import { AgroIdPassportCard } from '../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../components/waybill/WaybillVerificationModal';
 
-describe('Mobile PlotBadge Credit Passport & Waybill Verification Suite', () => {
+describe('Mobile RillBadge Credit Passport & Waybill Verification Suite', () => {
   // ─── 1. Scoring Engine & Credit Tier Calculation ───────────────────────────
-  describe('PlotBadge Scoring Engine Calculation', () => {
+  describe('RillBadge Scoring Engine Calculation', () => {
     it('calculates deterministic score between 300 and 850 for smallholder profile', () => {
       const profile = getDefaultCreditProfile('FARM-KE-001');
       const result = calculateAgroIdScore(profile);
@@ -203,7 +203,7 @@ describe('Mobile PlotBadge Credit Passport & Waybill Verification Suite', () => 
       const qrBtn = getByTestId('agroid-qr-checkin-btn');
       fireEvent.press(qrBtn);
 
-      expect(getByText('PlotBadge Check-In QR')).toBeTruthy();
+      expect(getByText('RillBadge Check-In QR')).toBeTruthy();
       const closeBtn = getByTestId('close-qr-modal-btn');
       fireEvent.press(closeBtn);
     });

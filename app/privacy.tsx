@@ -21,25 +21,25 @@ export default function PrivacyScreen() {
         Last Updated: May 25, 2026 · Effective: May 25, 2026
       </Text>
       <Text style={[styles.intro, { color: subTextColor }]}>
-        CropPalm is operated by Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), a company
+        RillField is operated by Rillstone Labs Ltd. ("Rillstone," "we," "our," or "us"), a company
         registered in Tanzania. This Privacy Policy explains how we collect, use, store, and share
-        your personal information when you use the CropPalm mobile application ("App"). By using the
-        App, you consent to the practices described below.
+        your personal information when you use the RillField mobile application ("App"). By using
+        the App, you consent to the practices described below.
       </Text>
 
       <View style={[styles.divider, { backgroundColor: borderColor }]} />
 
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
-        Teravy Labs Ltd. is the data controller responsible for your personal information. Contact
-        us at:{'\n\n'}
-        Email: privacy@teravylabs.example.com{'\n'}
+        Rillstone Labs Ltd. is the data controller responsible for your personal information.
+        Contact us at:{'\n\n'}
+        Email: privacy@rillstonelabs.example.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000
       </Section>
 
       <Section title="2. Information We Collect" color={textColor} sub={subTextColor}>
         We collect the following categories of personal data:{'\n\n'}
-        <Bold>a) Account & Identity Data{'\n'}</Bold>— Full name, phone number, and PlotBadge
+        <Bold>a) Account & Identity Data{'\n'}</Bold>— Full name, phone number, and RillBadge
         identifier you provide during registration.{'\n\n'}
         <Bold>b) Farm Profile Data{'\n'}</Bold>— Region, district, farm size (acres), primary crops,
         livestock presence, and irrigation method.{'\n\n'}
@@ -60,7 +60,7 @@ export default function PrivacyScreen() {
       </Section>
 
       <Section title="3. How We Use Your Data" color={textColor} sub={subTextColor}>
-        We use your personal data to:{'\n\n'}— Create and manage your PlotBadge account{'\n'}—
+        We use your personal data to:{'\n\n'}— Create and manage your RillBadge account{'\n'}—
         Provide AI-powered crop diagnosis, farming advice, and market insights{'\n'}— Deliver
         weather forecasts tailored to your region{'\n'}— Process wallet transactions and
         co-operative payments{'\n'}— Send in-app notifications and (with consent) SMS alerts about
@@ -128,12 +128,13 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@teravylabs.example.com. We will respond within 30 days.
+        To exercise any right, email privacy@rillstonelabs.example.com. We will respond within 30
+        days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
         We implement the following security measures:{'\n\n'}— All data transmitted between the App
-        and our servers is encrypted using TLS 1.3.{'\n'}— PlotBadges are generated using
+        and our servers is encrypted using TLS 1.3.{'\n'}— RillBadges are generated using
         cryptographically secure random identifiers.{'\n'}— Authentication tokens are stored in the
         device's secure keychain (not plain storage).{'\n'}— We conduct regular security audits and
         vulnerability assessments.{'\n'}— Access to production databases is restricted to authorised
@@ -145,7 +146,7 @@ export default function PrivacyScreen() {
       <Section title="10. Children's Privacy" color={textColor} sub={subTextColor}>
         The App is not directed at children under the age of 16. We do not knowingly collect
         personal data from minors. If you believe a minor has registered, please contact us at
-        privacy@teravylabs.example.com and we will delete the account.
+        privacy@rillstonelabs.example.com and we will delete the account.
       </Section>
 
       <Section title="11. International Data Transfers" color={textColor} sub={subTextColor}>
@@ -184,8 +185,8 @@ export default function PrivacyScreen() {
 
       <Section title="16. Contact & Complaints" color={textColor} sub={subTextColor}>
         For privacy questions or to exercise your rights:{'\n\n'}
-        Email: privacy@teravylabs.example.com{'\n'}
-        Teravy Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
+        Email: privacy@rillstonelabs.example.com{'\n'}
+        Rillstone Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
         If you are unsatisfied with our response, you may lodge a complaint with the Tanzania
         Communications Regulatory Authority (TCRA) or relevant data protection authority in your
         jurisdiction.

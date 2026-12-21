@@ -1,5 +1,5 @@
 /**
- * Comprehensive Unit Tests for Open Banking PlotBadge Credit Passport & SACCO Underwriting Gateway
+ * Comprehensive Unit Tests for Open Banking RillBadge Credit Passport & SACCO Underwriting Gateway
  *
  * Covers:
  * 1. Lender Registry & Product configurations
@@ -27,7 +27,7 @@ import {
 } from '../lib/credit/saccoUnderwriter';
 import type { AgroIdScoreResult } from '../lib/agroid/scoreEngine';
 
-describe('Open Banking PlotBadge Credit Passport & SACCO Underwriting Gateway', () => {
+describe('Open Banking RillBadge Credit Passport & SACCO Underwriting Gateway', () => {
   // Common test fixtures
   const defaultOfftakerAgreement: CooperativeOfftakerAgreement = {
     cooperativeId: 'coop_kilimanjaro_central',
@@ -308,7 +308,7 @@ describe('Open Banking PlotBadge Credit Passport & SACCO Underwriting Gateway', 
       expect(result.approvedAmountTzs).toBe(500_000); // Capped by Tier B limit
       expect(
         result.decisionReasons.some((r) =>
-          r.includes('exceeds PlotBadge Tier B maximum credit limit')
+          r.includes('exceeds RillBadge Tier B maximum credit limit')
         )
       ).toBe(true);
       // Tier B gets +3.0% risk adjustment: 16.0% + 3.0% = 19.0%
@@ -838,7 +838,7 @@ describe('Open Banking PlotBadge Credit Passport & SACCO Underwriting Gateway', 
       expect(verification.payload?.agroIdScore).toBe(750);
     });
 
-    it('detects tampering when PlotBadge score is artificially modified', () => {
+    it('detects tampering when RillBadge score is artificially modified', () => {
       const token = generateCreditPassportToken(
         'TZ-FARMER-9004',
         'coop_tarime',

@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unified Sub-Saharan Africa Mobile Money Gateway
+ * RillField — Unified Sub-Saharan Africa Mobile Money Gateway
  * Supports Safaricom Daraja M-Pesa (Kenya), Vodacom/Tigo (Tanzania),
  * MTN MoMo / Airtel Money (Uganda, Ghana, Nigeria), and PawaPay aggregator.
  */

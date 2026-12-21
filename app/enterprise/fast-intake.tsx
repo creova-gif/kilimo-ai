@@ -1,8 +1,8 @@
 /**
- * CropPalm — Enterprise 8-Second Fast-Intake Screen
+ * RillField — Enterprise 8-Second Fast-Intake Screen
  *
  * Implements high-speed physical wet mill collection:
- *   - 1-tap Camera QR badge scanning for PlotBadge cards
+ *   - 1-tap Camera QR badge scanning for RillBadge cards
  *   - Instant 1-tap Container Tare Presets: Gunny Bag (1.5kg), Crate (2.0kg), Bucket (0.5kg)
  *   - Ultra-high contrast tabular gross weight entry with instant net weight math
  *   - Offline-first durable local commit with HMAC-SHA256 tamper-evident receipt
@@ -188,7 +188,7 @@ export default function FastIntakeScreen() {
   // Submit Fast Delivery Ticket
   const handleSubmitDelivery = async () => {
     if (!selectedMember) {
-      Alert.alert('Chagua Mkulima', 'Tafadhali chagua au changanua PlotBadge ya mkulima.');
+      Alert.alert('Chagua Mkulima', 'Tafadhali chagua au changanua RillBadge ya mkulima.');
       return;
     }
     if (numGross <= 0 || netWeight <= 0) {
@@ -286,7 +286,7 @@ export default function FastIntakeScreen() {
       SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId;
     try {
       await Share.share({
-        message: `CropPalm — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
+        message: `RillField — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
       });
     } catch {
       // Ignored
@@ -481,7 +481,7 @@ export default function FastIntakeScreen() {
             </View>
           </GlassCard>
 
-          {/* Section 1: Farmer PlotBadge Quick Lock */}
+          {/* Section 1: Farmer RillBadge Quick Lock */}
           <GlassCard style={styles.farmerCard}>
             <View style={styles.farmerCardTop}>
               <View style={styles.farmerInfo}>
@@ -489,7 +489,7 @@ export default function FastIntakeScreen() {
                   {language === 'sw' ? 'MKULIMA ALIYETHIBITISHWA' : 'VERIFIED GROWER (AGRO-ID)'}
                 </Text>
                 <Text style={[styles.farmerName, { color: colors.text }]} numberOfLines={1}>
-                  {selectedMember ? selectedMember.name : 'Changanua PlotBadge'}
+                  {selectedMember ? selectedMember.name : 'Changanua RillBadge'}
                 </Text>
                 <View style={styles.farmerMetaRow}>
                   <Text style={[styles.farmerMeta, { color: colors.textMute }]}>
@@ -738,7 +738,7 @@ export default function FastIntakeScreen() {
               ]}
             >
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Tafuta Mkulima (PlotBadge)
+                Tafuta Mkulima (RillBadge)
               </Text>
               <TextInput
                 style={[

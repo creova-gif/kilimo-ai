@@ -1,5 +1,5 @@
 /**
- * CropPalm — On-Device AI Model Orchestrator & Footprint Manager
+ * RillField — On-Device AI Model Orchestrator & Footprint Manager
  *
  * Implements lightweight, memory-efficient AI execution for affordable Android devices
  * in East Africa (Tecno, Itel, Infinix with 2GB-3GB RAM):

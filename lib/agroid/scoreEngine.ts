@@ -61,7 +61,7 @@ function calculateMeanAndStdDev(values: number[]): { mean: number; stdDev: numbe
 }
 
 /**
- * Deterministically computes the quantitative PlotBadge credit score (300-850)
+ * Deterministically computes the quantitative RillBadge credit score (300-850)
  * for unbanked smallholder farmers based on physical delivery records,
  * tare honesty, farm capital, and repayment discipline.
  */

@@ -1,5 +1,5 @@
 /**
- * CropPalm — Outbox Profiler & Bandwidth Benchmarking Test Suite
+ * RillField — Outbox Profiler & Bandwidth Benchmarking Test Suite
  *
  * Verifies exact byte calculation, 25KB budget constraint enforcement,
  * packet loss recovery and retries, and offline drop handling under rural connectivity profiles.
@@ -28,7 +28,7 @@ describe('Outbox Profiler — Payload Size Measurement', () => {
 
   test('accurately measures primitive strings and numbers', () => {
     expect(measurePayloadSizeBytes('')).toBe(0);
-    expect(measurePayloadSizeBytes('CropPalm')).toBe(8);
+    expect(measurePayloadSizeBytes('RillField')).toBe(9);
     expect(measurePayloadSizeBytes('Kahawa ☕')).toBe(10); // '☕' is 3 UTF-8 bytes (E2 98 95)
     expect(measurePayloadSizeBytes(12345)).toBe(5);
     expect(measurePayloadSizeBytes(true)).toBe(4);

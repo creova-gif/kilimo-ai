@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unit Tests for unified approvals sync
+ * RillField — Unit Tests for unified approvals sync
  *
  * Verifies:
  * 1. Pending approvals insert into public.approvals keyed on org uuid.

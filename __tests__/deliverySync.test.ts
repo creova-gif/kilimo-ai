@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unit Tests for enterprise delivery → Supabase sync
+ * RillField — Unit Tests for enterprise delivery → Supabase sync
  *
  * Verifies:
  * 1. Successful upsert maps store delivery → enterprise_deliveries row

@@ -1,7 +1,7 @@
 import { base64ToBytes, bytesToHex } from '../utils/bytes';
 
 /**
- * CropPalm - Hardware Telemetry Fleet & Pilot Sensor Integrations
+ * RillField - Hardware Telemetry Fleet & Pilot Sensor Integrations
  *
  * Implements telemetry parsers, state models, and alert generators for:
  * 1. HerdTag Livestock System (LoRaWAN ear tags, 3-axis IMU rumination, body temp, water tank, RFID gate)

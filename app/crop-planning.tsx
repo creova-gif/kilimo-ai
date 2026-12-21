@@ -1052,7 +1052,7 @@ export default function CropPlanningScreen() {
                   : activeSeason.key === 'masika'
                     ? 'nyingi na ya uhakika'
                     : 'wastani'}
-                . Tembelea Soko la CropPalm kupata bei za sasa hivi.
+                . Tembelea Soko la RillField kupata bei za sasa hivi.
               </Text>
               <TouchableOpacity onPress={() => router.push('/tasks')} style={st.tipCardBtn}>
                 <TrendingUp size={13} color={COLORS.brandPrimary} />

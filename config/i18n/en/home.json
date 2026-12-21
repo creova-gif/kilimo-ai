@@ -1,0 +1,19 @@
+{
+  "trackRecords": {
+    "title": "Track Records",
+    "completedCount": "{{done}}/{{total}} completed",
+    "scanA11y": "Scan tracker",
+    "scanLabel": "QR Scan",
+    "statusDone": "✓ DONE",
+    "statusNext": "▶ NEXT",
+    "statusPending": "PENDING",
+    "viewSchedule": "View Schedule →",
+    "viewScheduleA11y": "View Schedule",
+    "items": [
+      { "date": "Feb 10", "title": "Compost", "subtitle": "Fertilizer", "completed": true },
+      { "date": "Feb 17", "title": "Superior", "subtitle": "Seeds", "completed": true },
+      { "date": "Feb 24", "title": "KCl Fertilizer", "subtitle": "Fertilizer", "completed": false },
+      { "date": "Mar 03", "title": "SP-36", "subtitle": "Fertilizer", "completed": false }
+    ]
+  }
+}

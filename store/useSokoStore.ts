@@ -1,5 +1,5 @@
 /**
- * CropPalm — Soko & Commerce Engine Store
+ * RillField — Soko & Commerce Engine Store
  *
  * Implements the decentralized multi-role agricultural marketplace:
  *   - Produce Listings (Crops, Livestock) & Input Supplies (Seeds, Fertilizers)

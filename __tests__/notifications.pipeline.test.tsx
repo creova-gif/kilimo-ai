@@ -1,5 +1,5 @@
 /**
- * CropPalm — Regression tests for the user_notifications pipeline
+ * RillField — Regression tests for the user_notifications pipeline
  *
  * The hook historically queried a non-existent `notifications` table and read
  * `n.content` (real column is `body`), leaving both the history fetch and the
