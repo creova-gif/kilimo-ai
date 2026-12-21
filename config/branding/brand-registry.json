@@ -2,14 +2,14 @@
   "$schema": "./brand-registry.schema.json",
   "meta": {
     "registryVersion": "1.0.0",
-    "status": "provisional",
+    "status": "approved-working-identities",
     "lastAudit": "2026-12-21",
     "auditBaseline": "fe7ff3a2",
     "approval": {
-      "namingRegistryApproved": false,
-      "approvedBy": null,
-      "approvedAt": null,
-      "note": "All names in this registry are provisional working identities. 'Teravy' has a known potential conflict with an existing agricultural technology business and has NOT received trademark clearance. Do not treat any name as final until namingRegistryApproved = true."
+      "namingRegistryApproved": true,
+      "approvedBy": "founder",
+      "approvedAt": "2026-12-21",
+      "note": "Working identities approved by founder on 2026-12-21. Trademark clearance NOT yet performed: 'Teravy' remains phonetically similar to Teravyn Global SA (active Swiss precision-agtech company); all product names are unsearched. Legal incorporation, domain registration and public launch remain gated on a knockout search."
     }
   },
   "corporate": {
