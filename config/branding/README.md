@@ -4,7 +4,7 @@ Single machine-readable source of truth for corporate and product identity.
 
 **Status: PROVISIONAL.** Every name in `brand-registry.json` is a working
 identity pending founder sign-off and trademark clearance
-(`meta.approval.namingRegistryApproved: false`). "Teravy" in particular has a
+(`meta.approval.namingRegistryApproved: false`). "Rillstone" in particular has a
 known potential conflict with an existing agtech business — treat it as a
 configurable placeholder until cleared.
 
@@ -20,7 +20,7 @@ configurable placeholder until cleared.
 
 Renaming a **public product name** does not imply renaming anything else:
 
-1. **Public-facing product names** — `products[].publicName` (CropPalm,
+1. **Public-facing product names** — `products[].publicName` (RillField,
    FarmMantle, AgroNudge…). Changes here are display-only.
 2. **Internal domain identifiers** — source symbols/paths (`useKilimoStore`,
    `lib/agroid/`). Safe to rename in code when convenient; no user impact.
@@ -43,7 +43,7 @@ edit. A loader can be as small as:
 
 ```ts
 import registry from '../config/branding/brand-registry.json';
-const appName = registry.products.find(p => p.productId === 'croppalm')!.publicName;
+const appName = registry.products.find(p => p.productId === 'rillfield')!.publicName;
 ```
 
 ## Swahili-vs-brand caveat (critical)

@@ -1,13 +1,13 @@
-# Teravy Labs Website
+# Rillstone Labs Website
 
-Public marketing site for Teravy Labs — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json` (file name retained during the rebrand; see `config/branding/brand-registry.json`).
+Public marketing site for Rillstone Labs — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json` (file name retained during the rebrand; see `config/branding/brand-registry.json`).
 
 ## Pages
 
 | Route | Purpose |
 |---|---|
 | `/` | Homepage — product overview, trust principles |
-| `/croppalm` | CropPalm farmer app product page |
+| `/rillfield` | RillField farmer app product page |
 | `/farmmantle` | FarmMantle cooperative ERP product page |
 | `/pricing` | Pricing tiers + honest beta terms |
 | `/about` | Mission, data policy, honesty commitments |

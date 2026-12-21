@@ -1,5 +1,5 @@
 /**
- * CropPalm — Mobile SACCO Loan Pre-Qualification Modal
+ * RillField — Mobile SACCO Loan Pre-Qualification Modal
  *
  * Deterministic 60-Second Underwriting Gateway for East African Smallholders:
  *   - Financial Institution Selector (SACCOs & Commercial Agribusiness Banks)
@@ -258,7 +258,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
     try {
       if (Share && Share.share) {
         await Share.share({
-          message: `CropPalm — CREDIT PASSPORT TOKEN (SHA-256 SEALED)\nFarmer ID: ${farmerProfile.farmer_id}\nPlotBadge Tier: ${agroIdResult.tier} (Score: ${agroIdResult.total_score})\nCredit Token: ${tokenString}`,
+          message: `RillField — CREDIT PASSPORT TOKEN (SHA-256 SEALED)\nFarmer ID: ${farmerProfile.farmer_id}\nRillBadge Tier: ${agroIdResult.tier} (Score: ${agroIdResult.total_score})\nCredit Token: ${tokenString}`,
         });
       }
     } catch {
@@ -304,7 +304,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollBody}
           >
-            {/* Farmer PlotBadge Summary Ribbon */}
+            {/* Farmer RillBadge Summary Ribbon */}
             <View testID="farmer-summary-ribbon" style={styles.farmerSummaryRibbon}>
               <View style={styles.farmerSummaryCol}>
                 <Text style={styles.summaryLabel}>{sw ? 'Mkulima' : 'Farmer ID'}</Text>
@@ -313,7 +313,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
               <View style={styles.summaryDivider} />
               <View style={styles.farmerSummaryCol}>
                 <Text style={styles.summaryLabel}>
-                  {sw ? 'Alama ya PlotBadge' : 'PlotBadge Score'}
+                  {sw ? 'Alama ya RillBadge' : 'RillBadge Score'}
                 </Text>
                 <Text style={styles.summaryScore}>{agroIdResult.total_score}</Text>
               </View>
@@ -591,8 +591,8 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       </Text>
                       <Text style={styles.statusBadgeSubApproved}>
                         {sw
-                          ? 'Kiasi kamili kilichoombwa kimeidhinishwa kupitia leja ya PlotBadge.'
-                          : 'Full requested loan amount approved backed by verified PlotBadge.'}
+                          ? 'Kiasi kamili kilichoombwa kimeidhinishwa kupitia leja ya RillBadge.'
+                          : 'Full requested loan amount approved backed by verified RillBadge.'}
                       </Text>
                     </View>
                   </View>
@@ -898,7 +898,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         <Text style={styles.tokenCardTitle}>
                           {sw
                             ? 'Tokeni ya Pasipoti ya Mkopo (SHA-256)'
-                            : 'PlotBadge Credit Passport Token'}
+                            : 'RillBadge Credit Passport Token'}
                         </Text>
                         <Text style={styles.tokenCardSub}>
                           {sw

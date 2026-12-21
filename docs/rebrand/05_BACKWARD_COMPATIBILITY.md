@@ -19,7 +19,7 @@ relies on for access, data, or function was renamed.
 | RLS policies | all | unchanged |
 | Env vars | all | unchanged |
 | Storage/session keys | `kilimo-*` (~12 persisted keys) | unchanged |
-| Minted ID formats | `KAI-…` PlotBadge IDs, `KIL-…` invites, `KILIMO-CAL` barcodes | unchanged |
+| Minted ID formats | `KAI-…` RillBadge IDs, `KIL-…` invites, `KILIMO-CAL` barcodes | unchanged |
 | Provider/model identifiers | OpenAI model names, PawaPay, M-Pesa | unchanged |
 | Offline sync queues | Zustand persist stores | unchanged |
 
@@ -29,7 +29,7 @@ relies on for access, data, or function was renamed.
    `.includes('Sankofa AI Certified')` now also accepts
    `'AgroNudge Certified'`. Existing records carrying the old string remain
    valid; new records carry the new string.
-2. **Website routes** — `/mkulima` → `redirect('/croppalm')`,
+2. **Website routes** — `/mkulima` → `redirect('/rillfield')`,
    `/ushirika` → `redirect('/farmmantle')`. Legacy inbound links resolve.
 3. **Legacy alias map** — `config/branding/legacy-aliases.json` maps all 16
    legacy names to their working identities for programmatic consumers.

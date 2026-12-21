@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unit Tests for Offline-First Enterprise Delivery Sync
+ * RillField — Unit Tests for Offline-First Enterprise Delivery Sync
  *
  * Verifies that:
  * 1. Physical intake tickets enqueue to persistent transactional outbox.

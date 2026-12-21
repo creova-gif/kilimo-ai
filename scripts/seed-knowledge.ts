@@ -130,7 +130,7 @@ export async function seed(dryRun = false) {
         metadata: {
           category: item.category,
           tags: item.tags,
-          source: 'CropPalm Agronomic Manual',
+          source: 'RillField Agronomic Manual',
         },
       });
 

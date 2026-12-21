@@ -1,6 +1,6 @@
 import { AGRO_ID_SHARING_ON_HOLD, agroIdSharingAllowed } from '../lib/credit/legalHold';
 
-describe('PlotBadge sharing hold (CRE-179 / CRE-83)', () => {
+describe('RillBadge sharing hold (CRE-179 / CRE-83)', () => {
   it('is on, and sharing is not allowed', () => {
     expect(AGRO_ID_SHARING_ON_HOLD).toBe(true);
     expect(agroIdSharingAllowed()).toBe(false);

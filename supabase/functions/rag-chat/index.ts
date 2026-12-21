@@ -1,4 +1,4 @@
-// CropPalm — RAG chat.
+// RillField — RAG chat.
 //
 // The caller is taken from their JWT only. A `userId` field in the body is
 // ignored, including when it is the only identity the client sends. The

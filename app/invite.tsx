@@ -1,7 +1,7 @@
 /**
- * CropPalm — Beta Invite Redemption
+ * RillField — Beta Invite Redemption
  *
- * Clarks/co-op staff receive a KIL-XXXXXXXX code from Teravy ops and redeem
+ * Clarks/co-op staff receive a KIL-XXXXXXXX code from Rillstone ops and redeem
  * it here to join their organization. Redemption goes through the
  * `redeem-invite` edge function (service role) — the client never touches
  * beta_invites or organization_memberships directly.
@@ -57,22 +57,22 @@ export default function InviteScreen() {
         not_authenticated: [
           sw ? 'Ingia kwanza kwenye akaunti yako' : 'Sign in to your account first',
           sw
-            ? 'Fungua CropPalm, ingia, kisha rudi hapa kukamilisha msimbo.'
-            : 'Open CropPalm, sign in, then return here to redeem your code.',
+            ? 'Fungua RillField, ingia, kisha rudi hapa kukamilisha msimbo.'
+            : 'Open RillField, sign in, then return here to redeem your code.',
         ],
         invalid_code: [
           sw ? 'Msimbo si sahihi' : 'Invalid code',
           sw
-            ? 'Angalia msimbo uliopewa na CropPalm kisha jaribu tena.'
-            : 'Check the code CropPalm gave you and try again.',
+            ? 'Angalia msimbo uliopewa na RillField kisha jaribu tena.'
+            : 'Check the code RillField gave you and try again.',
         ],
         code_expired: [
           sw ? 'Msimbo umeisha muda' : 'Code expired',
-          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
+          sw ? 'Omba msimbo mpya kutoka kwa RillField.' : 'Request a new code from RillField.',
         ],
         code_exhausted: [
           sw ? 'Msimbo umetumika vyote' : 'Code fully used',
-          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
+          sw ? 'Omba msimbo mpya kutoka kwa RillField.' : 'Request a new code from RillField.',
         ],
         supabase_not_configured: [
           sw ? 'Muunganisho haupo' : 'Connection unavailable',
@@ -81,7 +81,7 @@ export default function InviteScreen() {
       };
       const [title, bodyMsg] = messages[code_err] ?? [
         sw ? 'Imeshindwa kukamilika' : 'Could not redeem',
-        sw ? 'Jaribu tena au wasiliana na CropPalm.' : 'Try again or contact CropPalm.',
+        sw ? 'Jaribu tena au wasiliana na RillField.' : 'Try again or contact RillField.',
       ];
       setError(bodyMsg);
       Alert.alert(title, bodyMsg);
@@ -140,8 +140,8 @@ export default function InviteScreen() {
             }}
           >
             {sw
-              ? 'Weka msimbo wa KIL- uliokupatia CropPalm ili ujiunge na shirika lako la FarmMantle.'
-              : 'Enter the KIL- code CropPalm gave you to join your FarmMantle organization.'}
+              ? 'Weka msimbo wa KIL- uliokupatia RillField ili ujiunge na shirika lako la FarmMantle.'
+              : 'Enter the KIL- code RillField gave you to join your FarmMantle organization.'}
           </Text>
         </View>
 

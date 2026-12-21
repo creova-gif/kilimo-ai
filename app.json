@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CropPalm",
+    "name": "RillField",
     "slug": "kilimo-ai",
     "owner": "jaymafie",
     "version": "1.0.0",
@@ -33,9 +33,9 @@
         ]
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
-        "NSPhotoLibraryUsageDescription": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
-        "NSMicrophoneUsageDescription": "CropPalm hutumia kipaza sauti kwa amri za sauti kwa AgroNudge."
+        "NSCameraUsageDescription": "RillField hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
+        "NSPhotoLibraryUsageDescription": "RillField hutumia picha zako kuchanganua afya ya mazao.",
+        "NSMicrophoneUsageDescription": "RillField hutumia kipaza sauti kwa amri za sauti kwa AgroNudge."
       }
     },
     "android": {
@@ -62,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
-          "cameraPermission": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
+          "photosPermission": "RillField hutumia picha zako kuchanganua afya ya mazao.",
+          "cameraPermission": "RillField hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
         }
       ],
       [
@@ -89,7 +89,8 @@
       ],
       "expo-audio",
       "expo-asset",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-localization"
     ],
     "scheme": "kilimoai",
     "extra": {

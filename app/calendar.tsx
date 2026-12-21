@@ -494,7 +494,7 @@ export default function CalendarScreen() {
           // Use real AI
           const monthName = (language === 'sw' ? MONTHS_SW : MONTHS_EN)[curMonth];
           const pendingForDay = dayTasks.filter((t) => t.status !== 'done').length;
-          const prompt = `You are AgroNudge, an agricultural calendar assistant for CropPalm.
+          const prompt = `You are AgroNudge, an agricultural calendar assistant for RillField.
 Current calendar view: ${monthName} ${curYear}.
 Selected date: ${selected.getDate()} ${monthName}.
 Pending tasks on selected date: ${pendingForDay}.

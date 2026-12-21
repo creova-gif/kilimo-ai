@@ -1,5 +1,5 @@
 /**
- * CropPalm — SyncBadge
+ * RillField — SyncBadge
  *
  * First-class sync status for ERP surfaces (IA doc priority #3).
  * Derives state from the persistent outbox — never claims "live" or

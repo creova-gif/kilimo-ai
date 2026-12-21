@@ -1,5 +1,5 @@
 /**
- * CropPalm — Demo Response Engine (Phase 1 fallback)
+ * RillField — Demo Response Engine (Phase 1 fallback)
  *
  * When Supabase / OpenAI is not configured, both the AgroNudge chat and the
  * crop-scan screen use this module to return realistic, contextual Swahili
@@ -179,7 +179,7 @@ const RESPONSES: Record<Intent, string[]> = {
     'Kabla ya msimu, kazi muhimu 5: (1) Pima udongo (soil test), (2) Ununue mbegu sertified, (3) Panga mbolea mapema, (4) Angalia hali ya zana, (5) Wasiliana na soko la mbele (forward contract).',
   ],
   finance: [
-    'CRDB na NMB Tanzania wana mikopo ya kilimo kwa riba ya 12–18%/mwaka. Unahitaji: PlotBadge, historia ya mauzo (warehouse receipts), na dhamana. Jiunge na SACCOS ya wakulima ili kupata mkopo rahisi zaidi.',
+    'CRDB na NMB Tanzania wana mikopo ya kilimo kwa riba ya 12–18%/mwaka. Unahitaji: RillBadge, historia ya mauzo (warehouse receipts), na dhamana. Jiunge na SACCOS ya wakulima ili kupata mkopo rahisi zaidi.',
     'Bima ya mazao (crop insurance) inapatikana kupitia UAP Old Mutual na Jubilee Insurance Tanzania. Inafunika hasara ya mvua, ukame, na magonjwa. Gharama: TZS 30,000–80,000/ekari/msimu.',
     'Ili kupata faida nzuri: Hesabu gharama zako (inputs + kazi + usafiri) kisha ulinganishe na bei ya soko. Mkulima anayetumia TZS 300,000/ekari anaweza kupata faida ya TZS 500,000+ kwa mahindi ya ubora.',
   ],

@@ -742,7 +742,7 @@ export default function InputSupplyScreen() {
     try {
       const created = orchestrator.createPurchaseOrder({
         buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
-        buyerFarmerName: agroId?.name || 'Mkulima wa CropPalm',
+        buyerFarmerName: agroId?.name || 'Mkulima wa RillField',
         buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
         supplierId: resolvedSupplierId,
         lines: [{ catalogueItemId: selectedItem.id, quantity: orderQty }],
@@ -806,7 +806,7 @@ export default function InputSupplyScreen() {
     if (!poId || !orchestrator.getPurchaseOrder(poId)) {
       const created = orchestrator.createPurchaseOrder({
         buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
-        buyerFarmerName: agroId?.name || 'Mkulima wa CropPalm',
+        buyerFarmerName: agroId?.name || 'Mkulima wa RillField',
         buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
         supplierId: 'SUP-TZ-ARU-001',
         lines: [{ catalogueItemId: 'CAT-TZ-YARA-01', quantity: order.qty }],

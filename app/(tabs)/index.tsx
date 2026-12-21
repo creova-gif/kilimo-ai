@@ -106,23 +106,9 @@ import { Button } from '../../components/ui/Button';
 import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { chat, aiConfigured } from '../../lib/ai';
+import { useT } from '../../lib/i18n';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
-const TRACK_RECORDS_DATA = {
-  sw: [
-    { date: 'Feb 10', title: 'Mbolea Vuli', subtitle: 'Samadi', completed: true },
-    { date: 'Feb 17', title: 'Kupanda Mbegu', subtitle: 'Mbegu Bora', completed: true },
-    { date: 'Feb 24', title: 'Mbolea ya KCl', subtitle: 'Kukua', completed: false },
-    { date: 'Mar 03', title: 'Dawa SP-36', subtitle: 'Kuzuia wadudu', completed: false },
-  ],
-  en: [
-    { date: 'Feb 10', title: 'Compost', subtitle: 'Fertilizer', completed: true },
-    { date: 'Feb 17', title: 'Superior', subtitle: 'Seeds', completed: true },
-    { date: 'Feb 24', title: 'KCl Fertilizer', subtitle: 'Fertilizer', completed: false },
-    { date: 'Mar 03', title: 'SP-36', subtitle: 'Fertilizer', completed: false },
-  ],
-};
 
 const GROWTH_DATA = [
   { label: 'Jul 24', value: 0.4 },
@@ -171,8 +157,9 @@ const _PulsingDot = () => {
 };
 
 // Horizontal stepper timeline component — redesigned
-const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
-  const records = language === 'sw' ? TRACK_RECORDS_DATA.sw : TRACK_RECORDS_DATA.en;
+const _TrackRecords = ({ colors, isDark, language: _language, router: _router }: any) => {
+  const { t } = useT('home');
+  const records = t('trackRecords.items', { returnObjects: true }) as any[];
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const routerInner = useRouter();
 
@@ -203,10 +190,10 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
       <View style={styles.trackHeader}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.trackTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
-            {language === 'sw' ? 'Marekodi ya Ufuatiliaji' : 'Track Records'}
+            {t('trackRecords.title')}
           </Text>
           <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-            {completedCount}/{records.length} {language === 'sw' ? 'zimekamilika' : 'completed'}
+            {t('trackRecords.completedCount', { done: completedCount, total: records.length })}
           </Text>
         </View>
         <TouchableOpacity
@@ -217,11 +204,11 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
           activeOpacity={0.8}
           style={styles.qrBadge}
           accessibilityRole="button"
-          accessibilityLabel={language === 'sw' ? 'Changanua ufuatiliaji' : 'Scan tracker'}
+          accessibilityLabel={t('trackRecords.scanA11y')}
         >
           <Microscope size={12} color={colors.primary} />
           <Text style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-            {language === 'sw' ? 'Changanua' : 'QR Scan'}
+            {t('trackRecords.scanLabel')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -359,16 +346,10 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                       ]}
                     >
                       {isCompleted
-                        ? language === 'sw'
-                          ? '✓ IMEKAMILIKA'
-                          : '✓ DONE'
+                        ? t('trackRecords.statusDone')
                         : isNext
-                          ? language === 'sw'
-                            ? '▶ INAYOFUATA'
-                            : '▶ NEXT'
-                          : language === 'sw'
-                            ? 'INANGOJA'
-                            : 'PENDING'}
+                          ? t('trackRecords.statusNext')
+                          : t('trackRecords.statusPending')}
                     </Text>
                   </View>
                 </View>
@@ -424,11 +405,9 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
             }}
             style={styles.trackExpandedBtn}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Angalia Ratiba' : 'View Schedule'}
+            accessibilityLabel={t('trackRecords.viewScheduleA11y')}
           >
-            <Text style={styles.trackExpandedBtnText}>
-              {language === 'sw' ? 'Angalia Ratiba →' : 'View Schedule →'}
-            </Text>
+            <Text style={styles.trackExpandedBtnText}>{t('trackRecords.viewSchedule')}</Text>
           </TouchableOpacity>
         </Animated.View>
       )}
@@ -1001,7 +980,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
       const html = `
         <html>
           <body style="font-family: sans-serif; padding: 40px; color: ${COLORS.slate[900]};">
-            <h1 style="color: ${colors.primary};">CropPalm - Growth Report</h1>
+            <h1 style="color: ${colors.primary};">RillField - Growth Report</h1>
             <h2>Growth Rate: 0.75 kg/ha</h2>
             <p>Exported on ${new Date().toLocaleDateString()}</p>
             <hr />
@@ -1935,7 +1914,7 @@ export default function HomeScreen() {
     progress.value = withTiming(1, { duration: 1500 });
 
     setTimeout(async () => {
-      // The PlotBadge is embedded in a PUBLIC verification QR, so it must be
+      // The RillBadge is embedded in a PUBLIC verification QR, so it must be
       // high-entropy and must NOT encode identifying document numbers. Keep a
       // readable doc-type tag; the unique part is minted server-side (or via a
       // local CSPRNG fallback when offline) so IDs cannot be enumerated and no
@@ -1987,7 +1966,7 @@ export default function HomeScreen() {
   const [ragLoading, setRagLoading] = useState(false);
   const [ragResult, setRagResult] = useState<{ summary: string; source: string } | null>(null);
 
-  // Ask CropPalm Chat Widget State
+  // Ask RillField Chat Widget State
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatReply, setChatReply] = useState<string | null>(null);
@@ -2152,7 +2131,7 @@ export default function HomeScreen() {
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
           "summary": "AI summary text here...",
-          "source": "CropPalm"
+          "source": "RillField"
         }`;
         const resText = await chat([{ role: 'user', content: prompt }]);
         const parsed = JSON.parse(resText.replace(/```json\s*|\s*```/g, '').trim());
@@ -2168,13 +2147,13 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.',
-              source: 'CropPalm — mwongozo wa nje ya mtandao',
+              source: 'RillField — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.',
-              source: 'CropPalm — offline guidance',
+              source: 'RillField — offline guidance',
             });
           }
         } else if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
@@ -2182,25 +2161,25 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.',
-              source: 'CropPalm — mwongozo wa nje ya mtandao',
+              source: 'RillField — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.',
-              source: 'CropPalm — offline guidance',
+              source: 'RillField — offline guidance',
             });
           }
         } else {
           if (language === 'sw') {
             setRagResult({
               summary: `Majibu ya utafutaji wa "${query}": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi.`,
-              source: 'CropPalm — mwongozo wa nje ya mtandao',
+              source: 'RillField — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary: `Search results for "${query}": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions.`,
-              source: 'CropPalm — offline guidance',
+              source: 'RillField — offline guidance',
             });
           }
         }
@@ -2228,7 +2207,7 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const promptText = `Wewe ni msaidizi wa CropPalm. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
+        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
@@ -2281,7 +2260,7 @@ export default function HomeScreen() {
         {
           "title": "short catchy title",
           "body": "actionable 2-sentence recommendation detail",
-          "source": "CropPalm"
+          "source": "RillField"
         }`;
 
         let insightText = '';
@@ -2292,13 +2271,13 @@ export default function HomeScreen() {
             insightText = JSON.stringify({
               title: 'Muda wa Kupalilia na Kuweka Urea',
               body: `Kwa kuwa mahindi yako yana wiki 4 sasa mkoani ${farmProfile?.region || 'Mbeya'}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka.`,
-              source: 'CropPalm',
+              source: 'RillField',
             });
           } else {
             insightText = JSON.stringify({
               title: 'Weeding and Urea Application',
               body: `Since your maize is at week 4 in ${farmProfile?.region || 'Mbeya'}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth.`,
-              source: 'CropPalm',
+              source: 'RillField',
             });
           }
         }
@@ -2312,7 +2291,7 @@ export default function HomeScreen() {
           setWeeklyInsight({
             title: language === 'sw' ? 'Ushauri wa Mbolea' : 'Fertilization Advice',
             body: insightText.slice(0, 150),
-            source: 'CropPalm',
+            source: 'RillField',
           });
         }
       } catch {
@@ -2324,7 +2303,7 @@ export default function HomeScreen() {
               language === 'sw'
                 ? 'Mwagilia asubuhi na jioni ili kulinda mimea dhidi ya ukame unaotarajiwa.'
                 : 'Water your crops in the morning and evening to protect against the expected dry spell.',
-            source: 'CropPalm',
+            source: 'RillField',
           });
         }
       } finally {
@@ -3311,8 +3290,8 @@ export default function HomeScreen() {
                     <Fingerprint size={16} color={COLORS.info} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
                       {language === 'sw'
-                        ? `PlotBadge: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
-                        : `PlotBadge: ${agroId?.verificationStatus === 'verified' ? 'Verified' : 'Ready'}`}
+                        ? `RillBadge: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
+                        : `RillBadge: ${agroId?.verificationStatus === 'verified' ? 'Verified' : 'Ready'}`}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -3805,7 +3784,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* ASK CropPalm LLM WIDGET */}
+          {/* ASK RillField LLM WIDGET */}
           <Animated.View
             entering={FadeInDown.delay(150).springify()}
             style={[
@@ -3816,7 +3795,7 @@ export default function HomeScreen() {
             <View style={styles.chatWidgetHeader}>
               <BrainCircuit size={20} color={colors.primary} />
               <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Uliza CropPalm' : 'Ask CropPalm'}
+                {language === 'sw' ? 'Uliza RillField' : 'Ask RillField'}
               </Text>
               <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
             </View>
@@ -3860,12 +3839,12 @@ export default function HomeScreen() {
             >
               <TextInput
                 style={[styles.chatWidgetInput, { color: colors.text }]}
-                placeholder={language === 'sw' ? 'Uliza CropPalm...' : 'Ask CropPalm...'}
+                placeholder={language === 'sw' ? 'Uliza RillField...' : 'Ask RillField...'}
                 placeholderTextColor={colors.textMute}
                 value={chatInput}
                 onChangeText={setChatInput}
                 onSubmitEditing={() => handleChatWidgetSubmit()}
-                accessibilityLabel="Ask CropPalm Input"
+                accessibilityLabel="Ask RillField Input"
               />
               <TouchableOpacity
                 onPress={() => handleChatWidgetSubmit()}
@@ -3900,7 +3879,7 @@ export default function HomeScreen() {
                 ]}
               >
                 <Text style={[styles.chatWidgetReplyHeader, { color: colors.primary }]}>
-                  CropPalm:
+                  RillField:
                 </Text>
                 <Text style={[styles.chatWidgetReplyText, { color: colors.text }]}>
                   {chatReply}
@@ -4502,8 +4481,8 @@ export default function HomeScreen() {
                 }}
               >
                 {language === 'sw'
-                  ? 'Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha PlotBadge.'
-                  : 'Your account is pending activation. Click below to scan and activate your digital PlotBadge.'}
+                  ? 'Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha RillBadge.'
+                  : 'Your account is pending activation. Click below to scan and activate your digital RillBadge.'}
               </Text>
             </View>
 
@@ -4597,7 +4576,7 @@ export default function HomeScreen() {
 
                 <Button
                   label={
-                    language === 'sw' ? 'Anza Uhakiki wa PlotBadge' : 'Begin PlotBadge Activation'
+                    language === 'sw' ? 'Anza Uhakiki wa RillBadge' : 'Begin RillBadge Activation'
                   }
                   onPress={handleActivateHome}
                   style={{ width: '100%' }}
@@ -5886,7 +5865,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
 
-  // Ask CropPalm Widget Styles
+  // Ask RillField Widget Styles
   chatWidgetCard: {
     borderRadius: 24,
     borderWidth: 1,

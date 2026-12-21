@@ -1,5 +1,5 @@
 /**
- * CropPalm — Cooperative Ledger & Reconciliation Engine
+ * RillField — Cooperative Ledger & Reconciliation Engine
  *
  * Beachhead: Kenya Coffee Cooperatives & Wet Mills (Othaya, Gatugi, Nyeri, Embu)
  * Supports automated multi-channel statement parsing (Safaricom M-Pesa B2C,

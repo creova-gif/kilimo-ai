@@ -1,10 +1,10 @@
 /**
- * CropPalm — Input Supplier Integration & WhatsApp PO Dispatcher
+ * RillField — Input Supplier Integration & WhatsApp PO Dispatcher
  *
  * Implements Phase 1 verified regional agro-dealer integration using
  * structured purchase orders dispatched via WhatsApp Business API, while
  * maintaining all transaction records, inventory reservations, order statuses,
- * and supplier catalogues within CropPalm.
+ * and supplier catalogues within RillField.
  *
  * Designed with a pluggable adapter architecture to support future direct
  * enterprise API integrations with major suppliers (YARA, Kenya Seed, Syngenta).
@@ -497,7 +497,7 @@ export class InputSupplierOrchestrator {
         lineTotal,
       });
 
-      // Deduct/reserve inventory in CropPalm ledger
+      // Deduct/reserve inventory in RillField ledger
       item.inStockQuantity -= reqLine.quantity;
     }
 
@@ -554,8 +554,8 @@ export class InputSupplierOrchestrator {
       languageCode: lang,
       headerText:
         lang === 'sw'
-          ? `Agizo Jipya la CropPalm: ${po.poNumber}`
-          : `New CropPalm Order: ${po.poNumber}`,
+          ? `Agizo Jipya la RillField: ${po.poNumber}`
+          : `New RillField Order: ${po.poNumber}`,
       bodyParameters: {
         supplierName: po.supplierName,
         poNumber: po.poNumber,

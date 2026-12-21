@@ -1,5 +1,5 @@
 /**
- * CropPalm — Farm Data Store
+ * RillField — Farm Data Store
  *
  * One persisted Zustand store backing the six "missing feature" PRD pages:
  *   - Livestock
@@ -8,7 +8,7 @@
  *   - Input Supply (orders)
  *   - Peer Groups
  *   - Expert Consultations
- *   - P&L ledger entries (drives the PlotBadge PDF export)
+ *   - P&L ledger entries (drives the RillBadge PDF export)
  *
  * Phase 1 wires UI + state. Phase 2 swaps `useEffect` data loaders for
  * Supabase queries; the shapes here are already DB-friendly.
@@ -565,7 +565,7 @@ const SEED_EXPERTS: Expert[] = [
 const SEED_CONSULTATIONS: Consultation[] = [];
 
 // Ledger starts empty: it is the direct input to computeCreditScore() on the
-// PlotBadge screen, so seeded rows gave every new user a score built from
+// RillBadge screen, so seeded rows gave every new user a score built from
 // transactions that never happened.
 const SEED_LEDGER: LedgerEntry[] = [];
 

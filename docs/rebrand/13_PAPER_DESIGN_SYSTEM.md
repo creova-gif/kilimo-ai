@@ -2,46 +2,49 @@
 
 > Phase 6 scope: the visual system built in Paper, reconciled against the
 > tokens already shipped in code. Companion file:
-> `config/branding/teravy-labs-tokens.json` (machine-readable mirror of the
+> `config/branding/rillstone-labs-tokens.json` (machine-readable mirror of the
 > Paper token set).
 
 ## Source of truth split
 
 | Artifact | Role |
 |---|---|
-| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy Labs — Master Brand Identity & Design System") | Visual + editorial source of truth. 17 pages. |
-| `config/branding/teravy-labs-tokens.json` | Engineering mirror of the Paper tokens. Hand-edited; keep in sync per change process below. |
+| Paper file `01M7WK7WPJ9557Q2NYB3XXEJBZ` ("Rillstone Labs — Brand Identity & Design System") | Visual + editorial source of truth. 18 pages. **Single surviving file** — the separate file `01MACARCMP11QYCYYSDB8P7JQY` was consolidated into this one and archived (recoverable from Paper Archive). |
+| `config/branding/rillstone-labs-tokens.json` | Engineering mirror of the Paper tokens. Hand-edited; keep in sync per change process below. |
 | `docs/brand/kilimo-tokens.json` v1.1.0 | Legacy tokens — **superseded**; filename removal deferred per doc 12. |
-| `constants/colors.ts` | Live app tokens — migrated to Teravy values (`#2E6B3C` brandPrimary). |
-| `website/app/globals.css` | Live site tokens — migrated to Teravy values; mirrors Paper vars 1:1. |
+| `constants/colors.ts` | Live app tokens — migrated to Rillstone values (`#2E6B3C` brandPrimary). |
+| `website/app/globals.css` | Live site tokens — migrated to Rillstone values; mirrors Paper vars 1:1. |
 
-## Paper file structure (17 pages)
+## Paper file structure (18 pages)
+
+The file is the rebranded original Kilimo kit — the legacy "Kilimo AI" kit was renamed and retokened in place, then the unique content from the second Rillstone file was ported in before that file was archived.
 
 | Page | Contents | Basis |
 |---|---|---|
-| 00 Master Index | Product grid with honest build status | brand-registry.json |
-| 01 Brand Architecture | Master brand + 10 products, naming grammar, ⚠ conflict callout | docs 01–04 |
-| 02 Strategy | 3 pillars, 3 audiences | |
-| 03 Visual Identity | "Strata mark" logo concept + wordmark + don'ts | concept — not production art |
-| 04 Color & Tokens | Neutrals, verdant ramp, semantic pairs, 3-layer architecture | |
-| 05 Type & Voice | Instrument Serif/Inter/IBM Plex Mono scale, do/never voice, bilingual rule | CLAUDE.md font mandate |
-| 06 Component Library | Buttons, status chips, inputs, card specs | mimics app + ERP surfaces |
-| 07 CropPalm Mobile | Home / Soko / Offline phone mocks, Swahili UI | `app/(tabs)/index.tsx`, `market.tsx` |
-| 08 FarmMantle ERP | Three desktop screens: command center (8.1), Approvals "Needs you" inbox (8.2), EUDR lot detail (8.3) | `app/enterprise/index.tsx`, `approvals.tsx`, `lots.tsx` |
-| 09 AgroNudge | AI answer card with provenance chips, failure states | `lib/ai` + knowledge_base RAG |
-| 10 Maps & Data Viz | FurrowMap basemap, layer legend, chart grammar | lib/iot, Copernicus surfaces |
-| 11 Offline & Sync | Sync lifecycle state machine, queue rules | `lib/offline.ts` |
-| 12 Website & Marketing | Hero mock, claimability + status disclosure rules | |
-| 13 Governance & Handoff | Token pipeline, ownership map, open questions, change process | this doc + doc 12 |
-| 14 Motion & Interaction | Duration scale, easing, named patterns (sync-pulse, queue-tick), reduced-motion rule | pattern follows Kilimo kit page 06 |
-| 15 Iconography | Lucide-only spec, color rules, canonical product icons, honesty rule | pattern follows Kilimo kit page 12 |
-| 16 Engineering Handoff | Paper→code token map, fonts, stack, app↔site palette map, launch checklist | pattern follows Kilimo kit page 10 |
+| 00 Cover & Strategy | Master brand cover + strategy | rebranded from Kilimo kit |
+| 01 Logo | Wordmark + mark construction | rebranded from Kilimo kit |
+| 02 Color & Type | Palette + Instrument Serif/Inter/IBM Plex Mono | rebranded from Kilimo kit |
+| 03 Applied | Brand-in-context comps | rebranded from Kilimo kit |
+| 04 Website | Marketing page mock | rebranded from Kilimo kit |
+| 05 Screens | 10 artboards: CropPalm app + AgroNudge assistant, 4 FarmMantle **Field** phone flows (intake, tasks/approvals, growers/credit, EUDR lots), field diagnosis, + 3 FarmMantle **desktop** screens (command center, approvals inbox, EUDR lot detail) | `app/(tabs)`, `app/enterprise/*` |
+| 06 Motion & Interaction | Duration scale, easing, named patterns (sync-pulse, queue-tick) | |
+| 07 Foundations | Grid, spacing, elevation primitives | |
+| 08 Components | Buttons, status chips, inputs, card specs | mimics app + ERP surfaces |
+| 09 Voice & Assets | Voice rules, bilingual pattern, asset spec | CLAUDE.md font mandate |
+| 10 Engineering Handoff | Paper→code token map, stack, launch checklist | this doc |
+| 11 Launch Assets & Governance | Launch checklist + governance | doc 12 |
+| 12 Iconography | Lucide-only spec, canonical product icons | |
+| 13 Social & Launch Templates | Social card templates | |
+| 14 Brand Architecture | Master brand + product naming grammar, ✓ resolved-naming callout | docs 01–04; ported from archived file |
+| 15 AgroNudge AI | AI answer card with provenance chips, failure states | `lib/ai` + knowledge_base RAG; ported |
+| 16 FurrowMap & Data Viz | Basemap, layer legend, chart grammar | lib/iot, Copernicus surfaces; ported |
+| 17 Offline & Sync States | Sync lifecycle state machine, queue rules | `lib/offline.ts`; ported |
 
-## Token reconciliation — legacy → Teravy
+## Token reconciliation — legacy → Rillstone
 
 ### Direct carries (unchanged values)
 
-| Legacy token | Teravy token | Note |
+| Legacy token | Rillstone token | Note |
 |---|---|---|
 | `brand.accent` #D9A441 | `harvest` | Same hex; usage narrowed to verified/EUDR only |
 | `brand.accentCool` #2E8C9E | `water` | Same hex |
@@ -50,7 +53,7 @@
 
 ### Changed values
 
-| Legacy | Teravy | Delta |
+| Legacy | Rillstone | Delta |
 |---|---|---|
 | `brand.primary` #2E6F40 | `verdant-500` #2E6B3C | Slightly darker; cheap migration — visually indistinguishable in most contexts |
 | `greenRamp.500` #2E6F40 | `verdant-500` #2E6B3C | Same delta; ramp regenerated around new base |
@@ -61,7 +64,7 @@
 | `surface.muted` #6B6F66 | `flint` #5A6156 | Slightly darker — better AA margin |
 | `surface.ink` #1A1C18 | `ink` #171A13 | |
 
-### New in Teravy (no legacy equivalent)
+### New in Rillstone (no legacy equivalent)
 
 | Token | Purpose |
 |---|---|
@@ -80,7 +83,7 @@
 
 ## Font reconciliation
 
-| Role | Legacy | Teravy |
+| Role | Legacy | Rillstone |
 |---|---|---|
 | Display | InstrumentSerif | `font-display` Instrument Serif — unchanged |
 | UI/body | Inter | `font-body` Inter — unchanged |
@@ -88,13 +91,13 @@
 
 ## Wiring status (honest)
 
-- **First migration landed** on `feat/rebrand-website-docs`: `constants/colors.ts` brand tokens now carry Teravy values (`brandPrimary` #2E6B3C, verdant ramp, neutrals incl. bone/limestone/sand/flint/humus/textInk), `Theme.ts` consumes them, `app.json` splash/icon backgrounds and `website/app/globals.css` surface group moved to Teravy values. `teravy-labs-tokens.json` is the declared source of truth for the site CSS; app tokens still live in `constants/colors.ts` (the JSON is a mirror, not imported at runtime).
+- **First migration landed** on `feat/rebrand-website-docs`: `constants/colors.ts` brand tokens now carry Rillstone values (`brandPrimary` #2E6B3C, verdant ramp, neutrals incl. bone/limestone/sand/flint/humus/textInk), `Theme.ts` consumes them, `app.json` splash/icon backgrounds and `website/app/globals.css` surface group moved to Rillstone values. `rillstone-labs-tokens.json` is the declared source of truth for the site CSS; app tokens still live in `constants/colors.ts` (the JSON is a mirror, not imported at runtime).
 - `docs/brand/kilimo-tokens.json` is **superseded** as of this migration; its filename rename/removal is still deferred (doc 12).
 - The Paper screens are design targets, not shipped UI. Product mocks (pages 07/08) mimic real code surfaces for review purposes.
 
 ## Open questions carried forward
 
-- Teravy corporate name conflict — unresolved (doc 12 §1). All Paper pages carry the ⚠ callout.
+- "Rillstone" still needs formal trademark search (USPTO/CIPO/EUIPO) — informal knock-out sweep found no direct agtech use, but that's not legal clearance (doc 12 §1).
 - Strata-mark logo is a concept; needs trademark + production artwork.
 - i18n framework for Swahili-first copy — Paper pages show Swahili strings inline; no framework chosen in code.
 - CI runner `kilimo-docker-runner` still offline — Paper↔code reconciliation verified by file inspection only.
@@ -102,6 +105,6 @@
 ## Change process
 
 1. Visual change → propose on a new versioned Paper page (v0.x).
-2. Token change → update this file's table + `teravy-labs-tokens.json` in the same PR.
+2. Token change → update this file's table + `rillstone-labs-tokens.json` in the same PR.
 3. Product name change → `brand-registry.json` first, code second.
 4. Any "live/real-time" UI copy → anti-fabrication review (CLAUDE.md).

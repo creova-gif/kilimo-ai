@@ -1,5 +1,5 @@
 /**
- * CropPalm — Enterprise org/membership hydration.
+ * RillField — Enterprise org/membership hydration.
  *
  * Pulls the signed-in user's organization_memberships + organizations rows
  * from Supabase and merges them into useEnterpriseStore so intake/lots/
