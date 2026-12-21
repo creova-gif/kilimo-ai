@@ -49,7 +49,7 @@ describe('Option A: Thermal Receipt Printer Driver & ESC/POS Simulator', () => {
     expect(ascii).toContain('110.50 KG');
     expect(ascii).toContain('12.1%');
     expect(ascii).toContain('TZS 276,250');
-    expect(ascii).toContain('Powered by Kilimo AI');
+    expect(ascii).toContain('Powered by CropPalm');
   });
 
   test('compiles binary ESC/POS control stream with INIT and cut codes', () => {

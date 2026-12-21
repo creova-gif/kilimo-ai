@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Exporter Sourced Lots & EUDR Traceability
+ * CropPalm — Exporter Sourced Lots & EUDR Traceability
  *
  * Implements the Kenya coffee exporter operational workflow:
  *   - Aggregated Sourced Lots across Cooperatives & Wet Mills
@@ -529,7 +529,7 @@ export default function EnterpriseLotsScreen() {
 
   const handleShareCertificate = async (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const content = `KILIMO AI — CERTIFICATE OF ORIGIN & EUDR TRACEABILITY
+    const content = `CropPalm — CERTIFICATE OF ORIGIN & EUDR TRACEABILITY
 Lot: ${lot.lotNumber}
 Exporter: ${activeExporter.name}
 Origin: ${lot.coopName} (${lot.wetMillName})
@@ -545,7 +545,7 @@ EUDR Status: ${
 Centroid: ${lot.eudrLocation.centroidLatitude}, ${lot.eudrLocation.centroidLongitude}
 Ledger Hash: ${lot.certificateOfOriginChecksum}
 Authority: ${lot.eudrLocation.assessmentAuthority}
-Verified via Kilimo AI Enterprise Agricultural OS.`;
+Verified via CropPalm Enterprise Agricultural OS.`;
 
     try {
       await Share.share({

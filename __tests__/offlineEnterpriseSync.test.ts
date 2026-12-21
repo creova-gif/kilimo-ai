@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Unit Tests for Offline-First Enterprise Delivery Sync
+ * CropPalm — Unit Tests for Offline-First Enterprise Delivery Sync
  *
  * Verifies that:
  * 1. Physical intake tickets enqueue to persistent transactional outbox.

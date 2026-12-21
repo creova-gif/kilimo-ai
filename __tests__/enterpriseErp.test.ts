@@ -13,7 +13,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
-describe('Kilimo Enterprise ERP — Kenya Coffee Beachhead', () => {
+describe('FarmMantle ERP — Kenya Coffee Beachhead', () => {
   beforeEach(() => {
     useEnterpriseStore.getState().resetToDefaults();
   });
@@ -238,13 +238,13 @@ describe('Kilimo Enterprise ERP — Kenya Coffee Beachhead', () => {
     };
 
     const swSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'sw');
-    expect(swSms).toContain('Kilimo Risiti');
+    expect(swSms).toContain('CropPalm Risiti');
     expect(swSms).toContain('kg 51.3');
     expect(swSms).toContain('G1 Cherry');
     expect(swSms.length).toBeLessThan(160);
 
     const enSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'en');
-    expect(enSms).toContain('Kilimo Receipt');
+    expect(enSms).toContain('CropPalm Receipt');
     expect(enSms).toContain('51.3kg');
     expect(enSms.length).toBeLessThan(160);
   });

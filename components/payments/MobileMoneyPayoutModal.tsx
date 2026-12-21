@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile Money B2C Advance Payout Modal
+ * CropPalm — Mobile Money B2C Advance Payout Modal
  *
  * Implements high-speed instant mobile money advance disbursements for smallholder farmers
  * during wet mill weighbridge intake:
@@ -357,7 +357,7 @@ export function MobileMoneyPayoutModal({
       amount,
       currency,
       commandId: 'BusinessPayment',
-      remarks: `Kilimo Cherry Advance #${deliveryData.deliveryId.slice(-6)} - ${deliveryData.netWeightKg}kg`,
+      remarks: `CropPalm Cherry Advance #${deliveryData.deliveryId.slice(-6)} - ${deliveryData.netWeightKg}kg`,
       idempotencyKey,
     };
 

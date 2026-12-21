@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Cooperative Reconciliation & Exporter Sourcing
+ * CropPalm — Enterprise Cooperative Reconciliation & Exporter Sourcing
  *
  * Implements the Kenya coffee cooperative treasurer, wet mill accountant & exporter view:
  *   - Comprehensive Cooperative Reconciliation with Telco M-Pesa & Bank Statements

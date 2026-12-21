@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Copernicus Sentinel-2 EUDR Deforestation Radar Modal
+ * CropPalm — Copernicus Sentinel-2 EUDR Deforestation Radar Modal
  *
  * Implements EUDR (EU Regulation 2023/1115) Article 9 due diligence verification:
  * - Multi-temporal Sentinel-2 MSI Level-2A canopy cover evaluation
@@ -380,7 +380,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
 
   const handleShareAudit = async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const content = `KILIMO AI — COPERNICUS SENTINEL-2 EUDR AUDIT REPORT
+    const content = `CropPalm — COPERNICUS SENTINEL-2 EUDR AUDIT REPORT
 Lot ID: ${lot.lotNumber}
 Parcel ID: ${lot.eudrLocation.polygonId}
 Status: ${evaluation.status} (${isCompliant ? 'EUDR COMPLIANT' : isNonCompliant ? 'EUDR NON-COMPLIANT' : 'INVESTIGATION REQUIRED'})
@@ -394,7 +394,7 @@ Area: ${areaHa} ha · Vertices: ${coordinates.length}
 Sensor: Copernicus Sentinel-2 MSI Level-2A (10m)
 Authority: ${lot.eudrLocation.assessmentAuthority}
 SHA-256 Checksum: ${report.checksumSha256}
-Generated via Kilimo AI Enterprise Agricultural OS.`;
+Generated via CropPalm Enterprise Agricultural OS.`;
 
     try {
       await Share.share({

@@ -3,14 +3,14 @@ import { sha256 } from '@noble/hashes/sha256.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 
 /**
- * Kilimo AI Non-Custodial Escrow & Banking Settlement Orchestrator
+ * CropPalm Non-Custodial Escrow & Banking Settlement Orchestrator
  *
  * Architectural Boundary (Section 7, 06_CEO_PLAN_EXPANSION.md):
- * - Kilimo AI operates STRICTLY as a non-custodial orchestration layer.
- * - Buyer funds are NEVER held on Kilimo AI balance sheets.
+ * - CropPalm operates STRICTLY as a non-custodial orchestration layer.
+ * - Buyer funds are NEVER held on CropPalm balance sheets.
  * - Funds reside in ring-fenced trustee accounts at licensed commercial banks
  *   (e.g., Stanbic Bank, KCB Bank) or central-bank authorized payment providers (PawaPay).
- * - Kilimo AI evaluates cryptographic delivery proofs (Ed25519 Waybills) and
+ * - CropPalm evaluates cryptographic delivery proofs (Ed25519 Waybills) and
  *   dispatches signed, idempotent wire settlement instructions to banking APIs.
  */
 
@@ -90,7 +90,7 @@ export interface WaybillArrivalTriggerParams {
 
 /**
  * Ring-fenced trustee trust accounts held at licensed financial institutions.
- * Kilimo AI has zero custody of these funds; only authorized programmatic
+ * CropPalm has zero custody of these funds; only authorized programmatic
  * settlement instructions triggered by dual-signed waybills can initiate disbursement.
  */
 export const TRUST_ACCOUNTS: Record<TrustBankPartner, Record<Currency, string>> = {

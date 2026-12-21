@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Operations (Inventory / Procurement /
+ * CropPalm — Enterprise Operations (Inventory / Procurement /
  * Production / Labor). Org-scoped via lib/enterprise/erpOps.ts;
  * data hydrates from Supabase and writes go straight through — no
  * local fabrication. Offline shows an honest empty state.

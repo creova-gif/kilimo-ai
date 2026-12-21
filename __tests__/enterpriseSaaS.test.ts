@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Web SaaS Test Suite
+ * CropPalm — Enterprise Web SaaS Test Suite
  *
  * Verifies:
  *   1. Multi-tenant organization switching & scoped state updates
@@ -18,7 +18,7 @@ import {
   EudrDiligenceStatement,
 } from '../store/useEnterpriseStore';
 
-describe('Kilimo Enterprise Web SaaS — Multi-Tenant & Compliance Engine', () => {
+describe('FarmMantle Web SaaS — Multi-Tenant & Compliance Engine', () => {
   beforeEach(() => {
     useEnterpriseStore.getState().resetToDefaults();
   });
