@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Shared Page Scaffold
+ * CropPalm — Shared Page Scaffold
  *
  * Glass-morphism background + animated orbs + standardized header so every
  * feature page has the same premium feel without 300 lines of boilerplate.

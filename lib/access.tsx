@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Role-Based Access Control
+ * CropPalm — Role-Based Access Control
  *
  * Implements the PRD feature matrix (Section 2.1) for the five user roles.
  * Each feature is gated as 'full' | 'basic' | 'none'.
@@ -353,7 +353,7 @@ const FEATURE_LABELS: Record<Feature, string> = {
   finance_tracker: 'Finance Tracker',
   mobile_money: 'Mobile Money',
   insurance: 'Insurance Hub',
-  agro_id: 'Agro ID',
+  agro_id: 'PlotBadge',
   analytics_predictive: 'Predictive Analytics',
   digital_farm_twin: 'Digital Farm Twin',
   expert_consultations: 'Expert Consultations',
@@ -425,7 +425,7 @@ export function allRoles(): CanonicalRole[] {
   return Object.keys(ROLE_LABELS) as CanonicalRole[];
 }
 
-/** Hook: returns access level for a feature based on the current Agro ID role. */
+/** Hook: returns access level for a feature based on the current PlotBadge role. */
 export function useAccess(feature: Feature): AccessLevel {
   const role = useKilimoStore((s) => s.agroId?.role);
   const canon = normalizeRole(role);

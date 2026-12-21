@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kilimo AI",
+    "name": "CropPalm",
     "slug": "kilimo-ai",
     "owner": "jaymafie",
     "version": "1.0.0",
@@ -33,9 +33,9 @@
         ]
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "KILIMO AI hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
-        "NSPhotoLibraryUsageDescription": "KILIMO AI hutumia picha zako kuchanganua afya ya mazao.",
-        "NSMicrophoneUsageDescription": "KILIMO AI hutumia kipaza sauti kwa amri za sauti kwa Sankofa AI."
+        "NSCameraUsageDescription": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
+        "NSPhotoLibraryUsageDescription": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
+        "NSMicrophoneUsageDescription": "CropPalm hutumia kipaza sauti kwa amri za sauti kwa AgroNudge."
       }
     },
     "android": {
@@ -62,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "KILIMO AI hutumia picha zako kuchanganua afya ya mazao.",
-          "cameraPermission": "KILIMO AI hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
+          "photosPermission": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
+          "cameraPermission": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
         }
       ],
       [

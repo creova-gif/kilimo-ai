@@ -271,7 +271,7 @@ export default function ContractDetail() {
           `Hali: ${STATUS_LABEL[contract!.status]}`,
           ``,
           `Thibitisha: ${qrPayload}`,
-          `— Imetumwa kupitia Kilimo AI`,
+          `— Imetumwa kupitia CropPalm`,
         ].join('\n')
       : [
           `📄 Contract: ${contract!.title}`,
@@ -281,7 +281,7 @@ export default function ContractDetail() {
           `Status: ${STATUS_LABEL[contract!.status]}`,
           ``,
           `Verify: ${qrPayload}`,
-          `— Shared via Kilimo AI`,
+          `— Shared via CropPalm`,
         ].join('\n');
     try {
       await Share.share(

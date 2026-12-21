@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KILIMO AI — Comprehensive brand color fixer.
+CropPalm — Comprehensive brand color fixer.
 Rule: ONLY #2E7D32, white, and gray-* classes.
 All other colors (blue, cyan, teal, emerald, purple, pink, orange, amber, yellow,
 indigo, violet, sky, rose, lime, fuchsia) must be converted.

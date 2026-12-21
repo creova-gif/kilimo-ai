@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Tasks Hook (Offline-First)
+ * CropPalm — Tasks Hook (Offline-First)
  *
  * Full task management with:
  * - Supabase persistence

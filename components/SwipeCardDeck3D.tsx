@@ -247,7 +247,7 @@ export default function SwipeCardDeck3D({ cards }: Props) {
                     <View style={s.topRow}>
                       <View style={s.iconCircle}>{card.icon}</View>
                       <View style={s.badge}>
-                        <Text style={s.badgeText}>KILIMO AI</Text>
+                        <Text style={s.badgeText}>CropPalm</Text>
                       </View>
                     </View>
 

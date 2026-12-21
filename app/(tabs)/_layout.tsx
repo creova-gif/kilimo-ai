@@ -174,7 +174,7 @@ export default function TabLayout() {
         name="ai"
         options={{
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} label="Sankofa">
+            <TabIcon focused={focused} label="AgroNudge">
               <Bot color={color} size={24} strokeWidth={focused ? 2.5 : 2} />
             </TabIcon>
           ),

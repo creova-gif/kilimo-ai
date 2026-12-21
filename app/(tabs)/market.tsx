@@ -478,7 +478,7 @@ export default function MarketScreen() {
   } = useMarketIntelligence();
 
   // market_listings.seller_id is the Supabase auth user id, distinct from
-  // agroId.id (the app's own Agro-ID string) — resolved separately here so
+  // agroId.id (the app's own PlotBadge string) — resolved separately here so
   // the "your listing" badge compares the right identifier.
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   React.useEffect(() => {

@@ -613,7 +613,7 @@ export default function CropLibraryScreen() {
         setDetails(res);
       } else {
         setDetails(
-          `Mwongozo wa Sankofa AI kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
+          `Mwongozo wa AgroNudge kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
         );
       }
     } catch {
@@ -939,7 +939,7 @@ export default function CropLibraryScreen() {
               >
                 <Sparkles size={18} color={COLORS.brandPrimary} />
                 <Text style={[s.sectionTitleText, { color: colors.text }]}>
-                  Mwongozo wa Sankofa AI
+                  Mwongozo wa AgroNudge
                 </Text>
               </View>
 
@@ -964,7 +964,7 @@ export default function CropLibraryScreen() {
                         fontSize: 12.5,
                       }}
                     >
-                      Sankofa AI inachambua na kuandaa mwongozo...
+                      AgroNudge inachambua na kuandaa mwongozo...
                     </Text>
                   </View>
                 ) : (

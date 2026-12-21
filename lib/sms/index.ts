@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — SMS Adapter
+ * CropPalm — SMS Adapter
  *
  * Dispatches SMS through the Supabase `sms-send` edge function so the Africa's
  * Talking credentials NEVER ship inside the mobile bundle. When no backend is

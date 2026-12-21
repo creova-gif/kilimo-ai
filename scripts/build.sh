@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# Kilimo AI Mobile Build Trigger Script
+# CropPalm Mobile Build Trigger Script
 # Usage: ./scripts/build.sh [platform] [profile]
 
 PLATFORM=${1:-android}
 PROFILE=${2:-preview}
 
-echo "🚀 Starting EAS Build for Kilimo AI..."
+echo "🚀 Starting EAS Build for CropPalm..."
 echo "📍 Platform: $PLATFORM"
 echo "📍 Profile: $PROFILE"
 

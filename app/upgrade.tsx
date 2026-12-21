@@ -100,7 +100,7 @@ const TIERS = [
       'All Premium features',
       'Wallet admin & payouts',
       'Group member management',
-      'Agro ID verification',
+      'PlotBadge verification',
       'Collective market selling',
       'Priority support',
     ],
@@ -108,7 +108,7 @@ const TIERS = [
       'Vipengele vyote vya Premium',
       'Msimamizi wa mkoba na malipo',
       'Usimamizi wa wanachama wa kikundi',
-      'Uthibitishaji wa Agro ID',
+      'Uthibitishaji wa PlotBadge',
       'Uuzaji wa pamoja wa soko',
       'Msaada wa kipaumbele',
     ],
@@ -204,8 +204,8 @@ export default function UpgradeScreen() {
       Alert.alert(
         isSw ? 'Malipo Hayajawashwa' : 'Mobile Checkout Not Yet Available',
         isSw
-          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya Kilimo AI.'
-          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the Kilimo AI team.'
+          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya CropPalm.'
+          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the CropPalm team.'
       );
       return;
     }
@@ -219,12 +219,12 @@ export default function UpgradeScreen() {
       coopId: 'KILIMO-SUBS-TZ',
       recipient: {
         phoneNumber: normalized,
-        name: agroId?.name || 'Kilimo Farmer',
+        name: agroId?.name || 'CropPalm Farmer',
         memberNumber: agroId?.id || 'AGRO-TZ-001',
       },
       amount,
       currency: 'TZS',
-      remarks: `Kilimo AI ${selected} Subscription`,
+      remarks: `CropPalm ${selected} Subscription`,
     });
 
     if (!queued.success || !queued.record) {
@@ -250,7 +250,7 @@ export default function UpgradeScreen() {
     addLedgerEntry({
       date: new Date().toISOString(),
       category: 'other',
-      description: `Kilimo AI ${selected} Subscription (${txRef})`,
+      description: `CropPalm ${selected} Subscription (${txRef})`,
       amountTZS: -amount,
     });
 
@@ -300,8 +300,8 @@ export default function UpgradeScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
           <Text style={[s.subtitle, { color: colors.textMute }]}>
             {isSw
-              ? 'Fungua vipengele zaidi vya KILIMO AI kwa kiwango kinachokufaa.'
-              : 'Unlock more of KILIMO AI with the plan that fits your farm.'}
+              ? 'Fungua vipengele zaidi vya CropPalm kwa kiwango kinachokufaa.'
+              : 'Unlock more of CropPalm with the plan that fits your farm.'}
           </Text>
 
           {TIERS.map((tier) => {

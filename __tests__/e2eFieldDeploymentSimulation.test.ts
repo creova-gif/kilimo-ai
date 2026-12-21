@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — End-to-End Field Deployment Simulation Run
+ * CropPalm — End-to-End Field Deployment Simulation Run
  *
  * Full integration test simulating real-world smallholder delivery at a rural wet mill:
  * 1. Digital Scale Weighbridge Intake (Multi-terminal monotonic sequencing)
@@ -223,7 +223,7 @@ describe('Field Deployment Simulation: End-to-End Rural Wet Mill Intake', () => 
     // Single-part GSM-7 SMS verification (< 160 characters)
     const smsText = formatReceiptForSmsGsm7(waPayload);
     expect(smsText.length).toBeLessThanOrEqual(160);
-    expect(smsText).toContain('KILIMO AI:');
+    expect(smsText).toContain('CropPalm:');
     expect(smsText).toContain('248.5');
     expect(smsText).toContain('27,335');
 

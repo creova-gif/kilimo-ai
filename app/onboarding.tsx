@@ -153,7 +153,7 @@ const _FEATURES = [
   {
     icon: <Sparkles size={20} color={COLORS.brandPrimary} />,
     bg: withAlpha(COLORS.brandPrimary, 0.12),
-    label: 'Sankofa AI',
+    label: 'AgroNudge',
     sub: 'Ushauri wa AI',
   },
   {
@@ -179,7 +179,7 @@ const _FEATURES = [
 const COPY = {
   sw: {
     lang: {
-      headline: 'KILIMO AI',
+      headline: 'CropPalm',
       tagline: 'Kilimo bora · Maisha bora',
       pick: 'Chagua lugha yako',
       sw: 'Kiswahili',
@@ -208,7 +208,7 @@ const COPY = {
     },
     done: {
       title: 'Karibu! 🌿',
-      subtitle: 'Agro ID yako imeundwa. Uko tayari kuanza safari ya kilimo bora.',
+      subtitle: 'PlotBadge yako imeundwa. Uko tayari kuanza safari ya kilimo bora.',
       cta: 'Ingia kwenye Dashibodi',
     },
     back: 'Rudi',
@@ -216,7 +216,7 @@ const COPY = {
   },
   en: {
     lang: {
-      headline: 'KILIMO AI',
+      headline: 'CropPalm',
       tagline: 'Better farming · Better life',
       pick: 'Choose your language',
       sw: 'Kiswahili',
@@ -248,7 +248,7 @@ const COPY = {
     },
     done: {
       title: 'All set! 🌿',
-      subtitle: 'Your Agro ID is ready. Welcome to better farming.',
+      subtitle: 'Your PlotBadge is ready. Welcome to better farming.',
       cta: 'Enter Dashboard',
     },
     back: 'Back',
@@ -424,7 +424,7 @@ export default function OnboardingWizard() {
     const docTag: DocTag =
       idType === 'nida' ? 'NIDA' : idType === 'tin' ? 'TIN' : idType === 'license' ? 'LIC' : 'REG';
 
-    // Mint the authoritative, server-side Agro-ID so the public QR is verifiable
+    // Mint the authoritative, server-side PlotBadge so the public QR is verifiable
     // immediately after onboarding. Idempotent; falls back to a local CSPRNG id
     // (serverMinted:false → provisional/pending) when offline.
     let newId = userId || 'mock-user-id';
@@ -1342,7 +1342,7 @@ function DoneStep({ t, name, role, lang }: any) {
         </View>
         <View style={[s.idDivider, { backgroundColor: colors.border }]} />
         <Text style={[s.idFooter, { color: colors.textMute }]}>
-          {lang === 'sw' ? '🌿 Agro ID yako imesajiliwa' : '🌿 Your Agro ID is registered'}
+          {lang === 'sw' ? '🌿 PlotBadge yako imesajiliwa' : '🌿 Your PlotBadge is registered'}
         </Text>
       </LinearGradient>
     </BlurView>

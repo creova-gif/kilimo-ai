@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Offline Outbox Profiler & Bandwidth Benchmarking Engine
+ * CropPalm — Offline Outbox Profiler & Bandwidth Benchmarking Engine
  *
  * Benchmarks transactional outbox payloads and airtime consumption across
  * Sub-Saharan rural connectivity constraints (2G EDGE, 3G Rural, 4G Urban, Zero-Coverage).
@@ -275,7 +275,7 @@ export async function benchmarkOutboxSync(
   };
 }
 
-// ─── Standardized Test Payloads for Kilimo AI Field Benchmarks ────────────────
+// ─── Standardized Test Payloads for CropPalm Field Benchmarks ────────────────
 
 /**
  * Standard coffee/tea collection center digital scale ticket payload (~450 bytes)
