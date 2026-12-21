@@ -8,12 +8,15 @@ list has been executed.
 - [ ] **Approve or replace the full working-name set** in
   `config/branding/brand-registry.json`. Flip `meta.approval.namingRegistryApproved`
   to `true` only after sign-off.
-- [ ] **"Teravy" conflict resolution** — flagged potential conflict with an
-  existing agricultural technology business. Options: clear it legally, pick an
-  alternate corporate name, or keep as confidential codename until cleared.
-  **Founder update:** corporate working name is now **Teravy Labs** (was
-  "Teravyn Systems"). The research-initiative slot `teravy-labs` now shares the
-  corporate name — decide whether the research arm needs a distinct identity.
+- [x] **Corporate working name — DECIDED: Teravy Labs.** Founder confirmed
+  "Teravy Labs" as the working name (was "Teravyn Systems"). Note: "Teravy"
+  remains phonetically similar to **Teravyn Global SA** (active Swiss company,
+  Ecublens/EPFL, registered 2023 — precision-agriculture tech in its purpose).
+  The name is approved as a *working* identity; a formal trademark
+  knockout search (USPTO/CIPO/EUIPO) is still required before incorporation,
+  domain registration, or public use — that item stays open below.
+  The research-initiative slot `teravy-labs` now shares the corporate name —
+  decide whether the research arm needs a distinct identity.
 - [ ] **No corporate domain registered yet.** All registry emails/URLs use
   `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
   addresses in the app use the same placeholder domain.
