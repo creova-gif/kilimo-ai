@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#2E6F40"
+      "backgroundColor": "#2E6B3C"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -41,7 +41,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#2E6F40"
+        "backgroundColor": "#2E6B3C"
       },
       "package": "com.jaymafie.kilimoai",
       "softwareKeyboardLayoutMode": "resize",

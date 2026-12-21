@@ -4,7 +4,7 @@ Single machine-readable source of truth for corporate and product identity.
 
 **Status: PROVISIONAL.** Every name in `brand-registry.json` is a working
 identity pending founder sign-off and trademark clearance
-(`meta.approval.namingRegistryApproved: false`). "Teravyn" in particular has a
+(`meta.approval.namingRegistryApproved: false`). "Teravy" in particular has a
 known potential conflict with an existing agtech business — treat it as a
 configurable placeholder until cleared.
 

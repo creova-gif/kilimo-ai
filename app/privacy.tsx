@@ -21,7 +21,7 @@ export default function PrivacyScreen() {
         Last Updated: May 25, 2026 · Effective: May 25, 2026
       </Text>
       <Text style={[styles.intro, { color: subTextColor }]}>
-        CropPalm is operated by Teravyn Systems Ltd. ("Teravyn," "we," "our," or "us"), a company
+        CropPalm is operated by Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), a company
         registered in Tanzania. This Privacy Policy explains how we collect, use, store, and share
         your personal information when you use the CropPalm mobile application ("App"). By using the
         App, you consent to the practices described below.
@@ -30,9 +30,9 @@ export default function PrivacyScreen() {
       <View style={[styles.divider, { backgroundColor: borderColor }]} />
 
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
-        Teravyn Systems Ltd. is the data controller responsible for your personal information.
-        Contact us at:{'\n\n'}
-        Email: privacy@teravyn.example.com{'\n'}
+        Teravy Labs Ltd. is the data controller responsible for your personal information. Contact
+        us at:{'\n\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000
       </Section>
@@ -128,7 +128,7 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@teravyn.example.com. We will respond within 30 days.
+        To exercise any right, email privacy@teravylabs.example.com. We will respond within 30 days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
@@ -145,7 +145,7 @@ export default function PrivacyScreen() {
       <Section title="10. Children's Privacy" color={textColor} sub={subTextColor}>
         The App is not directed at children under the age of 16. We do not knowingly collect
         personal data from minors. If you believe a minor has registered, please contact us at
-        privacy@teravyn.example.com and we will delete the account.
+        privacy@teravylabs.example.com and we will delete the account.
       </Section>
 
       <Section title="11. International Data Transfers" color={textColor} sub={subTextColor}>
@@ -184,8 +184,8 @@ export default function PrivacyScreen() {
 
       <Section title="16. Contact & Complaints" color={textColor} sub={subTextColor}>
         For privacy questions or to exercise your rights:{'\n\n'}
-        Email: privacy@teravyn.example.com{'\n'}
-        Teravyn Systems Ltd., Dar es Salaam, Tanzania{'\n\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
+        Teravy Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
         If you are unsatisfied with our response, you may lodge a complaint with the Tanzania
         Communications Regulatory Authority (TCRA) or relevant data protection authority in your
         jurisdiction.

@@ -1,7 +1,7 @@
 import { Home, Tractor, Sparkles, User, LayoutGrid } from "lucide-react";
 
 const PRIMARY = "#22d15a";
-const SHADOW_GREEN = "#0a3d18";
+const SHADOW_GREEN = "#0D2417";
 
 type Tab = { icon: any; label: string; active?: boolean };
 

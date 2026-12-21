@@ -2,30 +2,30 @@
   "$schema": "./brand-registry.schema.json",
   "meta": {
     "registryVersion": "1.0.0",
-    "status": "provisional",
+    "status": "approved-working-identities",
     "lastAudit": "2026-12-21",
     "auditBaseline": "fe7ff3a2",
     "approval": {
-      "namingRegistryApproved": false,
-      "approvedBy": null,
-      "approvedAt": null,
-      "note": "All names in this registry are provisional working identities. 'Teravyn' has a known potential conflict with an existing agricultural technology business and has NOT received trademark clearance. Do not treat any name as final until namingRegistryApproved = true."
+      "namingRegistryApproved": true,
+      "approvedBy": "founder",
+      "approvedAt": "2026-12-21",
+      "note": "Working identities approved by founder on 2026-12-21. Trademark clearance NOT yet performed: 'Teravy' remains phonetically similar to Teravyn Global SA (active Swiss precision-agtech company); all product names are unsearched. Legal incorporation, domain registration and public launch remain gated on a knockout search."
     }
   },
   "corporate": {
-    "publicName": "Teravyn Systems",
-    "shortName": "Teravyn",
-    "legalNamePlaceholder": "TERAVYN SYSTEMS INC. (placeholder — pending registration)",
+    "publicName": "Teravy Labs",
+    "shortName": "Teravy",
+    "legalNamePlaceholder": "TERAVY LABS INC. (placeholder — pending registration)",
     "workingStatus": "provisional-conflict-flagged",
     "positioning": "Built in North America. Validated in East Africa. Designed for global agriculture.",
     "description": "Agricultural technology, enterprise software and intelligent infrastructure company operating a unified platform with independently branded products.",
     "legacyNames": ["Kilimo AI", "KilimoAI", "Kilimo AI Platform", "Kilimo Enterprise"],
     "supportContact": {
-      "email": "support@teravyn.example.com",
-      "url": "https://teravyn.example.com/support"
+      "email": "support@teravylabs.example.com",
+      "url": "https://teravylabs.example.com/support"
     },
     "domainPlaceholders": {
-      "primary": "teravyn.example.com",
+      "primary": "teravylabs.example.com",
       "status": "placeholder — no domains registered or cleared"
     },
     "localizationKeys": {
@@ -198,16 +198,16 @@
       "localizationKeys": { "name": "brand.products.furrowmap.name" }
     },
     {
-      "productId": "teravyn-labs",
-      "publicName": "Teravyn Labs",
+      "productId": "teravy-labs",
+      "publicName": "Teravy Labs",
       "workingStatus": "provisional",
       "function": "Applied research and development",
       "implementationStatus": "planned",
-      "description": "Research initiative: experiments, simulations and evaluation infrastructure. Present in-repo as research/simulation assets, not a shipped product surface.",
+      "description": "Research initiative: experiments, simulations and evaluation infrastructure. Shares the corporate working name (was 'Teravyn Labs'); if a distinct research-arm identity is needed it requires a new working name. Present in-repo as research/simulation assets, not a shipped product surface.",
       "legacyNames": ["Research initiative"],
       "codeSurface": { "modules": ["simulations/", "docs/experiments/", "docs/presentations/"] },
       "identifiers": {},
-      "localizationKeys": { "name": "brand.products.teravyn_labs.name" }
+      "localizationKeys": { "name": "brand.products.teravy_labs.name" }
     }
   ],
   "namingLayers": {
@@ -224,7 +224,7 @@
     },
     "infrastructureIdentifiers": {
       "policy": "do-not-rename",
-      "values": ["supabase project ref vwestumjbrpwlbsewupz", "eas projectId 1ee34dcc-aa20-4f85-988c-466261953362", "eas owner jaymafie", "edge function names (mint-agro-id, verify-agro-id, submit-verification, rag-chat, openai-proxy, iot-ingest, process-notifications, sms-send, pawapay-webhook, mobile-money-payout, beta-admin, redeem-invite, delete-account, copernicus-statistics, knowledge-submit, knowledge-apply)", "PawaPay webhook secret path", "CRON_SECRET", "OPENAI_API_KEY/GEMINI_API_KEY env names", "github repo name creova-gif/kilimo-ai", "SITE_BASE_PATH=/kilimo-ai"]
+      "values": ["supabase project ref vwestumjbrpwlbsewupz", "eas projectId 1ee34dcc-aa20-4f85-988c-466261953362", "eas owner jaymafie", "edge function names (mint-agro-id, verify-agro-id, submit-verification, rag-chat, openai-proxy, iot-ingest, process-notifications, sms-send, pawapay-webhook, mobile-money-payout, beta-admin, redeem-invite, delete-account, copernicus-statistics, knowledge-submit, knowledge-apply)", "PawaPay webhook secret path", "CRON_SECRET", "OPENAI_API_KEY/GEMINI_API_KEY env names", "github repo name creova-gif/teravy-labs", "SITE_BASE_PATH=/kilimo-ai"]
     }
   },
   "environmentBranding": {

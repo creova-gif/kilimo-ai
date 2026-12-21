@@ -99,7 +99,7 @@ npm run lint
 ### Styling & Theme
 
 - **System:** React Native StyleSheet (no CSS-in-JS; no Tailwind)
-- **Theme Colors:** See `DESIGN.md` — Deep Forest Green (`#2E6F40`), Ivory (`#FCFBF7`), Charcoal (`#080A08`)
+- **Theme Colors:** See `DESIGN.md` — Deep Forest Green (`#2E6B3C`), Ivory (`#FCFBF7`), Charcoal (`#080A08`)
 - **Spacing:** 4px/8px baseline (4, 8, 12, 16, 24, 32, 48)
 - **Border Radius:** 8px (small), 12px (medium), 16px/24px (cards), 999px (pills)
 - **Haptics:** Use `expo-haptics` for touch feedback on CTAs and confirmations

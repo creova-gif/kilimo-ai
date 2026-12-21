@@ -7,8 +7,8 @@ export default function SiteFooter() {
         <div className="footer-grid">
           <div>
             <Link href="/" className="brand">
-              <span className="brand-mark">K</span>
-              Kilimo AI
+              <span className="brand-mark">T</span>
+              Teravy Labs
             </Link>
             <p>
               The operating system for agriculture — records, verification,
@@ -17,10 +17,10 @@ export default function SiteFooter() {
           </div>
           <div>
             <h4>Product</h4>
-            <Link href="/mkulima">Mkulima</Link>
-            <Link href="/ushirika">Ushirika</Link>
-            <Link href="/pricing">Soko &amp; pricing</Link>
-            <Link href="/about">Agro ID</Link>
+            <Link href="/croppalm">CropPalm</Link>
+            <Link href="/farmmantle">FarmMantle</Link>
+            <Link href="/pricing">CropStall &amp; pricing</Link>
+            <Link href="/about">PlotBadge</Link>
           </div>
           <div>
             <h4>Company</h4>
@@ -36,7 +36,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Kilimo AI. Built for East African farms.</span>
+          <span>© {new Date().getFullYear()} Teravy Labs. Built for East African farms.</span>
           <span>Demo surfaces are always labelled.</span>
         </div>
       </div>
