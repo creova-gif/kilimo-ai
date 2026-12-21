@@ -84,7 +84,7 @@ export interface Member {
 // payouts.tsx, transactions.tsx) already has an honest empty state for
 // zero members/transactions/payouts.
 const now = () => new Date().toISOString();
-const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+const _daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 
 // ─── Store interface ─────────────────────────────────────────────────────────
 
@@ -112,6 +112,12 @@ const fresh = (): Pick<WalletAdminState, 'members' | 'transactions' | 'payouts'>
   payouts: [],
 });
 
+// Persisted to AsyncStorage unencrypted — bound retained history so months of
+// operation can't grow the on-device PII footprint (phones, names, receipts)
+// without limit. Both caps are far above realistic coop throughput.
+const MAX_TRANSACTIONS = 500;
+const MAX_PAYOUTS = 200;
+
 export const useWalletAdminStore = create<WalletAdminState>()(
   persist(
     (set, get) => ({
@@ -123,7 +129,10 @@ export const useWalletAdminStore = create<WalletAdminState>()(
       requestPayout: (input) => {
         const id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         set((s) => ({
-          payouts: [{ ...input, id, status: 'requested', requestedAt: now() }, ...s.payouts],
+          payouts: [
+            { ...input, id, status: 'requested' as const, requestedAt: now() },
+            ...s.payouts,
+          ].slice(0, MAX_PAYOUTS),
         }));
         return id;
       },
@@ -209,15 +218,15 @@ export const useWalletAdminStore = create<WalletAdminState>()(
               id: txnId,
               memberId: target.memberId,
               memberName: target.memberName,
-              type: 'payout',
+              type: 'payout' as const,
               amountTZS: target.amountTZS,
-              status: 'completed',
+              status: 'completed' as const,
               reference: mpesaReceipt,
               note: target.reason,
               createdAt: now(),
             },
             ...s.transactions,
-          ],
+          ].slice(0, MAX_TRANSACTIONS),
           members: s.members.map((m) =>
             m.id === target.memberId ? { ...m, balanceTZS: m.balanceTZS - target.amountTZS } : m
           ),
@@ -239,7 +248,10 @@ export const useWalletAdminStore = create<WalletAdminState>()(
       recordTransaction: (txn) => {
         const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         set((s) => ({
-          transactions: [{ ...txn, id, createdAt: now() }, ...s.transactions],
+          transactions: [{ ...txn, id, createdAt: now() }, ...s.transactions].slice(
+            0,
+            MAX_TRANSACTIONS
+          ),
         }));
         return id;
       },

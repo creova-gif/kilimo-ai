@@ -18,6 +18,7 @@
 
 import { FunctionsFetchError, FunctionsRelayError } from '@supabase/supabase-js';
 import { getSupabase, invokeAuthedFunction } from './supabase';
+import { MEDIA_UPLOAD_TIMEOUT_MS } from './net';
 
 const AI_FN = 'openai-proxy';
 
@@ -48,11 +49,11 @@ function isUnauthorizedInvokeError(error: any): boolean {
 }
 
 /** Invoke the AI proxy edge function with an action discriminator. */
-async function invokeAI<T = any>(body: Record<string, unknown>): Promise<T> {
+async function invokeAI<T = any>(body: Record<string, unknown>, timeoutMs?: number): Promise<T> {
   if (!getSupabase()) throw new AIError('AI backend not configured', 'not_configured');
   // Always attach the caller's JWT. The edge gate uses auth.getUser() and
   // rejects anon-key-only invokes with 401.
-  const { data, error } = await invokeAuthedFunction<T>(AI_FN, { body });
+  const { data, error } = await invokeAuthedFunction<T>(AI_FN, { body, timeoutMs });
   if (error) {
     if (isUnauthorizedInvokeError(error)) {
       throw new AIError(error.message ?? 'Not authenticated', 'unauthorized');
@@ -154,13 +155,16 @@ export async function diagnoseCropPhoto(
   const mimeType = opts.mimeType ?? 'image/jpeg';
 
   try {
-    const response = await invokeAI<VisionProxyResponse>({
-      action: 'vision',
-      imageBase64,
-      mimeType,
-      cropHint: opts.cropHint,
-      regionHint: opts.regionHint,
-    });
+    const response = await invokeAI<VisionProxyResponse>(
+      {
+        action: 'vision',
+        imageBase64,
+        mimeType,
+        cropHint: opts.cropHint,
+        regionHint: opts.regionHint,
+      },
+      MEDIA_UPLOAD_TIMEOUT_MS
+    );
     const content = response.content ?? '';
 
     let parsed: Partial<VisionDiagnosis> = response.diagnosis ?? {};
@@ -226,11 +230,14 @@ export async function transcribeAudio(
   opts: { mimeType?: string; language?: string } = {}
 ): Promise<string> {
   if (!aiConfigured()) throw new AIError('AI backend not configured', 'not_configured');
-  const { text } = await invokeAI<{ text: string }>({
-    action: 'transcribe',
-    audioBase64,
-    mimeType: opts.mimeType ?? 'audio/m4a',
-    language: opts.language ?? 'sw',
-  });
+  const { text } = await invokeAI<{ text: string }>(
+    {
+      action: 'transcribe',
+      audioBase64,
+      mimeType: opts.mimeType ?? 'audio/m4a',
+      language: opts.language ?? 'sw',
+    },
+    MEDIA_UPLOAD_TIMEOUT_MS
+  );
   return text ?? '';
 }

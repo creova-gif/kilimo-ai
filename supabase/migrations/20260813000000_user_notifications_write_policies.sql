@@ -17,11 +17,13 @@
 -- verification_requests, market_listings). Creating notifications stays
 -- service-role-only (no INSERT policy) — a client should never be able to
 -- fabricate notifications for itself.
+drop policy if exists "own notifications: update" on public.user_notifications;
 create policy "own notifications: update" on public.user_notifications
   for update to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "own notifications: delete" on public.user_notifications;
 create policy "own notifications: delete" on public.user_notifications
   for delete to authenticated
   using (auth.uid() = user_id);

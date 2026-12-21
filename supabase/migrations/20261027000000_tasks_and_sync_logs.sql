@@ -41,17 +41,23 @@ create index if not exists offline_sync_logs_user_idx on public.offline_sync_log
 alter table public.tasks enable row level security;
 alter table public.offline_sync_logs enable row level security;
 
+drop policy if exists "tasks_select_own" on public.tasks;
 create policy "tasks_select_own" on public.tasks
   for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "tasks_insert_own" on public.tasks;
 create policy "tasks_insert_own" on public.tasks
   for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "tasks_update_own" on public.tasks;
 create policy "tasks_update_own" on public.tasks
   for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "tasks_delete_own" on public.tasks;
 create policy "tasks_delete_own" on public.tasks
   for delete to authenticated using (auth.uid() = user_id);
 
+drop policy if exists "offline_sync_logs_select_own" on public.offline_sync_logs;
 create policy "offline_sync_logs_select_own" on public.offline_sync_logs
   for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "offline_sync_logs_insert_own" on public.offline_sync_logs;
 create policy "offline_sync_logs_insert_own" on public.offline_sync_logs
   for insert to authenticated with check (auth.uid() = user_id);
 

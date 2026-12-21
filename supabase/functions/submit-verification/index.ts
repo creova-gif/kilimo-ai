@@ -66,11 +66,14 @@ serve(async (req) => {
     });
     if (insErr) return json(req, { error: 'insert_failed', detail: insErr.message }, 500);
 
-    // Flip the profile to pending (best-effort; row may not exist yet pre-mint).
+    // Flip the profile to pending (best-effort; row may not exist yet
+    // pre-mint). Never downgrade a 'verified' profile — re-submitting a
+    // document must not silently revoke an approved verification.
     await admin
       .from('agro_profiles')
       .update({ verification_status: 'pending' })
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .neq('verification_status', 'verified');
 
     return json(req, { ok: true, status: 'pending' });
   } catch (err) {

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchCurrent, fetchForecast, weatherConfigured, WeatherError } from '../lib/weather';
 import { useKilimoStore } from '../store/useKilimoStore';
-import { buildDemoForecast, buildDemoWeather } from '../lib/demo/demoData';
 
 export type WeatherErrorKind = 'not_configured' | 'unknown_location' | 'network' | 'unknown' | null;
 
@@ -18,12 +17,9 @@ function classifyError(err: unknown): WeatherErrorKind {
  */
 export function useWeather() {
   const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
-  const language = useKilimoStore((s) => s.language);
   const location = farmProfile?.region?.trim() || 'Arusha,TZ';
 
-  // Demo mode never calls the weather API; it returns labelled sample data instead.
-  const enabled = weatherConfigured() && !isDemoMode;
+  const enabled = weatherConfigured();
 
   const current = useQuery({
     queryKey: ['weather', 'current', location],
@@ -42,20 +38,6 @@ export function useWeather() {
   });
 
   const rawErr = current.error || forecast.error;
-
-  if (isDemoMode) {
-    return {
-      configured: true,
-      location: 'Arusha',
-      current: buildDemoWeather(language),
-      forecast: buildDemoForecast(language),
-      loading: false,
-      fetching: false,
-      error: null,
-      errorKind: null as WeatherErrorKind,
-      refetch: async () => {},
-    };
-  }
 
   return {
     configured: enabled,

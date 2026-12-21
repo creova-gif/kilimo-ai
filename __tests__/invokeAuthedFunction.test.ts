@@ -205,6 +205,41 @@ describe('authenticated AI / SMS callers', () => {
     );
   });
 
+  it('passes an AbortSignal and aborts hung invokes at the timeout', async () => {
+    const { FunctionsFetchError } = jest.requireActual('@supabase/supabase-js');
+    mockGetSession.mockResolvedValue({
+      data: { session: { access_token: 'user-jwt-timeout' } },
+    });
+    // Simulate an edge function that never responds: resolves only when the
+    // caller-supplied signal aborts, the way FunctionsClient wraps an
+    // aborted fetch into FunctionsFetchError.
+    let capturedSignal: AbortSignal | undefined;
+    mockInvoke.mockImplementation((_name: string, opts: { signal?: AbortSignal }) => {
+      capturedSignal = opts.signal;
+      return new Promise((resolve) => {
+        opts.signal?.addEventListener('abort', () => {
+          resolve({ data: null, error: new FunctionsFetchError(new Error('aborted')) });
+        });
+      });
+    });
+
+    jest.useFakeTimers();
+    try {
+      const promise = invokeAuthedFunction('openai-proxy', { body: {}, timeoutMs: 1_000 });
+      // Flush microtasks so the token resolution reaches the invoke call.
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+      expect(capturedSignal).toBeInstanceOf(AbortSignal);
+      expect(capturedSignal!.aborted).toBe(false);
+
+      jest.advanceTimersByTime(1_000);
+      const result = await promise;
+      expect(capturedSignal!.aborted).toBe(true);
+      expect(result.error).toBeInstanceOf(FunctionsFetchError);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('still classifies FunctionsFetchError as network (not unauthorized)', async () => {
     const { FunctionsFetchError } = jest.requireActual('@supabase/supabase-js');
     mockGetSession.mockResolvedValue({

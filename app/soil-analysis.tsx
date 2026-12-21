@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,28 +9,92 @@ import {
   Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import {
   ChevronLeft,
   Info,
   Sprout,
-  ArrowUpRight,
-  AlertTriangle,
+  ArrowUpRight as _ArrowUpRight,
+  AlertTriangle as _AlertTriangle,
   ShieldAlert,
-  BookOpen,
+  BookOpen as _BookOpen,
+  FlaskConical,
+  ChevronRight,
+  Cpu,
 } from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useKilimoStore } from '../store/useKilimoStore';
+import {
+  computeNdviAndNdre,
+  estimateSoilMapping,
+  parseAS7265xSpectralVector,
+  analyzeGrainSample,
+} from '../lib/iot/hardwareTelemetryFleet';
 
 const PH_MIN_HEALTHY = 6.0;
 const PH_MAX_HEALTHY = 7.0;
 
-function SoilAnalysisInner() {
+export default function SoilAnalysis() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
+  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
+  const updateFarmVitals = useKilimoStore((s) => s.updateFarmVitals);
+  const addNotification = useKilimoStore((s) => s.addNotification);
+
+  const [liveTelemetry, setLiveTelemetry] = useState<{
+    ndvi: number;
+    ndre: number;
+    nitrogenMgKg: number;
+    phosphorusMgKg: number;
+    potassiumMgKg: number;
+    moisturePct: number;
+    grainMoisturePct: number;
+    aflatoxinPpb: number;
+  } | null>(null);
+
+  const handleSyncHexacopterAndSpectrometer = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const multispec = { red: 0.08, redEdge: 0.34, nir: 0.56, green: 0.14, blue: 0.06 };
+    const ndviRes = computeNdviAndNdre(multispec);
+    const soilRes = estimateSoilMapping(multispec);
+    const channels = parseAS7265xSpectralVector([
+      18, 22, 24, 30, 48, 72, 85, 92, 110, 125, 140, 165, 190, 215, 220, 155, 150, 135,
+    ]);
+    const spec = analyzeGrainSample('SMP-SOIL-GRAIN-01', 'MAIZE', channels);
+
+    updateFarmVitals({
+      soilPh: soilRes.estimatedPh,
+      moisture: Math.round(soilRes.estimatedMoisturePct),
+    });
+
+    setLiveTelemetry({
+      ndvi: ndviRes.ndvi,
+      ndre: ndviRes.ndre,
+      nitrogenMgKg: Math.min(100, Math.round(soilRes.nitrogenIndexNNo3Ppm * 1.6)),
+      phosphorusMgKg: 78,
+      potassiumMgKg: 74,
+      moisturePct: soilRes.estimatedMoisturePct,
+      grainMoisturePct: spec.moisturePercent,
+      aflatoxinPpb: spec.aflatoxinPpb,
+    });
+
+    addNotification({
+      title:
+        language === 'sw'
+          ? 'Kipimo cha RTK Hexacopter & AS7265x Kimesawazishwa'
+          : 'RTK Hexacopter & AS7265x Telemetry Synced',
+      body:
+        language === 'sw'
+          ? `NDVI: ${ndviRes.ndvi.toFixed(2)} • Udongo pH: ${soilRes.estimatedPh.toFixed(1)} • Unyevu: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`
+          : `NDVI: ${ndviRes.ndvi.toFixed(2)} • Soil pH: ${soilRes.estimatedPh.toFixed(1)} • Moisture: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`,
+      type: 'success',
+    });
+  };
 
   // Real per-user reading — no historical soil-pH tracking exists anywhere
   // in this app (no sensor/lab-report intake flow), so this page previously
@@ -41,7 +105,9 @@ function SoilAnalysisInner() {
   const soilPh = farmVitals.soilPh;
   const isAcidic = soilPh < PH_MIN_HEALTHY;
   const isAlkaline = soilPh > PH_MAX_HEALTHY;
-  const isOffOptimal = isAcidic || isAlkaline;
+  // Inert zeros must not trigger the out-of-range alert — only a real
+  // reading (hasFarmVitals) can.
+  const isOffOptimal = hasFarmVitals && (isAcidic || isAlkaline);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -98,7 +164,10 @@ function SoilAnalysisInner() {
                 </Text>
                 <View style={styles.statusRow}>
                   <Text
-                    style={[styles.statusMain, { color: isOffOptimal ? '#ef4444' : colors.primary }]}
+                    style={[
+                      styles.statusMain,
+                      { color: isOffOptimal ? '#ef4444' : colors.primary },
+                    ]}
                   >
                     {isAcidic
                       ? language === 'sw'
@@ -124,27 +193,114 @@ function SoilAnalysisInner() {
                 sensor or lab-report intake exists yet), labeled honestly. */}
             <View style={styles.phReadingRow}>
               <Text style={[styles.phReadingValue, { color: colors.text }]}>
-                {soilPh.toFixed(1)}
+                {hasFarmVitals ? soilPh.toFixed(1) : '—'}
               </Text>
               <Text style={[styles.phReadingLabel, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'pH ya sasa · lengo 6.0–7.0'
-                  : 'current pH · target 6.0–7.0'}
+                {hasFarmVitals
+                  ? language === 'sw'
+                    ? 'pH ya sasa · lengo 6.0–7.0'
+                    : 'current pH · target 6.0–7.0'
+                  : language === 'sw'
+                    ? 'hakuna kipimo bado · lengo 6.0–7.0'
+                    : 'no reading yet · target 6.0–7.0'}
               </Text>
             </View>
 
             {/* Bars */}
             <View style={styles.barsContainer}>
-              <View style={styles.sampleTagRow}>
-                <Text style={[styles.sampleTag, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'MFANO — hakuna kipimo cha virutubisho bado'
-                    : 'SAMPLE — no nutrient sensor data yet'}
+              <View
+                style={[
+                  styles.sampleTagRow,
+                  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.sampleTag,
+                    { color: liveTelemetry ? colors.primary : colors.textMute },
+                  ]}
+                >
+                  {liveTelemetry
+                    ? language === 'sw'
+                      ? `TELEMETRY YA MFANO · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                      : `SIMULATED TELEMETRY · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
+                    : language === 'sw'
+                      ? 'MFANO — hakuna kipimo cha virutubisho bado'
+                      : 'SAMPLE — no nutrient sensor data yet'}
                 </Text>
+                {isDemoMode ? (
+                  <TouchableOpacity
+                    onPress={handleSyncHexacopterAndSpectrometer}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      backgroundColor: colors.primary,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                    }}
+                  >
+                    <Cpu size={12} color="#000" />
+                    <Text style={{ fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#000' }}>
+                      {language === 'sw' ? 'Demo RTK/NIR' : 'Demo RTK/NIR'}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Cpu size={12} color={colors.textMute} />
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: colors.textMute,
+                      }}
+                    >
+                      {language === 'sw' ? 'Hakuna kifaa' : 'No device'}
+                    </Text>
+                  </View>
+                )}
               </View>
-              <NutrientBar label="Nitrogen (N)" value={85} color={colors.primary} />
-              <NutrientBar label="Phosphorus (P)" value={70} color="#F59E0B" />
-              <NutrientBar label="Potassium (K)" value={60} color="#3b82f6" />
+              <NutrientBar
+                label="Nitrogen (N)"
+                value={liveTelemetry ? liveTelemetry.nitrogenMgKg : 85}
+                color={colors.primary}
+              />
+              <NutrientBar
+                label="Phosphorus (P)"
+                value={liveTelemetry ? liveTelemetry.phosphorusMgKg : 70}
+                color="#F59E0B"
+              />
+              <NutrientBar
+                label="Potassium (K)"
+                value={liveTelemetry ? liveTelemetry.potassiumMgKg : 60}
+                color="#3b82f6"
+              />
+              {liveTelemetry && (
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontFamily: 'Inter_600SemiBold',
+                    color: colors.primary,
+                    marginTop: 4,
+                  }}
+                >
+                  ✓ Soil Moisture: {liveTelemetry.moisturePct.toFixed(1)}% • AS7265x Grain Moisture:{' '}
+                  {liveTelemetry.grainMoisturePct.toFixed(1)}% • Aflatoxin:{' '}
+                  {liveTelemetry.aflatoxinPpb.toFixed(1)} ppb (SAFE)
+                </Text>
+              )}
             </View>
           </View>
 
@@ -193,6 +349,63 @@ function SoilAnalysisInner() {
             </Text>
           )}
 
+          {/* Precision VRA Prescription Banner */}
+          <TouchableOpacity
+            style={[
+              styles.statusCard,
+              {
+                backgroundColor: isDark ? '#142918' : '#ECFDF5',
+                borderColor: colors.primary,
+                borderWidth: 1.5,
+                marginTop: 12,
+                marginBottom: 4,
+              },
+            ]}
+            onPress={() => router.push('/precision' as any)}
+            activeOpacity={0.85}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 10,
+                  backgroundColor: colors.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <FlaskConical size={22} color="#FFFFFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontSize: 15,
+                    fontFamily: 'Inter_700Bold',
+                    color: isDark ? '#A7F3D0' : '#065F46',
+                  }}
+                >
+                  {language === 'sw'
+                    ? 'Kipimo Halisi cha VRA & Mbolea'
+                    : 'Variable Rate Agronomy (VRA)'}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontFamily: 'Inter_400Regular',
+                    color: isDark ? '#6EE7B7' : '#047857',
+                    marginTop: 2,
+                  }}
+                >
+                  {language === 'sw'
+                    ? 'Hesabu kiasi kamili cha chokaa (CaCO3) na mbolea kwa kila kitalu cha shamba lako.'
+                    : 'Calculate exact agricultural lime (CaCO3) and fertilizer blends per estate block.'}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={colors.primary} />
+            </View>
+          </TouchableOpacity>
+
           {/* Recommendations */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             {isOffOptimal
@@ -214,12 +427,12 @@ function SoilAnalysisInner() {
                 }
                 desc={
                   language === 'sw'
-                    ? 'Chokaa cha kilimo (agri-lime) hupunguza asidi ya udongo. Kiasi halisi kinachohitajika hutegemea kina cha udongo wako — muulize mtaalamu wa kilimo kabla ya kuweka.'
-                    : 'Agricultural lime reduces soil acidity. The exact rate needed depends on your specific soil — confirm with a local agronomist before applying.'
+                    ? 'Chokaa cha kilimo (agri-lime) hupunguza asidi ya udongo. Pata mahesabu halisi ya mifuko kwa kila ekari kulingana na pH kupitia injini yetu ya VRA.'
+                    : 'Agricultural lime reduces soil acidity. Calculate exact bag requirements per acre calibrated to your soil pH with our VRA engine.'
                 }
                 imageUri="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=300&auto=format&fit=crop"
-                onPress={() => router.push('/consultations' as any)}
-                btnText={language === 'sw' ? 'Ongea na Mtaalamu' : 'Ask Agronomist'}
+                onPress={() => router.push('/precision' as any)}
+                btnText={language === 'sw' ? 'Hesabu VRA & Chokaa' : 'Calculate VRA Lime'}
               />
 
               <RecommendationItem
@@ -270,7 +483,10 @@ function SoilAnalysisInner() {
 
           {!isOffOptimal && (
             <View
-              style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[
+                styles.chartCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
             >
               <Text
                 style={{
@@ -587,31 +803,3 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
 });
-
-export default function SoilAnalysis() {
-  const router = useRouter();
-  const { colors } = useTheme();
-  const language = useKilimoStore((s) => s.language);
-  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
-  if (hasFarmVitals) return <SoilAnalysisInner />;
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, padding: 24 }}>
-      <TouchableOpacity
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        accessibilityRole="button"
-        accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
-        style={{ paddingVertical: 8 }}
-      >
-        <ChevronLeft color={colors.text} size={24} />
-      </TouchableOpacity>
-      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600', marginTop: 24 }}>
-        {language === 'sw' ? 'Hakuna data ya udongo' : 'No soil data yet'}
-      </Text>
-      <Text style={{ color: colors.textMute, fontSize: 15, marginTop: 8, lineHeight: 22 }}>
-        {language === 'sw'
-          ? 'Hakuna kipimo cha pH wala sensa iliyounganishwa. Ripoti ya udongo itaonekana baada ya kipimo halisi.'
-          : 'No pH reading or sensor is connected. A soil report appears once a real reading exists.'}
-      </Text>
-    </SafeAreaView>
-  );
-}

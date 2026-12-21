@@ -4,6 +4,8 @@
  * to daily highs/lows + dominant condition. All copy is Swahili-first.
  */
 
+import { fetchWithTimeout, isAbortError } from './net';
+
 const API_KEY = process.env.EXPO_PUBLIC_OPENWEATHER_API_KEY ?? '';
 const BASE = 'https://api.openweathermap.org/data/2.5';
 
@@ -87,9 +89,12 @@ async function ow<T>(path: string, query: Record<string, string>): Promise<T> {
   const qs = new URLSearchParams({ ...query, appid: API_KEY, units: 'metric', lang: 'sw' });
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}?${qs}`);
+    res = await fetchWithTimeout(`${BASE}${path}?${qs}`);
   } catch (e: any) {
-    throw new WeatherError(e?.message ?? 'network error', 'network');
+    throw new WeatherError(
+      isAbortError(e) ? 'request timed out' : (e?.message ?? 'network error'),
+      'network'
+    );
   }
   if (res.status === 404) throw new WeatherError('Location not recognized', 'unknown_location');
   if (!res.ok) throw new WeatherError(`OpenWeather ${res.status}`, 'unknown');

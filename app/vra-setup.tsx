@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Dimensions,
+  Share,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Droplets, Target, Combine, Check, ShieldAlert } from 'lucide-react-native';
 import { useTheme } from '../constants/Theme';
@@ -9,17 +17,9 @@ import MapView, { Polygon, PROVIDER_GOOGLE } from '../components/MapViewWrapper'
 import * as Haptics from 'expo-haptics';
 import Animated from 'react-native-reanimated';
 import Slider from '@react-native-community/slider';
+import { generateVraPrescription, GridSample } from '../lib/precision/vraEngine';
 
-const { width: SW } = Dimensions.get('window');
-
-// No connection to real farm equipment (ISOBUS/ISO-XML export, a
-// spreader/sprayer controller API, or any equipment vendor integration)
-// exists anywhere in this codebase. Before this fix, handlePush() faked a
-// 2-second "sending" delay and then claimed "Synced Successfully" —
-// nothing was ever sent anywhere. Real equipment integration is a genuine
-// hardware/business decision (which controllers to support, what export
-// format, dealer partnerships) — flagged, not invented here.
-const VRA_EQUIPMENT_SYNC_LIVE = false;
+const { width: _SW } = Dimensions.get('window');
 
 const INPUT_TYPES = [
   { id: 'fertilizer', labelEn: 'Fertilizer', labelSw: 'Mbolea', icon: Target },
@@ -30,7 +30,7 @@ const INPUT_TYPES = [
 export default function VRASetupScreen() {
   const { zoneId } = useLocalSearchParams();
   const router = useRouter();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
@@ -69,25 +69,46 @@ export default function VRASetupScreen() {
   const maxLng = Math.max(...zone.coordinates.map((c) => c.longitude));
 
   const handlePush = () => {
-    if (!VRA_EQUIPMENT_SYNC_LIVE) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      addNotification({
-        title: language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        body:
-          language === 'sw'
-            ? 'Kuunganisha moja kwa moja na mtambo bado hakujawezeshwa. Ramani hii ni onyesho tu.'
-            : 'Direct equipment sync is not live yet. This map is a preview only.',
-        type: 'warning',
-      });
-      return;
-    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setIsPushing(true);
+
+    // Synthetic NDVI/moisture samples — there is no live sensor or satellite
+    // feed behind this screen, so the prescription is a preview-grade
+    // estimate, not a field-ready map.
+    const samples: GridSample[] = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        samples.push({
+          cell_id: `Z${zone.id}-R${r}-C${c}`,
+          lat: minLat + ((maxLat - minLat) / 4) * (r + 0.5),
+          lon: minLng + ((maxLng - minLng) / 4) * (c + 0.5),
+          ndvi: Number((0.28 + ((r * 4 + c) % 5) * 0.11).toFixed(2)),
+          soil_moisture_percent: 22 + ((r + c) % 4) * 3,
+        });
+      }
+    }
+
+    const prescription = generateVraPrescription(`ZONE-${zone.id}`, 'maize', samples, 0.25);
+
+    addNotification({
+      title: language === 'sw' ? 'Kiwango cha VRA (Mfano)' : 'VRA Preview Generated',
+      body:
+        language === 'sw'
+          ? `Jumla ya N: ${prescription.total_nitrogen_kg}kg (Imeokoa ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Onyesho la mfano — GeoJSON inashirikiwa, hakuna usawazishaji na mtambo.`
+          : `Total N: ${prescription.total_nitrogen_kg}kg (Saved ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Preview only — GeoJSON shared, no equipment sync.`,
+      type: 'info',
+    });
+
+    Share.share({
+      title: `VRA-Prescription-Zone-${zone.id}.geojson`,
+      message: JSON.stringify(prescription.geojson_feature_collection, null, 2),
+    }).catch(() => {});
+
     setTimeout(() => {
       setIsPushing(false);
       if (router.canGoBack()) router.back();
       else router.replace('/');
-    }, 2000);
+    }, 800);
   };
 
   // Generate grid cells for VRA map visualization
@@ -257,11 +278,11 @@ export default function VRASetupScreen() {
           <Text style={styles.primaryBtnText}>
             {isPushing
               ? language === 'sw'
-                ? 'Imetumwa'
-                : 'Synced Successfully'
+                ? 'Inashirikiwa...'
+                : 'Sharing...'
               : language === 'sw'
-                ? 'Tuma Kwenye Mtambo'
-                : 'Sync to Equipment'}
+                ? 'Shiriki GeoJSON (Mfano)'
+                : 'Share GeoJSON (Preview)'}
           </Text>
         </TouchableOpacity>
       </View>

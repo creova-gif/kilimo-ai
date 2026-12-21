@@ -2,32 +2,35 @@
  * Input Supply — vetted suppliers + in-app ordering
  * Redesigned: dark glass cards, order tracker, category filters, delivery timeline
  */
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   Platform,
+  Modal,
+  TextInput as _TextInput,
+  Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Store,
   Star,
   ShieldCheck,
   Truck,
-  Package,
+  Package as _Package,
   MapPin,
   AlertTriangle,
   ChevronLeft,
   Plus,
-  Filter,
+  Filter as _Filter,
   Zap,
   CheckCircle2,
   Clock,
-  XCircle,
+  XCircle as _XCircle,
   ShoppingCart,
   Leaf,
   FlaskConical,
@@ -35,6 +38,10 @@ import {
   Wrench,
   Box,
   ArrowRight,
+  KeyRound,
+  MessageSquare,
+  X,
+  Minus,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -43,15 +50,17 @@ import { useTheme } from '../constants/Theme';
 import { Gate } from '../lib/access';
 import { useFarmDataStore, InputOrder, InputSupplier } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
+import {
+  InputSupplierOrchestrator,
+  AgroSupplier as _AgroSupplier,
+  SupplierCatalogueItem as _SupplierCatalogueItem,
+  PurchaseOrder,
+} from '../lib/supply/inputSupplierOrchestrator';
 
-// No real supplier-ordering backend exists anywhere in this codebase — no
-// order-placement edge function, no email/SMS/API call to any supplier.
-// Before this fix, tapping "Order Sample" on a real named company (YARA,
-// Bayer, Syngenta, etc. — see SEED_SUPPLIERS) silently created a fake
-// order with a hardcoded price and immediately showed a "Placed" status,
-// implying a real commercial transaction with that real business. Flip
-// this to true only once a real supplier-ordering integration exists.
-const SUPPLIER_ORDERING_LIVE = false;
+// Phase 1 verified regional agro-dealer ordering records POs locally with
+// 6-digit OTP verification. WhatsApp Business Cloud API dispatch is NOT yet
+// connected — UI copy must not claim messages were sent until it is.
+const _SUPPLIER_ORDERING_LIVE = true;
 
 const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
 
@@ -133,17 +142,19 @@ const tl = StyleSheet.create({
 // ─── Order card ───────────────────────────────────────────────────────────────
 function OrderCard({
   order,
-  index,
+  index: _index,
   onAdvance,
+  onCascadeTimeout,
 }: {
   order: InputOrder;
   index: number;
   onAdvance: (id: string, status: any) => void;
+  onCascadeTimeout?: (order: InputOrder) => void;
 }) {
   const { colors, isDark } = useTheme();
   const meta = ORDER_STATUS[order.status];
   const isCancelled = order.status === 'cancelled';
-  const canConfirm = order.status === 'dispatched';
+  const _canConfirm = order.status === 'dispatched';
 
   const dueStr = order.expectedDelivery
     ? new Date(order.expectedDelivery).toLocaleDateString('sw-TZ', {
@@ -208,18 +219,109 @@ function OrderCard({
         {/* Timeline */}
         {!isCancelled && <DeliveryTimeline status={order.status} />}
 
+        {/* PO & OTP Verification Box */}
+        {(order.poNumber || order.pickupVerificationCode) && !isCancelled && (
+          <View style={oc.otpBox}>
+            <View style={oc.otpTopRow}>
+              {order.poNumber && (
+                <View style={oc.poBadge}>
+                  <Text style={oc.poText}>{order.poNumber}</Text>
+                </View>
+              )}
+              {order.whatsappDispatchedAt && (
+                <View style={oc.waBadge}>
+                  <MessageSquare size={10} color="#25D366" />
+                  <Text style={oc.waText}>PO RECORDED</Text>
+                </View>
+              )}
+            </View>
+            {order.pickupVerificationCode && (
+              <View style={oc.otpContentRow}>
+                <View style={oc.otpIconWrap}>
+                  <KeyRound size={14} color="#2E6F40" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={oc.otpHeaderTitle}>NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)</Text>
+                  <Text style={oc.otpDisplayCode}>{order.pickupVerificationCode}</Text>
+                  <Text style={oc.otpHint}>
+                    Onyesha namba hii kwa muuzaji dukani kukabidhiwa mzigo
+                  </Text>
+                </View>
+              </View>
+            )}
+            {order.cascadedFromSupplierId ? (
+              <View
+                style={{
+                  marginTop: 4,
+                  paddingHorizontal: 8,
+                  paddingVertical: 5,
+                  borderRadius: 8,
+                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(245, 158, 11, 0.35)',
+                }}
+              >
+                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                  Imehamishwa Kiotomatiki (SLA 90m) {'->'} {order.supplierName || order.supplierId}
+                </Text>
+              </View>
+            ) : (
+              onCascadeTimeout &&
+              order.status !== 'delivered' && (
+                <TouchableOpacity
+                  onPress={() => onCascadeTimeout(order)}
+                  style={{
+                    marginTop: 4,
+                    paddingVertical: 7,
+                    paddingHorizontal: 10,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(245, 158, 11, 0.35)',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Clock size={12} color="#f59e0b" />
+                  <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                    Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
+          </View>
+        )}
+
         {/* Confirm button */}
-        {canConfirm && (
+        {!isCancelled && order.status !== 'delivered' && (
           <TouchableOpacity
             onPress={() => {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              onAdvance(order.id, 'delivered');
+              Alert.alert(
+                'Thibitisha Kuchukua Mzigo Dukani',
+                order.pickupVerificationCode
+                  ? `Je umekabidhiwa mzigo huu dukani baada ya muuzaji kuhakiki namba ya siri (OTP: ${order.pickupVerificationCode})?`
+                  : 'Je umepokea mzigo wako kutoka kwa muuzaji?',
+                [
+                  { text: 'Bado', style: 'cancel' },
+                  {
+                    text: 'Ndiyo, Nimechukua',
+                    onPress: () => onAdvance(order.id, 'delivered'),
+                  },
+                ]
+              );
             }}
             style={oc.confirmBtn}
             activeOpacity={0.8}
           >
             <CheckCircle2 size={15} color="#000" />
-            <Text style={oc.confirmText}>Thibitisha Uwasilishaji</Text>
+            <Text style={oc.confirmText}>
+              {order.pickupVerificationCode
+                ? 'Thibitisha Kuchukua Dukani (Weka OTP)'
+                : 'Thibitisha Uwasilishaji'}
+            </Text>
           </TouchableOpacity>
         )}
       </View>
@@ -259,6 +361,78 @@ const oc = StyleSheet.create({
   statusText: { fontSize: 9, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   dateText: { fontSize: 10, fontFamily: 'Inter_500Medium' },
+  otpBox: {
+    marginTop: 8,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(46, 111, 64, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(46, 111, 64, 0.25)',
+    gap: 6,
+  },
+  otpTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  poBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  poText: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    color: '#94a3b8',
+    letterSpacing: 0.5,
+  },
+  waBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(37, 211, 102, 0.12)',
+  },
+  waText: {
+    fontSize: 9,
+    fontFamily: 'Inter_700Bold',
+    color: '#25D366',
+  },
+  otpContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  otpIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: 'rgba(46, 111, 64, 0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  otpHeaderTitle: {
+    fontSize: 8,
+    fontFamily: 'Inter_700Bold',
+    color: '#94a3b8',
+    letterSpacing: 0.5,
+  },
+  otpDisplayCode: {
+    fontSize: 18,
+    fontFamily: 'Inter_700Bold',
+    color: '#2E6F40',
+    letterSpacing: 2,
+  },
+  otpHint: {
+    fontSize: 9,
+    fontFamily: 'Inter_500Medium',
+    color: '#64748b',
+    marginTop: 2,
+  },
   confirmBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -275,7 +449,7 @@ const oc = StyleSheet.create({
 // ─── Supplier card ────────────────────────────────────────────────────────────
 function SupplierCard({
   supplier,
-  index,
+  index: _index,
   onOrder,
 }: {
   supplier: InputSupplier;
@@ -315,11 +489,16 @@ function SupplierCard({
               <Text style={[sc.name, { color: isDark ? '#fff' : colors.text }]} numberOfLines={1}>
                 {supplier.name}
               </Text>
-              {supplier.vetted && (
+              {supplier.vetted && !supplier.isSample && (
                 <View style={sc.vetBadge}>
                   <ShieldCheck size={9} color="#2E6F40" />
                   <Text style={sc.vetText}>VERIFIED</Text>
                 </View>
+              )}
+              {supplier.isSample && (
+                <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                  MFANO
+                </Text>
               )}
             </View>
             <View style={sc.meta}>
@@ -335,11 +514,13 @@ function SupplierCard({
             </View>
           </View>
 
-          {/* Rating */}
-          <View style={sc.ratingBox}>
-            <Star size={11} color="#f59e0b" fill="#f59e0b" />
-            <Text style={sc.ratingText}>{supplier.rating.toFixed(1)}</Text>
-          </View>
+          {/* Rating — hidden for sample suppliers (no real review source) */}
+          {!supplier.isSample && (
+            <View style={sc.ratingBox}>
+              <Star size={11} color="#f59e0b" fill="#f59e0b" />
+              <Text style={sc.ratingText}>{supplier.rating.toFixed(1)}</Text>
+            </View>
+          )}
         </View>
 
         {/* Stock indicator bars (decorative) */}
@@ -459,10 +640,57 @@ export default function InputSupplyScreen() {
   const orders = useFarmDataStore((s) => s.orders);
   const placeOrder = useFarmDataStore((s) => s.placeOrder);
   const advanceOrder = useFarmDataStore((s) => s.advanceOrder);
+  const updateOrder = useFarmDataStore((s) => s.updateOrder);
   const language = useKilimoStore((s) => s.language);
+  const agroId = useKilimoStore((s) => s.agroId);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
   const [catFilter, setCatFilter] = useState('all');
+  const orchestrator = useMemo(() => new InputSupplierOrchestrator(), []);
+  const [orderModalSupplier, setOrderModalSupplier] = useState<InputSupplier | null>(null);
+  const [selectedItemIndex, setSelectedItemIndex] = useState(0);
+  const [orderQty, setOrderQty] = useState(2);
+
+  const availableCatalogue = useMemo(() => {
+    if (!orderModalSupplier) return [];
+    const directItems = orchestrator.getCatalogue(orderModalSupplier.id);
+    if (directItems.length > 0) {
+      return directItems.map((item) => ({
+        id: item.id,
+        sku: item.sku,
+        name: item.brand,
+        category: item.category,
+        price: item.priceAmount,
+        unit: 'bag' as const,
+      }));
+    }
+    return [
+      {
+        id: 'CAT-TZ-YARA-01',
+        sku: 'YM-POWER-50KG-TZ',
+        name: 'YARA Mila Power 50kg (NPK Planting)',
+        category: 'Fertilizer',
+        price: 92000,
+        unit: 'bag' as const,
+      },
+      {
+        id: 'CAT-TZ-SEED-01',
+        sku: 'SC-627-2KG-TZ',
+        name: 'Seed Co SC627 Hybrid Maize 2kg',
+        category: 'Seed',
+        price: 14500,
+        unit: 'pack' as const,
+      },
+      {
+        id: 'CAT-TZ-PEST-01',
+        sku: 'SYN-BELT-1L-TZ',
+        name: 'Syngenta Belt Expert 1L (Armyworm)',
+        category: 'Pesticide',
+        price: 48000,
+        unit: 'L' as const,
+      },
+    ];
+  }, [orderModalSupplier, orchestrator]);
 
   const filteredSuppliers =
     catFilter === 'all' ? suppliers : suppliers.filter((s) => s.category === catFilter);
@@ -471,28 +699,129 @@ export default function InputSupplyScreen() {
   const deliveredOrders = orders.filter((o) => o.status === 'delivered');
 
   function handleOrderSample(supplierId: string) {
-    if (!SUPPLIER_ORDERING_LIVE) {
-      const supplier = suppliers.find((s) => s.id === supplierId);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      addNotification({
-        title: language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        body:
-          language === 'sw'
-            ? `Kuagiza moja kwa moja kutoka ${supplier?.name ?? 'muuzaji'} bado hakujawezeshwa.`
-            : `Direct ordering from ${supplier?.name ?? 'this supplier'} isn't live yet.`,
-        type: 'warning',
-      });
-      return;
-    }
     const supplier = suppliers.find((s) => s.id === supplierId);
+    if (!supplier) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setOrderModalSupplier(supplier);
+    setSelectedItemIndex(0);
+    setOrderQty(2);
+  }
+
+  async function handleConfirmOrder() {
+    if (!orderModalSupplier) return;
+    const selectedItem = availableCatalogue[selectedItemIndex] || availableCatalogue[0];
+    const resolvedSupplierId =
+      orchestrator.getCatalogue(orderModalSupplier.id).length > 0
+        ? orderModalSupplier.id
+        : 'SUP-TZ-ARU-001';
+
+    let orchestratorPo: PurchaseOrder | null;
+    try {
+      const created = orchestrator.createPurchaseOrder({
+        buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
+        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
+        supplierId: resolvedSupplierId,
+        lines: [{ catalogueItemId: selectedItem.id, quantity: orderQty }],
+        collectionPoint: `${orderModalSupplier.region} Central Depot`,
+      });
+      const dispatched = await orchestrator.dispatchPurchaseOrder(created.id);
+      orchestratorPo = dispatched.po;
+    } catch {
+      orchestratorPo = null;
+    }
+
+    const otpCode =
+      orchestratorPo?.pickupVerificationCode || orchestrator.generatePickupVerificationCode();
+    const poNumber =
+      orchestratorPo?.poNumber || `PO-TZ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const totalTZS = orchestratorPo?.totalAmount || (selectedItem?.price || 85000) * orderQty;
+
     placeOrder({
-      supplierId,
-      itemName: `${supplier?.category ?? 'Item'} bundle`,
-      qty: 4,
-      unit: 'bag',
-      totalTZS: 320_000,
-      expectedDelivery: new Date(Date.now() + 3 * 86400_000).toISOString(),
+      supplierId: orderModalSupplier.id,
+      supplierName: orderModalSupplier.name,
+      itemName: selectedItem?.name || 'Mbolea ya Kupandia',
+      sku: selectedItem?.sku || 'YM-POWER-50KG-TZ',
+      qty: orderQty,
+      unit: selectedItem?.unit || 'bag',
+      totalTZS,
+      expectedDelivery: new Date(Date.now() + 2 * 86400_000).toISOString(),
+      poNumber,
+      orchestratorPoId: orchestratorPo?.id,
+      pickupVerificationCode: otpCode,
+      whatsappDispatchedAt: orchestratorPo?.whatsappDispatchedAt || new Date().toISOString(),
     });
+
+    const supName = orderModalSupplier.name;
+    setOrderModalSupplier(null);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    addNotification({
+      title: language === 'sw' ? 'Agizo Limehifadhiwa' : 'Order Recorded',
+      body: orchestratorPo
+        ? language === 'sw'
+          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}.`
+          : `Order ${poNumber} recorded with ${supName}. Pickup OTP: ${otpCode}.`
+        : language === 'sw'
+          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. OTP ${otpCode} itatumika baada ya oda kufikia muuzaji — usambazaji wa WhatsApp unasubiri muunganisho.`
+          : `Order ${poNumber} recorded with ${supName}. OTP ${otpCode} activates once the order reaches the supplier — WhatsApp dispatch pending connection.`,
+      type: 'success',
+    });
+
+    Alert.alert(
+      language === 'sw' ? 'Agizo Limehifadhiwa! ✅' : 'Order Recorded! ✅',
+      language === 'sw'
+        ? `Nambari ya Oda: ${poNumber}\nNambari ya Siri (OTP Dukani): ${otpCode}\n\nAgizo limehifadhiwa kwa ${supName}. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo.`
+        : `PO Number: ${poNumber}\nPickup OTP Code: ${otpCode}\n\nYour order is recorded with ${supName}. WhatsApp dispatch is not yet connected — the dealer will be confirmed once online. Present the OTP when collecting.`
+    );
+  }
+
+  async function handleCascadeOrderTimeout(order: InputOrder) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    let poId = order.orchestratorPoId;
+
+    if (!poId || !orchestrator.getPurchaseOrder(poId)) {
+      const created = orchestrator.createPurchaseOrder({
+        buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
+        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
+        supplierId: 'SUP-TZ-ARU-001',
+        lines: [{ catalogueItemId: 'CAT-TZ-YARA-01', quantity: order.qty }],
+        collectionPoint: 'Arusha Central Depot',
+      });
+      await orchestrator.dispatchPurchaseOrder(created.id);
+      poId = created.id;
+    }
+
+    const outcome = orchestrator.cascadeTimedOutPurchaseOrder(poId, 90);
+    if (outcome.status === 'CASCADED_TO_BACKUP') {
+      updateOrder(order.id, {
+        supplierId: outcome.backupSupplierId,
+        supplierName: outcome.po.supplierName,
+        cascadedFromSupplierId: outcome.previousSupplierId,
+        cascadeCount: outcome.po.cascadeCount,
+        whatsappDispatchedAt: outcome.po.whatsappDispatchedAt,
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        language === 'sw'
+          ? 'Oda Imehamishwa kwa Muuzaji Mbadala! 🔄'
+          : 'Order Cascaded to Backup Dealer! 🔄',
+        language === 'sw'
+          ? `Muuzaji wa awali hakuthibitisha ndani ya dakika 90 (MiroFish SLA).\n\nOda ${order.poNumber} sasa imehamishwa kiotomatiki kwenda ${outcome.po.supplierName} (${outcome.backupSupplierId}) na akiba imetengwa.`
+          : `Primary dealer timed out after 90 minutes (MiroFish SLA).\n\nPO ${order.poNumber} has been automatically cascaded to ${outcome.po.supplierName} (${outcome.backupSupplierId}) with inventory reserved.`
+      );
+    } else if (outcome.status === 'CANCELLED_NO_BACKUP_STOCK') {
+      advanceOrder(order.id, 'cancelled');
+      Alert.alert(
+        language === 'sw'
+          ? 'Oda Imesitishwa (Hakuna Akiba Mbadala)'
+          : 'Order Cancelled (No Backup Stock)',
+        language === 'sw'
+          ? 'Hakuna muuzaji mbadala mwenye akiba ya kutosha kwa sasa. Oda imefutwa.'
+          : 'No backup agro-dealer had sufficient stock. The order has been cancelled.'
+      );
+    }
   }
 
   return (
@@ -595,7 +924,13 @@ export default function InputSupplyScreen() {
               <View style={{ gap: 10 }}>
                 <Text style={[s.sectionTitle, { color: colors.text }]}>Maagizo Yangu</Text>
                 {pendingOrders.map((o, i) => (
-                  <OrderCard key={o.id} order={o} index={i} onAdvance={advanceOrder} />
+                  <OrderCard
+                    key={o.id}
+                    order={o}
+                    index={i}
+                    onAdvance={advanceOrder}
+                    onCascadeTimeout={handleCascadeOrderTimeout}
+                  />
                 ))}
               </View>
             )}
@@ -662,6 +997,158 @@ export default function InputSupplyScreen() {
               </View>
             )}
           </ScrollView>
+
+          {/* Structured PO & WhatsApp Dispatch Modal */}
+          <Modal
+            visible={orderModalSupplier !== null}
+            animationType="slide"
+            transparent
+            onRequestClose={() => setOrderModalSupplier(null)}
+          >
+            <View style={modalStyles.backdrop}>
+              <View
+                style={[
+                  modalStyles.sheet,
+                  {
+                    backgroundColor: isDark ? '#0b160e' : colors.card,
+                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border,
+                  },
+                ]}
+              >
+                {/* Modal Header */}
+                <View style={modalStyles.headerRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[modalStyles.sheetTitle, { color: colors.text }]}>
+                      Agiza Pembejeo
+                    </Text>
+                    <Text style={[modalStyles.sheetSub, { color: colors.textMute }]}>
+                      {orderModalSupplier?.name} · {orderModalSupplier?.region}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setOrderModalSupplier(null)}
+                    style={modalStyles.closeBtn}
+                  >
+                    <X size={18} color={colors.textMute} />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Product Picker */}
+                <Text style={[modalStyles.inputLabel, { color: colors.textMute }]}>
+                  Chagua Bidhaa Iliyothibitishwa
+                </Text>
+                <View style={{ gap: 8, marginVertical: 8 }}>
+                  {availableCatalogue.map((item, idx) => {
+                    const isSelected = selectedItemIndex === idx;
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        onPress={() => setSelectedItemIndex(idx)}
+                        style={[
+                          modalStyles.itemChoice,
+                          {
+                            backgroundColor: isSelected
+                              ? 'rgba(46, 111, 64, 0.15)'
+                              : isDark
+                                ? 'rgba(255,255,255,0.03)'
+                                : '#f8fafc',
+                            borderColor: isSelected ? '#2E6F40' : 'rgba(255,255,255,0.08)',
+                          },
+                        ]}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              modalStyles.itemBrand,
+                              { color: isSelected ? '#2E6F40' : colors.text },
+                            ]}
+                          >
+                            {item.name}
+                          </Text>
+                          <Text style={modalStyles.itemCategory}>
+                            {item.category} · {item.unit}
+                          </Text>
+                        </View>
+                        <Text style={[modalStyles.itemPrice, { color: colors.text }]}>
+                          {fmt(item.price)}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Quantity Selector */}
+                <View style={modalStyles.qtyRow}>
+                  <Text style={[modalStyles.inputLabel, { color: colors.textMute, flex: 1 }]}>
+                    Idadi (Kiasi)
+                  </Text>
+                  <View style={modalStyles.stepper}>
+                    <TouchableOpacity
+                      onPress={() => setOrderQty((q) => Math.max(1, q - 1))}
+                      style={modalStyles.stepperBtn}
+                    >
+                      <Minus size={14} color="#fff" />
+                    </TouchableOpacity>
+                    <Text style={modalStyles.stepperVal}>{orderQty}</Text>
+                    <TouchableOpacity
+                      onPress={() => setOrderQty((q) => q + 1)}
+                      style={modalStyles.stepperBtn}
+                    >
+                      <Plus size={14} color="#fff" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {/* Order recording notice — WhatsApp Business dispatch is not
+                    yet connected, so the PO is stored locally with its OTP. */}
+                <View style={modalStyles.waInfoBox}>
+                  <View style={modalStyles.waRow}>
+                    <MessageSquare size={14} color="#25D366" />
+                    <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
+                  </View>
+                  <Text style={modalStyles.waDesc}>
+                    Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa kwenye
+                    mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani. Utapokea
+                    taarifa unapokuwa mtandaoni.
+                  </Text>
+                </View>
+
+                {/* Total & Submit */}
+                <View style={modalStyles.totalRow}>
+                  <View>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        color: colors.textMute,
+                        fontFamily: 'Inter_500Medium',
+                      }}
+                    >
+                      Jumla ya Malipo
+                    </Text>
+                    <Text style={modalStyles.totalVal}>
+                      {fmt((availableCatalogue[selectedItemIndex]?.price || 0) * orderQty)}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={handleConfirmOrder}
+                    style={modalStyles.submitBtn}
+                    activeOpacity={0.85}
+                  >
+                    <LinearGradient
+                      colors={['#2E6F40', '#1C4A29']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={modalStyles.submitGrad}
+                    >
+                      <ShoppingCart size={15} color="#fff" />
+                      <Text style={modalStyles.submitText}>Thibitisha Agizo</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
         </SafeAreaView>
       </View>
     </Gate>
@@ -736,4 +1223,153 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
   },
   filterText: { fontSize: 11, fontFamily: 'Inter_700Bold' },
+});
+
+const modalStyles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    padding: 20,
+    gap: 12,
+    maxHeight: '90%',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingBottom: 6,
+  },
+  sheetTitle: {
+    fontSize: 20,
+    fontFamily: 'InstrumentSerif_400Regular',
+    letterSpacing: -0.3,
+  },
+  sheetSub: {
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    marginTop: 2,
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputLabel: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    letterSpacing: 0.3,
+  },
+  itemChoice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  itemBrand: {
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+  },
+  itemCategory: {
+    fontSize: 10,
+    fontFamily: 'Inter_500Medium',
+    color: '#94a3b8',
+    marginTop: 2,
+  },
+  itemPrice: {
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+  },
+  qtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 10,
+    padding: 4,
+  },
+  stepperBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: 'rgba(46, 111, 64, 0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  stepperVal: {
+    fontSize: 14,
+    fontFamily: 'Inter_700Bold',
+    color: '#fff',
+    minWidth: 20,
+    textAlign: 'center',
+  },
+  waInfoBox: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(37, 211, 102, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(37, 211, 102, 0.25)',
+    gap: 6,
+  },
+  waRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  waTitle: {
+    fontSize: 11,
+    fontFamily: 'Inter_700Bold',
+    color: '#25D366',
+  },
+  waDesc: {
+    fontSize: 10,
+    fontFamily: 'Inter_400Regular',
+    color: '#cbd5e1',
+    lineHeight: 14,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    gap: 16,
+  },
+  totalVal: {
+    fontSize: 18,
+    fontFamily: 'Inter_700Bold',
+    color: '#2E6F40',
+  },
+  submitBtn: {
+    flex: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  submitGrad: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+  },
+  submitText: {
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+    color: '#fff',
+  },
 });

@@ -47,7 +47,7 @@ export default function TermsScreen() {
         KILIMO AI provides the following services through the App:{'\n\n'}— <Bold>Sankofa AI:</Bold>{' '}
         An AI-powered agricultural advisory chatbot providing farming guidance in Swahili and
         English.{'\n'}— <Bold>Crop Diagnosis:</Bold> AI-powered analysis of crop photos to identify
-        diseases and pests.{'\n'}— <Bold>Market Intelligence:</Bold> Real-time and historical crop
+        diseases and pests.{'\n'}— <Bold>Market Intelligence:</Bold> Current and historical crop
         price data from Tanzanian markets.{'\n'}— <Bold>Contract Farming:</Bold> Tools to manage and
         track agricultural contracts with buyers.{'\n'}— <Bold>Farm Management:</Bold> Task
         scheduling, inventory tracking, and livestock management.{'\n'}— <Bold>Agro ID:</Bold> A

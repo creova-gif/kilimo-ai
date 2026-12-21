@@ -13,7 +13,7 @@ Give farmers real market listings, an income ledger (Agro Ledger), farmer profil
 ## Repository Structure
 
 - `lib/offline.ts` — the real offline-sync implementation (Zustand store, `tasks`/`market_listings` tables). If you're asked to add offline sync, check here first — there is no separate `OfflineSyncService.ts`-style file in this repo; that pattern belongs to a different, unrelated proposal and does not match this codebase's actual sync architecture.
-- `supabase/migrations/` — 11 real migrations exist here. As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
+- `supabase/migrations/` — 26 versioned migrations exist here. As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
 - `supabase/functions/verify-agro-id/` — deliberately public (`verify_jwt = false`). This is correct, not a bug — it's a public attestation endpoint returning only non-PII aggregate bands (e.g. "healthy"/"strong"), never raw financial amounts. Do not "fix" this by requiring auth.
 - `supabase/config.toml` — has a comment explaining the verify_jwt default and the specific public exception. Read it before touching any function's auth config.
 
@@ -30,9 +30,19 @@ If you touch either flow, do not let them share a status variable or UI copy —
 
 Expo/React Native, TypeScript, Supabase (Postgres, Auth, Edge Functions), pgvector for the RAG knowledge base.
 
+## 🎨 Design & Architectural Guardrails (Permanent Memory)
+
+Always follow the established architectural guidelines in [`.agents/memory/`](file:///Users/justinmafie/kilimo-ai-v1/.agents/memory/):
+
+1. **Dual Target (Web & Mobile)**: Both targets must function properly. Test responsive layouts on mobile viewports and desktop web.
+2. **Brand Colors**: Single primary green is `#22d15a`, shadow `#0a3d18`. Do not introduce legacy tokens.
+3. **Typography**: Use `InstrumentSerif` for headlines and stats, paired with `Inter` for labels, body copy, and buttons.
+4. **SVG Chart Imports**: Never import SVGs inline mid-component; place all chart and SVG imports at top of file to prevent bundler breaks.
+5. **Web Hydration Gate**: Zustand persist hydration does not fire reliably on web. Ensure all hydration checks and `SplashScreen.hideAsync` include `Platform.OS` guards or timeouts.
+
 ## Development Workflow
 
-`feature/* → dev → staging → main`, both protected, CI (`npm run test` via vitest + build) required to pass.
+`feature/* → dev → staging → main`, both protected, CI (`npm run lint`, `npm run typecheck`, `npm run test` via Jest, and `npx expo export --platform web --clear`) required to pass.
 
 ## Database
 
@@ -51,7 +61,7 @@ Real tables: `agro_ledger` (+ `agro_ledger_summary` view, `security_invoker`), `
 
 ## Definition of Done
 
-Tests (vitest) and build pass. New tables have real RLS policies, not `ENABLE ROW LEVEL SECURITY` with zero policies. No new ambiguous shared status variables across distinct workflows.
+Tests (Jest + `control-kilimo` verification harness), ESLint, TypeScript (`tsc --noEmit`), and Expo web build pass. New tables have real RLS policies, not `ENABLE ROW LEVEL SECURITY` with zero policies. No new ambiguous shared status variables across distinct workflows.
 
 ## gstack (REQUIRED — global install)
 

@@ -65,6 +65,12 @@ export interface InsurancePolicy {
   expiresAt?: string;
   claimReason?: string;
   claimAmountTZS?: number;
+  payoutTxId?: string;
+  statutoryPolicyNumber?: string;
+  parametricPolicyId?: string;
+  satelliteRiskScore?: number;
+  triggerThresholdMm?: number;
+  observedRainfallMm?: number;
 }
 
 // ─── Input Supply ────────────────────────────────────────────────────────────
@@ -77,18 +83,29 @@ export interface InputSupplier {
   region: string;
   rating: number; // 0–5
   category: string;
+  /** Seed/demo suppliers carry no real verification — UI must badge them. */
+  isSample?: boolean;
 }
 
 export interface InputOrder {
   id: string;
   supplierId: string;
+  supplierName?: string;
   itemName: string;
+  sku?: string;
   qty: number;
   unit: InventoryUnit;
   totalTZS: number;
   status: InputOrderStatus;
   expectedDelivery?: string;
   placedAt: string;
+  poNumber?: string;
+  orchestratorPoId?: string;
+  pickupVerificationCode?: string;
+  whatsappDispatchedAt?: string;
+  cascadedFromSupplierId?: string;
+  cascadedFromSupplierName?: string;
+  cascadeCount?: number;
 }
 
 // ─── Peer Groups ─────────────────────────────────────────────────────────────
@@ -139,12 +156,24 @@ export interface Consultation {
 }
 
 // ─── P&L Ledger ──────────────────────────────────────────────────────────────
+/**
+ * Provenance of a ledger entry. Mirrors the `agro_ledger.source` column
+ * (supabase/migrations/20260625000000_agro_ledger.sql).
+ *
+ * CRE-179 legal hold: a MISSING source means real data. Entries persisted
+ * before this field existed have no source and are treated as real (fail
+ * closed). Do not back-fill 'synthetic' onto existing entries; only the
+ * fixtures in lib/credit/fixtures/ may set it.
+ */
+export type LedgerSource = 'synthetic' | 'self_reported' | 'verified';
+
 export interface LedgerEntry {
   id: string;
   date: string; // ISO
   category: string; // e.g. "Sale · Maize", "Input · Fertilizer"
   description: string;
   amountTZS: number; // +income / -expense
+  source?: LedgerSource;
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
@@ -191,12 +220,13 @@ interface FarmDataState extends FarmDataSnapshot {
   removeItem: (id: string) => void;
 
   // Insurance
-  enrollPolicy: (id: string) => void;
-  fileClaim: (id: string, reason: string, amountTZS: number) => void;
+  enrollPolicy: (id: string, policyTemplate?: Partial<InsurancePolicy>) => void;
+  fileClaim: (id: string, reason: string, amountTZS: number, payoutTxId?: string) => void;
 
   // Input Supply
   placeOrder: (o: Omit<InputOrder, 'id' | 'placedAt' | 'status'>) => void;
   advanceOrder: (id: string, status: InputOrderStatus) => void;
+  updateOrder: (id: string, patch: Partial<InputOrder>) => void;
 
   // Peer Groups
   joinGroup: (id: string) => void;
@@ -256,75 +286,84 @@ const SEED_INSURANCE: InsurancePolicy[] = [
 const SEED_SUPPLIERS: InputSupplier[] = [
   {
     id: 's1',
-    name: 'YARA East Africa',
+    name: 'Mfano Agrovet Arusha',
     vetted: true,
     region: 'Arusha',
     rating: 4.7,
     category: 'Fertilizer',
+    isSample: true,
   },
   {
     id: 's2',
-    name: 'East African Seed Co.',
+    name: 'Mfano Mbegu Arusha',
     vetted: true,
     region: 'Arusha',
     rating: 4.8,
     category: 'Seed',
+    isSample: true,
   },
   {
     id: 's3',
-    name: 'Bayer CropScience',
+    name: 'Mfano Dawa Dar es Salaam',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.5,
     category: 'Pesticide',
+    isSample: true,
   },
   {
     id: 's4',
-    name: 'Mbeya Agro Supplies',
+    name: 'Mfano Supplies Mbeya',
     vetted: false,
     region: 'Mbeya',
     rating: 4.1,
     category: 'General',
+    isSample: true,
   },
   {
     id: 's5',
-    name: 'TANSEED International',
+    name: 'Mfano Mbegu Tanzania',
     vetted: true,
     region: 'Arusha',
     rating: 4.6,
     category: 'Seed',
+    isSample: true,
   },
   {
     id: 's6',
-    name: 'Syngenta Tanzania',
+    name: 'Mfano Dawa Tanzania',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.4,
     category: 'Pesticide',
+    isSample: true,
   },
   {
     id: 's7',
-    name: 'Moshi Cooperative Union',
+    name: 'Mfano Koperative Kilimanjaro',
     vetted: true,
     region: 'Kilimanjaro',
     rating: 4.9,
     category: 'General',
+    isSample: true,
   },
   {
     id: 's8',
-    name: 'Dodoma Mbolea Ltd',
+    name: 'Mfano Mbolea Dodoma',
     vetted: false,
     region: 'Dodoma',
     rating: 3.9,
     category: 'Fertilizer',
+    isSample: true,
   },
   {
     id: 's9',
-    name: 'ICM Agro Tanzania',
+    name: 'Mfano Agro Tanzania',
     vetted: true,
     region: 'Dar es Salaam',
     rating: 4.3,
     category: 'Pesticide',
+    isSample: true,
   },
 ];
 
@@ -846,24 +885,54 @@ export const useFarmDataStore = create<FarmDataState>()(
         })),
       removeItem: (id) => set((s) => ({ inventory: s.inventory.filter((x) => x.id !== id) })),
 
-      enrollPolicy: (id) =>
+      enrollPolicy: (id, policyTemplate) =>
+        set((s) => {
+          const exists = s.insurance.some((p) => p.id === id);
+          if (!exists && policyTemplate) {
+            const newPolicy: InsurancePolicy = {
+              id,
+              product: policyTemplate.product || 'Mazao Bima',
+              provider: policyTemplate.provider || 'Jubilee Insurance',
+              coverage: policyTemplate.coverage || 'crop',
+              premiumTZS: policyTemplate.premiumTZS || 55_000,
+              payoutMaxTZS: policyTemplate.payoutMaxTZS || 1_500_000,
+              termMonths: policyTemplate.termMonths || 6,
+              status: 'active',
+              startedAt: new Date().toISOString(),
+              expiresAt: new Date(
+                Date.now() + (policyTemplate.termMonths || 6) * 30 * 86400_000
+              ).toISOString(),
+              ...policyTemplate,
+            };
+            return { insurance: [...s.insurance, newPolicy] };
+          }
+          return {
+            insurance: s.insurance.map((p) =>
+              p.id === id
+                ? {
+                    ...p,
+                    ...policyTemplate,
+                    status: 'active',
+                    startedAt: new Date().toISOString(),
+                    expiresAt: new Date(
+                      Date.now() + (policyTemplate?.termMonths || p.termMonths) * 30 * 86400_000
+                    ).toISOString(),
+                  }
+                : p
+            ),
+          };
+        }),
+      fileClaim: (id, reason, amountTZS, payoutTxId) =>
         set((s) => ({
           insurance: s.insurance.map((p) =>
             p.id === id
               ? {
                   ...p,
-                  status: 'active',
-                  startedAt: new Date().toISOString(),
-                  expiresAt: new Date(Date.now() + p.termMonths * 30 * 86400_000).toISOString(),
+                  status: 'claimed',
+                  claimReason: reason,
+                  claimAmountTZS: amountTZS,
+                  ...(payoutTxId ? { payoutTxId } : {}),
                 }
-              : p
-          ),
-        })),
-      fileClaim: (id, reason, amountTZS) =>
-        set((s) => ({
-          insurance: s.insurance.map((p) =>
-            p.id === id
-              ? { ...p, status: 'claimed', claimReason: reason, claimAmountTZS: amountTZS }
               : p
           ),
         })),
@@ -878,6 +947,10 @@ export const useFarmDataStore = create<FarmDataState>()(
       advanceOrder: (id, status) =>
         set((s) => ({
           orders: s.orders.map((x) => (x.id === id ? { ...x, status } : x)),
+        })),
+      updateOrder: (id, patch) =>
+        set((s) => ({
+          orders: s.orders.map((x) => (x.id === id ? { ...x, ...patch } : x)),
         })),
 
       joinGroup: (id) =>

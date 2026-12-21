@@ -12,10 +12,10 @@ import {
   Modal,
   ActivityIndicator,
   Dimensions,
-  SafeAreaView,
   StatusBar,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../components/RemoteImage';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import {
@@ -465,7 +465,7 @@ function ProfitDots({ score }: { score: number }) {
 
 // ─── Crop card ────────────────────────────────────────────────────────────────
 function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress: () => void }) {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark: _isDark } = useTheme();
   const isHighProfit = crop.profitScore >= 3;
 
   return (
@@ -586,7 +586,7 @@ const cc = StyleSheet.create({
 export default function CropLibraryScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
+  const _language = useKilimoStore((s) => s.language);
 
   const [catFilter, setCatFilter] = useState('all');
   const [selectedCrop, setSelectedCrop] = useState<any>(null);
@@ -609,7 +609,6 @@ export default function CropLibraryScreen() {
         ]);
         setDetails(res);
       } else {
-        await new Promise((r) => setTimeout(r, 1000));
         setDetails(
           `Mwongozo wa Sankofa AI kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
         );

@@ -8,11 +8,11 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Platform,
   Dimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import {
@@ -42,6 +42,10 @@ import {
   LayoutGrid,
   Activity,
   Wifi,
+  Scale,
+  Building2,
+  Layers,
+  FlaskConical,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -49,7 +53,6 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { useTheme } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
-import { DEMO_IOT_DEVICES, DEMO_LABELS } from '../../lib/demo/demoData';
 import { useAccess, useCan, Feature, roleLabel } from '../../lib/access';
 import { scorePestRisk } from '../../lib/analytics/predictions';
 
@@ -67,7 +70,7 @@ const CHART_H = 54;
 // rather than presented as this user's real activity.
 const ACTIVITY_VALS = [42, 61, 55, 78, 65, 85, 74];
 
-function ActivitySparkline({ isDark }: { isDark: boolean }) {
+function ActivitySparkline({ isDark: _isDark }: { isDark: boolean }) {
   const max = Math.max(...ACTIVITY_VALS);
   const min = Math.min(...ACTIVITY_VALS);
   const range = max - min || 1;
@@ -104,18 +107,20 @@ function ActivitySparkline({ isDark }: { isDark: boolean }) {
 // user regardless of their actual farm. Pest score now reuses the real
 // scorePestRisk() model (lib/analytics/predictions.ts, same one the
 // Analytics tab uses); water/soil read the real per-user farmVitals.
-function buildStatChips(
-  vitals: { moisture: number; soilPh: number } | null,
-  pestScore: number | null
-) {
+function buildStatChips(vitals: { moisture: number; soilPh: number }, pestScore: number) {
   return [
     {
       key: 'pest',
       labelSw: 'WADUDU',
       labelEn: 'PEST',
-      value: pestScore == null ? '—' : `${pestScore}%`,
-      subSw: pestScore == null ? 'Hakuna data' : pestScore < 25 ? 'Kiwango cha Kawaida' : pestScore < 50 ? 'Kiwango cha Kati' : 'Kiwango cha Juu',
-      subEn: pestScore == null ? 'No data' : pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
+      value: `${pestScore}%`,
+      subSw:
+        pestScore < 25
+          ? 'Kiwango cha Kawaida'
+          : pestScore < 50
+            ? 'Kiwango cha Kati'
+            : 'Kiwango cha Juu',
+      subEn: pestScore < 25 ? 'Normal Level' : pestScore < 50 ? 'Moderate Level' : 'High Level',
       bg: '#2E6F40',
       text: '#fff',
     },
@@ -123,7 +128,7 @@ function buildStatChips(
       key: 'water',
       labelSw: 'MAJI',
       labelEn: 'WATER',
-      value: vitals ? `${Math.round(vitals.moisture)}%` : '—',
+      value: `${Math.round(vitals.moisture)}%`,
       subSw: 'Unyevu wa Udongo',
       subEn: 'Soil Moisture',
       bg: '#0a1d08',
@@ -133,7 +138,7 @@ function buildStatChips(
       key: 'soil',
       labelSw: 'UDONGO',
       labelEn: 'SOIL',
-      value: vitals ? vitals.soilPh.toFixed(1) : '—',
+      value: vitals.soilPh.toFixed(1),
       subSw: 'pH ya Udongo',
       subEn: 'Soil pH',
       bg: '#a3e635',
@@ -369,6 +374,40 @@ const ALL_FEATURES: FeatureEntry[] = [
     icon: null,
     color: '#F59E0B',
   },
+  {
+    feature: 'enterprise_intake',
+    label: 'Kupokea Kahawa',
+    sub: 'Clerk intake & stakabadhi',
+    route: '/enterprise/intake',
+    icon: null,
+    color: '#22d15a',
+    pinned: true,
+  },
+  {
+    feature: 'enterprise_reconciliation',
+    label: 'Upatanisho wa Malipo',
+    sub: 'Hesabu za ushirika & malimbikizo',
+    route: '/enterprise/reconciliation',
+    icon: null,
+    color: '#F59E0B',
+  },
+  {
+    feature: 'enterprise_lots',
+    label: 'Shehena za Mauzo & EUDR',
+    sub: 'Ufuatiliaji wa satelaiti & cheti',
+    route: '/enterprise/lots',
+    icon: null,
+    color: '#22d15a',
+  },
+  {
+    feature: 'precision_vra',
+    label: 'Kilimo cha Usahihi (VRA)',
+    sub: 'Uchambuzi wa mbolea & pH ya udongo',
+    route: '/precision',
+    icon: null,
+    color: '#a3e635',
+    pinned: true,
+  },
 ];
 
 const ICONS: Record<Feature, React.ReactNode> = {
@@ -398,9 +437,20 @@ const ICONS: Record<Feature, React.ReactNode> = {
   offline_mode: <Zap size={20} color="#64748b" />,
   iot_systems: <Cpu size={20} color="#0ea5e9" />,
   soil_analysis: <Leaf size={20} color="#a3e635" />,
+  enterprise_intake: <Scale size={20} color="#22d15a" />,
+  enterprise_reconciliation: <Building2 size={20} color="#F59E0B" />,
+  enterprise_lots: <Layers size={20} color="#22d15a" />,
+  precision_vra: <FlaskConical size={20} color="#a3e635" />,
 };
 
 const CATEGORIES = [
+  {
+    key: 'enterprise',
+    title: 'Biashara & Ushirika',
+    titleEn: 'Enterprise & Co-op',
+    color: '#22d15a',
+    features: ['enterprise_intake', 'enterprise_reconciliation', 'enterprise_lots'] as Feature[],
+  },
   {
     key: 'ai',
     title: 'Akili Bandia',
@@ -436,6 +486,7 @@ const CATEGORIES = [
       'offline_mode',
       'iot_systems',
       'soil_analysis',
+      'precision_vra',
     ] as Feature[],
   },
   {
@@ -549,19 +600,19 @@ export default function FeaturesScreen() {
   const farmVitals = useKilimoStore((s) => s.farmVitals);
   const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const role = (agroId?.role ?? 'farmer') as any;
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('ai');
 
+  // Only score from a real (or demo-flagged) reading — inert vitals must
+  // not produce a fabricated pest-risk score.
   const pestRisk = useMemo(
-    () => scorePestRisk(farmVitals, farmProfile),
-    [farmVitals, farmProfile]
+    () => (hasFarmVitals ? scorePestRisk(farmVitals, farmProfile) : null),
+    [hasFarmVitals, farmVitals, farmProfile]
   );
   const statChips = useMemo(
-    () =>
-      buildStatChips(hasFarmVitals ? farmVitals : null, hasFarmVitals ? pestRisk.score : null),
-    [farmVitals, hasFarmVitals, pestRisk.score]
+    () => (pestRisk ? buildStatChips(farmVitals, pestRisk.score) : []),
+    [farmVitals, pestRisk]
   );
 
   const featureMap = useMemo(() => {
@@ -690,22 +741,6 @@ export default function FeaturesScreen() {
                   </Text>
                 </View>
               ))}
-              {isDemoMode && (
-                <View
-                  style={[
-                    s.statChip,
-                    { backgroundColor: isDark ? '#091a09' : '#e8f5e9', borderWidth: 1, borderColor: 'rgba(46, 111, 64,0.3)' },
-                  ]}
-                >
-                  <Text style={[s.statChipLabel, { color: '#2E6F40', opacity: 0.85 }]}>
-                    {lang === 'sw' ? 'VIFAA' : 'DEVICES'}
-                  </Text>
-                  <Text style={[s.statChipVal, { color: isDark ? '#fff' : colors.text }]}>
-                    {DEMO_IOT_DEVICES.length}
-                  </Text>
-                  <Text style={[s.statChipSub, { color: '#B45309' }]}>{DEMO_LABELS.sampleTag[lang]}</Text>
-                </View>
-              )}
             </ScrollView>
           </Animated.View>
 
@@ -781,48 +816,6 @@ export default function FeaturesScreen() {
                       : 'Register and manage your IoT devices and drones'}
                   </Text>
                 </View>
-
-                {/* Demo-only sample device list (removed from real builds in #56). */}
-                {isDemoMode && (
-                  <View style={{ marginTop: 12, gap: 8 }}>
-                    <Text style={{ color: '#B45309', fontSize: 10, fontWeight: '700' }}>
-                      {DEMO_LABELS.sampleTag[lang]} · {DEMO_LABELS.banner[lang]}
-                    </Text>
-                    {DEMO_IOT_DEVICES.map((dev) => (
-                      <View
-                        key={dev.name}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
-                      >
-                        <Wifi size={12} color="#0ea5e9" />
-                        <Text
-                          style={{ flex: 1, fontSize: 12, color: isDark ? '#e0f2e9' : colors.text }}
-                        >
-                          {dev.name}
-                        </Text>
-                        <View
-                          style={{
-                            width: 56,
-                            height: 5,
-                            borderRadius: 3,
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
-                          }}
-                        >
-                          <View
-                            style={{
-                              width: `${dev.bat}%`,
-                              height: 5,
-                              borderRadius: 3,
-                              backgroundColor: dev.bat > 60 ? '#2E6F40' : '#f59e0b',
-                            }}
-                          />
-                        </View>
-                        <Text style={{ width: 32, textAlign: 'right', fontSize: 10, fontWeight: '700', color: dev.bat > 60 ? '#2E6F40' : '#f59e0b' }}>
-                          {dev.bat}%
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                )}
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>

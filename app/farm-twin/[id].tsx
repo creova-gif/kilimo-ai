@@ -9,14 +9,14 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Droplets,
-  Thermometer,
-  Sprout,
-  BarChart3,
-  TrendingUp,
-  AlertTriangle,
+  Droplets as _Droplets,
+  Thermometer as _Thermometer,
+  Sprout as _Sprout,
+  BarChart3 as _BarChart3,
+  TrendingUp as _TrendingUp,
+  AlertTriangle as _AlertTriangle,
   Lightbulb,
-  ChevronLeft,
+  ChevronLeft as _ChevronLeft,
   Save,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -25,8 +25,8 @@ import PageScaffold, { GlassCard, SectionHeader } from '../../components/PageSca
 import {
   useDigitalFarmTwinStore,
   TwinInputs,
-  Crop,
-  SoilType,
+  Crop as _Crop,
+  SoilType as _SoilType,
 } from '../../store/useDigitalFarmTwinStore';
 import { runTwinModel, CROPS, SOIL_TYPES } from '../../lib/farmtwin/model';
 
@@ -40,7 +40,7 @@ function Stepper({
   value,
   min,
   max,
-  step,
+  step: _step,
   unit,
   onDec,
   onInc,
@@ -261,27 +261,7 @@ export default function ScenarioEditor() {
     else router.replace('/farm-twin');
   }
 
-  if (!scenario) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.background,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <Text style={{ color: colors.text, fontSize: 22 }}>Scenario Not Found</Text>
-        <TouchableOpacity
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/farm-twin'))}
-          style={{ marginTop: 20 }}
-          accessibilityRole="button"
-        >
-          <Text style={{ color: colors.primary, fontWeight: '700' }}>Go Back</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  if (!scenario) return null;
 
   const maxCost = Math.max(
     output.costBreakdown.seed,

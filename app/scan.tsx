@@ -4,13 +4,13 @@ import {
   View,
   Text,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   StatusBar,
   Platform,
-  Alert,
+  Alert as _Alert,
   Modal,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   X,
   Zap,
@@ -25,7 +25,7 @@ import {
   Camera,
   CloudOff,
   CheckCircle2,
-  Activity,
+  Activity as _Activity,
   Sun,
   Leaf,
   Clock,
@@ -40,7 +40,7 @@ import Animated, {
   FadeIn,
   FadeOut,
   FadeInDown,
-  FadeInUp,
+  FadeInUp as _FadeInUp,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -54,6 +54,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
+import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -74,7 +75,7 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
 
 export default function ScanScreen() {
   const router = useRouter();
-  const { colors, spacing, radius, isDark } = useTheme();
+  const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
   const language = useKilimoStore((s) => s.language);
 
@@ -205,10 +206,32 @@ export default function ScanScreen() {
 
     // Start AI analysis in the background
     const aiPromise = (async () => {
-      if (!aiConfigured()) {
-        // Simulated network delay for demo
-        await new Promise((r) => setTimeout(r, 1200));
-        return await demoDiagnosis();
+      if (!aiConfigured() || isOffline) {
+        const orchestrator = new OnDeviceModelOrchestrator();
+        const localRes = await orchestrator.diagnoseCropImage({
+          imageUri: asset.uri,
+          cropHint: 'Maize',
+          hwProfile: {
+            deviceBrand: 'Tecno',
+            modelName: 'Spark Go 2024',
+            totalRamMb: 2048,
+            freeStorageMb: 640,
+            hasNpuDelegate: false,
+            osVersion: 'Android 13',
+            networkConnectivity: isOffline ? 'OFFLINE' : '4G_LTE',
+          },
+          cloudFallbackAllowed: !isOffline,
+        });
+        if (!aiConfigured() && !isOffline) {
+          return await demoDiagnosis();
+        }
+        return {
+          disease: language === 'sw' ? localRes.diseaseNameSw : localRes.diseaseNameEn,
+          confidence: localRes.confidenceScore >= 0.85 ? 'high' : 'medium',
+          severity: localRes.urgency === 'HIGH' ? 'high' : 'medium',
+          actions: [localRes.recommendedTreatmentSw],
+          raw: JSON.stringify(localRes),
+        } as VisionDiagnosis;
       } else {
         let base64: string;
         let mimeType = 'image/jpeg';
@@ -307,7 +330,7 @@ export default function ScanScreen() {
   };
 
   // Advanced Neural Orb for background aesthetics
-  const NeuralOrb = ({ color, size, delay, x, y }: any) => (
+  const _NeuralOrb = ({ color, size, delay: _delay, x: _x, y: _y }: any) => (
     <Animated.View
       entering={FadeInDown}
       style={[
@@ -384,10 +407,7 @@ export default function ScanScreen() {
               make their device actually go on/offline by tapping a button,
               and this app doesn't queue scans for later analysis (see the
               honest copy below), so there is nothing for a tap here to do. */}
-          <View
-            accessibilityRole="text"
-            accessibilityLabel={isOffline ? 'Offline' : 'Online'}
-          >
+          <View accessibilityRole="text" accessibilityLabel={isOffline ? 'Offline' : 'Online'}>
             <BlurView
               intensity={40}
               tint="dark"

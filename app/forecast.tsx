@@ -6,28 +6,28 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
-  Platform,
+  Platform as _Platform,
   StatusBar,
   RefreshControl,
-  SafeAreaView,
   ActivityIndicator,
   ImageBackground,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useWeather } from '../hooks/useWeather';
 import {
-  Cloud,
+  Cloud as _Cloud,
   Sun,
   CloudRain,
-  Wind,
+  Wind as _Wind,
   Droplets,
   CloudLightning,
   MapPin,
-  ChevronRight,
-  RefreshCw,
+  ChevronRight as _ChevronRight,
+  RefreshCw as _RefreshCw,
   Sparkles,
   Zap,
   ArrowLeft,
-  Thermometer,
+  Thermometer as _Thermometer,
   CloudSun,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -38,10 +38,10 @@ import { useTheme } from '../constants/Theme';
 import { useRouter } from 'expo-router';
 import { useKilimoStore } from '../store/useKilimoStore';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function ForecastScreen() {
-  const { colors, isDark } = useTheme();
+  const { colors: _colors, isDark: _isDark } = useTheme();
   const router = useRouter();
   const language = useKilimoStore((s) => s.language);
   const [refreshing, setRefreshing] = useState(false);
@@ -403,40 +403,40 @@ export default function ForecastScreen() {
           ) : (
             <View style={styles.forecastList}>
               {forecastDays.map((item, index) => (
-              <Animated.View
-                key={item.day}
-                entering={FadeInDown.delay(100 + index * 50).duration(500)}
-              >
-                <BlurView intensity={20} tint="dark" style={styles.dayRow}>
-                  <View style={styles.dayMain}>
-                    <Text style={styles.dayName}>{item.day}</Text>
-                    <Text style={styles.dayDate}>{item.date}</Text>
-                  </View>
+                <Animated.View
+                  key={item.day}
+                  entering={FadeInDown.delay(100 + index * 50).duration(500)}
+                >
+                  <BlurView intensity={20} tint="dark" style={styles.dayRow}>
+                    <View style={styles.dayMain}>
+                      <Text style={styles.dayName}>{item.day}</Text>
+                      <Text style={styles.dayDate}>{item.date}</Text>
+                    </View>
 
-                  <View style={styles.dayIconSection}>
-                    <View style={styles.dayIconBg}>
-                      {renderWeatherIcon(item.condition, 20, '#a3e635')}
+                    <View style={styles.dayIconSection}>
+                      <View style={styles.dayIconBg}>
+                        {renderWeatherIcon(item.condition, 20, '#a3e635')}
+                      </View>
+                      <View style={styles.popBadge}>
+                        <Droplets size={10} color="#a3e635" />
+                        <Text style={styles.popText}>{item.pop}</Text>
+                      </View>
                     </View>
-                    <View style={styles.popBadge}>
-                      <Droplets size={10} color="#a3e635" />
-                      <Text style={styles.popText}>{item.pop}</Text>
-                    </View>
-                  </View>
 
-                  <View style={styles.dayTempRange}>
-                    <Text style={styles.dayHighTemp}>{item.high}°</Text>
-                    <View style={styles.dayTempBarBg}>
-                      <LinearGradient
-                        colors={['#2e7d32', '#a3e635']}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        style={styles.dayTempBarFill}
-                      />
+                    <View style={styles.dayTempRange}>
+                      <Text style={styles.dayHighTemp}>{item.high}°</Text>
+                      <View style={styles.dayTempBarBg}>
+                        <LinearGradient
+                          colors={['#2e7d32', '#a3e635']}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 0 }}
+                          style={styles.dayTempBarFill}
+                        />
+                      </View>
+                      <Text style={styles.dayLowTemp}>{item.low}°</Text>
                     </View>
-                    <Text style={styles.dayLowTemp}>{item.low}°</Text>
-                  </View>
-                </BlurView>
-              </Animated.View>
+                  </BlurView>
+                </Animated.View>
               ))}
             </View>
           )}
