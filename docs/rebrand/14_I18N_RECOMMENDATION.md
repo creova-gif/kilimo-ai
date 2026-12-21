@@ -60,8 +60,12 @@ same system or keeps its own.
 2. ~~Pilot one screen (`app/(tabs)/index.tsx` home — highest Swahili density).~~ **Done** — `_TrackRecords` component migrated to `t()` incl. the record data itself via `returnObjects`.
 3. Harvest strings screen-by-screen; keep Swahili as source strings,
    English as the translation (Swahili is primary per brand brief).
-   **In progress** — home screen still has ~40 inline `language === 'sw'`
-   ternaries to harvest into `home.json`.
+   **Home screen complete** — all ~120 literal `language === 'sw'` pairs in
+   `app/(tabs)/index.tsx` now resolve through `t()` (cropValue, organizer,
+   growth, weather, crops.*, rag.*, insight.*, persona.* + flat keys).
+   Intentionally left: `sw-TZ`/`en-TZ` locale tags and `titleSw`/`nameSw`
+   domain-data fields (a data-model decision, not UI chrome). Remaining
+   screens: other `app/(tabs)` routes + `app/enterprise*`.
 4. `verification`: Jest snapshot per screen in both locales.
    **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
    `sw` fallback, and sw/en catalog key-parity (catches missing translations).
