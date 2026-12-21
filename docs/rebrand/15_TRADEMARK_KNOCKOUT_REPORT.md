@@ -229,11 +229,39 @@ different class).
 |---|---|---|
 | RillSignal | ✅ renamed | — |
 | RillMap | ✅ renamed | — |
-| CropPalm | 🔴 swap recommended | VeldKit vs RillField vs keep-with-flag |
-| PlotBadge | 🟠 keep-with-flag | No survivor found — counsel call |
+| CropPalm | ✅ renamed → **RillField** | Applied (PR #167; `product/rillfield` branch) |
+| PlotBadge | ✅ renamed → **RillBadge** | Applied (PR #167; `product/rillbadge` branch) — no clean alternate survived, so the badge moved under the Rill family: RillSignal / RillMap / RillField / RillBadge |
 | FarmMantle / LotSpoke / CropStall / CropStation | 🟡 keep | Proceed to formal search |
 | AgroNudge | 🟢 | — |
-| Teravy Labs | 🔴 provisional | Counsel opinion vs Creova vs fanciful coinage |
+| Teravy Labs | 🔴 provisional | Founder asked for alternates; see §7 |
 
 *Web sweeps remain non-authoritative — formal USPTO/EUIPO/WIPO/KIPI
 searches by counsel are still required before public use.*
+
+
+---
+
+## 7. Corporate-name alternates — sweep exhausted
+
+Founder direction: find an alternative to Teravy Labs. Approximately 40
+additional corporate candidates were swept; the coinage space is
+exhausted — every plausible invented string collides.
+
+**New kills (round 3):** Harmattan Labs Inc. (Delaware; plus Harmattan AI,
+a French defense unicorn), Kelova (kelova.app AI assistant), Vurna S.r.l.
+(Italian geospatial), Zembra (review-API co), Tavira Lab / Tavra Labs,
+Dimba/DimbaLabs (diffusion-LLM research project, dimbalabs.xyz), Nyota
+Labs (Kenyan loan-app developer — our market), Tumba Labs, Bwera
+Innovations (Ugandan agri-pharma — in-sector).
+
+**What survived the entire effort (~95+ candidates):**
+
+| Option | Notes |
+|---|---|
+| **Creova** | Already the org identity (`creova-gif` GitHub org). French m-wallet entity liquidated 2026; residual one-person Italian marketing agency in a different class. Best risk-to-continuity ratio; still needs formal clearance |
+| **Teravy Labs (status quo)** | Usable *provisionally*; fails the founder's "no one uses it" bar via Teravyn Global SA (in-sector) + TeraVy (exact spelling, different industry) |
+
+Any further candidates would need to be either (a) founder-personal names,
+or (b) truly arbitrary strings with no linguistic anchor — at which point
+brand equity arguments matter more than collision math. A proper counsel
+search on the top pick remains mandatory either way.
