@@ -155,3 +155,85 @@ itself collided suggests even coinages need counsel review — but a truly
 invented string (no dictionary meaning) has a far better expected outcome
 than any `Crop*`/`Farm*`/`Field*`/`Acre*`/`Plot*` compound, all of which
 showed collisions in this sweep.
+
+---
+
+## 6. Extended sweep — round 2 (2026-12-22)
+
+Founder decisions applied: **FurrowSignal → RillSignal**, **FurrowMap → RillMap**
+(registry + docs updated on `chore/rill-rename`, PR #167; product branches
+renamed `product/rillsignal`, `product/rillmap`).
+
+### Critical finding: the "Palm" element is also saturated
+
+Any `*Palm`/`Palm*` alternate for **CropPalm is blocked by family**, not just
+by CropPal:
+
+- **PalmApp** (Colombia — palm-farm software + marketplace + AI; product shape
+  nearly identical to CropPalm's farmer app + market listings)
+- **SmartPalm** (Ecuador palm-grower federation platform) + **Smart Palm** UAE
+  date-farm app
+- **Sawit AI** (Indonesia oil-palm estate management, Play Store)
+
+CropPalm therefore needs a full swap, not just counsel review.
+
+### New kills this round (all live entities)
+
+- **Farmer-app space**: FieldPocket (US harvest bookkeeping — dead Apr 2026
+  but mark residue), **ShambaKit (Kenya — disease diagnosis + extension
+  officer tooling; our exact market)**, AgroPocket (Brazilian farmer app —
+  same "farm in your pocket" concept), CropPocket, SeedPocket, SproutKit,
+  AgroPlot/AgroPilot (×2 field-trial apps), FieldKit (×2 — farmOS module +
+  US crop-profit app)
+- **Corporate-name space**: **Kijani Labs (Nairobi AI incubator — same city)**,
+  Mizizi AI (Nairobi AI co), Mbegu Nzuri Biotech (Tanzanian seed agtech),
+  Uwezo Labs (Nairobi), Kavira Labs / kavira.tech, Zumari (×2), Rift Labs
+  (Norwegian CEA/lighting), Equator Labs (Wyoming), TerraVex (pest-control
+  OS), Solum Labs, Asili Labs (dissolved), Terranoa (FR media), Verdanza
+  (SG agro trading), Agriveld B.V., Veldana (PL), Tervara (ID family
+  office), Ostara Labs (UK, active 2026), Novaterra (Milan holding),
+  ArdhiPilot (Tunisian EO agtech, award-winning) + Ardhi Investment Group
+  (Ghana agribusiness)
+- **RillKit** is a live PyPI package (Redis streams lib, different class —
+  does not block RillSignal/RillMap but rules out "RillKit" for CropPalm)
+
+### Updated survivor list
+
+| Candidate | Fit for | Status |
+|---|---|---|
+| RillSignal | rillsignal ✅ applied | Zero real-business collisions |
+| RillMap | rillmap ✅ applied | Zero real-business collisions |
+| VeldMap | map alternate | Zero collisions |
+| **VeldKit** | croppalm | Zero collisions — strongest CropPalm alternate |
+| **RillField** | croppalm | Zero exact collisions; keeps the Rill product family |
+| RowSignal / SensorRow | rillsignal backup | Zero collisions |
+| BatchSpoke / TraceSpoke | lotspoke backup | Zero collisions |
+| GrangeOps | farmmantle backup | Zero collisions |
+
+### Teravy Labs — verdict on the founder's test
+
+The founder's criterion was "if Teravy has no one we can use it." Result:
+**it fails that test** — Teravyn Global SA is an *in-sector* near-identical
+name (active Swiss agtech, EPFL Innovation Park) and TeraVy is an
+exact-spelling live platform (BR, different industry). Teravy remains
+usable as a provisional internal working name, but by the stated bar it is
+not clear. No web-surviving `Tera-`-family alternate exists after ~85
+swept candidates; a corporate rename now requires either a fanciful
+coinage session or reusing the existing **Creova** org identity (French
+m-wallet entity liquidated 2026; residual one-person Italian agency in a
+different class).
+
+### Remaining decision matrix
+
+| Name | State | Open decision |
+|---|---|---|
+| RillSignal | ✅ renamed | — |
+| RillMap | ✅ renamed | — |
+| CropPalm | 🔴 swap recommended | VeldKit vs RillField vs keep-with-flag |
+| PlotBadge | 🟠 keep-with-flag | No survivor found — counsel call |
+| FarmMantle / LotSpoke / CropStall / CropStation | 🟡 keep | Proceed to formal search |
+| AgroNudge | 🟢 | — |
+| Teravy Labs | 🔴 provisional | Counsel opinion vs Creova vs fanciful coinage |
+
+*Web sweeps remain non-authoritative — formal USPTO/EUIPO/WIPO/KIPI
+searches by counsel are still required before public use.*

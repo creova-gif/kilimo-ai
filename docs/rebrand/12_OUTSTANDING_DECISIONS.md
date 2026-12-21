@@ -24,17 +24,24 @@ list has been executed.
   dissolved 2021), and the flagged Teravyn Global SA. `teravy.com` is
   listed for sale on Atom (~$3.5k) — hold purchase until counsel clears.
   This is NOT a substitute for the formal USPTO/CIPO/EUIPO/KIPI search,
-  which remains open.
+  which remains open. By the founder's own criterion ("if Teravy has no
+  one we can use it"), Teravy FAILS the test — see doc 15 §6 for options
+  (counsel opinion, Creova reuse, or a fanciful coinage session).
 - [ ] **No corporate domain registered yet.** All registry emails/URLs use
   `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
   addresses in the app use the same placeholder domain.
 - [~] Trademark search for all 10 product names — preliminary indexed-web
-  knockout **done**: `15_TRADEMARK_KNOCKOUT_REPORT.md`. Headline:
-  **FurrowSignal + FurrowMap blocked** ("Furrow" element taken in-sector
-  twice; furrow.land is already a farm map), **CropPalm/PlotBadge medium**
-  (CropPal farmer app; TheBadge agro-certification), **Teravy Labs high**
-  (Teravyn Global SA + exact-spelling TeraVy BR). Formal registry search
-  by counsel still required — registries are bot-blocked to automation.
+  knockout **done, ~85 candidates swept**: `15_TRADEMARK_KNOCKOUT_REPORT.md`.
+  **Applied decisions (PR #167): FurrowSignal → RillSignal, FurrowMap →
+  RillMap** — "Furrow" element blocked in-sector; product branches renamed
+  `product/rillsignal`, `product/rillmap`. **New finding: the "Palm"
+  element is also saturated** (PalmApp CO — software+marketplace+AI,
+  SmartPalm ×2, Sawit AI) so CropPalm needs a full swap — cleared
+  candidates: **VeldKit** or **RillField**. Remaining: PlotBadge
+  (keep-with-flag, no clean alternate found), Teravy Labs (fails the
+  "no one uses it" bar — Teravyn Global SA is in-sector), and the four
+  🟡 names proceed to formal search. Formal registry search by counsel
+  still required — registries are bot-blocked to automation.
 
 ## 2. Scope / sequencing
 
