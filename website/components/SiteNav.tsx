@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const links = [
-  { href: '/mkulima', label: 'Mkulima' },
-  { href: '/ushirika', label: 'Ushirika' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/about', label: 'About' },
+  { href: '/#farmers', label: 'Farmers' },
+  { href: '/ushirika', label: 'Cooperatives' },
+  { href: '/pricing', label: 'Lenders' },
+  { href: '/#field-network', label: 'Field network' },
 ];
 
 export default function SiteNav() {
@@ -22,15 +22,18 @@ export default function SiteNav() {
         <div className="nav-links">
           {links.map((l) => (
             <Link
-              key={l.href}
+              key={l.label}
               href={l.href}
-              className={pathname === l.href ? 'active' : ''}
+              className={pathname === l.href.split('#')[0] && l.href.includes('#') ? '' : pathname === l.href ? 'active' : ''}
             >
               {l.label}
             </Link>
           ))}
+          <Link href="/pricing" className="lang-toggle" aria-label="Language: English / Kiswahili">
+            EN / SW
+          </Link>
           <Link href="/pricing" className="nav-cta">
-            Join the beta
+            Get the app
           </Link>
         </div>
       </div>

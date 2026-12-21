@@ -11,30 +11,33 @@ export default function SiteFooter() {
               Kilimo AI
             </Link>
             <p>
-              Farm smarter. Grow further. Built for East African farmers,
-              cooperatives, and exporters.
+              The operating system for agriculture — records, verification,
+              and finance in one place. Nairobi, Kenya.
             </p>
           </div>
           <div>
-            <h4>Products</h4>
-            <Link href="/mkulima">Mkulima — Farmer app</Link>
-            <Link href="/ushirika">Ushirika — Cooperative ERP</Link>
-            <Link href="/pricing">Soko Marketplace</Link>
+            <h4>Product</h4>
+            <Link href="/mkulima">Mkulima</Link>
+            <Link href="/ushirika">Ushirika</Link>
+            <Link href="/pricing">Soko &amp; pricing</Link>
+            <Link href="/about">Agro ID</Link>
           </div>
           <div>
             <h4>Company</h4>
-            <Link href="/about">About &amp; Trust</Link>
-            <Link href="/pricing">Pricing &amp; Beta</Link>
+            <Link href="/about">About</Link>
+            <Link href="/about">Trust &amp; data</Link>
+            <Link href="/about">Contact</Link>
           </div>
           <div>
-            <h4>Honesty</h4>
-            <Link href="/about">Our data policy</Link>
-            <Link href="/about">MFANO demo labeling</Link>
+            <h4>Legal</h4>
+            <Link href="/about">Privacy</Link>
+            <Link href="/about">Terms</Link>
+            <Link href="/about">Data processing</Link>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Kilimo AI</span>
-          <span>Invite-only beta — features marked MFANO are sample data.</span>
+          <span>© {new Date().getFullYear()} Kilimo AI. Built for East African farms.</span>
+          <span>Demo surfaces are always labelled.</span>
         </div>
       </div>
     </footer>

@@ -18,11 +18,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Kilimo AI — Farm smarter. Grow further.',
+    default: 'Kilimo AI — The operating system for agriculture',
     template: '%s — Kilimo AI',
   },
   description:
-    'Kilimo AI connects East African farmers, cooperatives, and exporters — offline-first field tools, EUDR-compliant traceability, and transparent mobile-money settlements.',
+    'Kilimo AI records the harvest, verifies the lot, and settles the payment — offline-first field tools, EUDR-ready traceability, and transparent mobile-money settlements for East African farmers and cooperatives.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

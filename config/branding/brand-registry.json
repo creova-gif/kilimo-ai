@@ -1,0 +1,240 @@
+{
+  "$schema": "./brand-registry.schema.json",
+  "meta": {
+    "registryVersion": "1.0.0",
+    "status": "provisional",
+    "lastAudit": "2026-12-21",
+    "auditBaseline": "fe7ff3a2",
+    "approval": {
+      "namingRegistryApproved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "note": "All names in this registry are provisional working identities. 'Teravyn' has a known potential conflict with an existing agricultural technology business and has NOT received trademark clearance. Do not treat any name as final until namingRegistryApproved = true."
+    }
+  },
+  "corporate": {
+    "publicName": "Teravyn Systems",
+    "shortName": "Teravyn",
+    "legalNamePlaceholder": "TERAVYN SYSTEMS INC. (placeholder — pending registration)",
+    "workingStatus": "provisional-conflict-flagged",
+    "positioning": "Built in North America. Validated in East Africa. Designed for global agriculture.",
+    "description": "Agricultural technology, enterprise software and intelligent infrastructure company operating a unified platform with independently branded products.",
+    "legacyNames": ["Kilimo AI", "KilimoAI", "Kilimo AI Platform", "Kilimo Enterprise"],
+    "supportContact": {
+      "email": "support@teravyn.example.com",
+      "url": "https://teravyn.example.com/support"
+    },
+    "domainPlaceholders": {
+      "primary": "teravyn.example.com",
+      "status": "placeholder — no domains registered or cleared"
+    },
+    "localizationKeys": {
+      "name": "brand.corporate.name",
+      "shortName": "brand.corporate.shortName",
+      "tagline": "brand.corporate.tagline",
+      "description": "brand.corporate.description"
+    }
+  },
+  "products": [
+    {
+      "productId": "croppalm",
+      "publicName": "CropPalm",
+      "workingStatus": "provisional",
+      "function": "Farmer-facing mobile application",
+      "implementationStatus": "implemented",
+      "description": "Offline-first mobile app for smallholder farmers: field management, crop planning, market listings, income ledger, identity verification and a bilingual assistant.",
+      "tagline": { "en": "Your farm in your pocket.", "sw": "Shamba lako mikononi mwako." },
+      "legacyNames": ["Kilimo", "Kilimo AI", "Mkulima"],
+      "codeSurface": {
+        "modules": ["app/", "components/", "store/useKilimoStore.ts", "lib/offline.ts", "hooks/"],
+        "routes": ["app/(tabs)/", "app/onboarding.tsx", "app/crop-library.tsx", "app/field/"],
+        "languageNote": "Bare 'kilimo' in Swahili strings means 'agriculture' — language, not brand. Only 'Kilimo AI' as a proper noun is a brand surface."
+      },
+      "identifiers": {
+        "bundleId": { "value": "com.jaymafie.kilimoai", "rename": false, "class": "stable-app-id" },
+        "androidPackage": { "value": "com.jaymafie.kilimoai", "rename": false, "class": "stable-app-id" },
+        "deepLinkScheme": { "value": "kilimoai", "rename": false, "class": "stable-app-id" },
+        "expoSlug": { "value": "kilimo-ai", "rename": false, "class": "stable-app-id" },
+        "easProjectId": { "value": "1ee34dcc-aa20-4f85-988c-466261953362", "rename": false, "class": "infrastructure-id" },
+        "persistKeys": {
+          "values": ["kilimo-ai-store", "kilimo-farm-data", "kilimo-farm-ops", "kilimo-farm-twin-v1", "kilimo-soko-store", "kilimo-enterprise-storage", "kilimo-ledger-storage", "kilimo-contracts-store", "kilimo-wallet-admin-v", "kilimo_session_token", "kilimo_phone", "kilimo_email"],
+          "rename": false,
+          "class": "stable-app-id",
+          "reason": "Renaming AsyncStorage/SecureStore keys orphans existing installs' hydrated state and sessions."
+        }
+      },
+      "localizationKeys": { "name": "brand.products.croppalm.name", "tagline": "brand.products.croppalm.tagline" }
+    },
+    {
+      "productId": "farmmantle",
+      "publicName": "FarmMantle",
+      "workingStatus": "provisional",
+      "function": "Agricultural ERP for cooperatives, commercial farms, processors, exporters and agricultural enterprises",
+      "implementationStatus": "implemented",
+      "description": "Enterprise resource planning: organization and cooperative management, member registry, commodity intake and weighing, inventory, contracts, approvals, lot tracking, treasury, reconciliation and reporting.",
+      "tagline": { "en": "The operating layer for agricultural enterprise.", "sw": "Msingi wa uendeshaji wa biashara za kilimo." },
+      "legacyNames": ["Ushirika", "Kilimo Enterprise", "KILIMO ENTERPRISE"],
+      "codeSurface": {
+        "modules": ["app/enterprise/", "app/wallet-admin/", "lib/enterprise/", "components/enterprise/", "store/useEnterpriseStore.ts", "store/useWalletAdminStore.ts"],
+        "websiteRoutes": ["website/app/ushirika"],
+        "languageNote": "'ushirika' is also the Swahili word for 'cooperative' — most lowercase Swahili-string occurrences are generic language, not the ERP brand. Distinct brand usage is the product name only."
+      },
+      "identifiers": {
+        "persistKey": { "value": "kilimo-enterprise-storage", "rename": false, "class": "stable-app-id" }
+      },
+      "localizationKeys": { "name": "brand.products.farmmantle.name", "tagline": "brand.products.farmmantle.tagline" }
+    },
+    {
+      "productId": "cropstation",
+      "publicName": "CropStation",
+      "workingStatus": "provisional",
+      "function": "Agricultural desktop workstation",
+      "implementationStatus": "not_implemented",
+      "description": "Planned desktop workstation for high-throughput cooperative and enterprise operations. No Electron/Tauri/native desktop codebase exists in this repository as of the Phase 0 audit.",
+      "legacyNames": ["Desktop application"],
+      "codeSurface": {
+        "modules": [],
+        "gap": "No desktop framework present. Requires a separate implementation epic: target architecture, offline operation model, equipment integration (weigh scales, printers, sensors), and reusable FarmMantle web components. Do not introduce an unapproved desktop framework."
+      },
+      "identifiers": {},
+      "localizationKeys": { "name": "brand.products.cropstation.name" }
+    },
+    {
+      "productId": "agronudge",
+      "publicName": "AgroNudge",
+      "workingStatus": "provisional",
+      "function": "Agricultural AI infrastructure",
+      "implementationStatus": "implemented",
+      "description": "AI assistant, agricultural RAG over the pgvector knowledge base, voice agronomy, crop diagnosis, recommendations, agent orchestration, model configuration and evaluation.",
+      "legacyNames": ["Sankofa AI", "Sankofa"],
+      "codeSurface": {
+        "modules": ["lib/ai/", "lib/agri-ai.ts", "lib/ai.ts", "lib/ai-demo.ts", "lib/knowledge/", "app/ai-admin.tsx", "components/voice/", "store/useKilimoStore.ts (sankofaHistory/SankofaMessage)", "supabase/functions/rag-chat", "supabase/functions/openai-proxy"],
+        "constraints": "Do NOT rename underlying provider models, env vars (OPENAI_API_KEY, GEMINI_API_KEY), edge-function names, or the on-device orchestrator's external identifiers. Internal type/state names (SankofaMessage, sankofaHistory) may be aliased, but the persisted store shape must stay compatible."
+      },
+      "identifiers": {
+        "edgeFunctions": { "values": ["rag-chat", "openai-proxy", "process-notifications"], "rename": false, "class": "infrastructure-id" },
+        "persistedShape": { "value": "sankofaHistory inside kilimo-ai-store", "rename": false, "class": "stable-app-id" }
+      },
+      "localizationKeys": { "name": "brand.products.agronudge.name" }
+    },
+    {
+      "productId": "furrowsignal",
+      "publicName": "FurrowSignal",
+      "workingStatus": "provisional",
+      "function": "Equipment and IoT infrastructure",
+      "implementationStatus": "partially_implemented",
+      "description": "Hardware-independent IoT ingestion, LoRaWAN telemetry, sensor rollups and irrigation pilot support.",
+      "legacyNames": ["IoT systems"],
+      "codeSurface": {
+        "modules": ["lib/iot/", "lib/hardware/", "components/iot/", "lib/irrigation-pilot/", "app/irrigation-pilot.tsx", "supabase/functions/iot-ingest", "supabase/migrations/20261206000000_iot_ingest.sql"],
+        "constraints": "iot-ingest edge function and iot_* tables are infrastructure identifiers — do not rename."
+      },
+      "identifiers": {},
+      "localizationKeys": { "name": "brand.products.furrowsignal.name" }
+    },
+    {
+      "productId": "lotspoke",
+      "publicName": "LotSpoke",
+      "workingStatus": "provisional",
+      "function": "Supply chain traceability",
+      "implementationStatus": "partially_implemented",
+      "description": "EUDR export-lot traceability, lot tracking, waybill verification and chain-of-custody records.",
+      "legacyNames": ["Traceability systems"],
+      "codeSurface": {
+        "modules": ["lib/enterprise/lotSync.ts", "app/enterprise/lots.tsx", "components/waybill/", "supabase/migrations/20261123000000_eudr_lots.sql"]
+      },
+      "identifiers": {},
+      "localizationKeys": { "name": "brand.products.lotspoke.name" }
+    },
+    {
+      "productId": "plotbadge",
+      "publicName": "PlotBadge",
+      "workingStatus": "provisional",
+      "function": "Agricultural identity and verification",
+      "implementationStatus": "implemented",
+      "description": "Agro-ID identity minting, public attestation endpoint, verification requests (personal/business KYC review) and the Agro Ledger financial passport.",
+      "legacyNames": ["Agro-ID", "AgroID", "Agro ID"],
+      "codeSurface": {
+        "modules": ["app/agroid/", "lib/agroid/", "components/agroid/", "lib/credit/", "supabase/functions/mint-agro-id", "supabase/functions/verify-agro-id", "supabase/migrations (agro_ledger*, agro_profiles, verification_requests)"],
+        "constraints": "verify-agro-id is a deliberately PUBLIC endpoint (verify_jwt=false, non-PII aggregates) — do not rename or re-gate. agro_id columns, agro_ledger/agro_profiles/verification_requests tables and the mint-agro-id/verify-agro-id function names are database/infrastructure identifiers — do not rename."
+      },
+      "identifiers": {
+        "dbTables": { "values": ["agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests"], "rename": false, "class": "database-id" },
+        "edgeFunctions": { "values": ["mint-agro-id", "verify-agro-id", "submit-verification"], "rename": false, "class": "infrastructure-id" }
+      },
+      "localizationKeys": { "name": "brand.products.plotbadge.name" }
+    },
+    {
+      "productId": "cropstall",
+      "publicName": "CropStall",
+      "workingStatus": "provisional",
+      "function": "Agricultural marketplace",
+      "implementationStatus": "implemented",
+      "description": "Produce marketplace: listings, offers, fulfillment, escrow settlement and mobile-money payout flows.",
+      "legacyNames": ["Soko"],
+      "codeSurface": {
+        "modules": ["app/soko/", "lib/soko/", "lib/marketplace/", "lib/escrow/", "components/escrow/", "store/useSokoStore.ts", "supabase/migrations/20261122000100_soko_marketplace.sql"],
+        "languageNote": "'soko' is also the Swahili word for 'market' — generic Swahili-string occurrences are language, not the product brand."
+      },
+      "identifiers": {
+        "dbTables": { "values": ["soko_listings", "soko_offers", "soko_fulfillments"], "rename": false, "class": "database-id" },
+        "persistKey": { "value": "kilimo-soko-store", "rename": false, "class": "stable-app-id" },
+        "storageKeyPrefix": { "value": "soko-", "rename": false, "class": "stable-app-id" }
+      },
+      "localizationKeys": { "name": "brand.products.cropstall.name" }
+    },
+    {
+      "productId": "furrowmap",
+      "publicName": "FurrowMap",
+      "workingStatus": "provisional",
+      "function": "Geospatial intelligence",
+      "implementationStatus": "partially_implemented",
+      "description": "Field mapping, geospatial field records and Copernicus-derived statistics for agricultural monitoring.",
+      "legacyNames": ["Geospatial systems"],
+      "codeSurface": {
+        "modules": ["app/field/", "components (react-native-maps usage)", "supabase/functions/copernicus-statistics", "lib/farmtwin/"]
+      },
+      "identifiers": {},
+      "localizationKeys": { "name": "brand.products.furrowmap.name" }
+    },
+    {
+      "productId": "teravyn-labs",
+      "publicName": "Teravyn Labs",
+      "workingStatus": "provisional",
+      "function": "Applied research and development",
+      "implementationStatus": "planned",
+      "description": "Research initiative: experiments, simulations and evaluation infrastructure. Present in-repo as research/simulation assets, not a shipped product surface.",
+      "legacyNames": ["Research initiative"],
+      "codeSurface": { "modules": ["simulations/", "docs/experiments/", "docs/presentations/"] },
+      "identifiers": {},
+      "localizationKeys": { "name": "brand.products.teravyn_labs.name" }
+    }
+  ],
+  "namingLayers": {
+    "_description": "Five distinct identifier classes. Renaming a public product name does NOT imply renaming any other layer. Each layer lists its current values and rename policy.",
+    "publicProductNames": { "policy": "rename-on-approval", "source": "this registry (products[].publicName)" },
+    "internalDomainIdentifiers": { "policy": "rename-when-safe", "examples": ["useKilimoStore (symbol — safe to alias/rename in source)", "lib/soko, lib/agroid paths"] },
+    "stableApplicationIdentifiers": {
+      "policy": "do-not-rename",
+      "values": ["com.jaymafie.kilimoai", "kilimoai (scheme)", "kilimo-ai (slug)", "kilimo-ai-store and all kilimo-* persist keys", "kilimo_session_token", "kilimo_phone", "kilimo_email", "soko- storage prefix"]
+    },
+    "databaseIdentifiers": {
+      "policy": "do-not-rename",
+      "values": ["soko_listings", "soko_offers", "soko_fulfillments", "agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests", "agro_id column", "agro_id_verified", "soko_* indexes", "knowledge_base", "market_listings", "user_notifications"]
+    },
+    "infrastructureIdentifiers": {
+      "policy": "do-not-rename",
+      "values": ["supabase project ref vwestumjbrpwlbsewupz", "eas projectId 1ee34dcc-aa20-4f85-988c-466261953362", "eas owner jaymafie", "edge function names (mint-agro-id, verify-agro-id, submit-verification, rag-chat, openai-proxy, iot-ingest, process-notifications, sms-send, pawapay-webhook, mobile-money-payout, beta-admin, redeem-invite, delete-account, copernicus-statistics, knowledge-submit, knowledge-apply)", "PawaPay webhook secret path", "CRON_SECRET", "OPENAI_API_KEY/GEMINI_API_KEY env names", "github repo name creova-gif/kilimo-ai", "SITE_BASE_PATH=/kilimo-ai"]
+    }
+  },
+  "environmentBranding": {
+    "development": { "labelSuffix": " (Dev)", "banner": false },
+    "staging": { "labelSuffix": " (Staging)", "banner": true },
+    "production": { "labelSuffix": "", "banner": false }
+  },
+  "locales": {
+    "supported": ["en", "sw"],
+    "planned": ["en", "sw", "fr", "es"],
+    "note": "Localization is currently inline bilingual string literals (no i18n framework). Registry localizationKeys are the target key namespace for a future dictionary."
+  }
+}

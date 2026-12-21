@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Package, Wallet, Bot, WifiOff, IdCard, Banknote } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 
 export const metadata: Metadata = {
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
 };
 
 const features = [
-  { icon: '📦', title: 'Delivery recording', body: 'Log coffee, tea, or dairy deliveries at the collection point — weight, grade, and price captured on the spot.' },
-  { icon: '📊', title: 'Agro Ledger', body: 'Every shilling in and out, per farmer. Export your own records anytime — your data is yours.' },
-  { icon: '🤖', title: 'Sankofa AI', body: 'Ask agronomy questions in Swahili or English. Answers come from a curated knowledge base with sources shown.' },
-  { icon: '📵', title: 'True offline mode', body: 'No signal? Keep working. Everything queues on-device and syncs when you reconnect — conflicts resolved honestly.' },
-  { icon: '🪪', title: 'Agro ID', body: 'A farmer identity built on delivery history — distinct from KYC, designed to unlock credit and inputs over time.' },
-  { icon: '💰', title: 'M-Pesa settlements', body: 'Payments arrive via mobile money with a receipt trail you can reconcile against your ledger.' },
+  { icon: Package, title: 'Delivery recording', body: 'Log coffee, tea, or dairy deliveries at the collection point — weight, grade, and price captured on the spot.' },
+  { icon: Wallet, title: 'Agro Ledger', body: 'Every shilling in and out, per farmer. Export your own records anytime — your data is yours.' },
+  { icon: Bot, title: 'Sankofa AI', body: 'Ask agronomy questions in Swahili or English. Answers come from a curated knowledge base with sources shown.' },
+  { icon: WifiOff, title: 'True offline mode', body: 'No signal? Keep working. Everything queues on-device and syncs when you reconnect — conflicts resolved honestly.' },
+  { icon: IdCard, title: 'Agro ID', body: 'A farmer identity built on delivery history — distinct from KYC, designed to unlock credit and inputs over time.' },
+  { icon: Banknote, title: 'M-Pesa settlements', body: 'Payments arrive via mobile money with a receipt trail you can reconcile against your ledger.' },
 ];
 
 export default function MkulimaPage() {
@@ -45,15 +46,18 @@ export default function MkulimaPage() {
             <p>Designed for feature phones upgraded to smartphones, patchy signal, and real prices.</p>
           </Reveal>
           <div className="grid-3">
-            {features.map((f) => (
-              <Reveal key={f.title}>
-                <div className="card">
-                  <div className="card-icon">{f.icon}</div>
-                  <h3>{f.title}</h3>
-                  <p>{f.body}</p>
-                </div>
-              </Reveal>
-            ))}
+            {features.map((f) => {
+              const Icon = f.icon;
+              return (
+                <Reveal key={f.title}>
+                  <div className="card">
+                    <div className="card-icon"><Icon size={22} strokeWidth={1.75} /></div>
+                    <h3>{f.title}</h3>
+                    <p>{f.body}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>

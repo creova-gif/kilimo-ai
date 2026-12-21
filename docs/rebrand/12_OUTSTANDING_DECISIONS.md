@@ -1,0 +1,63 @@
+# 12 — Outstanding Decisions & Approvals Needed
+
+Decisions the founder must make before later phases proceed. Nothing on this
+list has been executed.
+
+## 1. Naming (blocks Phase 2 user-facing renames)
+
+- [ ] **Approve or replace the full working-name set** in
+  `config/branding/brand-registry.json`. Flip `meta.approval.namingRegistryApproved`
+  to `true` only after sign-off.
+- [ ] **"Teravyn" conflict resolution** — flagged potential conflict with an
+  existing agricultural technology business. Options: clear it legally, pick an
+  alternate corporate name, or keep as confidential codename until cleared.
+- [ ] Trademark search for all 10 product names (none done).
+
+## 2. Scope / sequencing
+
+- [ ] Confirm rebrand PRs target `dev` (feature/* → dev → staging → main).
+- [ ] Confirm `feat/global-brand-migration` may be based on
+  `feat/marketing-site` (it carries the current website + brand tokens) — else
+  rebase onto `dev` and let website work follow the marketing merge.
+- [ ] Coordinate with draft PR #82 (Figma → production reconciliation) — it
+  touches app surfaces; decide ordering to avoid conflicts.
+- [ ] Disposition of 21 open PRs (Dependabot sweep + #148/#153 dep fixes).
+
+## 3. Infrastructure identity (explicitly NOT being renamed now)
+
+- [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
+  `kilimo-ai` slug, repo name `creova-gif/kilimo-ai`, `SITE_BASE_PATH`.
+  Each is a separate approved change with store-listing/account impact.
+- [ ] Domains: `teravyn.example.com` and all `support@`/`https://` URLs in the
+  registry are **placeholders** — real domain registration TBD.
+- [ ] EAS owner `jaymafie` — move to an org account? (separate decision)
+
+## 4. CI / verification
+
+- [ ] **Self-hosted runner `kilimo-docker-runner` is OFFLINE.** Recent Validate
+  jobs failed in ~8–10s (queue/checkout failure). Either restore the runner or
+  approve local-only verification for this effort; green CI is not currently
+  achievable. Prior `main` CI failure appears runner-related too.
+
+## 5. Product architecture decisions deferred
+
+- [ ] **CropStation** — no desktop app exists. Approve a separate
+  implementation epic (architecture, offline model, equipment integration,
+  framework choice) before any desktop branding is claimed.
+- [ ] Localization architecture — no i18n framework today; approve introducing
+  a dictionary (registry `localizationKeys` namespace is the target shape).
+- [ ] Market/country scope — global config (currencies, time zones, mobile
+  money, regulations) needs a design pass; nothing fabricated in this phase.
+
+## 6. Data & legal
+
+- [ ] Migration approach (if any) for persisted `kilimo-*` storage keys —
+  default is **keep forever + alias**, per backward-compat rules.
+- [ ] Historical receipts/records keep original identity — confirm no
+  retroactive rebranding of stored artifacts (policy already assumed).
+
+## Approvals explicitly deferred by the brief
+
+No PR merges, no force-push, no repo rename, no production deploy, no
+store/infrastructure identifier changes — all require explicit founder approval
+at Phase 7/8.

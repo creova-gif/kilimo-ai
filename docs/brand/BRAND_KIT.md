@@ -255,6 +255,15 @@ All components consume `docs/brand/kilimo-tokens.json` — single source for web
 
 Canonical file: [`docs/brand/kilimo-tokens.json`](./kilimo-tokens.json). Mobile consumes via `constants/Theme.ts` (migration path noted inside); web consumes via CSS variables generated from the same JSON.
 
+### Two palettes, one brand
+
+The JSON carries two related palettes:
+
+- **`color.brand` / `neutral` / `semantic` / `sync` / `ai`** — the app palette (cool neutrals, `#2E6F40` primary). Consumed by `constants/colors.ts` and the RN app.
+- **`color.surface`** — the light marketing/editorial palette from the Paper brand kit (warm paper `#FAF9F4`, ink `#1A1C18`, forest `#1B4332`, moss `#2D6A4F`, ochre `#D9A441`). Consumed by `website/app/globals.css` and all Paper kit pages (02–11).
+
+The Paper file (`01M7WK7WPJ9557Q2NYB3XXEJBZ`) is the visual source of truth for the surface palette; this JSON is the machine-readable mirror. When they disagree, update the JSON to match Paper — never invent a third value.
+
 ### Migration notes
 
 1. `Theme.ts` already matches ~80% of this palette — changes are additive (accent colors, semantic text shades, demo token).
