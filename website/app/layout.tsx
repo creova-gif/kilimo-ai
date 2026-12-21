@@ -18,11 +18,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Teravyn Systems — The operating system for agriculture',
-    template: '%s — Teravyn Systems',
+    default: 'Teravy Labs — The operating system for agriculture',
+    template: '%s — Teravy Labs',
   },
   description:
-    'Teravyn Systems records the harvest, verifies the lot, and settles the payment — offline-first field tools, EUDR-ready traceability, and transparent mobile-money settlements for East African farmers and cooperatives.',
+    'Teravy Labs records the harvest, verifies the lot, and settles the payment — offline-first field tools, EUDR-ready traceability, and transparent mobile-money settlements for East African farmers and cooperatives.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

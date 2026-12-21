@@ -25,7 +25,7 @@ The rebrand modified display strings only. Every security control is intact:
 ## Legal entity references
 
 `app/terms.tsx`, `app/privacy.tsx`, `app/legal/*` now name the corporate
-entity **Teravyn Systems Ltd.** Contact emails remain `legal@kilimo.ai` /
+entity **Teravy Labs Ltd.** Contact emails remain `legal@kilimo.ai` /
 `privacy@kilimo.ai` — placeholder domains pending founder decision (doc 12).
 The legal text body otherwise unchanged — jurisdiction, arbitration
 (Tanzania Institute of Arbitrators), and data-policy clauses untouched.
@@ -39,7 +39,7 @@ The legal text body otherwise unchanged — jurisdiction, arbitration
 
 ## Trademark risk
 
-All names are `provisional`; "Teravyn" has a known potential conflict. No
+All names are `provisional`; "Teravy" has a known potential conflict. No
 name is asserted as legally cleared in any user-facing or store-facing
 surface — the legal pages use the working entity name pending the founder's
 final naming registry.

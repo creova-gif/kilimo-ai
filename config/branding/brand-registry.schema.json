@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://teravyn.example.com/schemas/brand-registry.schema.json",
-  "title": "Teravyn Systems Brand Registry",
+  "$id": "https://teravylabs.example.com/schemas/brand-registry.schema.json",
+  "title": "Teravy Labs Brand Registry",
   "description": "Machine-readable corporate + multi-product identity registry. All names are provisional working identities until meta.approval.namingRegistryApproved is true.",
   "type": "object",
   "required": ["meta", "corporate", "products", "namingLayers"],

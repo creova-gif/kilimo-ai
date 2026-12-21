@@ -1,6 +1,6 @@
-# Teravyn Systems Website
+# Teravy Labs Website
 
-Public marketing site for Teravyn Systems — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json` (file name retained during the rebrand; see `config/branding/brand-registry.json`).
+Public marketing site for Teravy Labs — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json` (file name retained during the rebrand; see `config/branding/brand-registry.json`).
 
 ## Pages
 

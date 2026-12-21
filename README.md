@@ -1,6 +1,6 @@
-# Teravyn Systems
+# Teravy Labs
 
-> **Rebrand in progress:** Kilimo AI is becoming Teravyn Systems. Working product identities — CropPalm (farmer app), FarmMantle (cooperative ERP), AgroNudge (agricultural AI), PlotBadge (farmer identity), CropStall (marketplace) — are provisional pending trademark clearance. Source of truth: [`config/branding/brand-registry.json`](config/branding/brand-registry.json) · Migration record: [`docs/rebrand/`](docs/rebrand/). Internal identifiers (`useKilimoStore`, `control-kilimo`, `KilimoSupplyEscrow.tla`, this repo's slug) intentionally retain their names.
+> **Rebrand in progress:** Kilimo AI is becoming Teravy Labs. Working product identities — CropPalm (farmer app), FarmMantle (cooperative ERP), AgroNudge (agricultural AI), PlotBadge (farmer identity), CropStall (marketplace) — are provisional pending trademark clearance. Source of truth: [`config/branding/brand-registry.json`](config/branding/brand-registry.json) · Migration record: [`docs/rebrand/`](docs/rebrand/). Internal identifiers (`useKilimoStore`, `control-kilimo`, `KilimoSupplyEscrow.tla`, this repo's slug) intentionally retain their names.
 
 **An AI-native, offline-first agricultural operating system and cooperative ERP for East Africa (Tanzania & Kenya) — combining smallholder field management, verified input procurement, parametric drought insurance, EUDR-compliant commodity escrow, and Swahili voice/RAG agronomy in one universal application.**
 
@@ -10,7 +10,7 @@
 ![Platform](https://img.shields.io/badge/platform-Expo_%2F_React_Native_%2F_Web-0a3d18)
 ![License](https://img.shields.io/badge/license-proprietary-red)
 
-![Teravyn Systems onboarding](docs/screenshots/dashboard.png)
+![Teravy Labs onboarding](docs/screenshots/dashboard.png)
 
 ---
 
@@ -27,7 +27,7 @@ Smallholder farmers and primary agricultural cooperatives in East Africa (starti
 
 ## 2. Solution Overview
 
-Teravyn Systems unifies two tightly integrated surfaces backed by a shared PostgreSQL + Row-Level Security (RLS) data plane:
+Teravy Labs unifies two tightly integrated surfaces backed by a shared PostgreSQL + Row-Level Security (RLS) data plane:
 
 - **Product 1 — CropPalm: Smallholder Farmer Mobile App (`app/(tabs)/`, `app/input-supply.tsx`, `app/insurance.tsx`):** Offline-first field tracking, bilingual (`sw`/`en`) AgroNudge AI/RAG agronomy assistant, PlotBadge financial attestation, WhatsApp Purchase Order dispatch with 6-digit depot OTP verification, and CHIRPS satellite-triggered parametric crop insurance.
 - **Product 2 — FarmMantle: Enterprise Cooperative ERP & Export Portal (`app/enterprise/`):** Sub-8-second Bluetooth/RS-232 wet-mill cherry intake, multi-terminal conflict resolution, double-entry cooperative accounting (`lib/ledger/`), Cooperative Bulk Fertilizer Tenders with 90-minute SLA auto-cascade, Copernicus Sentinel-2 EUDR deforestation radar audits, TRACES-NT XML due-diligence packaging, and non-custodial USD/mobile-money escrow settlement.
@@ -162,7 +162,7 @@ npm run web        # Launch web/tablet interface directly
 
 ## 9. Testing & End-to-End Verification
 
-Teravyn Systems enforces a multi-layer verification pipeline in CI ([`.github/workflows/ci-validate.yml`](./.github/workflows/ci-validate.yml)):
+Teravy Labs enforces a multi-layer verification pipeline in CI ([`.github/workflows/ci-validate.yml`](./.github/workflows/ci-validate.yml)):
 
 ```bash
 # 1. Static analysis & type checking (0 errors required)

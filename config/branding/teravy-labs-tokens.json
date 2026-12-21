@@ -1,8 +1,8 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "brand": "Teravyn",
+  "brand": "Teravy",
   "version": "0.1.0",
-  "status": "provisional — mirrors Paper file 'Teravyn — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY); not yet wired into constants/colors.ts",
+  "status": "provisional — mirrors Paper file 'Teravy — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY); not yet wired into constants/colors.ts",
   "predecessor": "docs/brand/kilimo-tokens.json v1.1.0 — see docs/rebrand/13_PAPER_DESIGN_SYSTEM.md for the reconciliation map",
   "color": {
     "neutral": {

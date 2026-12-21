@@ -4,7 +4,7 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'About & Trust',
   description:
-    'Why Teravyn Systems exists, how we handle data, and the honesty policies that govern every feature.',
+    'Why Teravy Labs exists, how we handle data, and the honesty policies that govern every feature.',
 };
 
 const values = [
@@ -22,7 +22,7 @@ export default function AboutPage() {
             <span className="eyebrow">About &amp; Trust</span>
             <h1>Technology that respects the people using it</h1>
             <p>
-              Teravyn Systems started with a simple observation: farmers in East Africa
+              Teravy Labs started with a simple observation: farmers in East Africa
               feed the world, but the software built for them was designed for
               someone else.
             </p>

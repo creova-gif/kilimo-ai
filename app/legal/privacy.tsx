@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
           <Text style={[styles.heading, { color: colors.text }]}>5. Contact Us</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
             For data privacy inquiries or to exercise your rights under the PDPA, contact our Data
-            Protection Officer at privacy@teravyn.example.com or via the Help Center in the app.
+            Protection Officer at privacy@teravylabs.example.com or via the Help Center in the app.
           </Text>
         </GlassCard>
       </ScrollView>

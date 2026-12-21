@@ -5,7 +5,7 @@
 ## Corporate structure
 
 ```
-Teravyn Systems  (parent company — legal entity: "Teravyn Systems Ltd.")
+Teravy Labs  (parent company — legal entity: "Teravy Labs Ltd.")
 ├── CropPalm        — Farmer mobile application      (ex Kilimo / Mkulima)
 ├── FarmMantle      — Agricultural ERP               (ex Ushirika)
 ├── CropStation     — Desktop workstation            (NOT IMPLEMENTED — gap)
@@ -15,7 +15,7 @@ Teravyn Systems  (parent company — legal entity: "Teravyn Systems Ltd.")
 ├── PlotBadge       — Agricultural identity          (ex Agro-ID / AgroID)
 ├── CropStall       — Agricultural marketplace       (ex Soko)
 ├── FurrowMap       — Geospatial intelligence
-└── Teravyn Labs    — Applied research & development
+└── Teravy Labs    — Applied research & development
 ```
 
 Machine-readable source of truth: `config/branding/brand-registry.json` +
@@ -44,13 +44,13 @@ Per the repo's anti-fabrication standard, the registry records real status:
 - **Partially implemented / in-module:** FurrowSignal, LotSpoke, FurrowMap —
   exist as modules inside the single app, not standalone products.
 - **Not implemented:** CropStation (no desktop codebase exists — see
-  `03_REBRANDING_MIGRATION_PLAN.md` § CropStation gap) and Teravyn Labs
+  `03_REBRANDING_MIGRATION_PLAN.md` § CropStation gap) and Teravy Labs
   (initiative, not software).
 
 ## Corporate name usage
 
-- `Teravyn Systems` — trading name in UI/marketing.
-- `Teravyn Systems Ltd.` — legal entity form in terms, privacy, and legal
+- `Teravy Labs` — trading name in UI/marketing.
+- `Teravy Labs Ltd.` — legal entity form in terms, privacy, and legal
   notices (`app/terms.tsx`, `app/privacy.tsx`, `app/legal/*`).
 - Contact emails remain `legal@kilimo.ai` / `privacy@kilimo.ai` — placeholder
   domains pending founder decision (recorded in registry + doc 12).
@@ -58,5 +58,5 @@ Per the repo's anti-fabrication standard, the registry records real status:
 ## Naming governance
 
 All user-facing names carry `namingStatus: provisional` in the registry.
-"Teravyn" itself has a known potential trademark conflict — the registry is
+"Teravy" itself has a known potential trademark conflict — the registry is
 the single point where a final-name substitution would be applied.

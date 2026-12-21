@@ -17,7 +17,7 @@ export default function SiteNav() {
       <div className="wrap nav-inner">
         <Link href="/" className="brand">
           <span className="brand-mark">T</span>
-          Teravyn Systems
+          Teravy Labs
         </Link>
         <div className="nav-links">
           {links.map((l) => (

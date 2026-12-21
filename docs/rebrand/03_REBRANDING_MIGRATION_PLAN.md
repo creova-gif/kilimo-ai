@@ -21,7 +21,7 @@
 
 | Legacy | New | Where applied |
 |--------|-----|---------------|
-| Kilimo AI / KILIMO AI | CropPalm (app) / Teravyn Systems Ltd. (legal) | `app/**`, `components/**`, `app.json` name, permission copy |
+| Kilimo AI / KILIMO AI | CropPalm (app) / Teravy Labs Ltd. (legal) | `app/**`, `components/**`, `app.json` name, permission copy |
 | Mkulima (product) | CropPalm | `app/(tabs)`, website `/mkulima`→`/croppalm` |
 | Ushirika (product) | FarmMantle | `app/(tabs)/index.tsx` ERP surfaces, website `/ushirika`→`/farmmantle` |
 | Sankofa AI | AgroNudge | `app/*`, `supabase/functions/openai-proxy`, `rag-chat` prompts |

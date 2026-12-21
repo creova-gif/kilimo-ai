@@ -8,22 +8,22 @@
   "aliases": [
     {
       "legacy": "Kilimo AI",
-      "resolvesTo": "Teravyn Systems",
+      "resolvesTo": "Teravy Labs",
       "kind": "corporate",
       "contexts": ["marketing", "corporate copy", "company attribution"],
-      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'CropPalm'. In corporate/company context it resolves to 'Teravyn Systems'.",
+      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'CropPalm'. In corporate/company context it resolves to 'Teravy Labs'.",
       "alsoAmbiguousWith": "croppalm"
     },
     {
       "legacy": "KilimoAI",
-      "resolvesTo": "Teravyn Systems",
+      "resolvesTo": "Teravy Labs",
       "kind": "corporate",
       "contexts": ["identifier-form mentions", "legacy docs"],
       "alsoAmbiguousWith": "croppalm"
     },
     {
       "legacy": "kilimo-ai",
-      "resolvesTo": "Teravyn Systems",
+      "resolvesTo": "Teravy Labs",
       "kind": "corporate",
       "contexts": ["repo name", "slug", "URLs"],
       "rename": false,
@@ -111,7 +111,7 @@
     },
     {
       "legacy": "Research initiative",
-      "resolvesTo": "teravyn-labs",
+      "resolvesTo": "teravy-labs",
       "kind": "product",
       "contexts": ["simulations", "experiments"]
     }

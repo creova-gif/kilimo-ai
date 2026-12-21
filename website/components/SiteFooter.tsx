@@ -8,7 +8,7 @@ export default function SiteFooter() {
           <div>
             <Link href="/" className="brand">
               <span className="brand-mark">T</span>
-              Teravyn Systems
+              Teravy Labs
             </Link>
             <p>
               The operating system for agriculture — records, verification,
@@ -36,7 +36,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Teravyn Systems. Built for East African farms.</span>
+          <span>© {new Date().getFullYear()} Teravy Labs. Built for East African farms.</span>
           <span>Demo surfaces are always labelled.</span>
         </div>
       </div>

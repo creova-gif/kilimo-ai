@@ -8,9 +8,15 @@ list has been executed.
 - [ ] **Approve or replace the full working-name set** in
   `config/branding/brand-registry.json`. Flip `meta.approval.namingRegistryApproved`
   to `true` only after sign-off.
-- [ ] **"Teravyn" conflict resolution** — flagged potential conflict with an
+- [ ] **"Teravy" conflict resolution** — flagged potential conflict with an
   existing agricultural technology business. Options: clear it legally, pick an
   alternate corporate name, or keep as confidential codename until cleared.
+  **Founder update:** corporate working name is now **Teravy Labs** (was
+  "Teravyn Systems"). The research-initiative slot `teravy-labs` now shares the
+  corporate name — decide whether the research arm needs a distinct identity.
+- [ ] **No corporate domain registered yet.** All registry emails/URLs use
+  `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
+  addresses in the app use the same placeholder domain.
 - [ ] Trademark search for all 10 product names (none done).
 
 ## 2. Scope / sequencing
@@ -28,7 +34,7 @@ list has been executed.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
   `kilimo-ai` slug, repo name `creova-gif/kilimo-ai`, `SITE_BASE_PATH`.
   Each is a separate approved change with store-listing/account impact.
-- [ ] Domains: `teravyn.example.com` and all `support@`/`https://` URLs in the
+- [ ] Domains: `teravylabs.example.com` and all `support@`/`https://` URLs in the
   registry are **placeholders** — real domain registration TBD.
 - [ ] EAS owner `jaymafie` — move to an org account? (separate decision)
 

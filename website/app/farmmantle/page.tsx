@@ -6,7 +6,7 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'FarmMantle — Cooperative ERP',
   description:
-    'The Teravyn Systems cooperative ERP: members, deliveries, payroll, EUDR lot traceability, and approval-gated mobile-money payouts.',
+    'The Teravy Labs cooperative ERP: members, deliveries, payroll, EUDR lot traceability, and approval-gated mobile-money payouts.',
 };
 
 const capabilities = [

@@ -62,7 +62,7 @@ export default function HomePage() {
               The operating system <em>for agriculture.</em>
             </h1>
             <p className="lede">
-              Teravyn Systems records the harvest, verifies the lot, and settles the
+              Teravy Labs records the harvest, verifies the lot, and settles the
               payment — one platform from farm gate to export container.
             </p>
             <div className="hero-actions">

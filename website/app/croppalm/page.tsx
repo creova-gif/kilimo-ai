@@ -6,7 +6,7 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'CropPalm — Farmer App',
   description:
-    'The Teravyn Systems farmer app: deliveries, prices, AI agronomy advice, and AgroNudge inputs — offline-first with M-Pesa settlements.',
+    'The Teravy Labs farmer app: deliveries, prices, AI agronomy advice, and AgroNudge inputs — offline-first with M-Pesa settlements.',
 };
 
 const features = [
