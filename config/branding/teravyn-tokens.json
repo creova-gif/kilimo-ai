@@ -1,0 +1,65 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": "Teravyn",
+  "version": "0.1.0",
+  "status": "provisional — mirrors Paper file 'Teravyn — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY); not yet wired into constants/colors.ts",
+  "predecessor": "docs/brand/kilimo-tokens.json v1.1.0 — see docs/rebrand/13_PAPER_DESIGN_SYSTEM.md for the reconciliation map",
+  "color": {
+    "neutral": {
+      "ivory":     { "value": "#FCFBF8", "usage": "Raised cards on bone" },
+      "bone":      { "value": "#F5F3EE", "usage": "Default page ground (was surface.paper #FAF9F4)" },
+      "limestone": { "value": "#EBE8DF", "usage": "Inset/sunken surfaces (was surface.well)" },
+      "sand":      { "value": "#DCD8CB", "usage": "Hairline borders/dividers (was surface.rule)" },
+      "flint":     { "value": "#5A6156", "usage": "Secondary text (was surface.muted)" },
+      "humus":     { "value": "#23261E", "usage": "Secondary-emphasis text" },
+      "ink":       { "value": "#171A13", "usage": "Primary text on light (was surface.ink)" }
+    },
+    "verdant": {
+      "100":   { "value": "#D9E8D6" },
+      "tint":  { "value": "#E3EDDE", "usage": "Success/verified-tinted fills" },
+      "300":   { "value": "#7DB583", "usage": "Mid accent — large text only on bone (fails AA small)" },
+      "500":   { "value": "#2E6B3C", "usage": "Primary actions (migrated from legacy #2E6F40)" },
+      "600":   { "value": "#275A34", "usage": "Hover/pressed" },
+      "700":   { "value": "#1E4529", "usage": "Deep accent" },
+      "900":   { "value": "#0D2417", "usage": "Bedrock — dark sections, ERP sidebar, hero cards" }
+    },
+    "harvest": {
+      "DEFAULT": { "value": "#D9A441", "usage": "Verified marks, EUDR, targets — never decoration" },
+      "text":    { "value": "#8A6414", "usage": "Harvest-colored text on light (AA)" }
+    },
+    "water": {
+      "DEFAULT": { "value": "#2E8C9E", "usage": "Environmental data, water layers, telemetry" },
+      "text":    { "value": "#1F6875", "usage": "Water-colored text on light (AA)" }
+    },
+    "semantic": {
+      "success":     { "value": "#16A34A", "usage": "Fills/icons, synced state" },
+      "successText": { "value": "#15803D", "usage": "Body-size success text (AA)" },
+      "warning":     { "value": "#D97706", "usage": "Fills/icons, pending states" },
+      "warningText": { "value": "#B45309", "usage": "Body-size warning text (AA); = demo marker" },
+      "error":       { "value": "#B4432F", "usage": "Errors/destructive (was semantic.error #DC2626 — softened to match palette)" },
+      "info":        { "value": "#4A6E8A", "usage": "Informational" },
+      "demo":        { "value": "#B45309", "usage": "REQUIRED marker for sample/simulated data (anti-fabrication)" }
+    },
+    "ai": {
+      "tint": { "value": "#E4EDE4", "usage": "AgroNudge suggestion surfaces — distinct from verified data" }
+    }
+  },
+  "font": {
+    "display": { "value": "Instrument Serif", "usage": "Headlines, stats, wordmark" },
+    "body":    { "value": "Inter", "usage": "Labels, body, buttons" },
+    "mono":    { "value": "IBM Plex Mono", "usage": "Data, telemetry, specs, coordinates" }
+  },
+  "text": {
+    "eyebrow": { "value": "11px" }, "caption": { "value": "12px" },
+    "small":   { "value": "13px" }, "bodySm":  { "value": "14px" },
+    "body":    { "value": "16px" }, "lead":    { "value": "19px" },
+    "h3":      { "value": "24px" }, "h2":      { "value": "32px" },
+    "display": { "value": "44px" }, "hero":    { "value": "64px" }
+  },
+  "weight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700, "black": 800 },
+  "tracking": { "display": "-0.01em", "eyebrow": "0.12em" },
+  "space": { "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "24px", "6": "32px", "7": "48px", "8": "64px", "9": "96px" },
+  "radius": { "xs": "6px", "sm": "10px", "md": "16px", "lg": "20px", "full": "999px" },
+  "breakpoint": { "mobile": "390px", "tablet": "768px", "desktop": "1440px" },
+  "container": { "content": "1312px" }
+}
