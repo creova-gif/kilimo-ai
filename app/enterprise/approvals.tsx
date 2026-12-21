@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Unified Approvals Inbox
+ * CropPalm — Unified Approvals Inbox
  *
  * The "Needs you" queue from the ERP IA: one role-filtered list of every
  * pending co-op decision (input advances, payout batches, EUDR lot reviews,

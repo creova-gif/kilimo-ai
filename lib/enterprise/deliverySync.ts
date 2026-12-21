@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — enterprise delivery → Supabase sync.
+ * CropPalm — enterprise delivery → Supabase sync.
  *
  * Writes wet-mill intake deliveries into public.enterprise_deliveries
  * (supabase/migrations/20261023000000_enterprise_cooperative_erp.sql).

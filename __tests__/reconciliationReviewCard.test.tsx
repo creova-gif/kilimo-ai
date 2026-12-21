@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Cooperative Reconciliation UI & Review Screen Unit Test Suite
+ * CropPalm — Cooperative Reconciliation UI & Review Screen Unit Test Suite
  *
  * Verifies:
  *   1. Rendering of KPI metric ribbon (match rate, total telco disbursed, float health status, alerts).

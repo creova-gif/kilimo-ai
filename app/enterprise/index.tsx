@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise SaaS Command Center (Web & Tablet Portal)
+ * CropPalm — Enterprise SaaS Command Center (Web & Tablet Portal)
  *
  * Multidisciplinary B2B Agricultural ERP SaaS for Exporters, Cooperatives,
  * Wet Mill Stations, SACCOs, and Agronomic Field Directors.
@@ -9,7 +9,7 @@
  *   2. Real-Time Factory Floor Telemetry & Tare-Deducted Cherry Intake
  *   3. EUDR Satellite Deforestation Verification & Sourced Lots Portal
  *   4. Treasury Advance Liability & 1-Click M-Pesa B2C Batch Payouts
- *   5. Smallholder Agro-ID Credit Passport Underwriting Engine
+ *   5. Smallholder PlotBadge Credit Passport Underwriting Engine
  *   6. Export Due Diligence Statements (EUDR JSON/XML) & Weighing CSV Audits
  */
 
@@ -132,7 +132,7 @@ const TAB_DEFS: {
   },
   {
     id: 'growers',
-    label: 'Growers & Credit Agro-ID',
+    label: 'Growers & Credit PlotBadge',
     mobileLabel: 'Growers',
     icon: Users,
     roles: ['clerk', 'treasurer', 'admin'],
@@ -419,7 +419,7 @@ export default function EnterpriseSaaSWebScreen() {
       } else {
         await Share.share({
           message: csvData,
-          title: `Kilimo Delivery Audit CSV (${activeOrg.name})`,
+          title: `FarmMantle Delivery Audit CSV (${activeOrg.name})`,
         });
       }
     } catch (err: unknown) {
@@ -1498,7 +1498,7 @@ export default function EnterpriseSaaSWebScreen() {
                       Registered Cooperative Growers
                     </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      Agro-ID verified smallholder farmer registry and credit profiles
+                      PlotBadge verified smallholder farmer registry and credit profiles
                     </Text>
                   </View>
                 </View>
@@ -2290,7 +2290,7 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.modalHeader}>
                 <Award size={28} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  Agro-ID Credit Passport Underwriting
+                  PlotBadge Credit Passport Underwriting
                 </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
@@ -2584,7 +2584,7 @@ export default function EnterpriseSaaSWebScreen() {
                 <TouchableOpacity
                   style={[styles.tenderShareBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
-                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na Kilimo AI Enterprise.`;
+                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na CropPalm Enterprise.`;
                     void Share.share({ message: msg });
                   }}
                 >

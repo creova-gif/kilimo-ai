@@ -1,10 +1,10 @@
 /**
- * Kilimo AI — Input Supplier Integration & WhatsApp PO Dispatcher
+ * CropPalm — Input Supplier Integration & WhatsApp PO Dispatcher
  *
  * Implements Phase 1 verified regional agro-dealer integration using
  * structured purchase orders dispatched via WhatsApp Business API, while
  * maintaining all transaction records, inventory reservations, order statuses,
- * and supplier catalogues within Kilimo AI.
+ * and supplier catalogues within CropPalm.
  *
  * Designed with a pluggable adapter architecture to support future direct
  * enterprise API integrations with major suppliers (YARA, Kenya Seed, Syngenta).
@@ -497,7 +497,7 @@ export class InputSupplierOrchestrator {
         lineTotal,
       });
 
-      // Deduct/reserve inventory in Kilimo AI ledger
+      // Deduct/reserve inventory in CropPalm ledger
       item.inStockQuantity -= reqLine.quantity;
     }
 
@@ -554,8 +554,8 @@ export class InputSupplierOrchestrator {
       languageCode: lang,
       headerText:
         lang === 'sw'
-          ? `Agizo Jipya la Kilimo AI: ${po.poNumber}`
-          : `New Kilimo AI Order: ${po.poNumber}`,
+          ? `Agizo Jipya la CropPalm: ${po.poNumber}`
+          : `New CropPalm Order: ${po.poNumber}`,
       bodyParameters: {
         supplierName: po.supplierName,
         poNumber: po.poNumber,

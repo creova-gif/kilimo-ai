@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Cooperative Ledger & Double-Entry Accounting Test Suite
+ * CropPalm — Cooperative Ledger & Double-Entry Accounting Test Suite
  *
  * Validates Track 2 of Step C:
  *   - Double-entry balancing invariant: rejects unbalanced journal entries
@@ -23,7 +23,7 @@ import {
   AccountCode,
 } from '../store/useLedgerStore';
 
-describe('Kilimo Cooperative Ledger — Double-Entry Accounting Engine', () => {
+describe('FarmMantle Cooperative Ledger — Double-Entry Accounting Engine', () => {
   beforeEach(() => {
     useLedgerStore.getState().resetLedger();
   });

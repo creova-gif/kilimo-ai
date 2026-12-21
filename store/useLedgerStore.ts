@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Cooperative Ledger & Double-Entry Accounting State
+ * CropPalm — Cooperative Ledger & Double-Entry Accounting State
  *
  * Implements Track 2 of Step C:
  *   - Chart of Accounts tailored for East African Agricultural Cooperatives

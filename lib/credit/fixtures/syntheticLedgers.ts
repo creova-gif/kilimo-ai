@@ -1,5 +1,5 @@
 /**
- * KILIMO AI — synthetic credit-score ledgers (CRE-179 legal hold).
+ * CropPalm — synthetic credit-score ledgers (CRE-179 legal hold).
  *
  * Until Legal (Rex) clears it, the credit score may run on synthetic data
  * only. These personas exist so development, tests and the optional in-app
@@ -11,7 +11,7 @@
  *   - id starts with `syn_`
  *   - description starts with `[SYNTHETIC] `
  *   - dates are derived from SYNTHETIC_NOW (never Date.now())
- *   - no real people, phone numbers, Agro-IDs, cooperatives or buyers
+ *   - no real people, phone numbers, PlotBadges, cooperatives or buyers
  *   - NEVER generated from, sampled from or "anonymised" out of real ledgers
  *
  * Never copy these into SEED_LEDGER (store/useFarmDataStore.ts), which must

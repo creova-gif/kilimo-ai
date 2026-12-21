@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Agricultural ERP Store
+ * CropPalm — Enterprise Agricultural ERP Store
  *
  * Implements the Kenya coffee exporter & cooperative beachhead architecture:
  *   - Organization Tenancy (Exporters ↔ Cooperatives ↔ Wet Mills)

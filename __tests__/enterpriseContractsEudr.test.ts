@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Forward Offtake Escrow & TRACES-NT XML Test Suite
+ * CropPalm — Enterprise Forward Offtake Escrow & TRACES-NT XML Test Suite
  *
  * Verifies:
  *   1. Non-custodial escrow machine state transitions & bank instruction generation via enterprise store.
@@ -18,7 +18,7 @@ import {
   InvalidGeometryError as _InvalidGeometryError,
 } from '../store/useEnterpriseStore';
 
-describe('Kilimo Enterprise SaaS — Escrow Pipeline & TRACES-NT Workbench', () => {
+describe('FarmMantle SaaS — Escrow Pipeline & TRACES-NT Workbench', () => {
   beforeEach(() => {
     useEnterpriseStore.getState().resetToDefaults();
   });

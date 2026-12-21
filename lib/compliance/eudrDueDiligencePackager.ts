@@ -1,11 +1,11 @@
 /**
- * Kilimo AI — EUDR Satellite Due Diligence Packager
+ * CropPalm — EUDR Satellite Due Diligence Packager
  *
  * Implements full due diligence statement (DDS) packet generation conforming to
  * Regulation (EU) 2023/1115 (EUDR) Article 9 & 10 requirements:
  *
  * 1. Connects wet mill cherry intake tickets / delivery batches with smallholder farm polygons,
- *    farmer Agro-IDs, and wet mill factory collection centers.
+ *    farmer PlotBadges, and wet mill factory collection centers.
  * 2. Interfaces with Copernicus Sentinel-2 satellite audit (`copernicusService.ts`) to verify
  *    post-Dec 31, 2020 zero-deforestation compliance per plot polygon.
  * 3. Aggregates batches into an official EUDR Due Diligence Statement (DDS) package:
@@ -699,7 +699,7 @@ export function verifyEudrDdsResultIntegrity(result: EudrDdsResult): boolean {
 
 /**
  * Packages wet mill cherry intake tickets / delivery batches with smallholder farm polygons,
- * farmer Agro-IDs, and Copernicus Sentinel-2 satellite audit checks into a unified
+ * farmer PlotBadges, and Copernicus Sentinel-2 satellite audit checks into a unified
  * EUDR Due Diligence Statement (DDS) Result conforming to Regulation (EU) 2023/1115.
  */
 export function packageIntakeBatchForEudr(params: EudrBatchPackagingParams): EudrDdsResult {
@@ -754,7 +754,7 @@ export function packageIntakeBatchForEudr(params: EudrBatchPackagingParams): Eud
     receiptChecksum?: string;
   }> = [];
 
-  // Map to accumulate mass & ticket counts per plot or per farmer Agro-ID
+  // Map to accumulate mass & ticket counts per plot or per farmer PlotBadge
   const ticketByPlotId = new Map<string, IntakeTicketInput[]>();
   const ticketByFarmerAgroId = new Map<string, IntakeTicketInput[]>();
 
@@ -903,7 +903,7 @@ export function packageIntakeBatchForEudr(params: EudrBatchPackagingParams): Eud
 
       if (!hasPlotMatch && !hasFarmerMatch) {
         throw new Error(
-          `Intake ticket ${ticket.ticketId} (Farmer Agro-ID: ${ticket.farmerAgroId}) cannot be mapped to any registered farm plot polygon. EUDR Article 9 requires 100% geolocation traceability.`
+          `Intake ticket ${ticket.ticketId} (Farmer PlotBadge: ${ticket.farmerAgroId}) cannot be mapped to any registered farm plot polygon. EUDR Article 9 requires 100% geolocation traceability.`
         );
       }
     }

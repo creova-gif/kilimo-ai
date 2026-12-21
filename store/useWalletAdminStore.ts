@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Wallet Admin Store
+ * CropPalm — Wallet Admin Store
  *
  * Enterprise/Co-op operator surface for:
  *  • Aggregated ledger of M-Pesa transactions across members

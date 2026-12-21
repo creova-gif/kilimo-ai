@@ -1,7 +1,7 @@
 /**
- * KILIMO AI — credit-score data-source guard (CRE-179 legal hold).
+ * CropPalm — credit-score data-source guard (CRE-179 legal hold).
  *
- * Legal (Rex, Kito) has put the Agro-ID credit score on hold: until Rex
+ * Legal (Rex, Kito) has put the PlotBadge credit score on hold: until Rex
  * clears it, the score may run on SYNTHETIC data only. Real farmer data
  * (source 'self_reported' or 'verified', or no source at all, which is how
  * every pre-CRE-179 persisted entry looks) is rejected unless real data is
