@@ -1,5 +1,5 @@
 /**
- * CropPalm — client for the mobile-money-payout edge function.
+ * RillField — client for the mobile-money-payout edge function.
  *
  * The edge function is the only component that talks to PawaPay; secrets
  * never reach the client. When the function reports `simulated: true`

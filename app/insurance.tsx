@@ -1,6 +1,6 @@
 /**
  * Insurance Hub — crop & livestock insurance discovery + claims
- * Integrates prefilled PlotBadge profiles, Tanzanian insurers (Jubilee, NIC, Reliance),
+ * Integrates prefilled RillBadge profiles, Tanzanian insurers (Jubilee, NIC, Reliance),
  * and an interactive claims-filing process with photo uploads.
  */
 import React, { useState } from 'react';
@@ -145,7 +145,7 @@ export default function InsuranceScreen() {
   // Gateway instance
   const gateway = React.useMemo(() => new ParametricInsuranceGateway(), []);
 
-  // Form Fields for Enrollment (Prefilled from PlotBadge)
+  // Form Fields for Enrollment (Prefilled from RillBadge)
   const [farmerName, setFarmerName] = useState('');
   const [farmerPhone, setFarmerPhone] = useState('');
   const [farmerRegion, setFarmerRegion] = useState('');
@@ -443,7 +443,7 @@ export default function InsuranceScreen() {
                 <Text
                   style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
                 >
-                  {language === 'sw' ? 'PlotBadge haijathibitishwa' : 'PlotBadge unverified'}
+                  {language === 'sw' ? 'RillBadge haijathibitishwa' : 'RillBadge unverified'}
                 </Text>
                 <Text
                   style={{
@@ -733,15 +733,15 @@ export default function InsuranceScreen() {
               contentContainerStyle={{ padding: 24, paddingBottom: 60 }}
               showsVerticalScrollIndicator={false}
             >
-              {/* STEP 1: Personal & PlotBadge Sync */}
+              {/* STEP 1: Personal & RillBadge Sync */}
               {enrollStep === 1 && (
                 <View style={{ gap: 14 }}>
                   <View style={s.prefillBanner}>
                     <Sparkles size={14} color={colors.primary} />
                     <Text style={s.prefillBannerText}>
                       {language === 'sw'
-                        ? 'Habari zimejazwa moja kwa moja kutoka kwenye PlotBadge yako.'
-                        : 'Details prefilled using your verified PlotBadge profile.'}
+                        ? 'Habari zimejazwa moja kwa moja kutoka kwenye RillBadge yako.'
+                        : 'Details prefilled using your verified RillBadge profile.'}
                     </Text>
                   </View>
 

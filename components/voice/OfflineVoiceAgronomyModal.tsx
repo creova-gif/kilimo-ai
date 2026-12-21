@@ -1,5 +1,5 @@
 /**
- * CropPalm — Offline Voice Agronomy Decision Modal
+ * RillField — Offline Voice Agronomy Decision Modal
  *
  * Implements deterministic offline crop pest & pathogen diagnosis for East African smallholders:
  * - 10 staple crops (Mahindi, Kahawa, Muhogo, Nyanya, Ndizi, Viazi, Mpunga, Maharage, Chai, Mtama)

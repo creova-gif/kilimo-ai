@@ -1,5 +1,5 @@
 /**
- * CropPalm — Agriculture RAG Client
+ * RillField — Agriculture RAG Client
  *
  * Dedicated client for the `rag-chat` edge function: grounded, sourced
  * agriculture advice for the conversational AgroNudge screens. Kept

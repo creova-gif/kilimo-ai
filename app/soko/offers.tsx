@@ -1,5 +1,5 @@
 /**
- * CropPalm — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
+ * RillField — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
  *
  * Implements two-sided offer tracking, counter-offer negotiations,
  * contract escalation, and order fulfillment transitions.

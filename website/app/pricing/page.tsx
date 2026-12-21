@@ -5,12 +5,12 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'Pricing & Beta',
   description:
-    'Teravy Labs pricing: CropPalm free for farmers, FarmMantle custom for cooperatives, CropStall marketplace at 5%. What beta means — and what we don\'t do.',
+    'Teravy Labs pricing: RillField free for farmers, FarmMantle custom for cooperatives, CropStall marketplace at 5%. What beta means — and what we don\'t do.',
 };
 
 const tiers = [
   {
-    name: 'CropPalm',
+    name: 'RillField',
     amount: 'Free',
     suffix: 'forever',
     desc: 'The farmer app — deliveries, prices, AI advice, offline mode.',
@@ -19,7 +19,7 @@ const tiers = [
       'Agro Ledger & price checks',
       'AgroNudge agronomy (Swahili + English)',
       'Offline-first sync',
-      'PlotBadge identity',
+      'RillBadge identity',
     ],
     cta: 'Get early access',
     featured: false,
@@ -30,7 +30,7 @@ const tiers = [
     suffix: 'per cooperative',
     desc: 'The full cooperative ERP — members, payroll, EUDR, payouts.',
     features: [
-      'Everything in CropPalm, for all members',
+      'Everything in RillField, for all members',
       'Field intake & exception flags',
       'Approval-gated payout workflow',
       'EUDR lot traceability',

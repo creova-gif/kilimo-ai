@@ -37,8 +37,8 @@
   },
   "products": [
     {
-      "productId": "croppalm",
-      "publicName": "CropPalm",
+      "productId": "rillfield",
+      "publicName": "RillField",
       "workingStatus": "provisional",
       "function": "Farmer-facing mobile application",
       "implementationStatus": "implemented",
@@ -63,7 +63,7 @@
           "reason": "Renaming AsyncStorage/SecureStore keys orphans existing installs' hydrated state and sessions."
         }
       },
-      "localizationKeys": { "name": "brand.products.croppalm.name", "tagline": "brand.products.croppalm.tagline" }
+      "localizationKeys": { "name": "brand.products.rillfield.name", "tagline": "brand.products.rillfield.tagline" }
     },
     {
       "productId": "farmmantle",
@@ -147,8 +147,8 @@
       "localizationKeys": { "name": "brand.products.lotspoke.name" }
     },
     {
-      "productId": "plotbadge",
-      "publicName": "PlotBadge",
+      "productId": "rillbadge",
+      "publicName": "RillBadge",
       "workingStatus": "provisional",
       "function": "Agricultural identity and verification",
       "implementationStatus": "implemented",
@@ -162,7 +162,7 @@
         "dbTables": { "values": ["agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests"], "rename": false, "class": "database-id" },
         "edgeFunctions": { "values": ["mint-agro-id", "verify-agro-id", "submit-verification"], "rename": false, "class": "infrastructure-id" }
       },
-      "localizationKeys": { "name": "brand.products.plotbadge.name" }
+      "localizationKeys": { "name": "brand.products.rillbadge.name" }
     },
     {
       "productId": "cropstall",

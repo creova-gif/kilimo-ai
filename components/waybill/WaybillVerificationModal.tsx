@@ -1,5 +1,5 @@
 /**
- * CropPalm — Mobile Waybill Verification Modal
+ * RillField — Mobile Waybill Verification Modal
  *
  * Enables smallholder and commercial farmers to inspect cryptographically
  * signed digital produce transit waybills:
@@ -183,7 +183,7 @@ export const WaybillVerificationModal: React.FC<WaybillVerificationModalProps> =
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
       await Share.share({
-        message: `CropPalm — DIGITAL WAYBILL VERIFICATION\nWaybill ID: ${payload?.waybill_id || 'WB-001'}\nNet Weight: ${netKg.toLocaleString()} kg (${bagsCount} bags)\nAdvance Payout: KES ${totalAdvanceKes.toLocaleString()}\nChecksum: ${receiptChecksum}\nVerified Ed25519 Cryptographic Transit Proof.`,
+        message: `RillField — DIGITAL WAYBILL VERIFICATION\nWaybill ID: ${payload?.waybill_id || 'WB-001'}\nNet Weight: ${netKg.toLocaleString()} kg (${bagsCount} bags)\nAdvance Payout: KES ${totalAdvanceKes.toLocaleString()}\nChecksum: ${receiptChecksum}\nVerified Ed25519 Cryptographic Transit Proof.`,
       });
     } catch {
       // User cancelled

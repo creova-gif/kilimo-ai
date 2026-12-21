@@ -1,8 +1,8 @@
 /**
- * CropPalm — Non-Custodial Escrow Bank Settlement Dispatcher Modal
+ * RillField — Non-Custodial Escrow Bank Settlement Dispatcher Modal
  *
  * Implements Section 7 of 06_CEO_PLAN_EXPANSION.md:
- * - Non-custodial architectural boundary: CropPalm never holds buyer/seller funds.
+ * - Non-custodial architectural boundary: RillField never holds buyer/seller funds.
  * - Capital is ring-fenced in licensed trustee bank accounts (Stanbic TZ, KCB KE, PawaPay Gateway).
  * - Generates deterministic, idempotent bank wire settlement instructions upon Ed25519 waybill verification.
  * - Deducts standard 1.5% platform fee and routes net proceeds to verified seller co-op account.
@@ -339,7 +339,7 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
   const handleShareReceipt = async () => {
     if (!dispatchedReceipt) return;
     const text =
-      `CropPalm — BANK SETTLEMENT WIRE RECEIPT\n` +
+      `RillField — BANK SETTLEMENT WIRE RECEIPT\n` +
       `-------------------------------------------\n` +
       `Contract: ${dispatchedReceipt.contractId}\n` +
       `Wire Reference: ${dispatchedReceipt.instructionId}\n` +
@@ -460,8 +460,8 @@ export const EscrowSettlementDispatchModal: React.FC<EscrowSettlementDispatchMod
                   ]}
                 >
                   {sw
-                    ? 'CropPalm haimiliki fedha hizi. Fedha zipo kwenye akaunti teule ya amana ya benki ya biashara na zitalipwa kwa muuzaji mara moja baada ya kuthibitisha mzigo.'
-                    : 'CropPalm operates strictly non-custodially. Funds reside in licensed partner bank trustee accounts and release directly to the seller upon delivery verification.'}
+                    ? 'RillField haimiliki fedha hizi. Fedha zipo kwenye akaunti teule ya amana ya benki ya biashara na zitalipwa kwa muuzaji mara moja baada ya kuthibitisha mzigo.'
+                    : 'RillField operates strictly non-custodially. Funds reside in licensed partner bank trustee accounts and release directly to the seller upon delivery verification.'}
                 </Text>
               </View>
             </View>

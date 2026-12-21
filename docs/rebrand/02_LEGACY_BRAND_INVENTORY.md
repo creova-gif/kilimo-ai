@@ -14,7 +14,7 @@ Repo-wide search for `Kilimo`, `Mkulima`, `Ushirika`, `Sankofa`, `Soko`,
 | Sankofa / sankofa | ~86 | ~250 |
 | Mkulima / mkulima | ~57 | ~133 |
 | Ushirika / ushirika | ~51 | ~123 |
-| Any new working name (Teravy, CropPalm…) | 0 | 0 |
+| Any new working name (Teravy, RillField…) | 0 | 0 |
 
 `kilimo` files by area: docs 283 · app 63 · lib 59 · supabase 44 · __tests__ 41
 · components 20 · website 12 · .github 11 · .agents 11 · store 9 · simulations 9

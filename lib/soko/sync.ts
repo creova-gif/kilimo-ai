@@ -1,5 +1,5 @@
 /**
- * CropPalm — Soko marketplace → Supabase sync.
+ * RillField — Soko marketplace → Supabase sync.
  *
  * Persists user-created listings, offers, and fulfillments into
  * public.soko_listings / soko_offers / soko_fulfillments

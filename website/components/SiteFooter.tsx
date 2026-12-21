@@ -17,10 +17,10 @@ export default function SiteFooter() {
           </div>
           <div>
             <h4>Product</h4>
-            <Link href="/croppalm">CropPalm</Link>
+            <Link href="/rillfield">RillField</Link>
             <Link href="/farmmantle">FarmMantle</Link>
             <Link href="/pricing">CropStall &amp; pricing</Link>
-            <Link href="/about">PlotBadge</Link>
+            <Link href="/about">RillBadge</Link>
           </div>
           <div>
             <h4>Company</h4>

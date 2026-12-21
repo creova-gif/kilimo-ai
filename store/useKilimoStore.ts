@@ -1,9 +1,9 @@
 /**
- * CropPalm — Global State Store
+ * RillField — Global State Store
  * Powered by Zustand with AsyncStorage persistence (MMKV-ready)
  *
  * This is the single source of truth for:
- * - PlotBadge & user session
+ * - RillBadge & user session
  * - Offline mode & sync queue
  * - Farm vitals (sensor data)
  * - Notifications badge count

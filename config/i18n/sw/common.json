@@ -1,0 +1,15 @@
+{
+  "status": {
+    "pending": "INASUBIRI",
+    "synced": "IMESAWASI",
+    "queued": "IMEWekwa KWENYE FOLENI",
+    "demo": "MFANO",
+    "offline": "HAIJAUNGANISHWA"
+  },
+  "actions": {
+    "retry": "Jaribu tena",
+    "cancel": "Ghairi",
+    "confirm": "Thibitisha",
+    "close": "Funga"
+  }
+}

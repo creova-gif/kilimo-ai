@@ -1,10 +1,10 @@
 /**
- * CropPalm — Agricultural Farmer Persona Configurations
+ * RillField — Agricultural Farmer Persona Configurations
  *
  * Defines the three core agricultural operating models:
- *   1. 'smallholder' (Mkulima Mdogo / CropPalm Grower):
+ *   1. 'smallholder' (Mkulima Mdogo / RillField Grower):
  *      1-5 acres, family farm, cash crops (coffee, tea, maize).
- *      Needs: Swahili/English voice & photo pest doctor, PlotBadge identity & mobile delivery receipts,
+ *      Needs: Swahili/English voice & photo pest doctor, RillBadge identity & mobile delivery receipts,
  *             Soko marketplace to sell directly, localized weather, and micro-credit score.
  *   2. 'commercial' (Mkulima Mkuu / Commercial Estate):
  *      10-500+ acres, manages multiple fields, hired labor, machinery, bulk input supply procurement,
@@ -167,8 +167,8 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
     {
       id: 'agro-id',
       route: '/agro-id',
-      labelSw: 'PlotBadge',
-      labelEn: 'PlotBadge',
+      labelSw: 'RillBadge',
+      labelEn: 'RillBadge',
       descSw: 'Pasipoti ya Kidijitali & Risiti',
       descEn: 'Digital Passport & Receipts',
       iconName: 'Fingerprint',
