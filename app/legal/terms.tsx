@@ -52,9 +52,8 @@ export default function TermsOfService() {
 
           <Text style={[styles.heading, { color: colors.text }]}>5. Limitation of Liability</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Teravyn Systems shall not be liable for any indirect, incidental, or consequential
-            damages resulting from crop failure, market fluctuations, or reliance on AI-generated
-            advice.
+            Teravy Labs shall not be liable for any indirect, incidental, or consequential damages
+            resulting from crop failure, market fluctuations, or reliance on AI-generated advice.
           </Text>
 
           <Text style={[styles.heading, { color: colors.text }]}>6. Termination</Text>

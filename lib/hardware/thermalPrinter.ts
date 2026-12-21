@@ -1,5 +1,5 @@
 /**
- * Kilimo AI - ESC/POS Bluetooth Thermal Receipt Printer Driver & Simulator
+ * CropPalm - ESC/POS Bluetooth Thermal Receipt Printer Driver & Simulator
  * Designed for on-site East African wet mill scales & collection centers.
  * Supports standard 58mm (32 chars/line) and 80mm (48 chars/line) thermal roll printers.
  */
@@ -204,7 +204,7 @@ export class ThermalPrinterDriver {
     const lines: string[] = [
       centerLine(data.cooperativeName.toUpperCase()),
       centerLine(data.centerName),
-      centerLine('KILIMO AI - RISITI YA UPIMAJI'),
+      centerLine('CropPalm - RISITI YA UPIMAJI'),
       divider,
       padLine('TIKETI:', data.ticketNumber),
       padLine('KITUO / SCALE:', data.stationTerminalId),
@@ -239,7 +239,7 @@ export class ThermalPrinterDriver {
 
     lines.push(divider);
     lines.push(centerLine('Asante kwa kutoa mazao yako!'));
-    lines.push(centerLine('Powered by Kilimo AI'));
+    lines.push(centerLine('Powered by CropPalm'));
 
     return lines.join('\n');
   }
@@ -345,7 +345,7 @@ export class ThermalPrinterDriver {
     // Header (Center, Double Height & Width)
     pushBytes(ESC_POS_COMMANDS.ALIGN_CENTER);
     pushBytes(ESC_POS_COMMANDS.DOUBLE_WIDTH_HEIGHT_ON);
-    pushLine(options?.customHeader || 'KILIMO AI PILOT');
+    pushLine(options?.customHeader || 'CropPalm PILOT');
     pushBytes(ESC_POS_COMMANDS.NORMAL_TEXT);
     pushLine('CALIBRATION TEST SLIP');
     pushLine(`WIDTH: ${this._paperWidth} (${width} CHARS)`);
@@ -475,7 +475,7 @@ export function generateCalibrationSlip(
   };
 
   const lines: string[] = [
-    centerLine((options?.customHeader || 'KILIMO AI PILOT').toUpperCase()),
+    centerLine((options?.customHeader || 'CropPalm PILOT').toUpperCase()),
     centerLine('PRINTER CALIBRATION SLIP'),
     centerLine(`WIDTH: ${paperWidth} (${width} COLUMNS)`),
     divider,
@@ -561,7 +561,7 @@ export function formatReceipt58mm(options: FormatReceipt58mmOptions): FormattedT
   const lines: string[] = [
     centerLine(options.coopName.toUpperCase()),
     centerLine(options.centerName || 'WET MILL STATION'),
-    centerLine('KILIMO AI - RISITI YA UPIMAJI'),
+    centerLine('CropPalm - RISITI YA UPIMAJI'),
     divider,
     padLine('TIKETI:', options.ticketNumber),
     padLine('SCALE:', options.stationTerminalId),
@@ -591,7 +591,7 @@ export function formatReceipt58mm(options: FormatReceipt58mmOptions): FormattedT
 
   lines.push(divider);
   lines.push(centerLine('Asante kwa kutoa mazao!'));
-  lines.push(centerLine('Powered by Kilimo AI'));
+  lines.push(centerLine('Powered by CropPalm'));
 
   const rawText = lines.join('\n');
 

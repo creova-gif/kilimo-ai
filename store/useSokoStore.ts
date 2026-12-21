@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Soko & Commerce Engine Store
+ * CropPalm — Soko & Commerce Engine Store
  *
  * Implements the decentralized multi-role agricultural marketplace:
  *   - Produce Listings (Crops, Livestock) & Input Supplies (Seeds, Fertilizers)

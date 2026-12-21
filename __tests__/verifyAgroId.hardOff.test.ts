@@ -24,7 +24,7 @@ const BROWSER_ACCEPT =
   'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';
 
 describe('verify-agro-id hard-off (CRE-83)', () => {
-  it('returns a JSON 410 with no history for API clients, for any Agro-ID', () => {
+  it('returns a JSON 410 with no history for API clients, for any PlotBadge', () => {
     for (const id of ['KAI-2026-000123', 'SYN-TEST-0001', 'anything']) {
       for (const accept of [undefined, null, 'application/json', '*/*']) {
         const r = verifyAgroIdHoldResponse(id, accept);

@@ -1,5 +1,5 @@
 /**
- * Unit Tests for Kilimo AI Voice Agronomy Decision Engine
+ * Unit Tests for CropPalm Voice Agronomy Decision Engine
  * Tests lib/agro/voiceDecisionTree.ts
  */
 

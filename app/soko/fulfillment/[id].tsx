@@ -1,11 +1,11 @@
 /**
- * Kilimo AI — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
+ * CropPalm — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
  * Order Tracking, Dispatch Timeline & Tamper-Proof Cryptographic Receipt
  *
  * Implements screens from Figma Soko & Finance specifications:
  *   - 4-stage connected milestone tracker (Confirmed -> Packaging -> Dispatched -> Delivered)
  *   - Driver / Carrier contact & Live dispatch coordinates
- *   - Tamper-proof cryptographic receipt with SHA-256 checksum and Agro-ID verification
+ *   - Tamper-proof cryptographic receipt with SHA-256 checksum and PlotBadge verification
  *   - Interactive step progression for buyer/seller demonstration
  */
 
@@ -72,8 +72,8 @@ const TIMELINE_STEPS: {
     key: 'confirmed',
     titleSw: 'Oda Imethibitishwa',
     titleEn: 'Order Confirmed',
-    descSw: 'Malipo yameidhinishwa kupitia Escrow ya Kilimo.',
-    descEn: 'Payment secured and verified via Kilimo Escrow.',
+    descSw: 'Malipo yameidhinishwa kupitia Escrow ya CropStall.',
+    descEn: 'Payment secured and verified via CropStall Escrow.',
     icon: ShieldCheck,
   },
   {
@@ -125,7 +125,7 @@ export default function SokoFulfillmentScreen() {
       cropOrItemName: 'Mahindi Meupe ya Msimu (Grade 1)',
       quantity: 50,
       unit: 'Magunia (100kg)',
-      buyerName: 'Mteja wa Kilimo (Agro ID #8842)',
+      buyerName: 'Mteja wa Kilimo (PlotBadge #8842)',
       buyerPhone: '+255 768 000 000',
       sellerName: 'Juma Mkwawa',
       sellerPhone: '+255 754 112 334',
@@ -173,7 +173,7 @@ export default function SokoFulfillmentScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       await Share.share({
-        message: `Kilimo AI — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${fulfillment.id}\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${fulfillment.unit}\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${fulfillment.receiptChecksum}\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
+        message: `CropPalm — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${fulfillment.id}\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${fulfillment.unit}\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${fulfillment.receiptChecksum}\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
       });
     } catch {
       // Ignored
@@ -288,8 +288,8 @@ export default function SokoFulfillmentScreen() {
               <ShieldCheck size={16} color={COLORS.brandPrimary} />
               <Text style={styles.escrowText}>
                 {language === 'sw'
-                  ? 'Fedha zinalindwa na Kilimo Escrow hadi mzigo ukaguliwe.'
-                  : 'Funds protected by Kilimo Escrow until quality verified.'}
+                  ? 'Fedha zinalindwa na CropStall Escrow hadi mzigo ukaguliwe.'
+                  : 'Funds protected by CropStall Escrow until quality verified.'}
               </Text>
             </View>
           </GlassCard>
@@ -551,7 +551,7 @@ export default function SokoFulfillmentScreen() {
                     <Rect x="96" y="96" width="12" height="12" fill={COLORS.bgDark} />
                     <Rect x="116" y="104" width="12" height="20" fill={COLORS.brandPrimary} />
                   </Svg>
-                  <Text style={styles.qrLabel}>Scan to verify on Kilimo Ledger</Text>
+                  <Text style={styles.qrLabel}>Scan to verify on PlotBadge Ledger</Text>
                 </View>
 
                 {/* Amount in InstrumentSerif */}

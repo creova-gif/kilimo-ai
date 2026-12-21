@@ -1,5 +1,5 @@
 /**
- * Kilimo AI - Industrial Wet Mill Scale & Weighbridge Driver
+ * CropPalm - Industrial Wet Mill Scale & Weighbridge Driver
  *
  * Supports East African coffee wet mill & collection center scale indicators:
  * - Avery Weigh-Tronix (ZM series / Model 200/300)

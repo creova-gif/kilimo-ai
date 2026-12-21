@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
+ * CropPalm — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
  *
  * Implements two-sided offer tracking, counter-offer negotiations,
  * contract escalation, and order fulfillment transitions.
@@ -215,14 +215,14 @@ export default function SokoOffersHubScreen() {
               <Text style={[styles.emptySubtitle, { color: colors.textMute }]}>
                 {language === 'sw'
                   ? 'Chagua bidhaa sokoni na utume ofa ya bei unayotaka kuanza majadiliano.'
-                  : 'Browse the Soko marketplace and submit counter offers to begin.'}
+                  : 'Browse the CropStall marketplace and submit counter offers to begin.'}
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/market')}
                 style={[styles.emptyBrowseBtn, { backgroundColor: colors.primary }]}
               >
                 <Text style={{ color: COLORS.cardLight, fontWeight: '700' }}>
-                  {language === 'sw' ? 'Tazama Bidhaa Sokoni' : 'Browse Soko'}
+                  {language === 'sw' ? 'Tazama Bidhaa Sokoni' : 'Browse CropStall'}
                 </Text>
               </TouchableOpacity>
             </GlassCard>

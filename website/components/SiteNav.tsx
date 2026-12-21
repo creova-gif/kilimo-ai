@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const links = [
   { href: '/#farmers', label: 'Farmers' },
-  { href: '/ushirika', label: 'Cooperatives' },
+  { href: '/farmmantle', label: 'Cooperatives' },
   { href: '/pricing', label: 'Lenders' },
   { href: '/#field-network', label: 'Field network' },
 ];
@@ -16,8 +16,8 @@ export default function SiteNav() {
     <nav className="nav">
       <div className="wrap nav-inner">
         <Link href="/" className="brand">
-          <span className="brand-mark">K</span>
-          Kilimo AI
+          <span className="brand-mark">T</span>
+          Teravy Labs
         </Link>
         <div className="nav-links">
           {links.map((l) => (

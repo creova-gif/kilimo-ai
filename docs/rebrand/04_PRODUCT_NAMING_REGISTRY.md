@@ -8,7 +8,7 @@ authoritative; this document is the review copy. **All names provisional** —
 
 | | |
 |---|---|
-| Working name | **Teravyn Systems** (short: Teravyn) |
+| Working name | **Teravy Labs** (short: Teravy) |
 | Status | provisional — **conflict flagged** with existing agtech business; no trademark clearance |
 | Positioning | Built in North America. Validated in East Africa. Designed for global agriculture. |
 | Legacy | Kilimo AI / KilimoAI / Kilimo AI Platform / Kilimo Enterprise |
@@ -26,7 +26,7 @@ authoritative; this document is the review copy. **All names provisional** —
 | **PlotBadge** | `plotbadge` | Agro-ID / AgroID | Agricultural identity | implemented |
 | **CropStall** | `cropstall` | Soko | Marketplace | implemented |
 | **FurrowMap** | `furrowmap` | Geospatial systems | Geospatial intelligence | partially implemented |
-| **Teravyn Labs** | `teravyn-labs` | Research initiative | Applied R&D | planned |
+| **Teravy Labs** | `teravy-labs` | Research initiative | Applied R&D | planned |
 
 `productId` values are stable internal identifiers — they do not change with
 public-name decisions and are the key apps should use to look up branding.
@@ -43,14 +43,14 @@ public-name decisions and are the key apps should use to look up branding.
 | PlotBadge | `app/agroid/`, `lib/agroid/`, `components/agroid/`, `lib/credit/`, `mint-agro-id`/`verify-agro-id`/`submit-verification` functions, `agro_*` tables |
 | CropStall | `app/soko/`, `lib/soko/`, `lib/marketplace/`, `lib/escrow/`, `components/escrow/`, `store/useSokoStore`, `soko_*` tables |
 | FurrowMap | `app/field/`, maps components, `copernicus-statistics` function, `lib/farmtwin/` |
-| Teravyn Labs | `simulations/`, `docs/experiments/`, `docs/presentations/` |
+| Teravy Labs | `simulations/`, `docs/experiments/`, `docs/presentations/` |
 
 ## Name-clearance status
 
 | Name | Clearance | Note |
 |---|---|---|
-| Teravyn (Systems) | ❌ conflict flagged | Existing agtech business uses similar name — highest-risk item |
-| CropPalm, FarmMantle, CropStation, AgroNudge, FurrowSignal, LotSpoke, PlotBadge, CropStall, FurrowMap, Teravyn Labs | ⚠️ unchecked | No trademark searches performed; all working names |
+| Teravy (Systems) | ❌ conflict flagged | Existing agtech business uses similar name — highest-risk item |
+| CropPalm, FarmMantle, CropStation, AgroNudge, FurrowSignal, LotSpoke, PlotBadge, CropStall, FurrowMap, Teravy Labs | ⚠️ unchecked | No trademark searches performed; all working names |
 
 ## Renaming policy reminder
 
