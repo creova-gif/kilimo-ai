@@ -21,11 +21,24 @@ list has been executed.
   name — decide whether the research arm needs a distinct identity.
   Domain acquisition (e.g. rillstonelabs.com) remains to be checked and
   registered. The informal web sweep is NOT a substitute for the formal
-  USPTO/CIPO/EUIPO/KIPI search, which remains open.
+  USPTO/CIPO/EUIPO/KIPI search, which remains open. Full sweep evidence:
+  `15_TRADEMARK_KNOCKOUT_REPORT.md` (doc 15, §7 records the selection).
 - [ ] **No corporate domain registered yet.** All registry emails/URLs use
   `.example.com` placeholders (`rillstonelabs.example.com`); legal/privacy contact
   addresses in the app use the same placeholder domain.
-- [ ] Trademark search for all 10 product names (none done).
+- [~] Trademark search for all 10 product names — preliminary indexed-web
+  knockout **done, ~85 candidates swept**: `15_TRADEMARK_KNOCKOUT_REPORT.md`.
+  **Applied decisions (PR #167): FurrowSignal → RillSignal, FurrowMap →
+  RillMap** — "Furrow" element blocked in-sector; product branches renamed
+  `product/rillsignal`, `product/rillmap`. **New finding: the "Palm"
+  element is also saturated** (PalmApp CO — software+marketplace+AI,
+  SmartPalm ×2, Sawit AI) so CropPalm needs a full swap — cleared
+  candidates: **VeldKit** or **RillField**. **Resolved since (PR #167 +
+  #168):** CropPalm → RillField, PlotBadge → RillBadge, and the corporate
+  name Teravy Labs → Rillstone Labs (it had failed the "no one uses it"
+  bar — Teravyn Global SA is in-sector). The four 🟡 names proceed to
+  formal search. Formal registry search by counsel still required —
+  registries are bot-blocked to automation.
 
 ## 2. Scope / sequencing
 
