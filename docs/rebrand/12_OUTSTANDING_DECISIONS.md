@@ -74,6 +74,8 @@ list has been executed.
   framework choice) before any desktop branding is claimed.
 - [ ] Localization architecture — no i18n framework today; approve introducing
   a dictionary (registry `localizationKeys` namespace is the target shape).
+  **Proposal ready: `docs/rebrand/14_I18N_RECOMMENDATION.md`** (i18next +
+  react-i18next, Swahili as source language).
 - [ ] Market/country scope — global config (currencies, time zones, mobile
   money, regulations) needs a design pass; nothing fabricated in this phase.
 
