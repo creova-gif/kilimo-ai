@@ -6,12 +6,12 @@ const flow = [
   {
     num: '01',
     title: 'Record',
-    body: 'Farmers log deliveries, inputs, and costs in CropPalm — fully offline, syncing when signal returns.',
+    body: 'Farmers log deliveries, inputs, and costs in RillField — fully offline, syncing when signal returns.',
   },
   {
     num: '02',
     title: 'Verify',
-    body: 'Cooperatives confirm lots and members through FarmMantle. Every record carries a verifiable PlotBadge.',
+    body: 'Cooperatives confirm lots and members through FarmMantle. Every record carries a verifiable RillBadge.',
   },
   {
     num: '03',
@@ -23,9 +23,9 @@ const flow = [
 const products = [
   {
     icon: Sprout,
-    title: 'CropPalm',
+    title: 'RillField',
     body: 'The farmer app. Record deliveries, check prices, get AI agronomy advice — fully usable offline, syncing when signal returns.',
-    href: '/croppalm',
+    href: '/rillfield',
     cta: 'For farmers',
   },
   {
@@ -70,7 +70,7 @@ export default function HomePage() {
               <Link href="/farmmantle" className="btn btn-ghost">For cooperatives →</Link>
             </div>
             <p className="hero-note">
-              CropPalm is free for farmers. FarmMantle is custom-priced for cooperatives.
+              RillField is free for farmers. FarmMantle is custom-priced for cooperatives.
             </p>
           </Reveal>
         </div>

@@ -1,5 +1,5 @@
 /**
- * CropPalm — AI Client
+ * RillField — AI Client
  *
  * All model calls go through the Supabase `openai-proxy` edge function so that
  * the provider API key NEVER ships inside the mobile bundle. The proxy is

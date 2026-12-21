@@ -1,5 +1,5 @@
 /**
- * CropPalm — Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine
+ * RillField — Multi-Terminal Concurrency & Disjoint Ticket Sequencing Engine
  *
  * Implements Section 8 of docs/transformation/06_CEO_PLAN_EXPANSION.md:
  *   - Offline scale clusters (2–4 weighing scales simultaneously without LAN or internet).

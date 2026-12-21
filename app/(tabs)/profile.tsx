@@ -377,7 +377,7 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             </Animated.View>
 
-            {/* PlotBadge Card */}
+            {/* RillBadge Card */}
             <Animated.View style={styles.idCardContainer}>
               <TouchableOpacity
                 onPress={() => {
@@ -386,7 +386,7 @@ export default function ProfileScreen() {
                 }}
                 activeOpacity={0.92}
                 accessibilityRole="button"
-                accessibilityLabel="Open PlotBadge dashboard"
+                accessibilityLabel="Open RillBadge dashboard"
               >
                 <BlurView
                   intensity={isDark ? 30 : 70}
@@ -591,8 +591,8 @@ export default function ProfileScreen() {
                   showSafeAlert(
                     isSw ? 'Futa Akaunti' : 'Delete Account',
                     isSw
-                      ? 'Hii itafuta kabisa akaunti yako na taarifa zako zote (rekodi za fedha, PlotBadge). Haiwezi kutenduliwa.'
-                      : 'This permanently deletes your account and all your data (financial records, PlotBadge). This cannot be undone.',
+                      ? 'Hii itafuta kabisa akaunti yako na taarifa zako zote (rekodi za fedha, RillBadge). Haiwezi kutenduliwa.'
+                      : 'This permanently deletes your account and all your data (financial records, RillBadge). This cannot be undone.',
                     [
                       { text: isSw ? 'Ghairi' : 'Cancel', style: 'cancel' },
                       {

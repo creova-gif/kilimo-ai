@@ -25,8 +25,8 @@ describe('lib/utils/bytes', () => {
   });
 
   it('round-trips hex', () => {
-    const bytes = utf8ToBytes('CropPalm 🔒');
-    expect(bytesToUtf8(hexToBytes(bytesToHex(bytes)))).toBe('CropPalm 🔒');
+    const bytes = utf8ToBytes('RillField 🔒');
+    expect(bytesToUtf8(hexToBytes(bytesToHex(bytes)))).toBe('RillField 🔒');
   });
 
   it('matches Buffer hex encoding', () => {

@@ -1,5 +1,5 @@
 /**
- * CropPalm — Farm Vitals Hook
+ * RillField — Farm Vitals Hook
  *
  * Simulates real-time sensor telemetry with configurable polling intervals.
  * In production, replace the mock generator with Supabase Realtime subscriptions

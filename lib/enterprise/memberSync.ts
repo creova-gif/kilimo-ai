@@ -1,5 +1,5 @@
 /**
- * CropPalm — co-op member registry → Supabase sync.
+ * RillField — co-op member registry → Supabase sync.
  *
  * Persists grower records into public.co_op_members
  * (supabase/migrations/20261122000200_coop_members.sql) and hydrates the

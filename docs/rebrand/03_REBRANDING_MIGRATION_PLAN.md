@@ -21,11 +21,11 @@
 
 | Legacy | New | Where applied |
 |--------|-----|---------------|
-| Kilimo AI / KILIMO AI | CropPalm (app) / Teravy Labs Ltd. (legal) | `app/**`, `components/**`, `app.json` name, permission copy |
-| Mkulima (product) | CropPalm | `app/(tabs)`, website `/mkulima`→`/croppalm` |
+| Kilimo AI / KILIMO AI | RillField (app) / Teravy Labs Ltd. (legal) | `app/**`, `components/**`, `app.json` name, permission copy |
+| Mkulima (product) | RillField | `app/(tabs)`, website `/mkulima`→`/rillfield` |
 | Ushirika (product) | FarmMantle | `app/(tabs)/index.tsx` ERP surfaces, website `/ushirika`→`/farmmantle` |
 | Sankofa AI | AgroNudge | `app/*`, `supabase/functions/openai-proxy`, `rag-chat` prompts |
-| Agro-ID / Agro ID | PlotBadge | `app/agro-id.tsx`, components, website |
+| Agro-ID / Agro ID | RillBadge | `app/agro-id.tsx`, components, website |
 | Soko (marketplace) | CropStall | Titles, escrow strings, website pricing |
 | Mkulima (word) | — | **Not renamed** — generic Swahili for "farmer" in localized copy |
 

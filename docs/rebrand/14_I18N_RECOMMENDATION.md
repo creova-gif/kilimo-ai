@@ -1,6 +1,6 @@
 # 14 — i18n Framework Recommendation
 
-> Status: proposal pending founder sign-off (doc 12 open item).
+> Status: **approved + scaffolded** (Option A implemented).
 > Prepared from a code audit on `feat/rebrand-website-docs`.
 
 ## Current state (audited)
@@ -11,14 +11,14 @@
   ~10 files are unrelated (store locales, device settings).
 - No i18n dependency in `package.json` today.
 - Swahili words `kilimo`/`soko`/`mkulima` are also **brand/product names**
-  (CropPalm legacy names, CropStall surface) — extraction must distinguish
+  (RillField legacy names, CropStall surface) — extraction must distinguish
   language from brand (see doc 02 + `legacy-aliases.json`).
 - `brand-registry.json` already declares `localizationKeys` for corporate +
   product names, anticipating a key-based system.
 
 ## Decision needed
 
-Which i18n framework owns strings for CropPalm (RN/Expo) and FarmMantle
+Which i18n framework owns strings for RillField (RN/Expo) and FarmMantle
 (RN-web surfaces) — and whether the marketing site (Next.js) shares the
 same system or keeps its own.
 
@@ -36,7 +36,7 @@ same system or keeps its own.
 - Expo guide is mature; `i18n.changeLanguage` maps cleanly onto the existing
   `themePreference`-style user setting in `useKilimoStore`.
 - ICU MessageFormat covers Swahili plural + gender-free grammar without hacks.
-- Namespaces split by product surface (`croppalm`, `soko`, `enterprise`,
+- Namespaces split by product surface (`rillfield`, `soko`, `enterprise`,
   `agroid`) so the migration is per-route, not flag-day.
 - Website can reuse `react-i18next` (Next.js app router) or `next-intl` —
   share the same JSON catalogs via `config/i18n/` so Swahili copy is
@@ -56,11 +56,15 @@ same system or keeps its own.
 
 ## Proposed rollout
 
-1. Scaffold `config/i18n/` catalogs + `i18n.ts` init + `useT()` wrapper.
-2. Pilot one screen (`app/(tabs)/index.tsx` home — highest Swahili density).
+1. ~~Scaffold `config/i18n/` catalogs + `i18n.ts` init + `useT()` wrapper.~~ **Done** — `lib/i18n.ts` (i18next + bundled catalogs, follows `useKilimoStore.language` via subscription; `setAppLanguage()` is the single entry point), `config/i18n/{sw,en}/{common,home}.json`, init imported in `app/_layout.tsx`.
+2. ~~Pilot one screen (`app/(tabs)/index.tsx` home — highest Swahili density).~~ **Done** — `_TrackRecords` component migrated to `t()` incl. the record data itself via `returnObjects`.
 3. Harvest strings screen-by-screen; keep Swahili as source strings,
    English as the translation (Swahili is primary per brand brief).
+   **In progress** — home screen still has ~40 inline `language === 'sw'`
+   ternaries to harvest into `home.json`.
 4. `verification`: Jest snapshot per screen in both locales.
+   **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
+   `sw` fallback, and sw/en catalog key-parity (catches missing translations).
 
 ## Open questions for founder
 

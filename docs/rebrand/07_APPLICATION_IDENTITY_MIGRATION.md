@@ -9,8 +9,8 @@ application identity (preserved).
 
 | Field | Before | After |
 |-------|--------|-------|
-| `expo.name` | `Kilimo AI` | `CropPalm` |
-| iOS/Android permission descriptions | Kilimo AI references | CropPalm (incl. Swahili copy) |
+| `expo.name` | `Kilimo AI` | `RillField` |
+| iOS/Android permission descriptions | Kilimo AI references | RillField (incl. Swahili copy) |
 
 ### Unchanged (layer 3)
 
@@ -26,7 +26,7 @@ application identity (preserved).
 ## Practical consequence
 
 - **Installed apps keep working.** An OTA/store update changes the *displayed*
-  name to CropPalm; the app identity, data, and deep links are unaffected.
+  name to RillField; the app identity, data, and deep links are unaffected.
 - **Store listings still say "Kilimo AI"** until the founder submits new
   metadata/screenshots — a deliberate, approval-gated step, not done here.
 - Push-notification certificates, Sign in with Apple, Android signing keys
@@ -34,6 +34,6 @@ application identity (preserved).
 
 ## Website routes
 
-`/mkulima` and `/ushirika` remain live as redirects to `/croppalm` and
+`/mkulima` and `/ushirika` remain live as redirects to `/rillfield` and
 `/farmmantle`. `SITE_BASE_PATH=/kilimo-ai` in `next.config.mjs` is the GitHub
 repo slug (unchanged — repo remote is not renamed per constraints).

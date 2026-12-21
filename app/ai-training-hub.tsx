@@ -668,8 +668,8 @@ export default function AITrainingHubScreen() {
 
                   <Text style={[styles.certFoot, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Kitambulisho chako cha PlotBadge sasa kimepambwa na beji hii ya hadhi ya juu.'
-                      : 'Your digital PlotBadge card has been updated with this prestigious certification badge.'}
+                      ? 'Kitambulisho chako cha RillBadge sasa kimepambwa na beji hii ya hadhi ya juu.'
+                      : 'Your digital RillBadge card has been updated with this prestigious certification badge.'}
                   </Text>
 
                   <TouchableOpacity
@@ -699,7 +699,7 @@ export default function AITrainingHubScreen() {
                     <Text style={[styles.textBtnText, { color: colors.primary }]}>
                       {language === 'sw'
                         ? 'Angalia Kitambulisho Chako'
-                        : 'View Your PlotBadge Card'}
+                        : 'View Your RillBadge Card'}
                     </Text>
                   </TouchableOpacity>
                 </BlurView>

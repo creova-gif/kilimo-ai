@@ -1,5 +1,5 @@
 /**
- * CropPalm — Predictive Analytics Dashboard
+ * RillField — Predictive Analytics Dashboard
  *
  * Two deterministic estimates run against the farm vitals stored on the device:
  *  1. Yield Forecast    — weighted vitals adjustment + seasonal factor
@@ -396,7 +396,7 @@ export default function AnalyticsDashboard() {
               Data ya bei haipatikani
             </Text>
             <Text style={[s.unavailableBody, { color: colors.textMute }]}>
-              CropPalm bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la kuuza,
+              RillField bado haijaunganishwa na chanzo cha bei za soko. Hakuna pendekezo la kuuza,
               kusubiri, au kuhifadhi linalotolewa hapa.
             </Text>
           </GlassCard>

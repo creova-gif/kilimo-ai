@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const capabilities = [
-  { icon: Users, title: 'Member register', body: 'Every grower with an PlotBadge, phone, and consent status — synced across devices, exportable anytime.' },
+  { icon: Users, title: 'Member register', body: 'Every grower with an RillBadge, phone, and consent status — synced across devices, exportable anytime.' },
   { icon: Tractor, title: 'Field intake', body: 'Clerks record deliveries fast — weight, grade, advances — with automatic exception flags over 200kg.' },
   { icon: CheckCircle2, title: 'Approval inbox', body: 'Payouts, advances, lot reviews, and member exceptions route to the right role. Nothing moves money silently.' },
   { icon: PackageCheck, title: 'EUDR lot traceability', body: 'Lots carry plot boundaries, member consent, child-labor attestation, and satellite-audit review — gaps are visible, not hidden.' },

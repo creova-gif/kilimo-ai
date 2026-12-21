@@ -143,17 +143,17 @@ not a code question — but it gates fundraising.**
 
 | Product | Foundation | Readiness | January decision |
 |---|---|---|---|
-| CropPalm | Farmer mobile app | Advanced prototype | Controlled beta |
+| RillField | Farmer mobile app | Advanced prototype | Controlled beta |
 | FarmMantle | Co-op/enterprise ERP | Advanced MVP candidate | Managed pilots — strongest revenue candidate |
 | AgroNudge | AI advisory / RAG | Functional foundation | Limited advisory |
 | FurrowMap | Mapping/geospatial | Partial | Selected capabilities |
 | LotSpoke | Lot mgmt + traceability | Substantial | Enterprise pilot scope |
-| PlotBadge | Agricultural identity | Partial | Basic identity only |
+| RillBadge | Agricultural identity | Partial | Basic identity only |
 | CropStall | Marketplace | Partial | Limited or deferred |
 | FurrowSignal | IoT decoders/telemetry/sim | Prototype | Hardware beta only |
 | CropStation | Desktop ops platform | Not implemented | Roadmap |
 
-### 4.1 CropPalm core loop (launch scope)
+### 4.1 RillField core loop (launch scope)
 
 ```text
 Farmer onboarding → register farm/fields → register crops → record activities
@@ -226,7 +226,7 @@ labor. Build proprietary hardware only where validated.
 # 6. Company architecture
 
 Functions, not subsidiaries. Seven groups: Corporate Operations, Product
-(CropPalm/FarmMantle/AgroNudge + modules), Engineering & Platform (Mobile,
+(RillField/FarmMantle/AgroNudge + modules), Engineering & Platform (Mobile,
 Enterprise SW, Backend/APIs, Data Infra, Cloud/DevOps, QE, Security),
 Teravyn Labs R&D (Ag AI, Agronomy, Geospatial, Embedded, Applied Research),
 Connected Systems (IoT Platform, HW Eng, Fleet Ops, Field Maintenance),
@@ -243,7 +243,7 @@ Commercial (Sales, Marketing, Partnerships, BD), Customer & Field Ops
 
 ```text
 Teravyn → agribusiness/co-op/processor/exporter (buyer)
-        → deploys FarmMantle → farmers get CropPalm → field teams use intelligence
+        → deploys FarmMantle → farmers get RillField → field teams use intelligence
         → data accumulates → module expansion → selected farms add IoT
 ```
 

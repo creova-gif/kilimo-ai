@@ -1,5 +1,5 @@
 /**
- * CropPalm — Portable byte/string encoding helpers.
+ * RillField — Portable byte/string encoding helpers.
  *
  * Hermes (React Native) has no `Buffer`, and `atob`/`btoa` are not guaranteed.
  * These helpers implement UTF-8, hex, and base64/base64url encoding in pure

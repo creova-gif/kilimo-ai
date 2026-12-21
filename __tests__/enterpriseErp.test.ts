@@ -238,13 +238,13 @@ describe('FarmMantle ERP — Kenya Coffee Beachhead', () => {
     };
 
     const swSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'sw');
-    expect(swSms).toContain('CropPalm Risiti');
+    expect(swSms).toContain('RillField Risiti');
     expect(swSms).toContain('kg 51.3');
     expect(swSms).toContain('G1 Cherry');
     expect(swSms.length).toBeLessThan(160);
 
     const enSms = formatReceiptSms(dummyDelivery as any, 'Othaya Co-op', 'en');
-    expect(enSms).toContain('CropPalm Receipt');
+    expect(enSms).toContain('RillField Receipt');
     expect(enSms).toContain('51.3kg');
     expect(enSms.length).toBeLessThan(160);
   });

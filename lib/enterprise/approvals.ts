@@ -1,5 +1,5 @@
 /**
- * CropPalm — unified approvals inbox → Supabase sync.
+ * RillField — unified approvals inbox → Supabase sync.
  *
  * Backs public.approvals (supabase/migrations/20261123000100_approvals.sql):
  * one role-filtered queue for co-op decisions (input advances, payout

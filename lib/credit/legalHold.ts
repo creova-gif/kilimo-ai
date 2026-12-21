@@ -1,5 +1,5 @@
 /**
- * CropPalm — PlotBadge sharing legal hold (CRE-179 / CRE-83).
+ * RillField — RillBadge sharing legal hold (CRE-179 / CRE-83).
  *
  * Legal ruling (Rex, via Dr Mafie, 2026-10-09): a farmer's ledger-derived
  * financial record must not be offered to third parties (banks, buyers,
@@ -15,13 +15,13 @@ export const AGRO_ID_SHARING_ON_HOLD: boolean = true;
 export const SHARING_PAUSED_COPY = {
   title: { en: 'Sharing paused', sw: 'Kushiriki kumesimamishwa' },
   body: {
-    en: 'Sharing your PlotBadge record with banks, buyers or cooperatives is paused while we complete regulatory registration. Your records stay on this device.',
-    sw: 'Kushiriki rekodi yako ya PlotBadge na benki, wanunuzi au vyama vya ushirika kumesimamishwa kwa sasa tunapokamilisha usajili wa kisheria. Rekodi zako zinabaki kwenye kifaa hiki.',
+    en: 'Sharing your RillBadge record with banks, buyers or cooperatives is paused while we complete regulatory registration. Your records stay on this device.',
+    sw: 'Kushiriki rekodi yako ya RillBadge na benki, wanunuzi au vyama vya ushirika kumesimamishwa kwa sasa tunapokamilisha usajili wa kisheria. Rekodi zako zinabaki kwenye kifaa hiki.',
   },
 } as const;
 
 /**
- * Whether the PlotBadge may be shared as a verification QR or a "Verified"
+ * Whether the RillBadge may be shared as a verification QR or a "Verified"
  * P&L PDF. Under the hold: never. That includes synthetic-only ledgers,
  * because the PDF is labelled "Verified · Tamper-evident" and the QR target
  * returns 410.

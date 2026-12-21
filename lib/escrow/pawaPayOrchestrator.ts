@@ -3,14 +3,14 @@ import { sha256 } from '@noble/hashes/sha256.js';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 
 /**
- * CropPalm Non-Custodial Escrow & Banking Settlement Orchestrator
+ * RillField Non-Custodial Escrow & Banking Settlement Orchestrator
  *
  * Architectural Boundary (Section 7, 06_CEO_PLAN_EXPANSION.md):
- * - CropPalm operates STRICTLY as a non-custodial orchestration layer.
- * - Buyer funds are NEVER held on CropPalm balance sheets.
+ * - RillField operates STRICTLY as a non-custodial orchestration layer.
+ * - Buyer funds are NEVER held on RillField balance sheets.
  * - Funds reside in ring-fenced trustee accounts at licensed commercial banks
  *   (e.g., Stanbic Bank, KCB Bank) or central-bank authorized payment providers (PawaPay).
- * - CropPalm evaluates cryptographic delivery proofs (Ed25519 Waybills) and
+ * - RillField evaluates cryptographic delivery proofs (Ed25519 Waybills) and
  *   dispatches signed, idempotent wire settlement instructions to banking APIs.
  */
 
@@ -90,7 +90,7 @@ export interface WaybillArrivalTriggerParams {
 
 /**
  * Ring-fenced trustee trust accounts held at licensed financial institutions.
- * CropPalm has zero custody of these funds; only authorized programmatic
+ * RillField has zero custody of these funds; only authorized programmatic
  * settlement instructions triggered by dual-signed waybills can initiate disbursement.
  */
 export const TRUST_ACCOUNTS: Record<TrustBankPartner, Record<Currency, string>> = {

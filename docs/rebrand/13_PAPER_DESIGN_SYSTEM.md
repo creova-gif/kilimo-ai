@@ -26,10 +26,10 @@
 | 04 Color & Tokens | Neutrals, verdant ramp, semantic pairs, 3-layer architecture | |
 | 05 Type & Voice | Instrument Serif/Inter/IBM Plex Mono scale, do/never voice, bilingual rule | CLAUDE.md font mandate |
 | 06 Component Library | Buttons, status chips, inputs, card specs | mimics app + ERP surfaces |
-| 07 CropPalm Mobile | Home / Soko / Offline phone mocks, Swahili UI | `app/(tabs)/index.tsx`, `market.tsx` |
+| 07 RillField Mobile | Home / Soko / Offline phone mocks, Swahili UI | `app/(tabs)/index.tsx`, `market.tsx` |
 | 08 FarmMantle ERP | Three desktop screens: command center (8.1), Approvals "Needs you" inbox (8.2), EUDR lot detail (8.3) | `app/enterprise/index.tsx`, `approvals.tsx`, `lots.tsx` |
 | 09 AgroNudge | AI answer card with provenance chips, failure states | `lib/ai` + knowledge_base RAG |
-| 10 Maps & Data Viz | FurrowMap basemap, layer legend, chart grammar | lib/iot, Copernicus surfaces |
+| 10 Maps & Data Viz | RillMap basemap, layer legend, chart grammar | lib/iot, Copernicus surfaces |
 | 11 Offline & Sync | Sync lifecycle state machine, queue rules | `lib/offline.ts` |
 | 12 Website & Marketing | Hero mock, claimability + status disclosure rules | |
 | 13 Governance & Handoff | Token pipeline, ownership map, open questions, change process | this doc + doc 12 |

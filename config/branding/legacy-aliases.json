@@ -11,15 +11,15 @@
       "resolvesTo": "Teravy Labs",
       "kind": "corporate",
       "contexts": ["marketing", "corporate copy", "company attribution"],
-      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'CropPalm'. In corporate/company context it resolves to 'Teravy Labs'.",
-      "alsoAmbiguousWith": "croppalm"
+      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'RillField'. In corporate/company context it resolves to 'Teravy Labs'.",
+      "alsoAmbiguousWith": "rillfield"
     },
     {
       "legacy": "KilimoAI",
       "resolvesTo": "Teravy Labs",
       "kind": "corporate",
       "contexts": ["identifier-form mentions", "legacy docs"],
-      "alsoAmbiguousWith": "croppalm"
+      "alsoAmbiguousWith": "rillfield"
     },
     {
       "legacy": "kilimo-ai",
@@ -31,14 +31,14 @@
     },
     {
       "legacy": "Kilimo",
-      "resolvesTo": "croppalm",
+      "resolvesTo": "rillfield",
       "kind": "product",
       "contexts": ["app display name", "user-facing strings"],
       "caveat": "Bare lowercase 'kilimo' inside Swahili copy means 'agriculture' and is NOT an alias — never rewrite language."
     },
     {
       "legacy": "Mkulima",
-      "resolvesTo": "croppalm",
+      "resolvesTo": "rillfield",
       "kind": "product",
       "contexts": ["farmer app references", "website route /mkulima"],
       "caveat": "Bare 'mkulima' in Swahili means 'farmer'. 'Mkulima Mdogo' = 'smallholder farmer', not a product name."
@@ -72,14 +72,14 @@
     },
     {
       "legacy": "Agro-ID",
-      "resolvesTo": "plotbadge",
+      "resolvesTo": "rillbadge",
       "kind": "product",
       "contexts": ["identity/verification UI"],
       "caveat": "Edge functions mint-agro-id, verify-agro-id and columns agro_id/agro_id_verified are infrastructure/database identifiers — do not rename."
     },
     {
       "legacy": "AgroID",
-      "resolvesTo": "plotbadge",
+      "resolvesTo": "rillbadge",
       "kind": "product",
       "contexts": ["code symbol prefix (AgroId type, agroid dirs)", "identity UI"],
       "rename": "display-only"
@@ -93,7 +93,7 @@
     },
     {
       "legacy": "IoT systems",
-      "resolvesTo": "furrowsignal",
+      "resolvesTo": "rillsignal",
       "kind": "product",
       "contexts": ["iot modules", "iot-ingest function (display name only)"]
     },
@@ -105,7 +105,7 @@
     },
     {
       "legacy": "Geospatial systems",
-      "resolvesTo": "furrowmap",
+      "resolvesTo": "rillmap",
       "kind": "product",
       "contexts": ["maps", "copernicus-statistics"]
     },

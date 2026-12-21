@@ -1,5 +1,5 @@
 /**
- * CropPalm — Weka Tangazo la CropStall (Create Marketplace Listing)
+ * RillField — Weka Tangazo la CropStall (Create Marketplace Listing)
  *
  * Implements a 3-step progressive disclosure wizard following UI/UX laws:
  *   Step 1: Taarifa za Zao (Item / Category / Description)
@@ -448,12 +448,12 @@ export default function CreateSokoListingScreen() {
                 ]}
               />
 
-              {/* PlotBadge Trust Banner */}
+              {/* RillBadge Trust Banner */}
               <GlassCard style={styles.trustBanner}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.trustTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Uthibitisho wa PlotBadge' : 'PlotBadge Verified'}
+                    {language === 'sw' ? 'Uthibitisho wa RillBadge' : 'RillBadge Verified'}
                   </Text>
                   <Text style={[styles.trustSubtitle, { color: colors.textMute }]}>
                     {language === 'sw'

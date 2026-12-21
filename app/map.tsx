@@ -151,7 +151,7 @@ export default function MapScreen() {
     Alert.alert(
       language === 'sw' ? 'Ramani Kamili' : 'Full Map',
       language === 'sw'
-        ? 'Fungua CropPalm kwenye simu yako ili upate ramani kamili ya mwingiliano.'
+        ? 'Fungua RillField kwenye simu yako ili upate ramani kamili ya mwingiliano.'
         : 'Interactive maps optimized for mobile devices.'
     );
   };

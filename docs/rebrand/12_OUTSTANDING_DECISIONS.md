@@ -47,10 +47,10 @@ list has been executed.
   EAS, docs) still point at `kilimo-ai` — redirects cover git operations
   but hardcoded links should be updated as surfaces are touched.
 - [x] **Product branches created** off `dev` tip (`aca25289`) matching the
-  registry's canonical product IDs: `product/croppalm`, `product/farmmantle`,
-  `product/cropstation`, `product/agronudge`, `product/furrowsignal`,
-  `product/lotspoke`, `product/plotbadge`, `product/cropstall`,
-  `product/furrowmap`, `product/teravy-labs`. Pre-existing stale pointers
+  registry's canonical product IDs: `product/rillfield`, `product/farmmantle`,
+  `product/cropstation`, `product/agronudge`, `product/rillsignal`,
+  `product/lotspoke`, `product/rillbadge`, `product/cropstall`,
+  `product/rillmap`, `product/teravy-labs`. Pre-existing stale pointers
   `product/farmer-mobile` (local-only) and `product/enterprise-erp`
   (ancestors of `dev`) remain — safe to delete if unused.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,

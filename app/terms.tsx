@@ -22,16 +22,16 @@ export default function TermsScreen() {
       </Text>
       <Text style={[styles.intro, { color: subTextColor }]}>
         These Terms of Service ("Terms") constitute a legally binding agreement between you and
-        Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), governing your use of the CropPalm mobile
-        application ("App"). Please read these Terms carefully before using the App. By registering
-        an account or using any feature of the App, you confirm that you have read, understood, and
-        agree to be bound by these Terms.
+        Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), governing your use of the RillField
+        mobile application ("App"). Please read these Terms carefully before using the App. By
+        registering an account or using any feature of the App, you confirm that you have read,
+        understood, and agree to be bound by these Terms.
       </Text>
 
       <View style={[styles.divider, { backgroundColor: borderColor }]} />
 
       <Section title="1. Acceptance of Terms" color={textColor} sub={subTextColor}>
-        By creating an PlotBadge, using any AI feature, accessing market data, or otherwise using
+        By creating an RillBadge, using any AI feature, accessing market data, or otherwise using
         the App, you agree to these Terms and our Privacy Policy. If you do not agree, you must not
         use the App. We may update these Terms at any time; continued use after notification of
         changes constitutes acceptance.
@@ -51,7 +51,7 @@ export default function TermsScreen() {
         and pests.{'\n'}— <Bold>Market Intelligence:</Bold> Current and historical crop price data
         from Tanzanian markets.{'\n'}— <Bold>Contract Farming:</Bold> Tools to manage and track
         agricultural contracts with buyers.{'\n'}— <Bold>Farm Management:</Bold> Task scheduling,
-        inventory tracking, and livestock management.{'\n'}— <Bold>PlotBadge:</Bold> A digital
+        inventory tracking, and livestock management.{'\n'}— <Bold>RillBadge:</Bold> A digital
         farming identity card linked to your farm profile.{'\n'}— <Bold>Wallet & Payments:</Bold>{' '}
         Integration with M-Pesa for cooperative and input supply payments.{'\n'}—{' '}
         <Bold>Weather Forecasting:</Bold> Location-based agricultural weather data.
@@ -59,8 +59,8 @@ export default function TermsScreen() {
         Service availability may vary by subscription tier and geographic location.
       </Section>
 
-      <Section title="4. User Accounts & PlotBadge" color={textColor} sub={subTextColor}>
-        — You are responsible for maintaining the confidentiality of your PlotBadge and any
+      <Section title="4. User Accounts & RillBadge" color={textColor} sub={subTextColor}>
+        — You are responsible for maintaining the confidentiality of your RillBadge and any
         authentication credentials.{'\n'}— You must provide accurate, current, and complete
         information during registration.{'\n'}— You are responsible for all activities conducted
         under your account.{'\n'}— You must notify us immediately at support@teravylabs.example.com

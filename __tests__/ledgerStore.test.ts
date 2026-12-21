@@ -1,5 +1,5 @@
 /**
- * CropPalm — Cooperative Ledger & Double-Entry Accounting Test Suite
+ * RillField — Cooperative Ledger & Double-Entry Accounting Test Suite
  *
  * Validates Track 2 of Step C:
  *   - Double-entry balancing invariant: rejects unbalanced journal entries

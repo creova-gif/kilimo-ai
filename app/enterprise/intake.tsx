@@ -1,5 +1,5 @@
 /**
- * CropPalm — Enterprise Factory Weighing Clerk Intake
+ * RillField — Enterprise Factory Weighing Clerk Intake
  *
  * Implements the Kenya coffee wet mill clerk operational journey:
  *   - Fast member lookup & quick-add at the gate
