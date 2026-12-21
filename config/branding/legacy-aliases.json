@@ -1,0 +1,126 @@
+{
+  "$schema": "../branding/brand-registry.schema.json",
+  "meta": {
+    "purpose": "Backward-compatibility alias map. Old names resolve to working identities so historical documents, deep links, notifications, support replies and partner integrations keep working during the transition.",
+    "status": "provisional",
+    "note": "Aliases do not imply renames of stable identifiers. See brand-registry.json namingLayers for the do-not-rename list."
+  },
+  "aliases": [
+    {
+      "legacy": "Kilimo AI",
+      "resolvesTo": "Teravyn Systems",
+      "kind": "corporate",
+      "contexts": ["marketing", "corporate copy", "company attribution"],
+      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'CropPalm'. In corporate/company context it resolves to 'Teravyn Systems'.",
+      "alsoAmbiguousWith": "croppalm"
+    },
+    {
+      "legacy": "KilimoAI",
+      "resolvesTo": "Teravyn Systems",
+      "kind": "corporate",
+      "contexts": ["identifier-form mentions", "legacy docs"],
+      "alsoAmbiguousWith": "croppalm"
+    },
+    {
+      "legacy": "kilimo-ai",
+      "resolvesTo": "Teravyn Systems",
+      "kind": "corporate",
+      "contexts": ["repo name", "slug", "URLs"],
+      "rename": false,
+      "note": "As a slug/package/repo identifier this is a stable-app-id / infrastructure-id — do NOT rename. Only display-context mentions map to the new name."
+    },
+    {
+      "legacy": "Kilimo",
+      "resolvesTo": "croppalm",
+      "kind": "product",
+      "contexts": ["app display name", "user-facing strings"],
+      "caveat": "Bare lowercase 'kilimo' inside Swahili copy means 'agriculture' and is NOT an alias — never rewrite language."
+    },
+    {
+      "legacy": "Mkulima",
+      "resolvesTo": "croppalm",
+      "kind": "product",
+      "contexts": ["farmer app references", "website route /mkulima"],
+      "caveat": "Bare 'mkulima' in Swahili means 'farmer'. 'Mkulima Mdogo' = 'smallholder farmer', not a product name."
+    },
+    {
+      "legacy": "Ushirika",
+      "resolvesTo": "farmmantle",
+      "kind": "product",
+      "contexts": ["ERP display name", "website route /ushirika"],
+      "caveat": "'ushirika' is Swahili for 'cooperative'. Generic uses (e.g. 'vyama vya ushirika', 'ERP ya ushirika') are language — only the product/brand name aliases."
+    },
+    {
+      "legacy": "Kilimo Enterprise",
+      "resolvesTo": "farmmantle",
+      "kind": "product",
+      "contexts": ["ERP", "migration comments"]
+    },
+    {
+      "legacy": "Sankofa AI",
+      "resolvesTo": "agronudge",
+      "kind": "product",
+      "contexts": ["AI assistant UI", "chat prompts", "certifications label", "ai-admin"],
+      "caveat": "Internal identifiers sankofaHistory / SankofaMessage and the persisted store shape stay stable until a versioned data migration."
+    },
+    {
+      "legacy": "Soko",
+      "resolvesTo": "cropstall",
+      "kind": "product",
+      "contexts": ["marketplace UI", "route app/soko"],
+      "caveat": "'soko' is Swahili for 'market' — generic uses are language. DB identifiers soko_listings/soko_offers/soko_fulfillments and the 'soko-' storage prefix are do-not-rename."
+    },
+    {
+      "legacy": "Agro-ID",
+      "resolvesTo": "plotbadge",
+      "kind": "product",
+      "contexts": ["identity/verification UI"],
+      "caveat": "Edge functions mint-agro-id, verify-agro-id and columns agro_id/agro_id_verified are infrastructure/database identifiers — do not rename."
+    },
+    {
+      "legacy": "AgroID",
+      "resolvesTo": "plotbadge",
+      "kind": "product",
+      "contexts": ["code symbol prefix (AgroId type, agroid dirs)", "identity UI"],
+      "rename": "display-only"
+    },
+    {
+      "legacy": "Desktop application",
+      "resolvesTo": "cropstation",
+      "kind": "product",
+      "contexts": ["planned product"],
+      "implementationStatus": "not_implemented"
+    },
+    {
+      "legacy": "IoT systems",
+      "resolvesTo": "furrowsignal",
+      "kind": "product",
+      "contexts": ["iot modules", "iot-ingest function (display name only)"]
+    },
+    {
+      "legacy": "Traceability systems",
+      "resolvesTo": "lotspoke",
+      "kind": "product",
+      "contexts": ["EUDR lots", "waybill"]
+    },
+    {
+      "legacy": "Geospatial systems",
+      "resolvesTo": "furrowmap",
+      "kind": "product",
+      "contexts": ["maps", "copernicus-statistics"]
+    },
+    {
+      "legacy": "Research initiative",
+      "resolvesTo": "teravyn-labs",
+      "kind": "product",
+      "contexts": ["simulations", "experiments"]
+    }
+  ],
+  "doNotRename": {
+    "bundleIds": ["com.jaymafie.kilimoai"],
+    "schemes": ["kilimoai"],
+    "storageKeys": ["kilimo-ai-store", "kilimo-farm-data", "kilimo-farm-ops", "kilimo-farm-twin-v1", "kilimo-soko-store", "kilimo-enterprise-storage", "kilimo-ledger-storage", "kilimo-contracts-store", "kilimo-wallet-admin-v", "kilimo_session_token", "kilimo_phone", "kilimo_email", "soko_sync"],
+    "dbIdentifiers": ["soko_listings", "soko_offers", "soko_fulfillments", "agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests", "agro_id", "agro_id_verified", "soko_offers_seller_idx", "soko_offers_listing_idx", "soko_offers_buyer_idx", "soko_listings_status_idx", "soko_listings_seller_idx", "soko_fulfillments_offer_idx", "agro_id_idx"],
+    "infrastructure": ["vwestumjbrpwlbsewupz", "1ee34dcc-aa20-4f85-988c-466261953362", "jaymafie (eas owner)", "SITE_BASE_PATH=/kilimo-ai", "creova-gif/kilimo-ai"]
+  }
+}

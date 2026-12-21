@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://teravyn.example.com/schemas/brand-registry.schema.json",
+  "title": "Teravyn Systems Brand Registry",
+  "description": "Machine-readable corporate + multi-product identity registry. All names are provisional working identities until meta.approval.namingRegistryApproved is true.",
+  "type": "object",
+  "required": ["meta", "corporate", "products", "namingLayers"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["registryVersion", "status", "approval"],
+      "properties": {
+        "registryVersion": { "type": "string" },
+        "status": { "enum": ["provisional", "approved", "deprecated"] },
+        "lastAudit": { "type": "string" },
+        "auditBaseline": { "type": "string" },
+        "approval": {
+          "type": "object",
+          "required": ["namingRegistryApproved"],
+          "properties": {
+            "namingRegistryApproved": { "type": "boolean" },
+            "approvedBy": { "type": ["string", "null"] },
+            "approvedAt": { "type": ["string", "null"], "format": "date-time" },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    },
+    "corporate": {
+      "type": "object",
+      "required": ["publicName", "shortName", "legacyNames"],
+      "properties": {
+        "publicName": { "type": "string" },
+        "shortName": { "type": "string" },
+        "legalNamePlaceholder": { "type": "string" },
+        "workingStatus": { "type": "string" },
+        "positioning": { "type": "string" },
+        "description": { "type": "string" },
+        "legacyNames": { "type": "array", "items": { "type": "string" } },
+        "supportContact": {
+          "type": "object",
+          "properties": {
+            "email": { "type": "string" },
+            "url": { "type": "string" }
+          }
+        },
+        "domainPlaceholders": { "type": "object" },
+        "localizationKeys": { "type": "object" }
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["productId", "publicName", "function", "implementationStatus", "legacyNames", "identifiers"],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Stable internal product identifier. Lowercase kebab-case. Independent of public name changes."
+          },
+          "publicName": { "type": "string" },
+          "workingStatus": { "type": "string" },
+          "function": { "type": "string" },
+          "implementationStatus": {
+            "enum": ["implemented", "partially_implemented", "planned", "not_implemented"],
+            "description": "Honest implementation state. 'not_implemented' products must not be presented as shipped."
+          },
+          "description": { "type": "string" },
+          "tagline": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "Locale-keyed taglines, e.g. { \"en\": \"...\", \"sw\": \"...\" }"
+          },
+          "legacyNames": { "type": "array", "items": { "type": "string" } },
+          "codeSurface": { "type": "object" },
+          "identifiers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "values": { "type": "array" },
+                "rename": { "type": "boolean" },
+                "class": { "enum": ["stable-app-id", "database-id", "infrastructure-id", "internal-domain-id"] },
+                "reason": { "type": "string" }
+              }
+            }
+          },
+          "localizationKeys": { "type": "object" }
+        }
+      }
+    },
+    "namingLayers": {
+      "type": "object",
+      "description": "The five-layer identifier distinction. Public names may change without touching stable-app-id, database-id or infrastructure-id layers."
+    },
+    "environmentBranding": { "type": "object" },
+    "locales": { "type": "object" }
+  }
+}
