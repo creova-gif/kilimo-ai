@@ -258,8 +258,14 @@ Innovations (Ugandan agri-pharma — in-sector).
 
 | Option | Notes |
 |---|---|
+| **Rillstone** | Zero corporate use — Old English locational surname ("settlement by the stream"). Anchors the now-consistent Rill product family (RillSignal/Map/Field/Badge). Strongest survivor |
+| **Veldgate** | Zero collisions |
+| **Veldbrook** | Zero real companies (appears only in fiction name-generator lists) |
 | **Creova** | Already the org identity (`creova-gif` GitHub org). French m-wallet entity liquidated 2026; residual one-person Italian marketing agency in a different class. Best risk-to-continuity ratio; still needs formal clearance |
 | **Teravy Labs (status quo)** | Usable *provisionally*; fails the founder's "no one uses it" bar via Teravyn Global SA (in-sector) + TeraVy (exact spelling, different industry) |
+
+Lesson from ~120 candidates: single-word coinages always collide;
+two-part compounds are what survive.
 
 Any further candidates would need to be either (a) founder-personal names,
 or (b) truly arbitrary strings with no linguistic anchor — at which point

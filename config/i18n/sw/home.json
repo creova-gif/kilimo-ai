@@ -1,0 +1,19 @@
+{
+  "trackRecords": {
+    "title": "Marekodi ya Ufuatiliaji",
+    "completedCount": "{{done}}/{{total}} zimekamilika",
+    "scanA11y": "Changanua ufuatiliaji",
+    "scanLabel": "Changanua",
+    "statusDone": "✓ IMEKAMILIKA",
+    "statusNext": "▶ INAYOFUATA",
+    "statusPending": "INANGOJA",
+    "viewSchedule": "Angalia Ratiba →",
+    "viewScheduleA11y": "Angalia Ratiba",
+    "items": [
+      { "date": "Feb 10", "title": "Mbolea Vuli", "subtitle": "Samadi", "completed": true },
+      { "date": "Feb 17", "title": "Kupanda Mbegu", "subtitle": "Mbegu Bora", "completed": true },
+      { "date": "Feb 24", "title": "Mbolea ya KCl", "subtitle": "Kukua", "completed": false },
+      { "date": "Mar 03", "title": "Dawa SP-36", "subtitle": "Kuzuia wadudu", "completed": false }
+    ]
+  }
+}

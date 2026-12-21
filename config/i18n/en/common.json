@@ -1,0 +1,15 @@
+{
+  "status": {
+    "pending": "PENDING",
+    "synced": "SYNCED",
+    "queued": "QUEUED",
+    "demo": "DEMO",
+    "offline": "OFFLINE"
+  },
+  "actions": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close"
+  }
+}
