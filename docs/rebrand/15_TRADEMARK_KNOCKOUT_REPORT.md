@@ -110,3 +110,48 @@ common-law marks. Before public use in commerce, counsel should run:
    proceed to a professional knockout with reasonable confidence.
 5. If moving fast: register **teravy.com** (listed for sale) only after the
    legal call — buying it now would spend ~$3.5k on a name that may not clear.
+
+## 5. Alternates evaluated (~50 candidates swept)
+
+Every natural `[agri-term]+[function-term]` compound tested returned at
+least one live collision — the agtech naming space is saturated (notably
+by 2024–2026 startups, and three separate names already exist in the
+East-African market: FarmMate, FieldMint, Mavuno).
+
+**Swept and killed (live collisions):**
+FieldSignal, SoilSignal, TerraSignal, AcreSignal, FieldPulse, DeltaSignal,
+AgriNode, CropNode?, CropBeacon, Fieldbeacon (fieldbeacon.africa — African
+ag advisory), RipLINK, Crop Link; PlotMap, AcreMap, PaddockMap, DeltaMap,
+FieldGrid, FieldTrace (TELUS Ag), AcreTrace, SwathMap, PlotScout, FieldBound;
+FarmPalm (HELM GmbH), PalmField (LACOS), PocketFarm, CropMate (×3),
+FarmMate (Kenyan farm app, EN+Kiswahili!), CropHut, CropKraft, AgroKit,
+Mavuno (×3 — incl. Tanzanian smallholder agtech); PlotSeal (×2, incl. an
+EUDR Shopify filing app — our exact domain), CropSeal (registered EU/UK
+TM, Life Scientific), AcreMark, CropMark, PlotProof, VeriCrop, FieldProof,
+FieldMint (Kenya-first ground-truth platform), PlotMint (SG), AcreMint;
+FarmCrate, FarmerCrate, Cropcrates; Canopy (canopy.ag ops OS), Grange;
+Loam Labs (×2), Alluvium Labs, Alluvia Labs, LotLoom, TraceLoom (×2).
+
+**Survivors (zero or near-zero web collisions — NOT counsel-verified):**
+
+| Candidate | Fit for | Swept collisions |
+|---|---|---|
+| **RillSignal** | furrowsignal (IoT) | Only an AI-generated template name (KraftApp) — no real business |
+| **RillMap** | furrowmap | None found |
+| **VeldMap** | furrowmap | None found; "veld" reads naturally for the African market |
+| **VeldKit** | croppalm | None found |
+| **RowSignal / SensorRow** | furrowsignal | None found |
+| **BatchSpoke / TraceSpoke** | lotspoke | None found (LotSpoke itself had no direct hit anyway) |
+| **GrangeOps** | farmmantle | None found ("Grange" element shared w/ Grange Co-op retail) |
+
+No surviving alternate was found for **Teravy Labs** (all `Tera-`/`Loam`/
+`Alluvium`-family coinages collide) or **PlotBadge** — those two need
+either fanciful coinages (strongest trademark posture anyway) or counsel's
+judgment on the current names.
+
+**Strategy note:** fanciful/invented marks are both easier to clear AND
+stronger to defend than descriptive compounds. The fact that "Teravy"
+itself collided suggests even coinages need counsel review — but a truly
+invented string (no dictionary meaning) has a far better expected outcome
+than any `Crop*`/`Farm*`/`Field*`/`Acre*`/`Plot*` compound, all of which
+showed collisions in this sweep.
