@@ -17,17 +17,24 @@ list has been executed.
   domain registration, or public use — that item stays open below.
   The research-initiative slot `teravy-labs` now shares the corporate name —
   decide whether the research arm needs a distinct identity.
-  Informal knock-out sweep (web, this date): no direct agtech use of the
-  exact string "Teravy". Nearest phonetic neighbors are non-agtech
-  (Teraví, Brazilian education co; TERAVIE BEAUTY, Indian skincare;
-  Clínica Teravy, Puebla MX) plus the flagged Teravyn Global SA.
-  `teravy.com` is listed for sale on Atom (~$3.5k) if domain acquisition
-  is desired before public use. This is NOT a substitute for the formal
-  USPTO/CIPO/EUIPO search, which remains open.
+  Knock-out sweep updated (see `15_TRADEMARK_KNOCKOUT_REPORT.md`): the
+  earlier "no direct use of the exact string" note was WRONG — **TeraVy**
+  (teravy.com.br) is an active Brazilian software platform with the exact
+  spelling, plus Teraví (BR education), TERAVY TECNOLOGIA LTDA (BR,
+  dissolved 2021), and the flagged Teravyn Global SA. `teravy.com` is
+  listed for sale on Atom (~$3.5k) — hold purchase until counsel clears.
+  This is NOT a substitute for the formal USPTO/CIPO/EUIPO/KIPI search,
+  which remains open.
 - [ ] **No corporate domain registered yet.** All registry emails/URLs use
   `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
   addresses in the app use the same placeholder domain.
-- [ ] Trademark search for all 10 product names (none done).
+- [~] Trademark search for all 10 product names — preliminary indexed-web
+  knockout **done**: `15_TRADEMARK_KNOCKOUT_REPORT.md`. Headline:
+  **FurrowSignal + FurrowMap blocked** ("Furrow" element taken in-sector
+  twice; furrow.land is already a farm map), **CropPalm/PlotBadge medium**
+  (CropPal farmer app; TheBadge agro-certification), **Teravy Labs high**
+  (Teravyn Global SA + exact-spelling TeraVy BR). Formal registry search
+  by counsel still required — registries are bot-blocked to automation.
 
 ## 2. Scope / sequencing
 
