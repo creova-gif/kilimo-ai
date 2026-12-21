@@ -116,7 +116,7 @@ lowercase words inside Swahili copy are `HISTORICAL_REFERENCE`-adjacent language
 - **CropStation (desktop):** no Electron/Tauri/native desktop code — audit
   confirms absence. Registry marks it `not_implemented`; needs its own epic.
 - **Teravy Labs:** planned; only simulations/experiments/docs exist.
-- **FurrowMap, FurrowSignal, LotSpoke:** `partially_implemented` — modules exist
+- **RillMap, RillSignal, LotSpoke:** `partially_implemented` — modules exist
   but are not standalone branded products today.
 
 ## Slogans / descriptions observed

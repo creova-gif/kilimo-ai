@@ -89,7 +89,8 @@
       ],
       "expo-audio",
       "expo-asset",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-localization"
     ],
     "scheme": "kilimoai",
     "extra": {

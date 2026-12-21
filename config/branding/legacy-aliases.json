@@ -93,7 +93,7 @@
     },
     {
       "legacy": "IoT systems",
-      "resolvesTo": "furrowsignal",
+      "resolvesTo": "rillsignal",
       "kind": "product",
       "contexts": ["iot modules", "iot-ingest function (display name only)"]
     },
@@ -105,7 +105,7 @@
     },
     {
       "legacy": "Geospatial systems",
-      "resolvesTo": "furrowmap",
+      "resolvesTo": "rillmap",
       "kind": "product",
       "contexts": ["maps", "copernicus-statistics"]
     },

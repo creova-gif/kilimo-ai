@@ -118,8 +118,8 @@
       "localizationKeys": { "name": "brand.products.agronudge.name" }
     },
     {
-      "productId": "furrowsignal",
-      "publicName": "FurrowSignal",
+      "productId": "rillsignal",
+      "publicName": "RillSignal",
       "workingStatus": "provisional",
       "function": "Equipment and IoT infrastructure",
       "implementationStatus": "partially_implemented",
@@ -130,7 +130,7 @@
         "constraints": "iot-ingest edge function and iot_* tables are infrastructure identifiers — do not rename."
       },
       "identifiers": {},
-      "localizationKeys": { "name": "brand.products.furrowsignal.name" }
+      "localizationKeys": { "name": "brand.products.rillsignal.name" }
     },
     {
       "productId": "lotspoke",
@@ -184,8 +184,8 @@
       "localizationKeys": { "name": "brand.products.cropstall.name" }
     },
     {
-      "productId": "furrowmap",
-      "publicName": "FurrowMap",
+      "productId": "rillmap",
+      "publicName": "RillMap",
       "workingStatus": "provisional",
       "function": "Geospatial intelligence",
       "implementationStatus": "partially_implemented",
@@ -195,7 +195,7 @@
         "modules": ["app/field/", "components (react-native-maps usage)", "supabase/functions/copernicus-statistics", "lib/farmtwin/"]
       },
       "identifiers": {},
-      "localizationKeys": { "name": "brand.products.furrowmap.name" }
+      "localizationKeys": { "name": "brand.products.rillmap.name" }
     },
     {
       "productId": "teravy-labs",

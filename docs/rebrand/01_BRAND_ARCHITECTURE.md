@@ -10,11 +10,11 @@ Teravy Labs  (parent company — legal entity: "Teravy Labs Ltd.")
 ├── FarmMantle      — Agricultural ERP               (ex Ushirika)
 ├── CropStation     — Desktop workstation            (NOT IMPLEMENTED — gap)
 ├── AgroNudge       — Agricultural AI infrastructure (ex Sankofa AI)
-├── FurrowSignal    — Equipment & IoT infrastructure
+├── RillSignal    — Equipment & IoT infrastructure
 ├── LotSpoke        — Supply chain traceability
 ├── PlotBadge       — Agricultural identity          (ex Agro-ID / AgroID)
 ├── CropStall       — Agricultural marketplace       (ex Soko)
-├── FurrowMap       — Geospatial intelligence
+├── RillMap       — Geospatial intelligence
 └── Teravy Labs    — Applied research & development
 ```
 
@@ -41,7 +41,7 @@ Per the repo's anti-fabrication standard, the registry records real status:
 
 - **Implemented:** CropPalm (mobile app), FarmMantle (ERP module), AgroNudge
   (AI module), PlotBadge (identity flow), CropStall (marketplace module).
-- **Partially implemented / in-module:** FurrowSignal, LotSpoke, FurrowMap —
+- **Partially implemented / in-module:** RillSignal, LotSpoke, RillMap —
   exist as modules inside the single app, not standalone products.
 - **Not implemented:** CropStation (no desktop codebase exists — see
   `03_REBRANDING_MIGRATION_PLAN.md` § CropStation gap) and Teravy Labs
