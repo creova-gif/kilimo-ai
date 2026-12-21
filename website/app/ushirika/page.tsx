@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Users, Tractor, CheckCircle2, PackageCheck, Banknote, LayoutDashboard } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 
 export const metadata: Metadata = {
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
 };
 
 const capabilities = [
-  { icon: '👥', title: 'Member register', body: 'Every grower with an Agro ID, phone, and consent status — synced across devices, exportable anytime.' },
-  { icon: '🚜', title: 'Field intake', body: 'Clerks record deliveries fast — weight, grade, advances — with automatic exception flags over 200kg.' },
-  { icon: '✅', title: 'Approval inbox', body: 'Payouts, advances, lot reviews, and member exceptions route to the right role. Nothing moves money silently.' },
-  { icon: '📦', title: 'EUDR lot traceability', body: 'Lots carry plot boundaries, member consent, child-labor attestation, and satellite-audit review — gaps are visible, not hidden.' },
-  { icon: '💸', title: 'Payout reconciliation', body: 'Batch requests → treasurer approval → provider dispatch → statement matching. Every step backed by a real record.' },
-  { icon: '📈', title: 'Command Center', body: 'Role-aware dashboards: clerks see intake, treasurers see money, admins see everything.' },
+  { icon: Users, title: 'Member register', body: 'Every grower with an Agro ID, phone, and consent status — synced across devices, exportable anytime.' },
+  { icon: Tractor, title: 'Field intake', body: 'Clerks record deliveries fast — weight, grade, advances — with automatic exception flags over 200kg.' },
+  { icon: CheckCircle2, title: 'Approval inbox', body: 'Payouts, advances, lot reviews, and member exceptions route to the right role. Nothing moves money silently.' },
+  { icon: PackageCheck, title: 'EUDR lot traceability', body: 'Lots carry plot boundaries, member consent, child-labor attestation, and satellite-audit review — gaps are visible, not hidden.' },
+  { icon: Banknote, title: 'Payout reconciliation', body: 'Batch requests → treasurer approval → provider dispatch → statement matching. Every step backed by a real record.' },
+  { icon: LayoutDashboard, title: 'Command Center', body: 'Role-aware dashboards: clerks see intake, treasurers see money, admins see everything.' },
 ];
 
 export default function UshirikaPage() {
@@ -44,15 +45,18 @@ export default function UshirikaPage() {
             <p>Every screen is role-aware — staff see what their job requires, nothing more.</p>
           </Reveal>
           <div className="grid-3">
-            {capabilities.map((c) => (
-              <Reveal key={c.title}>
-                <div className="card">
-                  <div className="card-icon">{c.icon}</div>
-                  <h3>{c.title}</h3>
-                  <p>{c.body}</p>
-                </div>
-              </Reveal>
-            ))}
+            {capabilities.map((c) => {
+              const Icon = c.icon;
+              return (
+                <Reveal key={c.title}>
+                  <div className="card">
+                    <div className="card-icon"><Icon size={22} strokeWidth={1.75} /></div>
+                    <h3>{c.title}</h3>
+                    <p>{c.body}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
