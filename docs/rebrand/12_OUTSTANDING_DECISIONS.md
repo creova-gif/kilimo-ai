@@ -8,9 +8,25 @@ list has been executed.
 - [ ] **Approve or replace the full working-name set** in
   `config/branding/brand-registry.json`. Flip `meta.approval.namingRegistryApproved`
   to `true` only after sign-off.
-- [ ] **"Teravyn" conflict resolution** — flagged potential conflict with an
-  existing agricultural technology business. Options: clear it legally, pick an
-  alternate corporate name, or keep as confidential codename until cleared.
+- [x] **Corporate working name — DECIDED: Teravy Labs.** Founder confirmed
+  "Teravy Labs" as the working name (was "Teravyn Systems"). Note: "Teravy"
+  remains phonetically similar to **Teravyn Global SA** (active Swiss company,
+  Ecublens/EPFL, registered 2023 — precision-agriculture tech in its purpose).
+  The name is approved as a *working* identity; a formal trademark
+  knockout search (USPTO/CIPO/EUIPO) is still required before incorporation,
+  domain registration, or public use — that item stays open below.
+  The research-initiative slot `teravy-labs` now shares the corporate name —
+  decide whether the research arm needs a distinct identity.
+  Informal knock-out sweep (web, this date): no direct agtech use of the
+  exact string "Teravy". Nearest phonetic neighbors are non-agtech
+  (Teraví, Brazilian education co; TERAVIE BEAUTY, Indian skincare;
+  Clínica Teravy, Puebla MX) plus the flagged Teravyn Global SA.
+  `teravy.com` is listed for sale on Atom (~$3.5k) if domain acquisition
+  is desired before public use. This is NOT a substitute for the formal
+  USPTO/CIPO/EUIPO search, which remains open.
+- [ ] **No corporate domain registered yet.** All registry emails/URLs use
+  `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
+  addresses in the app use the same placeholder domain.
 - [ ] Trademark search for all 10 product names (none done).
 
 ## 2. Scope / sequencing
@@ -23,12 +39,24 @@ list has been executed.
   touches app surfaces; decide ordering to avoid conflicts.
 - [ ] Disposition of 21 open PRs (Dependabot sweep + #148/#153 dep fixes).
 
-## 3. Infrastructure identity (explicitly NOT being renamed now)
+## 3. Infrastructure identity
 
+- [x] **Repo renamed: `creova-gif/kilimo-ai` → `creova-gif/teravy-labs`**
+  (founder-approved). GitHub redirects the old URL; local remote updated.
+  External systems referencing the old name (self-hosted runner config,
+  EAS, docs) still point at `kilimo-ai` — redirects cover git operations
+  but hardcoded links should be updated as surfaces are touched.
+- [x] **Product branches created** off `dev` tip (`aca25289`) matching the
+  registry's canonical product IDs: `product/croppalm`, `product/farmmantle`,
+  `product/cropstation`, `product/agronudge`, `product/furrowsignal`,
+  `product/lotspoke`, `product/plotbadge`, `product/cropstall`,
+  `product/furrowmap`, `product/teravy-labs`. Pre-existing stale pointers
+  `product/farmer-mobile` (local-only) and `product/enterprise-erp`
+  (ancestors of `dev`) remain — safe to delete if unused.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
-  `kilimo-ai` slug, repo name `creova-gif/kilimo-ai`, `SITE_BASE_PATH`.
+  `kilimo-ai` slug, `SITE_BASE_PATH`.
   Each is a separate approved change with store-listing/account impact.
-- [ ] Domains: `teravyn.example.com` and all `support@`/`https://` URLs in the
+- [ ] Domains: `teravylabs.example.com` and all `support@`/`https://` URLs in the
   registry are **placeholders** — real domain registration TBD.
 - [ ] EAS owner `jaymafie` — move to an org account? (separate decision)
 
@@ -46,6 +74,8 @@ list has been executed.
   framework choice) before any desktop branding is claimed.
 - [ ] Localization architecture — no i18n framework today; approve introducing
   a dictionary (registry `localizationKeys` namespace is the target shape).
+  **Proposal ready: `docs/rebrand/14_I18N_RECOMMENDATION.md`** (i18next +
+  react-i18next, Swahili as source language).
 - [ ] Market/country scope — global config (currencies, time zones, mobile
   money, regulations) needs a design pass; nothing fabricated in this phase.
 

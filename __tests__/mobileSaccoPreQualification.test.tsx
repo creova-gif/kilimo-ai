@@ -383,9 +383,9 @@ describe('Mobile SACCO Pre-Qualification Component & Integration Suite', () => {
   });
 
   // ──────────────────────────────────────────────────────────────────────────
-  // 7. Integration with Agro-ID Main Screen (app/agroid/index.tsx)
+  // 7. Integration with PlotBadge Main Screen (app/agroid/index.tsx)
   // ──────────────────────────────────────────────────────────────────────────
-  describe('Agro-ID Main Screen CTA Integration', () => {
+  describe('PlotBadge Main Screen CTA Integration', () => {
     it('renders the SACCO Pre-Qualification CTA card and opens the modal on click', async () => {
       const { getByTestId, queryByTestId: _queryByTestId } = render(<AgroIdScreen />);
 

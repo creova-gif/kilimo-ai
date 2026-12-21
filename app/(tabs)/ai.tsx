@@ -122,7 +122,7 @@ export default function SankofaScreen() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: 'Jambo! Mimi ni Sankofa AI, mshauri wako wa kilimo. Niko hapa kukusaidia kuhusu mahindi, mpunga, mbogamboga, mifugo, na masoko. Ninaweza kukusaidiaje leo?',
+      text: 'Jambo! Mimi ni AgroNudge, mshauri wako wa kilimo. Niko hapa kukusaidia kuhusu mahindi, mpunga, mbogamboga, mifugo, na masoko. Ninaweza kukusaidiaje leo?',
       sender: 'ai',
       timestamp: new Date(),
     },
@@ -249,7 +249,7 @@ export default function SankofaScreen() {
         // knowledge via rag-chat, instead of an ungrounded free-form
         // completion. Falls back to the general chat() path only on
         // server/network failure so an agri-backend outage doesn't take
-        // down all of Sankofa.
+        // down all of AgroNudge.
         try {
           const advice = await askAgriExpert(trimmed, { language });
           reply = formatAgriReply(advice, language);
@@ -274,12 +274,12 @@ export default function SankofaScreen() {
         e?.kind === 'validation'
           ? e.message
           : e?.kind === 'unauthorized'
-            ? 'Tafadhali ingia tena ili kutumia Sankofa AI.'
+            ? 'Tafadhali ingia tena ili kutumia AgroNudge.'
             : e?.kind === 'network'
               ? 'Hakuna mtandao. Hakikisha umeunganishwa kisha jaribu tena.'
               : 'Samahani, kuna hitilafu kwenye huduma ya AI kwa sasa.';
       appendAi(friendly);
-      addNotification({ title: 'Sankofa AI', body: friendly, type: 'warning' });
+      addNotification({ title: 'AgroNudge', body: friendly, type: 'warning' });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       if (requestSeqRef.current === reqId) setIsTyping(false);
@@ -311,7 +311,7 @@ export default function SankofaScreen() {
       const perm = await requestRecordingPermissionsAsync();
       if (!perm.granted) {
         addNotification({
-          title: 'Sankofa AI',
+          title: 'AgroNudge',
           body: 'Tafadhali ruhusu kipaza sauti kwenye mipangilio.',
           type: 'warning',
         });
@@ -324,7 +324,7 @@ export default function SankofaScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
       addNotification({
-        title: 'Sankofa AI',
+        title: 'AgroNudge',
         body: 'Kipaza sauti hakikuanzishwa.',
         type: 'warning',
       });
@@ -362,7 +362,7 @@ export default function SankofaScreen() {
 
       if (!transcript || !transcript.trim()) {
         addNotification({
-          title: 'Sankofa AI',
+          title: 'AgroNudge',
           body: 'Sikukusikia. Jaribu tena.',
           type: 'warning',
         });
@@ -372,7 +372,7 @@ export default function SankofaScreen() {
       const result = await sendUserMessage(transcript, { fromVoice: true });
       if (result === 'busy') {
         addNotification({
-          title: 'Sankofa AI',
+          title: 'AgroNudge',
           body: 'Subiri jibu la awali kumalizika.',
           type: 'warning',
         });
@@ -391,7 +391,7 @@ export default function SankofaScreen() {
             : e?.kind === 'network'
               ? 'Hakuna mtandao. Jaribu tena ukiunganishwa.'
               : 'Samahani, sauti haijachanganuliwa. Jaribu tena.';
-      addNotification({ title: 'Sankofa AI', body: friendly, type: 'warning' });
+      addNotification({ title: 'AgroNudge', body: friendly, type: 'warning' });
       setVoiceState('IDLE');
     }
   };
@@ -520,7 +520,7 @@ export default function SankofaScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                <Text style={styles.headerTitle}>Sankofa AI</Text>
+                <Text style={styles.headerTitle}>AgroNudge</Text>
                 <View style={styles.engineBadge}>
                   <Text style={styles.engineBadgeText}>v2.1</Text>
                 </View>
@@ -608,10 +608,10 @@ export default function SankofaScreen() {
           >
             <View style={styles.voiceHeader}>
               <Text style={[styles.voicePhaseText, { color: colors.text }]}>
-                {voiceState === 'IDLE' && 'Gusa kuongea na Sankofa'}
-                {voiceState === 'LISTENING' && 'Sankofa anakusikiliza…'}
+                {voiceState === 'IDLE' && 'Gusa kuongea na AgroNudge'}
+                {voiceState === 'LISTENING' && 'AgroNudge anakusikiliza…'}
                 {voiceState === 'PROCESSING' && 'Inachanganua sauti…'}
-                {voiceState === 'SPEAKING' && 'Sankofa anajibu'}
+                {voiceState === 'SPEAKING' && 'AgroNudge anajibu'}
               </Text>
               {voiceState === 'SPEAKING' && !!voiceReply && (
                 <Animated.Text
@@ -786,7 +786,7 @@ export default function SankofaScreen() {
                 >
                   <TextInput
                     style={[styles.input, { color: colors.text }]}
-                    placeholder={isOffline ? 'Tuma SMS...' : 'Uliza Sankofa...'}
+                    placeholder={isOffline ? 'Tuma SMS...' : 'Uliza AgroNudge...'}
                     placeholderTextColor={
                       isDark ? withAlpha(COLORS.cardLight, 0.3) : colors.textMute
                     }
@@ -878,7 +878,7 @@ export default function SankofaScreen() {
               ]}
             />
             <Text style={[styles.sheetTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Zana za Sankofa' : 'Sankofa Tools'}
+              {language === 'sw' ? 'Zana za AgroNudge' : 'AgroNudge Tools'}
             </Text>
 
             {[

@@ -458,7 +458,7 @@ Tanzania has over **16 million smallholder farmers** who collectively face:
 | Token | Value |
 |---|---|
 | Primary green | `#22d15a` |
-| Shadow / deep green | `#0a3d18` |
+| Shadow / deep green | `#0D2417` (was `#0a3d18`) |
 | Background | `colors.background` (theme-aware) |
 | Card | `colors.card` |
 | Text | `colors.text` |

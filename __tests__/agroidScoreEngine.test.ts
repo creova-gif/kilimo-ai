@@ -1,6 +1,6 @@
 import { calculateAgroIdScore, FarmerCreditProfile } from '../lib/agroid/scoreEngine';
 
-describe('Agro-ID 300-850 Deterministic Scoring Engine', () => {
+describe('PlotBadge 300-850 Deterministic Scoring Engine', () => {
   it('assigns provisional cold-start score to newly registered farmers', () => {
     const profile: FarmerCreditProfile = {
       farmer_id: 'farmer_new_01',

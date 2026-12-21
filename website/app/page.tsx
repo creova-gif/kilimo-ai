@@ -6,38 +6,38 @@ const flow = [
   {
     num: '01',
     title: 'Record',
-    body: 'Farmers log deliveries, inputs, and costs in Mkulima — fully offline, syncing when signal returns.',
+    body: 'Farmers log deliveries, inputs, and costs in CropPalm — fully offline, syncing when signal returns.',
   },
   {
     num: '02',
     title: 'Verify',
-    body: 'Cooperatives confirm lots and members through Ushirika. Every record carries a verifiable Agro ID.',
+    body: 'Cooperatives confirm lots and members through FarmMantle. Every record carries a verifiable PlotBadge.',
   },
   {
     num: '03',
     title: 'Finance',
-    body: 'Buyers and lenders settle through Soko — escrowed mobile-money payouts with a reconciliation trail.',
+    body: 'Buyers and lenders settle through CropStall — escrowed mobile-money payouts with a reconciliation trail.',
   },
 ];
 
 const products = [
   {
     icon: Sprout,
-    title: 'Mkulima',
+    title: 'CropPalm',
     body: 'The farmer app. Record deliveries, check prices, get AI agronomy advice — fully usable offline, syncing when signal returns.',
-    href: '/mkulima',
+    href: '/croppalm',
     cta: 'For farmers',
   },
   {
     icon: Building2,
-    title: 'Ushirika',
+    title: 'FarmMantle',
     body: 'The cooperative ERP. Members, deliveries, payroll, EUDR-compliant lot traceability, and approval-gated mobile-money payouts.',
-    href: '/ushirika',
+    href: '/farmmantle',
     cta: 'For cooperatives',
   },
   {
     icon: Store,
-    title: 'Soko',
+    title: 'CropStall',
     body: 'The marketplace. Verified lots and inputs listed by real cooperatives, settled through transparent mobile money.',
     href: '/pricing',
     cta: 'For buyers',
@@ -62,15 +62,15 @@ export default function HomePage() {
               The operating system <em>for agriculture.</em>
             </h1>
             <p className="lede">
-              Kilimo AI records the harvest, verifies the lot, and settles the
+              Teravy Labs records the harvest, verifies the lot, and settles the
               payment — one platform from farm gate to export container.
             </p>
             <div className="hero-actions">
               <Link href="/#farmers" className="btn btn-primary">Get the app</Link>
-              <Link href="/ushirika" className="btn btn-ghost">For cooperatives →</Link>
+              <Link href="/farmmantle" className="btn btn-ghost">For cooperatives →</Link>
             </div>
             <p className="hero-note">
-              Mkulima is free for farmers. Ushirika is custom-priced for cooperatives.
+              CropPalm is free for farmers. FarmMantle is custom-priced for cooperatives.
             </p>
           </Reveal>
         </div>

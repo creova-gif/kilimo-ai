@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Soko marketplace → Supabase sync.
+ * CropPalm — Soko marketplace → Supabase sync.
  *
  * Persists user-created listings, offers, and fulfillments into
  * public.soko_listings / soko_offers / soko_fulfillments

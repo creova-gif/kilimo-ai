@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Digital Farm Twin Store
+ * CropPalm — Digital Farm Twin Store
  *
  * Persists up to 6 named "what-if" scenarios. Each scenario stores its inputs
  * and the deterministic model output so comparisons survive app restarts.

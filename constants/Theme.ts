@@ -32,11 +32,11 @@ export const useTheme = () => {
       card: isDark ? COLORS.cardDark : COLORS.cardLight,
       cardSolid: isDark ? COLORS.cardDark : COLORS.cardLight,
 
-      text: isDark ? COLORS.ivory : '#0F1F0F',
-      textMute: isDark ? COLORS.slate[400] : COLORS.slate[600], // Slate 400 and Slate 600 for AA contrast
+      text: isDark ? COLORS.ivory : COLORS.textInk,
+      textMute: isDark ? COLORS.slate[400] : COLORS.flint, // slate-400 on dark, flint on light — both AA
 
-      border: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.14) : '#D8EDD8',
-      borderSolid: isDark ? '#1E2E1E' : '#D8EDD8',
+      border: isDark ? withAlpha(COLORS.brandPrimaryBright, 0.14) : COLORS.sand,
+      borderSolid: isDark ? '#1E2E1E' : COLORS.sand,
 
       tabBar: isDark ? COLORS.bgDark : COLORS.white,
       glass: isDark ? withAlpha(COLORS.ink[800], 0.8) : withAlpha(COLORS.white, 0.88),

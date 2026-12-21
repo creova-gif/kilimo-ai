@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — IoT Telemetry Rollup & Agronomic Anomaly Monitor Test Suite
+ * CropPalm — IoT Telemetry Rollup & Agronomic Anomaly Monitor Test Suite
  *
  * Verifies:
  *   1. IotTelemetryRollupCard rendering with sequential 15-minute time-bucket rollups (:00, :15, :30, :45).

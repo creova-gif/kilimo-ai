@@ -74,16 +74,16 @@ const MODULES_DATA = (colors: any): Module[] => [
   {
     id: 'intro',
     icon: <Bot size={24} color={colors.primary} />,
-    titleSw: '1. Utangulizi wa Sankofa AI',
-    titleEn: '1. Introduction to Sankofa AI',
+    titleSw: '1. Utangulizi wa AgroNudge',
+    titleEn: '1. Introduction to AgroNudge',
     subtitleSw: 'Jinsi ya kujitambulisha vizuri',
     subtitleEn: 'How to introduce yourself properly',
     lessonSw:
-      'Sankofa AI ni mshauri wako wa kilimo lakini anahitaji muktadha ili kukusaidia vizuri zaidi. Unapoanza mazungumzo, jitambulishe kwa jina, taja eneo lako (mkoa/wilaya), mazao unayokuza, na tatizo lako. Hii inasaidia AI kutoa ushauri unaoendana na hali ya hewa na udongo wa eneo lako.',
+      'AgroNudge ni mshauri wako wa kilimo lakini anahitaji muktadha ili kukusaidia vizuri zaidi. Unapoanza mazungumzo, jitambulishe kwa jina, taja eneo lako (mkoa/wilaya), mazao unayokuza, na tatizo lako. Hii inasaidia AI kutoa ushauri unaoendana na hali ya hewa na udongo wa eneo lako.',
     lessonEn:
-      'Sankofa AI is your farming advisor, but it needs context to help you best. When starting a chat, introduce yourself by name, state your location (region/district), the crops you grow, and your issue. This helps the AI provide advice tailored to your local weather and soil conditions.',
-    questionSw: 'Ni ipi njia bora ya kuanzisha mazungumzo na Sankofa AI?',
-    questionEn: 'What is the best way to start a conversation with Sankofa AI?',
+      'AgroNudge is your farming advisor, but it needs context to help you best. When starting a chat, introduce yourself by name, state your location (region/district), the crops you grow, and your issue. This helps the AI provide advice tailored to your local weather and soil conditions.',
+    questionSw: 'Ni ipi njia bora ya kuanzisha mazungumzo na AgroNudge?',
+    questionEn: 'What is the best way to start a conversation with AgroNudge?',
     optionsSw: [
       'A) "Nina shida na mmea wangu wa mahindi."',
       'B) "Habari! Mimi ni Juma kutoka Mbeya, nina shamba la ekari 2 la mahindi. Majani yameanza kugeuka manjano."',
@@ -104,11 +104,11 @@ const MODULES_DATA = (colors: any): Module[] => [
     subtitleSw: 'Kutoa maelezo maalum na ya kina',
     subtitleEn: 'Providing specific and detailed prompts',
     lessonSw:
-      'Ili kupata majibu sahihi zaidi kutoka kwa Sankofa AI, epuka maswali ya jumla. Toa maelezo ya aina ya mbegu uliyotumia, umri wa mmea, hali ya unyevu wa udongo, na mabadiliko ya hali ya hewa ya hivi karibuni. AI itakupa mpango kamili wa hatua kwa hatua kulingana na maelezo hayo.',
+      'Ili kupata majibu sahihi zaidi kutoka kwa AgroNudge, epuka maswali ya jumla. Toa maelezo ya aina ya mbegu uliyotumia, umri wa mmea, hali ya unyevu wa udongo, na mabadiliko ya hali ya hewa ya hivi karibuni. AI itakupa mpango kamili wa hatua kwa hatua kulingana na maelezo hayo.',
     lessonEn:
-      'To get the most accurate answers from Sankofa AI, avoid general questions. Provide details about the seed variety used, plant age, soil moisture conditions, and recent weather changes. The AI will give you a complete step-by-step plan based on that details.',
-    questionSw: 'Sankofa AI itakupa ushauri bora zaidi ukiipatia maelezo gani?',
-    questionEn: 'Sankofa AI will give you the best advice if you provide which details?',
+      'To get the most accurate answers from AgroNudge, avoid general questions. Provide details about the seed variety used, plant age, soil moisture conditions, and recent weather changes. The AI will give you a complete step-by-step plan based on that details.',
+    questionSw: 'AgroNudge itakupa ushauri bora zaidi ukiipatia maelezo gani?',
+    questionEn: 'AgroNudge will give you the best advice if you provide which details?',
     optionsSw: [
       'A) Historia ya shamba, aina ya mbegu, na umri wa mmea',
       'B) Bei ya mbolea pekee',
@@ -129,9 +129,9 @@ const MODULES_DATA = (colors: any): Module[] => [
     subtitleSw: 'Kanuni za kupata picha iliyo wazi',
     subtitleEn: 'Rules for getting a clear photo',
     lessonSw:
-      'Sankofa AI ina uwezo wa kutambua magonjwa kwa kuona picha, lakini picha zikiwa na giza au ukungu, itashindwa. Piga picha kwenye mwanga wa jua (mchana), umbali wa sm 15–30 kutoka kwa mmea, ukilenga sehemu yenye tatizo (majani, shina au tunda). Hakikisha picha haijatikisika.',
+      'AgroNudge ina uwezo wa kutambua magonjwa kwa kuona picha, lakini picha zikiwa na giza au ukungu, itashindwa. Piga picha kwenye mwanga wa jua (mchana), umbali wa sm 15–30 kutoka kwa mmea, ukilenga sehemu yenye tatizo (majani, shina au tunda). Hakikisha picha haijatikisika.',
     lessonEn:
-      'Sankofa AI can diagnose diseases from photos, but if photos are dark or blurry, it will fail. Take photos in bright daylight, from a distance of 15–30 cm from the plant, focusing on the affected part (leaves, stem, or fruit). Make sure the photo is stable and clear.',
+      'AgroNudge can diagnose diseases from photos, but if photos are dark or blurry, it will fail. Take photos in bright daylight, from a distance of 15–30 cm from the plant, focusing on the affected part (leaves, stem, or fruit). Make sure the photo is stable and clear.',
     questionSw: 'Ipi ni kanuni sahihi ya kupiga picha kwa ajili ya utambuzi wa AI?',
     questionEn: 'What is the correct rule for taking a photo for AI diagnosis?',
     optionsSw: [
@@ -158,8 +158,8 @@ const MODULES_DATA = (colors: any): Module[] => [
     lessonEn:
       'Every image diagnosis comes with a confidence score. "High" means the AI is very sure. "Low" means the photo was unclear or the disease is not well recognized. If the score is "Low", do not take immediate action — take another better photo or seek expert advice.',
     questionSw:
-      'Nini unapaswa kufanya ikiwa Sankofa AI inakupa kiwango cha chini cha uhakika (Low Confidence)?',
-    questionEn: 'What should you do if Sankofa AI gives you a low confidence score?',
+      'Nini unapaswa kufanya ikiwa AgroNudge inakupa kiwango cha chini cha uhakika (Low Confidence)?',
+    questionEn: 'What should you do if AgroNudge gives you a low confidence score?',
     optionsSw: [
       'A) Weka dawa ya zao bila kujali',
       'B) Piga picha nyingine bora zaidi yenye mwanga mzuri au wasiliana na Afisa Ugani',
@@ -180,11 +180,11 @@ const MODULES_DATA = (colors: any): Module[] => [
     subtitleSw: 'Mipaka ya AI na usalama wa kemikali',
     subtitleEn: 'AI boundaries and chemical safety',
     lessonSw:
-      'Sankofa AI haitoi dozi maalum za kemikali kwa sababu dozi isiyo sahihi inaweza kuharibu mazao yako au kuumiza afya yako. AI itakuelekeza aina ya dawa lakini itasisitiza kupata usaidizi wa Afisa Ugani. Ikiwa tatizo ni kubwa sana, chagua kitufe cha "Wasiliana na Wataalamu" ili kupata msaada wa binadamu.',
+      'AgroNudge haitoi dozi maalum za kemikali kwa sababu dozi isiyo sahihi inaweza kuharibu mazao yako au kuumiza afya yako. AI itakuelekeza aina ya dawa lakini itasisitiza kupata usaidizi wa Afisa Ugani. Ikiwa tatizo ni kubwa sana, chagua kitufe cha "Wasiliana na Wataalamu" ili kupata msaada wa binadamu.',
     lessonEn:
-      'Sankofa AI does not provide specific chemical dosages because incorrect dosage can destroy your crops or harm your health. The AI will guide you on the type of pesticide but will emphasize getting help from an Extension Officer. If the issue is severe, tap "Contact Expert" for human help.',
-    questionSw: 'Kwa nini Sankofa AI haitoi dozi maalum za viuatilifu vya kemikali?',
-    questionEn: 'Why does Sankofa AI not give specific chemical pesticide dosages?',
+      'AgroNudge does not provide specific chemical dosages because incorrect dosage can destroy your crops or harm your health. The AI will guide you on the type of pesticide but will emphasize getting help from an Extension Officer. If the issue is severe, tap "Contact Expert" for human help.',
+    questionSw: 'Kwa nini AgroNudge haitoi dozi maalum za viuatilifu vya kemikali?',
+    questionEn: 'Why does AgroNudge not give specific chemical pesticide dosages?',
     optionsSw: [
       'A) Kwa sababu dozi isiyo sahihi inaweza kuua mazao au kudhuru afya, na inahitaji uthibitisho wa Afisa Ugani',
       'B) AI haina ufahamu wa dawa za kilimo',
@@ -212,7 +212,7 @@ export default function AITrainingHubScreen() {
   // Tabs & Navigation State
   const [currentTab, setCurrentTab] = useState<'sankofa' | 'motion'>('sankofa');
 
-  // Sankofa States
+  // AgroNudge States
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedAns, setSelectedAns] = useState<number | null>(null);
   const [quizStatus, setQuizStatus] = useState<'idle' | 'success' | 'fail'>('idle');
@@ -554,7 +554,7 @@ export default function AITrainingHubScreen() {
             <ArrowLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
-            {language === 'sw' ? 'Kitovu cha Mafunzo AI' : 'Sankofa AI Learning Hub'}
+            {language === 'sw' ? 'Kitovu cha Mafunzo AI' : 'AgroNudge Learning Hub'}
           </Text>
           <View style={{ width: 44 }} />
         </View>
@@ -578,7 +578,7 @@ export default function AITrainingHubScreen() {
                   },
             ]}
             accessibilityRole="button"
-            accessibilityLabel="Sankofa AI Guide"
+            accessibilityLabel="AgroNudge Guide"
           >
             <Text
               style={[
@@ -586,7 +586,7 @@ export default function AITrainingHubScreen() {
                 { color: currentTab === 'sankofa' ? COLORS.cream[50] : colors.text },
               ]}
             >
-              {language === 'sw' ? 'Mwongozo wa Sankofa' : 'Sankofa AI Guide'}
+              {language === 'sw' ? 'Mwongozo wa AgroNudge' : 'AgroNudge Guide'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -655,21 +655,21 @@ export default function AITrainingHubScreen() {
 
                   <Text style={[styles.certSub, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Umekamilisha moduli zote 5 za Mafunzo ya Sankofa AI na kuwa Mkulima aliyethibitishwa!'
-                      : 'You have completed all 5 Sankofa AI Training modules and are now a Certified AI Farmer!'}
+                      ? 'Umekamilisha moduli zote 5 za Mafunzo ya AgroNudge na kuwa Mkulima aliyethibitishwa!'
+                      : 'You have completed all 5 AgroNudge Training modules and are now a Certified AI Farmer!'}
                   </Text>
 
                   <View style={styles.badgeShow}>
                     <Sparkles size={14} color={COLORS.info} />
-                    <Text style={styles.badgeShowText}>Sankofa AI Certified</Text>
+                    <Text style={styles.badgeShowText}>AgroNudge Certified</Text>
                   </View>
 
                   <View style={[styles.certDivider, { backgroundColor: colors.border }]} />
 
                   <Text style={[styles.certFoot, { color: colors.textMute }]}>
                     {language === 'sw'
-                      ? 'Kitambulisho chako cha Agro ID sasa kimepambwa na beji hii ya hadhi ya juu.'
-                      : 'Your digital Agro ID card has been updated with this prestigious certification badge.'}
+                      ? 'Kitambulisho chako cha PlotBadge sasa kimepambwa na beji hii ya hadhi ya juu.'
+                      : 'Your digital PlotBadge card has been updated with this prestigious certification badge.'}
                   </Text>
 
                   <TouchableOpacity
@@ -697,7 +697,9 @@ export default function AITrainingHubScreen() {
                     accessibilityLabel="Go to Profile"
                   >
                     <Text style={[styles.textBtnText, { color: colors.primary }]}>
-                      {language === 'sw' ? 'Angalia Kitambulisho Chako' : 'View Your Agro ID Card'}
+                      {language === 'sw'
+                        ? 'Angalia Kitambulisho Chako'
+                        : 'View Your PlotBadge Card'}
                     </Text>
                   </TouchableOpacity>
                 </BlurView>

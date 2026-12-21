@@ -1,5 +1,5 @@
 /**
- * Kilimo AI - LoRaWAN Webhook Ingest, Rollup & Agronomic Anomaly Engine
+ * CropPalm - LoRaWAN Webhook Ingest, Rollup & Agronomic Anomaly Engine
  *
  * Implements the Commercial Farm Fleet & IoT Sensor Mesh telemetry architecture
  * as defined in docs/transformation/06_CEO_PLAN_EXPANSION.md.

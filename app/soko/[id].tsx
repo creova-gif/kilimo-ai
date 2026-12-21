@@ -1,8 +1,8 @@
 /**
- * Kilimo AI — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
+ * CropPalm — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
  *
  * Implements high-fidelity detail view matching Figma Soko specs:
- *   - Agro ID Verified badge and seller rating
+ *   - PlotBadge Verified badge and seller rating
  *   - Hero image, price in InstrumentSerif, and stock counters
  *   - Interactive "Toa Ofa" (Make Offer) bottom sheet negotiation modal
  */
@@ -74,7 +74,7 @@ export default function SokoProductDetailScreen() {
 
   if (!listing) {
     return (
-      <PageScaffold title="Soko" scroll={false}>
+      <PageScaffold title="CropStall" scroll={false}>
         <View style={styles.notFoundCenter}>
           <Text style={{ color: colors.text }}>Bidhaa haipatikani (Listing not found)</Text>
         </View>
@@ -308,7 +308,7 @@ export default function SokoProductDetailScreen() {
 
             <View style={styles.specItem}>
               <Text style={[styles.specLabel, { color: colors.textMute }]}>Malipo Salama</Text>
-              <Text style={[styles.specVal, { color: colors.primary }]}>Kilimo Escrow</Text>
+              <Text style={[styles.specVal, { color: colors.primary }]}>CropStall Escrow</Text>
             </View>
           </View>
         </GlassCard>

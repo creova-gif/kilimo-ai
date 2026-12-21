@@ -1,9 +1,9 @@
 /**
- * Kilimo AI — Parametric Agricultural Insurance Risk Intelligence & Partner Gateway
+ * CropPalm — Parametric Agricultural Insurance Risk Intelligence & Partner Gateway
  *
  * Implements a partner-led model where regulated insurance activities
  * and policy issuance are managed by licensed underwriters/brokers
- * (e.g. Pula Advisors, ACRE Africa, Jubilee Insurance), while Kilimo AI provides:
+ * (e.g. Pula Advisors, ACRE Africa, Jubilee Insurance), while CropPalm provides:
  *   1. Agricultural risk intelligence & satellite scoring (CHIRPS & Sentinel-2)
  *   2. Farmer geolocation & crop asset data management
  *   3. Weather-index trigger calculation & breach monitoring
@@ -162,7 +162,7 @@ export class ParametricInsuranceGateway {
   }
 
   /**
-   * Requests a quote and creates a pending policy within Kilimo AI.
+   * Requests a quote and creates a pending policy within CropPalm.
    */
   public async requestPartnerPolicy(params: {
     partnerName: string;

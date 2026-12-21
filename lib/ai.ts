@@ -1,9 +1,9 @@
 /**
- * KILIMO AI — AI Client
+ * CropPalm — AI Client
  *
  * All model calls go through the Supabase `openai-proxy` edge function so that
  * the provider API key NEVER ships inside the mobile bundle. The proxy is
- * JWT-verified (see supabase/config.toml), enforces the Sankofa system
+ * JWT-verified (see supabase/config.toml), enforces the AgroNudge system
  * prompt server-side, and owns the crop-vision prompt. Clients cannot
  * replace that prompt or select a model outside the server allowlist.
  *
@@ -83,10 +83,10 @@ async function invokeAI<T = any>(body: Record<string, unknown>, timeoutMs?: numb
   return data as T;
 }
 
-/** T201 — Sankofa text chat. Routed through the server-side proxy. */
+/** T201 — AgroNudge text chat. Routed through the server-side proxy. */
 export async function chat(messages: ChatMessage[]): Promise<string> {
   if (!aiConfigured()) throw new AIError('AI backend not configured', 'not_configured');
-  // The proxy strips client system messages and enforces the Sankofa prompt.
+  // The proxy strips client system messages and enforces the AgroNudge prompt.
   const { content } = await invokeAI<{ content: string }>({ action: 'chat', messages });
   return content ?? '';
 }

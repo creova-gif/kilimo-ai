@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Digital Farm Twin: Parametric Yield & Revenue Model
+ * CropPalm — Digital Farm Twin: Parametric Yield & Revenue Model
  *
  * A research-calibrated agronomic model for East African smallholder crops.
  * All maths are deterministic so the UI can call it synchronously.

@@ -1,16 +1,18 @@
-# Kilimo AI Website
+# Teravy Labs Website
 
-Public marketing site for Kilimo AI — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json`.
+Public marketing site for Teravy Labs — Next.js 15 (App Router), React 19, plain CSS design tokens from `docs/brand/kilimo-tokens.json` (file name retained during the rebrand; see `config/branding/brand-registry.json`).
 
 ## Pages
 
 | Route | Purpose |
 |---|---|
 | `/` | Homepage — product overview, trust principles |
-| `/mkulima` | Farmer app product page |
-| `/ushirika` | Cooperative ERP product page |
+| `/croppalm` | CropPalm farmer app product page |
+| `/farmmantle` | FarmMantle cooperative ERP product page |
 | `/pricing` | Pricing tiers + honest beta terms |
 | `/about` | Mission, data policy, honesty commitments |
+
+`/mkulima` and `/ushirika` are kept as redirects to their new routes.
 
 ## Design rules (inherited from the brand system)
 

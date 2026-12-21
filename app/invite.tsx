@@ -1,7 +1,7 @@
 /**
  * CropPalm — Beta Invite Redemption
  *
- * Clarks/co-op staff receive a KIL-XXXXXXXX code from Teravyn ops and redeem
+ * Clarks/co-op staff receive a KIL-XXXXXXXX code from Teravy ops and redeem
  * it here to join their organization. Redemption goes through the
  * `redeem-invite` edge function (service role) — the client never touches
  * beta_invites or organization_memberships directly.
