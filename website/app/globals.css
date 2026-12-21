@@ -1,26 +1,27 @@
-/* Teravyn Systems marketing site — tokens mirror the Paper brand kit's `color.surface`
-   group (07 Foundations). Source of truth: docs/brand/kilimo-tokens.json. Do not hardcode hex values. */
+/* Teravyn Systems marketing site — tokens mirror the Paper master file
+   'Teravyn — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY).
+   Source of truth: config/branding/teravyn-tokens.json. Do not hardcode hex values. */
 
 :root {
   /* Surfaces */
-  --paper: #faf9f4;
-  --well: #f0efe7;
-  --ivory: #fcfcfa;
-  --tint: #d8f3dc;
-  --mist: #d4e9cd;
-  --night: #0a3d18;
+  --paper: #F5F3EE; /* bone */
+  --well: #EBE8DF; /* limestone */
+  --ivory: #FCFBF8;
+  --tint: #E3EDDE; /* verdant-tint */
+  --mist: #D9E8D6; /* verdant-100 */
+  --night: #0D2417; /* verdant-900 bedrock */
   --night-card: rgba(255, 255, 255, 0.04);
   --night-rule: rgba(255, 255, 255, 0.08);
 
   /* Ink & rules */
-  --ink: #1a1c18;
-  --muted: #6b6f66;
-  --rule: #dcdacd;
+  --ink: #171A13;
+  --muted: #5A6156; /* flint */
+  --rule: #DCD8CB; /* sand */
   --fern: #7db583;
 
   /* Brand greens */
-  --forest: #1b4332;
-  --moss: #2d6a4f;
+  --forest: #1E4529; /* verdant-700 */
+  --moss: #2E6B3C; /* verdant-500 */
   --leaf: #40916c;
   --sprout: #3a8d52;
 
@@ -35,7 +36,7 @@
   /* Type */
   --serif: var(--font-instrument-serif), Georgia, serif;
   --sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Courier New', ui-monospace, monospace;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
 
   /* Type scale */
   --text-eyebrow: 11px;

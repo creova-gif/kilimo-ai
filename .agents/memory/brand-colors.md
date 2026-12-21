@@ -4,7 +4,7 @@ description: Single green primary token rules; old tokens that must never reappe
 ---
 
 ## Rule
-One and only one primary green: `#2E6F40` (`COLORS.brandPrimary` in `constants/colors.ts`). Shadow: `#0a3d18` (`COLORS.brandShadow`).
+One and only one primary green: `#2E6B3C` verdant-500 (`COLORS.brandPrimary` in `constants/colors.ts`, Teravyn migration). Shadow: `#0D2417` (`COLORS.brandShadow`).
 
 **Why:** Previous codebase had 4+ competing greens (`#1A3B14`, `#2F5A27`, `#5DA035`, `#4B773E`, `#22d15a`) causing visual inconsistency. Consolidated onto the forest-green ramp in `constants/colors.ts` — never hardcode hex/rgba literals in app code; use `COLORS.*` tokens and `withAlpha()` for translucency.
 

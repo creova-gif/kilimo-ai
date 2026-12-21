@@ -84,8 +84,8 @@
 
 ## Wiring status (honest)
 
-- **Nothing in code consumes `teravyn-tokens.json` yet.** The migration path is: map `COLORS.brandPrimary` `#2E6F40` → `#2E6B3C` and `withAlpha` surfaces to limestone/bone in a dedicated rebrand PR, then point `website/app/globals.css` at the new file.
-- `docs/brand/kilimo-tokens.json` remains the live file until that PR lands; its filename rename is still deferred (doc 12).
+- **First migration landed** on `feat/rebrand-website-docs`: `constants/colors.ts` brand tokens now carry Teravyn values (`brandPrimary` #2E6B3C, verdant ramp, neutrals incl. bone/limestone/sand/flint/humus/textInk), `Theme.ts` consumes them, `app.json` splash/icon backgrounds and `website/app/globals.css` surface group moved to Teravyn values. `teravyn-tokens.json` is the declared source of truth for the site CSS; app tokens still live in `constants/colors.ts` (the JSON is a mirror, not imported at runtime).
+- `docs/brand/kilimo-tokens.json` is **superseded** as of this migration; its filename rename/removal is still deferred (doc 12).
 - The Paper screens are design targets, not shipped UI. Product mocks (pages 07/08) mimic real code surfaces for review purposes.
 
 ## Open questions carried forward

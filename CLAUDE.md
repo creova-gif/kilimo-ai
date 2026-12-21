@@ -35,7 +35,7 @@ Expo/React Native, TypeScript, Supabase (Postgres, Auth, Edge Functions), pgvect
 Always follow the established architectural guidelines in [`.agents/memory/`](file:///Users/justinmafie/kilimo-ai-v1/.agents/memory/):
 
 1. **Dual Target (Web & Mobile)**: Both targets must function properly. Test responsive layouts on mobile viewports and desktop web.
-2. **Brand Colors**: Single primary green is `#2E6F40` (`COLORS.brandPrimary`), shadow `#0a3d18`. Never hardcode hex/rgba literals — use `COLORS.*` tokens from `constants/colors.ts` (pure, Jest-safe) or `constants/Theme.ts`, and `withAlpha()` for translucency. Do not introduce legacy tokens (`#22d15a` is retired).
+2. **Brand Colors**: Single primary green is `#2E6B3C` verdant-500 (`COLORS.brandPrimary`), shadow `#0D2417` verdant-900. Teravyn token set: `config/branding/teravyn-tokens.json`. Never hardcode hex/rgba literals — use `COLORS.*` tokens from `constants/colors.ts` (pure, Jest-safe) or `constants/Theme.ts`, and `withAlpha()` for translucency. Do not introduce legacy tokens (`#22d15a` is retired).
 3. **Typography**: Use `InstrumentSerif` for headlines and stats, paired with `Inter` for labels, body copy, and buttons.
 4. **SVG Chart Imports**: Never import SVGs inline mid-component; place all chart and SVG imports at top of file to prevent bundler breaks.
 5. **Web Hydration Gate**: Zustand persist hydration does not fire reliably on web. Ensure all hydration checks and `SplashScreen.hideAsync` include `Platform.OS` guards or timeouts.

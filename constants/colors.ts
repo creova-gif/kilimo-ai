@@ -3,34 +3,46 @@
 
 export const COLORS = {
   // Brand Primary — CREOVA "deep forest green" (see DESIGN.md). Canonical token.
-  brandPrimary: '#2E6F40', // forest — primary in light mode
+  brandPrimary: '#2E6B3C', // verdant-500 — primary in light mode (Teravyn)
   brandPrimaryBright: '#3A8D52', // brighter — primary in dark mode (AA on near-black)
-  brandPrimaryDim: '#256035', // darker — pressed/hover states
-  brandShadow: '#0a3d18', // deep shadow behind primary elements
+  brandPrimaryDim: '#275A34', // verdant-600 — pressed/hover states
+  brandShadow: '#0D2417', // verdant-900 bedrock — deep shadow behind primary elements
 
   // Forest green ramp (tokenized). Use these instead of raw hex literals.
   green: {
     50: '#EAF3EC',
-    100: '#D4E9CD',
+    100: '#D9E8D6',
     200: '#A9CFA8',
     300: '#7DB583',
     400: '#3A8D52',
-    500: '#2E6F40',
-    600: '#256035',
-    700: '#1C4A29',
+    500: '#2E6B3C',
+    600: '#275A34',
+    700: '#1E4529',
     800: '#13351D',
-    900: '#0A3D18',
+    900: '#0D2417',
   },
 
   // Luxury Neutrals
-  bgLight: '#F8FAF8', // Cleaner white-green
+  bgLight: '#F5F3EE', // bone — Teravyn default ground
   bgDark: '#080A08', // Pure luxury dark
-  cardLight: '#FFFFFF',
+  cardLight: '#FCFBF8', // ivory — raised surface on bone
   cardDark: '#121812', // Brighter dark card instead of dim gray
 
   // Ivory / Charcoal
-  ivory: '#FCFCFA',
+  ivory: '#FCFBF8',
   charcoalDark: '#080A08',
+
+  // Teravyn neutrals & accents (Paper master file — config/branding/teravyn-tokens.json)
+  bone: '#F5F3EE', // default page ground
+  limestone: '#EBE8DF', // inset/sunken surfaces
+  sand: '#DCD8CB', // hairline borders/dividers
+  flint: '#5A6156', // secondary text (AA on bone)
+  humus: '#23261E', // secondary-emphasis text
+  textInk: '#171A13', // primary text on light surfaces
+  verdantTint: '#E3EDDE', // verified/success-tinted fills
+  aiTint: '#E4EDE4', // AgroNudge suggestion surfaces
+  harvestText: '#8A6414', // harvest-colored text on light (AA)
+  waterText: '#1F6875', // water-colored text on light (AA)
 
   // Slate Gray ladder
   slate: {
@@ -52,8 +64,8 @@ export const COLORS = {
   successText: '#15803D', // body-size success text (AA on light)
   warning: '#D97706',
   warningText: '#B45309', // body-size warning text (AA on light)
-  error: '#DC2626',
-  info: '#2563EB',
+  error: '#B4432F', // Teravyn error — softer rust, matches Paper semantic.error
+  info: '#4A6E8A', // Teravyn info — slate blue, matches Paper semantic.info
 
   // Brand accents (kilimo-tokens.json)
   accentGold: '#D9A441', // Harvest Gold — premium/verified marks only
