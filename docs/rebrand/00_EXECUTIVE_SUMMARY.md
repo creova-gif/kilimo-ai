@@ -1,7 +1,7 @@
 # 00 — Executive Summary
 
-**Rebrand:** Kilimo AI → **Teravy Labs** (parent) + independently branded products.
-**Status:** Phase 0/1 complete — audit + central brand registry delivered. All names **provisional** (no trademark clearance; "Teravy" conflict-flagged).
+**Rebrand:** Kilimo AI → **Rillstone Labs** (parent) + independently branded products.
+**Status:** Phase 0/1 complete — audit + central brand registry delivered. All names **provisional** (no trademark clearance; "Rillstone" conflict-flagged).
 **Branch:** `feat/global-brand-migration` (based on `feat/marketing-site`, which is `dev` + marketing-site/brand-token work; PRs target `dev`).
 **Baseline:** `fe7ff3a2` (feat/marketing-site tip) · `dev` = `c12dddfd` · `main` = `493c03fc` (stale, Nov 2).
 

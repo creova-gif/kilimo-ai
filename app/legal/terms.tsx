@@ -52,7 +52,7 @@ export default function TermsOfService() {
 
           <Text style={[styles.heading, { color: colors.text }]}>5. Limitation of Liability</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Teravy Labs shall not be liable for any indirect, incidental, or consequential damages
+            Rillstone Labs shall not be liable for any indirect, incidental, or consequential damages
             resulting from crop failure, market fluctuations, or reliance on AI-generated advice.
           </Text>
 

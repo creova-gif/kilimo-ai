@@ -14,7 +14,7 @@ Repo-wide search for `Kilimo`, `Mkulima`, `Ushirika`, `Sankofa`, `Soko`,
 | Sankofa / sankofa | ~86 | ~250 |
 | Mkulima / mkulima | ~57 | ~133 |
 | Ushirika / ushirika | ~51 | ~123 |
-| Any new working name (Teravy, RillField…) | 0 | 0 |
+| Any new working name (Rillstone, RillField…) | 0 | 0 |
 
 `kilimo` files by area: docs 283 · app 63 · lib 59 · supabase 44 · __tests__ 41
 · components 20 · website 12 · .github 11 · .agents 11 · store 9 · simulations 9
@@ -83,7 +83,7 @@ lowercase words inside Swahili copy are `HISTORICAL_REFERENCE`-adjacent language
   copernicus-statistics, knowledge-submit, knowledge-apply, iot-ingest.
 - PawaPay webhook URL path secret, Africa's Talking sender, OpenWeather,
   Sentry DSN env names; `CRON_SECRET`, `OPENAI_API_KEY`, `GEMINI_API_KEY`.
-- GitHub repo `creova-gif/teravy-labs`, `SITE_BASE_PATH=/kilimo-ai`, Pages URL.
+- GitHub repo `creova-gif/rillstone-labs`, `SITE_BASE_PATH=/kilimo-ai`, Pages URL.
 
 ### Stable on-device identifiers — **do not rename** (or orphans user state)
 
@@ -109,13 +109,13 @@ lowercase words inside Swahili copy are `HISTORICAL_REFERENCE`-adjacent language
 
 - Any change to layers 3–5 (stable app IDs, DB, infra), repo rename, domain
   claims, production deploy, merging any PR, force-push.
-- The name "Teravy" itself (conflict flagged) and every product name.
+- The name "Rillstone" itself (conflict flagged) and every product name.
 
 ## Not-implemented surface honesty
 
 - **CropStation (desktop):** no Electron/Tauri/native desktop code — audit
   confirms absence. Registry marks it `not_implemented`; needs its own epic.
-- **Teravy Labs:** planned; only simulations/experiments/docs exist.
+- **Rillstone Labs:** planned; only simulations/experiments/docs exist.
 - **RillMap, RillSignal, LotSpoke:** `partially_implemented` — modules exist
   but are not standalone branded products today.
 
