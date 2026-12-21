@@ -45,8 +45,9 @@ export default function TermsScreen() {
       </Section>
 
       <Section title="3. Description of Services" color={textColor} sub={subTextColor}>
-        Rillstone provides the following services through the App:{'\n\n'}— <Bold>AgroNudge:</Bold> An
-        AI-powered agricultural advisory chatbot providing farming guidance in Swahili and English.
+        Rillstone provides the following services through the App:{'\n\n'}— <Bold>AgroNudge:</Bold>{' '}
+        An AI-powered agricultural advisory chatbot providing farming guidance in Swahili and
+        English.
         {'\n'}— <Bold>Crop Diagnosis:</Bold> AI-powered analysis of crop photos to identify diseases
         and pests.{'\n'}— <Bold>Market Intelligence:</Bold> Current and historical crop price data
         from Tanzanian markets.{'\n'}— <Bold>Contract Farming:</Bold> Tools to manage and track
@@ -63,9 +64,10 @@ export default function TermsScreen() {
         — You are responsible for maintaining the confidentiality of your RillBadge and any
         authentication credentials.{'\n'}— You must provide accurate, current, and complete
         information during registration.{'\n'}— You are responsible for all activities conducted
-        under your account.{'\n'}— You must notify us immediately at support@rillstonelabs.example.com
-        if you suspect unauthorized access to your account.{'\n'}— We reserve the right to suspend
-        or terminate accounts that provide false information or violate these Terms.
+        under your account.{'\n'}— You must notify us immediately at
+        support@rillstonelabs.example.com if you suspect unauthorized access to your account.{'\n'}—
+        We reserve the right to suspend or terminate accounts that provide false information or
+        violate these Terms.
       </Section>
 
       <Section title="5. Permitted Use" color={textColor} sub={subTextColor}>
@@ -101,8 +103,8 @@ export default function TermsScreen() {
         price data is sourced from third parties and may not reflect real-time conditions.{'\n'}—
         Rillstone is not liable for crop losses, financial losses, or any other damages arising from
         reliance on AI-generated recommendations.{'\n\n'}
-        To the maximum extent permitted by law, Rillstone's total liability for any claim arising from
-        your use of the App shall not exceed the amount you paid for the App in the 12 months
+        To the maximum extent permitted by law, Rillstone's total liability for any claim arising
+        from your use of the App shall not exceed the amount you paid for the App in the 12 months
         preceding the claim.
       </Section>
 
@@ -146,8 +148,8 @@ export default function TermsScreen() {
         — We do not guarantee that the App will be available at all times or free from errors.{'\n'}
         — We may modify, suspend, or discontinue any feature of the App at any time with reasonable
         notice.{'\n'}— We will make reasonable efforts to notify you of planned maintenance downtime
-        in advance.{'\n'}— Rillstone is not liable for losses caused by service unavailability beyond
-        our reasonable control.
+        in advance.{'\n'}— Rillstone is not liable for losses caused by service unavailability
+        beyond our reasonable control.
       </Section>
 
       <Section title="13. Termination" color={textColor} sub={subTextColor}>
@@ -161,10 +163,10 @@ export default function TermsScreen() {
 
       <Section title="14. Dispute Resolution" color={textColor} sub={subTextColor}>
         — Any dispute arising from these Terms or your use of the App shall first be subject to
-        good-faith negotiation between you and Rillstone.{'\n'}— If the dispute is not resolved within
-        30 days, it shall be referred to mediation under the rules of the Tanzania Institute of
-        Arbitrators.{'\n'}— If mediation fails, disputes shall be finally settled by arbitration in
-        Dar es Salaam, Tanzania, under UNCITRAL Arbitration Rules.{'\n'}— Nothing in this clause
+        good-faith negotiation between you and Rillstone.{'\n'}— If the dispute is not resolved
+        within 30 days, it shall be referred to mediation under the rules of the Tanzania Institute
+        of Arbitrators.{'\n'}— If mediation fails, disputes shall be finally settled by arbitration
+        in Dar es Salaam, Tanzania, under UNCITRAL Arbitration Rules.{'\n'}— Nothing in this clause
         prevents either party from seeking urgent injunctive relief from a court of competent
         jurisdiction.
       </Section>

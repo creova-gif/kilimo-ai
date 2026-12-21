@@ -30,8 +30,8 @@ export default function PrivacyScreen() {
       <View style={[styles.divider, { backgroundColor: borderColor }]} />
 
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
-        Rillstone Labs Ltd. is the data controller responsible for your personal information. Contact
-        us at:{'\n\n'}
+        Rillstone Labs Ltd. is the data controller responsible for your personal information.
+        Contact us at:{'\n\n'}
         Email: privacy@rillstonelabs.example.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000
@@ -128,7 +128,8 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@rillstonelabs.example.com. We will respond within 30 days.
+        To exercise any right, email privacy@rillstonelabs.example.com. We will respond within 30
+        days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
