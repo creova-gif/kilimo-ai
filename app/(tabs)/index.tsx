@@ -106,23 +106,9 @@ import { Button } from '../../components/ui/Button';
 import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { chat, aiConfigured } from '../../lib/ai';
+import { useT } from '../../lib/i18n';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
-const TRACK_RECORDS_DATA = {
-  sw: [
-    { date: 'Feb 10', title: 'Mbolea Vuli', subtitle: 'Samadi', completed: true },
-    { date: 'Feb 17', title: 'Kupanda Mbegu', subtitle: 'Mbegu Bora', completed: true },
-    { date: 'Feb 24', title: 'Mbolea ya KCl', subtitle: 'Kukua', completed: false },
-    { date: 'Mar 03', title: 'Dawa SP-36', subtitle: 'Kuzuia wadudu', completed: false },
-  ],
-  en: [
-    { date: 'Feb 10', title: 'Compost', subtitle: 'Fertilizer', completed: true },
-    { date: 'Feb 17', title: 'Superior', subtitle: 'Seeds', completed: true },
-    { date: 'Feb 24', title: 'KCl Fertilizer', subtitle: 'Fertilizer', completed: false },
-    { date: 'Mar 03', title: 'SP-36', subtitle: 'Fertilizer', completed: false },
-  ],
-};
 
 const GROWTH_DATA = [
   { label: 'Jul 24', value: 0.4 },
@@ -171,8 +157,9 @@ const _PulsingDot = () => {
 };
 
 // Horizontal stepper timeline component — redesigned
-const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
-  const records = language === 'sw' ? TRACK_RECORDS_DATA.sw : TRACK_RECORDS_DATA.en;
+const _TrackRecords = ({ colors, isDark, language: _language, router: _router }: any) => {
+  const { t } = useT('home');
+  const records = t('trackRecords.items', { returnObjects: true }) as any[];
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const routerInner = useRouter();
 
@@ -203,10 +190,10 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
       <View style={styles.trackHeader}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.trackTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
-            {language === 'sw' ? 'Marekodi ya Ufuatiliaji' : 'Track Records'}
+            {t('trackRecords.title')}
           </Text>
           <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-            {completedCount}/{records.length} {language === 'sw' ? 'zimekamilika' : 'completed'}
+            {t('trackRecords.completedCount', { done: completedCount, total: records.length })}
           </Text>
         </View>
         <TouchableOpacity
@@ -217,11 +204,11 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
           activeOpacity={0.8}
           style={styles.qrBadge}
           accessibilityRole="button"
-          accessibilityLabel={language === 'sw' ? 'Changanua ufuatiliaji' : 'Scan tracker'}
+          accessibilityLabel={t('trackRecords.scanA11y')}
         >
           <Microscope size={12} color={colors.primary} />
           <Text style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-            {language === 'sw' ? 'Changanua' : 'QR Scan'}
+            {t('trackRecords.scanLabel')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -359,16 +346,10 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
                       ]}
                     >
                       {isCompleted
-                        ? language === 'sw'
-                          ? '✓ IMEKAMILIKA'
-                          : '✓ DONE'
+                        ? t('trackRecords.statusDone')
                         : isNext
-                          ? language === 'sw'
-                            ? '▶ INAYOFUATA'
-                            : '▶ NEXT'
-                          : language === 'sw'
-                            ? 'INANGOJA'
-                            : 'PENDING'}
+                          ? t('trackRecords.statusNext')
+                          : t('trackRecords.statusPending')}
                     </Text>
                   </View>
                 </View>
@@ -424,11 +405,9 @@ const _TrackRecords = ({ colors, isDark, language, router: _router }: any) => {
             }}
             style={styles.trackExpandedBtn}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Angalia Ratiba' : 'View Schedule'}
+            accessibilityLabel={t('trackRecords.viewScheduleA11y')}
           >
-            <Text style={styles.trackExpandedBtnText}>
-              {language === 'sw' ? 'Angalia Ratiba →' : 'View Schedule →'}
-            </Text>
+            <Text style={styles.trackExpandedBtnText}>{t('trackRecords.viewSchedule')}</Text>
           </TouchableOpacity>
         </Animated.View>
       )}
