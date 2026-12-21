@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile VRA Prescription Card
+ * CropPalm — Mobile VRA Prescription Card
  *
  * Implements the precision agronomy & variable rate application interface:
  *   - Integrates with generateVraPrescription from lib/precision/vraEngine.ts
@@ -25,7 +25,7 @@ import {
   Info as _Info,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   generateVraPrescription,
@@ -96,7 +96,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
 
   const handleShare = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const text = `KILIMO AI — VRA PRESCRIPTION\n${blockName} (${summary.total_area_hectares} Ha)\nSoil pH: ${soilPh} (${limeReq.isRequired ? 'LIME REQUIRED' : 'OPTIMAL'})\nTotal N: ${summary.total_nitrogen_kg} kg (Saved ${summary.nitrogen_saved_kg} kg)\nEstimated Cost: KES ${blendsResult.totalInputCostKes.toLocaleString()}\nLime Needed: ${limeReq.totalLimeKg.toLocaleString()} kg (${limeReq.bags50kg} bags)`;
+    const text = `CropPalm — VRA PRESCRIPTION\n${blockName} (${summary.total_area_hectares} Ha)\nSoil pH: ${soilPh} (${limeReq.isRequired ? 'LIME REQUIRED' : 'OPTIMAL'})\nTotal N: ${summary.total_nitrogen_kg} kg (Saved ${summary.nitrogen_saved_kg} kg)\nEstimated Cost: KES ${blendsResult.totalInputCostKes.toLocaleString()}\nLime Needed: ${limeReq.totalLimeKg.toLocaleString()} kg (${limeReq.bags50kg} bags)`;
     if (onPressShare) {
       onPressShare(text);
     }
@@ -108,9 +108,9 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
       <View style={styles.headerBand}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={14} color="#22d15a" />
+            <Sparkles size={14} color={COLORS.brandPrimary} />
             <Text style={styles.microHeaderTitle}>
-              {sw ? 'KILIMO AI · KILIMO CHA USAHIHI (VRA)' : 'KILIMO AI · PRECISION AGRONOMY (VRA)'}
+              {sw ? 'CropPalm · KILIMO CHA USAHIHI (VRA)' : 'CropPalm · PRECISION AGRONOMY (VRA)'}
             </Text>
           </View>
           <Text testID="vra-block-title" style={styles.blockTitle}>
@@ -130,7 +130,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel={sw ? 'Shiriki Dawa ya VRA' : 'Share VRA Prescription'}
         >
-          <Share2 size={18} color="#FCFBF7" />
+          <Share2 size={18} color={COLORS.cream[50]} />
           <Text style={styles.shareBtnText}>{sw ? 'Shiriki' : 'Share'}</Text>
         </TouchableOpacity>
       </View>
@@ -164,7 +164,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
           <View testID="lime-requirement-alert" style={styles.limeAlertBox}>
             <View style={styles.limeAlertTop}>
               <View style={styles.limeAlertIconWrap}>
-                <AlertTriangle size={18} color="#991B1B" />
+                <AlertTriangle size={18} color={COLORS.red[800]} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.limeAlertTitle}>
@@ -219,7 +219,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
           </View>
         ) : (
           <View testID="soil-ph-optimal-badge" style={styles.optimalPhBox}>
-            <CheckCircle2 size={18} color="#22d15a" />
+            <CheckCircle2 size={18} color={COLORS.brandPrimary} />
             <Text style={styles.optimalPhText}>
               {sw
                 ? `Udongo una kiwango salama cha pH (${soilPh}). Hakuna chokaa inayohitajika kwa sasa.`
@@ -248,12 +248,12 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
             const isLow = zone.vigor_tier === 'LOW';
 
             const tierColor = isHigh
-              ? '#22d15a'
+              ? COLORS.brandPrimary
               : isMed
-                ? '#38bdf8'
+                ? COLORS.sky[400]
                 : isLow
-                  ? '#f59e0b'
-                  : '#9ca3af';
+                  ? COLORS.amber[500]
+                  : COLORS.slate[400];
             const tierLabel = isHigh
               ? sw
                 ? 'Uzalishaji Juu'
@@ -276,7 +276,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
                 testID={`vra-zone-${zone.vigor_tier.toLowerCase()}`}
                 onPress={() => onPressZoneDetails && onPressZoneDetails(zone)}
                 activeOpacity={0.8}
-                style={[styles.zoneTile, { borderColor: tierColor + '40' }]}
+                style={[styles.zoneTile, { borderColor: withAlpha(tierColor, 0.251) }]}
                 accessibilityRole="button"
                 accessibilityLabel={`Zone ${tierLabel}`}
               >
@@ -303,7 +303,7 @@ export const VraPrescriptionCard: React.FC<VraPrescriptionCardProps> = ({
 
         {/* Nitrogen & Cost Savings Banner */}
         <View style={styles.savingsBanner}>
-          <TrendingDown size={18} color="#22d15a" />
+          <TrendingDown size={18} color={COLORS.brandPrimary} />
           <View style={{ flex: 1 }}>
             <Text style={styles.savingsTitle}>
               {sw
@@ -374,11 +374,11 @@ const styles = StyleSheet.create({
   cardContainer: {
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: 'rgba(34, 209, 90, 0.35)',
-    backgroundColor: '#071A0D',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.35),
+    backgroundColor: COLORS.ink[800],
     padding: 18,
     gap: 16,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -390,25 +390,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.1),
     gap: 10,
   },
   microHeaderTitle: {
     fontSize: 9,
-    color: '#34d399',
+    color: COLORS.teal[400],
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 0.8,
   },
   blockTitle: {
     fontSize: 18,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     marginTop: 2,
   },
   blockMeta: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     marginTop: 1,
   },
   shareBtn: {
@@ -417,9 +417,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   shareBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   sectionContainer: {
     gap: 8,
@@ -441,13 +441,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#34d399',
+    color: COLORS.teal[400],
     letterSpacing: 0.8,
   },
   sectionSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   phStatusChip: {
     paddingHorizontal: 8,
@@ -456,28 +456,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   phStatusChipAcidic: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: COLORS.red[100],
+    borderColor: COLORS.red[500],
   },
   phStatusChipOptimal: {
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
-    borderColor: '#22d15a',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
+    borderColor: COLORS.brandPrimary,
   },
   phStatusChipText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
   },
   phStatusTextAcidic: {
-    color: '#991B1B',
+    color: COLORS.red[800],
   },
   phStatusTextOptimal: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   limeAlertBox: {
-    backgroundColor: '#FFF1F2',
+    backgroundColor: COLORS.rose[50],
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#F43F5E',
+    borderColor: COLORS.rose[500],
     padding: 12,
     gap: 10,
   },
@@ -490,29 +490,29 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FFE4E6',
+    backgroundColor: COLORS.rose[100],
     alignItems: 'center',
     justifyContent: 'center',
   },
   limeAlertTitle: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#9F1239',
+    color: COLORS.rose[800],
     letterSpacing: 0.5,
   },
   limeAlertSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: '#881337',
+    color: COLORS.rose[900],
     marginTop: 1,
   },
   limeMetricsGrid: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderRadius: 10,
     padding: 8,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: COLORS.rose[200],
   },
   limeMetricItem: {
     flex: 1,
@@ -521,50 +521,50 @@ const styles = StyleSheet.create({
   limeMetricLabel: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
   },
   limeMetricVal: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#111827',
+    color: COLORS.slate[900],
     marginTop: 1,
   },
   limeMetricSub: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: '#6B7280',
+    color: COLORS.slate[500],
   },
   limeMetricCost: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#9F1239',
+    color: COLORS.rose[800],
     marginTop: 1,
   },
   limeDivider: {
     width: 1,
-    backgroundColor: '#FECDD3',
+    backgroundColor: COLORS.rose[200],
     marginVertical: 2,
   },
   limeRecommendationText: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: '#881337',
+    color: COLORS.rose[900],
     lineHeight: 14,
   },
   optimalPhBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     padding: 10,
   },
   optimalPhText: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     flex: 1,
   },
   zonesGrid: {
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
   },
   zoneTile: {
     width: '48.5%',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 12,
     borderWidth: 1,
     padding: 10,
@@ -603,12 +603,12 @@ const styles = StyleSheet.create({
   zoneAreaText: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   zoneNdviText: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   zoneRateRow: {
     flexDirection: 'row',
@@ -617,44 +617,44 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingTop: 4,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   zoneRateLabel: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
   },
   zoneRateValue: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   savingsBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     padding: 10,
   },
   savingsTitle: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   savingsSub: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
     marginTop: 1,
   },
   blendsTable: {
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     padding: 10,
     gap: 8,
   },
@@ -664,17 +664,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.06),
   },
   blendName: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   blendFormula: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
   },
   blendAmounts: {
     flex: 1,
@@ -684,12 +684,12 @@ const styles = StyleSheet.create({
   blendKg: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   blendBags: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   blendCostBox: {
     alignItems: 'flex-end',
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
   blendCostText: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   totalInvestmentRow: {
     flexDirection: 'row',
@@ -710,16 +710,16 @@ const styles = StyleSheet.create({
   totalInvestmentLabel: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   totalInvestmentSub: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
   },
   totalInvestmentAmount: {
     fontSize: 16,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
 });

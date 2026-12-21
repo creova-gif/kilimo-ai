@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Droplets, Target, Combine, Check, ShieldAlert } from 'lucide-react-native';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { ZONES } from '../constants/FarmData';
 import MapView, { Polygon, PROVIDER_GOOGLE } from '../components/MapViewWrapper';
@@ -130,16 +130,17 @@ export default function VRASetupScreen() {
       let color: string;
 
       if (activeInput === 'fertilizer') {
-        color = intensity > 0.6 ? '#D97706' : intensity > 0.3 ? '#10B981' : colors.primary;
+        color =
+          intensity > 0.6 ? COLORS.warning : intensity > 0.3 ? COLORS.teal[500] : colors.primary;
       } else if (activeInput === 'water') {
-        color = intensity > 0.6 ? '#3B82F6' : '#93C5FD';
+        color = intensity > 0.6 ? COLORS.info : COLORS.sky[300];
       } else {
-        color = intensity > 0.5 ? '#EF4444' : '#FCA5A5';
+        color = intensity > 0.5 ? COLORS.red[500] : COLORS.red[300];
       }
 
       gridCells.push({
         id: `${r}-${c}`,
-        color: color + '80', // Add 50% opacity
+        color: withAlpha(color, 0.502), // Add 50% opacity
         coordinates: [
           { latitude: cellMinLat, longitude: cellMinLng },
           { latitude: cellMaxLat, longitude: cellMinLng },
@@ -185,11 +186,16 @@ export default function VRASetupScreen() {
                   }}
                   activeOpacity={0.8}
                 >
-                  <Icon color={isActive ? '#FFF' : colors.text + '80'} size={20} />
+                  <Icon
+                    color={isActive ? COLORS.cardLight : withAlpha(colors.text, 0.502)}
+                    size={20}
+                  />
                   <Text
                     style={[
                       styles.segmentText,
-                      isActive ? { color: '#FFF' } : { color: colors.text + '80' },
+                      isActive
+                        ? { color: COLORS.cardLight }
+                        : { color: withAlpha(colors.text, 0.502) },
                     ]}
                   >
                     {language === 'sw' ? input.labelSw : input.labelEn}
@@ -202,7 +208,7 @@ export default function VRASetupScreen() {
 
         <Animated.View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Prescription Map</Text>
-          <Text style={[styles.sectionSubtitle, { color: colors.text + '70' }]}>
+          <Text style={[styles.sectionSubtitle, { color: withAlpha(colors.text, 0.439) }]}>
             {language === 'sw'
               ? 'Onyesho la mfano — si data ya vihisi vya udongo au setilaiti ya moja kwa moja.'
               : 'Illustrative preview — not derived from live soil sensor or satellite data.'}
@@ -227,7 +233,7 @@ export default function VRASetupScreen() {
                   key={cell.id}
                   coordinates={cell.coordinates}
                   fillColor={cell.color}
-                  strokeColor="rgba(255,255,255,0.2)"
+                  strokeColor={withAlpha(COLORS.cardLight, 0.2)}
                   strokeWidth={1}
                 />
               ))}
@@ -274,7 +280,11 @@ export default function VRASetupScreen() {
           onPress={handlePush}
           disabled={isPushing}
         >
-          {isPushing ? <Check color="#FFF" size={24} /> : <Combine color="#FFF" size={24} />}
+          {isPushing ? (
+            <Check color={COLORS.cardLight} size={24} />
+          ) : (
+            <Combine color={COLORS.cardLight} size={24} />
+          )}
           <Text style={styles.primaryBtnText}>
             {isPushing
               ? language === 'sw'
@@ -331,7 +341,7 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     borderRadius: 16,
     padding: 4,
   },
@@ -353,7 +363,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.05)',
+    borderColor: withAlpha(COLORS.black, 0.05),
   },
   card: {
     padding: 20,
@@ -394,14 +404,14 @@ const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 30,
     gap: 12,
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 8,
   },
   primaryBtnText: {
-    color: '#FFF',
+    color: COLORS.cardLight,
     fontFamily: 'Inter_700Bold',
     fontSize: 16,
   },

@@ -39,6 +39,7 @@ import { useFarmVitals } from '../hooks/useFarmVitals';
 import { useIdleTimeout } from '../hooks/useIdleTimeout';
 import { initializeOfflineManager } from '../lib/offline';
 import { isIrrigationPilotSegments } from '../lib/irrigation-pilot/domain';
+import { COLORS } from '../constants/Theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -121,12 +122,12 @@ function OfflineBanner() {
 
   return (
     <View style={styles.offlineBanner} pointerEvents="box-none">
-      <WifiOff size={13} color="#fff" style={{ marginRight: 6 }} />
+      <WifiOff size={13} color={COLORS.cardLight} style={{ marginRight: 6 }} />
       <Text style={styles.offlineText} numberOfLines={1}>
         {msg}
       </Text>
       <TouchableOpacity onPress={() => setDismissed(true)} hitSlop={8} style={{ marginLeft: 8 }}>
-        <X size={13} color="#fff" />
+        <X size={13} color={COLORS.cardLight} />
       </TouchableOpacity>
     </View>
   );
@@ -143,18 +144,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 14,
-    backgroundColor: '#b91c1c',
+    backgroundColor: COLORS.red[700],
   },
   offlineText: {
     flex: 1,
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
   },
   authOverlay: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 9998,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
   },
 });
 

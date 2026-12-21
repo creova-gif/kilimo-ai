@@ -46,7 +46,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { Gate } from '../lib/access';
 import { useFarmDataStore, InputOrder, InputSupplier } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
@@ -66,26 +66,26 @@ const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ORDER_STATUS: Record<string, { color: string; label: string; step: number }> = {
-  cart: { color: '#94a3b8', label: 'Kikapu', step: 0 },
-  placed: { color: '#3b82f6', label: 'Imewekwa', step: 1 },
-  dispatched: { color: '#f59e0b', label: 'Inasafirishwa', step: 2 },
-  delivered: { color: '#2E6F40', label: 'Imefika', step: 3 },
-  cancelled: { color: '#ef4444', label: 'Imefutwa', step: -1 },
+  cart: { color: COLORS.slate[400], label: 'Kikapu', step: 0 },
+  placed: { color: COLORS.info, label: 'Imewekwa', step: 1 },
+  dispatched: { color: COLORS.amber[500], label: 'Inasafirishwa', step: 2 },
+  delivered: { color: COLORS.brandPrimary, label: 'Imefika', step: 3 },
+  cancelled: { color: COLORS.red[500], label: 'Imefutwa', step: -1 },
 };
 
 const CAT_FILTERS = [
-  { key: 'all', label: 'Yote', icon: <Box size={13} color="#94a3b8" /> },
-  { key: 'Fertilizer', label: 'Mbolea', icon: <Leaf size={13} color="#2E6F40" /> },
-  { key: 'Seed', label: 'Mbegu', icon: <Sprout size={13} color="#f59e0b" /> },
-  { key: 'Pesticide', label: 'Dawa', icon: <FlaskConical size={13} color="#ef4444" /> },
-  { key: 'General', label: 'Jumla', icon: <Wrench size={13} color="#a855f7" /> },
+  { key: 'all', label: 'Yote', icon: <Box size={13} color={COLORS.slate[400]} /> },
+  { key: 'Fertilizer', label: 'Mbolea', icon: <Leaf size={13} color={COLORS.brandPrimary} /> },
+  { key: 'Seed', label: 'Mbegu', icon: <Sprout size={13} color={COLORS.amber[500]} /> },
+  { key: 'Pesticide', label: 'Dawa', icon: <FlaskConical size={13} color={COLORS.red[500]} /> },
+  { key: 'General', label: 'Jumla', icon: <Wrench size={13} color={COLORS.violet[500]} /> },
 ];
 
 const CAT_COLOR: Record<string, string> = {
-  Fertilizer: '#2E6F40',
-  Seed: '#f59e0b',
-  Pesticide: '#ef4444',
-  General: '#a855f7',
+  Fertilizer: COLORS.brandPrimary,
+  Seed: COLORS.amber[500],
+  Pesticide: COLORS.red[500],
+  General: COLORS.violet[500],
 };
 
 // ─── Delivery timeline strip ──────────────────────────────────────────────────
@@ -98,15 +98,18 @@ function DeliveryTimeline({ status }: { status: string }) {
       {steps.map((label, i) => {
         const done = i < current;
         const active = i === current - 1;
-        const color = done || active ? '#2E6F40' : '#334155';
+        const color = done || active ? COLORS.brandPrimary : COLORS.slate[700];
         return (
           <React.Fragment key={i}>
             <View style={tl.step}>
               <View style={[tl.dot, { backgroundColor: color, borderColor: color }]}>
-                {done && <CheckCircle2 size={9} color="#000" />}
+                {done && <CheckCircle2 size={9} color={COLORS.black} />}
               </View>
               <Text
-                style={[tl.label, { color: done || active ? '#2E6F40' : '#475569' }]}
+                style={[
+                  tl.label,
+                  { color: done || active ? COLORS.brandPrimary : COLORS.slate[600] },
+                ]}
                 numberOfLines={1}
               >
                 {label}
@@ -114,7 +117,10 @@ function DeliveryTimeline({ status }: { status: string }) {
             </View>
             {i < 2 && (
               <View
-                style={[tl.line, { backgroundColor: i < current - 1 ? '#2E6F40' : '#1e293b' }]}
+                style={[
+                  tl.line,
+                  { backgroundColor: i < current - 1 ? COLORS.brandPrimary : COLORS.slate[800] },
+                ]}
               />
             )}
           </React.Fragment>
@@ -169,8 +175,8 @@ function OrderCard({
         style={[
           oc.wrap,
           {
-            backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
             borderLeftColor: meta.color,
             opacity: isCancelled ? 0.6 : 1,
           },
@@ -190,7 +196,10 @@ function OrderCard({
             <Truck size={16} color={meta.color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[oc.name, { color: isDark ? '#fff' : colors.text }]} numberOfLines={1}>
+            <Text
+              style={[oc.name, { color: isDark ? COLORS.cardLight : colors.text }]}
+              numberOfLines={1}
+            >
               {order.itemName}
             </Text>
             <Text style={[oc.sub, { color: colors.textMute }]}>
@@ -230,7 +239,7 @@ function OrderCard({
               )}
               {order.whatsappDispatchedAt && (
                 <View style={oc.waBadge}>
-                  <MessageSquare size={10} color="#25D366" />
+                  <MessageSquare size={10} color={COLORS.whatsapp} />
                   <Text style={oc.waText}>PO RECORDED</Text>
                 </View>
               )}
@@ -238,7 +247,7 @@ function OrderCard({
             {order.pickupVerificationCode && (
               <View style={oc.otpContentRow}>
                 <View style={oc.otpIconWrap}>
-                  <KeyRound size={14} color="#2E6F40" />
+                  <KeyRound size={14} color={COLORS.brandPrimary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={oc.otpHeaderTitle}>NAMBA YA SIRI YA KUCHUKULIA DUKANI (OTP)</Text>
@@ -256,12 +265,14 @@ function OrderCard({
                   paddingHorizontal: 8,
                   paddingVertical: 5,
                   borderRadius: 8,
-                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                  backgroundColor: withAlpha(COLORS.amber[500], 0.14),
                   borderWidth: 1,
-                  borderColor: 'rgba(245, 158, 11, 0.35)',
+                  borderColor: withAlpha(COLORS.amber[500], 0.35),
                 }}
               >
-                <Text style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                <Text
+                  style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
+                >
                   Imehamishwa Kiotomatiki (SLA 90m) {'->'} {order.supplierName || order.supplierId}
                 </Text>
               </View>
@@ -275,17 +286,19 @@ function OrderCard({
                     paddingVertical: 7,
                     paddingHorizontal: 10,
                     borderRadius: 8,
-                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    backgroundColor: withAlpha(COLORS.amber[500], 0.12),
                     borderWidth: 1,
-                    borderColor: 'rgba(245, 158, 11, 0.35)',
+                    borderColor: withAlpha(COLORS.amber[500], 0.35),
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 6,
                   }}
                 >
-                  <Clock size={12} color="#f59e0b" />
-                  <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                  <Clock size={12} color={COLORS.amber[500]} />
+                  <Text
+                    style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
+                  >
                     Hamisha kwa Muuzaji Mbadala (SLA Dakika 90)
                   </Text>
                 </TouchableOpacity>
@@ -316,7 +329,7 @@ function OrderCard({
             style={oc.confirmBtn}
             activeOpacity={0.8}
           >
-            <CheckCircle2 size={15} color="#000" />
+            <CheckCircle2 size={15} color={COLORS.black} />
             <Text style={oc.confirmText}>
               {order.pickupVerificationCode
                 ? 'Thibitisha Kuchukua Dukani (Weka OTP)'
@@ -365,9 +378,9 @@ const oc = StyleSheet.create({
     marginTop: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(46, 111, 64, 0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     gap: 6,
   },
   otpTopRow: {
@@ -380,12 +393,12 @@ const oc = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
   },
   poText: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: '#94a3b8',
+    color: COLORS.slate[400],
     letterSpacing: 0.5,
   },
   waBadge: {
@@ -395,12 +408,12 @@ const oc = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: 'rgba(37, 211, 102, 0.12)',
+    backgroundColor: withAlpha(COLORS.success, 0.12),
   },
   waText: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    color: '#25D366',
+    color: COLORS.whatsapp,
   },
   otpContentRow: {
     flexDirection: 'row',
@@ -411,26 +424,26 @@ const oc = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64, 0.18)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.18),
     justifyContent: 'center',
     alignItems: 'center',
   },
   otpHeaderTitle: {
     fontSize: 8,
     fontFamily: 'Inter_700Bold',
-    color: '#94a3b8',
+    color: COLORS.slate[400],
     letterSpacing: 0.5,
   },
   otpDisplayCode: {
     fontSize: 18,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 2,
   },
   otpHint: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: '#64748b',
+    color: COLORS.slate[500],
     marginTop: 2,
   },
   confirmBtn: {
@@ -441,9 +454,9 @@ const oc = StyleSheet.create({
     marginTop: 10,
     paddingVertical: 11,
     borderRadius: 12,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
-  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: '#000' },
+  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
 });
 
 // ─── Supplier card ────────────────────────────────────────────────────────────
@@ -457,7 +470,7 @@ function SupplierCard({
   onOrder: (id: string) => void;
 }) {
   const { colors, isDark } = useTheme();
-  const accent = CAT_COLOR[supplier.category] ?? '#2E6F40';
+  const accent = CAT_COLOR[supplier.category] ?? COLORS.brandPrimary;
 
   return (
     <View>
@@ -465,13 +478,13 @@ function SupplierCard({
         style={[
           sc.wrap,
           {
-            backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
           },
         ]}
       >
         <LinearGradient
-          colors={['rgba(46, 111, 64,0.06)', 'transparent']}
+          colors={[withAlpha(COLORS.brandPrimary, 0.06), 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
@@ -486,17 +499,22 @@ function SupplierCard({
 
           <View style={{ flex: 1 }}>
             <View style={sc.nameRow}>
-              <Text style={[sc.name, { color: isDark ? '#fff' : colors.text }]} numberOfLines={1}>
+              <Text
+                style={[sc.name, { color: isDark ? COLORS.cardLight : colors.text }]}
+                numberOfLines={1}
+              >
                 {supplier.name}
               </Text>
               {supplier.vetted && !supplier.isSample && (
                 <View style={sc.vetBadge}>
-                  <ShieldCheck size={9} color="#2E6F40" />
+                  <ShieldCheck size={9} color={COLORS.brandPrimary} />
                   <Text style={sc.vetText}>VERIFIED</Text>
                 </View>
               )}
               {supplier.isSample && (
-                <Text style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
+                <Text
+                  style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
+                >
                   MFANO
                 </Text>
               )}
@@ -517,7 +535,7 @@ function SupplierCard({
           {/* Rating — hidden for sample suppliers (no real review source) */}
           {!supplier.isSample && (
             <View style={sc.ratingBox}>
-              <Star size={11} color="#f59e0b" fill="#f59e0b" />
+              <Star size={11} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
               <Text style={sc.ratingText}>{supplier.rating.toFixed(1)}</Text>
             </View>
           )}
@@ -551,14 +569,14 @@ function SupplierCard({
           style={sc.orderBtn}
         >
           <LinearGradient
-            colors={['#2E6F40', '#1C4A29']}
+            colors={[COLORS.brandPrimary, COLORS.green[700]]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={sc.orderBtnGrad}
           >
-            <ShoppingCart size={14} color="#fff" />
+            <ShoppingCart size={14} color={COLORS.cardLight} />
             <Text style={sc.orderBtnText}>Agiza Sampuli</Text>
-            <ArrowRight size={13} color="rgba(255,255,255,0.7)" />
+            <ArrowRight size={13} color={withAlpha(COLORS.cardLight, 0.7)} />
           </LinearGradient>
         </TouchableOpacity>
       </View>
@@ -591,9 +609,14 @@ const sc = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: 'rgba(46, 111, 64,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
   },
-  vetText: { fontSize: 7, fontFamily: 'Inter_700Bold', color: '#2E6F40', letterSpacing: 0.5 },
+  vetText: {
+    fontSize: 7,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.brandPrimary,
+    letterSpacing: 0.5,
+  },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   metaText: { fontSize: 10, fontFamily: 'Inter_500Medium' },
   catChip: {
@@ -605,13 +628,13 @@ const sc = StyleSheet.create({
   },
   catText: { fontSize: 8, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
   ratingBox: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  ratingText: { fontSize: 13, fontFamily: 'InstrumentSerif_400Regular', color: '#f59e0b' },
+  ratingText: { fontSize: 13, fontFamily: 'InstrumentSerif_400Regular', color: COLORS.amber[500] },
   stockRow: { flexDirection: 'row', gap: 4 },
   stockTrack: {
     flex: 1,
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     overflow: 'hidden',
   },
   stockFill: { height: '100%', borderRadius: 2 },
@@ -626,7 +649,7 @@ const sc = StyleSheet.create({
   orderBtnText: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
     flex: 1,
     textAlign: 'center',
   },
@@ -719,7 +742,7 @@ export default function InputSupplyScreen() {
     try {
       const created = orchestrator.createPurchaseOrder({
         buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
-        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerName: agroId?.name || 'Mkulima wa CropPalm',
         buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
         supplierId: resolvedSupplierId,
         lines: [{ catalogueItemId: selectedItem.id, quantity: orderQty }],
@@ -783,7 +806,7 @@ export default function InputSupplyScreen() {
     if (!poId || !orchestrator.getPurchaseOrder(poId)) {
       const created = orchestrator.createPurchaseOrder({
         buyerFarmerId: agroId?.id || 'FARMER-TZ-ARU-01',
-        buyerFarmerName: agroId?.name || 'Mkulima wa Kilimo AI',
+        buyerFarmerName: agroId?.name || 'Mkulima wa CropPalm',
         buyerFarmerPhone: agroId?.phoneNumber || '+255754112233',
         supplierId: 'SUP-TZ-ARU-001',
         lines: [{ catalogueItemId: 'CAT-TZ-YARA-01', quantity: order.qty }],
@@ -838,7 +861,7 @@ export default function InputSupplyScreen() {
               gap: 12,
             }}
           >
-            <AlertTriangle size={36} color="#f59e0b" />
+            <AlertTriangle size={36} color={COLORS.amber[500]} />
             <Text
               style={{
                 fontSize: 16,
@@ -868,11 +891,14 @@ export default function InputSupplyScreen() {
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
               style={s.iconBtn}
             >
-              <ChevronLeft size={22} color={isDark ? 'rgba(255,255,255,0.8)' : colors.text} />
+              <ChevronLeft
+                size={22}
+                color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
+              />
             </TouchableOpacity>
             <View style={{ alignItems: 'center' }}>
               <View style={s.commandBadge}>
-                <Zap size={10} color="#2E6F40" />
+                <Zap size={10} color={COLORS.brandPrimary} />
                 <Text style={s.commandText}>PEMBEJEO</Text>
               </View>
               <Text style={[s.headerTitle, { color: colors.text }]}>Hifadhi ya Pembejeo</Text>
@@ -890,13 +916,13 @@ export default function InputSupplyScreen() {
                 style={[
                   s.summaryCard,
                   {
-                    backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                    borderColor: 'rgba(46, 111, 64,0.15)',
+                    backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
                   },
                 ]}
               >
                 <LinearGradient
-                  colors={['rgba(46, 111, 64,0.1)', 'transparent']}
+                  colors={[withAlpha(COLORS.brandPrimary, 0.1), 'transparent']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={StyleSheet.absoluteFill}
@@ -908,12 +934,16 @@ export default function InputSupplyScreen() {
                 </View>
                 <View style={s.summaryDiv} />
                 <View style={s.summaryCol}>
-                  <Text style={[s.summaryVal, { color: '#f59e0b' }]}>{pendingOrders.length}</Text>
+                  <Text style={[s.summaryVal, { color: COLORS.amber[500] }]}>
+                    {pendingOrders.length}
+                  </Text>
                   <Text style={[s.summaryLbl, { color: colors.textMute }]}>Maagizo</Text>
                 </View>
                 <View style={s.summaryDiv} />
                 <View style={s.summaryCol}>
-                  <Text style={[s.summaryVal, { color: '#2E6F40' }]}>{deliveredOrders.length}</Text>
+                  <Text style={[s.summaryVal, { color: COLORS.brandPrimary }]}>
+                    {deliveredOrders.length}
+                  </Text>
                   <Text style={[s.summaryLbl, { color: colors.textMute }]}>Zilizofika</Text>
                 </View>
               </View>
@@ -953,21 +983,24 @@ export default function InputSupplyScreen() {
                           s.filterPill,
                           {
                             backgroundColor: active
-                              ? 'rgba(46, 111, 64,0.12)'
+                              ? withAlpha(COLORS.brandPrimary, 0.12)
                               : isDark
-                                ? 'rgba(255,255,255,0.04)'
+                                ? withAlpha(COLORS.cardLight, 0.04)
                                 : colors.card,
                             borderColor: active
-                              ? '#2E6F40'
+                              ? COLORS.brandPrimary
                               : isDark
-                                ? 'rgba(255,255,255,0.08)'
+                                ? withAlpha(COLORS.cardLight, 0.08)
                                 : colors.border,
                           },
                         ]}
                       >
                         {f.icon}
                         <Text
-                          style={[s.filterText, { color: active ? '#2E6F40' : colors.textMute }]}
+                          style={[
+                            s.filterText,
+                            { color: active ? COLORS.brandPrimary : colors.textMute },
+                          ]}
                         >
                           {f.label}
                         </Text>
@@ -1010,8 +1043,8 @@ export default function InputSupplyScreen() {
                 style={[
                   modalStyles.sheet,
                   {
-                    backgroundColor: isDark ? '#0b160e' : colors.card,
-                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.border,
+                    backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                    borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
                   },
                 ]}
               >
@@ -1048,11 +1081,13 @@ export default function InputSupplyScreen() {
                           modalStyles.itemChoice,
                           {
                             backgroundColor: isSelected
-                              ? 'rgba(46, 111, 64, 0.15)'
+                              ? withAlpha(COLORS.brandPrimary, 0.15)
                               : isDark
-                                ? 'rgba(255,255,255,0.03)'
-                                : '#f8fafc',
-                            borderColor: isSelected ? '#2E6F40' : 'rgba(255,255,255,0.08)',
+                                ? withAlpha(COLORS.cardLight, 0.03)
+                                : COLORS.slate[50],
+                            borderColor: isSelected
+                              ? COLORS.brandPrimary
+                              : withAlpha(COLORS.cardLight, 0.08),
                           },
                         ]}
                       >
@@ -1060,7 +1095,7 @@ export default function InputSupplyScreen() {
                           <Text
                             style={[
                               modalStyles.itemBrand,
-                              { color: isSelected ? '#2E6F40' : colors.text },
+                              { color: isSelected ? COLORS.brandPrimary : colors.text },
                             ]}
                           >
                             {item.name}
@@ -1087,14 +1122,14 @@ export default function InputSupplyScreen() {
                       onPress={() => setOrderQty((q) => Math.max(1, q - 1))}
                       style={modalStyles.stepperBtn}
                     >
-                      <Minus size={14} color="#fff" />
+                      <Minus size={14} color={COLORS.cardLight} />
                     </TouchableOpacity>
                     <Text style={modalStyles.stepperVal}>{orderQty}</Text>
                     <TouchableOpacity
                       onPress={() => setOrderQty((q) => q + 1)}
                       style={modalStyles.stepperBtn}
                     >
-                      <Plus size={14} color="#fff" />
+                      <Plus size={14} color={COLORS.cardLight} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1103,7 +1138,7 @@ export default function InputSupplyScreen() {
                     yet connected, so the PO is stored locally with its OTP. */}
                 <View style={modalStyles.waInfoBox}>
                   <View style={modalStyles.waRow}>
-                    <MessageSquare size={14} color="#25D366" />
+                    <MessageSquare size={14} color={COLORS.whatsapp} />
                     <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
                   </View>
                   <Text style={modalStyles.waDesc}>
@@ -1136,12 +1171,12 @@ export default function InputSupplyScreen() {
                     activeOpacity={0.85}
                   >
                     <LinearGradient
-                      colors={['#2E6F40', '#1C4A29']}
+                      colors={[COLORS.brandPrimary, COLORS.green[700]]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={modalStyles.submitGrad}
                     >
-                      <ShoppingCart size={15} color="#fff" />
+                      <ShoppingCart size={15} color={COLORS.cardLight} />
                       <Text style={modalStyles.submitText}>Thibitisha Agizo</Text>
                     </LinearGradient>
                   </TouchableOpacity>
@@ -1164,7 +1199,7 @@ const s = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: 'rgba(46, 111, 64,0.07)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.07),
   },
   header: {
     flexDirection: 'row',
@@ -1179,9 +1214,9 @@ const s = StyleSheet.create({
     borderRadius: 21,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   commandBadge: {
     flexDirection: 'row',
@@ -1190,10 +1225,15 @@ const s = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     marginBottom: 4,
   },
-  commandText: { fontSize: 9, fontFamily: 'Inter_700Bold', color: '#2E6F40', letterSpacing: 1 },
+  commandText: {
+    fontSize: 9,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.brandPrimary,
+    letterSpacing: 1,
+  },
   headerTitle: { fontSize: 20, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.4 },
   sectionTitle: { fontSize: 18, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.3 },
   summaryCard: {
@@ -1208,11 +1248,11 @@ const s = StyleSheet.create({
   summaryVal: {
     fontSize: 24,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#fff',
+    color: COLORS.cardLight,
     letterSpacing: -0.5,
   },
   summaryLbl: { fontSize: 9, fontFamily: 'Inter_600SemiBold', letterSpacing: 0.5, marginTop: 2 },
-  summaryDiv: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.08)' },
+  summaryDiv: { width: 1, height: 36, backgroundColor: withAlpha(COLORS.cardLight, 0.08) },
   filterPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1228,7 +1268,7 @@ const s = StyleSheet.create({
 const modalStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -1259,7 +1299,7 @@ const modalStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1283,7 +1323,7 @@ const modalStyles = StyleSheet.create({
   itemCategory: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: '#94a3b8',
+    color: COLORS.slate[400],
     marginTop: 2,
   },
   itemPrice: {
@@ -1300,7 +1340,7 @@ const modalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     borderRadius: 10,
     padding: 4,
   },
@@ -1308,23 +1348,23 @@ const modalStyles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64, 0.4)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.4),
     justifyContent: 'center',
     alignItems: 'center',
   },
   stepperVal: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
     minWidth: 20,
     textAlign: 'center',
   },
   waInfoBox: {
     padding: 12,
     borderRadius: 14,
-    backgroundColor: 'rgba(37, 211, 102, 0.08)',
+    backgroundColor: withAlpha(COLORS.success, 0.08),
     borderWidth: 1,
-    borderColor: 'rgba(37, 211, 102, 0.25)',
+    borderColor: withAlpha(COLORS.success, 0.25),
     gap: 6,
   },
   waRow: {
@@ -1335,12 +1375,12 @@ const modalStyles = StyleSheet.create({
   waTitle: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#25D366',
+    color: COLORS.whatsapp,
   },
   waDesc: {
     fontSize: 10,
     fontFamily: 'Inter_400Regular',
-    color: '#cbd5e1',
+    color: COLORS.slate[300],
     lineHeight: 14,
   },
   totalRow: {
@@ -1353,7 +1393,7 @@ const modalStyles = StyleSheet.create({
   totalVal: {
     fontSize: 18,
     fontFamily: 'Inter_700Bold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
   },
   submitBtn: {
     flex: 1,
@@ -1370,6 +1410,6 @@ const modalStyles = StyleSheet.create({
   submitText: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
-    color: '#fff',
+    color: COLORS.cardLight,
   },
 });

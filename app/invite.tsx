@@ -1,7 +1,7 @@
 /**
- * Kilimo AI — Beta Invite Redemption
+ * CropPalm — Beta Invite Redemption
  *
- * Clarks/co-op staff receive a KIL-XXXXXXXX code from Kilimo ops and redeem
+ * Clarks/co-op staff receive a KIL-XXXXXXXX code from Teravy ops and redeem
  * it here to join their organization. Redemption goes through the
  * `redeem-invite` edge function (service role) — the client never touches
  * beta_invites or organization_memberships directly.
@@ -21,7 +21,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { TicketCheck } from 'lucide-react-native';
 import PageScaffold from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { invokeAuthedFunction } from '../lib/supabase';
 import { hydrateEnterpriseOrgs } from '../lib/enterprise/orgHydration';
@@ -57,22 +57,22 @@ export default function InviteScreen() {
         not_authenticated: [
           sw ? 'Ingia kwanza kwenye akaunti yako' : 'Sign in to your account first',
           sw
-            ? 'Fungua Kilimo AI, ingia, kisha rudi hapa kukamilisha msimbo.'
-            : 'Open Kilimo AI, sign in, then return here to redeem your code.',
+            ? 'Fungua CropPalm, ingia, kisha rudi hapa kukamilisha msimbo.'
+            : 'Open CropPalm, sign in, then return here to redeem your code.',
         ],
         invalid_code: [
           sw ? 'Msimbo si sahihi' : 'Invalid code',
           sw
-            ? 'Angalia msimbo uliopewa na Kilimo kisha jaribu tena.'
-            : 'Check the code Kilimo gave you and try again.',
+            ? 'Angalia msimbo uliopewa na CropPalm kisha jaribu tena.'
+            : 'Check the code CropPalm gave you and try again.',
         ],
         code_expired: [
           sw ? 'Msimbo umeisha muda' : 'Code expired',
-          sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.',
+          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
         ],
         code_exhausted: [
           sw ? 'Msimbo umetumika vyote' : 'Code fully used',
-          sw ? 'Omba msimbo mpya kutoka kwa Kilimo.' : 'Request a new code from Kilimo.',
+          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
         ],
         supabase_not_configured: [
           sw ? 'Muunganisho haupo' : 'Connection unavailable',
@@ -81,7 +81,7 @@ export default function InviteScreen() {
       };
       const [title, bodyMsg] = messages[code_err] ?? [
         sw ? 'Imeshindwa kukamilika' : 'Could not redeem',
-        sw ? 'Jaribu tena au wasiliana na Kilimo.' : 'Try again or contact Kilimo.',
+        sw ? 'Jaribu tena au wasiliana na CropPalm.' : 'Try again or contact CropPalm.',
       ];
       setError(bodyMsg);
       Alert.alert(title, bodyMsg);
@@ -140,8 +140,8 @@ export default function InviteScreen() {
             }}
           >
             {sw
-              ? 'Weka msimbo wa KIL- uliokupatia Kilimo ili ujiunge na shirika lako la Kilimo Ushirika.'
-              : 'Enter the KIL- code Kilimo gave you to join your Kilimo Ushirika organization.'}
+              ? 'Weka msimbo wa KIL- uliokupatia CropPalm ili ujiunge na shirika lako la FarmMantle.'
+              : 'Enter the KIL- code CropPalm gave you to join your FarmMantle organization.'}
           </Text>
         </View>
 
@@ -154,7 +154,7 @@ export default function InviteScreen() {
           autoCorrect={false}
           maxLength={12}
           style={{
-            backgroundColor: isDark ? '#1a1f1a' : '#f4f6f4',
+            backgroundColor: isDark ? COLORS.ink[700] : COLORS.slate[100],
             borderRadius: 14,
             borderWidth: 1,
             borderColor: colors.border,
@@ -173,7 +173,7 @@ export default function InviteScreen() {
             style={{
               fontFamily: 'Inter_500Medium',
               fontSize: 12,
-              color: '#ef4444',
+              color: COLORS.red[500],
               textAlign: 'center',
             }}
           >
@@ -195,9 +195,9 @@ export default function InviteScreen() {
           accessibilityLabel={sw ? 'Kamilisha mwaliko' : 'Redeem invite'}
         >
           {busy ? (
-            <ActivityIndicator color="#080A08" />
+            <ActivityIndicator color={COLORS.bgDark} />
           ) : (
-            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 15, color: '#080A08' }}>
+            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 15, color: COLORS.bgDark }}>
               {sw ? 'Kamilisha Mwaliko' : 'Redeem Invite'}
             </Text>
           )}

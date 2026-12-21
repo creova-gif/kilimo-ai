@@ -5,32 +5,32 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'Pricing & Beta',
   description:
-    'Kilimo AI pricing: Mkulima free for farmers, Ushirika custom for cooperatives, Soko marketplace at 5%. What beta means — and what we don\'t do.',
+    'Teravy Labs pricing: CropPalm free for farmers, FarmMantle custom for cooperatives, CropStall marketplace at 5%. What beta means — and what we don\'t do.',
 };
 
 const tiers = [
   {
-    name: 'Mkulima',
+    name: 'CropPalm',
     amount: 'Free',
     suffix: 'forever',
     desc: 'The farmer app — deliveries, prices, AI advice, offline mode.',
     features: [
       'Unlimited delivery records',
       'Agro Ledger & price checks',
-      'Sankofa AI agronomy (Swahili + English)',
+      'AgroNudge agronomy (Swahili + English)',
       'Offline-first sync',
-      'Agro ID identity',
+      'PlotBadge identity',
     ],
     cta: 'Get early access',
     featured: false,
   },
   {
-    name: 'Ushirika',
+    name: 'FarmMantle',
     amount: 'Custom',
     suffix: 'per cooperative',
     desc: 'The full cooperative ERP — members, payroll, EUDR, payouts.',
     features: [
-      'Everything in Mkulima, for all members',
+      'Everything in CropPalm, for all members',
       'Field intake & exception flags',
       'Approval-gated payout workflow',
       'EUDR lot traceability',
@@ -42,7 +42,7 @@ const tiers = [
     badge: 'BETA',
   },
   {
-    name: 'Soko',
+    name: 'CropStall',
     amount: '5%',
     suffix: 'per transaction',
     desc: 'The marketplace — buyers pay a flat commission.',
@@ -99,7 +99,7 @@ export default function PricingPage() {
             <p className="price-footnote">
               <strong>About mobile-money payouts:</strong> settlement speed and
               availability depend on the mobile-money provider in each market.
-              Kilimo AI routes payouts through PawaPay where supported; where a
+              Teravy Labs routes payouts through PawaPay where supported; where a
               provider isn't configured, batches remain in a pending state until
               approved and dispatched — we never show money as sent when it isn't.
             </p>

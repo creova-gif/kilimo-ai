@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Copernicus Sentinel-2 EUDR Deforestation Radar Modal
+ * CropPalm — Copernicus Sentinel-2 EUDR Deforestation Radar Modal
  *
  * Implements EUDR (EU Regulation 2023/1115) Article 9 due diligence verification:
  * - Multi-temporal Sentinel-2 MSI Level-2A canopy cover evaluation
@@ -38,7 +38,7 @@ import {
   FileCheck2,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { SourcedLot } from '../../store/useEnterpriseStore';
 import {
@@ -380,7 +380,7 @@ export const CopernicusEudrAuditModal: React.FC<CopernicusEudrAuditModalProps> =
 
   const handleShareAudit = async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const content = `KILIMO AI — COPERNICUS SENTINEL-2 EUDR AUDIT REPORT
+    const content = `CropPalm — COPERNICUS SENTINEL-2 EUDR AUDIT REPORT
 Lot ID: ${lot.lotNumber}
 Parcel ID: ${lot.eudrLocation.polygonId}
 Status: ${evaluation.status} (${isCompliant ? 'EUDR COMPLIANT' : isNonCompliant ? 'EUDR NON-COMPLIANT' : 'INVESTIGATION REQUIRED'})
@@ -394,7 +394,7 @@ Area: ${areaHa} ha · Vertices: ${coordinates.length}
 Sensor: Copernicus Sentinel-2 MSI Level-2A (10m)
 Authority: ${lot.eudrLocation.assessmentAuthority}
 SHA-256 Checksum: ${report.checksumSha256}
-Generated via Kilimo AI Enterprise Agricultural OS.`;
+Generated via CropPalm Enterprise Agricultural OS.`;
 
     try {
       await Share.share({
@@ -419,8 +419,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
           style={[
             styles.modalContainer,
             {
-              backgroundColor: isDark ? '#0F1410' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(34,209,90,0.25)' : 'rgba(46,111,64,0.18)',
+              backgroundColor: isDark ? COLORS.ink[800] : COLORS.cardLight,
+              borderColor: isDark
+                ? withAlpha(COLORS.brandPrimary, 0.25)
+                : withAlpha(COLORS.brandPrimary, 0.18),
             },
           ]}
         >
@@ -428,7 +430,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
           <View style={styles.headerRow}>
             <View style={styles.headerTitleGroup}>
               <View style={styles.radarIconWrap}>
-                <Radio size={18} color="#22d15a" />
+                <Radio size={18} color={COLORS.brandPrimary} />
               </View>
               <View>
                 <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
@@ -466,8 +468,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               style={[
                 styles.reviewBanner,
                 {
-                  backgroundColor: isDark ? 'rgba(245,158,11,0.1)' : 'rgba(245,158,11,0.08)',
-                  borderColor: 'rgba(245,158,11,0.35)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.amber[500], 0.1)
+                    : withAlpha(COLORS.amber[500], 0.08),
+                  borderColor: withAlpha(COLORS.amber[500], 0.35),
                 },
               ]}
             >
@@ -486,7 +490,11 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
             <TouchableOpacity
               style={[
                 styles.liveFetchButton,
-                { borderColor: isDark ? 'rgba(34,209,90,0.4)' : 'rgba(46,111,64,0.35)' },
+                {
+                  borderColor: isDark
+                    ? withAlpha(COLORS.brandPrimary, 0.4)
+                    : withAlpha(COLORS.brandPrimary, 0.35),
+                },
                 liveLoading && { opacity: 0.6 },
               ]}
               onPress={handleFetchLiveStats}
@@ -494,7 +502,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               accessibilityRole="button"
               testID="fetch-live-stats-btn"
             >
-              <Text style={{ color: '#22d15a', fontWeight: '700', fontSize: 13 }}>
+              <Text style={{ color: COLORS.brandPrimary, fontWeight: '700', fontSize: 13 }}>
                 {liveLoading
                   ? language === 'sw'
                     ? 'Inapata takwimu…'
@@ -509,7 +517,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               </Text>
             </TouchableOpacity>
             {liveError ? (
-              <Text style={[styles.liveErrorText, { color: '#F59E0B' }]} testID="live-stats-error">
+              <Text
+                style={[styles.liveErrorText, { color: COLORS.amber[500] }]}
+                testID="live-stats-error"
+              >
                 {language === 'sw'
                   ? `Takwimu za moja kwa moja hazijapatikana (${liveError}). INADUMISHAIDO makadirio.`
                   : `Live stats unavailable (${liveError}). Staying on indicative estimates.`}
@@ -523,34 +534,44 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 styles.statusBanner,
                 isCompliant
                   ? {
-                      backgroundColor: isDark ? 'rgba(34,209,90,0.12)' : 'rgba(34,197,94,0.12)',
-                      borderColor: 'rgba(34,209,90,0.4)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.brandPrimary, 0.12)
+                        : withAlpha(COLORS.success, 0.12),
+                      borderColor: withAlpha(COLORS.brandPrimary, 0.4),
                     }
                   : isNonCompliant
                     ? {
-                        backgroundColor: isDark ? 'rgba(239,68,68,0.14)' : 'rgba(239,68,68,0.1)',
-                        borderColor: 'rgba(239,68,68,0.4)',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.red[500], 0.14)
+                          : withAlpha(COLORS.red[500], 0.1),
+                        borderColor: withAlpha(COLORS.red[500], 0.4),
                       }
                     : {
-                        backgroundColor: isDark ? 'rgba(245,158,11,0.14)' : 'rgba(245,158,11,0.1)',
-                        borderColor: 'rgba(245,158,11,0.4)',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.amber[500], 0.14)
+                          : withAlpha(COLORS.amber[500], 0.1),
+                        borderColor: withAlpha(COLORS.amber[500], 0.4),
                       },
               ]}
             >
               <View style={styles.statusBannerRow}>
                 {isCompliant ? (
-                  <ShieldCheck size={24} color="#22d15a" />
+                  <ShieldCheck size={24} color={COLORS.brandPrimary} />
                 ) : isNonCompliant ? (
-                  <AlertTriangle size={24} color="#ef4444" />
+                  <AlertTriangle size={24} color={COLORS.red[500]} />
                 ) : (
-                  <AlertTriangle size={24} color="#F59E0B" />
+                  <AlertTriangle size={24} color={COLORS.amber[500]} />
                 )}
                 <View style={styles.statusBannerTexts}>
                   <Text
                     style={[
                       styles.statusBadgeText,
                       {
-                        color: isCompliant ? '#22d15a' : isNonCompliant ? '#ef4444' : '#F59E0B',
+                        color: isCompliant
+                          ? COLORS.brandPrimary
+                          : isNonCompliant
+                            ? COLORS.red[500]
+                            : COLORS.amber[500],
                       },
                     ]}
                   >
@@ -572,13 +593,17 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               style={[
                 styles.card,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.03)
+                    : withAlpha(COLORS.black, 0.02),
+                  borderColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.08),
                 },
               ]}
             >
               <View style={styles.cardHeader}>
-                <MapPin size={16} color="#22d15a" />
+                <MapPin size={16} color={COLORS.brandPrimary} />
                 <Text style={[styles.cardTitle, { color: colors.text }]}>
                   {language === 'sw'
                     ? 'Muhtasari wa Kitalu & Eneo'
@@ -610,7 +635,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   <Text style={[styles.specLabel, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Ukubwa wa Shamba' : 'Parcel Area'}
                   </Text>
-                  <Text testID="parcel-area" style={[styles.specValue, { color: '#22d15a' }]}>
+                  <Text
+                    testID="parcel-area"
+                    style={[styles.specValue, { color: COLORS.brandPrimary }]}
+                  >
                     {`${areaHa} ha`}
                   </Text>
                 </View>
@@ -639,8 +667,12 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                       style={[
                         styles.vertexChip,
                         {
-                          backgroundColor: isDark ? 'rgba(34,209,90,0.08)' : 'rgba(46,111,64,0.06)',
-                          borderColor: isDark ? 'rgba(34,209,90,0.2)' : 'rgba(46,111,64,0.15)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.brandPrimary, 0.08)
+                            : withAlpha(COLORS.brandPrimary, 0.06),
+                          borderColor: isDark
+                            ? withAlpha(COLORS.brandPrimary, 0.2)
+                            : withAlpha(COLORS.brandPrimary, 0.15),
                         },
                       ]}
                     >
@@ -654,7 +686,9 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                       style={[
                         styles.vertexChip,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.05)
+                            : withAlpha(COLORS.black, 0.04),
                         },
                       ]}
                     >
@@ -672,13 +706,17 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               style={[
                 styles.card,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.03)
+                    : withAlpha(COLORS.black, 0.02),
+                  borderColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.08),
                 },
               ]}
             >
               <View style={styles.cardHeader}>
-                <Layers size={16} color="#22d15a" />
+                <Layers size={16} color={COLORS.brandPrimary} />
                 <Text style={[styles.cardTitle, { color: colors.text }]}>
                   {language === 'sw'
                     ? 'Uchambuzi wa Satelaiti wa Vipindi Viwili'
@@ -693,8 +731,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   style={[
                     styles.temporalBox,
                     {
-                      backgroundColor: isDark ? '#141A14' : '#F4F7F4',
-                      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.slate[100],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.08)
+                        : withAlpha(COLORS.black, 0.06),
                     },
                   ]}
                 >
@@ -717,8 +757,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   style={[
                     styles.temporalBox,
                     {
-                      backgroundColor: isDark ? '#141A14' : '#F4F7F4',
-                      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.slate[100],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.08)
+                        : withAlpha(COLORS.black, 0.06),
                     },
                   ]}
                 >
@@ -727,7 +769,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                   <Text
                     testID="current-canopy-pct"
-                    style={[styles.temporalBoxVal, { color: isCompliant ? '#22d15a' : '#ef4444' }]}
+                    style={[
+                      styles.temporalBoxVal,
+                      { color: isCompliant ? COLORS.brandPrimary : COLORS.red[500] },
+                    ]}
                   >
                     {`${currentCanopyCoverPct.toFixed(1)}%`}
                   </Text>
@@ -741,8 +786,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   style={[
                     styles.temporalBox,
                     {
-                      backgroundColor: isDark ? '#141A14' : '#F4F7F4',
-                      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.slate[100],
+                      borderColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.08)
+                        : withAlpha(COLORS.black, 0.06),
                     },
                   ]}
                 >
@@ -751,7 +798,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   </Text>
                   <Text
                     testID="canopy-delta-pct"
-                    style={[styles.temporalBoxVal, { color: isCompliant ? '#22d15a' : '#ef4444' }]}
+                    style={[
+                      styles.temporalBoxVal,
+                      { color: isCompliant ? COLORS.brandPrimary : COLORS.red[500] },
+                    ]}
                   >
                     {`${canopyDeltaPct > 0 ? `+${canopyDeltaPct}` : canopyDeltaPct}%`}
                   </Text>
@@ -767,13 +817,17 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
               style={[
                 styles.card,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.03)
+                    : withAlpha(COLORS.black, 0.02),
+                  borderColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.08),
                 },
               ]}
             >
               <View style={styles.cardHeader}>
-                <Lock size={16} color="#22d15a" />
+                <Lock size={16} color={COLORS.brandPrimary} />
                 <Text style={[styles.cardTitle, { color: colors.text }]}>
                   {language === 'sw'
                     ? 'Uthibitisho wa Kidijitali (Cryptographic Provenance)'
@@ -786,8 +840,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 style={[
                   styles.hashBox,
                   {
-                    backgroundColor: isDark ? '#080A08' : '#F3F4F6',
-                    borderColor: isDark ? 'rgba(34,209,90,0.2)' : 'rgba(0,0,0,0.1)',
+                    backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[100],
+                    borderColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.2)
+                      : withAlpha(COLORS.black, 0.1),
                   },
                 ]}
               >
@@ -802,14 +858,14 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                     testID="copy-hash-btn"
                   >
                     {copiedHash ? (
-                      <Check size={14} color="#22d15a" />
+                      <Check size={14} color={COLORS.brandPrimary} />
                     ) : (
                       <Copy size={14} color={colors.textMute} />
                     )}
                     <Text
                       style={[
                         styles.copyHashText,
-                        { color: copiedHash ? '#22d15a' : colors.textMute },
+                        { color: copiedHash ? COLORS.brandPrimary : colors.textMute },
                       ]}
                     >
                       {copiedHash
@@ -867,7 +923,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   <Text style={[styles.metaKey, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Marekebisho ya Raster:' : 'Raster Invariant:'}
                   </Text>
-                  <Text style={[styles.metaVal, { color: '#22d15a' }]}>
+                  <Text style={[styles.metaVal, { color: COLORS.brandPrimary }]}>
                     Pre-computed zonal statistics (Zero raw GeoTIFF downloaded)
                   </Text>
                 </View>
@@ -880,7 +936,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 style={[
                   styles.primaryActionBtn,
                   {
-                    backgroundColor: '#22d15a',
+                    backgroundColor: COLORS.brandPrimary,
                   },
                 ]}
                 onPress={handleExportTraces}
@@ -888,7 +944,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 accessibilityLabel="Hamisha XML ya TRACES-NT"
                 accessibilityRole="button"
               >
-                <Download size={18} color="#080A08" />
+                <Download size={18} color={COLORS.bgDark} />
                 <Text style={styles.primaryActionBtnText}>
                   {language === 'sw' ? 'Hamisha XML ya TRACES-NT' : 'Export TRACES-NT XML'}
                 </Text>
@@ -898,8 +954,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 style={[
                   styles.secondaryActionBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(34,209,90,0.12)' : 'rgba(46,111,64,0.08)',
-                    borderColor: 'rgba(34,209,90,0.3)',
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.12)
+                      : withAlpha(COLORS.brandPrimary, 0.08),
+                    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
                   },
                 ]}
                 onPress={handleShareAudit}
@@ -907,7 +965,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                 accessibilityLabel="Shiriki ripoti ya ukaguzi"
                 accessibilityRole="button"
               >
-                <Share2 size={18} color="#22d15a" />
+                <Share2 size={18} color={COLORS.brandPrimary} />
                 <Text style={styles.secondaryActionBtnText}>
                   {language === 'sw' ? 'Shiriki Ripoti ya Satelaiti' : 'Share Audit Package'}
                 </Text>
@@ -918,8 +976,10 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   style={[
                     styles.secondaryActionBtn,
                     {
-                      backgroundColor: isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59,130,246,0.08)',
-                      borderColor: 'rgba(59,130,246,0.35)',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.info, 0.12)
+                        : withAlpha(COLORS.info, 0.08),
+                      borderColor: withAlpha(COLORS.info, 0.35),
                     },
                   ]}
                   onPress={() => onSubmitForReview(report)}
@@ -927,8 +987,8 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
                   accessibilityLabel="Wasilisha ukaguzi kwa idhini"
                   accessibilityRole="button"
                 >
-                  <FileCheck2 size={18} color="#3b82f6" />
-                  <Text style={[styles.secondaryActionBtnText, { color: '#3b82f6' }]}>
+                  <FileCheck2 size={18} color={COLORS.info} />
+                  <Text style={[styles.secondaryActionBtnText, { color: COLORS.info }]}>
                     {language === 'sw'
                       ? 'Wasilisha kwa Mapitio ya Utii'
                       : 'Submit for Compliance Review'}
@@ -946,7 +1006,7 @@ Generated via Kilimo AI Enterprise Agricultural OS.`;
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: withAlpha(COLORS.black, 0.75),
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -960,7 +1020,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: COLORS.black,
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.4,
         shadowRadius: 18,
@@ -979,7 +1039,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(34,209,90,0.15)',
+    borderBottomColor: withAlpha(COLORS.brandPrimary, 0.15),
   },
   headerTitleGroup: {
     flexDirection: 'row',
@@ -991,11 +1051,11 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   mainHeaderTitle: {
     fontSize: 17,
@@ -1109,7 +1169,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   verticesPreviewTitle: {
     fontSize: 11,
@@ -1227,7 +1287,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primaryActionBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.2,
@@ -1244,7 +1304,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   secondaryActionBtnText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.2,

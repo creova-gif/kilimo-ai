@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Offline Outbox Profiler & Bandwidth Benchmarking Engine
+ * CropPalm — Offline Outbox Profiler & Bandwidth Benchmarking Engine
  *
  * Benchmarks transactional outbox payloads and airtime consumption across
  * Sub-Saharan rural connectivity constraints (2G EDGE, 3G Rural, 4G Urban, Zero-Coverage).
@@ -12,6 +12,7 @@ import {
   NetworkProfileType,
   NetworkProfile,
 } from './fieldNetworkSimulator';
+import { utf8ByteLength } from '../utils/bytes';
 
 export const MAX_2G_BANDWIDTH_BUDGET_BYTES = 25000; // 25 KB constraint for 2G EDGE reliability
 
@@ -69,21 +70,11 @@ export function measurePayloadSizeBytes(payload: any): number {
   }
 
   if (typeof payload === 'string') {
-    if (typeof Buffer !== 'undefined') {
-      return Buffer.byteLength(payload, 'utf8');
-    }
-    if (typeof TextEncoder !== 'undefined') {
-      return new TextEncoder().encode(payload).length;
-    }
-    // Fallback UTF-8 byte counter
-    return unescape(encodeURIComponent(payload)).length;
+    return utf8ByteLength(payload);
   }
 
-  if (
-    payload instanceof Uint8Array ||
-    (typeof Buffer !== 'undefined' && Buffer.isBuffer(payload))
-  ) {
-    return payload.byteLength || (payload as any).length || 0;
+  if (payload instanceof Uint8Array) {
+    return payload.byteLength || payload.length || 0;
   }
 
   if (payload instanceof ArrayBuffer) {
@@ -284,7 +275,7 @@ export async function benchmarkOutboxSync(
   };
 }
 
-// ─── Standardized Test Payloads for Kilimo AI Field Benchmarks ────────────────
+// ─── Standardized Test Payloads for CropPalm Field Benchmarks ────────────────
 
 /**
  * Standard coffee/tea collection center digital scale ticket payload (~450 bytes)

@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile Agro-ID Credit Passport Card
+ * CropPalm — Mobile PlotBadge Credit Passport Card
  *
  * Implements the unbanked smallholder & commercial credit passport:
  *   - Visual score representation (300 - 850) with CREOVA luxury agritech theme
@@ -38,7 +38,7 @@ import {
   Scale,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   calculateAgroIdScore,
@@ -134,7 +134,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
     <View testID={testID} style={[styles.cardContainer, style]}>
       {/* Luxury Metallic Forest Gradient Background */}
       <LinearGradient
-        colors={['#05180C', '#0A2E16', '#061D0F']}
+        colors={[COLORS.ink[900], COLORS.green[800], COLORS.cardDark]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
@@ -147,7 +147,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
       <View style={styles.headerBand}>
         <View style={styles.headerTitleRow}>
           <View style={styles.passportEmblem}>
-            <Fingerprint size={18} color="#22d15a" />
+            <Fingerprint size={18} color={COLORS.brandPrimary} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -175,7 +175,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel={sw ? 'Onyesha Msimbo wa QR wa Kuingia' : 'Show Check-in QR Code'}
         >
-          <QrCode size={20} color="#FCFBF7" />
+          <QrCode size={20} color={COLORS.cream[50]} />
           <Text style={styles.qrCheckinBtnText}>{sw ? 'QR Ingia' : 'QR Scan'}</Text>
         </TouchableOpacity>
       </View>
@@ -233,7 +233,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         {/* Metric 1: Delivery Consistency */}
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
-            <TrendingUp size={13} color="#22d15a" />
+            <TrendingUp size={13} color={COLORS.brandPrimary} />
             <Text style={styles.metricTitle}>{sw ? 'Uthabiti Mazao' : 'Delivery Consistency'}</Text>
           </View>
           <Text testID="agroid-delivery-consistency" style={styles.metricValue}>
@@ -255,7 +255,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         {/* Metric 2: Tare Honesty */}
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
-            <Scale size={13} color="#34d399" />
+            <Scale size={13} color={COLORS.teal[400]} />
             <Text style={styles.metricTitle}>{sw ? 'Uaminifu wa Tare' : 'Tare Honesty'}</Text>
           </View>
           <Text testID="agroid-tare-honesty" style={styles.metricValue}>
@@ -277,7 +277,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
         {/* Metric 3: Verified Capital */}
         <View style={styles.metricCell}>
           <View style={styles.metricIconRow}>
-            <ShieldCheck size={13} color="#38bdf8" />
+            <ShieldCheck size={13} color={COLORS.sky[400]} />
             <Text style={styles.metricTitle}>{sw ? 'Rekodi Mikopo' : 'Repayment'}</Text>
           </View>
           <Text style={styles.metricValue}>
@@ -311,14 +311,14 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
               sw ? 'Kagua Waybill za Kidijitali' : 'Inspect Signed Digital Waybills'
             }
           >
-            <FileText size={16} color="#041C0B" />
+            <FileText size={16} color={COLORS.ink[900]} />
             <Text style={styles.inspectWaybillBtnText}>
               {sw ? 'Kagua Waybill za Kidijitali (Ed25519)' : 'Verify Digital Waybills (Ed25519)'}
             </Text>
           </TouchableOpacity>
         ) : (
           <View style={styles.footerNoteRow}>
-            <Sparkles size={14} color="#22d15a" />
+            <Sparkles size={14} color={COLORS.brandPrimary} />
             <Text style={styles.footerNoteText}>
               {sw
                 ? 'Pasipoti hii imesajiliwa kwenye leja ya Ushirika na inakubalika na Benki Washirika.'
@@ -340,7 +340,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
             <View style={styles.qrModalHeader}>
               <View>
                 <Text style={styles.qrModalTitle}>
-                  {sw ? 'Msimbo wa Kuingia Shambani' : 'Agro-ID Check-In QR'}
+                  {sw ? 'Msimbo wa Kuingia Shambani' : 'PlotBadge Check-In QR'}
                 </Text>
                 <Text style={styles.qrModalSub}>
                   {sw
@@ -355,7 +355,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={sw ? 'Funga' : 'Close'}
               >
-                <X size={20} color="#080A08" />
+                <X size={20} color={COLORS.bgDark} />
               </TouchableOpacity>
             </View>
 
@@ -364,8 +364,8 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
               <QRCode
                 value={checkInPayload}
                 size={Math.min(240, SCREEN_WIDTH - 120)}
-                color="#041C0B"
-                backgroundColor="#FFFFFF"
+                color={COLORS.ink[900]}
+                backgroundColor={COLORS.cardLight}
               />
             </View>
 
@@ -396,11 +396,11 @@ const styles = StyleSheet.create({
   cardContainer: {
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: 'rgba(34, 209, 90, 0.35)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.35),
     padding: 18,
     position: 'relative',
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   cardGlowOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(34, 209, 90, 0.04)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.04),
   },
   headerBand: {
     flexDirection: 'row',
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.1),
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -429,15 +429,15 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.4)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.4),
     alignItems: 'center',
     justifyContent: 'center',
   },
   passportMicroText: {
     fontSize: 9,
-    color: '#34d399',
+    color: COLORS.teal[400],
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 0.8,
   },
@@ -445,24 +445,24 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   securedLabel: {
     fontSize: 8,
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
     fontFamily: 'Inter_700Bold',
     letterSpacing: 0.5,
   },
   farmerNameText: {
     fontSize: 18,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     marginTop: 2,
   },
   coopText: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
     marginTop: 1,
   },
   qrCheckinBtn: {
@@ -471,16 +471,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: withAlpha(COLORS.cardLight, 0.18),
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
   qrCheckinBtnText: {
     fontSize: 10,
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: 'Inter_700Bold',
   },
   scoreRow: {
@@ -490,40 +490,40 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   scoreDialBox: {
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     minWidth: 120,
   },
   scoreLabelText: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     letterSpacing: 0.8,
   },
   scoreValueText: {
     fontSize: 34,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     lineHeight: 38,
   },
   scoreMaxText: {
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.5)',
+    color: withAlpha(COLORS.cream[50], 0.5),
   },
   scoreGaugeTrack: {
     height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.12),
     borderRadius: 2,
     marginTop: 6,
     overflow: 'hidden',
   },
   scoreGaugeFill: {
     height: '100%',
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     borderRadius: 2,
   },
   tierLimitBox: {
@@ -545,36 +545,36 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_800ExtraBold',
   },
   creditLimitBox: {
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: withAlpha(COLORS.black, 0.25),
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
   },
   creditLimitLabel: {
     fontSize: 10,
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
     fontFamily: 'Inter_600SemiBold',
   },
   creditLimitAmount: {
     fontSize: 18,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     marginTop: 1,
   },
   creditLimitSub: {
     fontSize: 9,
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
     fontFamily: 'Inter_500Medium',
     marginTop: 1,
   },
   metricsStrip: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     paddingVertical: 10,
     paddingHorizontal: 6,
   },
@@ -591,21 +591,21 @@ const styles = StyleSheet.create({
   metricTitle: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
   metricValue: {
     fontSize: 16,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   metricSub: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: '#34d399',
+    color: COLORS.teal[400],
   },
   metricDivider: {
     width: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
     marginVertical: 4,
   },
   footerRow: {
@@ -614,20 +614,20 @@ const styles = StyleSheet.create({
   inspectWaybillBtn: {
     minHeight: 48,
     borderRadius: 12,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 16,
-    shadowColor: '#22d15a',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
     elevation: 3,
   },
   inspectWaybillBtnText: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
   },
   footerNoteText: {
     fontSize: 11,
-    color: 'rgba(252, 251, 247, 0.75)',
+    color: withAlpha(COLORS.cream[50], 0.75),
     fontFamily: 'Inter_500Medium',
     flex: 1,
     lineHeight: 16,
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
   // Modal styles
   qrModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: withAlpha(COLORS.black, 0.85),
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -656,11 +656,11 @@ const styles = StyleSheet.create({
   qrModalBox: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
@@ -676,12 +676,12 @@ const styles = StyleSheet.create({
   qrModalTitle: {
     fontSize: 18,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#080A08',
+    color: COLORS.bgDark,
   },
   qrModalSub: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: '#6B7280',
+    color: COLORS.slate[500],
     marginTop: 2,
   },
   closeModalBtn: {
@@ -690,14 +690,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 24,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: COLORS.slate[100],
   },
   qrCanvas: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#E5E7EB',
+    borderColor: COLORS.slate[200],
   },
   qrPayloadMeta: {
     width: '100%',
@@ -705,18 +705,18 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: COLORS.slate[100],
   },
   qrMetaLabel: {
     fontSize: 9,
     fontFamily: 'Inter_700Bold',
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     letterSpacing: 0.8,
   },
   qrMetaValue: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#111827',
+    color: COLORS.slate[900],
     marginTop: 2,
   },
   qrMetaRow: {
@@ -727,24 +727,24 @@ const styles = StyleSheet.create({
   qrMetaTier: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#059669',
+    color: COLORS.teal[600],
   },
   qrMetaScore: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#2563EB',
+    color: COLORS.info,
   },
   dismissQrBtn: {
     minHeight: 48,
     width: '100%',
     borderRadius: 14,
-    backgroundColor: '#041C0B',
+    backgroundColor: COLORS.ink[900],
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 18,
   },
   dismissQrBtnText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
   },

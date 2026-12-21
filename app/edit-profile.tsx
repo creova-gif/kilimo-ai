@@ -47,7 +47,7 @@ import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useKilimoStore, FarmProfile, AppLanguage, ThemePreference } from '../store/useKilimoStore';
 import { allRoles, roleLabel, CanonicalRole, normalizeRole } from '../lib/access';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { getSupabase } from '../lib/supabase';
 
 const REGIONS = [
@@ -365,7 +365,11 @@ export default function EditProfileScreen() {
     <View style={[s.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <LinearGradient
-        colors={isDark ? ['#080A08', '#122617', '#080A08'] : ['#F0FAF2', '#E6F5EB', '#F0FAF2']}
+        colors={
+          isDark
+            ? [COLORS.bgDark, COLORS.ink[700], COLORS.bgDark]
+            : [COLORS.slate[100], COLORS.green[50], COLORS.slate[100]]
+        }
         style={StyleSheet.absoluteFill}
       />
 
@@ -376,7 +380,11 @@ export default function EditProfileScreen() {
             onPress={handleBack}
             style={[
               s.iconBtn,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.06)
+                  : withAlpha(COLORS.black, 0.05),
+              },
             ]}
             accessibilityRole="button"
             accessibilityLabel="Go back"
@@ -398,7 +406,11 @@ export default function EditProfileScreen() {
             disabled={!(canSave && isDirty)}
             style={[
               s.iconBtn,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.06)
+                  : withAlpha(COLORS.black, 0.05),
+              },
               canSave && isDirty && { backgroundColor: colors.primaryLight },
             ]}
             accessibilityRole="button"
@@ -411,8 +423,8 @@ export default function EditProfileScreen() {
                 canSave && isDirty
                   ? colors.primary
                   : isDark
-                    ? 'rgba(255,255,255,0.3)'
-                    : 'rgba(0,0,0,0.25)'
+                    ? withAlpha(COLORS.cardLight, 0.3)
+                    : withAlpha(COLORS.black, 0.25)
               }
             />
           </TouchableOpacity>
@@ -444,7 +456,9 @@ export default function EditProfileScreen() {
                 value={name}
                 onChangeText={setName}
                 placeholder={t.namePh}
-                placeholderTextColor={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'}
+                placeholderTextColor={
+                  isDark ? withAlpha(COLORS.cardLight, 0.4) : withAlpha(COLORS.black, 0.4)
+                }
                 style={[s.input, { color: colors.text }]}
                 accessibilityLabel={t.name}
                 accessibilityHint={
@@ -456,13 +470,13 @@ export default function EditProfileScreen() {
             </BlurView>
             {!nameValid && name.length > 0 && (
               <View style={s.errRow}>
-                <AlertCircle size={12} color="#ef4444" />
+                <AlertCircle size={12} color={COLORS.red[500]} />
                 <Text style={s.errText}>{t.nameErr}</Text>
               </View>
             )}
 
             {/* Role */}
-            <Section icon={<User size={16} color="#8b5cf6" />} label={t.role} />
+            <Section icon={<User size={16} color={COLORS.violet[500]} />} label={t.role} />
             <View style={{ gap: 6 }}>
               {allRoles().map((r) => (
                 <TouchableOpacity
@@ -498,7 +512,7 @@ export default function EditProfileScreen() {
             </View>
 
             {/* Region */}
-            <Section icon={<MapPin size={16} color="#3b82f6" />} label={t.region} />
+            <Section icon={<MapPin size={16} color={COLORS.info} />} label={t.region} />
             <ScrollView
               showsVerticalScrollIndicator={false}
               horizontal
@@ -568,8 +582,8 @@ export default function EditProfileScreen() {
             </View>
             {crops.length === 0 && (
               <View style={[s.errRow, { marginTop: 6 }]}>
-                <AlertCircle size={12} color="#f59e0b" />
-                <Text style={[s.errText, { color: '#f59e0b' }]}>{t.cropsErr}</Text>
+                <AlertCircle size={12} color={COLORS.amber[500]} />
+                <Text style={[s.errText, { color: COLORS.amber[500] }]}>{t.cropsErr}</Text>
               </View>
             )}
             {crops.length === MAX_CROPS && (
@@ -595,7 +609,9 @@ export default function EditProfileScreen() {
                 onChangeText={setAcres}
                 keyboardType="decimal-pad"
                 placeholder="2.5"
-                placeholderTextColor={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)'}
+                placeholderTextColor={
+                  isDark ? withAlpha(COLORS.cardLight, 0.4) : withAlpha(COLORS.black, 0.4)
+                }
                 style={[s.input, { color: colors.text }]}
                 accessibilityLabel={t.size}
                 accessibilityHint={
@@ -650,7 +666,10 @@ export default function EditProfileScreen() {
                   Haptics.selectionAsync();
                   setHasLivestock(v);
                 }}
-                trackColor={{ false: isDark ? '#333' : '#E6DFD5', true: colors.primary }}
+                trackColor={{
+                  false: isDark ? COLORS.ink[500] : COLORS.cream[200],
+                  true: colors.primary,
+                }}
                 accessibilityLabel={t.livestock}
                 accessibilityRole="switch"
               />
@@ -663,14 +682,17 @@ export default function EditProfileScreen() {
                   Haptics.selectionAsync();
                   setHasIrrigation(v);
                 }}
-                trackColor={{ false: isDark ? '#333' : '#E6DFD5', true: colors.primary }}
+                trackColor={{
+                  false: isDark ? COLORS.ink[500] : COLORS.cream[200],
+                  true: colors.primary,
+                }}
                 accessibilityLabel={t.irrigation}
                 accessibilityRole="switch"
               />
             </View>
 
             {/* Language */}
-            <Section icon={<Globe size={16} color="#f59e0b" />} label={t.language} />
+            <Section icon={<Globe size={16} color={COLORS.amber[500]} />} label={t.language} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {(['sw', 'en'] as const).map((L) => (
                 <TouchableOpacity
@@ -705,7 +727,7 @@ export default function EditProfileScreen() {
             </View>
 
             {/* Appearance */}
-            <Section icon={<Sun size={16} color="#a78bfa" />} label={t.appearance} />
+            <Section icon={<Sun size={16} color={COLORS.violet[400]} />} label={t.appearance} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {(
                 [
@@ -784,13 +806,13 @@ export default function EditProfileScreen() {
               accessibilityState={{ disabled: !canSave }}
             >
               <LinearGradient
-                colors={[colors.primary, '#0a3d18']}
+                colors={[colors.primary, COLORS.brandShadow]}
                 style={s.saveGrad}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
               >
-                <Save size={20} color="#FFFFFF" />
-                <Text style={[s.saveText, { color: '#FFFFFF' }]}>{t.save}</Text>
+                <Save size={20} color={COLORS.cardLight} />
+                <Text style={[s.saveText, { color: COLORS.cardLight }]}>{t.save}</Text>
               </LinearGradient>
             </TouchableOpacity>
 
@@ -825,22 +847,22 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 17,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: -0.3,
   },
   dirtyBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-  dirtyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#f59e0b' },
-  dirtyText: { color: '#f59e0b', fontSize: 12, fontFamily: 'Inter_600SemiBold' },
+  dirtyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.amber[500] },
+  dirtyText: { color: COLORS.amber[500], fontSize: 12, fontFamily: 'Inter_600SemiBold' },
   scroll: { paddingHorizontal: 20, paddingBottom: 40 },
   sub: {
-    color: 'rgba(255,255,255,0.6)',
+    color: withAlpha(COLORS.cardLight, 0.6),
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
     marginBottom: 8,
@@ -854,7 +876,7 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   sectionLabelText: {
-    color: 'rgba(255,255,255,0.55)',
+    color: withAlpha(COLORS.cardLight, 0.55),
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 1.5,
@@ -864,35 +886,35 @@ const s = StyleSheet.create({
     borderRadius: 14,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
-  inputErr: { borderColor: '#ef4444' },
+  inputErr: { borderColor: COLORS.red[500] },
   input: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 16,
     fontFamily: 'Inter_600SemiBold',
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   errRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  errText: { color: '#ef4444', fontSize: 12, fontFamily: 'Inter_500Medium' },
+  errText: { color: COLORS.red[500], fontSize: 12, fontFamily: 'Inter_500Medium' },
   pill: {
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     minHeight: 44,
     justifyContent: 'center',
   },
-  pillText: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontFamily: 'Inter_700Bold' },
+  pillText: { color: withAlpha(COLORS.cardLight, 0.75), fontSize: 13, fontFamily: 'Inter_700Bold' },
   cropGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cropPill: {
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     minHeight: 44,
     justifyContent: 'center',
   },
@@ -901,7 +923,7 @@ const s = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     alignItems: 'center',
     minHeight: 44,
     justifyContent: 'center',
@@ -915,7 +937,7 @@ const s = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     minHeight: 44,
   },
   rolePill: {
@@ -926,10 +948,10 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   rolePillText: {
-    color: 'rgba(255,255,255,0.8)',
+    color: withAlpha(COLORS.cardLight, 0.8),
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
     flex: 1,
@@ -940,10 +962,10 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.08),
     marginTop: 6,
   },
-  toggleLabel: { color: '#fff', fontSize: 14, fontFamily: 'Inter_600SemiBold' },
+  toggleLabel: { color: COLORS.cardLight, fontSize: 14, fontFamily: 'Inter_600SemiBold' },
   saveCta: { borderRadius: 16, overflow: 'hidden' },
   saveGrad: {
     flexDirection: 'row',
@@ -953,7 +975,7 @@ const s = StyleSheet.create({
     paddingVertical: 18,
   },
   saveText: {
-    color: '#000',
+    color: COLORS.black,
     fontSize: 16,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.3,

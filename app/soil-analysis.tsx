@@ -22,7 +22,7 @@ import {
   ChevronRight,
   Cpu,
 } from 'lucide-react-native';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useKilimoStore } from '../store/useKilimoStore';
@@ -118,18 +118,22 @@ export default function SoilAnalysis() {
       >
         {/* Hero */}
         <LinearGradient
-          colors={isDark ? ['#0a2010', '#0c1a08', '#071205'] : ['#1a4a22', '#0d2e12', '#082009']}
+          colors={
+            isDark
+              ? [COLORS.cardDark, COLORS.ink[800], COLORS.ink[900]]
+              : [COLORS.green[700], COLORS.green[800], COLORS.cardDark]
+          }
           style={styles.heroBackground}
         >
           <SafeAreaView edges={['top']} style={styles.headerSafe}>
             <View style={styles.headerRow}>
               <TouchableOpacity
                 onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-                style={[styles.backBtn, { backgroundColor: 'rgba(255,255,255,0.2)' }]}
+                style={[styles.backBtn, { backgroundColor: withAlpha(COLORS.cardLight, 0.2) }]}
                 accessibilityRole="button"
                 accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
               >
-                <ChevronLeft color="#FFF" size={24} />
+                <ChevronLeft color={COLORS.cardLight} size={24} />
               </TouchableOpacity>
             </View>
             <View style={styles.heroContent}>
@@ -166,7 +170,7 @@ export default function SoilAnalysis() {
                   <Text
                     style={[
                       styles.statusMain,
-                      { color: isOffOptimal ? '#ef4444' : colors.primary },
+                      { color: isOffOptimal ? COLORS.red[500] : colors.primary },
                     ]}
                   >
                     {isAcidic
@@ -241,8 +245,14 @@ export default function SoilAnalysis() {
                       borderRadius: 8,
                     }}
                   >
-                    <Cpu size={12} color="#000" />
-                    <Text style={{ fontSize: 10, fontFamily: 'Inter_800ExtraBold', color: '#000' }}>
+                    <Cpu size={12} color={COLORS.black} />
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: COLORS.black,
+                      }}
+                    >
                       {language === 'sw' ? 'Demo RTK/NIR' : 'Demo RTK/NIR'}
                     </Text>
                   </TouchableOpacity>
@@ -280,12 +290,12 @@ export default function SoilAnalysis() {
               <NutrientBar
                 label="Phosphorus (P)"
                 value={liveTelemetry ? liveTelemetry.phosphorusMgKg : 70}
-                color="#F59E0B"
+                color={COLORS.amber[500]}
               />
               <NutrientBar
                 label="Potassium (K)"
                 value={liveTelemetry ? liveTelemetry.potassiumMgKg : 60}
-                color="#3b82f6"
+                color={COLORS.info}
               />
               {liveTelemetry && (
                 <Text
@@ -311,12 +321,12 @@ export default function SoilAnalysis() {
               style={[
                 styles.anomalyAlert,
                 {
-                  backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                  borderColor: 'rgba(239, 68, 68, 0.2)',
+                  backgroundColor: withAlpha(COLORS.red[500], 0.08),
+                  borderColor: withAlpha(COLORS.red[500], 0.2),
                 },
               ]}
             >
-              <ShieldAlert size={20} color="#ef4444" />
+              <ShieldAlert size={20} color={COLORS.red[500]} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.anomalyTitle}>
                   {language === 'sw' ? 'TAHADHARI YA pH YA UDONGO' : 'SOIL pH OUT OF RANGE'}
@@ -354,7 +364,7 @@ export default function SoilAnalysis() {
             style={[
               styles.statusCard,
               {
-                backgroundColor: isDark ? '#142918' : '#ECFDF5',
+                backgroundColor: isDark ? COLORS.ink[700] : COLORS.teal[50],
                 borderColor: colors.primary,
                 borderWidth: 1.5,
                 marginTop: 12,
@@ -375,14 +385,14 @@ export default function SoilAnalysis() {
                   justifyContent: 'center',
                 }}
               >
-                <FlaskConical size={22} color="#FFFFFF" />
+                <FlaskConical size={22} color={COLORS.cardLight} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text
                   style={{
                     fontSize: 15,
                     fontFamily: 'Inter_700Bold',
-                    color: isDark ? '#A7F3D0' : '#065F46',
+                    color: isDark ? COLORS.green[100] : COLORS.teal[800],
                   }}
                 >
                   {language === 'sw'
@@ -393,7 +403,7 @@ export default function SoilAnalysis() {
                   style={{
                     fontSize: 12,
                     fontFamily: 'Inter_400Regular',
-                    color: isDark ? '#6EE7B7' : '#047857',
+                    color: isDark ? COLORS.teal[300] : COLORS.teal[700],
                     marginTop: 2,
                   }}
                 >
@@ -594,9 +604,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: withAlpha(COLORS.cardLight, 0.2),
   },
   heroContent: {
     position: 'absolute',
@@ -608,7 +618,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(46, 111, 64,0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
@@ -618,19 +628,19 @@ const styles = StyleSheet.create({
   heroBadgeText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 9,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1,
   },
   heroTitle: {
     fontSize: 26,
     fontFamily: 'InstrumentSerif_400Regular',
-    color: '#FFF',
+    color: COLORS.cardLight,
     letterSpacing: -0.5,
   },
   heroSub: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(255,255,255,0.65)',
+    color: withAlpha(COLORS.cardLight, 0.65),
     marginTop: 4,
   },
   contentPadding: {
@@ -643,7 +653,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
     marginTop: -30,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -739,7 +749,7 @@ const styles = StyleSheet.create({
   anomalyTitle: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#ef4444',
+    color: COLORS.red[500],
     letterSpacing: 0.5,
     marginBottom: 4,
   },
@@ -790,7 +800,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(46, 111, 64, 0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
@@ -798,7 +808,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   recActionText: {
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
   },

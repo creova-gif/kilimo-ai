@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — EUDR Satellite Due Diligence Packager Test Suite
+ * CropPalm — EUDR Satellite Due Diligence Packager Test Suite
  *
  * Verifies:
  * 1. Packaging single and multi-plot wet mill cherry intake deliveries into EUDR DDS packets.

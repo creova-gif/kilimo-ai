@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Predictive Analytics Engine
+ * CropPalm — Predictive Analytics Engine
  *
  * Client-side heuristic estimates (no external ML library). Results depend on
  * the vitals supplied by the app and must not be represented as live sensor or
@@ -11,6 +11,7 @@
  */
 
 import { FarmVitals, FarmProfile } from '../../store/useKilimoStore';
+import { COLORS } from '../../constants/colors';
 
 // ─── 1. Yield Forecast ────────────────────────────────────────────────────────
 
@@ -136,7 +137,13 @@ export function scorePestRisk(vitals: FarmVitals, profile: FarmProfile | null): 
   const level: PestRisk['level'] =
     score >= 75 ? 'Hatari' : score >= 50 ? 'Juu' : score >= 25 ? 'Ya kati' : 'Chini';
   const color =
-    score >= 75 ? '#ef4444' : score >= 50 ? '#f97316' : score >= 25 ? '#f59e0b' : '#22c55e';
+    score >= 75
+      ? COLORS.red[500]
+      : score >= 50
+        ? COLORS.orange[500]
+        : score >= 25
+          ? COLORS.amber[500]
+          : COLORS.success;
 
   const recs: string[] = [];
   if (vitals.moisture > 70)

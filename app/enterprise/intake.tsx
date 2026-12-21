@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Factory Weighing Clerk Intake
+ * CropPalm — Enterprise Factory Weighing Clerk Intake
  *
  * Implements the Kenya coffee wet mill clerk operational journey:
  *   - Fast member lookup & quick-add at the gate
@@ -44,7 +44,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
@@ -269,7 +269,11 @@ export default function EnterpriseClerkIntakeScreen() {
           <TouchableOpacity
             style={[
               styles.iconBtn,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.05),
+              },
             ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
@@ -291,7 +295,7 @@ export default function EnterpriseClerkIntakeScreen() {
             onPress={() => router.push('/enterprise/fast-intake')}
             activeOpacity={0.8}
           >
-            <Zap size={13} color="#080A08" />
+            <Zap size={13} color={COLORS.bgDark} />
             <Text style={styles.fastModeBtnText}>8s Fast Mode</Text>
           </TouchableOpacity>
 
@@ -307,7 +311,7 @@ export default function EnterpriseClerkIntakeScreen() {
           <GlassCard style={styles.card}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardTitleRow}>
-                <User size={18} color="#22d15a" />
+                <User size={18} color={COLORS.brandPrimary} />
                 <Text style={[styles.cardTitle, { color: colors.text }]}>
                   {language === 'sw' ? 'Mwanachama / Mkulima' : 'Co-op Member'}
                 </Text>
@@ -317,7 +321,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 style={styles.quickAddBtn}
                 onPress={() => setShowNewMemberModal(true)}
               >
-                <Plus size={14} color="#080A08" />
+                <Plus size={14} color={COLORS.bgDark} />
                 <Text style={styles.quickAddText}>{language === 'sw' ? 'Mpya' : 'New Member'}</Text>
               </TouchableOpacity>
             </View>
@@ -340,7 +344,7 @@ export default function EnterpriseClerkIntakeScreen() {
                     {selectedMember.isSample ? (language === 'sw' ? ' · MFANO' : ' · SAMPLE') : ''}
                   </Text>
                 </View>
-                <CheckCircle2 size={18} color="#22d15a" />
+                <CheckCircle2 size={18} color={COLORS.brandPrimary} />
               </View>
             ) : null}
 
@@ -375,9 +379,9 @@ export default function EnterpriseClerkIntakeScreen() {
                       styles.memberChip,
                       {
                         backgroundColor: isSelected
-                          ? 'rgba(34,209,90,0.15)'
-                          : 'rgba(255,255,255,0.05)',
-                        borderColor: isSelected ? '#22d15a' : colors.border,
+                          ? withAlpha(COLORS.brandPrimary, 0.15)
+                          : withAlpha(COLORS.cardLight, 0.05),
+                        borderColor: isSelected ? COLORS.brandPrimary : colors.border,
                       },
                     ]}
                     onPress={() => handleSelectMember(m)}
@@ -385,7 +389,7 @@ export default function EnterpriseClerkIntakeScreen() {
                     <Text
                       style={[
                         styles.memberChipText,
-                        { color: isSelected ? '#22d15a' : colors.text },
+                        { color: isSelected ? COLORS.brandPrimary : colors.text },
                       ]}
                     >
                       {m.name.split(' ')[0]} (#{m.memberNumber})
@@ -399,7 +403,7 @@ export default function EnterpriseClerkIntakeScreen() {
           {/* Weighing & Tare Section */}
           <GlassCard style={styles.card}>
             <View style={styles.cardTitleRow}>
-              <Scale size={18} color="#22d15a" />
+              <Scale size={18} color={COLORS.brandPrimary} />
               <Text style={[styles.cardTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Vipimo vya Uzito (kg)' : 'Scale Weights (kg)'}
               </Text>
@@ -449,7 +453,7 @@ export default function EnterpriseClerkIntakeScreen() {
           {/* Grade & Quality Classification */}
           <GlassCard style={styles.card}>
             <View style={styles.cardTitleRow}>
-              <Tag size={18} color="#22d15a" />
+              <Tag size={18} color={COLORS.brandPrimary} />
               <Text style={[styles.cardTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Daraja la Kahawa' : 'Cherry Quality Grade'}
               </Text>
@@ -508,7 +512,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 </Text>
                 <Text style={styles.advanceBannerVal}>KES {totalAdvanceKes.toLocaleString()}</Text>
               </View>
-              <ShieldCheck size={24} color="#22d15a" />
+              <ShieldCheck size={24} color={COLORS.brandPrimary} />
             </View>
 
             {/* Handheld AS7265x UV/NIR Spectrometer BLE Hopper Probe */}
@@ -540,7 +544,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 <TouchableOpacity
                   onPress={handleScanWithSpectrometer}
                   style={{
-                    backgroundColor: '#22d15a',
+                    backgroundColor: COLORS.brandPrimary,
                     paddingHorizontal: 12,
                     paddingVertical: 8,
                     borderRadius: 10,
@@ -549,9 +553,9 @@ export default function EnterpriseClerkIntakeScreen() {
                     gap: 5,
                   }}
                 >
-                  <Zap size={13} color="#080A08" />
+                  <Zap size={13} color={COLORS.bgDark} />
                   <Text
-                    style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#080A08' }}
+                    style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.bgDark }}
                   >
                     {language === 'sw' ? 'Pima Unyevu/NIR' : 'Scan NIR'}
                   </Text>
@@ -564,16 +568,16 @@ export default function EnterpriseClerkIntakeScreen() {
                     marginTop: 10,
                     padding: 10,
                     borderRadius: 10,
-                    backgroundColor: '#050806',
+                    backgroundColor: COLORS.bgDark,
                     borderWidth: 1,
-                    borderColor: '#22d15a',
+                    borderColor: COLORS.brandPrimary,
                   }}
                 >
                   <Text
                     style={{
                       fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
                       fontSize: 11,
-                      color: '#22d15a',
+                      color: COLORS.brandPrimary,
                     }}
                   >
                     {spectrometerOled.line1}
@@ -582,7 +586,7 @@ export default function EnterpriseClerkIntakeScreen() {
                     style={{
                       fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
                       fontSize: 11,
-                      color: '#22d15a',
+                      color: COLORS.brandPrimary,
                     }}
                   >
                     {spectrometerOled.line2}
@@ -591,7 +595,7 @@ export default function EnterpriseClerkIntakeScreen() {
                     style={{
                       fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
                       fontSize: 11,
-                      color: '#a7f3d0',
+                      color: COLORS.green[100],
                     }}
                   >
                     {spectrometerOled.line3}
@@ -600,7 +604,7 @@ export default function EnterpriseClerkIntakeScreen() {
                     style={{
                       fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
                       fontSize: 10,
-                      color: '#6ee7b7',
+                      color: COLORS.teal[300],
                     }}
                   >
                     {spectrometerOled.line4}
@@ -616,13 +620,13 @@ export default function EnterpriseClerkIntakeScreen() {
             onPress={handleConfirmIntake}
             activeOpacity={0.85}
           >
-            <FileCheck2 size={20} color="#080A08" />
+            <FileCheck2 size={20} color={COLORS.bgDark} />
             <Text style={styles.submitIntakeText}>
               {language === 'sw'
                 ? 'Thibitisha Upimaji & Toa Risiti'
                 : 'Record Delivery & Print Receipt'}
             </Text>
-            <ArrowRight size={20} color="#080A08" />
+            <ArrowRight size={20} color={COLORS.bgDark} />
           </TouchableOpacity>
 
           <View style={{ height: 40 }} />
@@ -636,10 +640,15 @@ export default function EnterpriseClerkIntakeScreen() {
           onRequestClose={() => setShowReceiptModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.receiptCard, { backgroundColor: isDark ? '#121612' : '#FFFFFF' }]}>
+            <View
+              style={[
+                styles.receiptCard,
+                { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight },
+              ]}
+            >
               {/* Receipt Crest */}
               <View style={styles.receiptHeader}>
-                <ShieldCheck size={28} color="#22d15a" />
+                <ShieldCheck size={28} color={COLORS.brandPrimary} />
                 <View>
                   <Text style={[styles.receiptOrgName, { color: colors.text }]}>
                     {activeOrg.name.toUpperCase()}
@@ -653,21 +662,35 @@ export default function EnterpriseClerkIntakeScreen() {
                   {/* Stylized QR Matrix */}
                   <View style={styles.qrContainer}>
                     <Svg width={110} height={110} viewBox="0 0 110 110">
-                      <Rect width="110" height="110" fill="#FFFFFF" rx="6" />
-                      <Rect x="10" y="10" width="26" height="26" fill="#080A08" rx="3" />
-                      <Rect x="14" y="14" width="18" height="18" fill="#FFFFFF" rx="2" />
-                      <Rect x="17" y="17" width="12" height="12" fill="#080A08" rx="1" />
+                      <Rect width="110" height="110" fill={COLORS.cardLight} rx="6" />
+                      <Rect x="10" y="10" width="26" height="26" fill={COLORS.bgDark} rx="3" />
+                      <Rect x="14" y="14" width="18" height="18" fill={COLORS.cardLight} rx="2" />
+                      <Rect x="17" y="17" width="12" height="12" fill={COLORS.bgDark} rx="1" />
 
-                      <Rect x="74" y="10" width="26" height="26" fill="#080A08" rx="3" />
-                      <Rect x="78" y="14" width="18" height="18" fill="#FFFFFF" rx="2" />
-                      <Rect x="81" y="17" width="12" height="12" fill="#080A08" rx="1" />
+                      <Rect x="74" y="10" width="26" height="26" fill={COLORS.bgDark} rx="3" />
+                      <Rect x="78" y="14" width="18" height="18" fill={COLORS.cardLight} rx="2" />
+                      <Rect x="81" y="17" width="12" height="12" fill={COLORS.bgDark} rx="1" />
 
-                      <Rect x="10" y="74" width="26" height="26" fill="#080A08" rx="3" />
-                      <Rect x="14" y="78" width="18" height="18" fill="#FFFFFF" rx="2" />
-                      <Rect x="17" y="81" width="12" height="12" fill="#080A08" rx="1" />
+                      <Rect x="10" y="74" width="26" height="26" fill={COLORS.bgDark} rx="3" />
+                      <Rect x="14" y="78" width="18" height="18" fill={COLORS.cardLight} rx="2" />
+                      <Rect x="17" y="81" width="12" height="12" fill={COLORS.bgDark} rx="1" />
 
-                      <Rect x="46" y="46" width="18" height="18" fill="#2E6F40" rx="3" />
-                      <Rect x="50" y="50" width="10" height="10" fill="#22d15a" rx="1" />
+                      <Rect
+                        x="46"
+                        y="46"
+                        width="18"
+                        height="18"
+                        fill={COLORS.brandPrimary}
+                        rx="3"
+                      />
+                      <Rect
+                        x="50"
+                        y="50"
+                        width="10"
+                        height="10"
+                        fill={COLORS.brandPrimary}
+                        rx="1"
+                      />
                     </Svg>
                   </View>
 
@@ -721,7 +744,7 @@ export default function EnterpriseClerkIntakeScreen() {
                   onPress={handleShareReceipt}
                   activeOpacity={0.8}
                 >
-                  <Share2 size={16} color="#FFFFFF" />
+                  <Share2 size={16} color={COLORS.cardLight} />
                   <Text style={styles.shareBtnText}>Shiriki Risiti</Text>
                 </TouchableOpacity>
 
@@ -746,7 +769,10 @@ export default function EnterpriseClerkIntakeScreen() {
         >
           <View style={styles.modalOverlay}>
             <View
-              style={[styles.newMemberSheet, { backgroundColor: isDark ? '#141A14' : '#FFFFFF' }]}
+              style={[
+                styles.newMemberSheet,
+                { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight },
+              ]}
             >
               <Text style={[styles.sheetTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Sajili Mwanachama Mpya' : 'Register New Co-op Member'}
@@ -844,7 +870,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 10,
@@ -853,18 +879,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
   fastModeBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 11,
     fontWeight: '800',
   },
   syncStatusText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -900,7 +926,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
@@ -908,29 +934,29 @@ const styles = StyleSheet.create({
   quickAddText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#080A08',
+    color: COLORS.bgDark,
   },
   selectedMemberBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(34,209,90,0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
     padding: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     marginBottom: 12,
   },
   memberAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   memberInitials: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontWeight: '800',
     fontSize: 13,
   },
@@ -992,21 +1018,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   netWeightBox: {
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderRadius: 14,
     padding: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   netWeightLabel: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   netWeightVal: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 32,
     fontWeight: '800',
     fontFamily: 'InstrumentSerif',
@@ -1022,25 +1048,25 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
   },
   gradeBtnActive: {
-    borderColor: '#22d15a',
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    borderColor: COLORS.brandPrimary,
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
   },
   gradeBtnTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#AAAAAA',
+    color: COLORS.slate[400],
     marginBottom: 4,
   },
   gradeBtnTitleActive: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   gradeBtnSub: {
     fontSize: 11,
-    color: '#888888',
+    color: COLORS.slate[500],
   },
   advanceBanner: {
     flexDirection: 'row',
@@ -1048,7 +1074,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   advanceBannerLabel: {
     fontSize: 11,
@@ -1058,7 +1084,7 @@ const styles = StyleSheet.create({
   advanceBannerVal: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: 'InstrumentSerif',
   },
   submitIntakeBtn: {
@@ -1066,17 +1092,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 16,
     borderRadius: 16,
-    shadowColor: '#22d15a',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 4,
   },
   submitIntakeText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 15,
     fontWeight: '800',
   },
@@ -1084,7 +1110,7 @@ const styles = StyleSheet.create({
   // Modal Overlay & Receipt Styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -1101,14 +1127,14 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.08),
   },
   receiptOrgName: {
     fontSize: 13,
     fontWeight: '800',
   },
   receiptTypeTag: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -1139,7 +1165,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   receiptTotalKey: {
     fontSize: 13,
@@ -1148,11 +1174,11 @@ const styles = StyleSheet.create({
   receiptTotalVal: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: 'InstrumentSerif',
   },
   receiptChecksumWrap: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.04),
     borderRadius: 8,
     padding: 8,
     marginTop: 12,
@@ -1160,7 +1186,7 @@ const styles = StyleSheet.create({
   },
   receiptChecksumText: {
     fontSize: 10,
-    color: '#888888',
+    color: COLORS.slate[500],
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
   modalBtnsRow: {
@@ -1174,12 +1200,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 12,
     borderRadius: 12,
   },
   shareBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1187,12 +1213,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
     paddingVertical: 12,
     borderRadius: 12,
   },
   closeBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -1227,18 +1253,18 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   sheetSaveBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 12,
     borderRadius: 12,
   },
   sheetSaveBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 13,
     fontWeight: '800',
   },

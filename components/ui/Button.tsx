@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS } from '../../constants/Theme';
 
 interface ButtonProps extends TouchableOpacityProps {
   label: string;
@@ -44,9 +44,9 @@ export function Button({
   const isGhost = variant === 'ghost';
 
   const textColor = isPrimary
-    ? '#000'
+    ? COLORS.black
     : isDestructive
-      ? '#fff'
+      ? COLORS.cardLight
       : isSecondary || isOutline || isGhost
         ? colors.text
         : colors.text;
@@ -103,7 +103,7 @@ export function Button({
         </LinearGradient>
       ) : isDestructive ? (
         <LinearGradient
-          colors={['#ef4444', '#dc2626']}
+          colors={[COLORS.red[500], COLORS.error]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.gradient}

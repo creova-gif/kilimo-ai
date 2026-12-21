@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kilimo AI",
+    "name": "CropPalm",
     "slug": "kilimo-ai",
     "owner": "jaymafie",
     "version": "1.0.0",
@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#2E6F40"
+      "backgroundColor": "#2E6B3C"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -26,20 +26,22 @@
         "NSPrivacyAccessedAPITypes": [
           {
             "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
-            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
           }
         ]
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "KILIMO AI hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
-        "NSPhotoLibraryUsageDescription": "KILIMO AI hutumia picha zako kuchanganua afya ya mazao.",
-        "NSMicrophoneUsageDescription": "KILIMO AI hutumia kipaza sauti kwa amri za sauti kwa Sankofa AI."
+        "NSCameraUsageDescription": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI.",
+        "NSPhotoLibraryUsageDescription": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
+        "NSMicrophoneUsageDescription": "CropPalm hutumia kipaza sauti kwa amri za sauti kwa AgroNudge."
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#2E6F40"
+        "backgroundColor": "#2E6B3C"
       },
       "package": "com.jaymafie.kilimoai",
       "softwareKeyboardLayoutMode": "resize",
@@ -47,7 +49,7 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA"
       ],
-      "versionCode": 3
+      "versionCode": 6
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -60,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "KILIMO AI hutumia picha zako kuchanganua afya ya mazao.",
-          "cameraPermission": "KILIMO AI hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
+          "photosPermission": "CropPalm hutumia picha zako kuchanganua afya ya mazao.",
+          "cameraPermission": "CropPalm hutumia kamera kupiga picha za mimea kwa uchunguzi wa AI."
         }
       ],
       [

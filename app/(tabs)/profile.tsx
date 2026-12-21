@@ -30,7 +30,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import Animated, {
   FadeIn as _FadeIn,
   FadeOut as _FadeOut,
@@ -146,7 +146,7 @@ export default function ProfileScreen() {
         {
           id: 'identity',
           title: language === 'sw' ? 'Uthibitisho wa Kibayometriki' : 'Biometric Identity',
-          icon: <Fingerprint size={20} color="#3b82f6" />,
+          icon: <Fingerprint size={20} color={COLORS.info} />,
           hasSwitch: true,
           switchVal: biometric,
           onSwitch: async (v: boolean) => {
@@ -178,7 +178,7 @@ export default function ProfileScreen() {
         {
           id: 'security',
           title: language === 'sw' ? 'Usalama & Faragha' : 'Security & Privacy',
-          icon: <ShieldCheck size={20} color="#64748b" />,
+          icon: <ShieldCheck size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
           onPress: () => router.push('/privacy' as any),
@@ -190,8 +190,8 @@ export default function ProfileScreen() {
       items: [
         {
           id: 'ai-hub',
-          title: language === 'sw' ? 'Mafunzo ya Sankofa AI' : 'Sankofa AI Training Hub',
-          icon: <Award size={20} color="#eab308" />,
+          title: language === 'sw' ? 'Mafunzo ya AgroNudge' : 'AgroNudge Training Hub',
+          icon: <Award size={20} color={COLORS.amber[500]} />,
           hasSwitch: false,
           value: aiCertified
             ? language === 'sw'
@@ -205,7 +205,7 @@ export default function ProfileScreen() {
         {
           id: 'video-hub',
           title: language === 'sw' ? 'Maktaba ya Video' : 'Agriculture Video Hub',
-          icon: <Tv size={20} color="#ef4444" />,
+          icon: <Tv size={20} color={COLORS.red[500]} />,
           hasSwitch: false,
           value: '',
           onPress: () => router.push('/video-hub' as any),
@@ -218,7 +218,7 @@ export default function ProfileScreen() {
         {
           id: 'iot',
           title: language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems',
-          icon: <Settings size={20} color="#0ea5e9" />,
+          icon: <Settings size={20} color={COLORS.sky[500]} />,
           hasSwitch: false,
           value: '',
           onPress: () => router.push('/iot-systems' as any),
@@ -226,7 +226,7 @@ export default function ProfileScreen() {
         {
           id: 'soil',
           title: language === 'sw' ? 'Uchambuzi wa Udongo' : 'Soil Analysis',
-          icon: <Database size={20} color="#a3e635" />,
+          icon: <Database size={20} color={COLORS.lime[400]} />,
           hasSwitch: false,
           value: '',
           onPress: () => router.push('/soil-analysis' as any),
@@ -257,7 +257,7 @@ export default function ProfileScreen() {
         {
           id: 'offline',
           title: language === 'sw' ? 'Njia ya Nje ya Mtandao' : 'Offline-First Mode',
-          icon: <WifiOff size={20} color="#ef4444" />,
+          icon: <WifiOff size={20} color={COLORS.red[500]} />,
           hasSwitch: true,
           switchVal: isOffline,
           onSwitch: (v: boolean) => {
@@ -269,7 +269,7 @@ export default function ProfileScreen() {
         {
           id: 'sync',
           title: language === 'sw' ? 'Kusawazisha Data' : 'Local Cache Sync',
-          icon: <Database size={20} color="#8b5cf6" />,
+          icon: <Database size={20} color={COLORS.violet[500]} />,
           hasSwitch: false,
           value: lastSyncedAt
             ? `${language === 'sw' ? 'Mwisho' : 'Last sync'}: ${formatSyncTime(lastSyncedAt, language)}`
@@ -323,7 +323,7 @@ export default function ProfileScreen() {
         {
           id: 'help',
           title: language === 'sw' ? 'Msaada & Huduma' : 'Help & Support',
-          icon: <HelpCircle size={20} color="#64748b" />,
+          icon: <HelpCircle size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
           onPress: () => router.push('/terms' as any),
@@ -339,7 +339,11 @@ export default function ProfileScreen() {
       {/* Cinematic Background */}
       <View style={StyleSheet.absoluteFill}>
         <LinearGradient
-          colors={isDark ? ['#080C08', '#0E1E10', '#080C08'] : ['#F0FAF2', '#E6F5EB', '#F0FAF2']}
+          colors={
+            isDark
+              ? [COLORS.bgDark, COLORS.cardDark, COLORS.bgDark]
+              : [COLORS.slate[100], COLORS.green[50], COLORS.slate[100]]
+          }
           style={StyleSheet.absoluteFill}
         />
       </View>
@@ -373,7 +377,7 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             </Animated.View>
 
-            {/* Agro ID Card */}
+            {/* PlotBadge Card */}
             <Animated.View style={styles.idCardContainer}>
               <TouchableOpacity
                 onPress={() => {
@@ -382,7 +386,7 @@ export default function ProfileScreen() {
                 }}
                 activeOpacity={0.92}
                 accessibilityRole="button"
-                accessibilityLabel="Open Agro ID dashboard"
+                accessibilityLabel="Open PlotBadge dashboard"
               >
                 <BlurView
                   intensity={isDark ? 30 : 70}
@@ -392,8 +396,8 @@ export default function ProfileScreen() {
                   <LinearGradient
                     colors={
                       isDark
-                        ? [colors.primary + '26', 'rgba(30, 41, 59, 0.4)']
-                        : [colors.primary + '1A', 'rgba(255, 255, 255, 0.8)']
+                        ? [withAlpha(colors.primary, 0.149), withAlpha(COLORS.slate[800], 0.4)]
+                        : [withAlpha(colors.primary, 0.102), withAlpha(COLORS.cardLight, 0.8)]
                     }
                     style={StyleSheet.absoluteFill}
                     start={{ x: 0, y: 0 }}
@@ -408,10 +412,13 @@ export default function ProfileScreen() {
                       </View>
                       {aiCertified && (
                         <View
-                          style={[styles.idBadge, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
+                          style={[
+                            styles.idBadge,
+                            { backgroundColor: withAlpha(COLORS.info, 0.15) },
+                          ]}
                         >
-                          <Bot size={12} color="#3b82f6" />
-                          <Text style={[styles.idBadgeText, { color: '#3b82f6' }]}>
+                          <Bot size={12} color={COLORS.info} />
+                          <Text style={[styles.idBadgeText, { color: COLORS.info }]}>
                             SANKOFA CERTIFIED
                           </Text>
                         </View>
@@ -427,7 +434,7 @@ export default function ProfileScreen() {
                       style={[
                         styles.profileImage,
                         {
-                          borderColor: colors.primary + '40',
+                          borderColor: withAlpha(colors.primary, 0.251),
                           justifyContent: 'center',
                           alignItems: 'center',
                           backgroundColor: colors.card,
@@ -507,8 +514,8 @@ export default function ProfileScreen() {
                             styles.itemIconBg,
                             {
                               backgroundColor: isDark
-                                ? 'rgba(255,255,255,0.05)'
-                                : 'rgba(0,0,0,0.03)',
+                                ? withAlpha(COLORS.cardLight, 0.05)
+                                : withAlpha(COLORS.black, 0.03),
                             },
                           ]}
                         >
@@ -529,10 +536,10 @@ export default function ProfileScreen() {
                           <Switch
                             value={(item as any).switchVal as boolean}
                             trackColor={{
-                              false: isDark ? '#1C241E' : '#E6DFD5',
+                              false: isDark ? COLORS.ink[600] : COLORS.cream[200],
                               true: colors.primary,
                             }}
-                            thumbColor="#fff"
+                            thumbColor={COLORS.cardLight}
                             onValueChange={(v) => (item as any).onSwitch?.(v)}
                             accessibilityLabel={item.title}
                             accessibilityRole="switch"
@@ -568,7 +575,7 @@ export default function ProfileScreen() {
                 accessibilityLabel="Log out"
                 accessibilityHint="Signs you out and returns to the login screen"
               >
-                <LogOut size={20} color="#ef4444" />
+                <LogOut size={20} color={COLORS.red[500]} />
                 <Text style={styles.logoutText}>Ondoka (Log Out)</Text>
               </TouchableOpacity>
             </View>
@@ -584,8 +591,8 @@ export default function ProfileScreen() {
                   showSafeAlert(
                     isSw ? 'Futa Akaunti' : 'Delete Account',
                     isSw
-                      ? 'Hii itafuta kabisa akaunti yako na taarifa zako zote (rekodi za fedha, Agro ID). Haiwezi kutenduliwa.'
-                      : 'This permanently deletes your account and all your data (financial records, Agro ID). This cannot be undone.',
+                      ? 'Hii itafuta kabisa akaunti yako na taarifa zako zote (rekodi za fedha, PlotBadge). Haiwezi kutenduliwa.'
+                      : 'This permanently deletes your account and all your data (financial records, PlotBadge). This cannot be undone.',
                     [
                       { text: isSw ? 'Ghairi' : 'Cancel', style: 'cancel' },
                       {
@@ -619,7 +626,7 @@ export default function ProfileScreen() {
                     : 'Permanently deletes your account and all data'
                 }
               >
-                <Trash2 size={16} color="#ef4444" />
+                <Trash2 size={16} color={COLORS.red[500]} />
                 <Text style={styles.deleteAccountText}>
                   {language === 'sw' ? 'Futa Akaunti (Delete Account)' : 'Delete Account'}
                 </Text>
@@ -679,7 +686,7 @@ const styles = StyleSheet.create({
     padding: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.1,
     shadowRadius: 20,
@@ -694,7 +701,7 @@ const styles = StyleSheet.create({
   idBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(46, 111, 64, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -807,11 +814,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 18,
     borderRadius: 20,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.1),
     gap: 8,
   },
   logoutText: {
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 15,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -822,12 +829,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: withAlpha(COLORS.red[500], 0.35),
     backgroundColor: 'transparent',
     gap: 8,
   },
   deleteAccountText: {
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
   },

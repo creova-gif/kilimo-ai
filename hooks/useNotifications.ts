@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Notifications Hook
+ * CropPalm — Notifications Hook
  *
  * Handles:
  * - Expo push token registration
@@ -51,7 +51,7 @@ export function useNotifications() {
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('kilimo-alerts', {
-        name: 'Kilimo AI Alerts',
+        name: 'CropPalm Alerts',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#1A3B14',

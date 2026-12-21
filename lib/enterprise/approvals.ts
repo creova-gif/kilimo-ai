@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — unified approvals inbox → Supabase sync.
+ * CropPalm — unified approvals inbox → Supabase sync.
  *
  * Backs public.approvals (supabase/migrations/20261123000100_approvals.sql):
  * one role-filtered queue for co-op decisions (input advances, payout
@@ -20,6 +20,7 @@ import { useKilimoStore } from '../../store/useKilimoStore';
 import { useEnterpriseStore } from '../../store/useEnterpriseStore';
 import { pushEudrLot } from './lotSync';
 import { dispatchApprovedPayoutBatch } from '../payments/payoutDispatch';
+import { applyKnowledgeValidation } from '../knowledge/reviewSync';
 
 export type ApprovalKind =
   | 'input_advance'
@@ -27,6 +28,7 @@ export type ApprovalKind =
   | 'eudr_lot_review'
   | 'contract_escalation'
   | 'member_exception'
+  | 'knowledge_validation'
   | 'other';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'declined' | 'cancelled';
@@ -249,6 +251,15 @@ function applyApprovalOutcome(a: Approval, decision: 'approved' | 'declined'): v
     }
     return;
   }
+  // Approved knowledge_validation sign-offs write the validation columns
+  // via the knowledge-apply edge function — the only path allowed to set
+  // them (clients are revoked from direct UPDATE on knowledge_base).
+  if (a.kind === 'knowledge_validation') {
+    if (decision === 'approved') {
+      void applyKnowledgeValidation(a.id, a.decisionNote).catch(() => {});
+    }
+    return;
+  }
   if (a.kind !== 'eudr_lot_review' || decision !== 'approved') return;
   if (a.payload?.auditStatus !== 'VERIFIED_COMPLIANT') return;
   const ent = useEnterpriseStore.getState();
@@ -362,12 +373,19 @@ export async function processApprovalSyncItem(payload: { approvalId: string }): 
  * rows update matching local ids so decisions propagate.
  */
 export async function hydrateApprovals(): Promise<number> {
-  if (!supabase) return 0;
+  // Every early return still marks the store hydrated — otherwise screens that
+  // gate on `hydrated` (e.g. the approvals list) spin on "Loading…" forever for
+  // demo orgs, missing clients, or unresolved org UUIDs.
+  const done = () => {
+    useApprovalsStore.setState({ hydrated: true });
+    return 0;
+  };
+  if (!supabase) return done();
   const ent = useEnterpriseStore.getState();
   const activeOrg = ent.organizations.find((o) => o.id === ent.activeOrgId);
-  if (!activeOrg) return 0;
+  if (!activeOrg) return done();
   const orgUuid = await resolveOrgUuid(activeOrg.id);
-  if (!orgUuid) return 0;
+  if (!orgUuid) return done();
 
   const { data, error } = await supabase
     .from('approvals')

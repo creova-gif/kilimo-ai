@@ -1,4 +1,6 @@
-# Kilimo AI
+# Teravy Labs
+
+> **Rebrand in progress:** Kilimo AI is becoming Teravy Labs. Working product identities — CropPalm (farmer app), FarmMantle (cooperative ERP), AgroNudge (agricultural AI), PlotBadge (farmer identity), CropStall (marketplace) — are provisional pending trademark clearance. Source of truth: [`config/branding/brand-registry.json`](config/branding/brand-registry.json) · Migration record: [`docs/rebrand/`](docs/rebrand/). Internal identifiers (`useKilimoStore`, `control-kilimo`, `KilimoSupplyEscrow.tla`, this repo's slug) intentionally retain their names.
 
 **An AI-native, offline-first agricultural operating system and cooperative ERP for East Africa (Tanzania & Kenya) — combining smallholder field management, verified input procurement, parametric drought insurance, EUDR-compliant commodity escrow, and Swahili voice/RAG agronomy in one universal application.**
 
@@ -7,6 +9,7 @@
 ![Formal Verification](https://img.shields.io/badge/TLA%2B-KilimoSupplyEscrow_verified-blue)
 ![Platform](https://img.shields.io/badge/platform-Expo_%2F_React_Native_%2F_Web-0a3d18)
 ![License](https://img.shields.io/badge/license-proprietary-red)
+
 
 
 
@@ -25,10 +28,10 @@ Smallholder farmers and primary agricultural cooperatives in East Africa (starti
 
 ## 2. Solution Overview
 
-Kilimo AI unifies two tightly integrated surfaces backed by a shared PostgreSQL + Row-Level Security (RLS) data plane:
+Teravy Labs unifies two tightly integrated surfaces backed by a shared PostgreSQL + Row-Level Security (RLS) data plane:
 
-- **Product 1 — Smallholder Farmer Mobile App (`app/(tabs)/`, `app/input-supply.tsx`, `app/insurance.tsx`):** Offline-first field tracking, bilingual (`sw`/`en`) AI/RAG agronomy assistant, Agro ID financial attestation, WhatsApp Purchase Order dispatch with 6-digit depot OTP verification, and CHIRPS satellite-triggered parametric crop insurance.
-- **Product 2 — Enterprise Cooperative ERP & Export Portal (`app/enterprise/`):** Sub-8-second Bluetooth/RS-232 wet-mill cherry intake, multi-terminal conflict resolution, double-entry cooperative accounting (`lib/ledger/`), Cooperative Bulk Fertilizer Tenders with 90-minute SLA auto-cascade, Copernicus Sentinel-2 EUDR deforestation radar audits, TRACES-NT XML due-diligence packaging, and non-custodial USD/mobile-money escrow settlement.
+- **Product 1 — CropPalm: Smallholder Farmer Mobile App (`app/(tabs)/`, `app/input-supply.tsx`, `app/insurance.tsx`):** Offline-first field tracking, bilingual (`sw`/`en`) AgroNudge AI/RAG agronomy assistant, PlotBadge financial attestation, WhatsApp Purchase Order dispatch with 6-digit depot OTP verification, and CHIRPS satellite-triggered parametric crop insurance.
+- **Product 2 — FarmMantle: Enterprise Cooperative ERP & Export Portal (`app/enterprise/`):** Sub-8-second Bluetooth/RS-232 wet-mill cherry intake, multi-terminal conflict resolution, double-entry cooperative accounting (`lib/ledger/`), Cooperative Bulk Fertilizer Tenders with 90-minute SLA auto-cascade, Copernicus Sentinel-2 EUDR deforestation radar audits, TRACES-NT XML due-diligence packaging, and non-custodial USD/mobile-money escrow settlement.
 
 ---
 
@@ -37,7 +40,7 @@ Kilimo AI unifies two tightly integrated surfaces backed by a shared PostgreSQL 
 | Capability / Subsystem | Status | Evidence & Verification Boundary |
 | :--- | :--- | :--- |
 | **Database Schema & RLS Policies** | **Implemented** | 26 versioned SQL migrations in `supabase/migrations/` with explicit table grants, `security_invoker` views, and tenant/farmer RLS policies. |
-| **Agro ID vs. KYC Identity Architecture** | **Implemented** | Distinct state machines for instant offline-capable `mint-agro-id` vs. 24–48h backend `submit-verification` review (`__tests__/mobileAgroIdWaybill.test.tsx`). |
+| **PlotBadge vs. KYC Identity Architecture** | **Implemented** | Distinct state machines for instant offline-capable `mint-agro-id` vs. 24–48h backend `submit-verification` review (`__tests__/mobileAgroIdWaybill.test.tsx`). |
 | **Verified Input Supply & 90m SLA Auto-Cascade** | **Implemented + TLA+ Verified** | `lib/supply/inputSupplierOrchestrator.ts`, `app/input-supply.tsx`, and `app/enterprise/index.tsx`. Formally model-checked in `docs/formal/KilimoSupplyEscrow.tla` (82 distinct states, zero invariant violations). |
 | **Parametric Crop Insurance & CHIRPS Trigger** | **Implemented (Deterministic Gateway)** | `lib/insurance/parametricInsuranceGateway.ts` and `app/insurance.tsx` enrollment + satellite drought payout (`PWPY-...` settlement reference). |
 | **Enterprise Cooperative ERP & EUDR Lots** | **Implemented** | `app/enterprise/index.tsx`, `app/enterprise/lots.tsx`, `lib/compliance/eudrDueDiligencePackager.ts`, and `supabase/functions/copernicus-statistics/`. |
@@ -51,7 +54,7 @@ Kilimo AI unifies two tightly integrated surfaces backed by a shared PostgreSQL 
 ```mermaid
 flowchart TB
     subgraph Client["Universal Client Layer (Expo Router · React Native · Web)"]
-        FarmerApp["Smallholder Farmer App<br/>(Fields · Agro ID · Input Supply · Insurance · Voice AI)"]
+        FarmerApp["Smallholder Farmer App<br/>(Fields · PlotBadge · Input Supply · Insurance · Voice AI)"]
         CoopERP["Enterprise Cooperative ERP<br/>(8s Wet-Mill Intake · Bulk Tenders · EUDR Lots · Treasury)"]
         OfflineQueue["Offline-First Sync Engine<br/>(Zustand + AsyncStorage Outbox · Multi-Terminal Sequencer)"]
     end
@@ -85,7 +88,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **Application Framework** | React Native `0.81`, Expo SDK `54`, Expo Router, TypeScript | Universal iOS, Android, and responsive Web/Tablet runtime |
 | **State & Offline Sync** | Zustand, `@react-native-async-storage/async-storage`, `lib/offline.ts` | Persistent offline queue, exponential backoff, and multi-terminal sequencing |
-| **Backend & Edge Compute** | Supabase Edge Functions (Deno / TypeScript) | 13 serverless functions for AI proxy, RAG, KYC, Agro ID, EUDR, and mobile-money webhooks |
+| **Backend & Edge Compute** | Supabase Edge Functions (Deno / TypeScript) | 13 serverless functions for AI proxy, RAG, KYC, PlotBadge, EUDR, and mobile-money webhooks |
 | **Database & Vector Search** | PostgreSQL 16, `pgvector` (`vector(1536)`), Row-Level Security | Multi-tenant cooperative/farmer isolation and bilingual agronomic RAG |
 | **Verification & Testing** | Jest (`jest-expo`), React Native Testing Library, TLA+ (`tlc`), `control-kilimo` | 80 test suites (827 tests), formal statechart model checking, and user-POV UI/state harness |
 
@@ -95,7 +98,7 @@ flowchart TB
 
 ### A. Decoupling Home Activation (`mint-agro-id`) from KYC (`submit-verification`)
 - **Context:** Rural farmers frequently install the app offline or under weak 2G connectivity and need an immediate portable identity for cooperative weigh-station intake, whereas formal KYC document review takes 24–48 hours.
-- **Decision:** Separated identity into two orthogonal state machines: **Home Activation** immediately mints an offline-capable `Agro ID` (`pending` = local network retry), while **KYC** submits documents to `verification_requests` for asynchronous compliance review.
+- **Decision:** Separated identity into two orthogonal state machines: **Home Activation** immediately mints an offline-capable `PlotBadge` (`pending` = local network retry), while **KYC** submits documents to `verification_requests` for asynchronous compliance review.
 - **Trade-off:** Requires strict discipline so UI components never share status variables between the two flows, enforced by dedicated regression tests.
 
 ### B. TLA+-Verified 90-Minute Agro-Dealer SLA Auto-Cascade (`KilimoSupplyEscrow.tla`)
@@ -139,7 +142,7 @@ kilimo-ai/
 
 ### Installation
 ```bash
-git clone https://github.com/creova-solutions/kilimo-ai.git
+git clone https://github.com/creova-gif/teravy-labs.git
 cd kilimo-ai
 cp .env.example .env
 npm ci
@@ -160,7 +163,7 @@ npm run web        # Launch web/tablet interface directly
 
 ## 9. Testing & End-to-End Verification
 
-Kilimo AI enforces a multi-layer verification pipeline in CI ([`.github/workflows/ci-validate.yml`](./.github/workflows/ci-validate.yml)):
+Teravy Labs enforces a multi-layer verification pipeline in CI ([`.github/workflows/ci-validate.yml`](./.github/workflows/ci-validate.yml)):
 
 ```bash
 # 1. Static analysis & type checking (0 errors required)

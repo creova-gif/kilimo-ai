@@ -10,7 +10,7 @@ import {
 import { ShieldCheck, ArrowRight } from 'lucide-react-native';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { Button } from '../../components/ui/Button';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS } from '../../constants/Theme';
 import { useRouter as useExpoRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
@@ -26,7 +26,7 @@ export default function VerificationIntro() {
           <ShieldCheck size={48} color={colors.primary} />
         </View>
         <Text style={[styles.desc, { color: colors.text }]}>
-          To unlock financial features like Kilimo Wallet and Smart Contracts, we must verify your
+          To unlock financial features like CropPalm Wallet and Smart Contracts, we must verify your
           identity in compliance with Tanzanian regulations.
         </Text>
 
@@ -45,10 +45,10 @@ export default function VerificationIntro() {
           <Switch
             value={consent}
             onValueChange={setConsent}
-            trackColor={{ false: '#333', true: colors.primary }}
+            trackColor={{ false: COLORS.ink[500], true: colors.primary }}
           />
           <Text style={[styles.consentText, { color: colors.textMute }]}>
-            I consent to Kilimo AI processing my personal data for identity verification under the
+            I consent to CropPalm processing my personal data for identity verification under the
             PDPA regulations. My data will be kept secure and deleted after 90 days if verification
             fails.
           </Text>
@@ -56,7 +56,7 @@ export default function VerificationIntro() {
 
         <Button
           label="Start Verification"
-          icon={<ArrowRight size={18} color="#000" />}
+          icon={<ArrowRight size={18} color={COLORS.black} />}
           disabled={!consent}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

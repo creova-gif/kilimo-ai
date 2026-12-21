@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Forward Offtake Escrow Pipeline
+ * CropPalm — Enterprise Forward Offtake Escrow Pipeline
  *
  * Non-Custodial Multi-Currency Forward Escrow Contracts for B2B Exporters,
  * Cooperatives, Commercial Buyers, and Settlement Bank Partners (Stanbic, KCB, PawaPay).
@@ -50,7 +50,7 @@ import {
   Check,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
@@ -71,55 +71,55 @@ const STATE_CONFIG: Record<
 > = {
   DRAFT: {
     label: 'DRAFT / CREATED',
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     step: 1,
     description: 'Contract drafted awaiting buyer trust deposit.',
   },
   FUNDED: {
     label: 'ESCROW FUNDED',
-    color: '#3B82F6',
+    color: COLORS.info,
     step: 2,
     description: 'Deposit verified in partner bank trust account.',
   },
   IN_TRANSIT: {
     label: 'IN TRANSIT',
-    color: '#F59E0B',
+    color: COLORS.amber[500],
     step: 3,
     description: 'Produce dispatched under digital waybill.',
   },
   DELIVERED: {
     label: 'DELIVERED',
-    color: '#8B5CF6',
+    color: COLORS.violet[500],
     step: 4,
     description: 'Produce received at wet mill / terminal scale.',
   },
   INSPECTION_PASSED: {
     label: 'VERIFIED / PASSED',
-    color: '#10B981',
+    color: COLORS.teal[500],
     step: 5,
     description: 'Quality grading passed agreed contract standard.',
   },
   RELEASE_APPROVED: {
     label: 'RELEASE APPROVED',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     step: 6,
     description: 'Bank payout authorization token generated.',
   },
   SETTLED: {
     label: 'SETTLED',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     step: 7,
     description: 'Payout executed to seller beneficiary account.',
   },
   DISPUTED: {
     label: 'DISPUTED',
-    color: '#EF4444',
+    color: COLORS.red[500],
     step: 0,
     description: 'Quality or moisture variance dispute open.',
   },
   REFUNDED: {
     label: 'REFUNDED',
-    color: '#6B7280',
+    color: COLORS.slate[500],
     step: 0,
     description: 'Deposit refunded to buyer trust account.',
   },
@@ -410,14 +410,22 @@ export default function EnterpriseContractsScreen() {
         <View
           style={[
             styles.topBar,
-            { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+            {
+              borderBottomColor: isDark
+                ? withAlpha(COLORS.cardLight, 0.08)
+                : withAlpha(COLORS.black, 0.08),
+            },
           ]}
         >
           <View style={styles.topBarLeft}>
             <TouchableOpacity
               style={[
                 styles.backBtn,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.08)
+                    : withAlpha(COLORS.black, 0.05),
+                },
               ]}
               onPress={() => router.push('/enterprise' as any)}
             >
@@ -439,7 +447,7 @@ export default function EnterpriseContractsScreen() {
               style={[styles.createBtn, { backgroundColor: colors.primary }]}
               onPress={() => setShowCreateModal(true)}
             >
-              <Plus size={16} color="#080A08" />
+              <Plus size={16} color={COLORS.bgDark} />
               <Text style={styles.createBtnText}>Draft Forward Contract</Text>
             </TouchableOpacity>
           </View>
@@ -458,12 +466,12 @@ export default function EnterpriseContractsScreen() {
           <View style={styles.kpiRow}>
             <GlassCard style={styles.kpiCard}>
               <View style={styles.kpiIconWrap}>
-                <Lock size={16} color="#3B82F6" />
+                <Lock size={16} color={COLORS.info} />
               </View>
               <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
                 ACTIVE TRUST DEPOSITS
               </Text>
-              <Text style={[styles.kpiVal, { color: '#3B82F6' }]}>
+              <Text style={[styles.kpiVal, { color: COLORS.info }]}>
                 TZS {(metrics.totalEscrowAmountTzs / 1_000_000).toFixed(1)}M
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textMute }]}>
@@ -473,7 +481,7 @@ export default function EnterpriseContractsScreen() {
 
             <GlassCard style={styles.kpiCard}>
               <View style={styles.kpiIconWrap}>
-                <Scale size={16} color="#10B981" />
+                <Scale size={16} color={COLORS.teal[500]} />
               </View>
               <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
                 COMMITTED HARVEST VOLUME
@@ -488,10 +496,10 @@ export default function EnterpriseContractsScreen() {
 
             <GlassCard style={styles.kpiCard}>
               <View style={styles.kpiIconWrap}>
-                <CheckCircle2 size={16} color="#22d15a" />
+                <CheckCircle2 size={16} color={COLORS.brandPrimary} />
               </View>
               <Text style={[styles.kpiLabel, { color: colors.textMute }]}>SETTLED & DISBURSED</Text>
-              <Text style={[styles.kpiVal, { color: '#22d15a' }]}>
+              <Text style={[styles.kpiVal, { color: COLORS.brandPrimary }]}>
                 {metrics.settledCount} Contracts
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textMute }]}>
@@ -505,7 +513,11 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.searchBox,
-                { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+                {
+                  borderColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.12)
+                    : withAlpha(COLORS.black, 0.1),
+                },
               ]}
             >
               <TextInput
@@ -544,14 +556,18 @@ export default function EnterpriseContractsScreen() {
                         backgroundColor: colors.primary,
                         borderColor: colors.primary,
                       },
-                      { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                      {
+                        borderColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.1)
+                          : withAlpha(COLORS.black, 0.1),
+                      },
                     ]}
                     onPress={() => setStatusFilter(status)}
                   >
                     <Text
                       style={[
                         styles.filterPillText,
-                        { color: isSelected ? '#080A08' : colors.textMute },
+                        { color: isSelected ? COLORS.bgDark : colors.textMute },
                       ]}
                     >
                       {status === 'all' ? 'All Contracts' : STATE_CONFIG[status]?.label || status}
@@ -617,7 +633,7 @@ export default function EnterpriseContractsScreen() {
                       </View>
 
                       <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={[styles.amountText, { color: '#22d15a' }]}>
+                        <Text style={[styles.amountText, { color: COLORS.brandPrimary }]}>
                           TZS {c.total_amount_tzs.toLocaleString()}
                         </Text>
                         <Text style={[styles.unitRateText, { color: colors.textMute }]}>
@@ -647,7 +663,10 @@ export default function EnterpriseContractsScreen() {
                               <View
                                 style={[
                                   styles.stepDot,
-                                  isPast && { backgroundColor: '#22d15a', borderColor: '#22d15a' },
+                                  isPast && {
+                                    backgroundColor: COLORS.brandPrimary,
+                                    borderColor: COLORS.brandPrimary,
+                                  },
                                   isCurrent && {
                                     backgroundColor: stepCfg.color,
                                     borderColor: stepCfg.color,
@@ -656,22 +675,22 @@ export default function EnterpriseContractsScreen() {
                                     !isCurrent && {
                                       backgroundColor: 'transparent',
                                       borderColor: isDark
-                                        ? 'rgba(255,255,255,0.2)'
-                                        : 'rgba(0,0,0,0.2)',
+                                        ? withAlpha(COLORS.cardLight, 0.2)
+                                        : withAlpha(COLORS.black, 0.2),
                                     },
                                 ]}
                               >
-                                {isPast && <Check size={10} color="#080A08" />}
+                                {isPast && <Check size={10} color={COLORS.bgDark} />}
                               </View>
                               {idx < 5 && (
                                 <View
                                   style={[
                                     styles.stepLine,
-                                    isPast && { backgroundColor: '#22d15a' },
+                                    isPast && { backgroundColor: COLORS.brandPrimary },
                                     !isPast && {
                                       backgroundColor: isDark
-                                        ? 'rgba(255,255,255,0.08)'
-                                        : 'rgba(0,0,0,0.08)',
+                                        ? withAlpha(COLORS.cardLight, 0.08)
+                                        : withAlpha(COLORS.black, 0.08),
                                     },
                                   ]}
                                 />
@@ -721,7 +740,7 @@ export default function EnterpriseContractsScreen() {
                           <Text style={[styles.specLabel, { color: colors.textMute }]}>
                             DELIVERED / INSPECTED
                           </Text>
-                          <Text style={[styles.specVal, { color: '#10B981' }]}>
+                          <Text style={[styles.specVal, { color: COLORS.teal[500] }]}>
                             {c.delivered_kg.toLocaleString()} kg (
                             {c.inspected_grade || c.agreed_grade})
                           </Text>
@@ -730,10 +749,13 @@ export default function EnterpriseContractsScreen() {
 
                       {c.dispute_reason && (
                         <View style={[styles.specItem, { flex: 2 }]}>
-                          <Text style={[styles.specLabel, { color: '#EF4444' }]}>
+                          <Text style={[styles.specLabel, { color: COLORS.red[500] }]}>
                             DISPUTE REASON
                           </Text>
-                          <Text style={[styles.specVal, { color: '#EF4444' }]} numberOfLines={2}>
+                          <Text
+                            style={[styles.specVal, { color: COLORS.red[500] }]}
+                            numberOfLines={2}
+                          >
                             {c.dispute_reason}
                           </Text>
                         </View>
@@ -744,10 +766,10 @@ export default function EnterpriseContractsScreen() {
                     <View style={styles.actionRow}>
                       {c.state === 'DRAFT' && (
                         <TouchableOpacity
-                          style={[styles.primaryActionBtn, { backgroundColor: '#3B82F6' }]}
+                          style={[styles.primaryActionBtn, { backgroundColor: COLORS.info }]}
                           onPress={() => handleOpenFund(c)}
                         >
-                          <Lock size={14} color="#FFFFFF" />
+                          <Lock size={14} color={COLORS.cardLight} />
                           <Text style={styles.primaryActionBtnText}>Verify & Fund Escrow</Text>
                         </TouchableOpacity>
                       )}
@@ -755,21 +777,23 @@ export default function EnterpriseContractsScreen() {
                       {(c.state === 'FUNDED' || c.state === 'IN_TRANSIT') && (
                         <>
                           <TouchableOpacity
-                            style={[styles.primaryActionBtn, { backgroundColor: '#10B981' }]}
+                            style={[styles.primaryActionBtn, { backgroundColor: COLORS.teal[500] }]}
                             onPress={() => handleOpenVerify(c)}
                           >
-                            <Scale size={14} color="#080A08" />
-                            <Text style={[styles.primaryActionBtnText, { color: '#080A08' }]}>
+                            <Scale size={14} color={COLORS.bgDark} />
+                            <Text style={[styles.primaryActionBtnText, { color: COLORS.bgDark }]}>
                               Confirm Delivery & Grade
                             </Text>
                           </TouchableOpacity>
 
                           <TouchableOpacity
-                            style={[styles.secondaryActionBtn, { borderColor: '#EF4444' }]}
+                            style={[styles.secondaryActionBtn, { borderColor: COLORS.red[500] }]}
                             onPress={() => handleOpenDispute(c)}
                           >
-                            <AlertTriangle size={13} color="#EF4444" />
-                            <Text style={[styles.secondaryActionBtnText, { color: '#EF4444' }]}>
+                            <AlertTriangle size={13} color={COLORS.red[500]} />
+                            <Text
+                              style={[styles.secondaryActionBtnText, { color: COLORS.red[500] }]}
+                            >
                               Raise Dispute
                             </Text>
                           </TouchableOpacity>
@@ -779,15 +803,18 @@ export default function EnterpriseContractsScreen() {
                       {(c.state === 'DELIVERED' || c.state === 'INSPECTION_PASSED') && (
                         <>
                           <TouchableOpacity
-                            style={[styles.primaryActionBtn, { backgroundColor: '#22d15a' }]}
+                            style={[
+                              styles.primaryActionBtn,
+                              { backgroundColor: COLORS.brandPrimary },
+                            ]}
                             onPress={() => handleOpenSettlementDispatch(c)}
                             testID={`dispatch-settlement-btn-${c.contract_id}`}
                           >
-                            <Zap size={14} color="#080A08" />
+                            <Zap size={14} color={COLORS.bgDark} />
                             <Text
                               style={[
                                 styles.primaryActionBtnText,
-                                { color: '#080A08', fontWeight: '800' },
+                                { color: COLORS.bgDark, fontWeight: '800' },
                               ]}
                             >
                               {language === 'sw'
@@ -797,11 +824,13 @@ export default function EnterpriseContractsScreen() {
                           </TouchableOpacity>
 
                           <TouchableOpacity
-                            style={[styles.secondaryActionBtn, { borderColor: '#EF4444' }]}
+                            style={[styles.secondaryActionBtn, { borderColor: COLORS.red[500] }]}
                             onPress={() => handleOpenDispute(c)}
                           >
-                            <AlertTriangle size={13} color="#EF4444" />
-                            <Text style={[styles.secondaryActionBtnText, { color: '#EF4444' }]}>
+                            <AlertTriangle size={13} color={COLORS.red[500]} />
+                            <Text
+                              style={[styles.secondaryActionBtnText, { color: COLORS.red[500] }]}
+                            >
                               Raise Dispute
                             </Text>
                           </TouchableOpacity>
@@ -810,7 +839,7 @@ export default function EnterpriseContractsScreen() {
 
                       {(c.state === 'RELEASE_APPROVED' || c.state === 'SETTLED') && (
                         <View style={styles.settledBadgeRow}>
-                          <ShieldCheck size={16} color="#22d15a" />
+                          <ShieldCheck size={16} color={COLORS.brandPrimary} />
                           <Text style={styles.settledBadgeText}>
                             Funds Settled to Seller • Non-Custodial Trust Finalized
                           </Text>
@@ -835,11 +864,14 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <Lock size={24} color="#3B82F6" />
+                <Lock size={24} color={COLORS.info} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   Fund Escrow Trust Account
                 </Text>
@@ -868,7 +900,7 @@ export default function EnterpriseContractsScreen() {
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: '#3B82F6' }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: COLORS.info }]}
                   onPress={handleConfirmFund}
                 >
                   <Text style={styles.modalConfirmBtnText}>Confirm Trust Deposit</Text>
@@ -889,11 +921,14 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <Scale size={24} color="#10B981" />
+                <Scale size={24} color={COLORS.teal[500]} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   Confirm Physical Delivery & Grading
                 </Text>
@@ -926,8 +961,8 @@ export default function EnterpriseContractsScreen() {
                     style={[
                       styles.gradeSelectPill,
                       inspectedGrade === grade && {
-                        backgroundColor: '#10B981',
-                        borderColor: '#10B981',
+                        backgroundColor: COLORS.teal[500],
+                        borderColor: COLORS.teal[500],
                       },
                       { borderColor: colors.border },
                     ]}
@@ -936,7 +971,7 @@ export default function EnterpriseContractsScreen() {
                     <Text
                       style={{
                         fontWeight: '700',
-                        color: inspectedGrade === grade ? '#080A08' : colors.text,
+                        color: inspectedGrade === grade ? COLORS.bgDark : colors.text,
                       }}
                     >
                       Grade {grade}
@@ -953,10 +988,10 @@ export default function EnterpriseContractsScreen() {
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: '#10B981' }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: COLORS.teal[500] }]}
                   onPress={handleConfirmVerify}
                 >
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                  <Text style={[styles.modalConfirmBtnText, { color: COLORS.bgDark }]}>
                     Pass Inspection
                   </Text>
                 </TouchableOpacity>
@@ -976,11 +1011,14 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <Zap size={24} color="#22d15a" />
+                <Zap size={24} color={COLORS.brandPrimary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   Authorize Bank Settlement Payout
                 </Text>
@@ -1018,10 +1056,10 @@ export default function EnterpriseContractsScreen() {
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: COLORS.brandPrimary }]}
                   onPress={handleConfirmPayout}
                 >
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                  <Text style={[styles.modalConfirmBtnText, { color: COLORS.bgDark }]}>
                     Authorize Settlement
                   </Text>
                 </TouchableOpacity>
@@ -1041,11 +1079,14 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <ShieldCheck size={28} color="#22d15a" />
+                <ShieldCheck size={28} color={COLORS.brandPrimary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   Signed Bank Settlement Instruction
                 </Text>
@@ -1058,7 +1099,11 @@ export default function EnterpriseContractsScreen() {
                 <ScrollView
                   style={[
                     styles.instructionBox,
-                    { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.05)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.black, 0.5)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
                   ]}
                 >
                   <Text style={styles.instructionText}>
@@ -1075,11 +1120,11 @@ export default function EnterpriseContractsScreen() {
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Close</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: '#22d15a' }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: COLORS.brandPrimary }]}
                   onPress={handleCopyInstruction}
                 >
-                  <Copy size={15} color="#080A08" />
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                  <Copy size={15} color={COLORS.bgDark} />
+                  <Text style={[styles.modalConfirmBtnText, { color: COLORS.bgDark }]}>
                     Copy Payload
                   </Text>
                 </TouchableOpacity>
@@ -1099,11 +1144,14 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <AlertTriangle size={24} color="#EF4444" />
+                <AlertTriangle size={24} color={COLORS.red[500]} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   Open Escrow Contract Dispute
                 </Text>
@@ -1135,7 +1183,7 @@ export default function EnterpriseContractsScreen() {
                   <Text style={[styles.modalCancelBtnText, { color: colors.text }]}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.modalConfirmBtn, { backgroundColor: '#EF4444' }]}
+                  style={[styles.modalConfirmBtn, { backgroundColor: COLORS.red[500] }]}
                   onPress={handleConfirmDispute}
                 >
                   <Text style={styles.modalConfirmBtnText}>Freeze & Dispute</Text>
@@ -1156,7 +1204,10 @@ export default function EnterpriseContractsScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
@@ -1216,7 +1267,10 @@ export default function EnterpriseContractsScreen() {
                     onPress={() => setNewGrade(g)}
                   >
                     <Text
-                      style={{ fontWeight: '700', color: newGrade === g ? '#080A08' : colors.text }}
+                      style={{
+                        fontWeight: '700',
+                        color: newGrade === g ? COLORS.bgDark : colors.text,
+                      }}
                     >
                       Grade {g}
                     </Text>
@@ -1245,7 +1299,7 @@ export default function EnterpriseContractsScreen() {
                       style={{
                         fontSize: 11,
                         fontWeight: '700',
-                        color: newBank === b ? '#080A08' : colors.text,
+                        color: newBank === b ? COLORS.bgDark : colors.text,
                       }}
                       numberOfLines={1}
                     >
@@ -1266,7 +1320,7 @@ export default function EnterpriseContractsScreen() {
                   style={[styles.modalConfirmBtn, { backgroundColor: colors.primary }]}
                   onPress={handleCreateContract}
                 >
-                  <Text style={[styles.modalConfirmBtnText, { color: '#080A08' }]}>
+                  <Text style={[styles.modalConfirmBtnText, { color: COLORS.bgDark }]}>
                     Draft Contract
                   </Text>
                 </TouchableOpacity>
@@ -1339,7 +1393,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   createBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1371,7 +1425,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -1400,7 +1454,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: Platform.OS === 'ios' ? 8 : 4,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
   },
   searchInput: {
     fontSize: 13,
@@ -1415,7 +1469,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.04),
   },
   filterPillText: {
     fontSize: 11,
@@ -1497,7 +1551,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    backgroundColor: 'rgba(0,0,0,0.2)',
+    backgroundColor: withAlpha(COLORS.black, 0.2),
     padding: 10,
     borderRadius: 8,
     marginVertical: 10,
@@ -1532,7 +1586,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   primaryActionBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1556,7 +1610,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   settledBadgeText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1576,7 +1630,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.85)',
+    backgroundColor: withAlpha(COLORS.black, 0.85),
     justifyContent: 'center',
     padding: 20,
   },
@@ -1615,7 +1669,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
   },
   gradeSelectPill: {
     flex: 1,
@@ -1650,7 +1704,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modalConfirmBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -1661,7 +1715,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   instructionText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontSize: 10,
   },

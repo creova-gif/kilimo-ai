@@ -1,24 +1,43 @@
 import Link from 'next/link';
+import { Sprout, Building2, Store } from 'lucide-react';
 import Reveal from '@/components/Reveal';
+
+const flow = [
+  {
+    num: '01',
+    title: 'Record',
+    body: 'Farmers log deliveries, inputs, and costs in CropPalm — fully offline, syncing when signal returns.',
+  },
+  {
+    num: '02',
+    title: 'Verify',
+    body: 'Cooperatives confirm lots and members through FarmMantle. Every record carries a verifiable PlotBadge.',
+  },
+  {
+    num: '03',
+    title: 'Finance',
+    body: 'Buyers and lenders settle through CropStall — escrowed mobile-money payouts with a reconciliation trail.',
+  },
+];
 
 const products = [
   {
-    icon: '🌾',
-    title: 'Mkulima',
+    icon: Sprout,
+    title: 'CropPalm',
     body: 'The farmer app. Record deliveries, check prices, get AI agronomy advice — fully usable offline, syncing when signal returns.',
-    href: '/mkulima',
+    href: '/croppalm',
     cta: 'For farmers',
   },
   {
-    icon: '🏢',
-    title: 'Ushirika',
+    icon: Building2,
+    title: 'FarmMantle',
     body: 'The cooperative ERP. Members, deliveries, payroll, EUDR-compliant lot traceability, and approval-gated mobile-money payouts.',
-    href: '/ushirika',
+    href: '/farmmantle',
     cta: 'For cooperatives',
   },
   {
-    icon: '🛒',
-    title: 'Soko',
+    icon: Store,
+    title: 'CropStall',
     body: 'The marketplace. Verified lots and inputs listed by real cooperatives, settled through transparent mobile money.',
     href: '/pricing',
     cta: 'For buyers',
@@ -40,23 +59,38 @@ export default function HomePage() {
           <Reveal>
             <span className="eyebrow">Invite-only beta · East Africa</span>
             <h1>
-              Farm smarter. <em>Grow further.</em>
+              The operating system <em>for agriculture.</em>
             </h1>
             <p className="lede">
-              Kilimo AI connects farmers, cooperatives, and exporters on one
-              platform — offline-first field tools, EUDR-ready traceability,
-              and settlements you can actually reconcile.
+              Teravy Labs records the harvest, verifies the lot, and settles the
+              payment — one platform from farm gate to export container.
             </p>
             <div className="hero-actions">
-              <Link href="/pricing" className="btn btn-primary">Join the beta</Link>
-              <Link href="/mkulima" className="btn btn-ghost">Explore Mkulima →</Link>
+              <Link href="/#farmers" className="btn btn-primary">Get the app</Link>
+              <Link href="/farmmantle" className="btn btn-ghost">For cooperatives →</Link>
             </div>
             <p className="hero-note">
-              Mkulima is free for farmers. Ushirika is custom-priced for cooperatives.
+              CropPalm is free for farmers. FarmMantle is custom-priced for cooperatives.
             </p>
           </Reveal>
         </div>
       </section>
+
+      <div className="wrap">
+        <Reveal>
+          <div className="flow" id="farmers">
+            {flow.map((s) => (
+              <div className="flow-step" key={s.num}>
+                <span className="flow-num">{s.num}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
 
       <section className="section">
         <div className="wrap">
@@ -65,21 +99,24 @@ export default function HomePage() {
             <p>Built for the whole value chain — from the farm gate to the export container.</p>
           </Reveal>
           <div className="grid-3">
-            {products.map((p) => (
-              <Reveal key={p.title}>
-                <Link href={p.href} className="card" style={{ display: 'block', height: '100%' }}>
-                  <div className="card-icon">{p.icon}</div>
-                  <h3>{p.title}</h3>
-                  <p>{p.body}</p>
-                  <p style={{ marginTop: 16, fontSize: 13, fontWeight: 600, color: 'var(--primary-bright)' }}>{p.cta} →</p>
-                </Link>
-              </Reveal>
-            ))}
+            {products.map((p) => {
+              const Icon = p.icon;
+              return (
+                <Reveal key={p.title}>
+                  <Link href={p.href} className="card" style={{ display: 'flex', height: '100%' }}>
+                    <div className="card-icon"><Icon size={22} strokeWidth={1.75} /></div>
+                    <h3>{p.title}</h3>
+                    <p>{p.body}</p>
+                    <p className="card-link">{p.cta} →</p>
+                  </Link>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="section section-alt">
+      <section className="section section-alt" id="field-network">
         <div className="wrap">
           <Reveal className="section-head">
             <h2>How we earn your trust</h2>
@@ -101,9 +138,9 @@ export default function HomePage() {
       <section className="cta-band">
         <div className="wrap">
           <Reveal>
-            <h2>Ready when you are.</h2>
+            <h2>From field to finance.</h2>
             <p>We're onboarding a small number of cooperatives and farmer groups for the beta.</p>
-            <Link href="/pricing" className="btn btn-primary">See pricing &amp; beta terms</Link>
+            <Link href="/pricing" className="btn btn-accent">See pricing &amp; beta terms</Link>
           </Reveal>
         </div>
       </section>

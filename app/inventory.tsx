@@ -38,7 +38,7 @@ import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, InventoryItem, InventoryUnit } from '../store/useFarmDataStore';
 import { Gate } from '../lib/access';
 
@@ -50,12 +50,18 @@ const CATEGORIES: {
   color: string;
   Icon: any;
 }[] = [
-  { key: 'seed', label: 'Seed', swahili: 'Mbegu', color: '#2E6F40', Icon: Wheat },
-  { key: 'fertilizer', label: 'Fertilizer', swahili: 'Mbolea', color: '#3b82f6', Icon: Sprout },
-  { key: 'pesticide', label: 'Pesticide', swahili: 'Dawa', color: '#f59e0b', Icon: Syringe },
-  { key: 'feed', label: 'Feed', swahili: 'Chakula', color: '#8b5cf6', Icon: Beef },
-  { key: 'tool', label: 'Tool', swahili: 'Zana', color: '#64748b', Icon: Wrench },
-  { key: 'other', label: 'Other', swahili: 'Nyingine', color: '#94a3b8', Icon: Package },
+  { key: 'seed', label: 'Seed', swahili: 'Mbegu', color: COLORS.brandPrimary, Icon: Wheat },
+  { key: 'fertilizer', label: 'Fertilizer', swahili: 'Mbolea', color: COLORS.info, Icon: Sprout },
+  {
+    key: 'pesticide',
+    label: 'Pesticide',
+    swahili: 'Dawa',
+    color: COLORS.amber[500],
+    Icon: Syringe,
+  },
+  { key: 'feed', label: 'Feed', swahili: 'Chakula', color: COLORS.violet[500], Icon: Beef },
+  { key: 'tool', label: 'Tool', swahili: 'Zana', color: COLORS.slate[500], Icon: Wrench },
+  { key: 'other', label: 'Other', swahili: 'Nyingine', color: COLORS.slate[400], Icon: Package },
 ];
 
 const UNITS: { key: InventoryUnit; label: string }[] = [
@@ -93,7 +99,7 @@ const fb = StyleSheet.create({
   track: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(0,0,0,0.08)',
+    backgroundColor: withAlpha(COLORS.black, 0.08),
     overflow: 'hidden',
     marginTop: 12,
   },
@@ -116,8 +122,10 @@ function StatTile({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[st.tile, { backgroundColor: colors.card, borderColor: accent + '30' }]}>
-      <View style={[st.iconRing, { backgroundColor: accent + '15' }]}>{icon}</View>
+    <View
+      style={[st.tile, { backgroundColor: colors.card, borderColor: withAlpha(accent, 0.188) }]}
+    >
+      <View style={[st.iconRing, { backgroundColor: withAlpha(accent, 0.082) }]}>{icon}</View>
       <Text style={[st.value, { color: colors.text }]}>{value}</Text>
       <Text style={[st.label, { color: colors.textMute }]}>{label}</Text>
       {sub && <Text style={[st.sub, { color: accent }]}>{sub}</Text>}
@@ -200,13 +208,13 @@ function AddItemModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'flex-end' }}
       >
-        <View style={[mo.sheet, { backgroundColor: isDark ? '#141c10' : '#fff' }]}>
+        <View style={[mo.sheet, { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight }]}>
           <View style={[mo.handle, { backgroundColor: colors.border }]} />
 
           {/* Header */}
           <View style={mo.header}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={[mo.preview, { backgroundColor: cm.color + '20' }]}>
+              <View style={[mo.preview, { backgroundColor: withAlpha(cm.color, 0.125) }]}>
                 <CatIcon size={20} color={cm.color} />
               </View>
               <View>
@@ -240,7 +248,7 @@ function AddItemModal({
                       mo.catChip,
                       {
                         borderColor: active ? c.color : colors.border,
-                        backgroundColor: active ? c.color + '18' : colors.card,
+                        backgroundColor: active ? withAlpha(c.color, 0.094) : colors.card,
                       },
                     ]}
                   >
@@ -279,7 +287,8 @@ function AddItemModal({
                     mo.unitPill,
                     {
                       borderColor: unit === u.key ? colors.primary : colors.border,
-                      backgroundColor: unit === u.key ? colors.primary + '18' : colors.card,
+                      backgroundColor:
+                        unit === u.key ? withAlpha(colors.primary, 0.094) : colors.card,
                     },
                   ]}
                 >
@@ -365,7 +374,7 @@ function AddItemModal({
               onPress={handleSave}
               style={[mo.saveBtn, { backgroundColor: cm.color }]}
             >
-              <Plus size={18} color="#fff" />
+              <Plus size={18} color={COLORS.cardLight} />
               <Text style={mo.saveBtnText}>Hifadhi Bidhaa</Text>
             </TouchableOpacity>
             <View style={{ height: 32 }} />
@@ -397,7 +406,7 @@ function ItemCard({
 
   const maxVal = Math.max(item.qty, item.lowStockAt * 2, 1);
   const progress = Math.min(item.qty / maxVal, 1);
-  const barColor = low ? '#ef4444' : warn ? '#f59e0b' : cm.color;
+  const barColor = low ? COLORS.red[500] : warn ? COLORS.amber[500] : cm.color;
 
   const totalValue = item.qty * (item.costPerUnitTZS ?? 0);
 
@@ -411,14 +420,19 @@ function ItemCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(idx * 50).springify()}>
-      <GlassCard style={[ic.card, low && { borderColor: '#ef444440', borderWidth: 1.5 }]}>
+      <GlassCard
+        style={[
+          ic.card,
+          low && { borderColor: withAlpha(COLORS.red[500], 0.251), borderWidth: 1.5 },
+        ]}
+      >
         {/* Top accent stripe */}
         <View style={[ic.stripe, { backgroundColor: cm.color }]} />
 
         <View style={ic.body}>
           {/* Row 1 — icon · name · stepper */}
           <View style={ic.topRow}>
-            <View style={[ic.iconCircle, { backgroundColor: cm.color + '15' }]}>
+            <View style={[ic.iconCircle, { backgroundColor: withAlpha(cm.color, 0.082) }]}>
               <Icon size={22} color={cm.color} />
             </View>
 
@@ -427,13 +441,13 @@ function ItemCard({
                 {item.name}
               </Text>
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
-                <View style={[ic.badge, { backgroundColor: cm.color + '18' }]}>
+                <View style={[ic.badge, { backgroundColor: withAlpha(cm.color, 0.094) }]}>
                   <Text style={[ic.badgeText, { color: cm.color }]}>
                     {cm.swahili.toUpperCase()}
                   </Text>
                 </View>
                 {item.supplier && (
-                  <View style={[ic.badge, { backgroundColor: colors.border + '80' }]}>
+                  <View style={[ic.badge, { backgroundColor: withAlpha(colors.border, 0.502) }]}>
                     <Text style={[ic.badgeText, { color: colors.textMute }]}>{item.supplier}</Text>
                   </View>
                 )}
@@ -445,7 +459,9 @@ function ItemCard({
               style={[
                 ic.stepper,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.05),
                   borderColor: colors.border,
                 },
               ]}
@@ -460,7 +476,7 @@ function ItemCard({
               >
                 <Minus size={12} color={item.qty <= 0 ? colors.border : colors.textMute} />
               </TouchableOpacity>
-              <Text style={[ic.stepVal, { color: low ? '#ef4444' : colors.text }]}>
+              <Text style={[ic.stepVal, { color: low ? COLORS.red[500] : colors.text }]}>
                 {item.qty}
                 <Text
                   style={{ fontSize: 10, fontFamily: 'Inter_600SemiBold', color: colors.textMute }}
@@ -488,9 +504,15 @@ function ItemCard({
           {low && (
             <Animated.View
               entering={FadeIn}
-              style={[ic.lowBanner, { backgroundColor: '#ef444410', borderColor: '#ef444430' }]}
+              style={[
+                ic.lowBanner,
+                {
+                  backgroundColor: withAlpha(COLORS.red[500], 0.063),
+                  borderColor: withAlpha(COLORS.red[500], 0.188),
+                },
+              ]}
             >
-              <TrendingDown size={12} color="#ef4444" />
+              <TrendingDown size={12} color={COLORS.red[500]} />
               <Text style={ic.lowText}>
                 Stock chini — min. {item.lowStockAt}
                 {item.unit}
@@ -523,7 +545,7 @@ function ItemCard({
                 <Text style={[ic.priceTag, { color: colors.textMute }]}>Bonyeza kwa maelezo</Text>
               )}
             </View>
-            <View style={[ic.expandChip, { backgroundColor: colors.border + '50' }]}>
+            <View style={[ic.expandChip, { backgroundColor: withAlpha(colors.border, 0.314) }]}>
               {expanded ? (
                 <ChevronUp size={14} color={colors.textMute} />
               ) : (
@@ -539,7 +561,9 @@ function ItemCard({
               style={[
                 ic.detail,
                 {
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.04)
+                    : withAlpha(COLORS.black, 0.03),
                   borderColor: colors.border,
                 },
               ]}
@@ -570,8 +594,8 @@ function ItemCard({
                 <DetailRow label="Muuzaji" value={item.supplier} colors={colors} />
               ) : null}
               <TouchableOpacity onPress={confirmDelete} style={ic.deleteBtn}>
-                <Trash2 size={13} color="#ef4444" />
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: '#ef4444' }}>
+                <Trash2 size={13} color={COLORS.red[500]} />
+                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.red[500] }}>
                   Futa bidhaa hii
                 </Text>
               </TouchableOpacity>
@@ -667,7 +691,7 @@ export default function InventoryScreen() {
             }}
             style={[s.addBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={20} color="#000" />
+            <Plus size={20} color={COLORS.black} />
           </TouchableOpacity>
         }
       >
@@ -683,19 +707,22 @@ export default function InventoryScreen() {
               />
               <StatTile
                 icon={
-                  <TrendingDown size={18} color={lowStock.length > 0 ? '#ef4444' : '#2E6F40'} />
+                  <TrendingDown
+                    size={18}
+                    color={lowStock.length > 0 ? COLORS.red[500] : COLORS.brandPrimary}
+                  />
                 }
                 label="Stock Chini"
                 value={String(lowStock.length)}
                 sub={lowStock.length > 0 ? 'Angalia' : 'Salama'}
-                accent={lowStock.length > 0 ? '#ef4444' : '#2E6F40'}
+                accent={lowStock.length > 0 ? COLORS.red[500] : COLORS.brandPrimary}
               />
               <StatTile
-                icon={<DollarSign size={18} color="#8b5cf6" />}
+                icon={<DollarSign size={18} color={COLORS.violet[500]} />}
                 label="Thamani Yote"
                 value={`${fmtShort(totalValue)}`}
                 sub="TZS"
-                accent="#8b5cf6"
+                accent={COLORS.violet[500]}
               />
             </View>
           </Animated.View>
@@ -706,10 +733,16 @@ export default function InventoryScreen() {
           <Animated.View entering={FadeInDown.delay(80).springify()}>
             <View style={{ paddingHorizontal: 24, marginTop: 14 }}>
               <View
-                style={[s.alertBanner, { backgroundColor: '#ef444412', borderColor: '#ef444435' }]}
+                style={[
+                  s.alertBanner,
+                  {
+                    backgroundColor: withAlpha(COLORS.red[500], 0.071),
+                    borderColor: withAlpha(COLORS.red[500], 0.208),
+                  },
+                ]}
               >
                 <View style={s.alertIconRing}>
-                  <AlertTriangle size={16} color="#ef4444" />
+                  <AlertTriangle size={16} color={COLORS.red[500]} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={[s.alertTitle, { color: colors.text }]}>
@@ -719,7 +752,7 @@ export default function InventoryScreen() {
                     {lowStock.map((i) => `${i.name} (${i.qty}${i.unit})`).join(' · ')}
                   </Text>
                 </View>
-                <View style={[s.alertCount, { backgroundColor: '#ef4444' }]}>
+                <View style={[s.alertCount, { backgroundColor: COLORS.red[500] }]}>
                   <Text style={s.alertCountText}>{lowStock.length}</Text>
                 </View>
               </View>
@@ -753,7 +786,7 @@ export default function InventoryScreen() {
                   <Text
                     style={[
                       s.filterText,
-                      { color: activeFilter === 'all' ? '#000' : colors.textMute },
+                      { color: activeFilter === 'all' ? COLORS.black : colors.textMute },
                     ]}
                   >
                     Zote {items.length}
@@ -771,7 +804,7 @@ export default function InventoryScreen() {
                       style={[
                         s.filterChip,
                         {
-                          backgroundColor: active ? c.color + '20' : colors.card,
+                          backgroundColor: active ? withAlpha(c.color, 0.125) : colors.card,
                           borderColor: active ? c.color : colors.border,
                         },
                       ]}
@@ -830,7 +863,7 @@ export default function InventoryScreen() {
 function AccessDenied() {
   return (
     <EmptyState
-      icon={<AlertTriangle size={36} color="#f59e0b" />}
+      icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
       body="Pembejeo haipatikani kwa jukumu lako."
     />
@@ -858,7 +891,7 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#ef444420',
+    backgroundColor: withAlpha(COLORS.red[500], 0.125),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -871,7 +904,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  alertCountText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#fff' },
+  alertCountText: { fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: COLORS.cardLight },
 
   filterChip: {
     flexDirection: 'row',
@@ -935,7 +968,7 @@ const ic = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
   },
-  lowText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#ef4444', flex: 1 },
+  lowText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.red[500], flex: 1 },
 
   footRow: {
     flexDirection: 'row',
@@ -970,7 +1003,7 @@ const ic = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#ef444440',
+    borderColor: withAlpha(COLORS.red[500], 0.251),
     alignSelf: 'flex-start',
   },
 });
@@ -1060,7 +1093,7 @@ const mo = StyleSheet.create({
     borderRadius: 18,
   },
   saveBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 16,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.3,

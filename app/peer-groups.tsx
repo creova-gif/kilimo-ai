@@ -33,7 +33,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
@@ -231,7 +231,7 @@ export default function PeerGroupsScreen() {
                   ]}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <View style={[s.iconBg, { backgroundColor: colors.primary + '15' }]}>
+                    <View style={[s.iconBg, { backgroundColor: withAlpha(colors.primary, 0.082) }]}>
                       <Users size={20} color={colors.primary} />
                     </View>
                     <View style={{ flex: 1, marginLeft: 14 }}>
@@ -251,17 +251,23 @@ export default function PeerGroupsScreen() {
                       style={[
                         s.joinBtn,
                         {
-                          backgroundColor: g.joined ? '#ef444425' : colors.primary,
-                          borderColor: g.joined ? '#ef444460' : colors.primary,
+                          backgroundColor: g.joined
+                            ? withAlpha(COLORS.red[500], 0.145)
+                            : colors.primary,
+                          borderColor: g.joined
+                            ? withAlpha(COLORS.red[500], 0.376)
+                            : colors.primary,
                         },
                       ]}
                     >
                       {g.joined ? (
-                        <LogOut size={12} color="#ef4444" />
+                        <LogOut size={12} color={COLORS.red[500]} />
                       ) : (
-                        <LogIn size={12} color="#000" />
+                        <LogIn size={12} color={COLORS.black} />
                       )}
-                      <Text style={[s.joinText, { color: g.joined ? '#ef4444' : '#000' }]}>
+                      <Text
+                        style={[s.joinText, { color: g.joined ? COLORS.red[500] : COLORS.black }]}
+                      >
                         {g.joined ? 'Leave' : 'Join'}
                       </Text>
                     </TouchableOpacity>
@@ -288,21 +294,33 @@ export default function PeerGroupsScreen() {
 
               <View style={s.linksRow}>
                 <TouchableOpacity
-                  style={[s.linkPill, { backgroundColor: '#25D36615', borderColor: '#25D36660' }]}
+                  style={[
+                    s.linkPill,
+                    {
+                      backgroundColor: withAlpha(COLORS.whatsapp, 0.082),
+                      borderColor: withAlpha(COLORS.whatsapp, 0.376),
+                    },
+                  ]}
                   onPress={() => handleOpenLink('whatsapp', activeGroup.name)}
                 >
-                  <MessageCircle size={12} color="#25D366" />
-                  <Text style={[s.linkText, { color: '#25d366' }]}>WhatsApp Group</Text>
-                  <ExternalLink size={10} color="#25D366" />
+                  <MessageCircle size={12} color={COLORS.whatsapp} />
+                  <Text style={[s.linkText, { color: COLORS.whatsapp }]}>WhatsApp Group</Text>
+                  <ExternalLink size={10} color={COLORS.whatsapp} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[s.linkPill, { backgroundColor: '#0088cc15', borderColor: '#0088cc60' }]}
+                  style={[
+                    s.linkPill,
+                    {
+                      backgroundColor: withAlpha(COLORS.sky[600], 0.082),
+                      borderColor: withAlpha(COLORS.sky[600], 0.376),
+                    },
+                  ]}
                   onPress={() => handleOpenLink('telegram', activeGroup.name)}
                 >
-                  <Send size={12} color="#0088cc" />
-                  <Text style={[s.linkText, { color: '#0088cc' }]}>Telegram Channel</Text>
-                  <ExternalLink size={10} color="#0088cc" />
+                  <Send size={12} color={COLORS.sky[600]} />
+                  <Text style={[s.linkText, { color: COLORS.sky[600] }]}>Telegram Channel</Text>
+                  <ExternalLink size={10} color={COLORS.sky[600]} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -431,7 +449,7 @@ export default function PeerGroupsScreen() {
                           { backgroundColor: colors.primary, opacity: draft.trim() ? 1 : 0.4 },
                         ]}
                       >
-                        <Send size={16} color="#000" />
+                        <Send size={16} color={COLORS.black} />
                       </TouchableOpacity>
                     </GlassCard>
                   ) : (
@@ -456,7 +474,12 @@ export default function PeerGroupsScreen() {
                         <View
                           style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}
                         >
-                          <View style={[s.avatar, { backgroundColor: colors.primary + '20' }]}>
+                          <View
+                            style={[
+                              s.avatar,
+                              { backgroundColor: withAlpha(colors.primary, 0.125) },
+                            ]}
+                          >
                             <Text style={[s.avatarText, { color: colors.primary }]}>
                               {p.author[0]?.toUpperCase() ?? '?'}
                             </Text>
@@ -496,7 +519,7 @@ export default function PeerGroupsScreen() {
                         key={t.id}
                         style={{
                           padding: 16,
-                          borderColor: t.joined ? colors.primary + '30' : colors.border,
+                          borderColor: t.joined ? withAlpha(colors.primary, 0.188) : colors.border,
                         }}
                       >
                         <View
@@ -569,8 +592,12 @@ export default function PeerGroupsScreen() {
                             style={[
                               s.volunteerBtn,
                               {
-                                backgroundColor: t.joined ? '#2E6F4020' : colors.primary,
-                                borderColor: t.joined ? '#2E6F4070' : 'transparent',
+                                backgroundColor: t.joined
+                                  ? withAlpha(COLORS.brandPrimary, 0.125)
+                                  : colors.primary,
+                                borderColor: t.joined
+                                  ? withAlpha(COLORS.brandPrimary, 0.439)
+                                  : 'transparent',
                               },
                             ]}
                           >
@@ -581,7 +608,7 @@ export default function PeerGroupsScreen() {
                                   style={{
                                     fontSize: 11.5,
                                     fontFamily: 'Inter_700Bold',
-                                    color: '#1b632e',
+                                    color: COLORS.brandPrimaryDim,
                                   }}
                                 >
                                   Umejiunga · Joined
@@ -592,7 +619,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: '#000',
+                                  color: COLORS.black,
                                 }}
                               >
                                 Shiriki · Volunteer
@@ -621,7 +648,7 @@ export default function PeerGroupsScreen() {
                         key={e.id}
                         style={{
                           padding: 16,
-                          borderColor: e.rsvp ? colors.primary + '30' : colors.border,
+                          borderColor: e.rsvp ? withAlpha(colors.primary, 0.188) : colors.border,
                         }}
                       >
                         <View
@@ -709,8 +736,12 @@ export default function PeerGroupsScreen() {
                             style={[
                               s.rsvpBtn,
                               {
-                                backgroundColor: e.rsvp ? '#2E6F4020' : colors.primary,
-                                borderColor: e.rsvp ? '#2E6F4070' : 'transparent',
+                                backgroundColor: e.rsvp
+                                  ? withAlpha(COLORS.brandPrimary, 0.125)
+                                  : colors.primary,
+                                borderColor: e.rsvp
+                                  ? withAlpha(COLORS.brandPrimary, 0.439)
+                                  : 'transparent',
                               },
                             ]}
                           >
@@ -721,7 +752,7 @@ export default function PeerGroupsScreen() {
                                   style={{
                                     fontSize: 11.5,
                                     fontFamily: 'Inter_700Bold',
-                                    color: '#1b632e',
+                                    color: COLORS.brandPrimaryDim,
                                   }}
                                 >
                                   Nitakuja · RSVP Yes
@@ -732,7 +763,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: '#000',
+                                  color: COLORS.black,
                                 }}
                               >
                                 Nitakuja · Attend
@@ -759,7 +790,7 @@ function AccessDenied() {
   const language = useKilimoStore((s) => s.language);
   return (
     <EmptyState
-      icon={<AlertTriangle size={36} color="#f59e0b" />}
+      icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
       body={
         language === 'sw'
@@ -839,7 +870,7 @@ const s = StyleSheet.create({
 
   tabsWrapper: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(0,0,0,0.1)',
+    borderBottomColor: withAlpha(COLORS.black, 0.1),
     paddingHorizontal: 24,
     marginTop: 8,
   },
@@ -856,23 +887,23 @@ const s = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tabBadgeText: { color: '#fff', fontSize: 10, fontFamily: 'Inter_800ExtraBold' },
+  tabBadgeText: { color: COLORS.cardLight, fontSize: 10, fontFamily: 'Inter_800ExtraBold' },
 
   tabInfoBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: withAlpha(COLORS.black, 0.02),
     borderRadius: 10,
     borderWidth: 0.5,
-    borderColor: 'rgba(0,0,0,0.1)',
+    borderColor: withAlpha(COLORS.black, 0.1),
   },
-  tabInfoText: { fontSize: 12, color: '#4b5563', flex: 1, fontFamily: 'Inter_500Medium' },
+  tabInfoText: { fontSize: 12, color: COLORS.slate[600], flex: 1, fontFamily: 'Inter_500Medium' },
 
   volunteerBadge: {
     flexDirection: 'row',
@@ -881,7 +912,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(0,0,0,0.04)',
+    backgroundColor: withAlpha(COLORS.black, 0.04),
   },
   volunteerBtn: {
     marginTop: 12,
@@ -902,7 +933,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
   },
   rsvpBtn: {
     marginTop: 12,

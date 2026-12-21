@@ -130,7 +130,7 @@ export async function seed(dryRun = false) {
         metadata: {
           category: item.category,
           tags: item.tags,
-          source: 'Kilimo AI Agronomic Manual',
+          source: 'CropPalm Agronomic Manual',
         },
       });
 

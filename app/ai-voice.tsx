@@ -49,7 +49,7 @@ import {
   setAudioModeAsync,
 } from 'expo-audio';
 import * as FileSystem from 'expo-file-system/legacy';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
@@ -60,7 +60,7 @@ import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 const voiceModelOrchestrator = new OnDeviceModelOrchestrator();
 
 const { width: SW } = Dimensions.get('window');
-const PRIMARY = '#2E6F40';
+const PRIMARY = COLORS.brandPrimary;
 const ORB_SIZE = 136;
 const ORB_CONTAINER = 220;
 
@@ -174,7 +174,7 @@ function WaveBar({ index, active }: { index: number; active: boolean }) {
     <Animated.View
       style={[
         style,
-        { width: 3.5, borderRadius: 2, backgroundColor: '#fff', marginHorizontal: 2.5 },
+        { width: 3.5, borderRadius: 2, backgroundColor: COLORS.cardLight, marginHorizontal: 2.5 },
       ]}
     />
   );
@@ -314,7 +314,9 @@ function EmptyState({
             style={[
               S.emptyChip,
               {
-                backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.05)
+                  : withAlpha(COLORS.black, 0.04),
                 borderColor: colors.border,
               },
             ]}
@@ -611,8 +613,8 @@ export default function AiVoiceScreen() {
                   recording || processing
                     ? `${PRIMARY}18`
                     : isDark
-                      ? 'rgba(255,255,255,0.07)'
-                      : 'rgba(0,0,0,0.05)',
+                      ? withAlpha(COLORS.cardLight, 0.07)
+                      : withAlpha(COLORS.black, 0.05),
                 borderColor: recording || processing ? `${PRIMARY}50` : colors.border,
               },
             ]}
@@ -657,7 +659,9 @@ export default function AiVoiceScreen() {
             style={[
               S.offlineBtn,
               {
-                backgroundColor: isDark ? 'rgba(58, 141, 82, 0.14)' : 'rgba(46, 111, 64, 0.08)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.brandPrimaryBright, 0.14)
+                  : withAlpha(COLORS.brandPrimary, 0.08),
                 borderColor: `${PRIMARY}40`,
               },
             ]}
@@ -687,7 +691,9 @@ export default function AiVoiceScreen() {
               S.offlineBtn,
               {
                 marginTop: 8,
-                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(16, 185, 129, 0.06)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.teal[500], 0.1)
+                  : withAlpha(COLORS.teal[500], 0.06),
                 borderColor: `${PRIMARY}35`,
               },
             ]}
@@ -759,7 +765,7 @@ export default function AiVoiceScreen() {
                   accessibilityLabel={language === 'sw' ? p.sw : p.en}
                 >
                   <Text style={{ fontSize: 13 }}>{p.icon}</Text>
-                  <Text style={[S.phraseText, { color: active ? '#fff' : colors.text }]}>
+                  <Text style={[S.phraseText, { color: active ? COLORS.cardLight : colors.text }]}>
                     {language === 'sw' ? p.sw : p.en}
                   </Text>
                 </TouchableOpacity>
@@ -825,7 +831,7 @@ export default function AiVoiceScreen() {
                 <LinearGradient
                   colors={
                     recording
-                      ? [PRIMARY, '#12903a', '#0a6b2a']
+                      ? [PRIMARY, COLORS.successText, COLORS.successText]
                       : isDark
                         ? [`${PRIMARY}18`, `${PRIMARY}08`]
                         : [`${PRIMARY}12`, `${PRIMARY}05`]
@@ -1007,7 +1013,12 @@ const S = StyleSheet.create({
     borderRadius: 18,
     borderBottomRightRadius: 4,
   },
-  bubbleUserText: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 20, color: '#fff' },
+  bubbleUserText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 13,
+    lineHeight: 20,
+    color: COLORS.cardLight,
+  },
   bubbleAi: {
     flex: 1,
     maxWidth: SW * 0.72,

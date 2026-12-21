@@ -1,14 +1,15 @@
 import React from 'react';
 import { StyleSheet, ScrollView, Text, View } from 'react-native';
 import { useColorScheme } from 'react-native';
+import { COLORS } from '../constants/Theme';
 
 export default function PrivacyScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const bg = isDark ? '#0a0a0a' : '#ffffff';
-  const textColor = isDark ? '#ffffff' : '#111111';
-  const subTextColor = isDark ? '#a1a1aa' : '#52525b';
-  const borderColor = isDark ? '#27272a' : '#e4e4e7';
+  const bg = isDark ? COLORS.bgDark : COLORS.cardLight;
+  const textColor = isDark ? COLORS.cardLight : COLORS.ink[800];
+  const subTextColor = isDark ? COLORS.slate[400] : COLORS.slate[600];
+  const borderColor = isDark ? COLORS.ink[500] : COLORS.slate[200];
 
   return (
     <ScrollView
@@ -20,25 +21,25 @@ export default function PrivacyScreen() {
         Last Updated: May 25, 2026 · Effective: May 25, 2026
       </Text>
       <Text style={[styles.intro, { color: subTextColor }]}>
-        KILIMO AI ("we," "our," or "us") is operated by Kilimo AI Ltd., a company registered in
-        Tanzania. This Privacy Policy explains how we collect, use, store, and share your personal
-        information when you use the KILIMO AI mobile application ("App"). By using the App, you
-        consent to the practices described below.
+        CropPalm is operated by Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), a company
+        registered in Tanzania. This Privacy Policy explains how we collect, use, store, and share
+        your personal information when you use the CropPalm mobile application ("App"). By using the
+        App, you consent to the practices described below.
       </Text>
 
       <View style={[styles.divider, { backgroundColor: borderColor }]} />
 
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
-        Kilimo AI Ltd. is the data controller responsible for your personal information. Contact us
-        at:{'\n\n'}
-        Email: privacy@kilimo.ai{'\n'}
+        Teravy Labs Ltd. is the data controller responsible for your personal information. Contact
+        us at:{'\n\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000
       </Section>
 
       <Section title="2. Information We Collect" color={textColor} sub={subTextColor}>
         We collect the following categories of personal data:{'\n\n'}
-        <Bold>a) Account & Identity Data{'\n'}</Bold>— Full name, phone number, and Agro ID
+        <Bold>a) Account & Identity Data{'\n'}</Bold>— Full name, phone number, and PlotBadge
         identifier you provide during registration.{'\n\n'}
         <Bold>b) Farm Profile Data{'\n'}</Bold>— Region, district, farm size (acres), primary crops,
         livestock presence, and irrigation method.{'\n\n'}
@@ -47,7 +48,7 @@ export default function PrivacyScreen() {
         the Farm Map feature, and only while the app is in use.{'\n\n'}
         <Bold>d) Agricultural Activity Data{'\n'}</Bold>— Crop scan images and AI diagnosis results,
         farm task records, market orders, contract farming records, and livestock logs.{'\n\n'}
-        <Bold>e) Voice & Audio Data{'\n'}</Bold>— Audio recordings made through the Sankofa AI voice
+        <Bold>e) Voice & Audio Data{'\n'}</Bold>— Audio recordings made through the AgroNudge voice
         feature for transcription purposes only. Recordings are sent to OpenAI Whisper for
         transcription and are not stored by us after processing.{'\n\n'}
         <Bold>f) Financial Data{'\n'}</Bold>— Wallet transaction history and M-Pesa linked phone
@@ -59,10 +60,11 @@ export default function PrivacyScreen() {
       </Section>
 
       <Section title="3. How We Use Your Data" color={textColor} sub={subTextColor}>
-        We use your personal data to:{'\n\n'}— Create and manage your Agro ID account{'\n'}— Provide
-        AI-powered crop diagnosis, farming advice, and market insights{'\n'}— Deliver weather
-        forecasts tailored to your region{'\n'}— Process wallet transactions and co-operative
-        payments{'\n'}— Send in-app notifications and (with consent) SMS alerts about crop threats
+        We use your personal data to:{'\n\n'}— Create and manage your PlotBadge account{'\n'}—
+        Provide AI-powered crop diagnosis, farming advice, and market insights{'\n'}— Deliver
+        weather forecasts tailored to your region{'\n'}— Process wallet transactions and
+        co-operative payments{'\n'}— Send in-app notifications and (with consent) SMS alerts about
+        crop threats
         {'\n'}— Improve our AI models using anonymized, aggregated agricultural data{'\n'}— Comply
         with legal obligations under Tanzanian law{'\n'}— Prevent fraud and ensure platform security
       </Section>
@@ -101,7 +103,7 @@ export default function PrivacyScreen() {
         crop photos for AI disease diagnosis. Images are processed by OpenAI and not stored on our
         servers unless you save the result.{'\n'}— <Bold>Photo Library:</Bold> To allow you to
         upload existing crop photos for diagnosis.{'\n'}— <Bold>Microphone:</Bold> To capture voice
-        input for the Sankofa AI assistant. Audio is sent to OpenAI Whisper for transcription only.
+        input for the AgroNudge assistant. Audio is sent to OpenAI Whisper for transcription only.
         {'\n'}— <Bold>Location:</Bold> For the Farm Map feature and precise weather data. You may
         deny location permission; region-level weather will still work from your profile.{'\n\n'}
         You can revoke any permission at any time through your device's Settings app.
@@ -126,12 +128,12 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@kilimo.ai. We will respond within 30 days.
+        To exercise any right, email privacy@teravylabs.example.com. We will respond within 30 days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
         We implement the following security measures:{'\n\n'}— All data transmitted between the App
-        and our servers is encrypted using TLS 1.3.{'\n'}— Agro IDs are generated using
+        and our servers is encrypted using TLS 1.3.{'\n'}— PlotBadges are generated using
         cryptographically secure random identifiers.{'\n'}— Authentication tokens are stored in the
         device's secure keychain (not plain storage).{'\n'}— We conduct regular security audits and
         vulnerability assessments.{'\n'}— Access to production databases is restricted to authorised
@@ -141,9 +143,9 @@ export default function PrivacyScreen() {
       </Section>
 
       <Section title="10. Children's Privacy" color={textColor} sub={subTextColor}>
-        KILIMO AI is not directed at children under the age of 16. We do not knowingly collect
+        The App is not directed at children under the age of 16. We do not knowingly collect
         personal data from minors. If you believe a minor has registered, please contact us at
-        privacy@kilimo.ai and we will delete the account.
+        privacy@teravylabs.example.com and we will delete the account.
       </Section>
 
       <Section title="11. International Data Transfers" color={textColor} sub={subTextColor}>
@@ -168,10 +170,10 @@ export default function PrivacyScreen() {
       </Section>
 
       <Section title="14. AI Disclaimer" color={textColor} sub={subTextColor}>
-        Crop diagnoses, market predictions, and farming advice generated by KILIMO AI are provided
-        for informational purposes only. They are derived from AI models and should not replace
-        professional agronomic advice. We are not liable for decisions made solely on the basis of
-        AI-generated recommendations.
+        Crop diagnoses, market predictions, and farming advice generated by AgroNudge, the App's AI
+        system, are provided for informational purposes only. They are derived from AI models and
+        should not replace professional agronomic advice. We are not liable for decisions made
+        solely on the basis of AI-generated recommendations.
       </Section>
 
       <Section title="15. Changes to This Policy" color={textColor} sub={subTextColor}>
@@ -182,8 +184,8 @@ export default function PrivacyScreen() {
 
       <Section title="16. Contact & Complaints" color={textColor} sub={subTextColor}>
         For privacy questions or to exercise your rights:{'\n\n'}
-        Email: privacy@kilimo.ai{'\n'}
-        Kilimo AI Ltd., Dar es Salaam, Tanzania{'\n\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
+        Teravy Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
         If you are unsatisfied with our response, you may lodge a complaint with the Tanzania
         Communications Regulatory Authority (TCRA) or relevant data protection authority in your
         jurisdiction.

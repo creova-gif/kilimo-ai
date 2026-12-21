@@ -34,7 +34,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, {
   FadeIn as _FadeIn,
   FadeOut,
@@ -151,7 +151,7 @@ export default function MapScreen() {
     Alert.alert(
       language === 'sw' ? 'Ramani Kamili' : 'Full Map',
       language === 'sw'
-        ? 'Fungua KILIMO AI kwenye simu yako ili upate ramani kamili ya mwingiliano.'
+        ? 'Fungua CropPalm kwenye simu yako ili upate ramani kamili ya mwingiliano.'
         : 'Interactive maps optimized for mobile devices.'
     );
   };
@@ -163,7 +163,7 @@ export default function MapScreen() {
       {/* Actual Satellite Map View */}
       <MapView style={StyleSheet.absoluteFillObject} region={region} />
       <LinearGradient
-        colors={['rgba(0,0,0,0.5)', 'transparent', 'rgba(0,0,0,0.6)']}
+        colors={[withAlpha(COLORS.black, 0.5), 'transparent', withAlpha(COLORS.black, 0.6)]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
@@ -179,18 +179,22 @@ export default function MapScreen() {
               activeOpacity={0.7}
             >
               <BlurView intensity={30} tint="dark" style={styles.iconBtn}>
-                <ChevronLeft size={22} color="#fff" />
+                <ChevronLeft size={22} color={COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
 
             <View style={styles.headerCenter}>
-              <View style={[styles.spatialBadge, { backgroundColor: colors.primary + '40' }]}>
+              <View
+                style={[styles.spatialBadge, { backgroundColor: withAlpha(colors.primary, 0.251) }]}
+              >
                 <Globe size={10} color={colors.primary} />
                 <Text style={[styles.spatialText, { color: colors.primary }]}>
                   SPATIAL INTELLIGENCE v4.1
                 </Text>
               </View>
-              <View style={[styles.locationPill, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
+              <View
+                style={[styles.locationPill, { backgroundColor: withAlpha(COLORS.black, 0.5) }]}
+              >
                 <MapPin size={12} color={colors.primary} />
                 <Text style={styles.locationText} numberOfLines={1}>
                   {farmProfile?.region || agroId?.location || 'Tanzania'}
@@ -208,7 +212,7 @@ export default function MapScreen() {
               activeOpacity={0.7}
             >
               <BlurView intensity={30} tint="dark" style={styles.iconBtn}>
-                <Settings size={20} color="#fff" />
+                <Settings size={20} color={COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
           </View>
@@ -232,16 +236,16 @@ export default function MapScreen() {
           >
             <BlurView intensity={65} tint="dark" style={styles.weatherInner}>
               <View style={styles.weatherRow}>
-                <Sun size={18} color="#F59E0B" />
+                <Sun size={18} color={COLORS.amber[500]} />
                 <Text style={styles.weatherTemp}>+16°C</Text>
               </View>
               <View style={styles.weatherDetails}>
                 <View style={styles.detailItem}>
-                  <Droplets size={12} color="#3B82F6" />
+                  <Droplets size={12} color={COLORS.info} />
                   <Text style={styles.detailText}>74% Humidity</Text>
                 </View>
                 <View style={styles.detailItem}>
-                  <CloudRain size={12} color="#60A5FA" />
+                  <CloudRain size={12} color={COLORS.indigo[400]} />
                   <Text style={styles.detailText}>5 mm Rain</Text>
                 </View>
               </View>
@@ -265,7 +269,10 @@ export default function MapScreen() {
                   activeLayer !== 'standard' && { borderColor: colors.primary },
                 ]}
               >
-                <Layers size={20} color={activeLayer !== 'standard' ? colors.primary : '#fff'} />
+                <Layers
+                  size={20}
+                  color={activeLayer !== 'standard' ? colors.primary : COLORS.cardLight}
+                />
               </BlurView>
             </TouchableOpacity>
             <TouchableOpacity
@@ -275,7 +282,7 @@ export default function MapScreen() {
               style={styles.controlItem}
             >
               <BlurView intensity={50} tint="dark" style={styles.controlInner}>
-                <Maximize2 size={20} color="#fff" />
+                <Maximize2 size={20} color={COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
             <TouchableOpacity
@@ -304,7 +311,7 @@ export default function MapScreen() {
                 tint="dark"
                 style={[styles.controlInner, voicePlaying && { borderColor: colors.primary }]}
               >
-                <Volume2 size={20} color={voicePlaying ? colors.primary : '#fff'} />
+                <Volume2 size={20} color={voicePlaying ? colors.primary : COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
           </View>
@@ -317,7 +324,7 @@ export default function MapScreen() {
             <View style={styles.pinWrapper}>
               <Animated.View style={[styles.pinPulse, { borderColor: colors.primary }]} />
               <View style={[styles.pinCircle, { backgroundColor: colors.primary }]}>
-                <Target size={22} color="#FFFFFF" />
+                <Target size={22} color={COLORS.cardLight} />
               </View>
             </View>
             <BlurView intensity={40} tint="dark" style={styles.pinLabel}>
@@ -335,7 +342,11 @@ export default function MapScreen() {
               <View
                 style={[
                   styles.sheetHandle,
-                  { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                  {
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.15)
+                      : withAlpha(COLORS.black, 0.1),
+                  },
                 ]}
               />
 
@@ -360,7 +371,7 @@ export default function MapScreen() {
                     router.push('/tasks' as any);
                   }}
                 >
-                  <Plus size={18} color="#FFFFFF" />
+                  <Plus size={18} color={COLORS.cardLight} />
                   <Text style={styles.addPlotText}>
                     {language === 'sw' ? 'Kitalu' : 'Add Plot'}
                   </Text>
@@ -389,8 +400,8 @@ export default function MapScreen() {
                             selectedField === field.id
                               ? colors.primaryLight
                               : isDark
-                                ? '#1F241C'
-                                : '#FFFFFF',
+                                ? COLORS.ink[600]
+                                : COLORS.cardLight,
                           borderColor: selectedField === field.id ? colors.primary : colors.border,
                         },
                       ]}
@@ -413,7 +424,11 @@ export default function MapScreen() {
               <View
                 style={[
                   styles.statsGrid,
-                  { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' },
+                  {
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.03)
+                      : withAlpha(COLORS.black, 0.02),
+                  },
                 ]}
               >
                 <View style={styles.statItem}>
@@ -439,7 +454,7 @@ export default function MapScreen() {
               </View>
 
               <TouchableOpacity
-                style={[styles.fullAnalysisBtn, { borderColor: colors.primary + '30' }]}
+                style={[styles.fullAnalysisBtn, { borderColor: withAlpha(colors.primary, 0.188) }]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                   router.push('/analytics' as any);
@@ -459,7 +474,7 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0A0D0A' },
+  container: { flex: 1, backgroundColor: COLORS.ink[900] },
   mapImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', opacity: 0.8 },
   overlay: { flex: 1 },
 
@@ -477,7 +492,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   headerCenter: { flex: 1, alignItems: 'center', marginHorizontal: 10 },
   spatialBadge: {
@@ -502,7 +517,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 4,
   },
-  locationText: { color: '#fff', fontSize: 11, fontFamily: 'Inter_700Bold' },
+  locationText: { color: COLORS.cardLight, fontSize: 11, fontFamily: 'Inter_700Bold' },
 
   // Weather widget
   weatherCard: {
@@ -513,14 +528,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
   },
-  weatherInner: { padding: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  weatherInner: { padding: 10, borderWidth: 1, borderColor: withAlpha(COLORS.cardLight, 0.1) },
   weatherRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  weatherTemp: { color: '#fff', fontSize: 14, fontFamily: 'InstrumentSerif_400Regular' },
+  weatherTemp: { color: COLORS.cardLight, fontSize: 14, fontFamily: 'InstrumentSerif_400Regular' },
   weatherDetails: { gap: 4 },
   detailItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  detailText: { color: 'rgba(255,255,255,0.8)', fontSize: 9, fontFamily: 'Inter_500Medium' },
+  detailText: {
+    color: withAlpha(COLORS.cardLight, 0.8),
+    fontSize: 9,
+    fontFamily: 'Inter_500Medium',
+  },
   weatherDemoLabel: {
-    color: 'rgba(255,255,255,0.4)',
+    color: withAlpha(COLORS.cardLight, 0.4),
     fontSize: 7,
     fontFamily: 'Inter_700Bold',
     letterSpacing: 0.5,
@@ -535,7 +554,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
 
   // Pin overlay
@@ -549,8 +568,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2.5,
-    borderColor: '#fff',
-    shadowColor: '#000',
+    borderColor: COLORS.cardLight,
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -563,10 +582,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
   },
   pinText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 9,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.5,
@@ -604,7 +623,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     gap: 4,
   },
-  addPlotText: { color: '#fff', fontFamily: 'InstrumentSerif_400Regular', fontSize: 12 },
+  addPlotText: { color: COLORS.cardLight, fontFamily: 'InstrumentSerif_400Regular', fontSize: 12 },
 
   // Fields Scroll
   fieldsScroll: { gap: 10, paddingRight: 16 },
@@ -662,9 +681,14 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.3)',
-    backgroundColor: 'rgba(10,26,11,0.75)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
+    backgroundColor: withAlpha(COLORS.ink[800], 0.75),
   },
-  voiceGuidanceText: { color: '#fff', fontSize: 11, fontFamily: 'Inter_600SemiBold', flex: 1 },
+  voiceGuidanceText: {
+    color: COLORS.cardLight,
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    flex: 1,
+  },
   voiceIconPulse: { padding: 4 },
 });

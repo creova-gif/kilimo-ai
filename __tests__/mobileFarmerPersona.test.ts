@@ -10,8 +10,9 @@ import {
   getPersonaMeta,
   getPersonaQuickActions,
 } from '../constants/farmerPersona';
+import { COLORS } from '../constants/colors';
 
-describe('Kilimo AI — Mobile Farmer Persona & Adaptive Experience', () => {
+describe('CropPalm — Mobile Farmer Persona & Adaptive Experience', () => {
   beforeEach(() => {
     useKilimoStore.setState({
       farmerPersona: 'smallholder',
@@ -97,7 +98,7 @@ describe('Kilimo AI — Mobile Farmer Persona & Adaptive Experience', () => {
   });
 
   describe('Persona-Tailored Quick Actions', () => {
-    it('adapts quick actions for smallholder persona (Voice Doctor, Camera Scan, Soko, Weather, Agro-ID)', () => {
+    it('adapts quick actions for smallholder persona (Voice Doctor, Camera Scan, Soko, Weather, PlotBadge)', () => {
       const actionsSw = getPersonaQuickActions('smallholder', 'sw');
       expect(actionsSw.length).toBeGreaterThanOrEqual(5);
 
@@ -220,13 +221,13 @@ describe('Kilimo AI — Mobile Farmer Persona & Adaptive Experience', () => {
   describe('Touch Ergonomics & High Sunlight Contrast Standards', () => {
     it('ensures each persona defines primary and accent colors for outdoor visibility', () => {
       const smallholder = FARMER_PERSONAS.smallholder;
-      expect(smallholder.primaryColor).toBe('#22d15a');
+      expect(smallholder.primaryColor).toBe(COLORS.brandPrimary);
 
       const commercial = FARMER_PERSONAS.commercial;
-      expect(commercial.primaryColor).toBe('#059669');
+      expect(commercial.primaryColor).toBe(COLORS.teal[600]);
 
       const clerk = FARMER_PERSONAS.cooperative_clerk;
-      expect(clerk.primaryColor).toBe('#0284C7');
+      expect(clerk.primaryColor).toBe(COLORS.sky[600]);
     });
 
     it('ensures all persona quick actions have valid routes and color definitions', () => {

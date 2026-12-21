@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — approved payout batch → provider dispatch orchestration.
+ * CropPalm — approved payout batch → provider dispatch orchestration.
  *
  * The mobile-money-payout edge function dispatches ONE payment per call
  * (idempotent on paymentId). A PayoutBatchRecord aggregates the org's
@@ -52,7 +52,7 @@ export async function dispatchApprovedPayoutBatch(batchId: string): Promise<void
       },
       amount: d.totalAdvanceKes,
       currency: 'KES',
-      remarks: `Kilimo payout ${batch.batchCode}`,
+      remarks: `CropPalm payout ${batch.batchCode}`,
       metadata: { batchId: batch.id, batchCode: batch.batchCode },
     });
 

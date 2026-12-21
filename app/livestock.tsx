@@ -39,7 +39,7 @@ import Animated, {
   FadeInUp as _FadeInUp,
 } from 'react-native-reanimated';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, LivestockAnimal, LivestockSpecies } from '../store/useFarmDataStore';
 import { Gate } from '../lib/access';
 import {
@@ -49,22 +49,22 @@ import {
 
 // ─── Species config ───────────────────────────────────────────────────────────
 const SPECIES: { key: LivestockSpecies; label: string; swahili: string; color: string }[] = [
-  { key: 'cattle', label: 'Cattle', swahili: "Ng'ombe", color: '#2E6F40' },
-  { key: 'goat', label: 'Goat', swahili: 'Mbuzi', color: '#f59e0b' },
-  { key: 'sheep', label: 'Sheep', swahili: 'Kondoo', color: '#8b5cf6' },
-  { key: 'poultry', label: 'Poultry', swahili: 'Kuku', color: '#3b82f6' },
-  { key: 'pig', label: 'Pig', swahili: 'Nguruwe', color: '#ec4899' },
+  { key: 'cattle', label: 'Cattle', swahili: "Ng'ombe", color: COLORS.brandPrimary },
+  { key: 'goat', label: 'Goat', swahili: 'Mbuzi', color: COLORS.amber[500] },
+  { key: 'sheep', label: 'Sheep', swahili: 'Kondoo', color: COLORS.violet[500] },
+  { key: 'poultry', label: 'Poultry', swahili: 'Kuku', color: COLORS.info },
+  { key: 'pig', label: 'Pig', swahili: 'Nguruwe', color: COLORS.rose[400] },
 ];
 
 const HEALTH: { key: LivestockAnimal['healthStatus']; label: string; color: string; icon: any }[] =
   [
-    { key: 'healthy', label: 'Mzima', color: '#2E6F40', icon: CheckCircle2 },
-    { key: 'attention', label: 'Tahadhari', color: '#f59e0b', icon: AlertTriangle },
-    { key: 'sick', label: 'Mgonjwa', color: '#ef4444', icon: HeartPulse },
+    { key: 'healthy', label: 'Mzima', color: COLORS.brandPrimary, icon: CheckCircle2 },
+    { key: 'attention', label: 'Tahadhari', color: COLORS.amber[500], icon: AlertTriangle },
+    { key: 'sick', label: 'Mgonjwa', color: COLORS.red[500], icon: HeartPulse },
   ];
 
 function speciesColor(s: LivestockSpecies) {
-  return SPECIES.find((x) => x.key === s)?.color ?? '#94a3b8';
+  return SPECIES.find((x) => x.key === s)?.color ?? COLORS.slate[400];
 }
 function SpeciesIcon({
   species,
@@ -136,7 +136,7 @@ function AddAnimalModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, justifyContent: 'flex-end' }}
       >
-        <View style={[m.sheet, { backgroundColor: isDark ? '#1a1a2e' : '#fff' }]}>
+        <View style={[m.sheet, { backgroundColor: isDark ? COLORS.slate[900] : COLORS.cardLight }]}>
           {/* Handle */}
           <View style={[m.handle, { backgroundColor: colors.border }]} />
           <View style={m.sheetHeader}>
@@ -164,7 +164,8 @@ function AddAnimalModal({
                     m.speciesPill,
                     {
                       borderColor: species === sp.key ? sp.color : colors.border,
-                      backgroundColor: species === sp.key ? sp.color + '20' : 'transparent',
+                      backgroundColor:
+                        species === sp.key ? withAlpha(sp.color, 0.125) : 'transparent',
                     },
                   ]}
                 >
@@ -244,7 +245,8 @@ function AddAnimalModal({
                       m.healthPill,
                       {
                         borderColor: health === h.key ? h.color : colors.border,
-                        backgroundColor: health === h.key ? h.color + '20' : 'transparent',
+                        backgroundColor:
+                          health === h.key ? withAlpha(h.color, 0.125) : 'transparent',
                         flex: 1,
                       },
                     ]}
@@ -267,7 +269,7 @@ function AddAnimalModal({
               onPress={handleSave}
               style={[m.saveBtn, { backgroundColor: sc.color }]}
             >
-              <Plus size={18} color="#fff" />
+              <Plus size={18} color={COLORS.cardLight} />
               <Text style={m.saveBtnText}>Sajili {sc.swahili}</Text>
             </TouchableOpacity>
             <View style={{ height: 32 }} />
@@ -301,9 +303,9 @@ function AnimalCard({
   const vacColor =
     vacDays !== null
       ? vacDays < 0
-        ? '#ef4444'
+        ? COLORS.red[500]
         : vacDays < 14
-          ? '#f59e0b'
+          ? COLORS.amber[500]
           : colors.primary
       : colors.textMute;
   // Urgency fill: 0 = far away, 1 = overdue
@@ -347,7 +349,11 @@ function AnimalCard({
               <View
                 style={[
                   ac.iconBg,
-                  { backgroundColor: sc + '18', borderColor: sc + '30', borderWidth: 1 },
+                  {
+                    backgroundColor: withAlpha(sc, 0.094),
+                    borderColor: withAlpha(sc, 0.188),
+                    borderWidth: 1,
+                  },
                 ]}
               >
                 <SpeciesIcon species={a.species} size={20} color={sc} />
@@ -370,7 +376,12 @@ function AnimalCard({
                 </View>
                 {/* Species + weight chips */}
                 <View style={{ flexDirection: 'row', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
-                  <View style={[ac.chip, { backgroundColor: sc + '12', borderColor: sc + '30' }]}>
+                  <View
+                    style={[
+                      ac.chip,
+                      { backgroundColor: withAlpha(sc, 0.071), borderColor: withAlpha(sc, 0.188) },
+                    ]}
+                  >
                     <Text style={[ac.chipText, { color: sc }]}>
                       {speciesMeta.swahili.toUpperCase()}
                     </Text>
@@ -380,7 +391,9 @@ function AnimalCard({
                       style={[
                         ac.chip,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.05)
+                            : withAlpha(COLORS.black, 0.04),
                           borderColor: colors.border,
                         },
                       ]}
@@ -397,8 +410,8 @@ function AnimalCard({
                 style={[
                   ac.healthBadge,
                   {
-                    backgroundColor: healthMeta.color + '15',
-                    borderColor: healthMeta.color + '40',
+                    backgroundColor: withAlpha(healthMeta.color, 0.082),
+                    borderColor: withAlpha(healthMeta.color, 0.251),
                   },
                 ]}
               >
@@ -428,7 +441,9 @@ function AnimalCard({
                     style={[
                       ac.expandBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.06)
+                          : withAlpha(COLORS.black, 0.04),
                         borderColor: colors.border,
                       },
                     ]}
@@ -472,7 +487,9 @@ function AnimalCard({
               ac.expandedBox,
               {
                 borderTopColor: colors.border,
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.03)
+                  : withAlpha(COLORS.black, 0.03),
               },
             ]}
           >
@@ -491,9 +508,9 @@ function AnimalCard({
             {a.notes && <Detail label="Maelezo" value={a.notes} />}
             <TouchableOpacity
               onPress={confirmDelete}
-              style={[ac.deleteBtn, { borderColor: '#ef444435' }]}
+              style={[ac.deleteBtn, { borderColor: withAlpha(COLORS.red[500], 0.208) }]}
             >
-              <Trash2 size={12} color="#ef4444" />
+              <Trash2 size={12} color={COLORS.red[500]} />
               <Text style={ac.deleteText}>Futa mnyama huyu</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -580,13 +597,15 @@ export default function LivestockScreen() {
             }}
             style={[s.addBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={20} color="#000" />
+            <Plus size={20} color={COLORS.black} />
           </TouchableOpacity>
         }
       >
         {/* HerdTag LoRaWAN & Solar Water / RFID Gate Live Telemetry Card */}
         <View style={{ paddingHorizontal: 24, marginBottom: 12 }}>
-          <GlassCard style={{ padding: 14, borderColor: colors.primary + '50', borderWidth: 1 }}>
+          <GlassCard
+            style={{ padding: 14, borderColor: withAlpha(colors.primary, 0.314), borderWidth: 1 }}
+          >
             <View
               style={{
                 flexDirection: 'row',
@@ -618,7 +637,9 @@ export default function LivestockScreen() {
                   borderRadius: 10,
                 }}
               >
-                <Text style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 11, color: '#000' }}>
+                <Text
+                  style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 11, color: COLORS.black }}
+                >
                   Sawazisha LoRa
                 </Text>
               </TouchableOpacity>
@@ -647,7 +668,9 @@ export default function LivestockScreen() {
                 <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.text }}>
                   Water Tank: {herdTagStatus.waterLevelPct}%
                 </Text>
-                <Text style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: '#10b981' }}>
+                <Text
+                  style={{ fontSize: 11, fontFamily: 'Inter_700Bold', color: COLORS.teal[500] }}
+                >
                   Gate: {herdTagStatus.gateDestination}
                 </Text>
               </View>
@@ -661,10 +684,10 @@ export default function LivestockScreen() {
             <Animated.View entering={FadeInDown}>
               <GlassCard style={s.summaryCard}>
                 <SummaryPill count={healthy} label="Wazima" color={colors.primary} />
-                <SummaryPill count={attention} label="Tahadhari" color="#f59e0b" />
-                <SummaryPill count={sick} label="Wagonjwa" color="#ef4444" />
+                <SummaryPill count={attention} label="Tahadhari" color={COLORS.amber[500]} />
+                <SummaryPill count={sick} label="Wagonjwa" color={COLORS.red[500]} />
                 {dueSoon.length > 0 && (
-                  <SummaryPill count={dueSoon.length} label="Chanjo Karibuni" color="#3b82f6" />
+                  <SummaryPill count={dueSoon.length} label="Chanjo Karibuni" color={COLORS.info} />
                 )}
               </GlassCard>
             </Animated.View>
@@ -707,7 +730,7 @@ export default function LivestockScreen() {
                         paddingVertical: 10,
                         paddingHorizontal: 8,
                         alignItems: 'center',
-                        borderColor: count > 0 ? sp.color + '40' : colors.border,
+                        borderColor: count > 0 ? withAlpha(sp.color, 0.251) : colors.border,
                         borderWidth: count > 0 ? 1.5 : 1,
                       }}
                     >
@@ -716,7 +739,7 @@ export default function LivestockScreen() {
                           width: 28,
                           height: 28,
                           borderRadius: 8,
-                          backgroundColor: sp.color + '12',
+                          backgroundColor: withAlpha(sp.color, 0.071),
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginBottom: 4,
@@ -755,8 +778,8 @@ export default function LivestockScreen() {
         {/* Vaccine alert */}
         {dueSoon.length > 0 && (
           <View style={{ paddingHorizontal: 24, marginTop: 12 }}>
-            <GlassCard style={[s.alertCard, { borderColor: '#f59e0b50' }]}>
-              <Syringe size={18} color="#f59e0b" />
+            <GlassCard style={[s.alertCard, { borderColor: withAlpha(COLORS.amber[500], 0.314) }]}>
+              <Syringe size={18} color={COLORS.amber[500]} />
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={[s.alertTitle, { color: colors.text }]}>Chanjo Zinakaribia</Text>
                 <Text style={[s.alertBody, { color: colors.textMute }]}>
@@ -809,7 +832,7 @@ function SummaryPill({ count, label, color }: { count: number; label: string; co
 function AccessDenied() {
   return (
     <EmptyState
-      icon={<AlertTriangle size={36} color="#f59e0b" />}
+      icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
       body="Kipengele cha mifugo hakipatikani kwa jukumu lako."
     />
@@ -894,7 +917,7 @@ const ac = StyleSheet.create({
     borderWidth: 1,
     alignSelf: 'flex-start',
   },
-  deleteText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#ef4444' },
+  deleteText: { fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.red[500] },
 });
 
 const m = StyleSheet.create({
@@ -968,7 +991,7 @@ const m = StyleSheet.create({
     borderRadius: 16,
   },
   saveBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.3,

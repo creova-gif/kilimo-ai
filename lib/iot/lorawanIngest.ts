@@ -1,5 +1,5 @@
 /**
- * Kilimo AI - LoRaWAN Webhook Ingest, Rollup & Agronomic Anomaly Engine
+ * CropPalm - LoRaWAN Webhook Ingest, Rollup & Agronomic Anomaly Engine
  *
  * Implements the Commercial Farm Fleet & IoT Sensor Mesh telemetry architecture
  * as defined in docs/transformation/06_CEO_PLAN_EXPANSION.md.
@@ -9,6 +9,8 @@
  * Computes 15-minute time-bucket downsampling rollups and generates bilingual
  * Swahili/English agronomic alerts (wilting point, salinity, low battery, heat stress).
  */
+
+import { base64ToBytes, bytesToBase64, bytesToHex, hexToBytes } from '../utils/bytes';
 
 // ============================================================================
 // Core Telemetry Types & Interfaces
@@ -103,17 +105,7 @@ export const ROLLUP_15_MIN_MS = 15 * 60 * 1000;
  * Convert base64 string to hex string.
  */
 export function base64ToHex(b64: string): string {
-  const cleanB64 = b64.trim();
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(cleanB64, 'base64').toString('hex');
-  }
-  const binary = atob(cleanB64);
-  let hex = '';
-  for (let i = 0; i < binary.length; i++) {
-    const byte = binary.charCodeAt(i).toString(16).padStart(2, '0');
-    hex += byte;
-  }
-  return hex;
+  return bytesToHex(base64ToBytes(b64.trim()));
 }
 
 /**
@@ -121,14 +113,7 @@ export function base64ToHex(b64: string): string {
  */
 export function hexToBase64(hex: string): string {
   const cleanHex = hex.replace(/^0x/i, '').replace(/[\s-]/g, '');
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(cleanHex, 'hex').toString('base64');
-  }
-  let binary = '';
-  for (let i = 0; i < cleanHex.length; i += 2) {
-    binary += String.fromCharCode(parseInt(cleanHex.substring(i, i + 2), 16));
-  }
-  return btoa(binary);
+  return bytesToBase64(hexToBytes(cleanHex));
 }
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Copernicus EUDR Deforestation Radar Test Suite
+ * CropPalm — Enterprise Copernicus EUDR Deforestation Radar Test Suite
  *
  * Verifies:
  *   1. CopernicusEudrAuditModal component rendering with lot polygon & centroid details.

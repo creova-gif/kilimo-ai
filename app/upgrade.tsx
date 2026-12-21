@@ -30,7 +30,7 @@ import {
   Smartphone,
   ShieldCheck,
 } from 'lucide-react-native';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { defaultMobileMoneyGateway } from '../lib/payments/mobileMoneyGateway';
@@ -41,8 +41,8 @@ const TIERS = [
     label: 'Free',
     labelSw: 'Bure',
     price: 'TZS 0 / mwezi',
-    color: '#64748b',
-    icon: <Star size={22} color="#64748b" />,
+    color: COLORS.slate[500],
+    icon: <Star size={22} color={COLORS.slate[500]} />,
     features: [
       '3 AI diagnoses / month',
       '5 AI chats / day',
@@ -64,8 +64,8 @@ const TIERS = [
     label: 'Premium',
     labelSw: 'Premium',
     price: 'TZS 15,000 / mwezi',
-    color: '#2E6F40',
-    icon: <Zap size={22} color="#2E6F40" />,
+    color: COLORS.brandPrimary,
+    icon: <Zap size={22} color={COLORS.brandPrimary} />,
     badge: 'BORA ZAIDI',
     features: [
       'Unlimited AI diagnoses',
@@ -94,13 +94,13 @@ const TIERS = [
     label: 'Cooperative',
     labelSw: 'Ushirika',
     price: 'TZS 50,000 / mwezi',
-    color: '#8b5cf6',
-    icon: <Building2 size={22} color="#8b5cf6" />,
+    color: COLORS.violet[500],
+    icon: <Building2 size={22} color={COLORS.violet[500]} />,
     features: [
       'All Premium features',
       'Wallet admin & payouts',
       'Group member management',
-      'Agro ID verification',
+      'PlotBadge verification',
       'Collective market selling',
       'Priority support',
     ],
@@ -108,7 +108,7 @@ const TIERS = [
       'Vipengele vyote vya Premium',
       'Msimamizi wa mkoba na malipo',
       'Usimamizi wa wanachama wa kikundi',
-      'Uthibitishaji wa Agro ID',
+      'Uthibitishaji wa PlotBadge',
       'Uuzaji wa pamoja wa soko',
       'Msaada wa kipaumbele',
     ],
@@ -204,8 +204,8 @@ export default function UpgradeScreen() {
       Alert.alert(
         isSw ? 'Malipo Hayajawashwa' : 'Mobile Checkout Not Yet Available',
         isSw
-          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya Kilimo AI.'
-          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the Kilimo AI team.'
+          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya CropPalm.'
+          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the CropPalm team.'
       );
       return;
     }
@@ -219,12 +219,12 @@ export default function UpgradeScreen() {
       coopId: 'KILIMO-SUBS-TZ',
       recipient: {
         phoneNumber: normalized,
-        name: agroId?.name || 'Kilimo Farmer',
+        name: agroId?.name || 'CropPalm Farmer',
         memberNumber: agroId?.id || 'AGRO-TZ-001',
       },
       amount,
       currency: 'TZS',
-      remarks: `Kilimo AI ${selected} Subscription`,
+      remarks: `CropPalm ${selected} Subscription`,
     });
 
     if (!queued.success || !queued.record) {
@@ -250,7 +250,7 @@ export default function UpgradeScreen() {
     addLedgerEntry({
       date: new Date().toISOString(),
       category: 'other',
-      description: `Kilimo AI ${selected} Subscription (${txRef})`,
+      description: `CropPalm ${selected} Subscription (${txRef})`,
       amountTZS: -amount,
     });
 
@@ -271,7 +271,7 @@ export default function UpgradeScreen() {
       <StatusBar barStyle="light-content" />
 
       <LinearGradient
-        colors={['rgba(139,92,246,0.18)', 'transparent']}
+        colors={[withAlpha(COLORS.violet[500], 0.18), 'transparent']}
         style={StyleSheet.absoluteFill}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.6 }}
@@ -300,8 +300,8 @@ export default function UpgradeScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
           <Text style={[s.subtitle, { color: colors.textMute }]}>
             {isSw
-              ? 'Fungua vipengele zaidi vya KILIMO AI kwa kiwango kinachokufaa.'
-              : 'Unlock more of KILIMO AI with the plan that fits your farm.'}
+              ? 'Fungua vipengele zaidi vya CropPalm kwa kiwango kinachokufaa.'
+              : 'Unlock more of CropPalm with the plan that fits your farm.'}
           </Text>
 
           {TIERS.map((tier) => {
@@ -322,7 +322,7 @@ export default function UpgradeScreen() {
                   s.tierCard,
                   {
                     borderColor: isSelected ? tier.color : colors.border,
-                    backgroundColor: isSelected ? tier.color + '10' : colors.card,
+                    backgroundColor: isSelected ? withAlpha(tier.color, 0.063) : colors.card,
                   },
                 ]}
               >
@@ -333,7 +333,7 @@ export default function UpgradeScreen() {
                 />
 
                 <View style={s.tierHeader}>
-                  <View style={[s.tierIcon, { backgroundColor: tier.color + '18' }]}>
+                  <View style={[s.tierIcon, { backgroundColor: withAlpha(tier.color, 0.094) }]}>
                     {tier.icon}
                   </View>
                   <View style={{ flex: 1 }}>
@@ -342,14 +342,24 @@ export default function UpgradeScreen() {
                         {isSw ? tier.labelSw : tier.label}
                       </Text>
                       {isCurrent && (
-                        <View style={[s.currentBadge, { backgroundColor: tier.color + '20' }]}>
+                        <View
+                          style={[
+                            s.currentBadge,
+                            { backgroundColor: withAlpha(tier.color, 0.125) },
+                          ]}
+                        >
                           <Text style={[s.currentBadgeText, { color: tier.color }]}>
                             {isSw ? 'SASA' : 'CURRENT'}
                           </Text>
                         </View>
                       )}
                       {(tier as any).badge && !isCurrent && (
-                        <View style={[s.currentBadge, { backgroundColor: tier.color + '20' }]}>
+                        <View
+                          style={[
+                            s.currentBadge,
+                            { backgroundColor: withAlpha(tier.color, 0.125) },
+                          ]}
+                        >
                           <Text style={[s.currentBadgeText, { color: tier.color }]}>
                             {(tier as any).badge}
                           </Text>
@@ -360,7 +370,7 @@ export default function UpgradeScreen() {
                   </View>
                   {isSelected && (
                     <View style={[s.checkCircle, { backgroundColor: tier.color }]}>
-                      <Check size={14} color="#fff" />
+                      <Check size={14} color={COLORS.cardLight} />
                     </View>
                   )}
                 </View>
@@ -411,7 +421,7 @@ export default function UpgradeScreen() {
                   color:
                     selected === currentTier || requiresUnavailablePayment
                       ? colors.textMute
-                      : '#fff',
+                      : COLORS.cardLight,
                 },
               ]}
             >
@@ -447,7 +457,7 @@ export default function UpgradeScreen() {
               style={[s.modalSheet, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <View style={s.modalHeader}>
-                <Smartphone size={22} color="#2E6F40" />
+                <Smartphone size={22} color={COLORS.brandPrimary} />
                 <Text style={[s.modalTitle, { color: colors.text }]}>
                   {isSw ? 'Malipo ya M-Pesa / PawaPay STK' : 'M-Pesa / PawaPay STK Checkout'}
                 </Text>
@@ -480,7 +490,7 @@ export default function UpgradeScreen() {
 
               {stkReceipt ? (
                 <View style={s.receiptBox}>
-                  <ShieldCheck size={20} color="#10b981" />
+                  <ShieldCheck size={20} color={COLORS.teal[500]} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.receiptTitle}>
                       {isSw ? 'Malipo Yamethibitishwa!' : 'Payment Confirmed!'}
@@ -505,7 +515,10 @@ export default function UpgradeScreen() {
                   <TouchableOpacity
                     style={[
                       s.modalConfirmBtn,
-                      { backgroundColor: TIERS.find((t) => t.id === selected)?.color ?? '#2E6F40' },
+                      {
+                        backgroundColor:
+                          TIERS.find((t) => t.id === selected)?.color ?? COLORS.brandPrimary,
+                      },
                     ]}
                     onPress={handleConfirmStkPayment}
                   >
@@ -598,7 +611,7 @@ const s = StyleSheet.create({
   ctaText: { fontSize: 16, fontFamily: 'Inter_800ExtraBold' },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    backgroundColor: withAlpha(COLORS.black, 0.65),
     justifyContent: 'flex-end',
   },
   modalSheet: {
@@ -630,10 +643,10 @@ const s = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(16,185,129,0.12)',
+    backgroundColor: withAlpha(COLORS.teal[500], 0.12),
     marginBottom: 14,
   },
-  receiptTitle: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#10b981' },
+  receiptTitle: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.teal[500] },
   receiptRef: { fontSize: 12, fontFamily: 'Inter_500Medium' },
   modalActions: { flexDirection: 'row', gap: 10 },
   modalCancelBtn: {
@@ -650,5 +663,5 @@ const s = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'center',
   },
-  modalConfirmText: { fontSize: 14, fontFamily: 'Inter_800ExtraBold', color: '#fff' },
+  modalConfirmText: { fontSize: 14, fontFamily: 'Inter_800ExtraBold', color: COLORS.cardLight },
 });

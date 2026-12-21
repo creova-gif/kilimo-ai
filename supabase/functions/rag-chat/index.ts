@@ -1,4 +1,4 @@
-// KILIMO AI — RAG chat.
+// CropPalm — RAG chat.
 //
 // The caller is taken from their JWT only. A `userId` field in the body is
 // ignored, including when it is the only identity the client sends. The
@@ -110,10 +110,16 @@ serve(async (req) => {
         input: query,
       });
       const queryEmbedding = embeddingResponse.data[0].embedding;
+      const farmerRegion = typeof userContext?.region === 'string' ? userContext.region : null;
+      const farmerCrop = Array.isArray(userContext?.primary_crops) && userContext.primary_crops.length
+        ? String(userContext.primary_crops[0])
+        : null;
       const { data } = await supabase.rpc('match_knowledge', {
         query_embedding: queryEmbedding,
         match_threshold: 0.7,
         match_count: 3,
+        match_region: farmerRegion,
+        match_crop: farmerCrop,
       });
       ragKnowledge = data ?? [];
     } catch (e) {
@@ -132,7 +138,7 @@ serve(async (req) => {
           .join(',');
         const { data } = await supabase
           .from('knowledge_base')
-          .select('title, content, category')
+          .select('title, content, category, region, crop, validation_status')
           .or(orFilter)
           .limit(3);
         ragKnowledge = data ?? [];
@@ -140,17 +146,25 @@ serve(async (req) => {
     }
 
     const knowledgeContext =
-      ragKnowledge.map((k: any) => k.content).join('\n\n') || 'No specific local knowledge found.';
+      ragKnowledge
+        .map((k: any) => {
+          const tag = k.validation_status === 'validated' ? 'VALIDATED'
+            : k.validation_status === 'expert_reviewed' ? 'EXPERT-REVIEWED'
+            : 'UNVERIFIED';
+          const scope = [k.region, k.crop].filter(Boolean).join(' · ');
+          return `[${tag}${scope ? ` · ${scope}` : ''}] ${k.content}`;
+        })
+        .join('\n\n') || 'No specific local knowledge found.';
 
     const systemPrompt = `
-      You are Sankofa AI, a professional agronomist for East African farmers.
+      You are AgroNudge, a professional agronomist for East African farmers.
       You MUST base your advice on the provided Local Knowledge. Do not hallucinate treatments.
 
       User Profile:
       - Location: ${userContext?.region || 'Unknown'}
       - Active Crops: ${userContext?.primary_crops?.join(', ') || 'None'}
 
-      Local Verified Knowledge:
+      Local Knowledge (tagged by validation status — treat UNVERIFIED as indicative, not confirmed):
       ${knowledgeContext}
 
       Respond in Swahili or English based on the user's language. Keep it concise, professional, and actionable.
@@ -169,7 +183,13 @@ serve(async (req) => {
       response: completion.choices[0].message.content,
       // Real provenance: exactly what was retrieved and fed to the model —
       // never model-self-reported citations, which could be fabricated.
-      sources: ragKnowledge.map((k: any) => ({ title: k.title, category: k.category })),
+      sources: ragKnowledge.map((k: any) => ({
+        title: k.title,
+        category: k.category,
+        region: k.region ?? null,
+        crop: k.crop ?? null,
+        validationStatus: k.validation_status ?? 'unverified',
+      })),
       hasKnowledge: ragKnowledge.length > 0,
       requiresProfessionalConfirmation: CHEMICAL_TERMS.test(query),
     });

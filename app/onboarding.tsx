@@ -58,7 +58,7 @@ import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/ac
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
 import { invokeAuthedFunction } from '../lib/supabase';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -127,38 +127,50 @@ const CROPS = [
 ];
 
 const ROLE_META: Record<CanonicalRole, { icon: React.ReactNode; color: string }> = {
-  smallholder: { icon: <Leaf size={22} color="#2E6F40" />, color: '#2E6F40' },
-  farmer: { icon: <Sprout size={22} color="#2E6F40" />, color: '#2E6F40' },
-  commercial_farmer: { icon: <Tractor size={22} color="#3b82f6" />, color: '#3b82f6' },
-  farm_manager: { icon: <UserCog size={22} color="#8b5cf6" />, color: '#8b5cf6' },
-  commercial_admin: { icon: <Building2 size={22} color="#f59e0b" />, color: '#f59e0b' },
-  agribusiness: { icon: <ShoppingBag size={22} color="#ec4899" />, color: '#ec4899' },
-  coop_leader: { icon: <Users size={22} color="#06b6d4" />, color: '#06b6d4' },
-  extension_officer: { icon: <GraduationCap size={22} color="#a78bfa" />, color: '#a78bfa' },
+  smallholder: { icon: <Leaf size={22} color={COLORS.brandPrimary} />, color: COLORS.brandPrimary },
+  farmer: { icon: <Sprout size={22} color={COLORS.brandPrimary} />, color: COLORS.brandPrimary },
+  commercial_farmer: { icon: <Tractor size={22} color={COLORS.info} />, color: COLORS.info },
+  farm_manager: {
+    icon: <UserCog size={22} color={COLORS.violet[500]} />,
+    color: COLORS.violet[500],
+  },
+  commercial_admin: {
+    icon: <Building2 size={22} color={COLORS.amber[500]} />,
+    color: COLORS.amber[500],
+  },
+  agribusiness: {
+    icon: <ShoppingBag size={22} color={COLORS.rose[400]} />,
+    color: COLORS.rose[400],
+  },
+  coop_leader: { icon: <Users size={22} color={COLORS.cyan[500]} />, color: COLORS.cyan[500] },
+  extension_officer: {
+    icon: <GraduationCap size={22} color={COLORS.violet[400]} />,
+    color: COLORS.violet[400],
+  },
 };
 
 const _FEATURES = [
   {
-    icon: <Sparkles size={20} color="#2E6F40" />,
-    bg: 'rgba(46, 111, 64, 0.12)',
-    label: 'Sankofa AI',
+    icon: <Sparkles size={20} color={COLORS.brandPrimary} />,
+    bg: withAlpha(COLORS.brandPrimary, 0.12),
+    label: 'AgroNudge',
     sub: 'Ushauri wa AI',
   },
   {
-    icon: <Leaf size={20} color="#2E6F40" />,
-    bg: 'rgba(46, 111, 64, 0.12)',
+    icon: <Leaf size={20} color={COLORS.brandPrimary} />,
+    bg: withAlpha(COLORS.brandPrimary, 0.12),
     label: 'Crop Scan',
     sub: 'Tambua magonjwa',
   },
   {
-    icon: <TrendingUp size={20} color="#3b82f6" />,
-    bg: 'rgba(59,130,246,0.12)',
+    icon: <TrendingUp size={20} color={COLORS.info} />,
+    bg: withAlpha(COLORS.info, 0.12),
     label: 'Soko',
     sub: 'Bei za sasa',
   },
   {
-    icon: <ShieldCheck size={20} color="#f59e0b" />,
-    bg: 'rgba(245,158,11,0.12)',
+    icon: <ShieldCheck size={20} color={COLORS.amber[500]} />,
+    bg: withAlpha(COLORS.amber[500], 0.12),
     label: 'Bima',
     sub: 'Ulinzi wa mazao',
   },
@@ -167,7 +179,7 @@ const _FEATURES = [
 const COPY = {
   sw: {
     lang: {
-      headline: 'KILIMO AI',
+      headline: 'CropPalm',
       tagline: 'Kilimo bora · Maisha bora',
       pick: 'Chagua lugha yako',
       sw: 'Kiswahili',
@@ -196,7 +208,7 @@ const COPY = {
     },
     done: {
       title: 'Karibu! 🌿',
-      subtitle: 'Agro ID yako imeundwa. Uko tayari kuanza safari ya kilimo bora.',
+      subtitle: 'PlotBadge yako imeundwa. Uko tayari kuanza safari ya kilimo bora.',
       cta: 'Ingia kwenye Dashibodi',
     },
     back: 'Rudi',
@@ -204,7 +216,7 @@ const COPY = {
   },
   en: {
     lang: {
-      headline: 'KILIMO AI',
+      headline: 'CropPalm',
       tagline: 'Better farming · Better life',
       pick: 'Choose your language',
       sw: 'Kiswahili',
@@ -236,7 +248,7 @@ const COPY = {
     },
     done: {
       title: 'All set! 🌿',
-      subtitle: 'Your Agro ID is ready. Welcome to better farming.',
+      subtitle: 'Your PlotBadge is ready. Welcome to better farming.',
       cta: 'Enter Dashboard',
     },
     back: 'Back',
@@ -412,7 +424,7 @@ export default function OnboardingWizard() {
     const docTag: DocTag =
       idType === 'nida' ? 'NIDA' : idType === 'tin' ? 'TIN' : idType === 'license' ? 'LIC' : 'REG';
 
-    // Mint the authoritative, server-side Agro-ID so the public QR is verifiable
+    // Mint the authoritative, server-side PlotBadge so the public QR is verifiable
     // immediately after onboarding. Idempotent; falls back to a local CSPRNG id
     // (serverMinted:false → provisional/pending) when offline.
     let newId = userId || 'mock-user-id';
@@ -509,8 +521,16 @@ export default function OnboardingWizard() {
       <LinearGradient
         colors={
           isDark
-            ? ['rgba(0,0,0,0.55)', 'rgba(0,0,0,0.4)', 'rgba(0,0,0,0.85)']
-            : ['rgba(255,255,255,0.55)', 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0.85)']
+            ? [
+                withAlpha(COLORS.black, 0.55),
+                withAlpha(COLORS.black, 0.4),
+                withAlpha(COLORS.black, 0.85),
+              ]
+            : [
+                withAlpha(COLORS.cardLight, 0.55),
+                withAlpha(COLORS.cardLight, 0.4),
+                withAlpha(COLORS.cardLight, 0.85),
+              ]
         }
         style={StyleSheet.absoluteFillObject}
       />
@@ -535,9 +555,16 @@ export default function OnboardingWizard() {
                   key={i}
                   style={[
                     s.progressPill,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.15)
+                        : withAlpha(COLORS.black, 0.1),
+                    },
                     i === step && [s.progressActive, { backgroundColor: colors.primary }],
-                    i < step && [s.progressDone, { backgroundColor: colors.primary + '80' }],
+                    i < step && [
+                      s.progressDone,
+                      { backgroundColor: withAlpha(colors.primary, 0.502) },
+                    ],
                   ]}
                 />
               ))}
@@ -645,7 +672,7 @@ export default function OnboardingWizard() {
               accessibilityState={{ disabled: !canContinue || loading || finishing }}
             >
               <LinearGradient
-                colors={['#0a3d18', '#163f20']}
+                colors={[COLORS.brandShadow, COLORS.green[800]]}
                 style={s.ctaGrad}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -654,7 +681,7 @@ export default function OnboardingWizard() {
                   {loading ? 'Subiri...' : step === 6 ? t.done.cta : t.next}
                 </Text>
                 <View style={s.ctaArrow}>
-                  <ChevronRight size={18} color="#0a3d18" strokeWidth={2.5} />
+                  <ChevronRight size={18} color={COLORS.brandShadow} strokeWidth={2.5} />
                 </View>
               </LinearGradient>
             </TouchableOpacity>
@@ -689,7 +716,7 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
       <Image source={WELCOME_BG} style={BG_IMAGE_STYLE} resizeMode="cover" />
       {/* Dark overlay to make text highly readable */}
       <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.3)', 'rgba(0,0,0,0.85)']}
+        colors={['transparent', withAlpha(COLORS.black, 0.3), withAlpha(COLORS.black, 0.85)]}
         style={StyleSheet.absoluteFillObject}
       />
 
@@ -740,7 +767,7 @@ function WelcomeStep({ lang, setLang, onNext }: any) {
           <View style={s.welcomeCtaInner}>
             <Text style={s.welcomeCtaText}>{btnText}</Text>
             <View style={s.welcomeCtaChip}>
-              <ChevronRight size={20} color="#0a3d18" strokeWidth={2.5} />
+              <ChevronRight size={20} color={COLORS.brandShadow} strokeWidth={2.5} />
             </View>
           </View>
         </TouchableOpacity>
@@ -779,7 +806,9 @@ function AuthStep({
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -917,7 +946,9 @@ function OtpStep({ otp, setOtp, lang, contact, onResend }: any) {
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -992,7 +1023,9 @@ function RoleStep({ t, role, setRole }: any) {
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -1041,7 +1074,7 @@ function RoleStep({ t, role, setRole }: any) {
                     active && { backgroundColor: meta.color, borderColor: meta.color },
                   ]}
                 >
-                  {active && <Check size={12} color="#000" strokeWidth={3} />}
+                  {active && <Check size={12} color={COLORS.black} strokeWidth={3} />}
                 </View>
               </View>
             </TouchableOpacity>
@@ -1083,7 +1116,9 @@ function ProfileStep({
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -1233,8 +1268,8 @@ function ProfileStep({
         <Switch
           value={hasLivestock}
           onValueChange={setHasLivestock}
-          trackColor={{ false: isDark ? '#1C241E' : '#E6DFD5', true: colors.primary }}
-          thumbColor="#fff"
+          trackColor={{ false: isDark ? COLORS.ink[600] : COLORS.cream[200], true: colors.primary }}
+          thumbColor={COLORS.cardLight}
           accessibilityRole="switch"
           accessibilityLabel={t.livestock}
           accessibilityState={{ checked: hasLivestock }}
@@ -1245,8 +1280,8 @@ function ProfileStep({
         <Switch
           value={hasIrrigation}
           onValueChange={setHasIrrigation}
-          trackColor={{ false: isDark ? '#1C241E' : '#E6DFD5', true: colors.primary }}
-          thumbColor="#fff"
+          trackColor={{ false: isDark ? COLORS.ink[600] : COLORS.cream[200], true: colors.primary }}
+          thumbColor={COLORS.cardLight}
           accessibilityRole="switch"
           accessibilityLabel={t.irrigation}
           accessibilityState={{ checked: hasIrrigation }}
@@ -1272,7 +1307,9 @@ function DoneStep({ t, name, role, lang }: any) {
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -1281,7 +1318,11 @@ function DoneStep({ t, name, role, lang }: any) {
 
       {/* ID card preview */}
       <LinearGradient
-        colors={isDark ? [colors.primary + '1F', colors.primary + '08'] : ['#F0FAF2', '#FFFFFF']}
+        colors={
+          isDark
+            ? [withAlpha(colors.primary, 0.122), withAlpha(colors.primary, 0.031)]
+            : [COLORS.slate[100], COLORS.cardLight]
+        }
         style={[s.idCard, { borderColor: colors.border }]}
       >
         <View style={s.idRow}>
@@ -1301,7 +1342,7 @@ function DoneStep({ t, name, role, lang }: any) {
         </View>
         <View style={[s.idDivider, { backgroundColor: colors.border }]} />
         <Text style={[s.idFooter, { color: colors.textMute }]}>
-          {lang === 'sw' ? '🌿 Agro ID yako imesajiliwa' : '🌿 Your Agro ID is registered'}
+          {lang === 'sw' ? '🌿 PlotBadge yako imesajiliwa' : '🌿 Your PlotBadge is registered'}
         </Text>
       </LinearGradient>
     </BlurView>
@@ -1326,7 +1367,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       left: 0,
       right: 0,
       height: 1,
-      backgroundColor: isDark ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)',
+      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.025) : withAlpha(COLORS.black, 0.04),
     },
     gridLine2: {
       position: 'absolute',
@@ -1334,7 +1375,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       left: 0,
       right: 0,
       height: 1,
-      backgroundColor: isDark ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)',
+      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.025) : withAlpha(COLORS.black, 0.04),
     },
 
     // Top nav
@@ -1358,10 +1399,10 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       width: 20,
       height: 4,
       borderRadius: 2,
-      backgroundColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
+      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.15) : withAlpha(COLORS.black, 0.1),
     },
-    progressActive: { backgroundColor: '#2E6F40', width: 32 },
-    progressDone: { backgroundColor: 'rgba(46, 111, 64, 0.5)' },
+    progressActive: { backgroundColor: COLORS.brandPrimary, width: 32 },
+    progressDone: { backgroundColor: withAlpha(COLORS.brandPrimary, 0.5) },
     stepNum: {
       color: colors.textMute,
       fontSize: 12,
@@ -1416,9 +1457,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       borderWidth: 1,
       borderColor: colors.border,
     },
-    pillActive: { borderColor: '#2E6F40', backgroundColor: 'rgba(46, 111, 64, 0.15)' },
+    pillActive: {
+      borderColor: COLORS.brandPrimary,
+      backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
+    },
     pillText: { color: colors.textMute, fontSize: 13, fontFamily: 'Inter_600SemiBold' },
-    pillTextActive: { color: '#2E6F40' },
+    pillTextActive: { color: COLORS.brandPrimary },
     cropGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     cropPill: {
       paddingHorizontal: 16,
@@ -1465,7 +1509,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       paddingRight: 10,
     },
     ctaText: {
-      color: '#FCFBF7',
+      color: COLORS.cream[50],
       fontSize: 18,
       fontFamily: 'InstrumentSerif_400Regular',
       letterSpacing: 0.3,
@@ -1475,7 +1519,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       width: 52,
       height: 52,
       borderRadius: 26,
-      backgroundColor: '#2E6F40',
+      backgroundColor: COLORS.brandPrimary,
       justifyContent: 'center',
       alignItems: 'center',
       flexShrink: 0,
@@ -1510,7 +1554,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       height: 96,
       borderRadius: 30,
       borderWidth: 1.5,
-      borderColor: 'rgba(46, 111, 64, 0.3)',
+      borderColor: withAlpha(COLORS.brandPrimary, 0.3),
       top: 0,
       left: 0,
     },
@@ -1523,7 +1567,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       textAlign: 'center',
     },
     taglineRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-    taglineDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#2E6F40' },
+    taglineDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: COLORS.brandPrimary },
     langTagline: {
       color: colors.textMute,
       fontSize: 13,
@@ -1533,7 +1577,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
     langDivider: {
       width: 40,
       height: 1.5,
-      backgroundColor: 'rgba(46, 111, 64, 0.3)',
+      backgroundColor: withAlpha(COLORS.brandPrimary, 0.3),
       marginVertical: 28,
     },
     langPick: {
@@ -1567,7 +1611,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       width: 22,
       height: 22,
       borderRadius: 11,
-      backgroundColor: '#2E6F40',
+      backgroundColor: COLORS.brandPrimary,
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -1586,7 +1630,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       paddingVertical: 17,
     },
     langCtaText: {
-      color: '#022c22',
+      color: COLORS.green[800],
       fontSize: 16,
       fontFamily: 'InstrumentSerif_400Regular',
       letterSpacing: 0.2,
@@ -1607,7 +1651,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       overflow: 'hidden',
       marginBottom: 22,
       borderWidth: 1,
-      borderColor: 'rgba(46, 111, 64, 0.25)',
+      borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     },
     welcomeLogoBg: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     welcomeLogoImg: { width: 60, height: 60 },
@@ -1618,18 +1662,22 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       padding: 16,
       gap: 8,
       borderWidth: 1,
-      borderColor: 'rgba(255,255,255,0.07)',
+      borderColor: withAlpha(COLORS.cardLight, 0.07),
     },
     featureIcon: {
       width: 38,
       height: 38,
       borderRadius: 10,
-      backgroundColor: 'rgba(255,255,255,0.06)',
+      backgroundColor: withAlpha(COLORS.cardLight, 0.06),
       justifyContent: 'center',
       alignItems: 'center',
     },
-    featureLabel: { color: '#fff', fontSize: 13, fontFamily: 'Inter_800ExtraBold' },
-    featureSub: { color: 'rgba(255,255,255,0.5)', fontSize: 11, fontFamily: 'Inter_400Regular' },
+    featureLabel: { color: COLORS.cardLight, fontSize: 13, fontFamily: 'Inter_800ExtraBold' },
+    featureSub: {
+      color: withAlpha(COLORS.cardLight, 0.5),
+      fontSize: 11,
+      fontFamily: 'Inter_400Regular',
+    },
 
     // ── Role step ─────────────────────────────────────────────
     roleCard: {
@@ -1639,8 +1687,8 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       padding: 14,
       borderRadius: 14,
       borderWidth: 1.5,
-      borderColor: 'rgba(255,255,255,0.08)',
-      backgroundColor: 'rgba(255,255,255,0.03)',
+      borderColor: withAlpha(COLORS.cardLight, 0.08),
+      backgroundColor: withAlpha(COLORS.cardLight, 0.03),
     },
     roleIconWrap: {
       width: 44,
@@ -1649,14 +1697,23 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       justifyContent: 'center',
       alignItems: 'center',
     },
-    roleName: { color: '#fff', fontSize: 13, fontFamily: 'Inter_800ExtraBold', marginBottom: 2 },
-    roleDesc: { color: 'rgba(255,255,255,0.45)', fontSize: 11, fontFamily: 'Inter_400Regular' },
+    roleName: {
+      color: COLORS.cardLight,
+      fontSize: 13,
+      fontFamily: 'Inter_800ExtraBold',
+      marginBottom: 2,
+    },
+    roleDesc: {
+      color: withAlpha(COLORS.cardLight, 0.45),
+      fontSize: 11,
+      fontFamily: 'Inter_400Regular',
+    },
     roleRadio: {
       width: 22,
       height: 22,
       borderRadius: 11,
       borderWidth: 1.5,
-      borderColor: 'rgba(255,255,255,0.2)',
+      borderColor: withAlpha(COLORS.cardLight, 0.2),
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -1667,14 +1724,14 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       height: 100,
       borderRadius: 50,
       padding: 3,
-      backgroundColor: 'rgba(46, 111, 64, 0.15)',
+      backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     },
     doneRingInner: { flex: 1, borderRadius: 47, justifyContent: 'center', alignItems: 'center' },
     idCard: {
       alignSelf: 'stretch',
       borderRadius: 20,
       borderWidth: 1,
-      borderColor: 'rgba(46, 111, 64, 0.2)',
+      borderColor: withAlpha(COLORS.brandPrimary, 0.2),
       padding: 18,
       marginTop: 28,
     },
@@ -1686,33 +1743,37 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       justifyContent: 'center',
       alignItems: 'center',
     },
-    idName: { color: '#fff', fontSize: 16, fontFamily: 'Inter_800ExtraBold' },
+    idName: { color: COLORS.cardLight, fontSize: 16, fontFamily: 'Inter_800ExtraBold' },
     idRole: {
-      color: 'rgba(255,255,255,0.55)',
+      color: withAlpha(COLORS.cardLight, 0.55),
       fontSize: 12,
       fontFamily: 'Inter_600SemiBold',
       marginTop: 2,
     },
     idBadge: {
-      backgroundColor: 'rgba(46, 111, 64, 0.15)',
+      backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
       paddingHorizontal: 10,
       paddingVertical: 4,
       borderRadius: 8,
       borderWidth: 1,
-      borderColor: 'rgba(46, 111, 64, 0.3)',
+      borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     },
     idBadgeText: {
-      color: '#2E6F40',
+      color: COLORS.brandPrimary,
       fontSize: 10,
       fontFamily: 'Inter_800ExtraBold',
       letterSpacing: 1,
     },
     idDivider: {
       height: StyleSheet.hairlineWidth,
-      backgroundColor: 'rgba(255,255,255,0.08)',
+      backgroundColor: withAlpha(COLORS.cardLight, 0.08),
       marginVertical: 14,
     },
-    idFooter: { color: 'rgba(255,255,255,0.5)', fontSize: 12, fontFamily: 'Inter_600SemiBold' },
+    idFooter: {
+      color: withAlpha(COLORS.cardLight, 0.5),
+      fontSize: 12,
+      fontFamily: 'Inter_600SemiBold',
+    },
     methodToggle: {
       alignSelf: 'stretch',
       alignItems: 'center',
@@ -1734,12 +1795,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       gap: 6,
     },
     warnTitle: {
-      color: '#fff',
+      color: COLORS.cardLight,
       fontSize: 14,
       fontFamily: 'Inter_800ExtraBold',
     },
     warnBody: {
-      color: 'rgba(255, 255, 255, 0.8)',
+      color: withAlpha(COLORS.cardLight, 0.8),
       fontSize: 12,
       fontFamily: 'Inter_500Medium',
       lineHeight: 18,
@@ -1750,13 +1811,13 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       justifyContent: 'center',
       paddingVertical: 14,
       borderRadius: 14,
-      backgroundColor: 'rgba(255, 255, 255, 0.08)',
+      backgroundColor: withAlpha(COLORS.cardLight, 0.08),
       borderWidth: 1,
-      borderColor: 'rgba(255, 255, 255, 0.15)',
+      borderColor: withAlpha(COLORS.cardLight, 0.15),
       marginTop: 12,
     },
     demoBypassText: {
-      color: '#fff',
+      color: COLORS.cardLight,
       fontSize: 14,
       fontFamily: 'Inter_700Bold',
     },
@@ -1778,14 +1839,14 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       gap: 20,
     },
     welcomeHeroTitle: {
-      color: '#FCFBF7',
+      color: COLORS.cream[50],
       fontSize: 42,
       fontFamily: 'InstrumentSerif_400Regular',
       lineHeight: 48,
       letterSpacing: -1,
     },
     welcomeHeroSubtitle: {
-      color: 'rgba(252, 251, 247, 0.75)',
+      color: withAlpha(COLORS.cream[50], 0.75),
       fontSize: 16,
       fontFamily: 'Inter_500Medium',
       lineHeight: 24,
@@ -1796,9 +1857,9 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       height: 72,
       justifyContent: 'center',
       width: '100%',
-      backgroundColor: 'rgba(10, 61, 24, 0.62)',
+      backgroundColor: withAlpha(COLORS.brandShadow, 0.62),
       borderWidth: 1.5,
-      borderColor: 'rgba(46, 111, 64, 0.32)',
+      borderColor: withAlpha(COLORS.brandPrimary, 0.32),
     },
     welcomeCtaInner: {
       flexDirection: 'row',
@@ -1808,7 +1869,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       paddingRight: 10,
     },
     welcomeCtaText: {
-      color: '#FCFBF7',
+      color: COLORS.cream[50],
       fontSize: 22,
       fontFamily: 'InstrumentSerif_400Regular',
       letterSpacing: 0.4,
@@ -1818,7 +1879,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       width: 52,
       height: 52,
       borderRadius: 26,
-      backgroundColor: '#2E6F40',
+      backgroundColor: COLORS.brandPrimary,
       justifyContent: 'center',
       alignItems: 'center',
       flexShrink: 0,
@@ -1827,13 +1888,13 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       width: 48,
       height: 48,
       borderRadius: 24,
-      backgroundColor: '#FCFBF7',
+      backgroundColor: COLORS.cream[50],
       justifyContent: 'center',
       alignItems: 'center',
       marginLeft: 4,
     },
     welcomeCarats: {
-      color: 'rgba(252, 251, 247, 0.4)',
+      color: withAlpha(COLORS.cream[50], 0.4),
       fontSize: 16,
       fontFamily: 'Inter_800ExtraBold',
       marginRight: 20,
@@ -1849,9 +1910,9 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       borderRadius: 20,
       overflow: 'hidden',
       padding: 3,
-      backgroundColor: 'rgba(0,0,0,0.4)',
+      backgroundColor: withAlpha(COLORS.black, 0.4),
       borderWidth: 1,
-      borderColor: 'rgba(255,255,255,0.12)',
+      borderColor: withAlpha(COLORS.cardLight, 0.12),
     },
     welcomeLangTab: {
       paddingHorizontal: 16,
@@ -1859,15 +1920,15 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       borderRadius: 17,
     },
     welcomeLangTabActive: {
-      backgroundColor: '#2E6F40',
+      backgroundColor: COLORS.brandPrimary,
     },
     welcomeLangTabText: {
-      color: 'rgba(252, 251, 247, 0.6)',
+      color: withAlpha(COLORS.cream[50], 0.6),
       fontSize: 13,
       fontFamily: 'Inter_600SemiBold',
     },
     welcomeLangTabTextActive: {
-      color: '#FCFBF7',
+      color: COLORS.cream[50],
     },
     welcomeScroll: {
       paddingTop: 100,
@@ -1897,7 +1958,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors'], isDark: boo
       borderWidth: 2.5,
       justifyContent: 'center',
       alignItems: 'center',
-      shadowColor: '#000',
+      shadowColor: COLORS.black,
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.12,
       shadowRadius: 12,
@@ -1975,7 +2036,9 @@ function VerificationStep({
         s.glassCard,
         {
           borderColor: colors.border,
-          backgroundColor: isDark ? 'rgba(8,12,8,0.45)' : 'rgba(255,255,255,0.45)',
+          backgroundColor: isDark
+            ? withAlpha(COLORS.bgDark, 0.45)
+            : withAlpha(COLORS.cardLight, 0.45),
         },
       ]}
     >
@@ -2021,7 +2084,7 @@ function VerificationStep({
                 },
                 isSelected && {
                   borderColor: colors.primary,
-                  backgroundColor: colors.primary + '15',
+                  backgroundColor: withAlpha(colors.primary, 0.082),
                 },
               ]}
             >

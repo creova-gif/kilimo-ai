@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewProps } from 'react-native';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, withAlpha } from '../../constants/Theme';
 
 interface BadgeProps extends ViewProps {
   label: string;
@@ -10,28 +10,28 @@ interface BadgeProps extends ViewProps {
 
 export function Badge({ label, variant = 'default', icon, style, ...rest }: BadgeProps) {
   const { colors } = useTheme();
-  let bgColor = colors.info + '15';
+  let bgColor = withAlpha(colors.info, 0.082);
   let textColor = colors.info;
 
   switch (variant) {
     case 'success':
-      bgColor = colors.success + '15';
+      bgColor = withAlpha(colors.success, 0.082);
       textColor = colors.success;
       break;
     case 'warning':
-      bgColor = colors.warning + '15';
+      bgColor = withAlpha(colors.warning, 0.082);
       textColor = colors.warning;
       break;
     case 'error':
-      bgColor = colors.error + '15';
+      bgColor = withAlpha(colors.error, 0.082);
       textColor = colors.error;
       break;
     case 'info':
-      bgColor = colors.info + '15';
+      bgColor = withAlpha(colors.info, 0.082);
       textColor = colors.info;
       break;
     case 'default':
-      bgColor = colors.textMute + '15';
+      bgColor = withAlpha(colors.textMute, 0.082);
       textColor = colors.textMute;
       break;
   }

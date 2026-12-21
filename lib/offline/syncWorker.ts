@@ -1,5 +1,5 @@
 /**
- * Kilimo AI - Resilient Offline Synchronization Worker
+ * CropPalm - Resilient Offline Synchronization Worker
  * Features exponential backoff, jitter, prioritized queues, idempotency, and Dead-Letter Queue (DLQ).
  * Designed for erratic 2G/3G/4G connectivity across rural East African collection centers.
  */

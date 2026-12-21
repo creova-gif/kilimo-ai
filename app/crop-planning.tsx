@@ -44,7 +44,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useTasks } from '../hooks/useTasks';
 import { useKilimoStore } from '../store/useKilimoStore';
 
@@ -80,24 +80,24 @@ const SEASONS = [
     label: 'Masika',
     sublabel: 'Mvua Ndefu',
     months: 'Mar–Mei',
-    icon: <CloudRain size={18} color="#3b82f6" />,
-    color: '#3b82f6',
+    icon: <CloudRain size={18} color={COLORS.info} />,
+    color: COLORS.info,
   },
   {
     key: 'vuli' as Season,
     label: 'Vuli',
     sublabel: 'Mvua Fupi',
     months: 'Okt–Des',
-    icon: <Cloud size={18} color="#8b5cf6" />,
-    color: '#8b5cf6',
+    icon: <Cloud size={18} color={COLORS.violet[500]} />,
+    color: COLORS.violet[500],
   },
   {
     key: 'kiangazi' as Season,
     label: 'Kiangazi',
     sublabel: 'Kiangazi',
     months: 'Jun–Sep',
-    icon: <Sun size={18} color="#f59e0b" />,
-    color: '#f59e0b',
+    icon: <Sun size={18} color={COLORS.amber[500]} />,
+    color: COLORS.amber[500],
   },
 ];
 
@@ -115,7 +115,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 85,
       water: 'Wastani',
       risk: 'Chini',
-      color: '#f59e0b',
+      color: COLORS.amber[500],
       plantWeeks: 2,
       growWeeks: 13,
       harvestWeeks: 2,
@@ -137,7 +137,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 210,
       water: 'Wastani',
       risk: 'Chini',
-      color: '#2E6F40',
+      color: COLORS.brandPrimary,
       plantWeeks: 1,
       growWeeks: 9,
       harvestWeeks: 1,
@@ -159,7 +159,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 120,
       water: 'Juu',
       risk: 'Wastani',
-      color: '#3b82f6',
+      color: COLORS.info,
       plantWeeks: 3,
       growWeeks: 16,
       harvestWeeks: 2,
@@ -181,7 +181,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 38,
       water: 'Wastani',
       risk: 'Juu',
-      color: '#ef4444',
+      color: COLORS.red[500],
       plantWeeks: 2,
       growWeeks: 9,
       harvestWeeks: 2,
@@ -205,7 +205,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 85,
       water: 'Wastani',
       risk: 'Chini',
-      color: '#f59e0b',
+      color: COLORS.amber[500],
       plantWeeks: 2,
       growWeeks: 10,
       harvestWeeks: 1,
@@ -227,7 +227,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 45,
       water: 'Wastani',
       risk: 'Wastani',
-      color: '#a855f7',
+      color: COLORS.violet[500],
       plantWeeks: 2,
       growWeeks: 13,
       harvestWeeks: 2,
@@ -249,7 +249,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 15,
       water: 'Wastani',
       risk: 'Chini',
-      color: '#2E6F40',
+      color: COLORS.brandPrimary,
       plantWeeks: 2,
       growWeeks: 9,
       harvestWeeks: 2,
@@ -271,7 +271,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 210,
       water: 'Chini',
       risk: 'Chini',
-      color: '#2E6F40',
+      color: COLORS.brandPrimary,
       plantWeeks: 1,
       growWeeks: 9,
       harvestWeeks: 1,
@@ -295,7 +295,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 95,
       water: 'Chini',
       risk: 'Chini',
-      color: '#f59e0b',
+      color: COLORS.amber[500],
       plantWeeks: 2,
       growWeeks: 10,
       harvestWeeks: 2,
@@ -313,7 +313,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 38,
       water: 'Juu',
       risk: 'Wastani',
-      color: '#ef4444',
+      color: COLORS.red[500],
       plantWeeks: 2,
       growWeeks: 9,
       harvestWeeks: 2,
@@ -335,7 +335,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 80,
       water: 'Wastani',
       risk: 'Chini',
-      color: '#f97316',
+      color: COLORS.orange[500],
       plantWeeks: 2,
       growWeeks: 13,
       harvestWeeks: 2,
@@ -357,7 +357,7 @@ const CROP_DATA: Record<Season, CropRec[]> = {
       priceNum: 55,
       water: 'Chini',
       risk: 'Chini',
-      color: '#2E6F40',
+      color: COLORS.brandPrimary,
       plantWeeks: 1,
       growWeeks: 10,
       harvestWeeks: 2,
@@ -371,11 +371,15 @@ const CROP_DATA: Record<Season, CropRec[]> = {
 };
 
 const WATER_COLOR: Record<WaterNeed, string> = {
-  Chini: '#22c55e',
-  Wastani: '#f59e0b',
-  Juu: '#3b82f6',
+  Chini: COLORS.success,
+  Wastani: COLORS.amber[500],
+  Juu: COLORS.info,
 };
-const RISK_COLOR: Record<Risk, string> = { Chini: '#22c55e', Wastani: '#f59e0b', Juu: '#ef4444' };
+const RISK_COLOR: Record<Risk, string> = {
+  Chini: COLORS.success,
+  Wastani: COLORS.amber[500],
+  Juu: COLORS.red[500],
+};
 
 // ─── Yield bar chart (sparkbar) ────────────────────────────────────────────────
 function YieldChart({ crops }: { crops: CropRec[] }) {
@@ -390,7 +394,11 @@ function YieldChart({ crops }: { crops: CropRec[] }) {
             <View
               style={[
                 yc.track,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.06),
+                },
               ]}
             >
               <View
@@ -418,7 +426,7 @@ const yc = StyleSheet.create({
     alignItems: 'flex-end',
   },
   col: { flex: 1, alignItems: 'center', gap: 3 },
-  val: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#2E6F40' },
+  val: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.brandPrimary },
   trackWrap: { flex: 1, width: '100%', justifyContent: 'flex-end' },
   track: {
     width: '100%',
@@ -443,21 +451,21 @@ function PlantingTimeline({ crop }: { crop: CropRec }) {
     {
       key: 'planting' as const,
       label: 'Upanzi',
-      color: '#22c55e',
+      color: COLORS.success,
       pct: plantPct,
       weeks: crop.plantWeeks,
     },
     {
       key: 'growing' as const,
       label: 'Ukuaji',
-      color: '#f59e0b',
+      color: COLORS.amber[500],
       pct: growPct,
       weeks: crop.growWeeks,
     },
     {
       key: 'harvesting' as const,
       label: 'Mavuno',
-      color: '#f97316',
+      color: COLORS.orange[500],
       pct: harvestPct,
       weeks: crop.harvestWeeks,
     },
@@ -516,7 +524,7 @@ function PlantingTimeline({ crop }: { crop: CropRec }) {
             }}
           >
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: ph.color }} />
-            <Text style={[pt.phaseLbl, activePhase === ph.key && { color: '#2E6F40' }]}>
+            <Text style={[pt.phaseLbl, activePhase === ph.key && { color: COLORS.brandPrimary }]}>
               {ph.label} ({ph.weeks}w)
             </Text>
           </TouchableOpacity>
@@ -537,18 +545,23 @@ function PlantingTimeline({ crop }: { crop: CropRec }) {
 }
 
 const pt = StyleSheet.create({
-  label: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#64748b', letterSpacing: 1 },
-  phaseLbl: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#64748b' },
+  label: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.slate[500], letterSpacing: 1 },
+  phaseLbl: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: COLORS.slate[500] },
   infoBox: {
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(46, 111, 64,0.06)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.12)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.12),
     gap: 4,
   },
   infoTitle: { fontSize: 12, fontFamily: 'Inter_700Bold', letterSpacing: 0.6 },
-  infoBody: { fontSize: 12, fontFamily: 'Inter_500Medium', lineHeight: 18, color: '#94a3b8' },
+  infoBody: {
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    lineHeight: 18,
+    color: COLORS.slate[400],
+  },
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -624,11 +637,14 @@ export default function CropPlanningScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={st.iconBtn}
           >
-            <ChevronLeft size={22} color={isDark ? 'rgba(255,255,255,0.8)' : colors.text} />
+            <ChevronLeft
+              size={22}
+              color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
+            />
           </TouchableOpacity>
           <View style={{ alignItems: 'center' }}>
             <View style={st.aiBadge}>
-              <Sparkles size={10} color="#2E6F40" />
+              <Sparkles size={10} color={COLORS.brandPrimary} />
               <Text style={st.aiBadgeText}>KIELELEZO</Text>
             </View>
             <Text style={[st.headerTitle, { color: colors.text }]}>Upangaji Mazao</Text>
@@ -639,7 +655,7 @@ export default function CropPlanningScreen() {
             onPress={() => router.push('/tasks')}
             style={st.iconBtn}
           >
-            <Calendar size={19} color="#2E6F40" />
+            <Calendar size={19} color={COLORS.brandPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -665,11 +681,11 @@ export default function CropPlanningScreen() {
                     style={[
                       st.seasonTab,
                       {
-                        backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
+                        backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
                         borderColor: active
                           ? s.color
                           : isDark
-                            ? 'rgba(255,255,255,0.06)'
+                            ? withAlpha(COLORS.cardLight, 0.06)
                             : colors.border,
                         borderWidth: active ? 2 : 1,
                       },
@@ -687,7 +703,11 @@ export default function CropPlanningScreen() {
                       style={[
                         st.seasonLabel,
                         {
-                          color: active ? s.color : isDark ? 'rgba(255,255,255,0.6)' : colors.text,
+                          color: active
+                            ? s.color
+                            : isDark
+                              ? withAlpha(COLORS.cardLight, 0.6)
+                              : colors.text,
                         },
                       ]}
                     >
@@ -704,12 +724,16 @@ export default function CropPlanningScreen() {
             style={[
               st.referenceNotice,
               {
-                backgroundColor: isDark ? 'rgba(245,158,11,0.10)' : 'rgba(245,158,11,0.08)',
-                borderColor: isDark ? 'rgba(245,158,11,0.25)' : 'rgba(180,83,9,0.20)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.amber[500], 0.1)
+                  : withAlpha(COLORS.amber[500], 0.08),
+                borderColor: isDark
+                  ? withAlpha(COLORS.amber[500], 0.25)
+                  : withAlpha(COLORS.warningText, 0.2),
               },
             ]}
           >
-            <Info size={16} color="#d97706" />
+            <Info size={16} color={COLORS.warning} />
             <Text style={[st.referenceNoticeText, { color: colors.textMute }]}>
               Hii ni kielelezo cha msimu. Mavuno, bei na vidokezo si mpango maalum wa shamba lako —
               thibitisha bei na ushauri wa eneo lako kabla ya kupanga kazi.
@@ -722,7 +746,7 @@ export default function CropPlanningScreen() {
               style={[
                 st.banner,
                 {
-                  backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
+                  backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
                   borderColor: `${activeSeason.color}35`,
                 },
               ]}
@@ -744,7 +768,7 @@ export default function CropPlanningScreen() {
               </View>
               {plannedCount > 0 && (
                 <View style={st.plannedBadge}>
-                  <Zap size={11} color="#f59e0b" />
+                  <Zap size={11} color={COLORS.amber[500]} />
                   <Text style={st.plannedBadgeText}>{plannedCount} ZIMEPANGWA</Text>
                 </View>
               )}
@@ -757,15 +781,15 @@ export default function CropPlanningScreen() {
               style={[
                 st.chartCard,
                 {
-                  backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : colors.border,
+                  backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                  borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
                 },
               ]}
             >
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}
               >
-                <BarChart3 size={16} color="#2E6F40" />
+                <BarChart3 size={16} color={COLORS.brandPrimary} />
                 <Text style={[st.chartTitle, { color: colors.text }]}>
                   Ulinganisho wa Mavuno ya Kielelezo
                 </Text>
@@ -777,7 +801,7 @@ export default function CropPlanningScreen() {
 
           {/* ── Crop cards ── */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <Leaf size={17} color="#2E6F40" />
+            <Leaf size={17} color={COLORS.brandPrimary} />
             <Text style={[st.sectionTitle, { color: colors.text }]}>Mazao ya Kielelezo</Text>
           </View>
 
@@ -799,11 +823,11 @@ export default function CropPlanningScreen() {
                       style={[
                         st.cropCard,
                         {
-                          backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
+                          backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
                           borderColor: isOpen
                             ? `${crop.color}55`
                             : isDark
-                              ? 'rgba(255,255,255,0.06)'
+                              ? withAlpha(COLORS.cardLight, 0.06)
                               : colors.border,
                           borderWidth: isOpen ? 2 : 1,
                           borderLeftColor: crop.color,
@@ -825,7 +849,12 @@ export default function CropPlanningScreen() {
                           <Text style={{ fontSize: 22 }}>{crop.emoji}</Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={[st.cropName, { color: isDark ? '#fff' : colors.text }]}>
+                          <Text
+                            style={[
+                              st.cropName,
+                              { color: isDark ? COLORS.cardLight : colors.text },
+                            ]}
+                          >
                             {crop.nameSw}
                           </Text>
                           <Text style={[st.cropSub, { color: colors.textMute }]}>
@@ -834,7 +863,7 @@ export default function CropPlanningScreen() {
                         </View>
                         {isPlanned ? (
                           <View style={st.plannedChip}>
-                            <CheckCircle2 size={12} color="#22c55e" />
+                            <CheckCircle2 size={12} color={COLORS.success} />
                             <Text style={st.plannedChipText}>IMEPANGWA</Text>
                           </View>
                         ) : (
@@ -852,24 +881,36 @@ export default function CropPlanningScreen() {
                       <View style={st.statsRow}>
                         <View style={st.stat}>
                           <Text style={[st.statLbl, { color: colors.textMute }]}>Mavuno/Eka</Text>
-                          <Text style={[st.statVal, { color: isDark ? '#fff' : colors.text }]}>
+                          <Text
+                            style={[st.statVal, { color: isDark ? COLORS.cardLight : colors.text }]}
+                          >
                             {crop.yieldPerAcre}
                           </Text>
                         </View>
                         <View
                           style={[
                             st.statDiv,
-                            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border },
+                            {
+                              backgroundColor: isDark
+                                ? withAlpha(COLORS.cardLight, 0.08)
+                                : colors.border,
+                            },
                           ]}
                         />
                         <View style={st.stat}>
                           <Text style={[st.statLbl, { color: colors.textMute }]}>Bei ya Mfano</Text>
-                          <Text style={[st.statVal, { color: '#2E6F40' }]}>{crop.price}</Text>
+                          <Text style={[st.statVal, { color: COLORS.brandPrimary }]}>
+                            {crop.price}
+                          </Text>
                         </View>
                         <View
                           style={[
                             st.statDiv,
-                            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border },
+                            {
+                              backgroundColor: isDark
+                                ? withAlpha(COLORS.cardLight, 0.08)
+                                : colors.border,
+                            },
                           ]}
                         />
                         <View style={st.stat}>
@@ -881,7 +922,11 @@ export default function CropPlanningScreen() {
                         <View
                           style={[
                             st.statDiv,
-                            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : colors.border },
+                            {
+                              backgroundColor: isDark
+                                ? withAlpha(COLORS.cardLight, 0.08)
+                                : colors.border,
+                            },
                           ]}
                         />
                         <View style={st.stat}>
@@ -899,7 +944,9 @@ export default function CropPlanningScreen() {
                             style={[
                               st.divider,
                               {
-                                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : colors.border,
+                                backgroundColor: isDark
+                                  ? withAlpha(COLORS.cardLight, 0.07)
+                                  : colors.border,
                               },
                             ]}
                           />
@@ -918,7 +965,11 @@ export default function CropPlanningScreen() {
                                 <Text
                                   style={[
                                     st.tipText,
-                                    { color: isDark ? 'rgba(255,255,255,0.75)' : colors.text },
+                                    {
+                                      color: isDark
+                                        ? withAlpha(COLORS.cardLight, 0.75)
+                                        : colors.text,
+                                    },
                                   ]}
                                 >
                                   {tip}
@@ -936,12 +987,12 @@ export default function CropPlanningScreen() {
                           >
                             {isPlanned ? (
                               <View style={[st.planDone]}>
-                                <CheckCircle2 size={16} color="#22c55e" />
+                                <CheckCircle2 size={16} color={COLORS.success} />
                                 <Text
                                   style={{
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 13,
-                                    color: '#22c55e',
+                                    color: COLORS.success,
                                   }}
                                 >
                                   Kazi Zimeongezwa kwenye Ratiba
@@ -949,12 +1000,12 @@ export default function CropPlanningScreen() {
                               </View>
                             ) : (
                               <LinearGradient
-                                colors={['#2E6F40', '#1C4A29']}
+                                colors={[COLORS.brandPrimary, COLORS.green[700]]}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 0 }}
                                 style={st.planBtn}
                               >
-                                <Plus size={16} color="#fff" />
+                                <Plus size={16} color={COLORS.cardLight} />
                                 <Text style={st.planBtnText}>Panga Kazi za {crop.nameSw}</Text>
                               </LinearGradient>
                             )}
@@ -974,20 +1025,20 @@ export default function CropPlanningScreen() {
               style={[
                 st.tipCard,
                 {
-                  backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-                  borderColor: 'rgba(46, 111, 64,0.18)',
+                  backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                  borderColor: withAlpha(COLORS.brandPrimary, 0.18),
                 },
               ]}
             >
               <LinearGradient
-                colors={['rgba(46, 111, 64,0.1)', 'transparent']}
+                colors={[withAlpha(COLORS.brandPrimary, 0.1), 'transparent']}
                 style={StyleSheet.absoluteFill}
                 pointerEvents="none"
               />
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 }}
               >
-                <Target size={17} color="#2E6F40" />
+                <Target size={17} color={COLORS.brandPrimary} />
                 <Text style={[st.tipCardTitle, { color: colors.text }]}>Dokezo la Kielelezo</Text>
               </View>
               <Text style={[st.tipCardBody, { color: colors.textMute }]}>
@@ -1001,10 +1052,10 @@ export default function CropPlanningScreen() {
                   : activeSeason.key === 'masika'
                     ? 'nyingi na ya uhakika'
                     : 'wastani'}
-                . Tembelea Soko la KILIMO AI kupata bei za sasa hivi.
+                . Tembelea Soko la CropPalm kupata bei za sasa hivi.
               </Text>
               <TouchableOpacity onPress={() => router.push('/tasks')} style={st.tipCardBtn}>
-                <TrendingUp size={13} color="#2E6F40" />
+                <TrendingUp size={13} color={COLORS.brandPrimary} />
                 <Text style={st.tipCardBtnText}>Enda kwenye Ratiba</Text>
               </TouchableOpacity>
             </View>
@@ -1025,7 +1076,7 @@ const st = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(46, 111, 64,0.07)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.07),
   },
   glowBL: {
     position: 'absolute',
@@ -1034,7 +1085,7 @@ const st = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: 'rgba(46, 111, 64,0.04)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.04),
   },
   header: {
     flexDirection: 'row',
@@ -1049,9 +1100,9 @@ const st = StyleSheet.create({
     borderRadius: 21,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   aiBadge: {
     flexDirection: 'row',
@@ -1060,10 +1111,15 @@ const st = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     marginBottom: 4,
   },
-  aiBadgeText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#2E6F40', letterSpacing: 1 },
+  aiBadgeText: {
+    fontSize: 12,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.brandPrimary,
+    letterSpacing: 1,
+  },
   headerTitle: { fontSize: 20, fontFamily: 'InstrumentSerif_400Regular', letterSpacing: -0.4 },
 
   seasonTab: {
@@ -1109,10 +1165,10 @@ const st = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: 'rgba(245,158,11,0.12)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.12),
     borderRadius: 8,
   },
-  plannedBadgeText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#f59e0b' },
+  plannedBadgeText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] },
 
   chartCard: {
     borderRadius: 18,
@@ -1148,10 +1204,10 @@ const st = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: 'rgba(34,197,94,0.12)',
+    backgroundColor: withAlpha(COLORS.success, 0.12),
     borderRadius: 10,
   },
-  plannedChipText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#22c55e' },
+  plannedChipText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.success },
   arrowChip: {
     width: 32,
     height: 32,
@@ -1179,14 +1235,14 @@ const st = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
   },
-  planBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: '#fff' },
+  planBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.cardLight },
   planDone: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    backgroundColor: 'rgba(34,197,94,0.1)',
+    backgroundColor: withAlpha(COLORS.success, 0.1),
     borderRadius: 14,
   },
 
@@ -1208,8 +1264,8 @@ const st = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.3)',
-    backgroundColor: 'rgba(46, 111, 64,0.08)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
   },
-  tipCardBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: '#2E6F40' },
+  tipCardBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.brandPrimary },
 });

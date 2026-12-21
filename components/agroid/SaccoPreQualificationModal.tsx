@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile SACCO Loan Pre-Qualification Modal
+ * CropPalm — Mobile SACCO Loan Pre-Qualification Modal
  *
  * Deterministic 60-Second Underwriting Gateway for East African Smallholders:
  *   - Financial Institution Selector (SACCOs & Commercial Agribusiness Banks)
@@ -49,7 +49,7 @@ import {
   Share2 as _Share2,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   LENDER_REGISTRY,
@@ -258,7 +258,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
     try {
       if (Share && Share.share) {
         await Share.share({
-          message: `KILIMO AI — CREDIT PASSPORT TOKEN (SHA-256 SEALED)\nFarmer ID: ${farmerProfile.farmer_id}\nAgro-ID Tier: ${agroIdResult.tier} (Score: ${agroIdResult.total_score})\nCredit Token: ${tokenString}`,
+          message: `CropPalm — CREDIT PASSPORT TOKEN (SHA-256 SEALED)\nFarmer ID: ${farmerProfile.farmer_id}\nPlotBadge Tier: ${agroIdResult.tier} (Score: ${agroIdResult.total_score})\nCredit Token: ${tokenString}`,
         });
       }
     } catch {
@@ -280,7 +280,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <View style={styles.headerTagRow}>
-                <Building2 size={13} color="#22d15a" />
+                <Building2 size={13} color={COLORS.brandPrimary} />
                 <Text style={styles.headerTagText}>
                   {sw ? 'UKAGUZI WA MKOPO WA SACCO (60s)' : 'SACCO PRE-QUALIFICATION (60s)'}
                 </Text>
@@ -296,7 +296,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Funga' : 'Close'}
             >
-              <X size={20} color="#080A08" />
+              <X size={20} color={COLORS.bgDark} />
             </TouchableOpacity>
           </View>
 
@@ -304,7 +304,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollBody}
           >
-            {/* Farmer Agro-ID Summary Ribbon */}
+            {/* Farmer PlotBadge Summary Ribbon */}
             <View testID="farmer-summary-ribbon" style={styles.farmerSummaryRibbon}>
               <View style={styles.farmerSummaryCol}>
                 <Text style={styles.summaryLabel}>{sw ? 'Mkulima' : 'Farmer ID'}</Text>
@@ -312,7 +312,9 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
               </View>
               <View style={styles.summaryDivider} />
               <View style={styles.farmerSummaryCol}>
-                <Text style={styles.summaryLabel}>{sw ? 'Alama ya Agro-ID' : 'Agro-ID Score'}</Text>
+                <Text style={styles.summaryLabel}>
+                  {sw ? 'Alama ya PlotBadge' : 'PlotBadge Score'}
+                </Text>
                 <Text style={styles.summaryScore}>{agroIdResult.total_score}</Text>
               </View>
               <View style={styles.summaryDivider} />
@@ -334,7 +336,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             {/* 1. Lender Selector */}
             <View style={styles.sectionBlock}>
               <View style={styles.sectionTitleRow}>
-                <Building2 size={16} color="#22d15a" />
+                <Building2 size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'Taasisi ya Fedha (Lender)' : 'Select Financial Institution'}
                 </Text>
@@ -399,7 +401,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             {/* 2. Loan Product Selector */}
             <View style={styles.sectionBlock}>
               <View style={styles.sectionTitleRow}>
-                <Layers size={16} color="#22d15a" />
+                <Layers size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'Bidhaa ya Mkopo' : 'Agricultural Loan Product'}
                 </Text>
@@ -437,7 +439,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                         >
                           {sw ? prod.nameSw : prod.name}
                         </Text>
-                        {isSelected && <CheckCircle2 size={16} color="#22d15a" />}
+                        {isSelected && <CheckCircle2 size={16} color={COLORS.brandPrimary} />}
                       </View>
                       <Text
                         style={[styles.productDesc, !isSupported && styles.productDescDisabled]}
@@ -463,7 +465,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             {/* 3. Loan Amount Selector */}
             <View style={styles.sectionBlock}>
               <View style={styles.sectionTitleRow}>
-                <DollarSign size={16} color="#22d15a" />
+                <DollarSign size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'Kiasi cha Mkopo Unachoomba' : 'Requested Loan Ticket Size'}
                 </Text>
@@ -527,7 +529,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
             {/* 4. Tenure Selector */}
             <View style={styles.sectionBlock}>
               <View style={styles.sectionTitleRow}>
-                <Calendar size={16} color="#22d15a" />
+                <Calendar size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.sectionTitle}>
                   {sw ? 'Muda wa Mkopo (Tenure)' : 'Repayment Duration'}
                 </Text>
@@ -566,7 +568,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Hakiki Mkopo Ndani ya Sekunde 60' : 'Pre-Qualify in 60s'}
             >
-              <Zap size={18} color="#041C0B" />
+              <Zap size={18} color={COLORS.ink[900]} />
               <Text style={styles.preQualifyBtnText}>
                 {sw ? 'Hakiki Mkopo Ndani ya Sekunde 60' : 'Pre-Qualify in 60s'}
               </Text>
@@ -581,7 +583,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.decision === 'APPROVED' && (
                   <View testID="decision-badge-approved" style={styles.badgeApproved}>
                     <View style={styles.statusIconWrapApproved}>
-                      <CheckCircle2 size={24} color="#041C0B" />
+                      <CheckCircle2 size={24} color={COLORS.ink[900]} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.statusBadgeTitleApproved}>
@@ -589,8 +591,8 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                       </Text>
                       <Text style={styles.statusBadgeSubApproved}>
                         {sw
-                          ? 'Kiasi kamili kilichoombwa kimeidhinishwa kupitia leja ya Agro-ID.'
-                          : 'Full requested loan amount approved backed by verified Agro-ID.'}
+                          ? 'Kiasi kamili kilichoombwa kimeidhinishwa kupitia leja ya PlotBadge.'
+                          : 'Full requested loan amount approved backed by verified PlotBadge.'}
                       </Text>
                     </View>
                   </View>
@@ -599,7 +601,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.decision === 'APPROVED_CAPPED' && (
                   <View testID="decision-badge-approved-capped" style={styles.badgeCapped}>
                     <View style={styles.statusIconWrapCapped}>
-                      <AlertTriangle size={24} color="#5C3A00" />
+                      <AlertTriangle size={24} color={COLORS.red[900]} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.statusBadgeTitleCapped}>
@@ -617,7 +619,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.decision === 'REFERRED' && (
                   <View testID="decision-badge-referred" style={styles.badgeReferred}>
                     <View style={styles.statusIconWrapReferred}>
-                      <Clock size={24} color="#0C2540" />
+                      <Clock size={24} color={COLORS.slate[800]} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.statusBadgeTitleReferred}>
@@ -635,7 +637,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.decision === 'DECLINED' && (
                   <View testID="decision-badge-declined" style={styles.badgeDeclined}>
                     <View style={styles.statusIconWrapDeclined}>
-                      <XCircle size={24} color="#450A0A" />
+                      <XCircle size={24} color={COLORS.ink[600]} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.statusBadgeTitleDeclined}>
@@ -729,7 +731,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {/* 7. Debt-to-Production Ratio (DPR) Evaluator Card */}
                 <View testID="dpr-eval-card" style={styles.dprCard}>
                   <View style={styles.dprHeaderRow}>
-                    <Scale size={18} color="#22d15a" />
+                    <Scale size={18} color={COLORS.brandPrimary} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.dprTitle}>
                         {sw
@@ -803,7 +805,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.repaymentSchedule && (
                   <View testID="repayment-schedule-section" style={styles.scheduleCard}>
                     <View style={styles.scheduleHeaderRow}>
-                      <Sprout size={18} color="#22d15a" />
+                      <Sprout size={18} color={COLORS.brandPrimary} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.scheduleTitle}>
                           {sw
@@ -891,12 +893,12 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                 {underwritingResult.creditPassportToken && (
                   <View testID="credit-passport-token-section" style={styles.tokenCard}>
                     <View style={styles.tokenHeaderRow}>
-                      <ShieldCheck size={20} color="#22d15a" />
+                      <ShieldCheck size={20} color={COLORS.brandPrimary} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.tokenCardTitle}>
                           {sw
                             ? 'Tokeni ya Pasipoti ya Mkopo (SHA-256)'
-                            : 'Agro-ID Credit Passport Token'}
+                            : 'PlotBadge Credit Passport Token'}
                         </Text>
                         <Text style={styles.tokenCardSub}>
                           {sw
@@ -908,7 +910,7 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
 
                     {/* Sealed Badge */}
                     <View testID="sha256-sealed-badge" style={styles.sealedBadgeRow}>
-                      <Lock size={12} color="#22d15a" />
+                      <Lock size={12} color={COLORS.brandPrimary} />
                       <Text style={styles.sealedBadgeText}>
                         SHA-256 SEALED · TAMPER-EVIDENT VERIFIED
                       </Text>
@@ -947,14 +949,14 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
                     >
                       {tokenCopied ? (
                         <>
-                          <Check size={16} color="#041C0B" />
+                          <Check size={16} color={COLORS.ink[900]} />
                           <Text style={styles.copyTokenBtnTextCopied}>
                             {sw ? 'Imenakiliwa Kwenye Clipboard!' : 'Token Copied to Clipboard!'}
                           </Text>
                         </>
                       ) : (
                         <>
-                          <Copy size={16} color="#22d15a" />
+                          <Copy size={16} color={COLORS.brandPrimary} />
                           <Text style={styles.copyTokenBtnText}>
                             {sw
                               ? 'Nakili Tokeni ya Pasipoti ya Mkopo'
@@ -977,18 +979,18 @@ export const SaccoPreQualificationModal: React.FC<SaccoPreQualificationModalProp
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: withAlpha(COLORS.black, 0.78),
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: '#0A150D',
+    backgroundColor: COLORS.ink[900],
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     maxHeight: '92%',
     paddingBottom: Platform.OS === 'ios' ? 34 : 20,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: -6 },
     shadowOpacity: 0.4,
     shadowRadius: 16,
@@ -1002,7 +1004,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(34, 209, 90, 0.15)',
+    borderBottomColor: withAlpha(COLORS.brandPrimary, 0.15),
   },
   headerTagRow: {
     flexDirection: 'row',
@@ -1013,19 +1015,19 @@ const styles = StyleSheet.create({
   headerTagText: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.8,
   },
   headerTitle: {
     fontSize: 18,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FCFBF7',
+    backgroundColor: COLORS.cream[50],
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1036,12 +1038,12 @@ const styles = StyleSheet.create({
   },
   farmerSummaryRibbon: {
     flexDirection: 'row',
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
   },
   farmerSummaryCol: {
     flex: 1,
@@ -1051,20 +1053,20 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   summaryValue: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   summaryScore: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   tierPill: {
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -1072,11 +1074,11 @@ const styles = StyleSheet.create({
   tierPillText: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   summaryDivider: {
     width: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
   },
   sectionBlock: {
     gap: 10,
@@ -1090,7 +1092,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   chipGrid: {
     flexDirection: 'row',
@@ -1100,16 +1102,16 @@ const styles = StyleSheet.create({
   lenderCard: {
     flexBasis: '48%',
     flexGrow: 1,
-    backgroundColor: '#122217',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 14,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     gap: 6,
   },
   lenderCardSelected: {
-    borderColor: '#22d15a',
-    backgroundColor: '#0F2C1A',
+    borderColor: COLORS.brandPrimary,
+    backgroundColor: COLORS.green[800],
   },
   lenderCardHeader: {
     flexDirection: 'row',
@@ -1121,10 +1123,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.85)',
+    color: withAlpha(COLORS.cream[50], 0.85),
   },
   lenderNameTextSelected: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   instTypeBadge: {
     paddingHorizontal: 6,
@@ -1132,15 +1134,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   instTypeSacco: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   instTypeBank: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: COLORS.info,
   },
   instTypeText: {
     fontSize: 8,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   lenderMetaRow: {
     flexDirection: 'row',
@@ -1150,26 +1152,26 @@ const styles = StyleSheet.create({
   lenderMetaText: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   lenderMetaHighlight: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: 'Inter_700Bold',
   },
   productGrid: {
     gap: 8,
   },
   productCard: {
-    backgroundColor: '#122217',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     gap: 4,
   },
   productCardSelected: {
-    borderColor: '#22d15a',
-    backgroundColor: '#0F2C1A',
+    borderColor: COLORS.brandPrimary,
+    backgroundColor: COLORS.green[800],
   },
   productCardDisabled: {
     opacity: 0.45,
@@ -1182,23 +1184,23 @@ const styles = StyleSheet.create({
   productName: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.9)',
+    color: withAlpha(COLORS.cream[50], 0.9),
     flex: 1,
   },
   productNameSelected: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   productNameDisabled: {
-    color: 'rgba(252, 251, 247, 0.4)',
+    color: withAlpha(COLORS.cream[50], 0.4),
   },
   productDesc: {
     fontSize: 10,
     fontFamily: 'Inter_400Regular',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
     lineHeight: 14,
   },
   productDescDisabled: {
-    color: 'rgba(252, 251, 247, 0.3)',
+    color: withAlpha(COLORS.cream[50], 0.3),
   },
   productFooter: {
     flexDirection: 'row',
@@ -1208,31 +1210,31 @@ const styles = StyleSheet.create({
   productTenureText: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: '#34d399',
+    color: COLORS.teal[400],
   },
   productLimitText: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
   amountDisplayCard: {
-    backgroundColor: '#08140B',
+    backgroundColor: COLORS.ink[900],
     borderRadius: 16,
     padding: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     gap: 4,
   },
   amountDisplayCurrency: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   amountDisplayNumber: {
     fontSize: 26,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   stepperRow: {
     flexDirection: 'row',
@@ -1243,9 +1245,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 10,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1253,7 +1255,7 @@ const styles = StyleSheet.create({
   stepBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   quickAmountsRow: {
     flexDirection: 'row',
@@ -1261,26 +1263,26 @@ const styles = StyleSheet.create({
   },
   quickAmountChip: {
     flex: 1,
-    backgroundColor: '#122217',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     minHeight: 48,
     justifyContent: 'center',
   },
   quickAmountChipSelected: {
-    borderColor: '#22d15a',
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    borderColor: COLORS.brandPrimary,
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   quickAmountText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
   quickAmountTextSelected: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   tenureRow: {
     flexDirection: 'row',
@@ -1288,37 +1290,37 @@ const styles = StyleSheet.create({
   },
   tenureChip: {
     flex: 1,
-    backgroundColor: '#122217',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     minHeight: 48,
     justifyContent: 'center',
   },
   tenureChipSelected: {
-    borderColor: '#22d15a',
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    borderColor: COLORS.brandPrimary,
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
   },
   tenureText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
   tenureTextSelected: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   preQualifyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     borderRadius: 14,
     paddingVertical: 14,
     minHeight: 52,
-    shadowColor: '#22d15a',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -1328,7 +1330,7 @@ const styles = StyleSheet.create({
   preQualifyBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   outcomeContainer: {
     marginTop: 8,
@@ -1338,7 +1340,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     borderRadius: 16,
     padding: 14,
   },
@@ -1346,26 +1348,26 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(4, 28, 11, 0.2)',
+    backgroundColor: withAlpha(COLORS.ink[900], 0.2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusBadgeTitleApproved: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
   statusBadgeSubApproved: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(4, 28, 11, 0.85)',
+    color: withAlpha(COLORS.ink[900], 0.85),
     marginTop: 2,
   },
   badgeCapped: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#f59e0b',
+    backgroundColor: COLORS.amber[500],
     borderRadius: 16,
     padding: 14,
   },
@@ -1373,26 +1375,26 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(92, 58, 0, 0.2)',
+    backgroundColor: withAlpha(COLORS.red[900], 0.2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusBadgeTitleCapped: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#451A03',
+    color: COLORS.ink[600],
   },
   statusBadgeSubCapped: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(69, 26, 3, 0.85)',
+    color: withAlpha(COLORS.ink[600], 0.85),
     marginTop: 2,
   },
   badgeReferred: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#3b82f6',
+    backgroundColor: COLORS.info,
     borderRadius: 16,
     padding: 14,
   },
@@ -1400,26 +1402,26 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(12, 37, 64, 0.2)',
+    backgroundColor: withAlpha(COLORS.slate[800], 0.2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusBadgeTitleReferred: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#081726',
+    color: COLORS.slate[900],
   },
   statusBadgeSubReferred: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(8, 23, 38, 0.85)',
+    color: withAlpha(COLORS.slate[900], 0.85),
     marginTop: 2,
   },
   badgeDeclined: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#ef4444',
+    backgroundColor: COLORS.red[500],
     borderRadius: 16,
     padding: 14,
   },
@@ -1427,33 +1429,33 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(69, 10, 10, 0.2)',
+    backgroundColor: withAlpha(COLORS.ink[600], 0.2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusBadgeTitleDeclined: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#280505',
+    color: COLORS.ink[800],
   },
   statusBadgeSubDeclined: {
     fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(40, 5, 5, 0.85)',
+    color: withAlpha(COLORS.ink[800], 0.85),
     marginTop: 2,
   },
   reasonsCard: {
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     gap: 6,
   },
   reasonsHeading: {
     fontSize: 11,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   reasonRow: {
     flexDirection: 'row',
@@ -1464,13 +1466,13 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     marginTop: 6,
   },
   reasonText: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.8)',
+    color: withAlpha(COLORS.cream[50], 0.8),
     flex: 1,
     lineHeight: 16,
   },
@@ -1482,34 +1484,34 @@ const styles = StyleSheet.create({
   termBox: {
     flexBasis: '48%',
     flexGrow: 1,
-    backgroundColor: '#0D1E13',
+    backgroundColor: COLORS.cardDark,
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     gap: 2,
   },
   termLabel: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   termValueLarge: {
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   termSubText: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   dprCard: {
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     gap: 12,
   },
   dprHeaderRow: {
@@ -1520,12 +1522,12 @@ const styles = StyleSheet.create({
   dprTitle: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   dprSub: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
   },
   dprStatusBadge: {
     paddingHorizontal: 8,
@@ -1533,23 +1535,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dprStatusOk: {
-    backgroundColor: 'rgba(34, 209, 90, 0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   dprStatusWarning: {
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.2),
     borderWidth: 1,
-    borderColor: '#f59e0b',
+    borderColor: COLORS.amber[500],
   },
   dprStatusText: {
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   dprMetricsRow: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -1562,28 +1564,28 @@ const styles = StyleSheet.create({
   dprMetricLabel: {
     fontSize: 9,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   dprMetricValue: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   dprMetricValueHighlight: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   dprDivider: {
     width: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.08),
   },
   scheduleCard: {
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     gap: 12,
   },
   scheduleHeaderRow: {
@@ -1594,12 +1596,12 @@ const styles = StyleSheet.create({
   scheduleTitle: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   scheduleSub: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     lineHeight: 14,
   },
   scheduleSummaryRow: {
@@ -1608,7 +1610,7 @@ const styles = StyleSheet.create({
   },
   scheduleSummaryChip: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     borderRadius: 10,
     padding: 8,
     alignItems: 'center',
@@ -1617,17 +1619,17 @@ const styles = StyleSheet.create({
   scheduleSummaryLabel: {
     fontSize: 8,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   scheduleSummaryValue: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   scheduleSummaryValueHighlight: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   installmentsList: {
     gap: 6,
@@ -1636,33 +1638,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#091A0E',
+    backgroundColor: COLORS.ink[800],
     borderRadius: 10,
     padding: 8,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.15)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
   },
   installmentRowGrace: {
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
+    backgroundColor: withAlpha(COLORS.black, 0.25),
   },
   instMonthBox: {
     width: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderRadius: 8,
     paddingVertical: 4,
   },
   instMonthNumber: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   instMonthType: {
     fontSize: 8,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
   },
   instAmountRow: {
     flexDirection: 'row',
@@ -1672,24 +1674,24 @@ const styles = StyleSheet.create({
   instDeductionAmount: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   instRemainingBalance: {
     fontSize: 10,
     fontFamily: 'Inter_600SemiBold',
-    color: 'rgba(252, 251, 247, 0.55)',
+    color: withAlpha(COLORS.cream[50], 0.55),
   },
   instNotesText: {
     fontSize: 9,
     fontFamily: 'Inter_400Regular',
-    color: 'rgba(252, 251, 247, 0.5)',
+    color: withAlpha(COLORS.cream[50], 0.5),
   },
   tokenCard: {
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     gap: 10,
   },
   tokenHeaderRow: {
@@ -1700,12 +1702,12 @@ const styles = StyleSheet.create({
   tokenCardTitle: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   tokenCardSub: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     lineHeight: 14,
   },
   sealedBadgeRow: {
@@ -1715,40 +1717,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     alignSelf: 'flex-start',
   },
   sealedBadgeText: {
     fontSize: 9,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     letterSpacing: 0.6,
   },
   hashBox: {
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    backgroundColor: withAlpha(COLORS.black, 0.45),
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   hashLabel: {
     fontSize: 8,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(252, 251, 247, 0.5)',
+    color: withAlpha(COLORS.cream[50], 0.5),
     letterSpacing: 0.5,
   },
   hashValueMono: {
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
-    color: '#34d399',
+    color: COLORS.teal[400],
     marginTop: 1,
   },
   tokenStringMono: {
     fontSize: 9,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     marginTop: 1,
   },
   copyTokenBtn: {
@@ -1756,25 +1758,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(34, 209, 90, 0.35)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.35),
     borderRadius: 12,
     paddingVertical: 12,
     minHeight: 48,
   },
   copyTokenBtnCopied: {
-    backgroundColor: '#22d15a',
-    borderColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
+    borderColor: COLORS.brandPrimary,
   },
   copyTokenBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   copyTokenBtnTextCopied: {
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
 });

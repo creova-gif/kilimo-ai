@@ -1,7 +1,7 @@
 /**
- * KILIMO AI — Agro-ID minting.
+ * CropPalm — PlotBadge minting.
  *
- * The Agro-ID is embedded in a PUBLIC verification QR, so it must be
+ * The PlotBadge is embedded in a PUBLIC verification QR, so it must be
  * unpredictable (no enumeration) and must never encode identifying document
  * numbers. We prefer a SERVER-MINTED id (authoritative + uniqueness-enforced in
  * agro_profiles) and fall back to a locally-generated CSPRNG id when offline so
@@ -30,7 +30,7 @@ export function localAgroId(docTag: DocTag): string {
 }
 
 /**
- * Mint an Agro-ID. Asks the server to generate and persist the authoritative id
+ * Mint an PlotBadge. Asks the server to generate and persist the authoritative id
  * (idempotent — returns the existing one if already minted); falls back to a
  * local CSPRNG id when there's no backend or the call fails.
  *

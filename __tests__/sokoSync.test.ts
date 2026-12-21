@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Unit Tests for Soko marketplace → Supabase sync
+ * CropPalm — Unit Tests for Soko marketplace → Supabase sync
  *
  * Verifies:
  * 1. User listings push with seller_id resolved to the auth uid.

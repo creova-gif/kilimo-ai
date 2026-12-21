@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — canonical EUDR gap vocabulary.
+ * CropPalm — canonical EUDR gap vocabulary.
  *
  * gap_reasons on public.eudr_lots is free-text; these codes are the
  * client-side contract for gaps the app itself can detect at intake.

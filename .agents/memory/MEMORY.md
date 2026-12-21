@@ -1,4 +1,4 @@
-- [Brand color system](brand-colors.md) — single primary `#22d15a`, shadow `#0a3d18`; never use old tokens
+- [Brand color system](brand-colors.md) — single primary `#2E6B3C` (`COLORS.brandPrimary`), shadow `#0D2417`; never hardcode hex literals, `#22d15a` retired
 - [Typography pairing](typography.md) — InstrumentSerif for titles/stats, Inter for labels/buttons
 - [SVG chart imports](svg-chart-imports.md) — inline imports mid-file break bundler; always place at top of file
 - [Web hydration gate](web-hydration-gate.md) — Zustand persist hydration never reliably fires on web; render gate and SplashScreen.hideAsync must both use Platform.OS check or timeout fallback.

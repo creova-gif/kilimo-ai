@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Clock } from 'lucide-react-native';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { Button } from '../../components/ui/Button';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS } from '../../constants/Theme';
 
 export default function VerificationPending() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export default function VerificationPending() {
     <PageScaffold title="Under Review" scroll={false}>
       <View style={styles.content}>
         <View style={styles.iconWrap}>
-          <Clock size={64} color="#f59e0b" />
+          <Clock size={64} color={COLORS.amber[500]} />
         </View>
 
         <GlassCard style={styles.card}>

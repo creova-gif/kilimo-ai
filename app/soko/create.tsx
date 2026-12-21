@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Weka Tangazo la Soko (Create Marketplace Listing)
+ * CropPalm — Weka Tangazo la CropStall (Create Marketplace Listing)
  *
  * Implements a 3-step progressive disclosure wizard following UI/UX laws:
  *   Step 1: Taarifa za Zao (Item / Category / Description)
@@ -31,7 +31,7 @@ import {
   Calendar as _Calendar,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
@@ -129,7 +129,7 @@ export default function CreateSokoListingScreen() {
       language === 'sw' ? 'Hongera! Tangazo Limewekwa' : 'Listing Published!',
       language === 'sw'
         ? `Tangazo lako la "${title}" lipo hewani sokoni.`
-        : `Your listing for "${title}" is now active on Soko.`,
+        : `Your listing for "${title}" is now active on CropStall.`,
       [
         {
           text: 'Sawa (OK)',
@@ -143,7 +143,7 @@ export default function CreateSokoListingScreen() {
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Weka Tangazo la Soko' : 'New Soko Listing'}
+      title={language === 'sw' ? 'Weka Tangazo la CropStall' : 'New CropStall Listing'}
       subtitle={
         language === 'sw'
           ? `Hatua ya ${step} kati ya 3: ${
@@ -210,9 +210,12 @@ export default function CreateSokoListingScreen() {
                         },
                       ]}
                     >
-                      <Icon size={16} color={active ? '#FFFFFF' : colors.textMute} />
+                      <Icon size={16} color={active ? COLORS.cardLight : colors.textMute} />
                       <Text
-                        style={[styles.catPillText, { color: active ? '#FFFFFF' : colors.text }]}
+                        style={[
+                          styles.catPillText,
+                          { color: active ? COLORS.cardLight : colors.text },
+                        ]}
                       >
                         {c.labelSw}
                       </Text>
@@ -342,7 +345,7 @@ export default function CreateSokoListingScreen() {
                     >
                       <Text
                         style={{
-                          color: active ? '#FFFFFF' : colors.text,
+                          color: active ? COLORS.cardLight : colors.text,
                           fontWeight: '600',
                           fontSize: 13,
                         }}
@@ -445,12 +448,12 @@ export default function CreateSokoListingScreen() {
                 ]}
               />
 
-              {/* Agro ID Trust Banner */}
+              {/* PlotBadge Trust Banner */}
               <GlassCard style={styles.trustBanner}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.trustTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Uthibitisho wa Agro ID' : 'Agro ID Verified'}
+                    {language === 'sw' ? 'Uthibitisho wa PlotBadge' : 'PlotBadge Verified'}
                   </Text>
                   <Text style={[styles.trustSubtitle, { color: colors.textMute }]}>
                     {language === 'sw'
@@ -468,7 +471,9 @@ export default function CreateSokoListingScreen() {
           style={[
             styles.bottomBar,
             {
-              backgroundColor: isDark ? 'rgba(8, 10, 8, 0.95)' : 'rgba(252, 251, 247, 0.95)',
+              backgroundColor: isDark
+                ? withAlpha(COLORS.bgDark, 0.95)
+                : withAlpha(COLORS.cream[50], 0.95),
               borderTopColor: colors.border,
             },
           ]}
@@ -502,7 +507,7 @@ export default function CreateSokoListingScreen() {
                   ? 'Endelea'
                   : 'Continue'}
             </Text>
-            <ArrowRight size={18} color="#FFFFFF" />
+            <ArrowRight size={18} color={COLORS.cardLight} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -514,7 +519,7 @@ const styles = StyleSheet.create({
   progressContainer: {
     height: 4,
     width: '100%',
-    backgroundColor: 'rgba(0,0,0,0.06)',
+    backgroundColor: withAlpha(COLORS.black, 0.06),
   },
   progressBar: {
     height: '100%',
@@ -662,7 +667,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontWeight: '700',
   },

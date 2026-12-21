@@ -1,8 +1,8 @@
 /**
- * KILIMO AI — Agriculture RAG Client
+ * CropPalm — Agriculture RAG Client
  *
  * Dedicated client for the `rag-chat` edge function: grounded, sourced
- * agriculture advice for the conversational Sankofa AI screens. Kept
+ * agriculture advice for the conversational AgroNudge screens. Kept
  * separate from lib/ai.ts's general chat() so the retrieval strategy and
  * model behind agriculture Q&A can evolve independently, without touching
  * the already-verified openai-proxy paths (vision diagnosis, transcription,

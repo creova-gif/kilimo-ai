@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Non-Custodial Escrow Bank Settlement Dispatcher Test Suite
+ * CropPalm — Non-Custodial Escrow Bank Settlement Dispatcher Test Suite
  *
  * Verifies:
  *   1. EscrowSettlementDispatchModal component rendering with contract & financial ledger.
@@ -207,7 +207,7 @@ describe('Non-Custodial Escrow Bank Settlement Dispatcher', () => {
       expect(getByTestId('bank-route-KCB')).toBeTruthy();
       expect(getByTestId('bank-route-PAWAPAY')).toBeTruthy();
 
-      expect(getByText(/Stanbic Bank Tanzania \(Kilimo Trust A\/C 912000481234\)/i)).toBeTruthy();
+      expect(getByText(/Stanbic Bank Tanzania \(Teravy Trust A\/C 912000481234\)/i)).toBeTruthy();
       expect(getByText(/KCB Bank Kenya \(Escrow Ring-Fenced A\/C 1120491823\)/i)).toBeTruthy();
       expect(getByText(/PawaPay B2B Settlement Gateway/i)).toBeTruthy();
     });

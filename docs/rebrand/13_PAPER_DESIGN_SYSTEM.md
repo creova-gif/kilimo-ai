@@ -1,0 +1,107 @@
+# 13 — Paper Design System & Token Reconciliation
+
+> Phase 6 scope: the visual system built in Paper, reconciled against the
+> tokens already shipped in code. Companion file:
+> `config/branding/teravy-labs-tokens.json` (machine-readable mirror of the
+> Paper token set).
+
+## Source of truth split
+
+| Artifact | Role |
+|---|---|
+| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy Labs — Master Brand Identity & Design System") | Visual + editorial source of truth. 17 pages. |
+| `config/branding/teravy-labs-tokens.json` | Engineering mirror of the Paper tokens. Hand-edited; keep in sync per change process below. |
+| `docs/brand/kilimo-tokens.json` v1.1.0 | Legacy tokens — **superseded**; filename removal deferred per doc 12. |
+| `constants/colors.ts` | Live app tokens — migrated to Teravy values (`#2E6B3C` brandPrimary). |
+| `website/app/globals.css` | Live site tokens — migrated to Teravy values; mirrors Paper vars 1:1. |
+
+## Paper file structure (17 pages)
+
+| Page | Contents | Basis |
+|---|---|---|
+| 00 Master Index | Product grid with honest build status | brand-registry.json |
+| 01 Brand Architecture | Master brand + 10 products, naming grammar, ⚠ conflict callout | docs 01–04 |
+| 02 Strategy | 3 pillars, 3 audiences | |
+| 03 Visual Identity | "Strata mark" logo concept + wordmark + don'ts | concept — not production art |
+| 04 Color & Tokens | Neutrals, verdant ramp, semantic pairs, 3-layer architecture | |
+| 05 Type & Voice | Instrument Serif/Inter/IBM Plex Mono scale, do/never voice, bilingual rule | CLAUDE.md font mandate |
+| 06 Component Library | Buttons, status chips, inputs, card specs | mimics app + ERP surfaces |
+| 07 CropPalm Mobile | Home / Soko / Offline phone mocks, Swahili UI | `app/(tabs)/index.tsx`, `market.tsx` |
+| 08 FarmMantle ERP | Three desktop screens: command center (8.1), Approvals "Needs you" inbox (8.2), EUDR lot detail (8.3) | `app/enterprise/index.tsx`, `approvals.tsx`, `lots.tsx` |
+| 09 AgroNudge | AI answer card with provenance chips, failure states | `lib/ai` + knowledge_base RAG |
+| 10 Maps & Data Viz | FurrowMap basemap, layer legend, chart grammar | lib/iot, Copernicus surfaces |
+| 11 Offline & Sync | Sync lifecycle state machine, queue rules | `lib/offline.ts` |
+| 12 Website & Marketing | Hero mock, claimability + status disclosure rules | |
+| 13 Governance & Handoff | Token pipeline, ownership map, open questions, change process | this doc + doc 12 |
+| 14 Motion & Interaction | Duration scale, easing, named patterns (sync-pulse, queue-tick), reduced-motion rule | pattern follows Kilimo kit page 06 |
+| 15 Iconography | Lucide-only spec, color rules, canonical product icons, honesty rule | pattern follows Kilimo kit page 12 |
+| 16 Engineering Handoff | Paper→code token map, fonts, stack, app↔site palette map, launch checklist | pattern follows Kilimo kit page 10 |
+
+## Token reconciliation — legacy → Teravy
+
+### Direct carries (unchanged values)
+
+| Legacy token | Teravy token | Note |
+|---|---|---|
+| `brand.accent` #D9A441 | `harvest` | Same hex; usage narrowed to verified/EUDR only |
+| `brand.accentCool` #2E8C9E | `water` | Same hex |
+| `semantic.success/warning/warningText/demo` | same | Same hexes |
+| `surface.ochre`/`error`/`info` | `harvest`/`error`/`info` | Same hexes |
+
+### Changed values
+
+| Legacy | Teravy | Delta |
+|---|---|---|
+| `brand.primary` #2E6F40 | `verdant-500` #2E6B3C | Slightly darker; cheap migration — visually indistinguishable in most contexts |
+| `greenRamp.500` #2E6F40 | `verdant-500` #2E6B3C | Same delta; ramp regenerated around new base |
+| `brand.shadow`/`greenRamp.900` #0A3D18 | `verdant-900` #0D2417 | Deeper bedrock |
+| `semantic.error` #DC2626 | `error` #B4432F | Softened to match earthy palette (was already surface.error) |
+| `surface.paper` #FAF9F4 | `bone` #F5F3EE | Warmer/darker ground |
+| `surface.well` #F0EFE7 | `limestone` #EBE8DF | |
+| `surface.muted` #6B6F66 | `flint` #5A6156 | Slightly darker — better AA margin |
+| `surface.ink` #1A1C18 | `ink` #171A13 | |
+
+### New in Teravy (no legacy equivalent)
+
+| Token | Purpose |
+|---|---|
+| `ivory` #FCFBF8, `humus` #23261E | Two-step neutral additions for card/heading hierarchy |
+| `verdant-600` #275A34, `verdant-700` #1E4529 | Explicit hover + deep accent stops |
+| `verdant-tint` #E3EDDE | Verified/success-tinted fills |
+| `ai-tint` #E4EDE4 | Replaces `ai.suggestionSurface` rgba — flattened for RN compatibility |
+| `harvest-text` #8A6414, `water-text` #1F6875 | AA-safe text variants of the two accent colors |
+| `font.mono` IBM Plex Mono | New third typeface for data/telemetry/specs |
+| `sync.*` group | Folded into semantic.* + status-chip grammar (page 06) |
+
+### Dropped (deliberately)
+
+- `neutral.bgDark`/`cardDark`/`textDark` dark-mode ramp — dark mode deferred to design-system v1.0; verdant-900 covers today's dark surfaces.
+- `ai.suggestionBorder`/confidence trio — replaced by the ai-tint + provenance-chip pattern on page 09.
+
+## Font reconciliation
+
+| Role | Legacy | Teravy |
+|---|---|---|
+| Display | InstrumentSerif | `font-display` Instrument Serif — unchanged |
+| UI/body | Inter | `font-body` Inter — unchanged |
+| Data | Inter 600/700 tabular-nums | `font-mono` IBM Plex Mono — NEW for telemetry/specs; Inter tabular remains acceptable for prices |
+
+## Wiring status (honest)
+
+- **First migration landed** on `feat/rebrand-website-docs`: `constants/colors.ts` brand tokens now carry Teravy values (`brandPrimary` #2E6B3C, verdant ramp, neutrals incl. bone/limestone/sand/flint/humus/textInk), `Theme.ts` consumes them, `app.json` splash/icon backgrounds and `website/app/globals.css` surface group moved to Teravy values. `teravy-labs-tokens.json` is the declared source of truth for the site CSS; app tokens still live in `constants/colors.ts` (the JSON is a mirror, not imported at runtime).
+- `docs/brand/kilimo-tokens.json` is **superseded** as of this migration; its filename rename/removal is still deferred (doc 12).
+- The Paper screens are design targets, not shipped UI. Product mocks (pages 07/08) mimic real code surfaces for review purposes.
+
+## Open questions carried forward
+
+- Teravy corporate name conflict — unresolved (doc 12 §1). All Paper pages carry the ⚠ callout.
+- Strata-mark logo is a concept; needs trademark + production artwork.
+- i18n framework for Swahili-first copy — Paper pages show Swahili strings inline; no framework chosen in code.
+- CI runner `kilimo-docker-runner` still offline — Paper↔code reconciliation verified by file inspection only.
+
+## Change process
+
+1. Visual change → propose on a new versioned Paper page (v0.x).
+2. Token change → update this file's table + `teravy-labs-tokens.json` in the same PR.
+3. Product name change → `brand-registry.json` first, code second.
+4. Any "live/real-time" UI copy → anti-fabrication review (CLAUDE.md).

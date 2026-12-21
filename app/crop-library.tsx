@@ -35,7 +35,7 @@ import {
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { chat, aiConfigured } from '../lib/ai';
 import { useKilimoStore } from '../store/useKilimoStore';
 
@@ -43,10 +43,10 @@ const { width: SW } = Dimensions.get('window');
 
 // ─── Categories ──────────────────────────────────────────────────────────────
 const CATEGORIES = [
-  { id: 'all', title: 'Yote', color: '#2E6F40' },
-  { id: 'staple', title: 'Nafaka & Mizizi', color: '#f59e0b' },
-  { id: 'cash', title: 'Biashara', color: '#3b82f6' },
-  { id: 'horticulture', title: 'Matunda & Mboga', color: '#a855f7' },
+  { id: 'all', title: 'Yote', color: COLORS.brandPrimary },
+  { id: 'staple', title: 'Nafaka & Mizizi', color: COLORS.amber[500] },
+  { id: 'cash', title: 'Biashara', color: COLORS.info },
+  { id: 'horticulture', title: 'Matunda & Mboga', color: COLORS.violet[500] },
 ];
 
 // 21 Tanzanian Crops Database
@@ -432,16 +432,16 @@ const CROPS = [
 ];
 
 const PROFIT_COLOR: Record<string, string> = {
-  Chini: '#64748b',
-  Kati: '#f59e0b',
-  Juu: '#2E6F40',
-  'Juu Sana': '#2E6F40',
+  Chini: COLORS.slate[500],
+  Kati: COLORS.amber[500],
+  Juu: COLORS.brandPrimary,
+  'Juu Sana': COLORS.brandPrimary,
 };
 
 const DIFF_COLOR: Record<string, string> = {
-  Rahisi: '#2E6F40',
-  Kati: '#f59e0b',
-  Nguvu: '#ef4444',
+  Rahisi: COLORS.brandPrimary,
+  Kati: COLORS.amber[500],
+  Nguvu: COLORS.red[500],
 };
 
 // ─── Profit score dots ───────────────────────────────────────────────────────
@@ -455,7 +455,7 @@ function ProfitDots({ score }: { score: number }) {
             width: 5,
             height: 5,
             borderRadius: 3,
-            backgroundColor: i <= score ? '#2E6F40' : 'rgba(0,0,0,0.1)',
+            backgroundColor: i <= score ? COLORS.brandPrimary : withAlpha(COLORS.black, 0.1),
           }}
         />
       ))}
@@ -476,7 +476,7 @@ function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress:
             cc.wrap,
             {
               backgroundColor: colors.card,
-              borderColor: isHighProfit ? 'rgba(46, 111, 64,0.25)' : colors.border,
+              borderColor: isHighProfit ? withAlpha(COLORS.brandPrimary, 0.25) : colors.border,
               borderWidth: isHighProfit ? 1.5 : 1,
             },
           ]}
@@ -489,10 +489,13 @@ function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress:
               resizeMode="cover"
               accessibilityLabel={crop.name}
             />
-            <LinearGradient colors={['transparent', 'rgba(0,0,0,0.6)']} style={cc.imgGrad} />
+            <LinearGradient
+              colors={['transparent', withAlpha(COLORS.black, 0.6)]}
+              style={cc.imgGrad}
+            />
             {isHighProfit && (
               <View style={cc.hotChip}>
-                <Zap size={8} color="#000" />
+                <Zap size={8} color={COLORS.black} />
                 <Text style={cc.hotText}>HOT</Text>
               </View>
             )}
@@ -516,7 +519,7 @@ function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress:
                 </Text>
               </View>
               {/* Duration */}
-              <View style={[cc.badge, { backgroundColor: 'rgba(0,0,0,0.04)' }]}>
+              <View style={[cc.badge, { backgroundColor: withAlpha(COLORS.black, 0.04) }]}>
                 <Clock size={9} color={colors.textMute} />
                 <Text style={[cc.badgeText, { color: colors.textMute }]}>{crop.duration}</Text>
               </View>
@@ -562,9 +565,9 @@ const cc = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 20,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
-  hotText: { fontSize: 7, fontFamily: 'Inter_700Bold', color: '#000' },
+  hotText: { fontSize: 7, fontFamily: 'Inter_700Bold', color: COLORS.black },
   body: { padding: 10, gap: 3 },
   name: { fontSize: 13.5, fontFamily: 'Inter_700Bold' },
   sub: { fontSize: 10, fontFamily: 'Inter_600SemiBold', fontStyle: 'italic' },
@@ -610,7 +613,7 @@ export default function CropLibraryScreen() {
         setDetails(res);
       } else {
         setDetails(
-          `Mwongozo wa Sankofa AI kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
+          `Mwongozo wa AgroNudge kwa ${crop.nameSw}:\n\n• Maandalizi ya Shamba: Andaa shamba mapema kabla ya mvua kuanza. Palilia na utayarishe udongo uwe na mfereji mzuri wa kutoa maji ya ziada. Tumia samadi na mbolea ya kupandia (DAP).\n• Umbali wa Kupanda: Kaa kati ya sentimita zilizopendekezwa ili mmea upate hewa na jua la kutosha.\n• Magonjwa Makubwa: Angalia dalili za kubadilika majani. Nyanya na viazi hudhibitiwa kwa kuvu kwa kutumia dawa sahihi za kilimo.\n• Uvunaji: Vuna mazao yakiwa kavu kabisa na epuka kuanika chini moja kwa moja kwenye udongo ili kuzuia sumukuvu (Aflatoxins).`
         );
       }
     } catch {
@@ -640,7 +643,7 @@ export default function CropLibraryScreen() {
           </TouchableOpacity>
           <View style={{ alignItems: 'center' }}>
             <View style={s.badge}>
-              <BookOpen size={10} color="#2E6F40" />
+              <BookOpen size={10} color={COLORS.brandPrimary} />
               <Text style={s.badgeText}>MAKTABA</Text>
             </View>
             <Text style={[s.title, { color: colors.text }]}>Maktaba ya Mazao</Text>
@@ -660,7 +663,7 @@ export default function CropLibraryScreen() {
             ]}
           >
             <LinearGradient
-              colors={['rgba(46, 111, 64,0.05)', 'transparent']}
+              colors={[withAlpha(COLORS.brandPrimary, 0.05), 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}
@@ -672,14 +675,14 @@ export default function CropLibraryScreen() {
             </View>
             <View style={s.statDivider} />
             <View style={s.statCol}>
-              <Text style={[s.statNum, { color: '#2E6F40' }]}>
+              <Text style={[s.statNum, { color: COLORS.brandPrimary }]}>
                 {CROPS.filter((c) => c.profitScore >= 3).length}
               </Text>
               <Text style={[s.statLbl, { color: colors.textMute }]}>Faida Juu</Text>
             </View>
             <View style={s.statDivider} />
             <View style={s.statCol}>
-              <Text style={[s.statNum, { color: '#f59e0b' }]}>
+              <Text style={[s.statNum, { color: COLORS.amber[500] }]}>
                 {CROPS.filter((c) => c.difficulty === 'Rahisi').length}
               </Text>
               <Text style={[s.statLbl, { color: colors.textMute }]}>Rahisi Kulima</Text>
@@ -737,7 +740,13 @@ export default function CropLibraryScreen() {
         animationType="slide"
         onRequestClose={() => setSelectedCrop(null)}
       >
-        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'flex-end',
+            backgroundColor: withAlpha(COLORS.black, 0.5),
+          }}
+        >
           <View
             style={[s.modal, { backgroundColor: colors.background, borderColor: colors.border }]}
           >
@@ -772,7 +781,7 @@ export default function CropLibraryScreen() {
                   accessibilityLabel={selectedCrop?.name}
                 />
                 <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.5)']}
+                  colors={['transparent', withAlpha(COLORS.black, 0.5)]}
                   style={{
                     position: 'absolute',
                     bottom: 0,
@@ -790,32 +799,32 @@ export default function CropLibraryScreen() {
               <View style={s.statsGrid}>
                 {[
                   {
-                    icon: <Clock size={16} color="#2E6F40" />,
+                    icon: <Clock size={16} color={COLORS.brandPrimary} />,
                     label: 'Kukomaa',
                     value: selectedCrop?.duration,
                   },
                   {
-                    icon: <TrendingUp size={16} color="#f59e0b" />,
+                    icon: <TrendingUp size={16} color={COLORS.amber[500]} />,
                     label: 'Kipato',
                     value: selectedCrop?.profit,
                   },
                   {
-                    icon: <Leaf size={16} color="#3b82f6" />,
+                    icon: <Leaf size={16} color={COLORS.info} />,
                     label: 'Ugumu',
                     value: selectedCrop?.difficulty,
                   },
                   {
-                    icon: <Droplets size={16} color="#0ea5e9" />,
+                    icon: <Droplets size={16} color={COLORS.sky[500]} />,
                     label: 'Maji',
                     value: selectedCrop?.water,
                   },
                   {
-                    icon: <Sun size={16} color="#f97316" />,
+                    icon: <Sun size={16} color={COLORS.orange[500]} />,
                     label: 'Mwanga',
                     value: selectedCrop?.sun,
                   },
                   {
-                    icon: <Award size={16} color="#a855f7" />,
+                    icon: <Award size={16} color={COLORS.violet[500]} />,
                     label: 'Faida',
                     value: selectedCrop ? `${selectedCrop.profitScore}/4` : '-',
                   },
@@ -859,7 +868,7 @@ export default function CropLibraryScreen() {
                       Optimal pH Range:
                     </Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      <Droplets size={12} color="#0ea5e9" />
+                      <Droplets size={12} color={COLORS.sky[500]} />
                       <Text
                         style={{
                           fontSize: 12,
@@ -887,7 +896,7 @@ export default function CropLibraryScreen() {
                         justifyContent: 'flex-end',
                       }}
                     >
-                      <ShieldAlert size={12} color="#ef4444" />
+                      <ShieldAlert size={12} color={COLORS.red[500]} />
                       <Text
                         style={{
                           fontSize: 11.5,
@@ -909,9 +918,13 @@ export default function CropLibraryScreen() {
                       Price Trend / Masoko:
                     </Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      <TrendingUp size={12} color="#2E6F40" />
+                      <TrendingUp size={12} color={COLORS.brandPrimary} />
                       <Text
-                        style={{ fontSize: 12, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' }}
+                        style={{
+                          fontSize: 12,
+                          fontFamily: 'Inter_800ExtraBold',
+                          color: COLORS.brandPrimary,
+                        }}
                       >
                         {selectedCrop?.priceTrend}
                       </Text>
@@ -924,9 +937,9 @@ export default function CropLibraryScreen() {
               <View
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}
               >
-                <Sparkles size={18} color="#2E6F40" />
+                <Sparkles size={18} color={COLORS.brandPrimary} />
                 <Text style={[s.sectionTitleText, { color: colors.text }]}>
-                  Mwongozo wa Sankofa AI
+                  Mwongozo wa AgroNudge
                 </Text>
               </View>
 
@@ -934,14 +947,16 @@ export default function CropLibraryScreen() {
                 style={[
                   s.aiBox,
                   {
-                    backgroundColor: isDark ? 'rgba(46, 111, 64,0.06)' : 'rgba(46, 111, 64,0.04)',
-                    borderColor: 'rgba(46, 111, 64,0.15)',
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.brandPrimary, 0.06)
+                      : withAlpha(COLORS.brandPrimary, 0.04),
+                    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
                   },
                 ]}
               >
                 {loading ? (
                   <View style={{ padding: 24, alignItems: 'center', gap: 12 }}>
-                    <ActivityIndicator size="large" color="#2E6F40" />
+                    <ActivityIndicator size="large" color={COLORS.brandPrimary} />
                     <Text
                       style={{
                         color: colors.textMute,
@@ -949,7 +964,7 @@ export default function CropLibraryScreen() {
                         fontSize: 12.5,
                       }}
                     >
-                      Sankofa AI inachambua na kuandaa mwongozo...
+                      AgroNudge inachambua na kuandaa mwongozo...
                     </Text>
                   </View>
                 ) : (
@@ -974,7 +989,7 @@ const s = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: 'rgba(46, 111, 64,0.05)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.05),
   },
   header: {
     flexDirection: 'row',
@@ -989,7 +1004,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.03)',
+    backgroundColor: withAlpha(COLORS.black, 0.03),
     borderWidth: 1,
   },
   badge: {
@@ -999,13 +1014,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.1)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
     marginBottom: 4,
   },
   badgeText: {
     fontSize: 8.5,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1,
   },
   title: {
@@ -1025,7 +1040,7 @@ const s = StyleSheet.create({
   statCol: { flex: 1, alignItems: 'center' },
   statNum: { fontSize: 22, fontFamily: 'InstrumentSerif_400Regular', fontWeight: 'bold' },
   statLbl: { fontSize: 8.5, fontFamily: 'Inter_700Bold', marginTop: 2 },
-  statDivider: { width: 1, backgroundColor: 'rgba(0,0,0,0.08)', marginHorizontal: 8 },
+  statDivider: { width: 1, backgroundColor: withAlpha(COLORS.black, 0.08), marginHorizontal: 8 },
 
   filterPill: {
     paddingHorizontal: 14,
@@ -1058,7 +1073,7 @@ const s = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(0,0,0,0.1)',
+    backgroundColor: withAlpha(COLORS.black, 0.1),
     alignSelf: 'center',
     marginBottom: 16,
   },
@@ -1081,7 +1096,7 @@ const s = StyleSheet.create({
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
   },
   modalImg: { width: '100%', height: 180, borderRadius: 16 },
   modalDesc: { fontSize: 13, fontFamily: 'Inter_500Medium', lineHeight: 20, marginBottom: 16 },
@@ -1106,7 +1121,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(0,0,0,0.08)' },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: withAlpha(COLORS.black, 0.08) },
 
   aiBox: {
     borderRadius: 16,

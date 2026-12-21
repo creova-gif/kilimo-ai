@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — On-Device AI Model Orchestrator & Footprint Manager
+ * CropPalm — On-Device AI Model Orchestrator & Footprint Manager
  *
  * Implements lightweight, memory-efficient AI execution for affordable Android devices
  * in East Africa (Tecno, Itel, Infinix with 2GB-3GB RAM):
@@ -61,7 +61,7 @@ export class OnDeviceModelOrchestrator {
     // 1. Built-in Core Quantized Vision Model (~12.8 MB)
     this.bundledModels.set('mobilenetv4-cropdisease-int8', {
       modelId: 'mobilenetv4-cropdisease-int8',
-      modelName: 'Kilimo East Africa Crop Pathology INT8',
+      modelName: 'AgroNudge East Africa Crop Pathology INT8',
       category: 'VISION_DISEASE',
       isBundledInApk: true,
       fileSizeBytes: 13421772,

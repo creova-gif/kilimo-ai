@@ -20,7 +20,7 @@ jobs:
   # VALIDATION: runs on every PR targeting dev, staging, or main.
   validate:
     name: Validate Code Changes
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -44,9 +44,17 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+        env:
+          # Self-hosted runner VM has ~4GB total; cap tsc heap so it fails
+          # cleanly instead of OOM-killing the runner mid-step.
+          NODE_OPTIONS: --max-old-space-size=3072
 
       - name: Run Tests
-        run: npm run test
+        # Cap jest workers + heap: default worker count on the 8-vCPU runner
+        # VM OOM-kills the container during the suite.
+        run: npm run test -- --maxWorkers=2
+        env:
+          NODE_OPTIONS: --max-old-space-size=1536
 
       - name: Credit score legal hold (no real-data flag)
         # CRE-179: credit score is synthetic-only until Legal clears it.
@@ -60,6 +68,8 @@ jobs:
         # --clear: never reuse cached transforms, so the CRE-179 checks in
         # babel.config.js run on a cold cache (metro.config.js runs them anyway).
         run: npx expo export --platform web --clear
+        env:
+          NODE_OPTIONS: --max-old-space-size=3072
 
   # STAGING: dress-rehearsal signal on merge to staging.
   # No deploy step yet — this repo ships via EAS builds (see eas-build.yml,
@@ -72,7 +82,7 @@ jobs:
     name: Staging Merge Check
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Staging validated
         run: echo "staging branch passed validation — trigger an EAS staging build manually or via workflow_dispatch on eas-build.yml"
@@ -85,7 +95,7 @@ jobs:
     name: Production Merge Check
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kilimo]
     steps:
       - name: Production validated
         run: echo "main branch passed validation — cut a v* tag to trigger an EAS production build"

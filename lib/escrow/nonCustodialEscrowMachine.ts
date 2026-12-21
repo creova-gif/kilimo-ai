@@ -1,3 +1,5 @@
+import { bytesToHex, utf8ToBytes } from '../utils/bytes';
+
 export type EscrowState =
   | 'DRAFT'
   | 'FUNDED'
@@ -193,7 +195,7 @@ export class NonCustodialEscrowMachine {
       amount_tzs: this.contract.total_amount_tzs,
       action: 'RELEASE_FUNDS',
       issued_at: now,
-      authorization_token: `AUTH_${Buffer.from(this.contract.contract_id).toString('hex').slice(0, 16)}`,
+      authorization_token: `AUTH_${bytesToHex(utf8ToBytes(this.contract.contract_id)).slice(0, 16)}`,
     };
 
     return {

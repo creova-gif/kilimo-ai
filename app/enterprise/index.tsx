@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise SaaS Command Center (Web & Tablet Portal)
+ * CropPalm — Enterprise SaaS Command Center (Web & Tablet Portal)
  *
  * Multidisciplinary B2B Agricultural ERP SaaS for Exporters, Cooperatives,
  * Wet Mill Stations, SACCOs, and Agronomic Field Directors.
@@ -9,7 +9,7 @@
  *   2. Real-Time Factory Floor Telemetry & Tare-Deducted Cherry Intake
  *   3. EUDR Satellite Deforestation Verification & Sourced Lots Portal
  *   4. Treasury Advance Liability & 1-Click M-Pesa B2C Batch Payouts
- *   5. Smallholder Agro-ID Credit Passport Underwriting Engine
+ *   5. Smallholder PlotBadge Credit Passport Underwriting Engine
  *   6. Export Due Diligence Statements (EUDR JSON/XML) & Weighing CSV Audits
  */
 
@@ -60,9 +60,10 @@ import {
   Bug,
   Sprout,
   ClipboardCheck,
+  Factory,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
@@ -131,7 +132,7 @@ const TAB_DEFS: {
   },
   {
     id: 'growers',
-    label: 'Growers & Credit Agro-ID',
+    label: 'Growers & Credit PlotBadge',
     mobileLabel: 'Growers',
     icon: Users,
     roles: ['clerk', 'treasurer', 'admin'],
@@ -418,7 +419,7 @@ export default function EnterpriseSaaSWebScreen() {
       } else {
         await Share.share({
           message: csvData,
-          title: `Kilimo Delivery Audit CSV (${activeOrg.name})`,
+          title: `FarmMantle Delivery Audit CSV (${activeOrg.name})`,
         });
       }
     } catch (err: unknown) {
@@ -483,7 +484,11 @@ export default function EnterpriseSaaSWebScreen() {
           <View
             style={[
               styles.desktopSidebar,
-              { borderRightColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+              {
+                borderRightColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.08),
+              },
             ]}
           >
             <View style={styles.brandBox}>
@@ -555,7 +560,7 @@ export default function EnterpriseSaaSWebScreen() {
                 onPress={() => router.push('/enterprise/fast-intake')}
               >
                 <Text style={styles.sidebarActionBtnText}>Launch 8s Intake</Text>
-                <ArrowUpRight size={14} color="#FFFFFF" />
+                <ArrowUpRight size={14} color={COLORS.cardLight} />
               </TouchableOpacity>
             </View>
 
@@ -578,7 +583,11 @@ export default function EnterpriseSaaSWebScreen() {
           <View
             style={[
               styles.topBar,
-              { borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
+              {
+                borderBottomColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.08),
+              },
             ]}
           >
             <View style={styles.topBarLeft}>
@@ -586,7 +595,11 @@ export default function EnterpriseSaaSWebScreen() {
                 <TouchableOpacity
                   style={[
                     styles.backBtn,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.08)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
                   ]}
                   onPress={() => router.back()}
                 >
@@ -619,8 +632,8 @@ export default function EnterpriseSaaSWebScreen() {
                             borderColor: isSelected
                               ? colors.primary
                               : isDark
-                                ? 'rgba(255,255,255,0.1)'
-                                : 'rgba(0,0,0,0.1)',
+                                ? withAlpha(COLORS.cardLight, 0.1)
+                                : withAlpha(COLORS.black, 0.1),
                           },
                         ]}
                         onPress={() => setActiveOrg(org.id)}
@@ -657,8 +670,12 @@ export default function EnterpriseSaaSWebScreen() {
               <TouchableOpacity
                 style={[
                   styles.topActionBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
-                  pendingApprovals > 0 && { borderColor: colors.warning ?? '#D9A441' },
+                  {
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.12)
+                      : withAlpha(COLORS.black, 0.1),
+                  },
+                  pendingApprovals > 0 && { borderColor: colors.warning ?? COLORS.accentGold },
                 ]}
                 onPress={() => router.push('/enterprise/approvals')}
                 accessibilityRole="button"
@@ -670,11 +687,33 @@ export default function EnterpriseSaaSWebScreen() {
                 </Text>
               </TouchableOpacity>
 
+              {/* Operations (inventory / procurement / production / labor) */}
+              <TouchableOpacity
+                style={[
+                  styles.topActionBtn,
+                  {
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.12)
+                      : withAlpha(COLORS.black, 0.1),
+                  },
+                ]}
+                onPress={() => router.push('/enterprise/operations' as any)}
+                accessibilityRole="button"
+                accessibilityLabel="Operations — inventory, procurement, production, labor"
+              >
+                <Factory size={14} color={colors.text} />
+                <Text style={[styles.topActionBtnText, { color: colors.text }]}>Ops</Text>
+              </TouchableOpacity>
+
               {/* CSV Audit Button */}
               <TouchableOpacity
                 style={[
                   styles.topActionBtn,
-                  { borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)' },
+                  {
+                    borderColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.12)
+                      : withAlpha(COLORS.black, 0.1),
+                  },
                 ]}
                 onPress={handleExportCsv}
               >
@@ -687,8 +726,10 @@ export default function EnterpriseSaaSWebScreen() {
                 style={[styles.launchIntakeBtn, { backgroundColor: colors.primary }]}
                 onPress={() => router.push('/enterprise/fast-intake')}
               >
-                <Zap size={14} color="#FFFFFF" />
-                <Text style={[styles.launchIntakeBtnText, { color: '#FFFFFF' }]}>8s Intake</Text>
+                <Zap size={14} color={COLORS.cardLight} />
+                <Text style={[styles.launchIntakeBtnText, { color: COLORS.cardLight }]}>
+                  8s Intake
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -716,7 +757,7 @@ export default function EnterpriseSaaSWebScreen() {
                   <Text
                     style={[
                       styles.mobileTabPillText,
-                      { color: activeTab === tab.id ? '#FFFFFF' : colors.textMute },
+                      { color: activeTab === tab.id ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
                     {tab.mobileLabel}
@@ -735,8 +776,8 @@ export default function EnterpriseSaaSWebScreen() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 8,
-                backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                borderColor: 'rgba(245, 158, 11, 0.35)',
+                backgroundColor: withAlpha(COLORS.amber[500], 0.12),
+                borderColor: withAlpha(COLORS.amber[500], 0.35),
                 borderWidth: 1,
                 borderRadius: 10,
                 paddingHorizontal: 12,
@@ -745,13 +786,13 @@ export default function EnterpriseSaaSWebScreen() {
                 marginTop: 8,
               }}
             >
-              <AlertTriangle size={14} color="#f59e0b" />
+              <AlertTriangle size={14} color={COLORS.amber[500]} />
               <Text
                 style={{
                   flex: 1,
                   fontSize: 12,
                   fontFamily: 'Inter_600SemiBold',
-                  color: '#f59e0b',
+                  color: COLORS.amber[500],
                 }}
               >
                 {language === 'sw'
@@ -791,15 +832,17 @@ export default function EnterpriseSaaSWebScreen() {
                     style={[
                       styles.needsYouBar,
                       {
-                        backgroundColor: isDark ? 'rgba(217,164,65,0.12)' : 'rgba(217,164,65,0.08)',
-                        borderColor: colors.warning ?? '#D9A441',
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.accentGold, 0.12)
+                          : withAlpha(COLORS.accentGold, 0.08),
+                        borderColor: colors.warning ?? COLORS.accentGold,
                       },
                     ]}
                     onPress={() => router.push('/enterprise/approvals')}
                     accessibilityRole="button"
                     accessibilityLabel={`${pendingApprovals} pending approvals, ${queuedSyncCount} items queued to sync`}
                   >
-                    <ClipboardCheck size={16} color={colors.warning ?? '#B45309'} />
+                    <ClipboardCheck size={16} color={colors.warning ?? COLORS.warningText} />
                     <Text style={[styles.needsYouText, { color: colors.text }]}>
                       {pendingApprovals > 0
                         ? `${pendingApprovals} approval${pendingApprovals === 1 ? '' : 's'} need${pendingApprovals === 1 ? 's' : ''} your decision`
@@ -850,15 +893,15 @@ export default function EnterpriseSaaSWebScreen() {
                     <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
                       ADVANCE LIABILITY
                     </Text>
-                    <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
+                    <Text style={[styles.kpiValueBig, { color: COLORS.amber[500] }]}>
                       KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
                     </Text>
                     <TouchableOpacity
                       style={styles.payoutMiniBtn}
                       onPress={() => setShowPayoutModal(true)}
                     >
-                      <Zap size={11} color="#FFFFFF" />
-                      <Text style={[styles.payoutMiniBtnText, { color: '#FFFFFF' }]}>
+                      <Zap size={11} color={COLORS.cardLight} />
+                      <Text style={[styles.payoutMiniBtnText, { color: COLORS.cardLight }]}>
                         Disburse via M-Pesa
                       </Text>
                     </TouchableOpacity>
@@ -869,7 +912,7 @@ export default function EnterpriseSaaSWebScreen() {
                     <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
                       EUDR FOREST COMPLIANCE
                     </Text>
-                    <Text style={[styles.kpiValueBig, { color: '#06B6D4' }]}>
+                    <Text style={[styles.kpiValueBig, { color: COLORS.cyan[500] }]}>
                       {exportSummary.eudrCompliantPercentage}%
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
@@ -909,8 +952,8 @@ export default function EnterpriseSaaSWebScreen() {
                     />
 
                     <View style={styles.pipelineStep}>
-                      <View style={[styles.stepCircle, { borderColor: '#F59E0B' }]}>
-                        <RefreshCw size={18} color="#F59E0B" />
+                      <View style={[styles.stepCircle, { borderColor: COLORS.amber[500] }]}>
+                        <RefreshCw size={18} color={COLORS.amber[500]} />
                       </View>
                       <Text style={[styles.stepTitle, { color: colors.text }]}>
                         2. Wet Mill Pulping
@@ -928,13 +971,13 @@ export default function EnterpriseSaaSWebScreen() {
                     />
 
                     <View style={styles.pipelineStep}>
-                      <View style={[styles.stepCircle, { borderColor: '#06B6D4' }]}>
-                        <Package size={18} color="#06B6D4" />
+                      <View style={[styles.stepCircle, { borderColor: COLORS.cyan[500] }]}>
+                        <Package size={18} color={COLORS.cyan[500]} />
                       </View>
                       <Text style={[styles.stepTitle, { color: colors.text }]}>
                         3. Dry Parchment
                       </Text>
-                      <Text style={[styles.stepMetric, { color: '#06B6D4' }]}>
+                      <Text style={[styles.stepMetric, { color: COLORS.cyan[500] }]}>
                         {coopSummary.estimatedParchmentKg} kg
                       </Text>
                       <Text style={[styles.stepSub, { color: colors.textMute }]}>
@@ -1031,7 +1074,11 @@ export default function EnterpriseSaaSWebScreen() {
                   <View
                     style={[
                       styles.searchBox,
-                      { borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' },
+                      {
+                        borderColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.15)
+                          : withAlpha(COLORS.black, 0.1),
+                      },
                     ]}
                   >
                     <Search size={16} color={colors.textMute} />
@@ -1055,7 +1102,7 @@ export default function EnterpriseSaaSWebScreen() {
                         <Text
                           style={[
                             styles.gradePillText,
-                            { color: gradeFilter === g ? '#080A08' : colors.textMute },
+                            { color: gradeFilter === g ? COLORS.bgDark : colors.textMute },
                           ]}
                         >
                           {g === 'all'
@@ -1167,7 +1214,7 @@ export default function EnterpriseSaaSWebScreen() {
                     </Text>
                   </View>
                   <View style={styles.eudrTagGlobal}>
-                    <Globe size={13} color="#06B6D4" />
+                    <Globe size={13} color={COLORS.cyan[500]} />
                     <Text style={styles.eudrTagGlobalText}>TRACES INTEGRATED</Text>
                   </View>
                 </View>
@@ -1244,7 +1291,7 @@ export default function EnterpriseSaaSWebScreen() {
 
                       {/* Satellite & WGS84 Geolocation Status */}
                       <View style={styles.satelliteVerifyBox}>
-                        <ShieldCheck size={14} color="#06B6D4" />
+                        <ShieldCheck size={14} color={COLORS.cyan[500]} />
                         <View style={{ flex: 1 }}>
                           <View
                             style={{
@@ -1299,9 +1346,9 @@ export default function EnterpriseSaaSWebScreen() {
                           marginBottom: 4,
                         }}
                       >
-                        <Lock size={15} color="#3B82F6" />
+                        <Lock size={15} color={COLORS.info} />
                         <Text
-                          style={[styles.kpiHeaderLabel, { color: '#3B82F6', marginBottom: 0 }]}
+                          style={[styles.kpiHeaderLabel, { color: COLORS.info, marginBottom: 0 }]}
                         >
                           FORWARD OFFTAKE ESCROW PIPELINE
                         </Text>
@@ -1320,7 +1367,7 @@ export default function EnterpriseSaaSWebScreen() {
                       onPress={() => router.push('/enterprise/contracts' as any)}
                     >
                       <Text style={styles.launchEscrowBtnText}>Open Escrow Hub</Text>
-                      <ArrowUpRight size={14} color="#080A08" />
+                      <ArrowUpRight size={14} color={COLORS.bgDark} />
                     </TouchableOpacity>
                   </View>
                 </GlassCard>
@@ -1351,7 +1398,7 @@ export default function EnterpriseSaaSWebScreen() {
                     style={styles.payoutActionBtn}
                     onPress={() => setShowPayoutModal(true)}
                   >
-                    <Zap size={18} color="#080A08" />
+                    <Zap size={18} color={COLORS.bgDark} />
                     <Text style={styles.payoutActionBtnText}>
                       Disburse Batch Payout via M-Pesa (1-Click)
                     </Text>
@@ -1398,7 +1445,7 @@ export default function EnterpriseSaaSWebScreen() {
                               backgroundColor:
                                 batch.status === 'disbursed' && !batch.isSample
                                   ? colors.primaryLight
-                                  : 'rgba(245,158,11,0.12)',
+                                  : withAlpha(COLORS.amber[500], 0.12),
                             },
                           ]}
                         >
@@ -1407,7 +1454,7 @@ export default function EnterpriseSaaSWebScreen() {
                             color={
                               batch.status === 'disbursed' && !batch.isSample
                                 ? colors.primary
-                                : '#F59E0B'
+                                : COLORS.amber[500]
                             }
                           />
                           <Text
@@ -1417,7 +1464,7 @@ export default function EnterpriseSaaSWebScreen() {
                                 color:
                                   batch.status === 'disbursed' && !batch.isSample
                                     ? colors.primary
-                                    : '#F59E0B',
+                                    : COLORS.amber[500],
                               },
                             ]}
                           >
@@ -1451,7 +1498,7 @@ export default function EnterpriseSaaSWebScreen() {
                       Registered Cooperative Growers
                     </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      Agro-ID verified smallholder farmer registry and credit profiles
+                      PlotBadge verified smallholder farmer registry and credit profiles
                     </Text>
                   </View>
                 </View>
@@ -1488,20 +1535,20 @@ export default function EnterpriseSaaSWebScreen() {
                               paddingVertical: 4,
                               borderRadius: 8,
                               backgroundColor: m.eudrConsentAt
-                                ? 'rgba(34,209,90,0.12)'
-                                : 'rgba(245,158,11,0.12)',
+                                ? withAlpha(COLORS.brandPrimary, 0.12)
+                                : withAlpha(COLORS.amber[500], 0.12),
                             }}
                           >
                             {m.eudrConsentAt ? (
-                              <CheckCircle2 size={11} color="#22d15a" />
+                              <CheckCircle2 size={11} color={COLORS.brandPrimary} />
                             ) : (
-                              <AlertTriangle size={11} color="#F59E0B" />
+                              <AlertTriangle size={11} color={COLORS.amber[500]} />
                             )}
                             <Text
                               style={{
                                 fontSize: 10,
                                 fontWeight: '700',
-                                color: m.eudrConsentAt ? '#22d15a' : '#F59E0B',
+                                color: m.eudrConsentAt ? COLORS.brandPrimary : COLORS.amber[500],
                               }}
                             >
                               {m.eudrConsentAt
@@ -1520,7 +1567,7 @@ export default function EnterpriseSaaSWebScreen() {
                                 paddingVertical: 6,
                                 borderRadius: 8,
                                 borderWidth: 1,
-                                borderColor: 'rgba(245,158,11,0.4)',
+                                borderColor: withAlpha(COLORS.amber[500], 0.4),
                               }}
                               onPress={() => {
                                 recordMemberConsent(m.memberNumber);
@@ -1529,7 +1576,13 @@ export default function EnterpriseSaaSWebScreen() {
                               accessibilityRole="button"
                               accessibilityLabel={`Record EUDR consent for ${m.name}`}
                             >
-                              <Text style={{ fontSize: 10, fontWeight: '700', color: '#F59E0B' }}>
+                              <Text
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: '700',
+                                  color: COLORS.amber[500],
+                                }}
+                              >
                                 {language === 'sw' ? 'Rekodi Idhini' : 'Record Consent'}
                               </Text>
                             </TouchableOpacity>
@@ -1578,12 +1631,12 @@ export default function EnterpriseSaaSWebScreen() {
                         marginBottom: 4,
                       }}
                     >
-                      <FlaskConical size={16} color="#F59E0B" />
+                      <FlaskConical size={16} color={COLORS.amber[500]} />
                       <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
                         ACIDIC PLOTS (pH &lt; 5.3)
                       </Text>
                     </View>
-                    <Text style={[styles.kpiValueBig, { color: '#F59E0B' }]}>
+                    <Text style={[styles.kpiValueBig, { color: COLORS.amber[500] }]}>
                       {soilTelemetry.filter((s) => s.soilPh < 5.3).length} / {soilTelemetry.length}
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.textMute }]}>
@@ -1623,12 +1676,12 @@ export default function EnterpriseSaaSWebScreen() {
                         marginBottom: 4,
                       }}
                     >
-                      <Bug size={16} color="#EF4444" />
+                      <Bug size={16} color={COLORS.red[500]} />
                       <Text style={[styles.kpiHeaderLabel, { color: colors.textMute }]}>
                         ACTIVE DISEASE CLUSTERS
                       </Text>
                     </View>
-                    <Text style={[styles.kpiValueBig, { color: '#EF4444' }]}>
+                    <Text style={[styles.kpiValueBig, { color: COLORS.red[500] }]}>
                       {diseaseIncidents.filter((i) => i.status === 'active').length}{' '}
                       <Text style={styles.kpiUnit}>Eneo</Text>
                     </Text>
@@ -1668,7 +1721,7 @@ export default function EnterpriseSaaSWebScreen() {
                       onPress={() => setShowTenderModal(true)}
                     >
                       <Text style={styles.tenderPromoBtnText}>Tazama Zabuni</Text>
-                      <ArrowUpRight size={14} color="#080A08" />
+                      <ArrowUpRight size={14} color={COLORS.bgDark} />
                     </TouchableOpacity>
                   </View>
 
@@ -1693,7 +1746,7 @@ export default function EnterpriseSaaSWebScreen() {
                       <Text style={[styles.tenderMetricLabel, { color: colors.textMute }]}>
                         SACCO Mkopo (80%)
                       </Text>
-                      <Text style={[styles.tenderMetricVal, { color: '#06B6D4' }]}>
+                      <Text style={[styles.tenderMetricVal, { color: COLORS.cyan[500] }]}>
                         KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
                       </Text>
                     </View>
@@ -1756,15 +1809,15 @@ export default function EnterpriseSaaSWebScreen() {
                               styles.soilPhBadge,
                               {
                                 backgroundColor: isAcidic
-                                  ? 'rgba(239, 68, 68, 0.15)'
-                                  : 'rgba(16, 185, 129, 0.15)',
+                                  ? withAlpha(COLORS.red[500], 0.15)
+                                  : withAlpha(COLORS.teal[500], 0.15),
                               },
                             ]}
                           >
                             <Text
                               style={[
                                 styles.soilPhBadgeText,
-                                { color: isAcidic ? '#EF4444' : '#10B981' },
+                                { color: isAcidic ? COLORS.red[500] : COLORS.teal[500] },
                               ]}
                             >
                               pH {item.soilPh} • {isAcidic ? 'Inahitaji Chokaa' : 'Safi (Optimal)'}
@@ -1854,10 +1907,10 @@ export default function EnterpriseSaaSWebScreen() {
                                 {
                                   backgroundColor:
                                     inc.severity === 'CRITICAL'
-                                      ? 'rgba(239, 68, 68, 0.15)'
+                                      ? withAlpha(COLORS.red[500], 0.15)
                                       : inc.severity === 'HIGH'
-                                        ? 'rgba(245, 158, 11, 0.15)'
-                                        : 'rgba(59, 130, 246, 0.15)',
+                                        ? withAlpha(COLORS.amber[500], 0.15)
+                                        : withAlpha(COLORS.info, 0.15),
                                 },
                               ]}
                             >
@@ -1867,10 +1920,10 @@ export default function EnterpriseSaaSWebScreen() {
                                   {
                                     color:
                                       inc.severity === 'CRITICAL'
-                                        ? '#EF4444'
+                                        ? COLORS.red[500]
                                         : inc.severity === 'HIGH'
-                                          ? '#F59E0B'
-                                          : '#3B82F6',
+                                          ? COLORS.amber[500]
+                                          : COLORS.info,
                                   },
                                 ]}
                               >
@@ -1887,7 +1940,7 @@ export default function EnterpriseSaaSWebScreen() {
 
                       <View style={styles.incidentBodyGrid}>
                         <View style={styles.incidentBox}>
-                          <Text style={[styles.incidentBoxLabel, { color: '#EF4444' }]}>
+                          <Text style={[styles.incidentBoxLabel, { color: COLORS.red[500] }]}>
                             Uzuiaji wa Uvunaji (PHI Withholding)
                           </Text>
                           <Text style={[styles.incidentBoxText, { color: colors.text }]}>
@@ -1897,7 +1950,7 @@ export default function EnterpriseSaaSWebScreen() {
                         </View>
 
                         <View style={styles.incidentBox}>
-                          <Text style={[styles.incidentBoxLabel, { color: '#06B6D4' }]}>
+                          <Text style={[styles.incidentBoxLabel, { color: COLORS.cyan[500] }]}>
                             Itifaki ya Dawa (Chemical Protocol)
                           </Text>
                           <Text style={[styles.incidentBoxText, { color: colors.text }]}>
@@ -1948,7 +2001,7 @@ export default function EnterpriseSaaSWebScreen() {
                     </View>
 
                     <View style={styles.agronomyFactItem}>
-                      <Text style={[styles.agronomyFactTitle, { color: '#F59E0B' }]}>
+                      <Text style={[styles.agronomyFactTitle, { color: COLORS.amber[500] }]}>
                         2. Coffee Berry Disease (CBD) Management
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
@@ -1959,7 +2012,7 @@ export default function EnterpriseSaaSWebScreen() {
                     </View>
 
                     <View style={styles.agronomyFactItem}>
-                      <Text style={[styles.agronomyFactTitle, { color: '#06B6D4' }]}>
+                      <Text style={[styles.agronomyFactTitle, { color: COLORS.cyan[500] }]}>
                         3. Volcanic Soil pH & Liming Thresholds
                       </Text>
                       <Text style={[styles.agronomyFactBody, { color: colors.textMute }]}>
@@ -1986,11 +2039,14 @@ export default function EnterpriseSaaSWebScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
-                <Globe size={24} color="#06B6D4" />
+                <Globe size={24} color={COLORS.cyan[500]} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
                   EUDR Due Diligence Statement (DDS)
                 </Text>
@@ -2014,7 +2070,7 @@ export default function EnterpriseSaaSWebScreen() {
                   <Text
                     style={[
                       styles.formatTabPillText,
-                      { color: eudrFormat === 'json' ? '#FFFFFF' : colors.textMute },
+                      { color: eudrFormat === 'json' ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
                     JSON (EU 2023/1115)
@@ -2033,7 +2089,7 @@ export default function EnterpriseSaaSWebScreen() {
                   <Text
                     style={[
                       styles.formatTabPillText,
-                      { color: eudrFormat === 'traces' ? '#FFFFFF' : colors.textMute },
+                      { color: eudrFormat === 'traces' ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
                     TRACES-NT XML (DG SANTE)
@@ -2052,7 +2108,7 @@ export default function EnterpriseSaaSWebScreen() {
                   <Text
                     style={[
                       styles.formatTabPillText,
-                      { color: eudrFormat === 'xml' ? '#FFFFFF' : colors.textMute },
+                      { color: eudrFormat === 'xml' ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
                     DDS XML
@@ -2064,7 +2120,11 @@ export default function EnterpriseSaaSWebScreen() {
                 <ScrollView
                   style={[
                     styles.jsonPreviewBox,
-                    { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.04)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.black, 0.5)
+                        : withAlpha(COLORS.black, 0.04),
+                    },
                   ]}
                 >
                   <Text
@@ -2102,7 +2162,7 @@ export default function EnterpriseSaaSWebScreen() {
                     }
                   }}
                 >
-                  <Download size={15} color="#FFFFFF" />
+                  <Download size={15} color={COLORS.cardLight} />
                   <Text style={styles.modalExportBtnText}>
                     {eudrFormat === 'json'
                       ? 'Pakua JSON'
@@ -2127,7 +2187,10 @@ export default function EnterpriseSaaSWebScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
@@ -2143,7 +2206,7 @@ export default function EnterpriseSaaSWebScreen() {
               <View
                 style={[
                   styles.payoutSummaryBox,
-                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                  { backgroundColor: isDark ? withAlpha(COLORS.black, 0.4) : colors.primaryLight },
                 ]}
               >
                 <View style={styles.payoutRow}>
@@ -2197,7 +2260,7 @@ export default function EnterpriseSaaSWebScreen() {
                   }}
                   disabled={isDisbursing}
                 >
-                  <Zap size={15} color="#FFFFFF" />
+                  <Zap size={15} color={COLORS.cardLight} />
                   <Text style={styles.modalConfirmBtnText}>
                     {isDisbursing ? 'Inatuma...' : 'Lipa Mara Moja'}
                   </Text>
@@ -2218,13 +2281,16 @@ export default function EnterpriseSaaSWebScreen() {
             <View
               style={[
                 styles.modalCard,
-                { backgroundColor: isDark ? '#101410' : colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <View style={styles.modalHeader}>
                 <Award size={28} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  Agro-ID Credit Passport Underwriting
+                  PlotBadge Credit Passport Underwriting
                 </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
@@ -2234,7 +2300,7 @@ export default function EnterpriseSaaSWebScreen() {
               <View
                 style={[
                   styles.creditCardBox,
-                  { backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : colors.primaryLight },
+                  { backgroundColor: isDark ? withAlpha(COLORS.black, 0.4) : colors.primaryLight },
                 ]}
               >
                 <View style={styles.creditScoreHero}>
@@ -2297,7 +2363,7 @@ export default function EnterpriseSaaSWebScreen() {
               style={[
                 styles.modalCard,
                 {
-                  backgroundColor: isDark ? '#101410' : colors.card,
+                  backgroundColor: isDark ? COLORS.ink[800] : colors.card,
                   borderColor: colors.border,
                   maxHeight: '85%',
                 },
@@ -2322,7 +2388,7 @@ export default function EnterpriseSaaSWebScreen() {
                       style={[
                         styles.tenderItemCard,
                         {
-                          backgroundColor: isDark ? '#151D16' : '#F6FBF7',
+                          backgroundColor: isDark ? COLORS.cardDark : COLORS.bgLight,
                           borderColor: colors.border,
                         },
                       ]}
@@ -2382,7 +2448,7 @@ export default function EnterpriseSaaSWebScreen() {
                   style={[
                     styles.tenderTotalBox,
                     {
-                      backgroundColor: isDark ? '#19261C' : '#E8F5EB',
+                      backgroundColor: isDark ? COLORS.ink[700] : COLORS.green[50],
                       borderColor: colors.primary,
                     },
                   ]}
@@ -2405,10 +2471,10 @@ export default function EnterpriseSaaSWebScreen() {
                     </Text>
                   </View>
                   <View style={styles.tenderTotalRow}>
-                    <Text style={[styles.tenderTotalLabel, { color: '#06B6D4' }]}>
+                    <Text style={[styles.tenderTotalLabel, { color: COLORS.cyan[500] }]}>
                       SACCO Checkoff Facility (80% Mkopo):
                     </Text>
-                    <Text style={[styles.tenderTotalValue, { color: '#06B6D4' }]}>
+                    <Text style={[styles.tenderTotalValue, { color: COLORS.cyan[500] }]}>
                       KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
                     </Text>
                   </View>
@@ -2430,11 +2496,13 @@ export default function EnterpriseSaaSWebScreen() {
                     borderRadius: 10,
                     backgroundColor:
                       dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
-                        ? 'rgba(245,158,11,0.14)'
-                        : 'rgba(16,185,129,0.14)',
+                        ? withAlpha(COLORS.amber[500], 0.14)
+                        : withAlpha(COLORS.teal[500], 0.14),
                     borderWidth: 1,
                     borderColor:
-                      dispatchedTenderPo.status === 'CASCADED_TO_BACKUP' ? '#f59e0b' : '#10b981',
+                      dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
+                        ? COLORS.amber[500]
+                        : COLORS.teal[500],
                     marginBottom: 8,
                     gap: 8,
                   }}
@@ -2444,7 +2512,9 @@ export default function EnterpriseSaaSWebScreen() {
                       fontSize: 12,
                       fontWeight: '700',
                       color:
-                        dispatchedTenderPo.status === 'CASCADED_TO_BACKUP' ? '#f59e0b' : '#10b981',
+                        dispatchedTenderPo.status === 'CASCADED_TO_BACKUP'
+                          ? COLORS.amber[500]
+                          : COLORS.teal[500],
                     }}
                   >
                     {dispatchedTenderPo.status === 'FULFILLED'
@@ -2462,9 +2532,9 @@ export default function EnterpriseSaaSWebScreen() {
                             paddingVertical: 6,
                             paddingHorizontal: 10,
                             borderRadius: 6,
-                            backgroundColor: 'rgba(245,158,11,0.2)',
+                            backgroundColor: withAlpha(COLORS.amber[500], 0.2),
                             borderWidth: 1,
-                            borderColor: '#f59e0b',
+                            borderColor: COLORS.amber[500],
                           }}
                           onPress={() => {
                             void handleCascadeCooperativeTenderPo();
@@ -2472,7 +2542,9 @@ export default function EnterpriseSaaSWebScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Cascade Bulk Tender PO to Backup Dealer"
                         >
-                          <Text style={{ fontSize: 11, fontWeight: '700', color: '#f59e0b' }}>
+                          <Text
+                            style={{ fontSize: 11, fontWeight: '700', color: COLORS.amber[500] }}
+                          >
                             Hamisha Muuzaji Mbadala (SLA 90m)
                           </Text>
                         </TouchableOpacity>
@@ -2483,15 +2555,15 @@ export default function EnterpriseSaaSWebScreen() {
                           paddingVertical: 6,
                           paddingHorizontal: 10,
                           borderRadius: 6,
-                          backgroundColor: 'rgba(16,185,129,0.2)',
+                          backgroundColor: withAlpha(COLORS.teal[500], 0.2),
                           borderWidth: 1,
-                          borderColor: '#10b981',
+                          borderColor: COLORS.teal[500],
                         }}
                         onPress={handleConfirmAndFulfillCooperativeTenderPo}
                         accessibilityRole="button"
                         accessibilityLabel="Confirm OTP and Fulfill Bulk Tender PO"
                       >
-                        <Text style={{ fontSize: 11, fontWeight: '700', color: '#10b981' }}>
+                        <Text style={{ fontSize: 11, fontWeight: '700', color: COLORS.teal[500] }}>
                           Thibitisha OTP ({dispatchedTenderPo.otp}) & Kamilisha Zabuni
                         </Text>
                       </TouchableOpacity>
@@ -2502,21 +2574,21 @@ export default function EnterpriseSaaSWebScreen() {
 
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
                 <TouchableOpacity
-                  style={[styles.tenderShareBtn, { backgroundColor: '#10b981' }]}
+                  style={[styles.tenderShareBtn, { backgroundColor: COLORS.teal[500] }]}
                   onPress={handleDispatchCooperativeTenderPo}
                 >
-                  <Zap size={16} color="#080A08" />
+                  <Zap size={16} color={COLORS.bgDark} />
                   <Text style={styles.tenderShareBtnText}>Sajili PO kwa Muuzaji</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[styles.tenderShareBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
-                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na Kilimo AI Enterprise.`;
+                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na CropPalm Enterprise.`;
                     void Share.share({ message: msg });
                   }}
                 >
-                  <Share2 size={16} color="#080A08" />
+                  <Share2 size={16} color={COLORS.bgDark} />
                   <Text style={styles.tenderShareBtnText}>Shiriki Zabuni</Text>
                 </TouchableOpacity>
 
@@ -2559,18 +2631,18 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
   brandSub: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 10,
   },
   sidebarNavGroup: {
@@ -2585,18 +2657,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   sidebarNavItemActive: {
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
   },
   sidebarNavLabel: {
     fontSize: 13,
     fontWeight: '600',
   },
   sidebarBottomCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
     marginTop: 20,
   },
   mobileModePill: {
@@ -2606,19 +2678,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   mobileModePillText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
   sidebarCardTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 4,
   },
   sidebarCardBody: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 10,
     lineHeight: 14,
     marginBottom: 10,
@@ -2627,13 +2699,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 7,
     borderRadius: 6,
     gap: 4,
   },
   sidebarActionBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -2677,7 +2749,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   orgPillActive: {
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
   },
   orgPillText: {
     fontSize: 11,
@@ -2692,13 +2764,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(58, 141, 82, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.15),
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
   },
   roleBadgeText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -2719,20 +2791,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   launchIntakeBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 11,
     fontWeight: '800',
   },
   mobileTabBar: {
     maxHeight: 44,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: withAlpha(COLORS.cardLight, 0.06),
   },
   mobileTabBarContent: {
     paddingHorizontal: 12,
@@ -2743,10 +2815,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.04),
   },
   mobileTabPillActive: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   mobileTabPillText: {
     fontSize: 12,
@@ -2786,9 +2858,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     borderWidth: 1,
-    borderColor: '#3A8D52',
+    borderColor: COLORS.brandPrimaryBright,
     padding: 10,
     borderRadius: 8,
   },
@@ -2848,7 +2920,7 @@ const styles = StyleSheet.create({
   payoutMiniBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F59E0B',
+    backgroundColor: COLORS.amber[500],
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
@@ -2857,7 +2929,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   payoutMiniBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -2921,7 +2993,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   viewAllBtnText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -2943,25 +3015,25 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   scaleBreakdown: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 10,
     marginBottom: 2,
   },
   ticketWeightPill: {
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   ticketWeightText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 13,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
   ticketDivider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     marginVertical: 8,
   },
   ticketBottomRow: {
@@ -2975,7 +3047,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ticketChecksumText: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 10,
     fontWeight: '600',
   },
@@ -2984,7 +3056,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   ticketAdvanceText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -3018,10 +3090,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
   },
   gradePillActive: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   gradePillText: {
     fontSize: 11,
@@ -3030,14 +3102,14 @@ const styles = StyleSheet.create({
   eudrTagGlobal: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(6,182,212,0.12)',
+    backgroundColor: withAlpha(COLORS.cyan[500], 0.12),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
     gap: 4,
   },
   eudrTagGlobalText: {
-    color: '#06B6D4',
+    color: COLORS.cyan[500],
     fontSize: 10,
     fontWeight: '800',
   },
@@ -3060,13 +3132,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   lotGradeBadge: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   lotGradeBadgeText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -3079,20 +3151,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#3A8D52',
+    borderColor: COLORS.brandPrimaryBright,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   eudrDossierBtnText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 11,
     fontWeight: '700',
   },
   lotMetricsGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: withAlpha(COLORS.black, 0.3),
     borderRadius: 8,
     padding: 10,
     marginVertical: 12,
@@ -3101,7 +3173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   lotMetricLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 9,
     textTransform: 'uppercase',
   },
@@ -3112,31 +3184,31 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   lotMetricSub: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 9,
   },
   satelliteVerifyBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(6,182,212,0.08)',
+    backgroundColor: withAlpha(COLORS.cyan[500], 0.08),
     padding: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(6,182,212,0.2)',
+    borderColor: withAlpha(COLORS.cyan[500], 0.2),
   },
   satelliteVerifyTitle: {
     fontSize: 11,
     fontWeight: '700',
   },
   wgs84Badge: {
-    backgroundColor: 'rgba(6,182,212,0.18)',
+    backgroundColor: withAlpha(COLORS.cyan[500], 0.18),
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   wgs84BadgeText: {
-    color: '#06B6D4',
+    color: COLORS.cyan[500],
     fontSize: 9,
     fontWeight: '800',
   },
@@ -3149,12 +3221,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   launchEscrowBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 11,
     fontWeight: '800',
   },
   satelliteVerifySub: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 10,
     marginTop: 1,
   },
@@ -3173,7 +3245,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   liabilityMainAmount: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 32,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
@@ -3183,13 +3255,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   reconciledPillText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -3202,13 +3274,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 12,
     borderRadius: 10,
     gap: 8,
   },
   payoutActionBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 14,
     fontWeight: '800',
   },
@@ -3229,7 +3301,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   batchAmount: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 14,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
@@ -3241,10 +3313,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   idempotencyHash: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 9,
   },
   disbursedBadge: {
@@ -3253,7 +3325,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   disbursedBadgeText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 9,
     fontWeight: '800',
   },
@@ -3281,13 +3353,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
   },
   creditPassportBtnText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -3300,7 +3372,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   agronomyFactItem: {
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.02),
     padding: 12,
     borderRadius: 8,
   },
@@ -3315,7 +3387,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: withAlpha(COLORS.black, 0.8),
     justifyContent: 'center',
     padding: 20,
   },
@@ -3323,7 +3395,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     maxHeight: '85%',
   },
   modalHeader: {
@@ -3336,7 +3408,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   modalSubTitle: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
     marginTop: 2,
   },
@@ -3350,27 +3422,27 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 8,
     borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.05),
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   formatTabPillActive: {
-    backgroundColor: '#2E6F40',
-    borderColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
+    borderColor: COLORS.brandPrimary,
   },
   formatTabPillText: {
     fontSize: 11,
     fontWeight: '700',
   },
   jsonPreviewBox: {
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: withAlpha(COLORS.black, 0.5),
     borderRadius: 8,
     padding: 12,
     maxHeight: 280,
   },
   jsonText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     fontSize: 10,
   },
@@ -3382,14 +3454,14 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: withAlpha(COLORS.cardLight, 0.2),
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
   },
   modalCloseBtnFull: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: withAlpha(COLORS.cardLight, 0.2),
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3402,7 +3474,7 @@ const styles = StyleSheet.create({
   modalExportBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3410,12 +3482,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   modalExportBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '800',
   },
   payoutSummaryBox: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 8,
     padding: 12,
     gap: 8,
@@ -3426,7 +3498,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   payoutRowLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 12,
   },
   payoutRowVal: {
@@ -3435,7 +3507,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   payoutWarning: {
-    color: '#F59E0B',
+    color: COLORS.amber[500],
     fontSize: 10,
     lineHeight: 14,
     textAlign: 'center',
@@ -3444,7 +3516,7 @@ const styles = StyleSheet.create({
   modalConfirmBtn: {
     flex: 1.4,
     flexDirection: 'row',
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3452,12 +3524,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modalConfirmBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '800',
   },
   creditCardBox: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 12,
     padding: 16,
     gap: 12,
@@ -3468,19 +3540,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   creditScoreVal: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 42,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   creditBandPill: {
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
   },
   creditBandText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 11,
     fontWeight: '800',
   },
@@ -3493,10 +3565,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   creditFactorLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
   },
   creditFactorVal: {
@@ -3507,7 +3579,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(58, 141, 82, 0.35)',
+    borderColor: withAlpha(COLORS.brandPrimaryBright, 0.35),
   },
   tenderPromoHeader: {
     flexDirection: 'row',
@@ -3538,7 +3610,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tenderPromoBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -3549,7 +3621,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.08),
   },
   tenderMetricCol: {
     flex: 1,
@@ -3615,7 +3687,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   soilNutrientItem: {
     minWidth: 64,
@@ -3670,7 +3742,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   incidentBox: {
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.02),
     padding: 8,
     borderRadius: 6,
     gap: 2,
@@ -3699,13 +3771,13 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   tenderItemBagsBadge: {
-    backgroundColor: 'rgba(58, 141, 82, 0.16)',
+    backgroundColor: withAlpha(COLORS.brandPrimaryBright, 0.16),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   tenderItemBagsText: {
-    color: '#3A8D52',
+    color: COLORS.brandPrimaryBright,
     fontSize: 11,
     fontWeight: '800',
   },
@@ -3714,7 +3786,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopColor: withAlpha(COLORS.cardLight, 0.06),
   },
   tenderItemPriceSub: {
     fontSize: 9,
@@ -3753,7 +3825,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tenderShareBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 12,
     fontWeight: '800',
   },

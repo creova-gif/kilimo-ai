@@ -20,7 +20,7 @@ import {
   ChevronRight,
   AlertTriangle,
 } from 'lucide-react-native';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { ZONES } from '../../constants/FarmData';
 import * as Haptics from 'expo-haptics';
@@ -105,7 +105,7 @@ function NutrientGauge({
             strokeLinecap="round"
           />
         )}
-        <SvgCircle cx={CX} cy={CY} r={R - STROKE / 2 - 2} fill={data.color + '0e'} />
+        <SvgCircle cx={CX} cy={CY} r={R - STROKE / 2 - 2} fill={withAlpha(data.color, 0.055)} />
         <SvgText
           x={CX}
           y={CY - 5}
@@ -133,7 +133,10 @@ function NutrientGauge({
       <View
         style={[
           gaugeStyles.pill,
-          { backgroundColor: data.color + '18', borderColor: data.color + '44' },
+          {
+            backgroundColor: withAlpha(data.color, 0.094),
+            borderColor: withAlpha(data.color, 0.267),
+          },
         ]}
       >
         <Text style={[gaugeStyles.pillText, { color: data.color }]}>
@@ -201,8 +204,8 @@ function NDVIChart({ colors }: { colors: any }) {
     <Svg width={W} height={H}>
       <Defs>
         <SvgGradient id="ndviArea" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0%" stopColor="#2E6F40" stopOpacity="0.25" />
-          <Stop offset="100%" stopColor="#2E6F40" stopOpacity="0.01" />
+          <Stop offset="0%" stopColor={COLORS.brandPrimary} stopOpacity="0.25" />
+          <Stop offset="100%" stopColor={COLORS.brandPrimary} stopOpacity="0.01" />
         </SvgGradient>
       </Defs>
       {[0.25, 0.5, 0.75, 1.0].map((v) => {
@@ -234,14 +237,21 @@ function NDVIChart({ colors }: { colors: any }) {
       <Polyline
         points={linePoints}
         fill="none"
-        stroke="#2E6F40"
+        stroke={COLORS.brandPrimary}
         strokeWidth="2.5"
         strokeLinejoin="round"
         strokeLinecap="round"
       />
       {pts.map((p, i) => (
         <React.Fragment key={i}>
-          <SvgCircle cx={p.x} cy={p.y} r="4" fill="#2E6F40" stroke="#FFF" strokeWidth="1.5" />
+          <SvgCircle
+            cx={p.x}
+            cy={p.y}
+            r="4"
+            fill={COLORS.brandPrimary}
+            stroke={COLORS.cardLight}
+            strokeWidth="1.5"
+          />
           <SvgText
             x={p.x}
             y={H - 6}
@@ -293,10 +303,10 @@ export default function FieldDetailScreen() {
   const isWarning = zone.alertType === 'warning';
   const productivityColor =
     zone.productivity === 'High'
-      ? '#2E6F40'
+      ? COLORS.brandPrimary
       : zone.productivity === 'Average'
-        ? '#F59E0B'
-        : '#ef4444';
+        ? COLORS.amber[500]
+        : COLORS.red[500];
 
   const handleVraSetup = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -332,19 +342,19 @@ export default function FieldDetailScreen() {
       value: zone.area,
     },
     {
-      icon: <TrendingUp size={14} color="#3b82f6" />,
+      icon: <TrendingUp size={14} color={COLORS.info} />,
       labelSw: 'NDVI',
       labelEn: 'NDVI',
       value: String(zone.ndvi),
     },
     {
-      icon: <FlaskConical size={14} color="#F59E0B" />,
+      icon: <FlaskConical size={14} color={COLORS.amber[500]} />,
       labelSw: 'PH',
       labelEn: 'PH',
       value: String(zone.ph),
     },
     {
-      icon: <Droplets size={14} color="#06b6d4" />,
+      icon: <Droplets size={14} color={COLORS.cyan[500]} />,
       labelSw: 'UNYEVU',
       labelEn: 'MOISTURE',
       value: zone.moisture,
@@ -359,7 +369,11 @@ export default function FieldDetailScreen() {
       >
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <LinearGradient
-          colors={isDark ? ['#071c0d', '#0d2e14', '#0f3a18'] : ['#0a3d18', '#1a5c28', '#0d2e14']}
+          colors={
+            isDark
+              ? [COLORS.ink[800], COLORS.green[800], COLORS.brandShadow]
+              : [COLORS.brandShadow, COLORS.brandPrimaryDim, COLORS.green[800]]
+          }
           style={styles.hero}
         >
           <SafeAreaView edges={['top']} style={{ width: '100%' }}>
@@ -368,13 +382,20 @@ export default function FieldDetailScreen() {
                 onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
                 style={styles.backBtn}
               >
-                <ArrowLeft color="#FFF" size={20} />
+                <ArrowLeft color={COLORS.cardLight} size={20} />
               </TouchableOpacity>
-              <View style={[styles.productivityRing, { borderColor: productivityColor + '60' }]}>
+              <View
+                style={[
+                  styles.productivityRing,
+                  { borderColor: withAlpha(productivityColor, 0.376) },
+                ]}
+              >
                 <Text style={[styles.productivityPct, { color: productivityColor }]}>
                   {zone.ndvi}
                 </Text>
-                <Text style={[styles.productivityLabel, { color: productivityColor + 'aa' }]}>
+                <Text
+                  style={[styles.productivityLabel, { color: withAlpha(productivityColor, 0.667) }]}
+                >
                   NDVI
                 </Text>
               </View>
@@ -383,7 +404,7 @@ export default function FieldDetailScreen() {
 
           <View style={styles.heroBody}>
             <View style={styles.heroBadge}>
-              <Sprout size={10} color="#2E6F40" />
+              <Sprout size={10} color={COLORS.brandPrimary} />
               <Text style={styles.heroBadgeText}>
                 {language === 'sw' ? 'UCHAGUZI WA BASA' : 'FIELD SELECTION'}
               </Text>
@@ -391,11 +412,16 @@ export default function FieldDetailScreen() {
             <Text style={styles.heroTitle}>{language === 'sw' ? zone.nameSw : zone.nameEn}</Text>
             <View style={styles.heroStatusRow}>
               {isWarning ? (
-                <AlertTriangle size={12} color="#F59E0B" />
+                <AlertTriangle size={12} color={COLORS.amber[500]} />
               ) : (
-                <Sprout size={12} color="#2E6F40" />
+                <Sprout size={12} color={COLORS.brandPrimary} />
               )}
-              <Text style={[styles.heroStatus, { color: isWarning ? '#F59E0B' : '#2E6F40' }]}>
+              <Text
+                style={[
+                  styles.heroStatus,
+                  { color: isWarning ? COLORS.amber[500] : COLORS.brandPrimary },
+                ]}
+              >
                 {language === 'sw' ? zone.messageSw : zone.messageEn}
               </Text>
             </View>
@@ -444,7 +470,7 @@ export default function FieldDetailScreen() {
             >
               {/* Gauge header strip */}
               <LinearGradient
-                colors={['#2E6F400a', 'transparent']}
+                colors={[withAlpha(COLORS.brandPrimary, 0.039), 'transparent']}
                 style={styles.nutrientGaugeHeader}
               >
                 <Text style={[styles.nutrientHeaderLabel, { color: colors.textMute }]}>
@@ -485,11 +511,11 @@ export default function FieldDetailScreen() {
           {/* ── NDVI Timeline ─────────────────────────────────────── */}
           <Animated.View entering={FadeInUp.delay(240)}>
             <View style={styles.sectionHeader}>
-              <TrendingUp size={16} color="#3b82f6" />
+              <TrendingUp size={16} color={COLORS.info} />
               <Text style={[styles.sectionTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Mwenendo wa NDVI' : 'NDVI Timeline'}
               </Text>
-              <View style={[styles.ndviBadge, { backgroundColor: '#3b82f620' }]}>
+              <View style={[styles.ndviBadge, { backgroundColor: withAlpha(COLORS.info, 0.125) }]}>
                 <Text style={styles.ndviBadgeText}>6 {language === 'sw' ? 'Miezi' : 'Months'}</Text>
               </View>
             </View>
@@ -512,10 +538,13 @@ export default function FieldDetailScreen() {
           {/* ── Crop Info Strip ───────────────────────────────────── */}
           <Animated.View entering={FadeInUp.delay(320)}>
             <LinearGradient
-              colors={['#2E6F4018', '#2E6F4006']}
-              style={[styles.cropStrip, { borderColor: '#2E6F4030' }]}
+              colors={[
+                withAlpha(COLORS.brandPrimary, 0.094),
+                withAlpha(COLORS.brandPrimary, 0.024),
+              ]}
+              style={[styles.cropStrip, { borderColor: withAlpha(COLORS.brandPrimary, 0.188) }]}
             >
-              <Sprout size={20} color="#2E6F40" />
+              <Sprout size={20} color={COLORS.brandPrimary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.cropStripLabel, { color: colors.textMute }]}>
                   {language === 'sw' ? 'Zao linalolimwa' : 'Current Crop'}
@@ -528,8 +557,8 @@ export default function FieldDetailScreen() {
                 style={[
                   styles.productivityChip,
                   {
-                    backgroundColor: productivityColor + '22',
-                    borderColor: productivityColor + '44',
+                    backgroundColor: withAlpha(productivityColor, 0.133),
+                    borderColor: withAlpha(productivityColor, 0.267),
                   },
                 ]}
               >
@@ -546,17 +575,17 @@ export default function FieldDetailScreen() {
       <View
         style={[
           styles.floatingBar,
-          { backgroundColor: colors.background + 'f0', borderTopColor: colors.border },
+          { backgroundColor: withAlpha(colors.background, 0.941), borderTopColor: colors.border },
         ]}
       >
         <TouchableOpacity style={styles.ctaBtn} activeOpacity={0.85} onPress={handleVraSetup}>
           <LinearGradient
-            colors={['#2E6F40', '#18a847']}
+            colors={[COLORS.brandPrimary, COLORS.success]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.ctaGradient}
           >
-            <Combine color="#FFF" size={20} />
+            <Combine color={COLORS.cardLight} size={20} />
             <Text style={styles.ctaBtnText}>
               {language === 'sw' ? 'Sanidi VRA (Matumizi Mbadala)' : 'Set Up VRA Protocol'}
             </Text>
@@ -588,9 +617,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 13,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.15),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: withAlpha(COLORS.cardLight, 0.22),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -601,7 +630,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: withAlpha(COLORS.black, 0.25),
   },
   productivityPct: {
     fontFamily: 'Inter_800ExtraBold',
@@ -622,9 +651,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(46, 111, 64,0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderWidth: 1,
-    borderColor: 'rgba(46, 111, 64,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
@@ -634,13 +663,13 @@ const styles = StyleSheet.create({
   heroBadgeText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 9,
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     letterSpacing: 1.2,
   },
   heroTitle: {
     fontFamily: 'InstrumentSerif_400Regular',
     fontSize: 28,
-    color: '#FFF',
+    color: COLORS.cardLight,
     letterSpacing: -0.4,
     marginBottom: 10,
   },
@@ -672,7 +701,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     padding: 16,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -691,7 +720,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(128,128,128,0.08)',
+    backgroundColor: withAlpha(COLORS.slate[500], 0.08),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -731,7 +760,7 @@ const styles = StyleSheet.create({
   ndviBadgeText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 10,
-    color: '#3b82f6',
+    color: COLORS.info,
   },
 
   // Nutrients
@@ -827,7 +856,7 @@ const styles = StyleSheet.create({
   ctaBtn: {
     borderRadius: 18,
     overflow: 'hidden',
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
@@ -842,7 +871,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   ctaBtnText: {
-    color: '#FFF',
+    color: COLORS.cardLight,
     fontFamily: 'Inter_700Bold',
     fontSize: 15,
     letterSpacing: 0.2,

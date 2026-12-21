@@ -13,7 +13,7 @@ Give farmers real market listings, an income ledger (Agro Ledger), farmer profil
 ## Repository Structure
 
 - `lib/offline.ts` — the real offline-sync implementation (Zustand store, `tasks`/`market_listings` tables). If you're asked to add offline sync, check here first — there is no separate `OfflineSyncService.ts`-style file in this repo; that pattern belongs to a different, unrelated proposal and does not match this codebase's actual sync architecture.
-- `supabase/migrations/` — 26 versioned migrations exist here. As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
+- `supabase/migrations/` — 31 versioned migrations exist here (verified applied via `supabase migration list` 2026-12-21). As of the last audit they had all been applied to the live database, but always verify with `supabase migration list` before assuming a new migration file is live — this repo previously had 11 migrations sitting unapplied in git for months while the app queried tables that didn't exist yet.
 - `supabase/functions/verify-agro-id/` — deliberately public (`verify_jwt = false`). This is correct, not a bug — it's a public attestation endpoint returning only non-PII aggregate bands (e.g. "healthy"/"strong"), never raw financial amounts. Do not "fix" this by requiring auth.
 - `supabase/config.toml` — has a comment explaining the verify_jwt default and the specific public exception. Read it before touching any function's auth config.
 
@@ -35,7 +35,7 @@ Expo/React Native, TypeScript, Supabase (Postgres, Auth, Edge Functions), pgvect
 Always follow the established architectural guidelines in [`.agents/memory/`](file:///Users/justinmafie/kilimo-ai-v1/.agents/memory/):
 
 1. **Dual Target (Web & Mobile)**: Both targets must function properly. Test responsive layouts on mobile viewports and desktop web.
-2. **Brand Colors**: Single primary green is `#22d15a`, shadow `#0a3d18`. Do not introduce legacy tokens.
+2. **Brand Colors**: Single primary green is `#2E6B3C` verdant-500 (`COLORS.brandPrimary`), shadow `#0D2417` verdant-900. Teravy token set: `config/branding/teravy-labs-tokens.json`. Never hardcode hex/rgba literals — use `COLORS.*` tokens from `constants/colors.ts` (pure, Jest-safe) or `constants/Theme.ts`, and `withAlpha()` for translucency. Do not introduce legacy tokens (`#22d15a` is retired).
 3. **Typography**: Use `InstrumentSerif` for headlines and stats, paired with `Inter` for labels, body copy, and buttons.
 4. **SVG Chart Imports**: Never import SVGs inline mid-component; place all chart and SVG imports at top of file to prevent bundler breaks.
 5. **Web Hydration Gate**: Zustand persist hydration does not fire reliably on web. Ensure all hydration checks and `SplashScreen.hideAsync` include `Platform.OS` guards or timeouts.

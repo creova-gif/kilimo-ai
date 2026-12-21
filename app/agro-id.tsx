@@ -37,7 +37,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import QRCode from 'react-native-qrcode-svg';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { exportPnlPdf, PnlReport } from '../lib/pdf/pnl';
@@ -239,7 +239,7 @@ export default function AgroIdScreen() {
         ]}
       >
         <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
-          Sign in to view your Agro ID.
+          Sign in to view your PlotBadge.
         </Text>
       </SafeAreaView>
     );
@@ -280,7 +280,7 @@ export default function AgroIdScreen() {
                 fontFamily: 'Inter_500Medium',
               }}
             >
-              Your tier does not support Agro ID verification passport.
+              Your tier does not support PlotBadge verification passport.
             </Text>
           </Card>
         </SafeAreaView>
@@ -297,7 +297,7 @@ export default function AgroIdScreen() {
               style={styles.heroImage}
             />
             <LinearGradient
-              colors={['rgba(0,0,0,0.4)', 'transparent', 'rgba(0,0,0,0.1)']}
+              colors={[withAlpha(COLORS.black, 0.4), 'transparent', withAlpha(COLORS.black, 0.1)]}
               style={StyleSheet.absoluteFill}
             />
 
@@ -310,11 +310,13 @@ export default function AgroIdScreen() {
                 accessibilityLabel={sw ? 'Rudi nyuma' : 'Go back'}
               >
                 <BlurView intensity={30} tint="dark" style={styles.iconBtn}>
-                  <ChevronLeft size={22} color="#fff" />
+                  <ChevronLeft size={22} color={COLORS.cardLight} />
                 </BlurView>
               </TouchableOpacity>
 
-              <View style={[styles.locationPill, { backgroundColor: 'rgba(0,0,0,0.4)' }]}>
+              <View
+                style={[styles.locationPill, { backgroundColor: withAlpha(COLORS.black, 0.4) }]}
+              >
                 <MapPin size={12} color={colors.primary} />
                 <Text style={styles.locationText}>
                   {farmProfile?.region || agroId?.location || (sw ? 'Tanzania' : 'Tanzania')}
@@ -361,8 +363,10 @@ export default function AgroIdScreen() {
                 style={[
                   styles.creditCard,
                   {
-                    backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0D',
-                    borderColor: colors.primary + '33',
+                    backgroundColor: isDark
+                      ? withAlpha(colors.primary, 0.078)
+                      : withAlpha(colors.primary, 0.051),
+                    borderColor: withAlpha(colors.primary, 0.2),
                   },
                 ]}
               >
@@ -380,8 +384,10 @@ export default function AgroIdScreen() {
                 style={[
                   styles.creditCard,
                   {
-                    backgroundColor: isDark ? colors.primary + '14' : colors.primary + '0D',
-                    borderColor: colors.primary + '33',
+                    backgroundColor: isDark
+                      ? withAlpha(colors.primary, 0.078)
+                      : withAlpha(colors.primary, 0.051),
+                    borderColor: withAlpha(colors.primary, 0.2),
                   },
                 ]}
               >
@@ -399,7 +405,10 @@ export default function AgroIdScreen() {
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 8 }}>
                     <View
-                      style={[styles.creditBandPill, { backgroundColor: colors.primary + '18' }]}
+                      style={[
+                        styles.creditBandPill,
+                        { backgroundColor: withAlpha(colors.primary, 0.094) },
+                      ]}
                     >
                       <ShieldCheck size={11} color={colors.primary} />
                       <Text style={[styles.creditBandText, { color: colors.primary }]}>
@@ -484,7 +493,7 @@ export default function AgroIdScreen() {
                   style={{
                     fontFamily: 'Inter_700Bold',
                     fontSize: 9,
-                    color: colors.textMute + '99',
+                    color: withAlpha(colors.textMute, 0.6),
                   }}
                 >
                   {sw ? '· MFANO' : '· SAMPLE'}
@@ -579,7 +588,7 @@ export default function AgroIdScreen() {
                             agroId.verificationStatus === 'verified'
                               ? colors.primary
                               : agroId.verificationStatus === 'pending'
-                                ? '#f59e0b'
+                                ? COLORS.amber[500]
                                 : colors.textMute,
                         },
                       ]}
@@ -630,10 +639,10 @@ export default function AgroIdScreen() {
                   const accentColor = isCompleted
                     ? colors.primary
                     : isNext
-                      ? '#f59e0b'
+                      ? COLORS.amber[500]
                       : isDark
-                        ? 'rgba(255,255,255,0.1)'
-                        : '#c4d0c0';
+                        ? withAlpha(COLORS.cardLight, 0.1)
+                        : COLORS.cream[300];
                   return (
                     <View
                       key={idx}
@@ -642,19 +651,19 @@ export default function AgroIdScreen() {
                         {
                           backgroundColor: isCompleted
                             ? isDark
-                              ? colors.primary + '12'
-                              : colors.primary + '0D'
+                              ? withAlpha(colors.primary, 0.071)
+                              : withAlpha(colors.primary, 0.051)
                             : isNext
                               ? isDark
-                                ? 'rgba(245,158,11,0.07)'
-                                : 'rgba(245,158,11,0.05)'
+                                ? withAlpha(COLORS.amber[500], 0.07)
+                                : withAlpha(COLORS.amber[500], 0.05)
                               : isDark
-                                ? 'rgba(255,255,255,0.03)'
-                                : 'rgba(0,0,0,0.02)',
+                                ? withAlpha(COLORS.cardLight, 0.03)
+                                : withAlpha(COLORS.black, 0.02),
                           borderColor: isCompleted
-                            ? colors.primary + '38'
+                            ? withAlpha(colors.primary, 0.22)
                             : isNext
-                              ? 'rgba(245,158,11,0.28)'
+                              ? withAlpha(COLORS.amber[500], 0.28)
                               : colors.border,
                         },
                       ]}
@@ -678,12 +687,12 @@ export default function AgroIdScreen() {
                               styles.trackStatusCircle,
                               {
                                 backgroundColor: isCompleted
-                                  ? colors.primary + '26'
+                                  ? withAlpha(colors.primary, 0.149)
                                   : isNext
-                                    ? 'rgba(245,158,11,0.15)'
+                                    ? withAlpha(COLORS.amber[500], 0.15)
                                     : isDark
-                                      ? 'rgba(255,255,255,0.06)'
-                                      : 'rgba(0,0,0,0.05)',
+                                      ? withAlpha(COLORS.cardLight, 0.06)
+                                      : withAlpha(COLORS.black, 0.05),
                               },
                             ]}
                           >
@@ -695,7 +704,7 @@ export default function AgroIdScreen() {
                                   width: 5,
                                   height: 5,
                                   borderRadius: 3,
-                                  backgroundColor: '#f59e0b',
+                                  backgroundColor: COLORS.amber[500],
                                 }}
                               />
                             ) : (
@@ -704,7 +713,9 @@ export default function AgroIdScreen() {
                                   width: 5,
                                   height: 5,
                                   borderRadius: 3,
-                                  backgroundColor: isDark ? 'rgba(255,255,255,0.2)' : '#c4d0c0',
+                                  backgroundColor: isDark
+                                    ? withAlpha(COLORS.cardLight, 0.2)
+                                    : COLORS.cream[300],
                                 }}
                               />
                             )}
@@ -716,7 +727,7 @@ export default function AgroIdScreen() {
                               color: isCompleted
                                 ? colors.primary
                                 : isNext
-                                  ? '#f59e0b'
+                                  ? COLORS.amber[500]
                                   : colors.textMute,
                             }}
                           >
@@ -729,7 +740,7 @@ export default function AgroIdScreen() {
                           style={{
                             fontFamily: 'Inter_700Bold',
                             fontSize: 13,
-                            color: isDark ? '#fff' : colors.text,
+                            color: isDark ? COLORS.cardLight : colors.text,
                             marginBottom: 2,
                           }}
                           numberOfLines={1}
@@ -763,7 +774,7 @@ export default function AgroIdScreen() {
                   style={{
                     fontSize: 10,
                     fontFamily: 'Inter_800ExtraBold',
-                    color: net < 0 ? '#ef4444' : colors.primary,
+                    color: net < 0 ? COLORS.red[500] : colors.primary,
                   }}
                 >
                   NET: {net < 0 ? '−' : ''}TZS {fmt(net)}
@@ -790,7 +801,7 @@ export default function AgroIdScreen() {
                         <View
                           style={[
                             styles.ledgerDot,
-                            { backgroundColor: e.amountTZS > 0 ? colors.primary : '#ef4444' },
+                            { backgroundColor: e.amountTZS > 0 ? colors.primary : COLORS.red[500] },
                           ]}
                         />
                         <View style={{ flex: 1, marginLeft: 10 }}>
@@ -807,7 +818,7 @@ export default function AgroIdScreen() {
                         <Text
                           style={[
                             styles.ledgerAmt,
-                            { color: e.amountTZS > 0 ? colors.primary : '#ef4444' },
+                            { color: e.amountTZS > 0 ? colors.primary : COLORS.red[500] },
                           ]}
                         >
                           {e.amountTZS > 0 ? '+' : '−'} {fmt(e.amountTZS)}
@@ -825,14 +836,22 @@ export default function AgroIdScreen() {
             {/* Bottom Actions Row */}
             <View style={styles.actionsRow}>
               <TouchableOpacity
-                style={[styles.downloadBtn, { backgroundColor: isDark ? '#263322' : '#D4E9CD' }]}
+                style={[
+                  styles.downloadBtn,
+                  { backgroundColor: isDark ? COLORS.ink[500] : COLORS.green[100] },
+                ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   setQrModalVisible(true);
                 }}
               >
-                <QrCode size={18} color={isDark ? '#FFFFFF' : colors.primary} />
-                <Text style={[styles.downloadText, { color: isDark ? '#FFFFFF' : colors.primary }]}>
+                <QrCode size={18} color={isDark ? COLORS.cardLight : colors.primary} />
+                <Text
+                  style={[
+                    styles.downloadText,
+                    { color: isDark ? COLORS.cardLight : colors.primary },
+                  ]}
+                >
                   {SHARING_ALLOWED
                     ? 'Download QR'
                     : sw
@@ -842,13 +861,13 @@ export default function AgroIdScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.updateBtn, { backgroundColor: '#0a3d18' }]}
+                style={[styles.updateBtn, { backgroundColor: COLORS.brandShadow }]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   setUpdateModalVisible(true);
                 }}
               >
-                <Plus size={18} color="#FFFFFF" />
+                <Plus size={18} color={COLORS.cardLight} />
                 <Text style={styles.updateText}>Update Info</Text>
               </TouchableOpacity>
             </View>
@@ -875,7 +894,7 @@ export default function AgroIdScreen() {
               <View style={styles.modalHeader}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {SHARING_ALLOWED ? 'Verified Crop Passport' : 'Agro-ID'}
+                  {SHARING_ALLOWED ? 'Verified Crop Passport' : 'PlotBadge'}
                 </Text>
               </View>
               <Text style={[styles.modalDesc, { color: colors.textMute }]}>
@@ -894,11 +913,16 @@ export default function AgroIdScreen() {
               ) : (
                 <>
                   <View style={styles.modalQrContainer}>
-                    <QRCode value={qrPayload} size={160} backgroundColor="#fff" color="#000" />
+                    <QRCode
+                      value={qrPayload}
+                      size={160}
+                      backgroundColor={COLORS.cardLight}
+                      color={COLORS.black}
+                    />
                   </View>
 
                   <Text style={[styles.modalHint, { color: colors.textMute }]}>
-                    Scanning this code shows the current verification status of this Agro-ID.
+                    Scanning this code shows the current verification status of this PlotBadge.
                   </Text>
 
                   <TouchableOpacity
@@ -912,7 +936,7 @@ export default function AgroIdScreen() {
                     }}
                     disabled={exporting}
                   >
-                    <Download size={18} color="#FFFFFF" />
+                    <Download size={18} color={COLORS.cardLight} />
                     <Text style={styles.modalCtaText}>
                       {exporting ? 'Exporting PDF...' : 'Download Verified PDF'}
                     </Text>
@@ -958,7 +982,12 @@ export default function AgroIdScreen() {
 
               {/* Header */}
               <View style={styles.addSheetHeader}>
-                <View style={[styles.addSheetIconWrap, { backgroundColor: colors.primary + '18' }]}>
+                <View
+                  style={[
+                    styles.addSheetIconWrap,
+                    { backgroundColor: withAlpha(colors.primary, 0.094) },
+                  ]}
+                >
                   <Layers size={20} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -966,7 +995,9 @@ export default function AgroIdScreen() {
                     {language === 'sw' ? 'Ongeza Muamala' : 'Add Entry'}
                   </Text>
                   <Text style={[styles.addSheetSub, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Ledger ya Agro ID yako' : 'Your verified Agro ID ledger'}
+                    {language === 'sw'
+                      ? 'Ledger ya PlotBadge yako'
+                      : 'Your verified PlotBadge ledger'}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -987,7 +1018,7 @@ export default function AgroIdScreen() {
               <View style={styles.segmentRow}>
                 {(['income', 'expense'] as const).map((t) => {
                   const active = entryType === t;
-                  const accent = t === 'income' ? colors.primary : '#ef4444';
+                  const accent = t === 'income' ? colors.primary : COLORS.red[500];
                   return (
                     <TouchableOpacity
                       key={t}
@@ -1001,7 +1032,7 @@ export default function AgroIdScreen() {
                         styles.segmentBtn,
                         {
                           borderColor: active ? accent : colors.border,
-                          backgroundColor: active ? accent + '14' : 'transparent',
+                          backgroundColor: active ? withAlpha(accent, 0.078) : 'transparent',
                         },
                       ]}
                       accessibilityRole="button"
@@ -1070,7 +1101,9 @@ export default function AgroIdScreen() {
                         styles.chip,
                         {
                           borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected ? colors.primary + '14' : 'transparent',
+                          backgroundColor: selected
+                            ? withAlpha(colors.primary, 0.078)
+                            : 'transparent',
                         },
                       ]}
                       accessibilityRole="button"
@@ -1120,7 +1153,7 @@ export default function AgroIdScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={sw ? 'Hifadhi muamala' : 'Save entry'}
               >
-                <Check size={18} color="#fff" />
+                <Check size={18} color={COLORS.cardLight} />
                 <Text style={styles.saveBtnText}>{sw ? 'Hifadhi Muamala' : 'Save Entry'}</Text>
               </TouchableOpacity>
             </View>
@@ -1162,7 +1195,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
   },
   locationPill: {
     flexDirection: 'row',
@@ -1173,7 +1206,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   locationText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
   },
@@ -1192,7 +1225,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroAvatarText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontFamily: 'Inter_800ExtraBold',
     fontSize: 14,
   },
@@ -1254,7 +1287,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(46, 111, 64, 0.08)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.08),
   },
   rowDivider: {
     height: 1,
@@ -1343,7 +1376,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   updateText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1463,7 +1496,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     borderWidth: 1,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 10,
@@ -1487,7 +1520,7 @@ const styles = StyleSheet.create({
   },
   modalQrContainer: {
     padding: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cardLight,
     borderRadius: 16,
     marginBottom: 20,
   },
@@ -1509,7 +1542,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalCtaText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 14,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -1707,7 +1740,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   saveBtnText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontFamily: 'Inter_800ExtraBold',
   },

@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Cooperative Reconciliation & Exporter Sourcing
+ * CropPalm — Enterprise Cooperative Reconciliation & Exporter Sourcing
  *
  * Implements the Kenya coffee cooperative treasurer, wet mill accountant & exporter view:
  *   - Comprehensive Cooperative Reconciliation with Telco M-Pesa & Bank Statements
@@ -48,7 +48,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   useEnterpriseStore,
@@ -367,7 +367,11 @@ export default function EnterpriseReconciliationScreen() {
           <TouchableOpacity
             style={[
               styles.iconBtn,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.08)
+                  : withAlpha(COLORS.black, 0.05),
+              },
             ]}
             onPress={() => router.back()}
             activeOpacity={0.7}
@@ -395,7 +399,7 @@ export default function EnterpriseReconciliationScreen() {
                 router.push('/enterprise/intake');
               }}
             >
-              <Plus size={16} color="#080A08" />
+              <Plus size={16} color={COLORS.bgDark} />
               <Text style={styles.clerkIntakeShortcutText}>Intake</Text>
             </TouchableOpacity>
           </View>
@@ -408,12 +412,14 @@ export default function EnterpriseReconciliationScreen() {
           style={[
             styles.demoBanner,
             {
-              backgroundColor: isDark ? 'rgba(217,164,65,0.10)' : 'rgba(217,164,65,0.08)',
-              borderColor: colors.warning ?? '#D97706',
+              backgroundColor: isDark
+                ? withAlpha(COLORS.accentGold, 0.1)
+                : withAlpha(COLORS.accentGold, 0.08),
+              borderColor: colors.warning ?? COLORS.warning,
             },
           ]}
         >
-          <AlertTriangle size={14} color={colors.warning ?? '#B45309'} />
+          <AlertTriangle size={14} color={colors.warning ?? COLORS.warningText} />
           <Text style={[styles.demoBannerText, { color: colors.text }]}>
             {language === 'sw'
               ? 'MFANO — salio la M-Pesa na tofauti zilizo hapa ni data ya mfano. Taarifa halisi za malipo bado hazijaunganishwa.'
@@ -431,7 +437,10 @@ export default function EnterpriseReconciliationScreen() {
             }}
           >
             <Text
-              style={[styles.roleToggleText, { color: isTreasurer ? '#FFFFFF' : colors.textMute }]}
+              style={[
+                styles.roleToggleText,
+                { color: isTreasurer ? COLORS.cardLight : colors.textMute },
+              ]}
             >
               CO-OP TREASURER
             </Text>
@@ -445,7 +454,10 @@ export default function EnterpriseReconciliationScreen() {
             }}
           >
             <Text
-              style={[styles.roleToggleText, { color: isExporter ? '#080A08' : colors.textMute }]}
+              style={[
+                styles.roleToggleText,
+                { color: isExporter ? COLORS.bgDark : colors.textMute },
+              ]}
             >
               EXPORTER SOURCING
             </Text>
@@ -468,7 +480,10 @@ export default function EnterpriseReconciliationScreen() {
               <Text
                 style={[
                   styles.subTabText,
-                  { color: treasurerTab === 'reconciliation' ? '#22d15a' : colors.textMute },
+                  {
+                    color:
+                      treasurerTab === 'reconciliation' ? COLORS.brandPrimary : colors.textMute,
+                  },
                 ]}
               >
                 RECONCILIATION & LEDGER
@@ -485,7 +500,7 @@ export default function EnterpriseReconciliationScreen() {
               <Text
                 style={[
                   styles.subTabText,
-                  { color: treasurerTab === 'tickets' ? '#22d15a' : colors.textMute },
+                  { color: treasurerTab === 'tickets' ? COLORS.brandPrimary : colors.textMute },
                 ]}
               >
                 INTAKE TICKETS ({summary.totalDeliveriesCount})
@@ -512,7 +527,7 @@ export default function EnterpriseReconciliationScreen() {
           {/* Anomaly Banner if detected */}
           {anomaliesCount > 0 && (
             <View style={styles.anomalyAlertCard}>
-              <AlertTriangle size={18} color="#FFB800" />
+              <AlertTriangle size={18} color={COLORS.amber[500]} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.anomalyAlertTitle}>
                   Ukaguzi wa Mavuno Unahitajika ({anomaliesCount} Deliveries)
@@ -546,9 +561,9 @@ export default function EnterpriseReconciliationScreen() {
                     ]}
                   >
                     {floatBalanceKes < 50000 ? (
-                      <AlertTriangle size={12} color="#FFFFFF" />
+                      <AlertTriangle size={12} color={COLORS.cardLight} />
                     ) : (
-                      <CheckCircle2 size={12} color="#22d15a" />
+                      <CheckCircle2 size={12} color={COLORS.brandPrimary} />
                     )}
                     <Text
                       style={[
@@ -580,7 +595,7 @@ export default function EnterpriseReconciliationScreen() {
                     <Text
                       style={[
                         styles.ledgerMetricValue,
-                        { color: floatBalanceKes < 50000 ? '#ef4444' : '#22d15a' },
+                        { color: floatBalanceKes < 50000 ? COLORS.red[500] : COLORS.brandPrimary },
                       ]}
                     >
                       KES {floatBalanceKes.toLocaleString()}
@@ -641,7 +656,7 @@ export default function EnterpriseReconciliationScreen() {
                 </Text>
               </View>
               <View style={styles.verifiedEscrowBadge}>
-                <ShieldCheck size={16} color="#22d15a" />
+                <ShieldCheck size={16} color={COLORS.brandPrimary} />
                 <Text style={styles.verifiedEscrowText}>RECONCILED</Text>
               </View>
             </View>
@@ -659,7 +674,7 @@ export default function EnterpriseReconciliationScreen() {
             >
               {payoutRequested ? (
                 <>
-                  <CheckCircle2 size={18} color="#080A08" />
+                  <CheckCircle2 size={18} color={COLORS.bgDark} />
                   <Text style={styles.payoutTriggerBtnText}>
                     {language === 'sw'
                       ? 'Ombi la Malipo Limewekwa (Inasubiri Idhini)'
@@ -668,7 +683,7 @@ export default function EnterpriseReconciliationScreen() {
                 </>
               ) : (
                 <>
-                  <Zap size={18} color="#080A08" />
+                  <Zap size={18} color={COLORS.bgDark} />
                   <Text style={styles.payoutTriggerBtnText}>
                     {language === 'sw'
                       ? 'Omba Malipo ya Awali ya M-Pesa'
@@ -694,7 +709,7 @@ export default function EnterpriseReconciliationScreen() {
                     <Text style={{ fontSize: 14 }}>kg</Text>
                   </Text>
                   <View style={styles.kpiSubRow}>
-                    <Text style={{ fontSize: 11, color: '#22d15a', fontWeight: '700' }}>
+                    <Text style={{ fontSize: 11, color: COLORS.brandPrimary, fontWeight: '700' }}>
                       {summary.grade1Percentage.toFixed(1)}% Grade 1
                     </Text>
                     <Text style={{ fontSize: 11, color: colors.textMute }}>
@@ -708,7 +723,7 @@ export default function EnterpriseReconciliationScreen() {
                   <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Kadirio la Parchment (kg)' : 'Parchment Yield (5.5:1)'}
                   </Text>
-                  <Text style={[styles.kpiVal, { color: '#22d15a' }]}>
+                  <Text style={[styles.kpiVal, { color: COLORS.brandPrimary }]}>
                     {summary.estimatedParchmentKg.toLocaleString()}{' '}
                     <Text style={{ fontSize: 14 }}>kg</Text>
                   </Text>
@@ -746,7 +761,7 @@ export default function EnterpriseReconciliationScreen() {
                         <Text
                           style={[
                             styles.filterPillText,
-                            { color: isSelected ? '#080A08' : colors.textMute },
+                            { color: isSelected ? COLORS.bgDark : colors.textMute },
                           ]}
                         >
                           {label}
@@ -808,10 +823,10 @@ export default function EnterpriseReconciliationScreen() {
           <View style={styles.modalOverlay}>
             <View
               testID="upload-statement-modal"
-              style={[styles.modalCard, { backgroundColor: '#101410' }]}
+              style={[styles.modalCard, { backgroundColor: COLORS.ink[800] }]}
             >
               <View style={styles.modalHeader}>
-                <UploadCloud size={28} color="#22d15a" />
+                <UploadCloud size={28} color={COLORS.brandPrimary} />
                 <Text style={styles.modalTitle}>Ingest Telco / Bank Statement</Text>
                 <Text style={styles.modalSubTitle}>
                   Reconcile M-Pesa B2C, Airtel Money & Bank Bulk Schedules
@@ -825,11 +840,14 @@ export default function EnterpriseReconciliationScreen() {
                   onPress={handlePickStatementFile}
                   disabled={isUploadingStatement}
                 >
-                  <FileSpreadsheet size={16} color={selectedStatement ? '#22d15a' : '#9CA3AF'} />
+                  <FileSpreadsheet
+                    size={16}
+                    color={selectedStatement ? COLORS.brandPrimary : COLORS.slate[400]}
+                  />
                   <Text
                     style={[
                       styles.fileOptionText,
-                      { color: selectedStatement ? '#FCFBF7' : '#9CA3AF' },
+                      { color: selectedStatement ? COLORS.cream[50] : COLORS.slate[400] },
                     ]}
                     numberOfLines={1}
                   >
@@ -837,7 +855,7 @@ export default function EnterpriseReconciliationScreen() {
                       ? selectedStatement.name
                       : 'Bofya kuchagua faili (CSV / Excel)'}
                   </Text>
-                  {selectedStatement && <Check size={14} color="#22d15a" />}
+                  {selectedStatement && <Check size={14} color={COLORS.brandPrimary} />}
                 </TouchableOpacity>
               </View>
 
@@ -868,10 +886,10 @@ export default function EnterpriseReconciliationScreen() {
                   disabled={isUploadingStatement || !selectedStatement}
                 >
                   {isUploadingStatement ? (
-                    <ActivityIndicator size="small" color="#080A08" />
+                    <ActivityIndicator size="small" color={COLORS.bgDark} />
                   ) : (
                     <>
-                      <FileCheck size={16} color="#080A08" />
+                      <FileCheck size={16} color={COLORS.bgDark} />
                       <Text style={styles.modalConfirmText}>Ingest & Reconcile</Text>
                     </>
                   )}
@@ -889,9 +907,9 @@ export default function EnterpriseReconciliationScreen() {
           onRequestClose={() => setShowPayoutModal(false)}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCard, { backgroundColor: '#101410' }]}>
+            <View style={[styles.modalCard, { backgroundColor: COLORS.ink[800] }]}>
               <View style={styles.modalHeader}>
-                <ShieldCheck size={28} color="#22d15a" />
+                <ShieldCheck size={28} color={COLORS.brandPrimary} />
                 <Text style={styles.modalTitle}>
                   {payoutRequested ? 'Ombi la Malipo Limewekwa' : 'Ombi la Malipo ya M-Pesa'}
                 </Text>
@@ -911,13 +929,15 @@ export default function EnterpriseReconciliationScreen() {
                 </View>
                 <View style={styles.modalRow}>
                   <Text style={styles.modalRowLabel}>Kiasi cha Kutoa:</Text>
-                  <Text style={[styles.modalRowVal, { color: '#22d15a', fontWeight: '800' }]}>
+                  <Text
+                    style={[styles.modalRowVal, { color: COLORS.brandPrimary, fontWeight: '800' }]}
+                  >
                     KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
                   </Text>
                 </View>
                 <View style={styles.modalRow}>
                   <Text style={styles.modalRowLabel}>Batch Code:</Text>
-                  <Text style={[styles.modalRowVal, { fontSize: 10, color: '#9CA3AF' }]}>
+                  <Text style={[styles.modalRowVal, { fontSize: 10, color: COLORS.slate[400] }]}>
                     {payoutBatch?.batchCode ?? '—'}
                   </Text>
                 </View>
@@ -925,7 +945,7 @@ export default function EnterpriseReconciliationScreen() {
 
               {payoutRequested ? (
                 <View style={styles.successBannerBox}>
-                  <CheckCircle2 size={18} color="#22d15a" />
+                  <CheckCircle2 size={18} color={COLORS.brandPrimary} />
                   <Text style={styles.successBannerText}>
                     Batch {payoutBatch?.batchCode} ya KES{' '}
                     {summary.totalAdvanceLiabilityKes.toLocaleString()} imewekwa kwenye folio la
@@ -955,7 +975,7 @@ export default function EnterpriseReconciliationScreen() {
                     onPress={handleExecutePayout}
                     disabled={isDisbursing}
                   >
-                    <Zap size={16} color="#080A08" />
+                    <Zap size={16} color={COLORS.bgDark} />
                     <Text style={styles.modalConfirmText}>
                       {isDisbursing ? 'Inarekodi ombi...' : 'Thibitisha na Tuma Ombi'}
                     </Text>
@@ -1008,13 +1028,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 14,
   },
   clerkIntakeShortcutText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1039,11 +1059,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: 'rgba(0,0,0,0.2)',
+    backgroundColor: withAlpha(COLORS.black, 0.2),
     borderRadius: 12,
     padding: 3,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
   },
   roleToggleTab: {
     flex: 1,
@@ -1053,10 +1073,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   roleToggleTabActive: {
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
   },
   roleToggleTabActiveExporter: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   roleToggleText: {
     fontSize: 11,
@@ -1074,13 +1094,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: withAlpha(COLORS.cardLight, 0.06),
   },
   subTabItemActive: {
-    backgroundColor: 'rgba(34, 209, 90, 0.12)',
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   subTabText: {
     fontSize: 10,
@@ -1101,13 +1121,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   seasonPill: {
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
   },
   seasonPillText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -1120,21 +1140,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255,184,0,0.12)',
+    backgroundColor: withAlpha(COLORS.amber[500], 0.12),
     padding: 12,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,184,0,0.3)',
+    borderColor: withAlpha(COLORS.amber[500], 0.3),
     marginBottom: 16,
   },
   anomalyAlertTitle: {
-    color: '#FFB800',
+    color: COLORS.amber[500],
     fontSize: 13,
     fontWeight: '700',
     marginBottom: 2,
   },
   anomalyAlertSub: {
-    color: '#AAAAAA',
+    color: COLORS.slate[400],
     fontSize: 11,
     lineHeight: 15,
   },
@@ -1158,7 +1178,7 @@ const styles = StyleSheet.create({
   ledgerAmount: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
   },
   ledgerStatusPill: {
@@ -1170,28 +1190,28 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   ledgerPillAdequate: {
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
   },
   ledgerPillCritical: {
-    backgroundColor: 'rgba(239,68,68,0.85)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.85),
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: COLORS.red[500],
   },
   ledgerStatusText: {
     fontSize: 10,
     fontWeight: '800',
   },
   ledgerTextAdequate: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
   },
   ledgerTextCritical: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
   },
   ledgerMetricsGrid: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
     borderRadius: 12,
     padding: 10,
     justifyContent: 'space-between',
@@ -1252,20 +1272,20 @@ const styles = StyleSheet.create({
   liabilityAmount: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: 'InstrumentSerif',
   },
   verifiedEscrowBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   verifiedEscrowText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -1291,10 +1311,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
   },
   filterPillActive: {
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
   },
   filterPillText: {
     fontSize: 11,
@@ -1318,19 +1338,19 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   ticketWeightPill: {
-    backgroundColor: 'rgba(34,209,90,0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
   },
   ticketWeightText: {
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontSize: 14,
     fontWeight: '800',
   },
   ticketDivider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     marginVertical: 10,
   },
   ticketBottomRow: {
@@ -1339,7 +1359,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ticketGradeBadge: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.06),
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1347,37 +1367,37 @@ const styles = StyleSheet.create({
   ticketGradeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#AAAAAA',
+    color: COLORS.slate[400],
   },
   ticketAdvanceKes: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     fontFamily: 'InstrumentSerif',
   },
   payoutTriggerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 12,
     borderRadius: 10,
     gap: 8,
     marginTop: 12,
   },
   payoutTriggerBtnSuccess: {
-    backgroundColor: 'rgba(34,209,90,0.2)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.2),
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   payoutTriggerBtnText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 13,
     fontWeight: '800',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: withAlpha(COLORS.black, 0.75),
     justifyContent: 'center',
     padding: 20,
   },
@@ -1385,33 +1405,33 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   modalHeader: {
     alignItems: 'center',
     marginBottom: 16,
   },
   modalTitle: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 17,
     fontWeight: '800',
     marginTop: 8,
   },
   modalSubTitle: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
     marginTop: 2,
     textAlign: 'center',
   },
   statementSelectionBox: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 12,
     padding: 12,
     gap: 8,
     marginBottom: 14,
   },
   statementSectionLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 11,
     fontWeight: '700',
     marginBottom: 4,
@@ -1423,12 +1443,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
   },
   fileOptionRowSelected: {
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(34,209,90,0.4)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.4),
   },
   fileOptionText: {
     flex: 1,
@@ -1439,13 +1459,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   ingestionNoteText: {
-    color: '#6B7280',
+    color: COLORS.slate[500],
     fontSize: 11,
     lineHeight: 15,
     textAlign: 'center',
   },
   modalDetailsBox: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderRadius: 10,
     padding: 14,
     gap: 8,
@@ -1456,32 +1476,32 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalRowLabel: {
-    color: '#9CA3AF',
+    color: COLORS.slate[400],
     fontSize: 12,
   },
   modalRowVal: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 12,
     fontWeight: '600',
   },
   successBannerBox: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(34,209,90,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     borderRadius: 10,
     padding: 12,
     gap: 8,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#22d15a',
+    borderColor: COLORS.brandPrimary,
   },
   successBannerText: {
     flex: 1,
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 11,
     lineHeight: 16,
   },
   treasurerWarning: {
-    color: '#F59E0B',
+    color: COLORS.amber[500],
     fontSize: 10,
     lineHeight: 14,
     marginBottom: 16,
@@ -1494,21 +1514,21 @@ const styles = StyleSheet.create({
   modalCancelBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: withAlpha(COLORS.cardLight, 0.2),
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalCancelText: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontSize: 13,
     fontWeight: '700',
   },
   modalConfirmBtn: {
     flex: 1.5,
     flexDirection: 'row',
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
@@ -1519,7 +1539,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   modalConfirmText: {
-    color: '#080A08',
+    color: COLORS.bgDark,
     fontSize: 13,
     fontWeight: '800',
   },

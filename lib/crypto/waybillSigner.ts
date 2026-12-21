@@ -1,19 +1,18 @@
 import * as ed from '@noble/ed25519';
+import { sha512 } from '@noble/hashes/sha2.js';
 
 // Setup sha512 for noble-ed25519 across Node, Web, and React Native
 if (!ed.utils.sha512Sync) {
-  try {
-    const nodeCrypto = require('crypto');
-    ed.utils.sha512Sync = (...msgs: Uint8Array[]) => {
-      const hash = nodeCrypto.createHash('sha512');
-      for (const m of msgs) {
-        hash.update(m);
-      }
-      return new Uint8Array(hash.digest());
-    };
-  } catch {
-    // Fallback if node crypto not present
-  }
+  ed.utils.sha512Sync = (...msgs: Uint8Array[]) => {
+    const totalLen = msgs.reduce((acc, m) => acc + m.length, 0);
+    const merged = new Uint8Array(totalLen);
+    let offset = 0;
+    for (const m of msgs) {
+      merged.set(m, offset);
+      offset += m.length;
+    }
+    return sha512(merged);
+  };
 }
 
 if (!ed.utils.sha512) {
@@ -34,6 +33,45 @@ if (!ed.utils.sha512) {
     }
     throw new Error('SHA-512 implementation not available in current runtime');
   };
+}
+
+const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += BASE64_CHARS[b0 >> 2];
+    out += BASE64_CHARS[((b0 & 0x03) << 4) | (b1 >> 4)];
+    out += i + 1 < bytes.length ? BASE64_CHARS[((b1 & 0x0f) << 2) | (b2 >> 6)] : '';
+    out += i + 2 < bytes.length ? BASE64_CHARS[b2 & 0x3f] : '';
+  }
+  return out;
+}
+
+function base64UrlToBytes(input: string): Uint8Array {
+  const clean = input.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+  const lookup = new Map<string, number>();
+  for (let i = 0; i < BASE64_CHARS.length; i++) lookup.set(BASE64_CHARS[i], i);
+  const bytes: number[] = [];
+  let buf = 0;
+  let bits = 0;
+  for (const ch of padded) {
+    if (ch === '=') break;
+    const val = lookup.get(ch);
+    if (val === undefined) throw new Error('Invalid base64 character');
+    buf = (buf << 6) | val;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((buf >> bits) & 0xff);
+      buf &= (1 << bits) - 1;
+    }
+  }
+  return new Uint8Array(bytes);
 }
 
 export interface WaybillPayload {
@@ -116,11 +154,7 @@ export async function signWaybill(
 
   const rawJson = JSON.stringify(signedObj);
   // Base64URL encoding without padding for maximum QR code density
-  const base64Url = Buffer.from(rawJson, 'utf-8')
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+  const base64Url = bytesToBase64Url(new TextEncoder().encode(rawJson));
 
   const qr_data = `KILIMO-WB:${base64Url}`;
 
@@ -140,8 +174,8 @@ export function decodeWaybillQr(qrString: string): { payload: WaybillPayload; si
   }
 
   const base64Url = qrString.slice('KILIMO-WB:'.length);
-  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  const jsonStr = Buffer.from(base64, 'base64').toString('utf-8');
+  const jsonBytes = base64UrlToBytes(base64Url);
+  const jsonStr = new TextDecoder().decode(jsonBytes);
 
   const parsed = JSON.parse(jsonStr);
   if (!parsed.p || !parsed.s) {

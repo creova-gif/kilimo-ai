@@ -1,8 +1,8 @@
 /**
- * Kilimo AI — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
+ * CropPalm — Maelezo ya Zao na Toa Ofa (Product Detail & Offer Negotiation)
  *
  * Implements high-fidelity detail view matching Figma Soko specs:
- *   - Agro ID Verified badge and seller rating
+ *   - PlotBadge Verified badge and seller rating
  *   - Hero image, price in InstrumentSerif, and stock counters
  *   - Interactive "Toa Ofa" (Make Offer) bottom sheet negotiation modal
  */
@@ -40,7 +40,7 @@ import {
   Tag,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore } from '../../store/useSokoStore';
 import { pushSokoOffer } from '../../lib/soko/sync';
@@ -74,7 +74,7 @@ export default function SokoProductDetailScreen() {
 
   if (!listing) {
     return (
-      <PageScaffold title="Soko" scroll={false}>
+      <PageScaffold title="CropStall" scroll={false}>
         <View style={styles.notFoundCenter}>
           <Text style={{ color: colors.text }}>Bidhaa haipatikani (Listing not found)</Text>
         </View>
@@ -179,8 +179,8 @@ export default function SokoProductDetailScreen() {
             </View>
 
             <View style={styles.stockStatus}>
-              <Check size={14} color="#22c55e" />
-              <Text style={{ fontSize: 13, color: '#22c55e', fontWeight: '600' }}>
+              <Check size={14} color={COLORS.success} />
+              <Text style={{ fontSize: 13, color: COLORS.success, fontWeight: '600' }}>
                 {listing.quantity} {listing.unitSw}
               </Text>
             </View>
@@ -189,7 +189,7 @@ export default function SokoProductDetailScreen() {
           <Text style={[styles.title, { color: colors.text }]}>
             {language === 'sw' ? listing.titleSw : listing.titleEn}
             {listing.source === 'sample' && (
-              <Text style={{ fontSize: 12, color: '#f59e0b', fontFamily: 'Inter_700Bold' }}>
+              <Text style={{ fontSize: 12, color: COLORS.amber[500], fontFamily: 'Inter_700Bold' }}>
                 {' '}
                 · {language === 'sw' ? 'MFANO' : 'SAMPLE'}
               </Text>
@@ -232,7 +232,7 @@ export default function SokoProductDetailScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               {listing.sellerRating != null && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                  <Star size={13} color="#F59E0B" fill="#F59E0B" />
+                  <Star size={13} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
                   <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
                     {listing.sellerRating}
                   </Text>
@@ -301,12 +301,14 @@ export default function SokoProductDetailScreen() {
 
             <View style={styles.specItem}>
               <Text style={[styles.specLabel, { color: colors.textMute }]}>Uhakiki wa Ubora</Text>
-              <Text style={[styles.specVal, { color: '#22c55e' }]}>Unyevu &lt; 13% (Checked)</Text>
+              <Text style={[styles.specVal, { color: COLORS.success }]}>
+                Unyevu &lt; 13% (Checked)
+              </Text>
             </View>
 
             <View style={styles.specItem}>
               <Text style={[styles.specLabel, { color: colors.textMute }]}>Malipo Salama</Text>
-              <Text style={[styles.specVal, { color: colors.primary }]}>Kilimo Escrow</Text>
+              <Text style={[styles.specVal, { color: colors.primary }]}>CropStall Escrow</Text>
             </View>
           </View>
         </GlassCard>
@@ -317,7 +319,9 @@ export default function SokoProductDetailScreen() {
         style={[
           styles.bottomActionBar,
           {
-            backgroundColor: isDark ? 'rgba(8, 10, 8, 0.95)' : 'rgba(252, 251, 247, 0.95)',
+            backgroundColor: isDark
+              ? withAlpha(COLORS.bgDark, 0.95)
+              : withAlpha(COLORS.cream[50], 0.95),
             borderTopColor: colors.border,
           },
         ]}
@@ -342,7 +346,7 @@ export default function SokoProductDetailScreen() {
           <Text style={styles.primaryBuyBtnText}>
             {language === 'sw' ? 'Nunua Moja kwa Moja' : 'Buy Now'}
           </Text>
-          <ArrowRight size={18} color="#FFFFFF" />
+          <ArrowRight size={18} color={COLORS.cardLight} />
         </TouchableOpacity>
       </View>
 
@@ -361,7 +365,7 @@ export default function SokoProductDetailScreen() {
             style={[
               styles.modalSheet,
               {
-                backgroundColor: isDark ? '#121812' : '#FFFFFF',
+                backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight,
                 borderColor: colors.border,
               },
             ]}
@@ -492,7 +496,7 @@ export default function SokoProductDetailScreen() {
                 <Text style={styles.submitOfferBtnText}>
                   {language === 'sw' ? 'Tuma Ofa kwa Mkulima' : 'Submit Offer to Seller'}
                 </Text>
-                <ArrowRight size={18} color="#FFFFFF" />
+                <ArrowRight size={18} color={COLORS.cardLight} />
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -530,7 +534,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
   },
   heroImage: {
     width: '100%',
@@ -540,13 +544,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 12,
-    backgroundColor: '#22c55e',
+    backgroundColor: COLORS.success,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
   },
   heroBadgeText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -697,13 +701,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryBuyBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontWeight: '700',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: withAlpha(COLORS.black, 0.55),
     justifyContent: 'flex-end',
   },
   modalSheet: {
@@ -745,7 +749,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.1)',
+    borderColor: withAlpha(COLORS.black, 0.1),
     paddingHorizontal: 8,
   },
   stepBtn: {
@@ -798,7 +802,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   submitOfferBtnText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontWeight: '700',
   },

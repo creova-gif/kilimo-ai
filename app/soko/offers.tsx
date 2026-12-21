@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
+ * CropPalm — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
  *
  * Implements two-sided offer tracking, counter-offer negotiations,
  * contract escalation, and order fulfillment transitions.
@@ -31,7 +31,7 @@ import {
   RefreshCw as _RefreshCw,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useSokoStore, SokoOffer } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
@@ -178,7 +178,7 @@ export default function SokoOffersHubScreen() {
             <Text
               style={[
                 styles.tabBtnText,
-                { color: activeTab === 'sent' ? '#FFFFFF' : colors.textMute },
+                { color: activeTab === 'sent' ? COLORS.cardLight : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'Ofa Nilizotuma' : 'Sent Offers'}
@@ -197,7 +197,7 @@ export default function SokoOffersHubScreen() {
             <Text
               style={[
                 styles.tabBtnText,
-                { color: activeTab === 'received' ? '#FFFFFF' : colors.textMute },
+                { color: activeTab === 'received' ? COLORS.cardLight : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'Ofa Nilizopokea' : 'Received Offers'}
@@ -215,14 +215,14 @@ export default function SokoOffersHubScreen() {
               <Text style={[styles.emptySubtitle, { color: colors.textMute }]}>
                 {language === 'sw'
                   ? 'Chagua bidhaa sokoni na utume ofa ya bei unayotaka kuanza majadiliano.'
-                  : 'Browse the Soko marketplace and submit counter offers to begin.'}
+                  : 'Browse the CropStall marketplace and submit counter offers to begin.'}
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/market')}
                 style={[styles.emptyBrowseBtn, { backgroundColor: colors.primary }]}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-                  {language === 'sw' ? 'Tazama Bidhaa Sokoni' : 'Browse Soko'}
+                <Text style={{ color: COLORS.cardLight, fontWeight: '700' }}>
+                  {language === 'sw' ? 'Tazama Bidhaa Sokoni' : 'Browse CropStall'}
                 </Text>
               </TouchableOpacity>
             </GlassCard>
@@ -253,12 +253,12 @@ export default function SokoOffersHubScreen() {
                         styles.statusBadge,
                         {
                           backgroundColor: isAccepted
-                            ? 'rgba(34, 197, 94, 0.15)'
+                            ? withAlpha(COLORS.success, 0.15)
                             : isCountered
-                              ? 'rgba(59, 130, 246, 0.15)'
+                              ? withAlpha(COLORS.info, 0.15)
                               : isPending
-                                ? 'rgba(245, 158, 11, 0.15)'
-                                : 'rgba(239, 68, 68, 0.15)',
+                                ? withAlpha(COLORS.amber[500], 0.15)
+                                : withAlpha(COLORS.red[500], 0.15),
                         },
                       ]}
                     >
@@ -267,12 +267,12 @@ export default function SokoOffersHubScreen() {
                           styles.statusBadgeText,
                           {
                             color: isAccepted
-                              ? '#22c55e'
+                              ? COLORS.success
                               : isCountered
-                                ? '#3b82f6'
+                                ? COLORS.info
                                 : isPending
-                                  ? '#F59E0B'
-                                  : '#ef4444',
+                                  ? COLORS.amber[500]
+                                  : COLORS.red[500],
                           },
                         ]}
                       >
@@ -308,8 +308,8 @@ export default function SokoOffersHubScreen() {
 
                   {/* Counter Offer Notice if present */}
                   {offer.counterOffer && (
-                    <View style={[styles.counterNotice, { borderColor: '#3b82f6' }]}>
-                      <TrendingUp size={16} color="#3b82f6" />
+                    <View style={[styles.counterNotice, { borderColor: COLORS.info }]}>
+                      <TrendingUp size={16} color={COLORS.info} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
                           Ofa Mbadala: TSh {offer.counterOffer.counterPricePerUnit.toLocaleString()}{' '}
@@ -336,7 +336,7 @@ export default function SokoOffersHubScreen() {
                           onPress={() => handleAccept(offer)}
                           style={[styles.actionBtnPrimary, { backgroundColor: colors.primary }]}
                         >
-                          <CheckCircle2 size={16} color="#FFFFFF" />
+                          <CheckCircle2 size={16} color={COLORS.cardLight} />
                           <Text style={styles.actionBtnPrimaryText}>
                             {language === 'sw' ? 'Kubali Ofa' : 'Accept'}
                           </Text>
@@ -355,10 +355,10 @@ export default function SokoOffersHubScreen() {
                           onPress={() => handleReject(offer.id)}
                           style={[
                             styles.actionBtnDecline,
-                            { borderColor: 'rgba(239, 68, 68, 0.3)' },
+                            { borderColor: withAlpha(COLORS.red[500], 0.3) },
                           ]}
                         >
-                          <XCircle size={16} color="#ef4444" />
+                          <XCircle size={16} color={COLORS.red[500]} />
                         </TouchableOpacity>
                       </>
                     )}
@@ -382,11 +382,11 @@ export default function SokoOffersHubScreen() {
                         onPress={() => router.push(`/soko/fulfillment/${offer.fulfillmentId}`)}
                         style={[styles.trackBtn, { backgroundColor: colors.primary }]}
                       >
-                        <PackageCheck size={16} color="#FFFFFF" />
-                        <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>
+                        <PackageCheck size={16} color={COLORS.cardLight} />
+                        <Text style={{ color: COLORS.cardLight, fontWeight: '700', fontSize: 13 }}>
                           {language === 'sw' ? 'Fuatilia Usafirishaji' : 'Track Order'}
                         </Text>
-                        <ArrowRight size={14} color="#FFFFFF" />
+                        <ArrowRight size={14} color={COLORS.cardLight} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -405,7 +405,12 @@ export default function SokoOffersHubScreen() {
         onRequestClose={() => setCounterModalOffer(null)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={[styles.modalBox, { backgroundColor: isDark ? '#121812' : '#FFFFFF' }]}>
+          <View
+            style={[
+              styles.modalBox,
+              { backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight },
+            ]}
+          >
             <Text style={[styles.modalHeading, { color: colors.text }]}>
               {language === 'sw' ? 'Weka Ofa Mbadala (Counter Offer)' : 'Submit Counter Offer'}
             </Text>
@@ -449,7 +454,7 @@ export default function SokoOffersHubScreen() {
                 onPress={handleSubmitCounter}
                 style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>Tuma Ofa Mbadala</Text>
+                <Text style={{ color: COLORS.cardLight, fontWeight: '700' }}>Tuma Ofa Mbadala</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -556,7 +561,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+    backgroundColor: withAlpha(COLORS.info, 0.08),
   },
   actionsRow: {
     flexDirection: 'row',
@@ -574,7 +579,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionBtnPrimaryText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -619,7 +624,7 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: withAlpha(COLORS.black, 0.6),
     justifyContent: 'center',
     padding: 20,
   },

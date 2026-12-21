@@ -1,6 +1,6 @@
 /**
  * Insurance Hub — crop & livestock insurance discovery + claims
- * Integrates prefilled Agro ID profiles, Tanzanian insurers (Jubilee, NIC, Reliance),
+ * Integrates prefilled PlotBadge profiles, Tanzanian insurers (Jubilee, NIC, Reliance),
  * and an interactive claims-filing process with photo uploads.
  */
 import React, { useState } from 'react';
@@ -39,7 +39,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, InsurancePolicy } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { Gate } from '../lib/access';
@@ -60,11 +60,11 @@ const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 const INSURANCE_INTEGRATION_LIVE = true;
 
 const STATUS_META = {
-  browse: { color: '#94a3b8', label: 'Available' },
-  pending: { color: '#f59e0b', label: 'Pending' },
-  active: { color: '#2E6F40', label: 'Active' },
-  expired: { color: '#64748b', label: 'Expired' },
-  claimed: { color: '#3b82f6', label: 'Claim Filed' },
+  browse: { color: COLORS.slate[400], label: 'Available' },
+  pending: { color: COLORS.amber[500], label: 'Pending' },
+  active: { color: COLORS.brandPrimary, label: 'Active' },
+  expired: { color: COLORS.slate[500], label: 'Expired' },
+  claimed: { color: COLORS.info, label: 'Claim Filed' },
 };
 
 // Tanzanian Insurers & Policies list
@@ -145,7 +145,7 @@ export default function InsuranceScreen() {
   // Gateway instance
   const gateway = React.useMemo(() => new ParametricInsuranceGateway(), []);
 
-  // Form Fields for Enrollment (Prefilled from Agro ID)
+  // Form Fields for Enrollment (Prefilled from PlotBadge)
   const [farmerName, setFarmerName] = useState('');
   const [farmerPhone, setFarmerPhone] = useState('');
   const [farmerRegion, setFarmerRegion] = useState('');
@@ -431,17 +431,19 @@ export default function InsuranceScreen() {
             <GlassCard
               style={{
                 padding: 14,
-                borderColor: '#f59e0b40',
-                backgroundColor: '#f59e0b10',
+                borderColor: withAlpha(COLORS.amber[500], 0.251),
+                backgroundColor: withAlpha(COLORS.amber[500], 0.063),
                 flexDirection: 'row',
                 gap: 10,
                 alignItems: 'center',
               }}
             >
-              <AlertTriangle size={18} color="#f59e0b" />
+              <AlertTriangle size={18} color={COLORS.amber[500]} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: '#f59e0b' }}>
-                  {language === 'sw' ? 'Agro ID haijathibitishwa' : 'Agro ID unverified'}
+                <Text
+                  style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
+                >
+                  {language === 'sw' ? 'PlotBadge haijathibitishwa' : 'PlotBadge unverified'}
                 </Text>
                 <Text
                   style={{
@@ -465,8 +467,10 @@ export default function InsuranceScreen() {
           <GlassCard
             style={{
               padding: 16,
-              borderColor: '#2E6F4050',
-              backgroundColor: isDark ? '#2E6F4012' : '#2E6F4008',
+              borderColor: withAlpha(COLORS.brandPrimary, 0.314),
+              backgroundColor: isDark
+                ? withAlpha(COLORS.brandPrimary, 0.071)
+                : withAlpha(COLORS.brandPrimary, 0.031),
             }}
           >
             <View
@@ -477,7 +481,7 @@ export default function InsuranceScreen() {
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Satellite size={18} color="#2E6F40" />
+                <Satellite size={18} color={COLORS.brandPrimary} />
                 <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
                   {language === 'sw'
                     ? 'Uchambuzi wa Hatari ya Satelaiti'
@@ -486,13 +490,19 @@ export default function InsuranceScreen() {
               </View>
               <View
                 style={{
-                  backgroundColor: '#2E6F4020',
+                  backgroundColor: withAlpha(COLORS.brandPrimary, 0.125),
                   paddingHorizontal: 8,
                   paddingVertical: 3,
                   borderRadius: 6,
                 }}
               >
-                <Text style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: '#2E6F40' }}>
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontFamily: 'Inter_800ExtraBold',
+                    color: COLORS.brandPrimary,
+                  }}
+                >
                   HATARI: {riskAssessment.riskScore}/100
                 </Text>
               </View>
@@ -602,7 +612,7 @@ export default function InsuranceScreen() {
           {available.map((p) => (
             <GlassCard key={p.id} style={{ padding: 18 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={[s.iconBg, { backgroundColor: colors.primary + '15' }]}>
+                <View style={[s.iconBg, { backgroundColor: withAlpha(colors.primary, 0.082) }]}>
                   <Shield size={20} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 14 }}>
@@ -697,7 +707,13 @@ export default function InsuranceScreen() {
                       },
                     ]}
                   >
-                    <Text style={{ color: '#000', fontSize: 12, fontFamily: 'Inter_800ExtraBold' }}>
+                    <Text
+                      style={{
+                        color: COLORS.black,
+                        fontSize: 12,
+                        fontFamily: 'Inter_800ExtraBold',
+                      }}
+                    >
                       {step}
                     </Text>
                   </View>
@@ -717,15 +733,15 @@ export default function InsuranceScreen() {
               contentContainerStyle={{ padding: 24, paddingBottom: 60 }}
               showsVerticalScrollIndicator={false}
             >
-              {/* STEP 1: Personal & Agro ID Sync */}
+              {/* STEP 1: Personal & PlotBadge Sync */}
               {enrollStep === 1 && (
                 <View style={{ gap: 14 }}>
                   <View style={s.prefillBanner}>
                     <Sparkles size={14} color={colors.primary} />
                     <Text style={s.prefillBannerText}>
                       {language === 'sw'
-                        ? 'Habari zimejazwa moja kwa moja kutoka kwenye Agro ID yako.'
-                        : 'Details prefilled using your verified Agro ID profile.'}
+                        ? 'Habari zimejazwa moja kwa moja kutoka kwenye PlotBadge yako.'
+                        : 'Details prefilled using your verified PlotBadge profile.'}
                     </Text>
                   </View>
 
@@ -884,7 +900,11 @@ export default function InsuranceScreen() {
                   </View>
 
                   <GlassCard
-                    style={{ padding: 14, marginTop: 10, borderColor: colors.primary + '20' }}
+                    style={{
+                      padding: 14,
+                      marginTop: 10,
+                      borderColor: withAlpha(colors.primary, 0.125),
+                    }}
                   >
                     <Text
                       style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: colors.textMute }}
@@ -1125,7 +1145,7 @@ export default function InsuranceScreen() {
                     accessibilityLabel={language === 'sw' ? 'Endelea' : 'Continue'}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
-                    <ChevronRight size={16} color="#000" />
+                    <ChevronRight size={16} color={COLORS.black} />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -1140,13 +1160,13 @@ export default function InsuranceScreen() {
                     }
                   >
                     {loadingEnroll ? (
-                      <ActivityIndicator size="small" color="#000" />
+                      <ActivityIndicator size="small" color={COLORS.black} />
                     ) : (
                       <>
                         <Text style={s.modalPriBtnText}>
                           {language === 'sw' ? 'Wasilisha Ombi' : 'Submit Application'}
                         </Text>
-                        <Check size={16} color="#000" />
+                        <Check size={16} color={COLORS.black} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -1200,7 +1220,13 @@ export default function InsuranceScreen() {
                       },
                     ]}
                   >
-                    <Text style={{ color: '#000', fontSize: 12, fontFamily: 'Inter_800ExtraBold' }}>
+                    <Text
+                      style={{
+                        color: COLORS.black,
+                        fontSize: 12,
+                        fontFamily: 'Inter_800ExtraBold',
+                      }}
+                    >
                       {step}
                     </Text>
                   </View>
@@ -1268,7 +1294,9 @@ export default function InsuranceScreen() {
                           {
                             borderColor: damageLevel === sev ? colors.primary : colors.border,
                             backgroundColor:
-                              damageLevel === sev ? colors.primary + '10' : 'transparent',
+                              damageLevel === sev
+                                ? withAlpha(colors.primary, 0.063)
+                                : 'transparent',
                           },
                         ]}
                         accessibilityRole="button"
@@ -1297,8 +1325,8 @@ export default function InsuranceScreen() {
                     <GlassCard
                       style={{
                         padding: 14,
-                        borderColor: '#ef444430',
-                        backgroundColor: '#ef444405',
+                        borderColor: withAlpha(COLORS.red[500], 0.188),
+                        backgroundColor: withAlpha(COLORS.red[500], 0.02),
                       }}
                     >
                       <Text
@@ -1314,7 +1342,7 @@ export default function InsuranceScreen() {
                         style={{
                           fontSize: 18,
                           fontFamily: 'Inter_800ExtraBold',
-                          color: '#ef4444',
+                          color: COLORS.red[500],
                           marginTop: 4,
                         }}
                       >
@@ -1363,7 +1391,7 @@ export default function InsuranceScreen() {
                       style={[
                         s.viewfinder,
                         {
-                          backgroundColor: isDark ? '#111810' : '#f4fbf3',
+                          backgroundColor: isDark ? COLORS.cardDark : COLORS.bgLight,
                           borderColor: colors.border,
                         },
                       ]}
@@ -1408,7 +1436,7 @@ export default function InsuranceScreen() {
                                 : 'Capture photo evidence of damage'
                             }
                           >
-                            <Camera size={16} color="#000" />
+                            <Camera size={16} color={COLORS.black} />
                             <Text style={s.cameraBtnText}>
                               {language === 'sw' ? 'Piga Picha · Capture' : 'Capture Evidence'}
                             </Text>
@@ -1443,7 +1471,7 @@ export default function InsuranceScreen() {
                             s.evidenceBadge,
                             {
                               flex: 1.5,
-                              backgroundColor: colors.primary + '15',
+                              backgroundColor: withAlpha(colors.primary, 0.082),
                               borderColor: colors.primary,
                             },
                           ]}
@@ -1521,7 +1549,7 @@ export default function InsuranceScreen() {
                         style={{
                           fontSize: 12,
                           fontFamily: 'Inter_800ExtraBold',
-                          color: '#ef4444',
+                          color: COLORS.red[500],
                           textTransform: 'uppercase',
                         }}
                       >
@@ -1538,7 +1566,11 @@ export default function InsuranceScreen() {
                         Fidia Inayotarajiwa:
                       </Text>
                       <Text
-                        style={{ fontSize: 16, fontFamily: 'Inter_800ExtraBold', color: '#ef4444' }}
+                        style={{
+                          fontSize: 16,
+                          fontFamily: 'Inter_800ExtraBold',
+                          color: COLORS.red[500],
+                        }}
                       >
                         TZS{' '}
                         {fmt(
@@ -1629,7 +1661,7 @@ export default function InsuranceScreen() {
                     accessibilityLabel={language === 'sw' ? 'Endelea' : 'Continue'}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
-                    <ChevronRight size={16} color="#000" />
+                    <ChevronRight size={16} color={COLORS.black} />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -1642,13 +1674,13 @@ export default function InsuranceScreen() {
                     }
                   >
                     {loadingClaim ? (
-                      <ActivityIndicator size="small" color="#000" />
+                      <ActivityIndicator size="small" color={COLORS.black} />
                     ) : (
                       <>
                         <Text style={s.modalPriBtnText}>
                           {language === 'sw' ? 'Tuma Dai Sasa' : 'Submit Claim'}
                         </Text>
-                        <Check size={16} color="#000" />
+                        <Check size={16} color={COLORS.black} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -1678,7 +1710,7 @@ function PolicyCard({
   return (
     <GlassCard style={{ padding: 18 }}>
       <View style={s.policyRow}>
-        <View style={[s.statusBadge, { backgroundColor: meta.color + '25' }]}>
+        <View style={[s.statusBadge, { backgroundColor: withAlpha(meta.color, 0.145) }]}>
           <View style={[s.statusDot, { backgroundColor: meta.color }]} />
           <Text style={[s.statusText, { color: meta.color }]}>{meta.label.toUpperCase()}</Text>
         </View>
@@ -1706,14 +1738,28 @@ function PolicyCard({
       )}
 
       {p.status === 'claimed' ? (
-        <View style={[s.claimBox, { borderColor: '#3b82f640', backgroundColor: '#3b82f605' }]}>
-          <FileCheck2 size={14} color="#3b82f6" />
+        <View
+          style={[
+            s.claimBox,
+            {
+              borderColor: withAlpha(COLORS.info, 0.251),
+              backgroundColor: withAlpha(COLORS.info, 0.02),
+            },
+          ]}
+        >
+          <FileCheck2 size={14} color={COLORS.info} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[s.claimText, { color: '#3b82f6' }]}>
+            <Text style={[s.claimText, { color: COLORS.info }]}>
               {p.claimReason || `Claim filed: TZS ${fmt(p.claimAmountTZS ?? 0)}`}
             </Text>
             {p.payoutTxId && (
-              <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: '#2E6F40' }}>
+              <Text
+                style={{
+                  fontSize: 11,
+                  fontFamily: 'Inter_600SemiBold',
+                  color: COLORS.brandPrimary,
+                }}
+              >
                 Disbursed via PawaPay: {p.payoutTxId}
               </Text>
             )}
@@ -1728,8 +1774,8 @@ function PolicyCard({
               style={[
                 s.claimBtn,
                 {
-                  borderColor: '#2E6F40',
-                  backgroundColor: '#2E6F4012',
+                  borderColor: COLORS.brandPrimary,
+                  backgroundColor: withAlpha(COLORS.brandPrimary, 0.071),
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1740,11 +1786,16 @@ function PolicyCard({
               accessibilityLabel="Kagua Hali ya Satelaiti na Fidia ya Haraka"
             >
               {isEvaluating ? (
-                <ActivityIndicator size="small" color="#2E6F40" />
+                <ActivityIndicator size="small" color={COLORS.brandPrimary} />
               ) : (
                 <>
-                  <Satellite size={14} color="#2E6F40" />
-                  <Text style={[s.claimBtnText, { color: '#2E6F40', fontFamily: 'Inter_700Bold' }]}>
+                  <Satellite size={14} color={COLORS.brandPrimary} />
+                  <Text
+                    style={[
+                      s.claimBtnText,
+                      { color: COLORS.brandPrimary, fontFamily: 'Inter_700Bold' },
+                    ]}
+                  >
                     Kagua Satelaiti (CHIRPS Trigger)
                   </Text>
                 </>
@@ -1782,7 +1833,7 @@ function AccessDenied() {
   const language = useKilimoStore((s) => s.language);
   return (
     <EmptyState
-      icon={<AlertTriangle size={36} color="#f59e0b" />}
+      icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
       body={
         language === 'sw'
@@ -1826,7 +1877,12 @@ const s = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  enrollText: { color: '#000', fontSize: 13, fontFamily: 'Inter_700Bold', letterSpacing: 0.5 },
+  enrollText: {
+    color: COLORS.black,
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+    letterSpacing: 0.5,
+  },
   policyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   statusBadge: {
     flexDirection: 'row',
@@ -1879,7 +1935,7 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: withAlpha(COLORS.black, 0.05),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1900,13 +1956,18 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    backgroundColor: 'rgba(46, 111, 64,0.06)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
     borderRadius: 10,
     borderWidth: 0.5,
-    borderColor: 'rgba(46, 111, 64,0.2)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.2),
     marginBottom: 8,
   },
-  prefillBannerText: { fontSize: 12, fontFamily: 'Inter_600SemiBold', color: '#146e2e', flex: 1 },
+  prefillBannerText: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.brandPrimaryDim,
+    flex: 1,
+  },
 
   inputGroup: { gap: 6 },
   inputLabel: { fontSize: 12, fontFamily: 'Inter_700Bold' },
@@ -1943,7 +2004,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     gap: 8,
-    backgroundColor: 'rgba(0,0,0,0.01)',
+    backgroundColor: withAlpha(COLORS.black, 0.01),
   },
   pnlRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 
@@ -1975,7 +2036,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     gap: 6,
   },
-  modalPriBtnText: { color: '#000', fontSize: 13.5, fontFamily: 'Inter_700Bold' },
+  modalPriBtnText: { color: COLORS.black, fontSize: 13.5, fontFamily: 'Inter_700Bold' },
   modalSecBtn: {
     borderWidth: 1,
     borderRadius: 14,
@@ -2014,7 +2075,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  cameraBtnText: { color: '#000', fontSize: 12, fontFamily: 'Inter_700Bold' },
+  cameraBtnText: { color: COLORS.black, fontSize: 12, fontFamily: 'Inter_700Bold' },
 
   photoPreviewContainer: {
     height: 220,
@@ -2031,7 +2092,7 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.cardLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2047,9 +2108,9 @@ const s = StyleSheet.create({
   thumbnail: { width: 56, height: 56, borderRadius: 10 },
   agreeBox: {
     padding: 12,
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: withAlpha(COLORS.black, 0.02),
     borderRadius: 10,
     borderWidth: 0.5,
-    borderColor: '#ccc',
+    borderColor: COLORS.slate[300],
   },
 });

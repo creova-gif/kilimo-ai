@@ -28,7 +28,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../../components/PageScaffold';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useDigitalFarmTwinStore, Scenario } from '../../store/useDigitalFarmTwinStore';
 import { useKilimoStore } from '../../store/useKilimoStore';
@@ -47,12 +47,24 @@ function MiniBar({ value, max, color }: { value: number; max: number; color: str
   );
 }
 const mb = StyleSheet.create({
-  track: { height: 6, backgroundColor: '#ffffff18', borderRadius: 3, overflow: 'hidden', flex: 1 },
+  track: {
+    height: 6,
+    backgroundColor: withAlpha(COLORS.cardLight, 0.094),
+    borderRadius: 3,
+    overflow: 'hidden',
+    flex: 1,
+  },
   fill: { height: 6, borderRadius: 3 },
 });
 
 function riskColor(score: number) {
-  return score >= 70 ? '#ef4444' : score >= 45 ? '#f97316' : score >= 25 ? '#f59e0b' : '#22c55e';
+  return score >= 70
+    ? COLORS.red[500]
+    : score >= 45
+      ? COLORS.orange[500]
+      : score >= 25
+        ? COLORS.amber[500]
+        : COLORS.success;
 }
 
 export default function FarmTwinList() {
@@ -148,7 +160,7 @@ export default function FarmTwinList() {
                 }}
                 style={s.iconBtn}
               >
-                <Trash2 size={16} color="#ef444488" />
+                <Trash2 size={16} color={withAlpha(COLORS.red[500], 0.533)} />
               </TouchableOpacity>
             </View>
             <ChevronRight size={18} color={colors.textMute} />
@@ -157,14 +169,19 @@ export default function FarmTwinList() {
           {/* Metric rows with mini bars */}
           <View style={s.metricRow}>
             <Text style={[s.metricLabel, { color: colors.textMute }]}>Mavuno</Text>
-            <MiniBar value={output.totalYieldTonnes} max={maxYield} color="#2E6F40" />
-            <Text style={[s.metricValue, { color: '#2E6F40' }]}>{output.totalYieldTonnes}t</Text>
+            <MiniBar value={output.totalYieldTonnes} max={maxYield} color={COLORS.brandPrimary} />
+            <Text style={[s.metricValue, { color: COLORS.brandPrimary }]}>
+              {output.totalYieldTonnes}t
+            </Text>
           </View>
           <View style={s.metricRow}>
             <Text style={[s.metricLabel, { color: colors.textMute }]}>Faida</Text>
-            <MiniBar value={Math.max(0, output.netProfitTZS)} max={maxProfit} color="#3b82f6" />
+            <MiniBar value={Math.max(0, output.netProfitTZS)} max={maxProfit} color={COLORS.info} />
             <Text
-              style={[s.metricValue, { color: output.netProfitTZS >= 0 ? '#3b82f6' : '#ef4444' }]}
+              style={[
+                s.metricValue,
+                { color: output.netProfitTZS >= 0 ? COLORS.info : COLORS.red[500] },
+              ]}
             >
               {fmtTZS(output.netProfitTZS)}
             </Text>
@@ -229,7 +246,7 @@ export default function FarmTwinList() {
               onPress={() => setShowModal(true)}
               style={[s.addBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={20} color="#000" />
+              <Plus size={20} color={COLORS.black} />
             </TouchableOpacity>
           ) : undefined
         }
@@ -256,7 +273,7 @@ export default function FarmTwinList() {
                     y="0"
                     width="400"
                     height="240"
-                    fill={isDark ? '#0d150e' : '#f9fbf9'}
+                    fill={isDark ? COLORS.ink[800] : COLORS.bgLight}
                     rx="12"
                   />
 
@@ -265,10 +282,10 @@ export default function FarmTwinList() {
                     points="20,20 180,20 160,110 20,110"
                     fill={
                       pastureMoistures.north < 45
-                        ? 'rgba(239, 68, 68, 0.15)'
-                        : 'rgba(46, 111, 64, 0.15)'
+                        ? withAlpha(COLORS.red[500], 0.15)
+                        : withAlpha(COLORS.brandPrimary, 0.15)
                     }
-                    stroke={pastureMoistures.north < 45 ? '#ef4444' : '#2E6F40'}
+                    stroke={pastureMoistures.north < 45 ? COLORS.red[500] : COLORS.brandPrimary}
                     strokeWidth={selectedZone === 'north' ? '2.5' : '1.5'}
                     onPress={() => handleZonePress('north', 'Kanda ya Kaskazini')}
                   />
@@ -296,8 +313,8 @@ export default function FarmTwinList() {
                   {/* Pasture 2: South Forage Area */}
                   <Polygon
                     points="20,130 150,130 170,220 20,220"
-                    fill="rgba(46, 111, 64, 0.15)"
-                    stroke="#2E6F40"
+                    fill={withAlpha(COLORS.brandPrimary, 0.15)}
+                    stroke={COLORS.brandPrimary}
                     strokeWidth={selectedZone === 'south' ? '2.5' : '1.5'}
                     onPress={() => handleZonePress('south', 'Kanda ya Kusini')}
                   />
@@ -325,8 +342,8 @@ export default function FarmTwinList() {
                   {/* Pasture 3: East Orchard */}
                   <Polygon
                     points="200,20 380,20 380,150 220,150"
-                    fill="rgba(46, 111, 64, 0.15)"
-                    stroke="#2E6F40"
+                    fill={withAlpha(COLORS.brandPrimary, 0.15)}
+                    stroke={COLORS.brandPrimary}
                     strokeWidth={selectedZone === 'east' ? '2.5' : '1.5'}
                     onPress={() => handleZonePress('east', 'Kanda ya Mashariki')}
                   />
@@ -358,10 +375,19 @@ export default function FarmTwinList() {
                       y="115"
                       width="20"
                       height="20"
-                      fill={gateOpen ? 'rgba(46, 111, 64, 0.2)' : 'rgba(245, 158, 11, 0.2)'}
+                      fill={
+                        gateOpen
+                          ? withAlpha(COLORS.brandPrimary, 0.2)
+                          : withAlpha(COLORS.amber[500], 0.2)
+                      }
                       rx="4"
                     />
-                    <Circle cx="175" cy="125" r="5" fill={gateOpen ? '#2E6F40' : '#f59e0b'} />
+                    <Circle
+                      cx="175"
+                      cy="125"
+                      r="5"
+                      fill={gateOpen ? COLORS.brandPrimary : COLORS.amber[500]}
+                    />
                     <SvgText
                       x="175"
                       y="150"
@@ -380,9 +406,18 @@ export default function FarmTwinList() {
                       cx="210"
                       cy="180"
                       r="16"
-                      fill={pumpActive ? 'rgba(14, 165, 233, 0.15)' : 'rgba(100, 116, 139, 0.15)'}
+                      fill={
+                        pumpActive
+                          ? withAlpha(COLORS.sky[500], 0.15)
+                          : withAlpha(COLORS.slate[500], 0.15)
+                      }
                     />
-                    <Circle cx="210" cy="180" r="6" fill={pumpActive ? '#0ea5e9' : '#64748b'} />
+                    <Circle
+                      cx="210"
+                      cy="180"
+                      r="6"
+                      fill={pumpActive ? COLORS.sky[500] : COLORS.slate[500]}
+                    />
                     <SvgText
                       x="210"
                       y="210"
@@ -410,7 +445,7 @@ export default function FarmTwinList() {
                     </Text>
                     <View style={s.detailsTelemetryRow}>
                       <View style={s.telemetryValBox}>
-                        <Droplets size={12} color="#2E6F40" />
+                        <Droplets size={12} color={COLORS.brandPrimary} />
                         <Text style={[s.telemetryValText, { color: colors.text }]}>
                           Moisture:{' '}
                           {selectedZone === 'north'
@@ -422,7 +457,7 @@ export default function FarmTwinList() {
                         </Text>
                       </View>
                       <View style={s.telemetryValBox}>
-                        <Zap size={12} color="#f59e0b" />
+                        <Zap size={12} color={COLORS.amber[500]} />
                         <Text style={[s.telemetryValText, { color: colors.text }]}>
                           Soil Temp: 24°C
                         </Text>
@@ -452,9 +487,9 @@ export default function FarmTwinList() {
                     style={[s.twinActionBtn, { borderColor: colors.border }]}
                   >
                     {gateOpen ? (
-                      <Unlock size={14} color="#2E6F40" />
+                      <Unlock size={14} color={COLORS.brandPrimary} />
                     ) : (
-                      <Lock size={14} color="#f59e0b" />
+                      <Lock size={14} color={COLORS.amber[500]} />
                     )}
                     <Text style={[s.twinActionBtnTxt, { color: colors.text }]}>
                       {gateOpen
@@ -471,7 +506,7 @@ export default function FarmTwinList() {
                     onPress={togglePump}
                     style={[s.twinActionBtn, { borderColor: colors.border }]}
                   >
-                    <Droplets size={14} color={pumpActive ? '#0ea5e9' : colors.textMute} />
+                    <Droplets size={14} color={pumpActive ? COLORS.sky[500] : colors.textMute} />
                     <Text style={[s.twinActionBtnTxt, { color: colors.text }]}>
                       {pumpActive
                         ? language === 'sw'
@@ -546,7 +581,7 @@ export default function FarmTwinList() {
                 style={[s.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleCreate}
               >
-                <Text style={[s.modalBtnText, { color: '#000' }]}>Unda</Text>
+                <Text style={[s.modalBtnText, { color: COLORS.black }]}>Unda</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -577,7 +612,7 @@ const s = StyleSheet.create({
   fallbackBody: { fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 6, textAlign: 'center' },
   overlay: {
     flex: 1,
-    backgroundColor: '#00000099',
+    backgroundColor: withAlpha(COLORS.black, 0.6),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -613,7 +648,7 @@ const s = StyleSheet.create({
   controlPanel: {
     padding: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(0,0,0,0.08)',
+    borderTopColor: withAlpha(COLORS.black, 0.08),
   },
   instructText: {
     fontSize: 11,
@@ -644,7 +679,7 @@ const s = StyleSheet.create({
   detailsBlock: {
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(0,0,0,0.02)',
+    backgroundColor: withAlpha(COLORS.black, 0.02),
     marginBottom: 6,
   },
   detailsTitle: {
@@ -666,15 +701,15 @@ const s = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
   },
   warningBanner: {
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.08),
     borderWidth: 0.5,
-    borderColor: 'rgba(239, 68, 68, 0.2)',
+    borderColor: withAlpha(COLORS.red[500], 0.2),
     padding: 6,
     borderRadius: 6,
     marginTop: 8,
   },
   warningText: {
-    color: '#ef4444',
+    color: COLORS.red[500],
     fontSize: 9.5,
     fontFamily: 'Inter_700Bold',
   },

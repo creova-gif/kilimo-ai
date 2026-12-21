@@ -3,7 +3,7 @@ version: beta-creova
 name: CREOVA Luxury Agritech System
 description: An organic yet high-tech design language inspired by modern premium mobile UI kits. Centered around deep forest greens, warm cream/ivory, matte blacks, and soft glassmorphism. It represents a premium global product—polished, minimal, cinematic, and emotionally intelligent.
 colors:
-  primary: "#2E6F40"
+  primary: "#2E6B3C"
   primary-bright: "#3A8D52"
   charcoal: "#080A08"
   cream-warm: "#FAF7F0"
@@ -18,7 +18,7 @@ colors:
 # CREOVA — Luxury Agritech Design System
 
 ## Color System
-- **Deep Forest Green** (`#2E6F40` / `#3A8D52`): Reflects agriculture, growth, and premium tech. Used for primary CTAs, accent nodes, and highlights.
+- **Deep Forest Green** (`#2E6B3C` / `#3A8D52`): Reflects agriculture, growth, and premium tech. Used for primary CTAs, accent nodes, and highlights.
 - **Ivory & Cream** (`#FCFBF7` / `#FAF7F0`): Background colors for Light Mode to establish an editorial, warm feeling.
 - **Matte Charcoal** (`#080A08`): Deep near-black background for Dark Mode, ensuring high contrast while avoiding absolute blacks.
 - **Sage Slate & Sage Gray** (`#92A396` / `#65786C`): Calm, natural green-grays for secondary text and borders.

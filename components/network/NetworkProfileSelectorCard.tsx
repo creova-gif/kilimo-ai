@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Network Profile Selector & Field Simulator Card
+ * CropPalm — Network Profile Selector & Field Simulator Card
  * Interactive developer & field QA tool for benchmarking outbox sync and airtime costs
  * across rural 2G/3G/4G connectivity profiles in East Africa.
  */
@@ -22,7 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import {
   NETWORK_PROFILES,
@@ -154,8 +154,8 @@ export function NetworkProfileSelectorCard({
       style={[
         styles.card,
         {
-          backgroundColor: isDark ? '#121812' : '#FFFFFF',
-          borderColor: isDark ? '#1C2E1F' : '#E2E8F0',
+          backgroundColor: isDark ? COLORS.cardDark : COLORS.cardLight,
+          borderColor: isDark ? COLORS.ink[600] : COLORS.slate[200],
         },
       ]}
     >
@@ -193,12 +193,16 @@ export function NetworkProfileSelectorCard({
                 {
                   backgroundColor: isSelected
                     ? isDark
-                      ? '#1C3822'
-                      : '#E8F5E9'
+                      ? COLORS.green[800]
+                      : COLORS.green[50]
                     : isDark
-                      ? '#172017'
-                      : '#F8FAFC',
-                  borderColor: isSelected ? colors.primary : isDark ? '#233023' : '#E2E8F0',
+                      ? COLORS.ink[700]
+                      : COLORS.slate[50],
+                  borderColor: isSelected
+                    ? colors.primary
+                    : isDark
+                      ? COLORS.ink[500]
+                      : COLORS.slate[200],
                 },
               ]}
             >
@@ -208,14 +212,18 @@ export function NetworkProfileSelectorCard({
                   style={[
                     styles.profileBadge,
                     {
-                      backgroundColor: isSelected ? colors.primary : isDark ? '#222' : '#E2E8F0',
+                      backgroundColor: isSelected
+                        ? colors.primary
+                        : isDark
+                          ? COLORS.ink[600]
+                          : COLORS.slate[200],
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.profileBadgeText,
-                      { color: isSelected ? '#FFF' : colors.textMute },
+                      { color: isSelected ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
                     {opt.badge}
@@ -241,8 +249,8 @@ export function NetworkProfileSelectorCard({
         style={[
           styles.telemetryBox,
           {
-            backgroundColor: isDark ? '#0A0F0A' : '#F1F5F9',
-            borderColor: isDark ? '#1C291C' : '#E2E8F0',
+            backgroundColor: isDark ? COLORS.ink[900] : COLORS.slate[100],
+            borderColor: isDark ? COLORS.ink[600] : COLORS.slate[200],
           },
         ]}
       >
@@ -277,7 +285,7 @@ export function NetworkProfileSelectorCard({
         <View style={[styles.telemetryRow, { marginTop: 10 }]}>
           <View style={styles.telemetryItem}>
             <View style={styles.telemetryLabelRow}>
-              <AlertTriangle size={13} color="#F59E0B" />
+              <AlertTriangle size={13} color={COLORS.amber[500]} />
               <Text style={[styles.telemetryLabel, { color: colors.textMute }]}>
                 {language === 'sw' ? 'Upotevu wa Pakiti' : 'Packet Loss'}
               </Text>
@@ -285,7 +293,7 @@ export function NetworkProfileSelectorCard({
             <Text
               style={[
                 styles.telemetryValue,
-                { color: activeProfile.packetLossRate > 0.05 ? '#EF4444' : colors.text },
+                { color: activeProfile.packetLossRate > 0.05 ? COLORS.red[500] : colors.text },
               ]}
             >
               {Math.round(activeProfile.packetLossRate * 100)}%
@@ -294,7 +302,7 @@ export function NetworkProfileSelectorCard({
 
           <View style={styles.telemetryItem}>
             <View style={styles.telemetryLabelRow}>
-              <Coins size={13} color="#10B981" />
+              <Coins size={13} color={COLORS.teal[500]} />
               <Text style={[styles.telemetryLabel, { color: colors.textMute }]}>
                 {language === 'sw' ? 'Gharama ya Salio' : 'Airtime Rate'}
               </Text>
@@ -311,7 +319,7 @@ export function NetworkProfileSelectorCard({
         style={[
           styles.switchRow,
           {
-            borderColor: isDark ? '#1C291C' : '#E2E8F0',
+            borderColor: isDark ? COLORS.ink[600] : COLORS.slate[200],
           },
         ]}
       >
@@ -329,8 +337,8 @@ export function NetworkProfileSelectorCard({
           testID="forced-failure-toggle"
           value={forcedFailure}
           onValueChange={handleToggleForcedFailure}
-          trackColor={{ false: '#334155', true: '#EF4444' }}
-          thumbColor="#FFFFFF"
+          trackColor={{ false: COLORS.slate[700], true: COLORS.red[500] }}
+          thumbColor={COLORS.cardLight}
         />
       </View>
 
@@ -353,7 +361,7 @@ export function NetworkProfileSelectorCard({
             <Text
               style={[
                 styles.payloadPillText,
-                { color: testPayloadMode === 'sample' ? '#FFF' : colors.textMute },
+                { color: testPayloadMode === 'sample' ? COLORS.cardLight : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'Kawaida (2.2 KB)' : 'Standard (2.2 KB)'}
@@ -365,15 +373,15 @@ export function NetworkProfileSelectorCard({
             style={[
               styles.payloadPill,
               testPayloadMode === 'oversized' && {
-                backgroundColor: '#EF4444',
-                borderColor: '#EF4444',
+                backgroundColor: COLORS.red[500],
+                borderColor: COLORS.red[500],
               },
             ]}
           >
             <Text
               style={[
                 styles.payloadPillText,
-                { color: testPayloadMode === 'oversized' ? '#FFF' : colors.textMute },
+                { color: testPayloadMode === 'oversized' ? COLORS.cardLight : colors.textMute },
               ]}
             >
               {language === 'sw' ? 'Kubwa mno (>30 KB)' : 'Oversized (>30 KB)'}
@@ -386,15 +394,15 @@ export function NetworkProfileSelectorCard({
               style={[
                 styles.payloadPill,
                 testPayloadMode === 'live' && {
-                  backgroundColor: '#8B5CF6',
-                  borderColor: '#8B5CF6',
+                  backgroundColor: COLORS.violet[500],
+                  borderColor: COLORS.violet[500],
                 },
               ]}
             >
               <Text
                 style={[
                   styles.payloadPillText,
-                  { color: testPayloadMode === 'live' ? '#FFF' : colors.textMute },
+                  { color: testPayloadMode === 'live' ? COLORS.cardLight : colors.textMute },
                 ]}
               >
                 {language === 'sw'
@@ -421,9 +429,9 @@ export function NetworkProfileSelectorCard({
         ]}
       >
         {benchmarking ? (
-          <ActivityIndicator color="#FFFFFF" size="small" />
+          <ActivityIndicator color={COLORS.cardLight} size="small" />
         ) : (
-          <Sparkles size={18} color="#FFFFFF" />
+          <Sparkles size={18} color={COLORS.cardLight} />
         )}
         <Text style={styles.benchmarkButtonText}>
           {benchmarking
@@ -443,17 +451,17 @@ export function NetworkProfileSelectorCard({
           style={[
             styles.resultCard,
             {
-              backgroundColor: isDark ? '#0D150E' : '#F8FAF8',
-              borderColor: isDark ? '#1C311F' : '#E2E8F0',
+              backgroundColor: isDark ? COLORS.ink[800] : COLORS.bgLight,
+              borderColor: isDark ? COLORS.green[800] : COLORS.slate[200],
             },
           ]}
         >
           <View style={styles.resultHeader}>
             <View style={styles.resultHeaderLeft}>
               {benchmarkResult.successfulItems > 0 ? (
-                <CheckCircle2 size={18} color="#10B981" />
+                <CheckCircle2 size={18} color={COLORS.teal[500]} />
               ) : (
-                <AlertTriangle size={18} color="#EF4444" />
+                <AlertTriangle size={18} color={COLORS.red[500]} />
               )}
               <Text style={[styles.resultTitle, { color: colors.text }]}>
                 {language === 'sw' ? 'Matokeo ya Upimaji' : 'Benchmark Telemetry'}
@@ -467,9 +475,11 @@ export function NetworkProfileSelectorCard({
                 styles.budgetBadge,
                 {
                   backgroundColor: benchmarkResult.budgetCheck.withinBudget
-                    ? '#10B98122'
-                    : '#EF444422',
-                  borderColor: benchmarkResult.budgetCheck.withinBudget ? '#10B981' : '#EF4444',
+                    ? withAlpha(COLORS.teal[500], 0.133)
+                    : withAlpha(COLORS.red[500], 0.133),
+                  borderColor: benchmarkResult.budgetCheck.withinBudget
+                    ? COLORS.teal[500]
+                    : COLORS.red[500],
                 },
               ]}
             >
@@ -477,7 +487,9 @@ export function NetworkProfileSelectorCard({
                 style={[
                   styles.budgetBadgeText,
                   {
-                    color: benchmarkResult.budgetCheck.withinBudget ? '#10B981' : '#EF4444',
+                    color: benchmarkResult.budgetCheck.withinBudget
+                      ? COLORS.teal[500]
+                      : COLORS.red[500],
                   },
                 ]}
               >
@@ -523,7 +535,9 @@ export function NetworkProfileSelectorCard({
               <Text
                 style={[
                   styles.metricVal,
-                  { color: benchmarkResult.successfulItems > 0 ? '#10B981' : '#EF4444' },
+                  {
+                    color: benchmarkResult.successfulItems > 0 ? COLORS.teal[500] : COLORS.red[500],
+                  },
                 ]}
               >
                 {benchmarkResult.successfulItems}/{benchmarkResult.totalItems} OK
@@ -537,7 +551,7 @@ export function NetworkProfileSelectorCard({
               <Text style={[styles.metricLabel, { color: colors.textMute }]}>
                 {language === 'sw' ? 'Gharama ya Salio' : 'Airtime Cost'}
               </Text>
-              <Text style={[styles.metricVal, { color: '#10B981' }]}>
+              <Text style={[styles.metricVal, { color: COLORS.teal[500] }]}>
                 {benchmarkResult.totalAirtimeCostKes > 0
                   ? `${benchmarkResult.totalAirtimeCostKes.toFixed(4)} KES`
                   : '0.00 KES'}
@@ -552,7 +566,7 @@ export function NetworkProfileSelectorCard({
           {!benchmarkResult.budgetCheck.withinBudget && (
             <View style={styles.suggestionsBox}>
               <View style={styles.suggestionsHeader}>
-                <AlertTriangle size={15} color="#EF4444" />
+                <AlertTriangle size={15} color={COLORS.red[500]} />
                 <Text style={styles.suggestionsTitle}>
                   {language === 'sw'
                     ? 'Ushauri wa Kupunguza Ukubwa (Compression Tips):'
@@ -704,7 +718,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#64748B',
+    borderColor: COLORS.slate[500],
   },
   payloadPillText: {
     fontFamily: 'Inter_600SemiBold',
@@ -722,7 +736,7 @@ const styles = StyleSheet.create({
   benchmarkButtonText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 14,
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
   },
   resultCard: {
     borderRadius: 14,
@@ -764,7 +778,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 8,
     borderRadius: 10,
-    backgroundColor: 'rgba(128, 128, 128, 0.08)',
+    backgroundColor: withAlpha(COLORS.slate[500], 0.08),
   },
   metricLabel: {
     fontFamily: 'Inter_500Medium',
@@ -784,9 +798,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 10,
     borderRadius: 10,
-    backgroundColor: '#EF444415',
+    backgroundColor: withAlpha(COLORS.red[500], 0.082),
     borderWidth: 1,
-    borderColor: '#EF444444',
+    borderColor: withAlpha(COLORS.red[500], 0.267),
   },
   suggestionsHeader: {
     flexDirection: 'row',
@@ -797,12 +811,12 @@ const styles = StyleSheet.create({
   suggestionsTitle: {
     fontFamily: 'Inter_700Bold',
     fontSize: 11,
-    color: '#EF4444',
+    color: COLORS.red[500],
   },
   suggestionBullet: {
     fontFamily: 'Inter_400Regular',
     fontSize: 11,
-    color: '#EF4444',
+    color: COLORS.red[500],
     marginBottom: 3,
     lineHeight: 15,
   },

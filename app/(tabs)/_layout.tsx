@@ -4,14 +4,14 @@ import { Platform, StyleSheet, View, TouchableOpacity, Text } from 'react-native
 import * as Haptics from 'expo-haptics';
 import { Home, User, Bot, Tractor, Plus } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore as _useKilimoStore } from '../../store/useKilimoStore';
 import { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import Animated from 'react-native-reanimated';
 
 // Brand forest green (DESIGN.md) — replaces the generic emerald so the nav
 // matches the rest of the product.
-const ICON_ACTIVE = '#2E6F40';
+const ICON_ACTIVE = COLORS.brandPrimary;
 
 function TabIcon({
   focused,
@@ -47,7 +47,9 @@ function TabIcon({
         style={[
           styles.activePill,
           pillAnimStyle,
-          { backgroundColor: isDark ? ICON_ACTIVE + '2A' : ICON_ACTIVE + '14' },
+          {
+            backgroundColor: isDark ? withAlpha(ICON_ACTIVE, 0.165) : withAlpha(ICON_ACTIVE, 0.078),
+          },
         ]}
       />
       <Animated.View style={iconAnimStyle}>{children}</Animated.View>
@@ -70,9 +72,9 @@ function TabIcon({
 export default function TabLayout() {
   const { colors: _colors, isDark } = useTheme();
 
-  const tabBarBg = isDark ? '#111827' : '#ffffff';
-  const iconInactive = isDark ? '#6B7280' : '#9CA3AF';
-  const borderColor = isDark ? '#1F2937' : '#F3F4F6';
+  const tabBarBg = isDark ? COLORS.slate[900] : COLORS.cardLight;
+  const iconInactive = isDark ? COLORS.slate[500] : COLORS.slate[400];
+  const borderColor = isDark ? COLORS.slate[800] : COLORS.slate[100];
 
   return (
     <Tabs
@@ -93,7 +95,7 @@ export default function TabLayout() {
           borderColor: borderColor,
           backgroundColor: tabBarBg,
           elevation: 10,
-          shadowColor: '#000',
+          shadowColor: COLORS.black,
           shadowOpacity: isDark ? 0.35 : 0.06,
           shadowRadius: 20,
           shadowOffset: { width: 0, height: 10 },
@@ -144,7 +146,7 @@ export default function TabLayout() {
               accessibilityLabel="Ongeza"
             >
               <LinearGradient
-                colors={['#3A8D52', '#2E6F40']}
+                colors={[COLORS.brandPrimaryBright, COLORS.brandPrimary]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
@@ -153,7 +155,7 @@ export default function TabLayout() {
                   borderRadius: 28,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  shadowColor: '#2E6F40',
+                  shadowColor: COLORS.brandPrimary,
                   shadowOpacity: 0.35,
                   shadowRadius: 14,
                   shadowOffset: { width: 0, height: 8 },
@@ -162,7 +164,7 @@ export default function TabLayout() {
                   borderColor: tabBarBg,
                 }}
               >
-                <Plus color="#ffffff" size={26} strokeWidth={2.75} />
+                <Plus color={COLORS.cardLight} size={26} strokeWidth={2.75} />
               </LinearGradient>
             </TouchableOpacity>
           ),
@@ -172,7 +174,7 @@ export default function TabLayout() {
         name="ai"
         options={{
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} label="Sankofa">
+            <TabIcon focused={focused} label="AgroNudge">
               <Bot color={color} size={24} strokeWidth={focused ? 2.5 : 2} />
             </TabIcon>
           ),

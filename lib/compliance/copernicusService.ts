@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Cloud-Delegated Earth Observation & EUDR Compliance Service
+ * CropPalm — Cloud-Delegated Earth Observation & EUDR Compliance Service
  *
  * Implements architectural contract Section 6 of docs/transformation/06_CEO_PLAN_EXPANSION.md:
  * - Cloud-Delegated Earth Observation Architecture (Copernicus Data Space / Sentinel-2 MSI Level-2A).

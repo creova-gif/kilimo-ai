@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Field Network Simulation Harness
+ * CropPalm — Field Network Simulation Harness
  * Simulates real-world Sub-Saharan African rural connectivity environments:
  * 2G EDGE (Moshi / Nyeri backroads), 3G Rural, 4G Urban PoP, and Intermittent Zero-Connectivity.
  */

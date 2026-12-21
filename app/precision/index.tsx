@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile Precision Agronomy & Variable Rate Application (VRA) Hub
+ * CropPalm — Mobile Precision Agronomy & Variable Rate Application (VRA) Hub
  *
  * Dedicated route for progressive smallholders and commercial estate managers:
  *   - Field / Block selector (Block A SL28, Block B Ruiru 11, Block C Batian, Tea Fleet)
@@ -17,6 +17,7 @@ import { useKilimoStore } from '../../store/useKilimoStore';
 import PageScaffold from '../../components/PageScaffold';
 import { VraPrescriptionCard } from '../../components/precision/VraPrescriptionCard';
 import { CropVraType, GridSample } from '../../lib/precision/vraEngine';
+import { COLORS, withAlpha } from '../../constants/Theme';
 
 export interface FieldBlockOption {
   id: string;
@@ -159,12 +160,12 @@ export default function PrecisionAgronomyScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const message =
       customText ||
-      `KILIMO AI — RIPOTI YA MBOLEA YA USAHIHI (VRA)\nKitalu: ${activeBlock.name}\npH ya Udongo: ${soilPh}\nLengo la Mavuno: ${targetYieldBags} Magunia/Ha (${tonsPerAcre} Tani/Eka)\nImezalishwa kidijitali kwa matumizi ya shamba.`;
+      `CropPalm — RIPOTI YA MBOLEA YA USAHIHI (VRA)\nKitalu: ${activeBlock.name}\npH ya Udongo: ${soilPh}\nLengo la Mavuno: ${targetYieldBags} Magunia/Ha (${tonsPerAcre} Tani/Eka)\nImezalishwa kidijitali kwa matumizi ya shamba.`;
 
     try {
       await Share.share({
         message,
-        title: 'Kilimo AI VRA Prescription',
+        title: 'CropPalm VRA Prescription',
       });
     } catch {
       // User cancelled
@@ -215,11 +216,14 @@ export default function PrecisionAgronomyScreen() {
                   <View
                     style={[
                       styles.blockChipDot,
-                      { backgroundColor: isSelected ? '#041C0B' : '#22d15a' },
+                      { backgroundColor: isSelected ? COLORS.ink[900] : COLORS.brandPrimary },
                     ]}
                   />
                   <Text
-                    style={[styles.blockCropBadge, { color: isSelected ? '#041C0B' : '#34d399' }]}
+                    style={[
+                      styles.blockCropBadge,
+                      { color: isSelected ? COLORS.ink[900] : COLORS.teal[400] },
+                    ]}
                   >
                     {block.crop.toUpperCase()}
                   </Text>
@@ -260,7 +264,7 @@ export default function PrecisionAgronomyScreen() {
               </Text>
             </View>
             <View style={styles.yieldIconBox}>
-              <TrendingUp size={18} color="#22d15a" />
+              <TrendingUp size={18} color={COLORS.brandPrimary} />
             </View>
           </View>
 
@@ -274,7 +278,7 @@ export default function PrecisionAgronomyScreen() {
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Punguza Lengo' : 'Decrease Yield Goal'}
             >
-              <Minus size={20} color="#FCFBF7" />
+              <Minus size={20} color={COLORS.cream[50]} />
             </TouchableOpacity>
 
             <View style={styles.yieldValueDisplay}>
@@ -297,7 +301,7 @@ export default function PrecisionAgronomyScreen() {
               accessibilityRole="button"
               accessibilityLabel={sw ? 'Ongeza Lengo' : 'Increase Yield Goal'}
             >
-              <Plus size={20} color="#FCFBF7" />
+              <Plus size={20} color={COLORS.cream[50]} />
             </TouchableOpacity>
           </View>
         </View>
@@ -317,7 +321,7 @@ export default function PrecisionAgronomyScreen() {
         {/* Offline Cache & SMS Integration Note */}
         <View style={styles.offlineCacheCard}>
           <View style={styles.offlineCacheHeader}>
-            <Smartphone size={16} color="#34d399" />
+            <Smartphone size={16} color={COLORS.teal[400]} />
             <Text style={styles.offlineCacheTitle}>
               {sw ? 'IMEHIFADHIWA NJE YA MTANDAO (OFFLINE CACHED)' : 'OFFLINE FIELD DISPATCH'}
             </Text>
@@ -335,7 +339,7 @@ export default function PrecisionAgronomyScreen() {
             accessibilityRole="button"
             accessibilityLabel={sw ? 'Tuma kwa WhatsApp / SMS' : 'Export via WhatsApp / SMS'}
           >
-            <Share2 size={16} color="#041C0B" />
+            <Share2 size={16} color={COLORS.ink[900]} />
             <Text style={styles.exportBtnText}>
               {sw ? 'Tuma kwa WhatsApp / SMS' : 'Export via WhatsApp / SMS'}
             </Text>
@@ -359,13 +363,13 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#34d399',
+    color: COLORS.teal[400],
     letterSpacing: 0.8,
   },
   sectionSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
   },
   blocksScroll: {
     gap: 10,
@@ -375,16 +379,16 @@ const styles = StyleSheet.create({
     minHeight: 64,
     minWidth: 150,
     borderRadius: 14,
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderWidth: 1.5,
-    borderColor: 'rgba(34, 209, 90, 0.25)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.25),
     padding: 10,
     justifyContent: 'space-between',
   },
   blockChipActive: {
-    backgroundColor: '#22d15a',
-    borderColor: '#22d15a',
-    shadowColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
+    borderColor: COLORS.brandPrimary,
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
@@ -410,29 +414,29 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   blockChipTitleActive: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontFamily: 'Inter_800ExtraBold',
   },
   blockChipTitleInactive: {
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
     fontFamily: 'Inter_700Bold',
   },
   blockChipSub: {
     fontSize: 10,
   },
   blockChipSubActive: {
-    color: '#041C0B',
+    color: COLORS.ink[900],
     fontFamily: 'Inter_600SemiBold',
   },
   blockChipSubInactive: {
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
     fontFamily: 'Inter_500Medium',
   },
   yieldCard: {
     borderRadius: 18,
-    backgroundColor: '#0F2617',
+    backgroundColor: COLORS.ink[700],
     borderWidth: 1.5,
-    borderColor: 'rgba(34, 209, 90, 0.3)',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
     padding: 16,
     gap: 14,
   },
@@ -444,20 +448,20 @@ const styles = StyleSheet.create({
   yieldCardTitle: {
     fontSize: 11,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#34d399',
+    color: COLORS.teal[400],
     letterSpacing: 0.8,
   },
   yieldCardSub: {
     fontSize: 11,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.65)',
+    color: withAlpha(COLORS.cream[50], 0.65),
     marginTop: 1,
   },
   yieldIconBox: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(34, 209, 90, 0.15)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.15),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,19 +469,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: withAlpha(COLORS.black, 0.35),
     borderRadius: 16,
     padding: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: withAlpha(COLORS.cardLight, 0.08),
   },
   stepperBtn: {
     minHeight: 48,
     minWidth: 48,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.12),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: withAlpha(COLORS.cardLight, 0.18),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -488,24 +492,24 @@ const styles = StyleSheet.create({
   yieldNumberBig: {
     fontSize: 32,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#22d15a',
+    color: COLORS.brandPrimary,
     lineHeight: 36,
   },
   yieldUnitsLabel: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: '#FCFBF7',
+    color: COLORS.cream[50],
   },
   yieldSubUnits: {
     fontSize: 10,
     fontFamily: 'Inter_500Medium',
-    color: 'rgba(252, 251, 247, 0.6)',
+    color: withAlpha(COLORS.cream[50], 0.6),
   },
   offlineCacheCard: {
     borderRadius: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: withAlpha(COLORS.black, 0.4),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
     padding: 14,
     gap: 8,
   },
@@ -517,19 +521,19 @@ const styles = StyleSheet.create({
   offlineCacheTitle: {
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#34d399',
+    color: COLORS.teal[400],
     letterSpacing: 0.8,
   },
   offlineCacheText: {
     fontSize: 11,
     fontFamily: 'Inter_400Regular',
-    color: 'rgba(252, 251, 247, 0.7)',
+    color: withAlpha(COLORS.cream[50], 0.7),
     lineHeight: 16,
   },
   exportBtn: {
     minHeight: 48,
     borderRadius: 12,
-    backgroundColor: '#22d15a',
+    backgroundColor: COLORS.brandPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -539,6 +543,6 @@ const styles = StyleSheet.create({
   exportBtnText: {
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
-    color: '#041C0B',
+    color: COLORS.ink[900],
   },
 });

@@ -1,11 +1,12 @@
 /**
- * Kilimo AI — Unified Sub-Saharan Africa Mobile Money Gateway
+ * CropPalm — Unified Sub-Saharan Africa Mobile Money Gateway
  * Supports Safaricom Daraja M-Pesa (Kenya), Vodacom/Tigo (Tanzania),
  * MTN MoMo / Airtel Money (Uganda, Ghana, Nigeria), and PawaPay aggregator.
  */
 
 import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
+import { bytesToHex, utf8ToBytes } from '../utils/bytes';
 
 export type MobileMoneyProvider =
   | 'MPESA_KE'
@@ -336,12 +337,8 @@ export class MobileMoneyGateway {
    * Cryptographically validates inbound provider webhook callback signatures.
    */
   public verifyWebhookSignature(payloadRaw: string, signatureHex: string): boolean {
-    const hmacBytes = hmac(
-      sha256,
-      Buffer.from(this._webhookSecret, 'utf8'),
-      Buffer.from(payloadRaw, 'utf8')
-    );
-    const expected = Buffer.from(hmacBytes).toString('hex');
+    const hmacBytes = hmac(sha256, utf8ToBytes(this._webhookSecret), utf8ToBytes(payloadRaw));
+    const expected = bytesToHex(hmacBytes);
     return expected.toLowerCase() === signatureHex.toLowerCase();
   }
 

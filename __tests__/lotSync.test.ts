@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Unit Tests for EUDR lot sync
+ * CropPalm — Unit Tests for EUDR lot sync
  *
  * Verifies:
  * 1. Real lots push to eudr_lots keyed on (organization_id, lot_number).

@@ -33,6 +33,7 @@ export default function EnterpriseLayout() {
       <Stack.Screen name="fast-intake" />
       <Stack.Screen name="intake" />
       <Stack.Screen name="lots" />
+      <Stack.Screen name="operations" />
       <Stack.Screen name="reconciliation" />
       <Stack.Screen name="approvals" />
     </Stack>

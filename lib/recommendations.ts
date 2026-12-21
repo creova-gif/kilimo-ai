@@ -5,6 +5,7 @@
  * the dashboard meaningful, role/region/crop-aware suggestions.
  */
 import type { FarmProfile } from '../store/useKilimoStore';
+import { COLORS } from '../constants/colors';
 
 export type RecSeverity = 'info' | 'opportunity' | 'urgent';
 export type RecCategory =
@@ -167,7 +168,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
     category: 'market',
     severity: 'opportunity',
     ...t.market_up(primaryCrop),
-    cta: { label: language === 'sw' ? 'Fungua Soko' : 'Open Market', route: '/market' },
+    cta: { label: language === 'sw' ? 'Fungua CropStall' : 'Open CropStall', route: '/market' },
   });
 
   // 4) Weather/livestock
@@ -225,7 +226,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
 }
 
 export function severityColor(sev: RecSeverity): string {
-  if (sev === 'urgent') return '#ef4444';
-  if (sev === 'opportunity') return '#1A3B14';
-  return '#3b82f6';
+  if (sev === 'urgent') return COLORS.red[500];
+  if (sev === 'opportunity') return COLORS.green[800];
+  return COLORS.info;
 }

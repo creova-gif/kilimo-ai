@@ -30,7 +30,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import _Animated, {
   FadeIn as _FadeIn,
   FadeOut as _FadeOut,
@@ -199,8 +199,8 @@ export default function VideoHubScreen() {
       <View style={StyleSheet.absoluteFill}>
         <LinearGradient
           colors={[
-            isDark ? colors.slate[950] : '#f1f5f9',
-            isDark ? colors.slate[900] + 'ee' : colors.slate[100] + 'ee',
+            isDark ? colors.slate[950] : COLORS.slate[100],
+            isDark ? withAlpha(colors.slate[900], 0.933) : withAlpha(colors.slate[100], 0.933),
             'transparent',
           ]}
           style={styles.bgGradient}
@@ -213,7 +213,11 @@ export default function VideoHubScreen() {
           <TouchableOpacity
             style={[
               styles.backButton,
-              { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)' },
+              {
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.cardLight, 0.06)
+                  : withAlpha(COLORS.black, 0.03),
+              },
             ]}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -281,7 +285,11 @@ export default function VideoHubScreen() {
             <View
               style={[
                 styles.langSwitchBg,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.04),
+                },
               ]}
             >
               {(['all', 'sw', 'en'] as const).map((lang) => {
@@ -300,7 +308,10 @@ export default function VideoHubScreen() {
                     accessibilityState={{ checked: isActive }}
                   >
                     <Text
-                      style={[styles.langOptionText, { color: isActive ? '#fff' : colors.text }]}
+                      style={[
+                        styles.langOptionText,
+                        { color: isActive ? COLORS.cardLight : colors.text },
+                      ]}
                     >
                       {label}
                     </Text>
@@ -329,11 +340,11 @@ export default function VideoHubScreen() {
                       borderColor: isActive ? colors.primary : colors.border,
                       backgroundColor: isActive
                         ? isDark
-                          ? colors.primary + '33'
-                          : colors.primary + '0D'
+                          ? withAlpha(colors.primary, 0.2)
+                          : withAlpha(colors.primary, 0.051)
                         : isDark
-                          ? 'rgba(255,255,255,0.03)'
-                          : 'rgba(0,0,0,0.02)',
+                          ? withAlpha(COLORS.cardLight, 0.03)
+                          : withAlpha(COLORS.black, 0.02),
                     },
                   ]}
                   onPress={() => {
@@ -390,8 +401,8 @@ export default function VideoHubScreen() {
                     <LinearGradient
                       colors={
                         isDark
-                          ? ['rgba(255,255,255,0.01)', 'rgba(30,41,59,0.3)']
-                          : ['rgba(255,255,255,0.6)', 'rgba(248,250,252,0.9)']
+                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
                       }
                       style={StyleSheet.absoluteFill}
                     />
@@ -405,7 +416,7 @@ export default function VideoHubScreen() {
                       accessibilityLabel={`Play video: ${title}`}
                     >
                       <LinearGradient
-                        colors={[colors.primary + '66', 'rgba(0,0,0,0.6)']}
+                        colors={[withAlpha(colors.primary, 0.4), withAlpha(COLORS.black, 0.6)]}
                         style={StyleSheet.absoluteFill}
                       />
 
@@ -414,18 +425,18 @@ export default function VideoHubScreen() {
                         <View
                           style={[styles.playButtonIconBg, { backgroundColor: colors.primary }]}
                         >
-                          <Play size={24} color="#fff" fill="#fff" />
+                          <Play size={24} color={COLORS.cardLight} fill={COLORS.cardLight} />
                         </View>
                       </View>
 
                       {/* Video specs badge */}
                       <View style={styles.durationBadge}>
-                        <Clock size={10} color="#fff" />
+                        <Clock size={10} color={COLORS.cardLight} />
                         <Text style={styles.durationText}>{video.duration}</Text>
                       </View>
 
                       <View style={styles.langBadge}>
-                        <Globe size={10} color="#fff" />
+                        <Globe size={10} color={COLORS.cardLight} />
                         <Text style={styles.langBadgeText}>{video.language.toUpperCase()}</Text>
                       </View>
                     </TouchableOpacity>
@@ -472,7 +483,7 @@ export default function VideoHubScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Close video player"
               >
-                <XCircle size={28} color="#fff" />
+                <XCircle size={28} color={COLORS.cardLight} />
               </TouchableOpacity>
               <Text style={styles.playerHeaderTitle} numberOfLines={1}>
                 {selectedVideo
@@ -512,7 +523,7 @@ export default function VideoHubScreen() {
                           {
                             justifyContent: 'center',
                             alignItems: 'center',
-                            backgroundColor: '#000',
+                            backgroundColor: COLORS.black,
                           },
                         ]}
                       >
@@ -674,7 +685,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.05,
     shadowRadius: 12,
@@ -682,7 +693,7 @@ const styles = StyleSheet.create({
   },
   thumbnailContainer: {
     height: 180,
-    backgroundColor: '#0c1017',
+    backgroundColor: COLORS.ink[800],
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
@@ -697,7 +708,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -707,7 +718,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     right: 12,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -716,7 +727,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   durationText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -724,7 +735,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 12,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: withAlpha(COLORS.black, 0.7),
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -733,7 +744,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   langBadgeText: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 10,
     fontFamily: 'Inter_800ExtraBold',
   },
@@ -772,7 +783,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   playerHeaderTitle: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 16,
     fontFamily: 'Inter_800ExtraBold',
     flex: 1,
@@ -780,7 +791,7 @@ const styles = StyleSheet.create({
   videoBox: {
     width: '100%',
     height: SCREEN_WIDTH * (9 / 16), // 16:9 Aspect ratio
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
   },
   playerDetailsScroll: {
     flex: 1,
@@ -795,13 +806,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   playerTitle: {
-    color: '#fff',
+    color: COLORS.cardLight,
     fontSize: 18,
     fontFamily: 'InstrumentSerif_400Regular',
     lineHeight: 26,
   },
   playerDesc: {
-    color: '#94a3b8',
+    color: COLORS.slate[400],
     fontSize: 13,
     fontFamily: 'Inter_500Medium',
     lineHeight: 20,

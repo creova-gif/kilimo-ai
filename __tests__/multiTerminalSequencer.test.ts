@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Multi-Terminal Concurrency & Disjoint Ticket Sequencing Unit Tests
+ * CropPalm — Multi-Terminal Concurrency & Disjoint Ticket Sequencing Unit Tests
  *
  * Verifies RFC 9562 UUIDv7 ordering, Disjoint Scale Station Sequences,
  * Server Sync Idempotency Keys, HMAC-SHA256 Signed Tare Adjustments,

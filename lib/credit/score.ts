@@ -1,5 +1,5 @@
 /**
- * KILIMO AI — Agro-ID Credit Score (transparent, rule-based)
+ * CropPalm — PlotBadge Credit Score (transparent, rule-based)
  *
  * NOT a black-box ML model. Every point is explainable and derived from the
  * farmer's own verifiable activity, so a lender (or the farmer) can see exactly

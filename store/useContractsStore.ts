@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Contract Farming Store
+ * CropPalm — Contract Farming Store
  *
  * Implements the contract lifecycle from PRD 5.3:
  *   Draft → Sent → Under Review → Signed → Active → Milestone Due → Completed
@@ -10,6 +10,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { COLORS } from '../constants/colors';
 
 export type ContractStatus =
   | 'draft'
@@ -81,15 +82,15 @@ export const STATUS_LABEL: Record<ContractStatus, string> = {
 };
 
 export const STATUS_COLOR: Record<ContractStatus, string> = {
-  draft: '#94a3b8',
-  sent: '#3b82f6',
-  under_review: '#f59e0b',
-  signed: '#22d15a',
-  active: '#22d15a',
-  milestone_due: '#f59e0b',
-  completed: '#22d15a',
-  cancelled: '#ef4444',
-  disputed: '#ef4444',
+  draft: COLORS.slate[400],
+  sent: COLORS.info,
+  under_review: COLORS.amber[500],
+  signed: COLORS.brandPrimary,
+  active: COLORS.brandPrimary,
+  milestone_due: COLORS.amber[500],
+  completed: COLORS.brandPrimary,
+  cancelled: COLORS.red[500],
+  disputed: COLORS.red[500],
 };
 
 interface ContractsState {

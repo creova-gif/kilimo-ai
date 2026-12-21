@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Appearance } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertTriangle } from 'lucide-react-native';
 import { captureError } from '../lib/sentry';
+import { COLORS, withAlpha } from '../constants/Theme';
 
 interface Props {
   children: React.ReactNode;
@@ -24,7 +25,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[KILIMO AI] Unhandled error caught by boundary:', error, info);
+    console.error('[CropPalm] Unhandled error caught by boundary:', error, info);
     // Report to Sentry (no-op unless a DSN is configured).
     captureError(error, { componentStack: info.componentStack });
   }
@@ -37,20 +38,22 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.hasError) {
       const isDark = Appearance.getColorScheme() === 'dark';
       const dynamicStyles = {
-        container: { backgroundColor: isDark ? '#020617' : '#F2F7F2' },
-        title: { color: isDark ? '#f8fafc' : '#0F1F0F' },
-        subtitle: { color: isDark ? '#94a3b8' : '#4A6B4A' },
+        container: { backgroundColor: isDark ? COLORS.slate[950] : COLORS.slate[100] },
+        title: { color: isDark ? COLORS.slate[50] : COLORS.cardDark },
+        subtitle: { color: isDark ? COLORS.slate[400] : COLORS.brandPrimary },
         errorMsg: {
-          color: '#ef4444',
-          backgroundColor: isDark ? 'rgba(239,68,68,0.08)' : 'rgba(239,68,68,0.06)',
+          color: COLORS.red[500],
+          backgroundColor: isDark
+            ? withAlpha(COLORS.red[500], 0.08)
+            : withAlpha(COLORS.red[500], 0.06),
         },
-        btnText: { color: isDark ? '#020617' : '#0F1F0F' },
+        btnText: { color: isDark ? COLORS.slate[950] : COLORS.cardDark },
       };
       return (
         <SafeAreaView style={[s.container, dynamicStyles.container]}>
           <View style={s.inner}>
             <View style={s.iconWrap}>
-              <AlertTriangle size={48} color="#ef4444" />
+              <AlertTriangle size={48} color={COLORS.red[500]} />
             </View>
             <Text style={[s.title, dynamicStyles.title]}>Hitilafu Imetokea</Text>
             <Text style={[s.subtitle, dynamicStyles.subtitle]}>Something went wrong</Text>
@@ -77,7 +80,7 @@ const s = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: 'rgba(239,68,68,0.12)',
+    backgroundColor: withAlpha(COLORS.red[500], 0.12),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
@@ -92,6 +95,11 @@ const s = StyleSheet.create({
     marginBottom: 24,
     width: '100%',
   },
-  btn: { backgroundColor: '#2E6F40', paddingHorizontal: 32, paddingVertical: 14, borderRadius: 14 },
+  btn: {
+    backgroundColor: COLORS.brandPrimary,
+    paddingHorizontal: 32,
+    paddingVertical: 14,
+    borderRadius: 14,
+  },
   btnText: { fontSize: 15, fontFamily: 'Inter_800ExtraBold' },
 });

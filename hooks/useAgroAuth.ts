@@ -1,11 +1,11 @@
 /**
- * Kilimo AI — Agro ID Auth Hook
+ * CropPalm — PlotBadge Auth Hook
  *
  * Handles:
  * - Supabase session check on app boot
  * - Biometric authentication (Face ID / fingerprint)
  * - Sign-in / sign-out flows
- * - Agro ID creation (first-time registration)
+ * - PlotBadge creation (first-time registration)
  * - State bridge to global Zustand store
  */
 
@@ -132,7 +132,7 @@ export function useAgroAuth() {
     if (!biometricAvailable) return false;
 
     const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'Confirm your Agro ID identity',
+      promptMessage: 'Confirm your PlotBadge identity',
       fallbackLabel: 'Use PIN',
       cancelLabel: 'Cancel',
       disableDeviceFallback: false,
@@ -153,7 +153,7 @@ export function useAgroAuth() {
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_phone', phone);
         const { Alert } = require('react-native');
-        Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('phone'));
+        Alert.alert('CropPalm (Mock Auth)', mockOtpDebugMessage('phone'));
         return;
       }
       const { error } = await supabase.auth.signInWithOtp({
@@ -180,7 +180,7 @@ export function useAgroAuth() {
         await new Promise((r) => setTimeout(r, 1000));
         await SecureStore.setItemAsync('kilimo_email', email);
         const { Alert } = require('react-native');
-        Alert.alert('Kilimo AI (Mock Auth)', mockOtpDebugMessage('email'));
+        Alert.alert('CropPalm (Mock Auth)', mockOtpDebugMessage('email'));
         return { success: true };
       }
       if (__DEV__) console.info('[AgroAuth] Calling Supabase signInWithOtp for email...');

@@ -1,5 +1,5 @@
 /**
- * KILIMO AI — On-Device Swahili / English Voice Agronomy Decision Engine
+ * CropPalm — On-Device Swahili / English Voice Agronomy Decision Engine
  *
  * Implements the edge audio architecture specified in CEO Plan Expansion (Proposal 1):
  * - Ultra-compact audio prompt catalog with compressed AAC keys
@@ -162,8 +162,8 @@ export const VOICE_PROMPT_CATALOG: Record<string, AudioPrompt> = {
   prompt_welcome: {
     id: 'prompt_welcome',
     fileId: 'nav_welcome.aac',
-    swText: 'Karibu kwenye Kilimo AI sauti ya mkulima. Chagua zao unalotaka kuchunguza.',
-    enText: 'Welcome to Kilimo AI voice agronomy. Select the crop you want to inspect.',
+    swText: 'Karibu kwenye CropPalm sauti ya mkulima. Chagua zao unalotaka kuchunguza.',
+    enText: 'Welcome to CropPalm voice agronomy. Select the crop you want to inspect.',
     durationSec: 3.5,
     category: 'system',
   },

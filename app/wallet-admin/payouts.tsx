@@ -14,7 +14,7 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert } 
 import { Check, X, Send, Clock, ShieldCheck } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, EmptyState } from '../../components/PageScaffold';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS } from '../../constants/Theme';
 import { Gate, useHasFullAccess } from '../../lib/access';
 import { useWalletAdminStore, PayoutRequest, PayoutStatus } from '../../store/useWalletAdminStore';
 import { useKilimoStore } from '../../store/useKilimoStore';
@@ -30,10 +30,10 @@ const FILTERS: { key: 'all' | PayoutStatus; label: string }[] = [
 const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
 
 const STATUS_COLOR: Record<PayoutStatus, string> = {
-  requested: '#f59e0b',
-  approved: '#3b82f6',
-  settled: '#2E6F40',
-  rejected: '#ef4444',
+  requested: COLORS.amber[500],
+  approved: COLORS.info,
+  settled: COLORS.brandPrimary,
+  rejected: COLORS.red[500],
 };
 
 const STATUS_LABEL: Record<PayoutStatus, string> = {
@@ -135,15 +135,15 @@ export default function PayoutsScreen() {
               style={[s.btn, { backgroundColor: STATUS_COLOR.rejected, opacity: 0.9 }]}
               onPress={() => setRejecting({ id: item.id, reason: '' })}
             >
-              <X size={16} color="#fff" />
+              <X size={16} color={COLORS.cardLight} />
               <Text style={s.btnText}>Kataa</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[s.btn, { backgroundColor: STATUS_COLOR.settled }]}
               onPress={() => onApprove(item)}
             >
-              <Check size={16} color="#fff" />
-              <Text style={[s.btnText, { color: '#fff' }]}>Idhinisha</Text>
+              <Check size={16} color={COLORS.cardLight} />
+              <Text style={[s.btnText, { color: COLORS.cardLight }]}>Idhinisha</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -153,7 +153,7 @@ export default function PayoutsScreen() {
               style={[s.btn, { backgroundColor: STATUS_COLOR.approved }]}
               onPress={() => setSettling({ id: item.id, receipt: '' })}
             >
-              <Send size={16} color="#fff" />
+              <Send size={16} color={COLORS.cardLight} />
               <Text style={s.btnText}>Weka Risiti ya M-Pesa</Text>
             </TouchableOpacity>
           </View>
@@ -195,7 +195,7 @@ export default function PayoutsScreen() {
                   },
                 ]}
               >
-                <Text style={[s.pillText, { color: active ? '#000' : colors.text }]}>
+                <Text style={[s.pillText, { color: active ? COLORS.black : colors.text }]}>
                   {f.label}
                 </Text>
               </TouchableOpacity>
@@ -291,7 +291,7 @@ export default function PayoutsScreen() {
                 style={[s.btn, { backgroundColor: STATUS_COLOR.settled }]}
                 onPress={onConfirmSettle}
               >
-                <Text style={[s.btnText, { color: '#fff' }]}>Thibitisha</Text>
+                <Text style={[s.btnText, { color: COLORS.cardLight }]}>Thibitisha</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -340,7 +340,7 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
   },
-  btnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: '#fff' },
+  btnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: COLORS.cardLight },
   sheet: {
     position: 'absolute',
     left: 16,

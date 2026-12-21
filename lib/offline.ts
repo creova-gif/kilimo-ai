@@ -67,7 +67,7 @@ export function initializeOfflineManager() {
           .getState()
           .organizations.some((o) => o.source === 'server');
         void (async () => {
-          // Soko self-guards on auth — farmers may have no ERP org.
+          // CropStall self-guards on auth — farmers may have no ERP org.
           await hydrateSoko().catch(() => {});
           if (hasServerOrg) {
             // Independent hydrations (each merges only its own collection)

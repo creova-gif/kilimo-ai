@@ -12,7 +12,7 @@ export default function TermsOfService() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <FileText size={48} color={colors.primary} />
-          <Text style={[styles.title, { color: colors.text }]}>Kilimo AI Terms of Service</Text>
+          <Text style={[styles.title, { color: colors.text }]}>CropPalm Terms of Service</Text>
           <Text style={[styles.lastUpdated, { color: colors.textMute }]}>
             Last Updated: May 2026
           </Text>
@@ -21,7 +21,7 @@ export default function TermsOfService() {
         <GlassCard style={styles.card}>
           <Text style={[styles.heading, { color: colors.text }]}>1. Acceptance of Terms</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            By accessing or using the Kilimo AI application, you agree to be bound by these Terms of
+            By accessing or using the CropPalm application, you agree to be bound by these Terms of
             Service. If you do not agree to these terms, please do not use our services.
           </Text>
 
@@ -30,29 +30,29 @@ export default function TermsOfService() {
           </Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
             Users must be at least 18 years old. Access to financial features (such as Smart
-            Contracts and the Kilimo Wallet) requires successful identity verification using a valid
-            NIDA ID or Passport.
+            Contracts and the CropPalm Wallet) requires successful identity verification using a
+            valid NIDA ID or Passport.
           </Text>
 
           <Text style={[styles.heading, { color: colors.text }]}>
             3. Smart Contracts and Payments
           </Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Kilimo AI acts as an intermediary facilitating smart contracts between farmers and
+            CropPalm acts as an intermediary facilitating smart contracts between farmers and
             buyers. We do not guarantee crop yields or market prices. All wallet transactions are
             subject to Mobile Network Operator (MNO) fees and processing times.
           </Text>
 
-          <Text style={[styles.heading, { color: colors.text }]}>4. AI Advisory (Sankofa AI)</Text>
+          <Text style={[styles.heading, { color: colors.text }]}>4. AI Advisory (AgroNudge)</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Sankofa AI provides agricultural advice based on generative AI models and available
+            AgroNudge provides agricultural advice based on generative AI models and available
             agronomic data. This advice is provided "as is" and should not replace professional
             agronomic consultation or veterinary services in critical situations.
           </Text>
 
           <Text style={[styles.heading, { color: colors.text }]}>5. Limitation of Liability</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Kilimo AI shall not be liable for any indirect, incidental, or consequential damages
+            Teravy Labs shall not be liable for any indirect, incidental, or consequential damages
             resulting from crop failure, market fluctuations, or reliance on AI-generated advice.
           </Text>
 

@@ -1,9 +1,9 @@
 /**
- * Kilimo AI — Global State Store
+ * CropPalm — Global State Store
  * Powered by Zustand with AsyncStorage persistence (MMKV-ready)
  *
  * This is the single source of truth for:
- * - Agro ID & user session
+ * - PlotBadge & user session
  * - Offline mode & sync queue
  * - Farm vitals (sensor data)
  * - Notifications badge count
@@ -280,7 +280,7 @@ export const useKilimoStore = create<KilimoState>()(
       sankofaHistory: [
         {
           id: '1',
-          text: 'Jambo! Mimi ni Sankofa AI, mshauri wako wa kilimo. Niko hapa kukusaidia kuhusu mahindi, mpunga, mbogamboga, mifugo, na masoko. Ninaweza kukusaidiaje leo?',
+          text: 'Jambo! Mimi ni AgroNudge, mshauri wako wa kilimo. Niko hapa kukusaidia kuhusu mahindi, mpunga, mbogamboga, mifugo, na masoko. Ninaweza kukusaidiaje leo?',
           sender: 'ai',
           timestamp: new Date().toISOString(),
         },
@@ -490,9 +490,11 @@ export const useKilimoStore = create<KilimoState>()(
           const updatedAgroId = s.agroId
             ? {
                 ...s.agroId,
-                certifications: s.agroId.certifications?.includes('Sankofa AI Certified')
-                  ? s.agroId.certifications
-                  : [...(s.agroId.certifications || []), 'Sankofa AI Certified'],
+                certifications:
+                  s.agroId.certifications?.includes('AgroNudge Certified') ||
+                  s.agroId.certifications?.includes('Sankofa AI Certified')
+                    ? s.agroId.certifications
+                    : [...(s.agroId.certifications || []), 'AgroNudge Certified'],
               }
             : null;
 

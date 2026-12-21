@@ -28,12 +28,13 @@ import {
   WaybillPayload,
   SignedWaybill,
 } from '../lib/crypto/waybillSigner';
+import { COLORS } from '../constants/colors';
 import { AgroIdPassportCard } from '../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../components/waybill/WaybillVerificationModal';
 
-describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
+describe('Mobile PlotBadge Credit Passport & Waybill Verification Suite', () => {
   // ─── 1. Scoring Engine & Credit Tier Calculation ───────────────────────────
-  describe('Agro-ID Scoring Engine Calculation', () => {
+  describe('PlotBadge Scoring Engine Calculation', () => {
     it('calculates deterministic score between 300 and 850 for smallholder profile', () => {
       const profile = getDefaultCreditProfile('FARM-KE-001');
       const result = calculateAgroIdScore(profile);
@@ -141,14 +142,14 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
     it('returns appropriate tier badge metadata in Swahili and English', () => {
       const tierAAASw = getTierBadgeInfo('AAA', 'sw');
       expect(tierAAASw.label).toContain('Tier AAA');
-      expect(tierAAASw.color).toBe('#22d15a');
+      expect(tierAAASw.color).toBe(COLORS.brandPrimary);
 
       const tierAEn = getTierBadgeInfo('A', 'en');
       expect(tierAEn.label).toBe('Tier A · Strong');
 
       const tierDEn = getTierBadgeInfo('D', 'en');
       expect(tierDEn.label).toBe('Tier D · Restricted');
-      expect(tierDEn.color).toBe('#ef4444');
+      expect(tierDEn.color).toBe(COLORS.red[500]);
     });
   });
 
@@ -202,7 +203,7 @@ describe('Mobile Agro-ID Credit Passport & Waybill Verification Suite', () => {
       const qrBtn = getByTestId('agroid-qr-checkin-btn');
       fireEvent.press(qrBtn);
 
-      expect(getByText('Agro-ID Check-In QR')).toBeTruthy();
+      expect(getByText('PlotBadge Check-In QR')).toBeTruthy();
       const closeBtn = getByTestId('close-qr-modal-btn');
       fireEvent.press(closeBtn);
     });

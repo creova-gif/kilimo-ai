@@ -1,7 +1,7 @@
 import { withSpring, withTiming, Easing } from 'react-native-reanimated';
 
 /**
- * Standard Reanimated Springs & Timings for Kilimo AI
+ * Standard Reanimated Springs & Timings for CropPalm
  */
 
 // Bouncy but fast spring for buttons, tabs, popovers

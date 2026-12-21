@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Enterprise Cooperative Ledger & Reconciliation Engine Tests
+ * CropPalm — Enterprise Cooperative Ledger & Reconciliation Engine Tests
  *
  * Beachhead: Kenya Coffee Cooperatives (Othaya, Gatugi, Nyeri, Embu)
  * Tests multi-channel telco statement ingestion (Safaricom M-Pesa B2C, Airtel Money, PawaPay),

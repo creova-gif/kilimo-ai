@@ -21,7 +21,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import PageScaffold, { GlassCard, EmptyState } from '../../components/PageScaffold';
-import { useTheme } from '../../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useWalletAdminStore, Transaction, TxnType } from '../../store/useWalletAdminStore';
 
@@ -41,10 +41,10 @@ const TYPE_LABELS: Record<TxnType, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  completed: '#2E6F40',
-  pending: '#f59e0b',
-  failed: '#ef4444',
-  reversed: '#94a3b8',
+  completed: COLORS.brandPrimary,
+  pending: COLORS.amber[500],
+  failed: COLORS.red[500],
+  reversed: COLORS.slate[400],
 };
 
 const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
@@ -67,13 +67,13 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
       style={[
         bn.wrap,
         {
-          backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-          borderColor: colors.primary + '26',
+          backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+          borderColor: withAlpha(colors.primary, 0.149),
         },
       ]}
     >
       <LinearGradient
-        colors={[colors.primary + '17', 'transparent']}
+        colors={[withAlpha(colors.primary, 0.09), 'transparent']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={bn.shimmer}
@@ -94,12 +94,12 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
 
       {/* Total out */}
       <View style={bn.col}>
-        <View style={[bn.iconBox, { backgroundColor: 'rgba(239,68,68,0.12)' }]}>
-          <TrendingUp size={13} color="#ef4444" />
+        <View style={[bn.iconBox, { backgroundColor: withAlpha(COLORS.red[500], 0.12) }]}>
+          <TrendingUp size={13} color={COLORS.red[500]} />
         </View>
         <View>
           <Text style={bn.label}>MATUMIZI</Text>
-          <Text style={[bn.val, { color: '#ef4444' }]}>−{fmt(totalOut)}</Text>
+          <Text style={[bn.val, { color: COLORS.red[500] }]}>−{fmt(totalOut)}</Text>
         </View>
       </View>
 
@@ -107,12 +107,14 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
 
       {/* Count */}
       <View style={bn.col}>
-        <View style={[bn.iconBox, { backgroundColor: 'rgba(245,158,11,0.12)' }]}>
-          <Receipt size={13} color="#f59e0b" />
+        <View style={[bn.iconBox, { backgroundColor: withAlpha(COLORS.amber[500], 0.12) }]}>
+          <Receipt size={13} color={COLORS.amber[500]} />
         </View>
         <View>
           <Text style={bn.label}>MIAMALA</Text>
-          <Text style={[bn.val, { color: isDark ? 'rgba(255,255,255,0.8)' : colors.text }]}>
+          <Text
+            style={[bn.val, { color: isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text }]}
+          >
             {items.length}
           </Text>
         </View>
@@ -129,8 +131,8 @@ function TxnCard({ item, index }: { item: Transaction; index: number }) {
 
   const isOut = item.type === 'payout' || item.type === 'fee';
   const isFailed = item.status === 'failed' || item.status === 'reversed';
-  const accent = isFailed ? '#94a3b8' : isOut ? '#ef4444' : colors.primary;
-  const statusClr = STATUS_COLORS[item.status] ?? '#94a3b8';
+  const accent = isFailed ? COLORS.slate[400] : isOut ? COLORS.red[500] : colors.primary;
+  const statusClr = STATUS_COLORS[item.status] ?? COLORS.slate[400];
 
   const dateStr = new Date(item.createdAt).toLocaleDateString('sw-TZ', {
     day: 'numeric',
@@ -143,8 +145,8 @@ function TxnCard({ item, index }: { item: Transaction; index: number }) {
         style={[
           cd.wrap,
           {
-            backgroundColor: isDark ? 'rgba(9,20,11,0.97)' : colors.card,
-            borderColor: isDark ? 'rgba(255,255,255,0.05)' : colors.border,
+            backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.05) : colors.border,
             borderLeftColor: accent,
           },
         ]}
@@ -169,7 +171,10 @@ function TxnCard({ item, index }: { item: Transaction; index: number }) {
         {/* Details */}
         <View style={cd.body}>
           <View style={cd.nameRow}>
-            <Text style={[cd.name, { color: isDark ? '#fff' : colors.text }]} numberOfLines={1}>
+            <Text
+              style={[cd.name, { color: isDark ? COLORS.cardLight : colors.text }]}
+              numberOfLines={1}
+            >
               {item.memberName}
             </Text>
             <View
@@ -227,12 +232,12 @@ export default function TransactionsScreen() {
       fallback={
         <PageScaffold title="Daftari la Miamala" badge="ENTERPRISE">
           <GlassCard style={{ margin: 24, padding: 24, alignItems: 'center' as const, gap: 12 }}>
-            <ShieldCheck size={32} color="#64748b" />
+            <ShieldCheck size={32} color={COLORS.slate[500]} />
             <Text
               style={{
                 fontFamily: 'Inter_700Bold',
                 fontSize: 16,
-                color: '#64748b',
+                color: COLORS.slate[500],
                 textAlign: 'center',
               }}
             >
@@ -264,20 +269,20 @@ export default function TransactionsScreen() {
                     backgroundColor: active
                       ? colors.primary
                       : isDark
-                        ? 'rgba(255,255,255,0.04)'
+                        ? withAlpha(COLORS.cardLight, 0.04)
                         : colors.card,
                     borderColor: active
                       ? colors.primary
                       : isDark
-                        ? 'rgba(255,255,255,0.1)'
+                        ? withAlpha(COLORS.cardLight, 0.1)
                         : colors.border,
                   },
                 ]}
               >
-                <Text style={[s.pillSymbol, { color: active ? '#fff' : colors.primary }]}>
+                <Text style={[s.pillSymbol, { color: active ? COLORS.cardLight : colors.primary }]}>
                   {f.symbol}
                 </Text>
-                <Text style={[s.pillText, { color: active ? '#fff' : colors.text }]}>
+                <Text style={[s.pillText, { color: active ? COLORS.cardLight : colors.text }]}>
                   {f.label}
                 </Text>
               </TouchableOpacity>
@@ -370,14 +375,14 @@ const bn = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(46, 111, 64,0.12)',
+    backgroundColor: withAlpha(COLORS.brandPrimary, 0.12),
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     fontSize: 8,
     fontFamily: 'Inter_700Bold',
-    color: 'rgba(255,255,255,0.3)',
+    color: withAlpha(COLORS.cardLight, 0.3),
     letterSpacing: 0.8,
   },
   val: {
@@ -389,7 +394,7 @@ const bn = StyleSheet.create({
   divider: {
     width: 1,
     height: 34,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.07),
     marginHorizontal: 8,
   },
 });

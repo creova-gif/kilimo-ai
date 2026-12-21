@@ -1,5 +1,5 @@
 /**
- * KILIMO AI — client-side value of the CRE-179 credit real-data flag.
+ * CropPalm — client-side value of the CRE-179 credit real-data flag.
  *
  * Computed once at module load. The env var is read with a LITERAL member
  * access so Expo can inline it (no dynamic process.env[name]).

@@ -34,7 +34,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '../constants/Theme';
+import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import RemoteImage from '../components/RemoteImage';
 import Animated, {
   FadeIn,
@@ -356,7 +356,7 @@ export default function ScanScreen() {
           uri={photoUri ?? MOCK_BG}
           style={styles.mockCamera}
           resizeMode="cover"
-          fallback={<View style={[styles.mockCamera, { backgroundColor: '#0b0f0b' }]} />}
+          fallback={<View style={[styles.mockCamera, { backgroundColor: COLORS.ink[900] }]} />}
         />
 
         {/* Dynamic Scan Line Overlay */}
@@ -367,16 +367,18 @@ export default function ScanScreen() {
               <LinearGradient
                 colors={[
                   'transparent',
-                  colors.primary + '80',
+                  withAlpha(colors.primary, 0.502),
                   colors.primary,
-                  colors.primary + '80',
+                  withAlpha(colors.primary, 0.502),
                   'transparent',
                 ]}
                 style={styles.scanLine}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
               />
-              <View style={[styles.scanGlow, { backgroundColor: colors.primary + '30' }]} />
+              <View
+                style={[styles.scanGlow, { backgroundColor: withAlpha(colors.primary, 0.188) }]}
+              />
             </Animated.View>
           </Animated.View>
         )}
@@ -392,7 +394,7 @@ export default function ScanScreen() {
             accessibilityRole="button"
           >
             <BlurView intensity={40} tint="dark" style={styles.iconButton}>
-              <X size={24} color="#ffffff" />
+              <X size={24} color={COLORS.cardLight} />
             </BlurView>
           </TouchableOpacity>
 
@@ -411,10 +413,10 @@ export default function ScanScreen() {
             <BlurView
               intensity={40}
               tint="dark"
-              style={[styles.iconButton, isOffline && { borderColor: '#ef4444' }]}
+              style={[styles.iconButton, isOffline && { borderColor: COLORS.red[500] }]}
             >
               {isOffline ? (
-                <WifiOff size={20} color="#ef4444" />
+                <WifiOff size={20} color={COLORS.red[500]} />
               ) : (
                 <Zap size={22} color={colors.primary} />
               )}
@@ -427,7 +429,7 @@ export default function ScanScreen() {
         {isOffline && phase === 'IDLE' && (
           <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.offlineToast}>
             <BlurView intensity={60} tint="dark" style={styles.offlineInner}>
-              <CloudOff size={16} color="#fbbf24" />
+              <CloudOff size={16} color={COLORS.amber[400]} />
               <Text style={styles.offlineText}>
                 {language === 'sw'
                   ? 'Hakuna mtandao — uchunguzi wa AI haupatikani sasa hivi.'
@@ -504,7 +506,7 @@ export default function ScanScreen() {
 
                 {/* Progress Badge */}
                 <View style={[styles.hudProgressBadge, { backgroundColor: colors.primary }]}>
-                  <Sparkles size={12} color="#FFFFFF" style={{ marginRight: 4 }} />
+                  <Sparkles size={12} color={COLORS.cardLight} style={{ marginRight: 4 }} />
                   <Text style={styles.hudProgressText}>
                     {analysisProgress}% {language === 'sw' ? 'Uchambuzi' : 'Analyse'}
                   </Text>
@@ -521,7 +523,9 @@ export default function ScanScreen() {
                       style={[
                         styles.loaderSegment,
                         {
-                          backgroundColor: isActive ? colors.primary : 'rgba(255, 255, 255, 0.2)',
+                          backgroundColor: isActive
+                            ? colors.primary
+                            : withAlpha(COLORS.cardLight, 0.2),
                         },
                       ]}
                     />
@@ -568,11 +572,11 @@ export default function ScanScreen() {
               <BlurView
                 intensity={isDark ? 40 : 90}
                 tint={isDark ? 'dark' : 'light'}
-                style={[styles.resultCard, { borderColor: 'rgba(239,68,68,0.3)' }]}
+                style={[styles.resultCard, { borderColor: withAlpha(COLORS.red[500], 0.3) }]}
               >
                 <View style={styles.resultHeader}>
-                  <View style={[styles.resultIcon, { backgroundColor: '#ef4444' }]}>
-                    <AlertCircle size={32} color="#fff" />
+                  <View style={[styles.resultIcon, { backgroundColor: COLORS.red[500] }]}>
+                    <AlertCircle size={32} color={COLORS.cardLight} />
                   </View>
                   <View style={styles.resultMeta}>
                     <Text style={[styles.resultName, { color: colors.text }]}>Imeshindikana</Text>
@@ -584,7 +588,11 @@ export default function ScanScreen() {
                 <View
                   style={[
                     styles.detailCard,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.06)
+                        : withAlpha(COLORS.black, 0.04),
+                    },
                   ]}
                 >
                   <Text style={[styles.detailBody, { color: colors.textMute }]}>
@@ -618,11 +626,11 @@ export default function ScanScreen() {
               <BlurView
                 intensity={isDark ? 40 : 90}
                 tint={isDark ? 'dark' : 'light'}
-                style={[styles.resultCard, { borderColor: 'rgba(59,130,246,0.3)' }]}
+                style={[styles.resultCard, { borderColor: withAlpha(COLORS.info, 0.3) }]}
               >
                 <View style={styles.resultHeader}>
-                  <View style={[styles.resultIcon, { backgroundColor: '#3b82f6' }]}>
-                    <Clock size={32} color="#fff" />
+                  <View style={[styles.resultIcon, { backgroundColor: COLORS.info }]}>
+                    <Clock size={32} color={COLORS.cardLight} />
                   </View>
                   <View style={styles.resultMeta}>
                     <Text style={[styles.resultName, { color: colors.text }]}>
@@ -636,7 +644,11 @@ export default function ScanScreen() {
                 <View
                   style={[
                     styles.detailCard,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.06)
+                        : withAlpha(COLORS.black, 0.04),
+                    },
                   ]}
                 >
                   <Text style={[styles.detailBody, { color: colors.textMute }]}>
@@ -671,10 +683,10 @@ export default function ScanScreen() {
               <BlurView
                 intensity={isDark ? 40 : 90}
                 tint={isDark ? 'dark' : 'light'}
-                style={[styles.resultCard, { borderColor: 'rgba(255,255,255,0.1)' }]}
+                style={[styles.resultCard, { borderColor: withAlpha(COLORS.cardLight, 0.1) }]}
               >
                 <LinearGradient
-                  colors={[colors.primary + '15', 'transparent']}
+                  colors={[withAlpha(colors.primary, 0.082), 'transparent']}
                   style={StyleSheet.absoluteFill}
                 />
 
@@ -682,12 +694,12 @@ export default function ScanScreen() {
                   const sev = diagnosis?.severity ?? FALLBACK_RESULT.severity;
                   const sevColor =
                     sev === 'critical'
-                      ? '#ef4444'
+                      ? COLORS.red[500]
                       : sev === 'high'
-                        ? '#f97316'
+                        ? COLORS.orange[500]
                         : sev === 'medium'
-                          ? '#eab308'
-                          : '#22c55e';
+                          ? COLORS.amber[500]
+                          : COLORS.success;
                   const sevLabel =
                     sev === 'critical'
                       ? 'Critical Priority'
@@ -715,7 +727,10 @@ export default function ScanScreen() {
                           entering={FadeInDown}
                           style={[styles.resultIcon, { backgroundColor: colors.primary }]}
                         >
-                          <BrainCircuit size={32} color={isDark ? '#000' : '#FCFBF7'} />
+                          <BrainCircuit
+                            size={32}
+                            color={isDark ? COLORS.black : COLORS.cream[50]}
+                          />
                         </Animated.View>
                         <View style={styles.resultMeta}>
                           <Text style={[styles.resultName, { color: colors.text }]}>{disease}</Text>
@@ -734,7 +749,7 @@ export default function ScanScreen() {
 
                       {!aiConfigured() && (
                         <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
-                          <AlertCircle size={16} color="#fbbf24" />
+                          <AlertCircle size={16} color={COLORS.amber[400]} />
                           <Text style={styles.offlineNoticeText}>
                             {language === 'sw'
                               ? 'Hali ya Onyesho: matokeo haya si uchambuzi wa picha yako halisi — ni mfano wa jinsi programu itakavyofanya kazi ukiunganishwa na AI. Usitumie ushauri huu wa dawa bila kushauriana na mtaalamu wa kilimo.'
@@ -745,7 +760,7 @@ export default function ScanScreen() {
 
                       {aiConfigured() && gateDecision && gateDecision !== 'allow' && (
                         <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
-                          <AlertCircle size={16} color="#fbbf24" />
+                          <AlertCircle size={16} color={COLORS.amber[400]} />
                           <Text style={styles.offlineNoticeText}>
                             {gateDecision === 'block'
                               ? language === 'sw'
@@ -763,7 +778,9 @@ export default function ScanScreen() {
                         style={[
                           styles.detailCard,
                           {
-                            backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.06)
+                              : withAlpha(COLORS.black, 0.04),
                           },
                         ]}
                       >
@@ -790,10 +807,10 @@ export default function ScanScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Speak with AI Agronomist"
                   >
-                    <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
+                    <Text style={[styles.primaryBtnText, { color: COLORS.cardLight }]}>
                       Ask AI Agronomist
                     </Text>
-                    <ArrowRight size={20} color="#FFFFFF" />
+                    <ArrowRight size={20} color={COLORS.cardLight} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -824,7 +841,7 @@ export default function ScanScreen() {
               onPress={handlePickFromGallery}
             >
               <BlurView intensity={40} tint="dark" style={styles.auxInner}>
-                <ImageIcon size={24} color="#ffffff" />
+                <ImageIcon size={24} color={COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
 
@@ -835,8 +852,8 @@ export default function ScanScreen() {
               accessibilityRole="button"
               accessibilityLabel="Take picture for AI diagnosis"
             >
-              <Animated.View style={[styles.shutterCore, { backgroundColor: '#ffffff' }]}>
-                <Camera size={34} color="#000" />
+              <Animated.View style={[styles.shutterCore, { backgroundColor: COLORS.cardLight }]}>
+                <Camera size={34} color={COLORS.black} />
               </Animated.View>
             </TouchableOpacity>
 
@@ -851,7 +868,7 @@ export default function ScanScreen() {
               }}
             >
               <BlurView intensity={40} tint="dark" style={styles.auxInner}>
-                <Info size={24} color="#ffffff" />
+                <Info size={24} color={COLORS.cardLight} />
               </BlurView>
             </TouchableOpacity>
           </Animated.View>
@@ -874,7 +891,9 @@ export default function ScanScreen() {
             style={[
               styles.tipsSheet,
               {
-                backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.95)',
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.slate[900], 0.95)
+                  : withAlpha(COLORS.cardLight, 0.95),
                 borderColor: colors.border,
               },
             ]}
@@ -883,7 +902,11 @@ export default function ScanScreen() {
             <View
               style={[
                 styles.tipsSheetGrabber,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.1)
+                    : withAlpha(COLORS.black, 0.1),
+                },
               ]}
             />
 
@@ -918,8 +941,8 @@ export default function ScanScreen() {
                         backgroundColor: isActive
                           ? colors.primary
                           : isDark
-                            ? 'rgba(255,255,255,0.1)'
-                            : 'rgba(0,0,0,0.1)',
+                            ? withAlpha(COLORS.cardLight, 0.1)
+                            : withAlpha(COLORS.black, 0.1),
                         flex: 1,
                       },
                     ]}
@@ -941,7 +964,7 @@ export default function ScanScreen() {
                     <Animated.View style={[styles.tipsPhoneContainer, animatedDistanceStyle]}>
                       <Camera size={44} color={colors.primary} />
                     </Animated.View>
-                    <Leaf size={48} color="#22c55e" style={styles.tipsLeafBg} />
+                    <Leaf size={48} color={COLORS.success} style={styles.tipsLeafBg} />
                   </View>
                   <Text style={[styles.tipsStepBadgeText, { color: colors.primary }]}>
                     HATUA YA 1: UMBALI SAHIHI
@@ -966,7 +989,7 @@ export default function ScanScreen() {
                   {/* Lighting Animation */}
                   <View style={styles.tipsAnimWindow}>
                     <Animated.View style={[styles.tipsSunGlow, animatedLightStyle]}>
-                      <Sun size={52} color="#f59e0b" />
+                      <Sun size={52} color={COLORS.amber[500]} />
                     </Animated.View>
                   </View>
                   <Text style={[styles.tipsStepBadgeText, { color: colors.primary }]}>
@@ -998,9 +1021,11 @@ export default function ScanScreen() {
                         { borderColor: colors.primary },
                       ]}
                     >
-                      <View style={[styles.tipsReticleTarget, { backgroundColor: '#ef4444' }]} />
+                      <View
+                        style={[styles.tipsReticleTarget, { backgroundColor: COLORS.red[500] }]}
+                      />
                     </Animated.View>
-                    <Leaf size={48} color="#22c55e" style={styles.tipsLeafBgCenter} />
+                    <Leaf size={48} color={COLORS.success} style={styles.tipsLeafBgCenter} />
                   </View>
                   <Text style={[styles.tipsStepBadgeText, { color: colors.primary }]}>
                     HATUA YA 3: ZINGATIA ALAMA YA UGONJWA
@@ -1048,7 +1073,10 @@ export default function ScanScreen() {
                   accessibilityLabel="Next"
                 >
                   <Text
-                    style={[styles.tipsFooterBtnTextPrim, { color: isDark ? '#000' : '#FCFBF7' }]}
+                    style={[
+                      styles.tipsFooterBtnTextPrim,
+                      { color: isDark ? COLORS.black : COLORS.cream[50] },
+                    ]}
                   >
                     {language === 'sw' ? 'Mbele' : 'Next'}
                   </Text>
@@ -1064,7 +1092,10 @@ export default function ScanScreen() {
                   accessibilityLabel="Done"
                 >
                   <Text
-                    style={[styles.tipsFooterBtnTextPrim, { color: isDark ? '#000' : '#FCFBF7' }]}
+                    style={[
+                      styles.tipsFooterBtnTextPrim,
+                      { color: isDark ? COLORS.black : COLORS.cream[50] },
+                    ]}
                   >
                     {language === 'sw' ? 'Nimeelewa' : 'Got It'}
                   </Text>
@@ -1081,7 +1112,7 @@ export default function ScanScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
   },
   cameraView: {
     ...StyleSheet.absoluteFillObject,
@@ -1106,7 +1137,7 @@ const styles = StyleSheet.create({
   scanLine: {
     width: '100%',
     height: 6,
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 25,
@@ -1140,7 +1171,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   badge: {
     flexDirection: 'row',
@@ -1150,11 +1181,11 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     gap: 8,
   },
   badgeText: {
-    color: '#ffffff',
+    color: COLORS.cardLight,
     fontSize: 12,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 2,
@@ -1172,12 +1203,12 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(251, 191, 36, 0.3)',
+    borderColor: withAlpha(COLORS.amber[400], 0.3),
     gap: 10,
     overflow: 'hidden',
   },
   offlineText: {
-    color: '#fbbf24',
+    color: COLORS.amber[400],
     fontSize: 13,
     fontFamily: 'Inter_600SemiBold',
   },
@@ -1235,14 +1266,14 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#2E6F40',
+    backgroundColor: COLORS.brandPrimary,
     marginBottom: 12,
   },
   markerTextContainer: {
     alignItems: 'center',
   },
   markerText: {
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     fontSize: 12,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 2,
@@ -1252,7 +1283,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   instructionLarge: {
-    color: '#ffffff',
+    color: COLORS.cardLight,
     fontSize: 26,
     fontFamily: 'InstrumentSerif_400Regular',
     textAlign: 'center',
@@ -1260,7 +1291,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   instructionSmall: {
-    color: 'rgba(255,255,255,0.7)',
+    color: withAlpha(COLORS.cardLight, 0.7),
     fontSize: 15,
     fontFamily: 'Inter_500Medium',
     textAlign: 'center',
@@ -1276,20 +1307,20 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: 'rgba(46, 111, 64, 0.3)',
-    borderTopColor: '#2E6F40',
+    borderColor: withAlpha(COLORS.brandPrimary, 0.3),
+    borderTopColor: COLORS.brandPrimary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 30,
   },
   analyzingTitle: {
-    color: '#ffffff',
+    color: COLORS.cardLight,
     fontSize: 24,
     fontFamily: 'InstrumentSerif_400Regular',
     marginBottom: 12,
   },
   analyzingSubtitle: {
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     fontSize: 14,
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
@@ -1302,7 +1333,7 @@ const styles = StyleSheet.create({
     padding: 32,
     overflow: 'hidden',
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 20 },
     shadowOpacity: 0.5,
     shadowRadius: 30,
@@ -1319,7 +1350,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.4,
     shadowRadius: 24,
@@ -1337,23 +1368,23 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   confText: {
-    color: '#2E6F40',
+    color: COLORS.brandPrimary,
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
   },
   offlineNoticeBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(251, 191, 36, 0.1)',
+    backgroundColor: withAlpha(COLORS.amber[400], 0.1),
     padding: 12,
     borderRadius: 16,
     marginBottom: 20,
     gap: 8,
     borderWidth: 1,
-    borderColor: 'rgba(251, 191, 36, 0.2)',
+    borderColor: withAlpha(COLORS.amber[400], 0.2),
   },
   offlineNoticeText: {
-    color: '#fbbf24',
+    color: COLORS.amber[400],
     fontSize: 12,
     fontFamily: 'Inter_600SemiBold',
     flex: 1,
@@ -1386,14 +1417,14 @@ const styles = StyleSheet.create({
     paddingVertical: 22,
     borderRadius: 28,
     marginBottom: 16,
-    shadowColor: '#2E6F40',
+    shadowColor: COLORS.brandPrimary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 10,
   },
   primaryBtnText: {
-    color: '#000',
+    color: COLORS.black,
     fontSize: 18,
     fontFamily: 'InstrumentSerif_400Regular',
     marginRight: 12,
@@ -1427,7 +1458,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: withAlpha(COLORS.cardLight, 0.1),
   },
   shutterRing: {
     width: 116,
@@ -1436,7 +1467,7 @@ const styles = StyleSheet.create({
     borderWidth: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.15),
   },
   shutterCore: {
     width: 88,
@@ -1455,17 +1486,17 @@ const styles = StyleSheet.create({
     height: SCREEN_WIDTH * 0.72,
     borderRadius: 36,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: withAlpha(COLORS.cardLight, 0.4),
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: withAlpha(COLORS.cardLight, 0.03),
   },
   targetCorner: {
     position: 'absolute',
     width: 24,
     height: 24,
-    borderColor: '#FFFFFF',
+    borderColor: COLORS.cardLight,
   },
   hudProgressBadge: {
     flexDirection: 'row',
@@ -1473,14 +1504,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
     elevation: 5,
   },
   hudProgressText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 13,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 0.5,
@@ -1498,7 +1529,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   hudStatusText: {
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: withAlpha(COLORS.cardLight, 0.8),
     fontSize: 12,
     fontFamily: 'Inter_800ExtraBold',
     letterSpacing: 1.8,
@@ -1516,12 +1547,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: withAlpha(COLORS.cardLight, 0.15),
     borderRadius: 24,
     minHeight: 44,
   },
   hudCancelText: {
-    color: '#FFFFFF',
+    color: COLORS.cardLight,
     fontSize: 15,
     fontFamily: 'Inter_700Bold',
   },

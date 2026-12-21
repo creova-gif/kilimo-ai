@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Unit Tests for unified approvals sync
+ * CropPalm — Unit Tests for unified approvals sync
  *
  * Verifies:
  * 1. Pending approvals insert into public.approvals keyed on org uuid.
