@@ -17,6 +17,13 @@ list has been executed.
   domain registration, or public use — that item stays open below.
   The research-initiative slot `teravy-labs` now shares the corporate name —
   decide whether the research arm needs a distinct identity.
+  Informal knock-out sweep (web, this date): no direct agtech use of the
+  exact string "Teravy". Nearest phonetic neighbors are non-agtech
+  (Teraví, Brazilian education co; TERAVIE BEAUTY, Indian skincare;
+  Clínica Teravy, Puebla MX) plus the flagged Teravyn Global SA.
+  `teravy.com` is listed for sale on Atom (~$3.5k) if domain acquisition
+  is desired before public use. This is NOT a substitute for the formal
+  USPTO/CIPO/EUIPO search, which remains open.
 - [ ] **No corporate domain registered yet.** All registry emails/URLs use
   `.example.com` placeholders (`teravylabs.example.com`); legal/privacy contact
   addresses in the app use the same placeholder domain.
