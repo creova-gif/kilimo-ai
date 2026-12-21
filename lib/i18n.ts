@@ -5,16 +5,38 @@ import swCommon from '../config/i18n/sw/common.json';
 import swHome from '../config/i18n/sw/home.json';
 import enCommon from '../config/i18n/en/common.json';
 import enHome from '../config/i18n/en/home.json';
+import swMarket from '../config/i18n/sw/market.json';
+import enMarket from '../config/i18n/en/market.json';
+import swProfile from '../config/i18n/sw/profile.json';
+import enProfile from '../config/i18n/en/profile.json';
+import swAi from '../config/i18n/sw/ai.json';
+import enAi from '../config/i18n/en/ai.json';
+import swFields from '../config/i18n/sw/fields.json';
+import enFields from '../config/i18n/en/fields.json';
 
 // Catalogs are bundled in-app — no remote fetch (offline-first, doc 14).
 // Swahili is the source language and fallback; English is the translation.
-export const I18N_NAMESPACES = ['common', 'home'] as const;
+export const I18N_NAMESPACES = ['common', 'home', 'market', 'profile', 'ai', 'fields'] as const;
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
 
 i18n.use(initReactI18next).init({
   resources: {
-    sw: { common: swCommon, home: swHome },
-    en: { common: enCommon, home: enHome },
+    sw: {
+      common: swCommon,
+      home: swHome,
+      market: swMarket,
+      profile: swProfile,
+      ai: swAi,
+      fields: swFields,
+    },
+    en: {
+      common: enCommon,
+      home: enHome,
+      market: enMarket,
+      profile: enProfile,
+      ai: enAi,
+      fields: enFields,
+    },
   },
   lng: useKilimoStore.getState().language,
   fallbackLng: 'sw',

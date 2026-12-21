@@ -65,7 +65,13 @@ same system or keeps its own.
    growth, weather, crops.*, rag.*, insight.*, persona.* + flat keys).
    Intentionally left: `sw-TZ`/`en-TZ` locale tags and `titleSw`/`nameSw`
    domain-data fields (a data-model decision, not UI chrome). Remaining
-   screens: other `app/(tabs)` routes + `app/enterprise*`.
+   screens: `app/soko/*`, `app/enterprise/*`, and the ~40 single-ternary
+   routes.
+   **Tab screens complete** — `market` (126 literals + 4 hand-migrated
+   templates incl. `getFixedT` for the language-toggle alert), `profile`
+   (41 + delete-account alert), `ai` (40, `language` prop removed from
+   ChatMessage/ExcelPreviewCard), `fields` (14). Namespaces:
+   `common, home, market, profile, ai, fields`.
 4. `verification`: Jest snapshot per screen in both locales.
    **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
    `sw` fallback, and sw/en catalog key-parity (catches missing translations).
