@@ -9,7 +9,7 @@
 
 | Artifact | Role |
 |---|---|
-| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy — Master Brand Identity & Design System") | Visual + editorial source of truth. 14 pages. |
+| Paper file `01MACARCMP11QYCYYSDB8P7JQY` ("Teravy Labs — Master Brand Identity & Design System") | Visual + editorial source of truth. 14 pages. |
 | `config/branding/teravy-labs-tokens.json` | Engineering mirror of the Paper tokens. Hand-edited; keep in sync per change process below. |
 | `docs/brand/kilimo-tokens.json` v1.1.0 | Legacy tokens still consumed by `website/app/globals.css`. **Not yet retired.** |
 | `constants/colors.ts` | Live app tokens. Still on legacy `#2E6F40` brand primary. |

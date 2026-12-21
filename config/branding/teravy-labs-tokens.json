@@ -2,7 +2,7 @@
   "$schema": "https://design-tokens.github.io/community-group/format/",
   "brand": "Teravy",
   "version": "0.1.0",
-  "status": "provisional — mirrors Paper file 'Teravy — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY); not yet wired into constants/colors.ts",
+  "status": "provisional — mirrors Paper file 'Teravy Labs — Master Brand Identity & Design System' (01MACARCMP11QYCYYSDB8P7JQY). First migration landed: constants/colors.ts + Theme.ts + app.json + website/app/globals.css now carry these values (see docs/rebrand/13).",
   "predecessor": "docs/brand/kilimo-tokens.json v1.1.0 — see docs/rebrand/13_PAPER_DESIGN_SYSTEM.md for the reconciliation map",
   "color": {
     "neutral": {
