@@ -98,7 +98,7 @@ but cannot see `admin`-gated ones; treasurer can decide `treasurer`+`clerk`.
   `matchedCount` fallback 194) — flagged, not yet fixed.
 - Simulated payout UI in two places (above) — highest fabrication risk.
 - `eudr_lots`/`approvals` migrations unverified against live DB until push.
-- GitHub remote moved to `creova-gif/teravy-labs`; pushes still work
+- GitHub remote moved to `creova-gif/rillstone-labs`; pushes still work
   via redirect — update remote when convenient.
 - 128 dependency vulnerabilities reported on default branch — schedule
   `npm audit` triage before public beta.

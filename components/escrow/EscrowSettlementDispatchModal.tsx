@@ -94,8 +94,8 @@ export interface BankRoutingChoice {
 export const BANK_ROUTING_CHOICES: BankRoutingChoice[] = [
   {
     id: 'STANBIC',
-    labelEn: 'Stanbic Bank Tanzania (Teravy Trust A/C 912000481234)',
-    labelSw: 'Benki ya Stanbic Tanzania (Amana ya Teravy Na. 912000481234)',
+    labelEn: 'Stanbic Bank Tanzania (Rillstone Trust A/C 912000481234)',
+    labelSw: 'Benki ya Stanbic Tanzania (Amana ya Rillstone Na. 912000481234)',
     accountNumber: '912000481234',
     regulatoryEn: 'Bank of Tanzania Licensed Ring-Fenced Trust',
     regulatorySw: 'Akaunti ya Amana Iliyoidhinishwa na Benki Kuu ya Tanzania (BOT)',

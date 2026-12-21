@@ -5,7 +5,7 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = {
   title: 'Pricing & Beta',
   description:
-    'Teravy Labs pricing: RillField free for farmers, FarmMantle custom for cooperatives, CropStall marketplace at 5%. What beta means — and what we don\'t do.',
+    'Rillstone Labs pricing: RillField free for farmers, FarmMantle custom for cooperatives, CropStall marketplace at 5%. What beta means — and what we don\'t do.',
 };
 
 const tiers = [
@@ -99,7 +99,7 @@ export default function PricingPage() {
             <p className="price-footnote">
               <strong>About mobile-money payouts:</strong> settlement speed and
               availability depend on the mobile-money provider in each market.
-              Teravy Labs routes payouts through PawaPay where supported; where a
+              Rillstone Labs routes payouts through PawaPay where supported; where a
               provider isn't configured, batches remain in a pending state until
               approved and dispatched — we never show money as sent when it isn't.
             </p>
