@@ -32,10 +32,22 @@ list has been executed.
   touches app surfaces; decide ordering to avoid conflicts.
 - [ ] Disposition of 21 open PRs (Dependabot sweep + #148/#153 dep fixes).
 
-## 3. Infrastructure identity (explicitly NOT being renamed now)
+## 3. Infrastructure identity
 
+- [x] **Repo renamed: `creova-gif/kilimo-ai` → `creova-gif/teravy-labs`**
+  (founder-approved). GitHub redirects the old URL; local remote updated.
+  External systems referencing the old name (self-hosted runner config,
+  EAS, docs) still point at `kilimo-ai` — redirects cover git operations
+  but hardcoded links should be updated as surfaces are touched.
+- [x] **Product branches created** off `dev` tip (`aca25289`) matching the
+  registry's canonical product IDs: `product/croppalm`, `product/farmmantle`,
+  `product/cropstation`, `product/agronudge`, `product/furrowsignal`,
+  `product/lotspoke`, `product/plotbadge`, `product/cropstall`,
+  `product/furrowmap`, `product/teravy-labs`. Pre-existing stale pointers
+  `product/farmer-mobile` (local-only) and `product/enterprise-erp`
+  (ancestors of `dev`) remain — safe to delete if unused.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
-  `kilimo-ai` slug, repo name `creova-gif/kilimo-ai`, `SITE_BASE_PATH`.
+  `kilimo-ai` slug, `SITE_BASE_PATH`.
   Each is a separate approved change with store-listing/account impact.
 - [ ] Domains: `teravylabs.example.com` and all `support@`/`https://` URLs in the
   registry are **placeholders** — real domain registration TBD.
