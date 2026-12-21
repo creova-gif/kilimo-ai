@@ -23,8 +23,8 @@ export default function PrivacyScreen() {
       <Text style={[styles.intro, { color: subTextColor }]}>
         RillField is operated by Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), a company
         registered in Tanzania. This Privacy Policy explains how we collect, use, store, and share
-        your personal information when you use the RillField mobile application ("App"). By using the
-        App, you consent to the practices described below.
+        your personal information when you use the RillField mobile application ("App"). By using
+        the App, you consent to the practices described below.
       </Text>
 
       <View style={[styles.divider, { backgroundColor: borderColor }]} />

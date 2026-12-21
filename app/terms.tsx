@@ -22,10 +22,10 @@ export default function TermsScreen() {
       </Text>
       <Text style={[styles.intro, { color: subTextColor }]}>
         These Terms of Service ("Terms") constitute a legally binding agreement between you and
-        Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), governing your use of the RillField mobile
-        application ("App"). Please read these Terms carefully before using the App. By registering
-        an account or using any feature of the App, you confirm that you have read, understood, and
-        agree to be bound by these Terms.
+        Teravy Labs Ltd. ("Teravy," "we," "our," or "us"), governing your use of the RillField
+        mobile application ("App"). Please read these Terms carefully before using the App. By
+        registering an account or using any feature of the App, you confirm that you have read,
+        understood, and agree to be bound by these Terms.
       </Text>
 
       <View style={[styles.divider, { backgroundColor: borderColor }]} />

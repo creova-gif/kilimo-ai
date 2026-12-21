@@ -26,8 +26,8 @@ export default function VerificationIntro() {
           <ShieldCheck size={48} color={colors.primary} />
         </View>
         <Text style={[styles.desc, { color: colors.text }]}>
-          To unlock financial features like RillField Wallet and Smart Contracts, we must verify your
-          identity in compliance with Tanzanian regulations.
+          To unlock financial features like RillField Wallet and Smart Contracts, we must verify
+          your identity in compliance with Tanzanian regulations.
         </Text>
 
         <GlassCard style={styles.card}>
