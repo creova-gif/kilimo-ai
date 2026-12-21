@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile Precision Agronomy & Variable Rate Application (VRA) Hub
+ * CropPalm — Mobile Precision Agronomy & Variable Rate Application (VRA) Hub
  *
  * Dedicated route for progressive smallholders and commercial estate managers:
  *   - Field / Block selector (Block A SL28, Block B Ruiru 11, Block C Batian, Tea Fleet)
@@ -160,12 +160,12 @@ export default function PrecisionAgronomyScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const message =
       customText ||
-      `KILIMO AI — RIPOTI YA MBOLEA YA USAHIHI (VRA)\nKitalu: ${activeBlock.name}\npH ya Udongo: ${soilPh}\nLengo la Mavuno: ${targetYieldBags} Magunia/Ha (${tonsPerAcre} Tani/Eka)\nImezalishwa kidijitali kwa matumizi ya shamba.`;
+      `CropPalm — RIPOTI YA MBOLEA YA USAHIHI (VRA)\nKitalu: ${activeBlock.name}\npH ya Udongo: ${soilPh}\nLengo la Mavuno: ${targetYieldBags} Magunia/Ha (${tonsPerAcre} Tani/Eka)\nImezalishwa kidijitali kwa matumizi ya shamba.`;
 
     try {
       await Share.share({
         message,
-        title: 'Kilimo AI VRA Prescription',
+        title: 'CropPalm VRA Prescription',
       });
     } catch {
       // User cancelled

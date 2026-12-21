@@ -1,4 +1,4 @@
-// KILIMO AI — RAG chat.
+// CropPalm — RAG chat.
 //
 // The caller is taken from their JWT only. A `userId` field in the body is
 // ignored, including when it is the only identity the client sends. The
@@ -157,7 +157,7 @@ serve(async (req) => {
         .join('\n\n') || 'No specific local knowledge found.';
 
     const systemPrompt = `
-      You are Sankofa AI, a professional agronomist for East African farmers.
+      You are AgroNudge, a professional agronomist for East African farmers.
       You MUST base your advice on the provided Local Knowledge. Do not hallucinate treatments.
 
       User Profile:

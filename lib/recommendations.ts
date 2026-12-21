@@ -168,7 +168,7 @@ export function generateRecommendations({ profile, vitals, language }: Inputs): 
     category: 'market',
     severity: 'opportunity',
     ...t.market_up(primaryCrop),
-    cta: { label: language === 'sw' ? 'Fungua Soko' : 'Open Market', route: '/market' },
+    cta: { label: language === 'sw' ? 'Fungua CropStall' : 'Open CropStall', route: '/market' },
   });
 
   // 4) Weather/livestock

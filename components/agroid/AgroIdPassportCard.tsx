@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Mobile Agro-ID Credit Passport Card
+ * CropPalm — Mobile PlotBadge Credit Passport Card
  *
  * Implements the unbanked smallholder & commercial credit passport:
  *   - Visual score representation (300 - 850) with CREOVA luxury agritech theme
@@ -340,7 +340,7 @@ export const AgroIdPassportCard: React.FC<AgroIdPassportCardProps> = ({
             <View style={styles.qrModalHeader}>
               <View>
                 <Text style={styles.qrModalTitle}>
-                  {sw ? 'Msimbo wa Kuingia Shambani' : 'Agro-ID Check-In QR'}
+                  {sw ? 'Msimbo wa Kuingia Shambani' : 'PlotBadge Check-In QR'}
                 </Text>
                 <Text style={styles.qrModalSub}>
                   {sw

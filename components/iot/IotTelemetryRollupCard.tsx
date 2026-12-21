@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — IoT Telemetry Rollup & Agronomic Anomaly Monitor
+ * CropPalm — IoT Telemetry Rollup & Agronomic Anomaly Monitor
  *
  * Implements the Commercial Farm Fleet & IoT Sensor Mesh telemetry architecture:
  *   - Integrates with aggregate15MinuteRollup & detectAgronomicAnomalies from lib/iot/lorawanIngest.ts

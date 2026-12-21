@@ -1,5 +1,5 @@
 /**
- * CRE-179: with real (self_reported) ledger data on the device, the Agro-ID
+ * CRE-179: with real (self_reported) ledger data on the device, the PlotBadge
  * screen must show the "unavailable" copy and no 300–850 score.
  */
 import React from 'react';
@@ -91,7 +91,7 @@ const realEntry = {
 
 const SCORE_RE = /^(3\d\d|[4-7]\d\d|8[0-4]\d|850)$/;
 
-describe('Agro-ID credit score under the CRE-179 legal hold', () => {
+describe('PlotBadge credit score under the CRE-179 legal hold', () => {
   it('runs with the real-data flag off (default)', () => {
     expect(CREDIT_ALLOW_REAL).toBe(false);
   });
@@ -146,7 +146,7 @@ describe('Agro-ID credit score under the CRE-179 legal hold', () => {
   });
 });
 
-describe('Agro-ID sharing under the CRE-179 / CRE-83 hold', () => {
+describe('PlotBadge sharing under the CRE-179 / CRE-83 hold', () => {
   beforeEach(() => {
     useFarmDataStore.setState({ ledger: [realEntry], insurance: [] } as any);
   });
@@ -165,6 +165,6 @@ describe('Agro-ID sharing under the CRE-179 / CRE-83 hold', () => {
   it('shows the Swahili paused copy', () => {
     setAgroId('sw');
     const { texts } = renderTexts(press('Kushiriki kumesimamishwa'));
-    expect(texts.join(' ')).toContain('Kushiriki rekodi yako ya Agro-ID');
+    expect(texts.join(' ')).toContain('Kushiriki rekodi yako ya PlotBadge');
   });
 });

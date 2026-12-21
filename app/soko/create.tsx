@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Weka Tangazo la Soko (Create Marketplace Listing)
+ * CropPalm — Weka Tangazo la CropStall (Create Marketplace Listing)
  *
  * Implements a 3-step progressive disclosure wizard following UI/UX laws:
  *   Step 1: Taarifa za Zao (Item / Category / Description)
@@ -129,7 +129,7 @@ export default function CreateSokoListingScreen() {
       language === 'sw' ? 'Hongera! Tangazo Limewekwa' : 'Listing Published!',
       language === 'sw'
         ? `Tangazo lako la "${title}" lipo hewani sokoni.`
-        : `Your listing for "${title}" is now active on Soko.`,
+        : `Your listing for "${title}" is now active on CropStall.`,
       [
         {
           text: 'Sawa (OK)',
@@ -143,7 +143,7 @@ export default function CreateSokoListingScreen() {
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Weka Tangazo la Soko' : 'New Soko Listing'}
+      title={language === 'sw' ? 'Weka Tangazo la CropStall' : 'New CropStall Listing'}
       subtitle={
         language === 'sw'
           ? `Hatua ya ${step} kati ya 3: ${
@@ -448,12 +448,12 @@ export default function CreateSokoListingScreen() {
                 ]}
               />
 
-              {/* Agro ID Trust Banner */}
+              {/* PlotBadge Trust Banner */}
               <GlassCard style={styles.trustBanner}>
                 <ShieldCheck size={24} color={colors.primary} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.trustTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Uthibitisho wa Agro ID' : 'Agro ID Verified'}
+                    {language === 'sw' ? 'Uthibitisho wa PlotBadge' : 'PlotBadge Verified'}
                   </Text>
                   <Text style={[styles.trustSubtitle, { color: colors.textMute }]}>
                     {language === 'sw'

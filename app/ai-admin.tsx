@@ -46,7 +46,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-const DEFAULT_SYSTEM_PROMPT = `Wewe ni Sankofa AI — mshauri mkuu wa kilimo wa KILIMO AI, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
+const DEFAULT_SYSTEM_PROMPT = `Wewe ni AgroNudge — mshauri mkuu wa kilimo wa CropPalm, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
 
 KANUNI ZA LAZIMA (zifuatwe KILA wakati bila ubaguzi):
 
@@ -186,8 +186,8 @@ export default function AIAdminScreen() {
     Alert.alert(
       language === 'sw' ? 'Imehifadhiwa kwenye Kifaa Hiki' : 'Saved On This Device Only',
       language === 'sw'
-        ? 'Hii ni onyesho la mfano — bado halijaunganishwa na mfumo halisi wa Sankofa AI.'
-        : 'This is a prototype view — it is not yet connected to the live Sankofa AI system.'
+        ? 'Hii ni onyesho la mfano — bado halijaunganishwa na mfumo halisi wa AgroNudge.'
+        : 'This is a prototype view — it is not yet connected to the live AgroNudge system.'
     );
   };
 
@@ -357,7 +357,9 @@ export default function AIAdminScreen() {
               {language === 'sw' ? 'Usimamizi wa AI' : 'AI Admin Console'}
             </Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Marekebisho ya Sankofa Chatbot' : 'Sankofa Chatbot Customizer'}
+              {language === 'sw'
+                ? 'Marekebisho ya AgroNudge Chatbot'
+                : 'AgroNudge Chatbot Customizer'}
             </Text>
           </View>
           <View style={{ width: 44 }} />
@@ -383,8 +385,8 @@ export default function AIAdminScreen() {
         >
           <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
             {language === 'sw'
-              ? 'ONYESHO LA MFANO — hakuna kinachobadilika kwenye Sankofa AI halisi.'
-              : 'PROTOTYPE — nothing here changes the live Sankofa AI.'}
+              ? 'ONYESHO LA MFANO — hakuna kinachobadilika kwenye AgroNudge halisi.'
+              : 'PROTOTYPE — nothing here changes the live AgroNudge.'}
           </Text>
         </View>
 
@@ -569,13 +571,13 @@ export default function AIAdminScreen() {
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>
                   {language === 'sw'
-                    ? 'Kiongozi cha Sankofa AI System Prompt'
-                    : 'Sankofa AI System Prompt Override'}
+                    ? 'Kiongozi cha AgroNudge System Prompt'
+                    : 'AgroNudge System Prompt Override'}
                 </Text>
                 <Text style={[styles.inputHint, { color: colors.textMute }]}>
                   {language === 'sw'
-                    ? 'Marekebisho haya yanabadilisha kanuni za ndani za Sankofa AI kwa maswali yote mapya.'
-                    : 'Modifying these rules alters the inner guidelines of Sankofa AI for all future chat sessions.'}
+                    ? 'Marekebisho haya yanabadilisha kanuni za ndani za AgroNudge kwa maswali yote mapya.'
+                    : 'Modifying these rules alters the inner guidelines of AgroNudge for all future chat sessions.'}
                 </Text>
 
                 <TextInput
@@ -883,8 +885,8 @@ export default function AIAdminScreen() {
                 </Text>
                 <Text style={[styles.inputHint, { color: colors.textMute }]}>
                   {language === 'sw'
-                    ? 'Chambua maoni ya wakulima kuhusu majibu ya Sankofa AI ili kuboresha prompt au kuongeza nyaraka za RAG.'
-                    : 'Analyze farmer feedback on Sankofa AI replies to optimize system prompts or seed additional RAG documents.'}
+                    ? 'Chambua maoni ya wakulima kuhusu majibu ya AgroNudge ili kuboresha prompt au kuongeza nyaraka za RAG.'
+                    : 'Analyze farmer feedback on AgroNudge replies to optimize system prompts or seed additional RAG documents.'}
                 </Text>
 
                 <View style={styles.feedbackList}>
