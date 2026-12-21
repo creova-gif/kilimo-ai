@@ -83,7 +83,7 @@ lowercase words inside Swahili copy are `HISTORICAL_REFERENCE`-adjacent language
   copernicus-statistics, knowledge-submit, knowledge-apply, iot-ingest.
 - PawaPay webhook URL path secret, Africa's Talking sender, OpenWeather,
   Sentry DSN env names; `CRON_SECRET`, `OPENAI_API_KEY`, `GEMINI_API_KEY`.
-- GitHub repo `creova-gif/kilimo-ai`, `SITE_BASE_PATH=/kilimo-ai`, Pages URL.
+- GitHub repo `creova-gif/teravy-labs`, `SITE_BASE_PATH=/kilimo-ai`, Pages URL.
 
 ### Stable on-device identifiers — **do not rename** (or orphans user state)
 

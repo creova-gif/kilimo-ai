@@ -141,7 +141,7 @@ kilimo-ai/
 
 ### Installation
 ```bash
-git clone https://github.com/creova-solutions/kilimo-ai.git
+git clone https://github.com/creova-gif/teravy-labs.git
 cd kilimo-ai
 cp .env.example .env
 npm ci

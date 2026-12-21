@@ -224,7 +224,7 @@
     },
     "infrastructureIdentifiers": {
       "policy": "do-not-rename",
-      "values": ["supabase project ref vwestumjbrpwlbsewupz", "eas projectId 1ee34dcc-aa20-4f85-988c-466261953362", "eas owner jaymafie", "edge function names (mint-agro-id, verify-agro-id, submit-verification, rag-chat, openai-proxy, iot-ingest, process-notifications, sms-send, pawapay-webhook, mobile-money-payout, beta-admin, redeem-invite, delete-account, copernicus-statistics, knowledge-submit, knowledge-apply)", "PawaPay webhook secret path", "CRON_SECRET", "OPENAI_API_KEY/GEMINI_API_KEY env names", "github repo name creova-gif/kilimo-ai", "SITE_BASE_PATH=/kilimo-ai"]
+      "values": ["supabase project ref vwestumjbrpwlbsewupz", "eas projectId 1ee34dcc-aa20-4f85-988c-466261953362", "eas owner jaymafie", "edge function names (mint-agro-id, verify-agro-id, submit-verification, rag-chat, openai-proxy, iot-ingest, process-notifications, sms-send, pawapay-webhook, mobile-money-payout, beta-admin, redeem-invite, delete-account, copernicus-statistics, knowledge-submit, knowledge-apply)", "PawaPay webhook secret path", "CRON_SECRET", "OPENAI_API_KEY/GEMINI_API_KEY env names", "github repo name creova-gif/teravy-labs", "SITE_BASE_PATH=/kilimo-ai"]
     }
   },
   "environmentBranding": {

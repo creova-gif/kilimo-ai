@@ -121,6 +121,6 @@
     "schemes": ["kilimoai"],
     "storageKeys": ["kilimo-ai-store", "kilimo-farm-data", "kilimo-farm-ops", "kilimo-farm-twin-v1", "kilimo-soko-store", "kilimo-enterprise-storage", "kilimo-ledger-storage", "kilimo-contracts-store", "kilimo-wallet-admin-v", "kilimo_session_token", "kilimo_phone", "kilimo_email", "soko_sync"],
     "dbIdentifiers": ["soko_listings", "soko_offers", "soko_fulfillments", "agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests", "agro_id", "agro_id_verified", "soko_offers_seller_idx", "soko_offers_listing_idx", "soko_offers_buyer_idx", "soko_listings_status_idx", "soko_listings_seller_idx", "soko_fulfillments_offer_idx", "agro_id_idx"],
-    "infrastructure": ["vwestumjbrpwlbsewupz", "1ee34dcc-aa20-4f85-988c-466261953362", "jaymafie (eas owner)", "SITE_BASE_PATH=/kilimo-ai", "creova-gif/kilimo-ai"]
+    "infrastructure": ["vwestumjbrpwlbsewupz", "1ee34dcc-aa20-4f85-988c-466261953362", "jaymafie (eas owner)", "SITE_BASE_PATH=/kilimo-ai", "creova-gif/teravy-labs"]
   }
 }
