@@ -26,7 +26,7 @@ export default function VerificationIntro() {
           <ShieldCheck size={48} color={colors.primary} />
         </View>
         <Text style={[styles.desc, { color: colors.text }]}>
-          To unlock financial features like Kilimo Wallet and Smart Contracts, we must verify your
+          To unlock financial features like CropPalm Wallet and Smart Contracts, we must verify your
           identity in compliance with Tanzanian regulations.
         </Text>
 
@@ -48,7 +48,7 @@ export default function VerificationIntro() {
             trackColor={{ false: COLORS.ink[500], true: colors.primary }}
           />
           <Text style={[styles.consentText, { color: colors.textMute }]}>
-            I consent to Kilimo AI processing my personal data for identity verification under the
+            I consent to CropPalm processing my personal data for identity verification under the
             PDPA regulations. My data will be kept secure and deleted after 90 days if verification
             fails.
           </Text>

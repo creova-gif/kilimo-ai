@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — End-to-End Platform Pillars & Hardware Calibration Integration Tests
+ * CropPalm — End-to-End Platform Pillars & Hardware Calibration Integration Tests
  *
  * Verifies all 4 core strategic pillars, MiroFish simulation calibrations,
  * EUDR TRACES-NT due diligence packaging, VRA prescriptions, and physical IoT telemetry fleet.
@@ -37,7 +37,7 @@ import {
 } from '../lib/iot/hardwareTelemetryFleet';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 
-describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => {
+describe('CropPalm End-to-End Platform Pillars & IoT Calibration Suite', () => {
   beforeEach(() => {
     useFarmDataStore.setState({
       orders: [],
@@ -447,7 +447,7 @@ describe('Kilimo AI End-to-End Platform Pillars & IoT Calibration Suite', () => 
       },
       amount: 15000,
       currency: 'TZS',
-      remarks: 'Kilimo AI Premium Subscription',
+      remarks: 'CropPalm Premium Subscription',
     });
     expect(queued.success).toBe(true);
     expect(queued.record?.status).toBe('QUEUED');

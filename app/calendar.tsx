@@ -314,8 +314,8 @@ export default function CalendarScreen() {
       role: 'ai',
       text:
         language === 'sw'
-          ? 'Habari! Mimi ni Sankofa AI. Ninaweza kukusaidia kuongeza kazi, kupanga ratiba, au kukufundisha jinsi ya kutumia kalenda. Sema tu!'
-          : "Hi! I'm Sankofa AI. I can help you add tasks, plan your schedule, or guide you through the calendar. Just ask!",
+          ? 'Habari! Mimi ni AgroNudge. Ninaweza kukusaidia kuongeza kazi, kupanga ratiba, au kukufundisha jinsi ya kutumia kalenda. Sema tu!'
+          : "Hi! I'm AgroNudge. I can help you add tasks, plan your schedule, or guide you through the calendar. Just ask!",
     },
   ]);
   const aiScrollRef = useRef<ScrollView>(null);
@@ -494,7 +494,7 @@ export default function CalendarScreen() {
           // Use real AI
           const monthName = (language === 'sw' ? MONTHS_SW : MONTHS_EN)[curMonth];
           const pendingForDay = dayTasks.filter((t) => t.status !== 'done').length;
-          const prompt = `You are Sankofa AI, an agricultural calendar assistant for Kilimo AI.
+          const prompt = `You are AgroNudge, an agricultural calendar assistant for CropPalm.
 Current calendar view: ${monthName} ${curYear}.
 Selected date: ${selected.getDate()} ${monthName}.
 Pending tasks on selected date: ${pendingForDay}.
@@ -1081,8 +1081,8 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               <BrainCircuit size={13} color={colors.primary} />
               <Text style={[styles.aiHintText, { color: colors.primary }]}>
                 {language === 'sw'
-                  ? 'Tumia Sankofa AI kuongeza kazi kwa lugha ya kawaida →'
-                  : 'Use Sankofa AI to add tasks in plain language →'}
+                  ? 'Tumia AgroNudge kuongeza kazi kwa lugha ya kawaida →'
+                  : 'Use AgroNudge to add tasks in plain language →'}
               </Text>
             </TouchableOpacity>
 
@@ -1127,7 +1127,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
     </Modal>
   );
 
-  // ── Render: Sankofa AI panel ──────────────────────────────────────────────────
+  // ── Render: AgroNudge panel ──────────────────────────────────────────────────
   const QUICK_PROMPTS =
     language === 'sw'
       ? [
@@ -1185,7 +1185,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                   <Text
                     style={[styles.aiTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
                   >
-                    Sankofa AI
+                    AgroNudge
                   </Text>
                   <Text style={[styles.aiSub, { color: colors.textMute }]}>
                     {language === 'sw' ? 'Msaidizi wa Kalenda' : 'Calendar Assistant'}

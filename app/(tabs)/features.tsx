@@ -163,7 +163,7 @@ type FeatureEntry = {
 const ALL_FEATURES: FeatureEntry[] = [
   {
     feature: 'ai_chat',
-    label: 'Sankofa AI',
+    label: 'AgroNudge',
     sub: 'Mshauri wako wa AI',
     route: '/(tabs)/ai',
     icon: null,
@@ -361,7 +361,7 @@ const ALL_FEATURES: FeatureEntry[] = [
   },
   {
     feature: 'agro_id',
-    label: 'Agro ID',
+    label: 'PlotBadge',
     sub: 'Kitambulisho · PDF ya P&L',
     route: '/agro-id',
     icon: null,

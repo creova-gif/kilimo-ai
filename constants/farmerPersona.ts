@@ -1,10 +1,10 @@
 /**
- * Kilimo AI — Agricultural Farmer Persona Configurations
+ * CropPalm — Agricultural Farmer Persona Configurations
  *
  * Defines the three core agricultural operating models:
- *   1. 'smallholder' (Mkulima Mdogo / Kilimo Grower):
+ *   1. 'smallholder' (Mkulima Mdogo / CropPalm Grower):
  *      1-5 acres, family farm, cash crops (coffee, tea, maize).
- *      Needs: Swahili/English voice & photo pest doctor, Agro-ID identity & mobile delivery receipts,
+ *      Needs: Swahili/English voice & photo pest doctor, PlotBadge identity & mobile delivery receipts,
  *             Soko marketplace to sell directly, localized weather, and micro-credit score.
  *   2. 'commercial' (Mkulima Mkuu / Commercial Estate):
  *      10-500+ acres, manages multiple fields, hired labor, machinery, bulk input supply procurement,
@@ -69,7 +69,7 @@ export const FARMER_PERSONAS: Record<FarmerPersona, PersonaMeta> = {
     shortLabelSw: 'Mkulima Mdogo',
     shortLabelEn: 'Smallholder',
     subtitleSw: '1–5 Ekari · Mazao ya Familia & Soko',
-    subtitleEn: '1–5 Acres · Family Farm & Direct Soko',
+    subtitleEn: '1–5 Acres · Family Farm & Direct Market',
     heroBadgeSw: 'MKULIMA MDOGO · 1-5 EKARI',
     heroBadgeEn: 'SMALLHOLDER GROWER · 1-5 ACRES',
     taglineSw:
@@ -148,7 +148,7 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
       id: 'market',
       route: '/market',
       labelSw: 'Uza Sokoni',
-      labelEn: 'Soko Market',
+      labelEn: 'CropStall',
       descSw: 'Uza Mazao Moja kwa Moja',
       descEn: 'Sell Harvest Directly',
       iconName: 'TrendingUp',
@@ -167,8 +167,8 @@ export const PERSONA_QUICK_ACTIONS: Record<FarmerPersona, PersonaQuickAction[]> 
     {
       id: 'agro-id',
       route: '/agro-id',
-      labelSw: 'Agro-ID',
-      labelEn: 'Agro-ID',
+      labelSw: 'PlotBadge',
+      labelEn: 'PlotBadge',
       descSw: 'Pasipoti ya Kidijitali & Risiti',
       descEn: 'Digital Passport & Receipts',
       iconName: 'Fingerprint',

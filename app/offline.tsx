@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Offline & Field Network Simulator Screen
+ * CropPalm — Offline & Field Network Simulator Screen
  * Exposes offline queue management, bandwidth profiling, and network simulation.
  */
 

@@ -6,7 +6,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
  * AUTH-06 — Session inactivity gate.
  * After IDLE_WARNING ms of no interaction we push an in-app warning
  * notification; if the user does not interact again within IDLE_LOGOUT we
- * clear the Agro ID session (forcing biometric re-auth on next launch).
+ * clear the PlotBadge session (forcing biometric re-auth on next launch).
  *
  * Web: listens to document interaction events.
  * Native: relies on AppState transitions; host screens may call

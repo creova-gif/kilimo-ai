@@ -366,7 +366,7 @@ export default function NotificationsScreen() {
               </View>
               <Text style={[styles.emptyTitle, { color: colors.text }]}>Hakuna Arifa</Text>
               <Text style={[styles.emptySubtitle, { color: colors.textMute }]}>
-                Sankofa AI itakutumia taarifa na tahadhari zote muhimu hapa.
+                AgroNudge itakutumia taarifa na tahadhari zote muhimu hapa.
               </Text>
             </Animated.View>
           ) : (

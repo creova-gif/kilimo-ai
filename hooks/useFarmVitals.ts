@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Farm Vitals Hook
+ * CropPalm — Farm Vitals Hook
  *
  * Simulates real-time sensor telemetry with configurable polling intervals.
  * In production, replace the mock generator with Supabase Realtime subscriptions

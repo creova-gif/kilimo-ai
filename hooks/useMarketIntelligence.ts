@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Market Intelligence Hook
+ * CropPalm — Market Intelligence Hook
  *
  * Provides real-time market price feeds via Supabase Realtime.
  * Falls back to cached data when offline.

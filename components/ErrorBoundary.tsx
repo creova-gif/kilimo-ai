@@ -25,7 +25,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[KILIMO AI] Unhandled error caught by boundary:', error, info);
+    console.error('[CropPalm] Unhandled error caught by boundary:', error, info);
     // Report to Sentry (no-op unless a DSN is configured).
     captureError(error, { componentStack: info.componentStack });
   }

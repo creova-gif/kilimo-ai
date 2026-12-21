@@ -1,11 +1,11 @@
 /**
- * Kilimo AI — Agro ID P&L PDF Export
+ * CropPalm — PlotBadge P&L PDF Export
  *
  * Generates a branded PDF profit & loss statement linked to the farmer's
- * Agro ID. Uses expo-print (HTML → PDF) so it works on iOS, Android, and Web.
+ * PlotBadge. Uses expo-print (HTML → PDF) so it works on iOS, Android, and Web.
  *
  * P0 Story: "As a farmer, I want to record my income and expenses and export
- * them as a PDF via my Agro ID so that I can apply for a bank loan."
+ * them as a PDF via my PlotBadge so that I can apply for a bank loan."
  */
 
 import * as Print from 'expo-print';
@@ -79,7 +79,7 @@ function renderHtml(r: PnlReport): string {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Agro ID P&amp;L — ${htmlEscape(r.agroId.name)}</title>
+  <title>PlotBadge P&amp;L — ${htmlEscape(r.agroId.name)}</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #0f172a; margin: 0; padding: 48px; background: #ffffff; }
@@ -125,7 +125,7 @@ function renderHtml(r: PnlReport): string {
 <body>
   <div class="header">
     <div>
-      <div class="brand">KILIMO AI · AGRO ID</div>
+      <div class="brand">CropPalm · AGRO ID</div>
       <div class="title">P&amp;L Statement</div>
       <div class="sub">${htmlEscape(r.seasonLabel)}</div>
     </div>
@@ -148,7 +148,7 @@ function renderHtml(r: PnlReport): string {
       </div>
     </div>
     <div class="qr">
-      <img src="${qrDataUrl(r.qrPayload)}" alt="Agro ID QR" />
+      <img src="${qrDataUrl(r.qrPayload)}" alt="PlotBadge QR" />
       <div class="cap">SCAN TO VERIFY</div>
     </div>
   </div>
@@ -168,7 +168,7 @@ function renderHtml(r: PnlReport): string {
   </table>
 
   <div class="footer">
-    <strong>Kilimo AI · Hati Rasmi ya Agro ID</strong><br/>
+    <strong>CropPalm · Hati Rasmi ya PlotBadge</strong><br/>
     This statement is generated from on-platform transaction records and is intended for use with financial institutions in East Africa.<br/>
     Verify authenticity at kilimo.ai/verify · Document ID ${htmlEscape(r.agroId.id)}-${Date.now()}
   </div>
@@ -198,7 +198,7 @@ export async function exportPnlPdf(report: PnlReport): Promise<void> {
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, {
       mimeType: 'application/pdf',
-      dialogTitle: 'Share Agro ID P&L',
+      dialogTitle: 'Share PlotBadge P&L',
       UTI: 'com.adobe.pdf',
     });
   }

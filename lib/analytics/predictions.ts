@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Predictive Analytics Engine
+ * CropPalm — Predictive Analytics Engine
  *
  * Client-side heuristic estimates (no external ML library). Results depend on
  * the vitals supplied by the app and must not be represented as live sensor or

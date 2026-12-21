@@ -1001,7 +1001,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
       const html = `
         <html>
           <body style="font-family: sans-serif; padding: 40px; color: ${COLORS.slate[900]};">
-            <h1 style="color: ${colors.primary};">Kilimo AI - Growth Report</h1>
+            <h1 style="color: ${colors.primary};">CropPalm - Growth Report</h1>
             <h2>Growth Rate: 0.75 kg/ha</h2>
             <p>Exported on ${new Date().toLocaleDateString()}</p>
             <hr />
@@ -1935,7 +1935,7 @@ export default function HomeScreen() {
     progress.value = withTiming(1, { duration: 1500 });
 
     setTimeout(async () => {
-      // The Agro-ID is embedded in a PUBLIC verification QR, so it must be
+      // The PlotBadge is embedded in a PUBLIC verification QR, so it must be
       // high-entropy and must NOT encode identifying document numbers. Keep a
       // readable doc-type tag; the unique part is minted server-side (or via a
       // local CSPRNG fallback when offline) so IDs cannot be enumerated and no
@@ -1987,7 +1987,7 @@ export default function HomeScreen() {
   const [ragLoading, setRagLoading] = useState(false);
   const [ragResult, setRagResult] = useState<{ summary: string; source: string } | null>(null);
 
-  // Ask Kilimo AI Chat Widget State
+  // Ask CropPalm Chat Widget State
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatReply, setChatReply] = useState<string | null>(null);
@@ -2152,7 +2152,7 @@ export default function HomeScreen() {
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
           "summary": "AI summary text here...",
-          "source": "Kilimo AI"
+          "source": "CropPalm"
         }`;
         const resText = await chat([{ role: 'user', content: prompt }]);
         const parsed = JSON.parse(resText.replace(/```json\s*|\s*```/g, '').trim());
@@ -2168,13 +2168,13 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.',
-              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
+              source: 'CropPalm — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.',
-              source: 'Kilimo AI — offline guidance',
+              source: 'CropPalm — offline guidance',
             });
           }
         } else if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
@@ -2182,25 +2182,25 @@ export default function HomeScreen() {
             setRagResult({
               summary:
                 'Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.',
-              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
+              source: 'CropPalm — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary:
                 'Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.',
-              source: 'Kilimo AI — offline guidance',
+              source: 'CropPalm — offline guidance',
             });
           }
         } else {
           if (language === 'sw') {
             setRagResult({
               summary: `Majibu ya utafutaji wa "${query}": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi.`,
-              source: 'Kilimo AI — mwongozo wa nje ya mtandao',
+              source: 'CropPalm — mwongozo wa nje ya mtandao',
             });
           } else {
             setRagResult({
               summary: `Search results for "${query}": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions.`,
-              source: 'Kilimo AI — offline guidance',
+              source: 'CropPalm — offline guidance',
             });
           }
         }
@@ -2228,7 +2228,7 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const promptText = `Wewe ni msaidizi wa Kilimo AI. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
+        const promptText = `Wewe ni msaidizi wa CropPalm. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
@@ -2252,8 +2252,8 @@ export default function HomeScreen() {
         } else {
           setChatReply(
             language === 'sw'
-              ? 'Sankofa AI imepokea swali lako. Mwagilia mmea asubuhi kabla ya jua kali na uhakikishe mifereji iko wazi shambani.'
-              : 'Sankofa AI has received your query. Please irrigate your crops early in the morning and verify field drainage is optimal.'
+              ? 'AgroNudge imepokea swali lako. Mwagilia mmea asubuhi kabla ya jua kali na uhakikishe mifereji iko wazi shambani.'
+              : 'AgroNudge has received your query. Please irrigate your crops early in the morning and verify field drainage is optimal.'
           );
         }
       }
@@ -2281,7 +2281,7 @@ export default function HomeScreen() {
         {
           "title": "short catchy title",
           "body": "actionable 2-sentence recommendation detail",
-          "source": "Kilimo AI"
+          "source": "CropPalm"
         }`;
 
         let insightText = '';
@@ -2292,13 +2292,13 @@ export default function HomeScreen() {
             insightText = JSON.stringify({
               title: 'Muda wa Kupalilia na Kuweka Urea',
               body: `Kwa kuwa mahindi yako yana wiki 4 sasa mkoani ${farmProfile?.region || 'Mbeya'}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka.`,
-              source: 'Kilimo AI',
+              source: 'CropPalm',
             });
           } else {
             insightText = JSON.stringify({
               title: 'Weeding and Urea Application',
               body: `Since your maize is at week 4 in ${farmProfile?.region || 'Mbeya'}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth.`,
-              source: 'Kilimo AI',
+              source: 'CropPalm',
             });
           }
         }
@@ -2312,7 +2312,7 @@ export default function HomeScreen() {
           setWeeklyInsight({
             title: language === 'sw' ? 'Ushauri wa Mbolea' : 'Fertilization Advice',
             body: insightText.slice(0, 150),
-            source: 'Kilimo AI',
+            source: 'CropPalm',
           });
         }
       } catch {
@@ -2324,7 +2324,7 @@ export default function HomeScreen() {
               language === 'sw'
                 ? 'Mwagilia asubuhi na jioni ili kulinda mimea dhidi ya ukame unaotarajiwa.'
                 : 'Water your crops in the morning and evening to protect against the expected dry spell.',
-            source: 'Kilimo AI',
+            source: 'CropPalm',
           });
         }
       } finally {
@@ -3311,8 +3311,8 @@ export default function HomeScreen() {
                     <Fingerprint size={16} color={COLORS.info} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
                       {language === 'sw'
-                        ? `Agro-ID: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
-                        : `Agro-ID: ${agroId?.verificationStatus === 'verified' ? 'Verified' : 'Ready'}`}
+                        ? `PlotBadge: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
+                        : `PlotBadge: ${agroId?.verificationStatus === 'verified' ? 'Verified' : 'Ready'}`}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -3553,13 +3553,11 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Fungua ERP ya Ushirika' : 'Open Enterprise SaaS'
-                    }
+                    accessibilityLabel={language === 'sw' ? 'Fungua FarmMantle' : 'Open FarmMantle'}
                   >
                     <Building size={18} color={COLORS.cream[50]} />
                     <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
-                      {language === 'sw' ? 'ERP ya Ushirika' : 'Enterprise SaaS'}
+                      'FarmMantle'
                     </Text>
                   </TouchableOpacity>
 
@@ -3807,7 +3805,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* ASK KILIMO AI LLM WIDGET */}
+          {/* ASK CropPalm LLM WIDGET */}
           <Animated.View
             entering={FadeInDown.delay(150).springify()}
             style={[
@@ -3818,7 +3816,7 @@ export default function HomeScreen() {
             <View style={styles.chatWidgetHeader}>
               <BrainCircuit size={20} color={colors.primary} />
               <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Uliza Kilimo AI' : 'Ask Kilimo AI'}
+                {language === 'sw' ? 'Uliza CropPalm' : 'Ask CropPalm'}
               </Text>
               <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
             </View>
@@ -3862,12 +3860,12 @@ export default function HomeScreen() {
             >
               <TextInput
                 style={[styles.chatWidgetInput, { color: colors.text }]}
-                placeholder={language === 'sw' ? 'Uliza Kilimo AI...' : 'Ask Kilimo AI...'}
+                placeholder={language === 'sw' ? 'Uliza CropPalm...' : 'Ask CropPalm...'}
                 placeholderTextColor={colors.textMute}
                 value={chatInput}
                 onChangeText={setChatInput}
                 onSubmitEditing={() => handleChatWidgetSubmit()}
-                accessibilityLabel="Ask Kilimo AI Input"
+                accessibilityLabel="Ask CropPalm Input"
               />
               <TouchableOpacity
                 onPress={() => handleChatWidgetSubmit()}
@@ -3902,7 +3900,7 @@ export default function HomeScreen() {
                 ]}
               >
                 <Text style={[styles.chatWidgetReplyHeader, { color: colors.primary }]}>
-                  Kilimo AI:
+                  CropPalm:
                 </Text>
                 <Text style={[styles.chatWidgetReplyText, { color: colors.text }]}>
                   {chatReply}
@@ -3933,7 +3931,7 @@ export default function HomeScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Lightbulb size={18} color={colors.primary} />
                 <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Mapendekezo ya AI' : 'Sankofa AI'}
+                  {language === 'sw' ? 'Mapendekezo ya AI' : 'AgroNudge'}
                 </Text>
               </View>
               <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 11 }}>
@@ -4504,8 +4502,8 @@ export default function HomeScreen() {
                 }}
               >
                 {language === 'sw'
-                  ? 'Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha Agro ID.'
-                  : 'Your account is pending activation. Click below to scan and activate your digital Agro ID.'}
+                  ? 'Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha PlotBadge.'
+                  : 'Your account is pending activation. Click below to scan and activate your digital PlotBadge.'}
               </Text>
             </View>
 
@@ -4598,7 +4596,9 @@ export default function HomeScreen() {
                 </View>
 
                 <Button
-                  label={language === 'sw' ? 'Anza Uhakiki wa Agro ID' : 'Begin Agro ID Activation'}
+                  label={
+                    language === 'sw' ? 'Anza Uhakiki wa PlotBadge' : 'Begin PlotBadge Activation'
+                  }
                   onPress={handleActivateHome}
                   style={{ width: '100%' }}
                 />
@@ -5886,7 +5886,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
 
-  // Ask Kilimo AI Widget Styles
+  // Ask CropPalm Widget Styles
   chatWidgetCard: {
     borderRadius: 24,
     borderWidth: 1,

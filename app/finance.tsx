@@ -407,7 +407,7 @@ export default function FinanceScreen() {
       source: 'self_reported',
     };
     // Offline-first: saved locally immediately, then best-effort synced to
-    // the server ledger backing the Agro-ID credit score (same pattern
+    // the server ledger backing the PlotBadge credit score (same pattern
     // as agro-id.tsx's own entry form).
     addLedgerEntry(entry);
     setShowAdd(false);
@@ -454,7 +454,7 @@ export default function FinanceScreen() {
     setShowInvoiceModal(false);
     await pushLedgerEntry(entry);
 
-    const invoiceText = `KILIMO AI — ANKARA YA MKATABA / CONTRACT INVOICE
+    const invoiceText = `CropPalm — ANKARA YA MKATABA / CONTRACT INVOICE
 Invoice No: ${invoiceNumber}
 Date: ${new Date().toISOString().slice(0, 10)}
 Contract: ${contract.title}
@@ -1069,7 +1069,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
             })}
           </View>
 
-          {/* Agro ID export link */}
+          {/* PlotBadge export link */}
           <Animated.View
             entering={FadeInDown.delay(200).springify()}
             style={{ paddingHorizontal: 16, marginTop: 16 }}
@@ -1080,8 +1080,8 @@ Total Due: TSh ${fmt(amountTZS)}`;
               accessibilityRole="button"
               accessibilityLabel={
                 language === 'sw'
-                  ? 'Toa Ripoti ya P&L, fungua Agro ID'
-                  : 'Export P&L Report, open Agro ID'
+                  ? 'Toa Ripoti ya P&L, fungua PlotBadge'
+                  : 'Export P&L Report, open PlotBadge'
               }
             >
               <FileText size={18} color={colors.primary} />
@@ -1091,8 +1091,8 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 </Text>
                 <Text style={[s.exportLinkSub, { color: colors.textMute }]}>
                   {language === 'sw'
-                    ? 'PDF yenye nembo — kupitia Agro ID'
-                    : 'Branded PDF via your Agro ID'}
+                    ? 'PDF yenye nembo — kupitia PlotBadge'
+                    : 'Branded PDF via your PlotBadge'}
                 </Text>
               </View>
               <ChevronRight size={16} color={colors.textMute} />

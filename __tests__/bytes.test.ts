@@ -25,8 +25,8 @@ describe('lib/utils/bytes', () => {
   });
 
   it('round-trips hex', () => {
-    const bytes = utf8ToBytes('Kilimo AI 🔒');
-    expect(bytesToUtf8(hexToBytes(bytesToHex(bytes)))).toBe('Kilimo AI 🔒');
+    const bytes = utf8ToBytes('CropPalm 🔒');
+    expect(bytesToUtf8(hexToBytes(bytesToHex(bytes)))).toBe('CropPalm 🔒');
   });
 
   it('matches Buffer hex encoding', () => {

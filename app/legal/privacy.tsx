@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <Shield size={48} color={colors.primary} />
-          <Text style={[styles.title, { color: colors.text }]}>Kilimo AI Privacy Policy</Text>
+          <Text style={[styles.title, { color: colors.text }]}>CropPalm Privacy Policy</Text>
           <Text style={[styles.lastUpdated, { color: colors.textMute }]}>
             Last Updated: May 2026
           </Text>
@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
         <GlassCard style={styles.card}>
           <Text style={[styles.heading, { color: colors.text }]}>1. Introduction</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Welcome to Kilimo AI. We respect your privacy and are committed to protecting your
+            Welcome to CropPalm. We respect your privacy and are committed to protecting your
             personal data in compliance with the Tanzania Personal Data Protection Act (PDPA) and
             other applicable regulations. This policy explains how we collect, use, and safeguard
             your information.
@@ -36,13 +36,13 @@ export default function PrivacyPolicy() {
             <Text style={{ fontFamily: 'Inter_700Bold' }}>Financial Data:</Text> Mobile money
             (M-Pesa, Tigo Pesa, Airtel Money) phone numbers for payouts and transactions.{'\n'}•{' '}
             <Text style={{ fontFamily: 'Inter_700Bold' }}>Usage Data:</Text> App interactions,
-            diagnostic logs, and AI prompt history (Sankofa AI).
+            diagnostic logs, and AI prompt history (AgroNudge).
           </Text>
 
           <Text style={[styles.heading, { color: colors.text }]}>3. How We Use Your Data</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
             Your data is used to provide accurate crop forecasts, facilitate smart contract farming
-            connections, process secure payments, and improve the Sankofa AI advisory models.
+            connections, process secure payments, and improve the AgroNudge advisory models.
             Verification data is used strictly for KYC/AML compliance.
           </Text>
 
@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
           <Text style={[styles.heading, { color: colors.text }]}>5. Contact Us</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
             For data privacy inquiries or to exercise your rights under the PDPA, contact our Data
-            Protection Officer at privacy@kilimo.ai or via the Help Center in the app.
+            Protection Officer at privacy@teravyn.example.com or via the Help Center in the app.
           </Text>
         </GlassCard>
       </ScrollView>

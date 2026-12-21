@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Farm Data Store
+ * CropPalm — Farm Data Store
  *
  * One persisted Zustand store backing the six "missing feature" PRD pages:
  *   - Livestock
@@ -8,7 +8,7 @@
  *   - Input Supply (orders)
  *   - Peer Groups
  *   - Expert Consultations
- *   - P&L ledger entries (drives the Agro ID PDF export)
+ *   - P&L ledger entries (drives the PlotBadge PDF export)
  *
  * Phase 1 wires UI + state. Phase 2 swaps `useEffect` data loaders for
  * Supabase queries; the shapes here are already DB-friendly.
@@ -457,7 +457,7 @@ const SEED_POSTS: PeerPost[] = [
     id: 'p2',
     groupId: 'g1',
     author: 'John K.',
-    body: 'Nimepata Maize Streak kwenye plot 3. Sasa nasubiri ushauri wa Sankofa.',
+    body: 'Nimepata Maize Streak kwenye plot 3. Sasa nasubiri ushauri wa AgroNudge.',
     createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
   },
 ];
@@ -565,7 +565,7 @@ const SEED_EXPERTS: Expert[] = [
 const SEED_CONSULTATIONS: Consultation[] = [];
 
 // Ledger starts empty: it is the direct input to computeCreditScore() on the
-// Agro-ID screen, so seeded rows gave every new user a score built from
+// PlotBadge screen, so seeded rows gave every new user a score built from
 // transactions that never happened.
 const SEED_LEDGER: LedgerEntry[] = [];
 

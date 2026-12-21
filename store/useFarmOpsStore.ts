@@ -1,5 +1,5 @@
 /**
- * Kilimo AI — Farm Operations Store
+ * CropPalm — Farm Operations Store
  *
  * Offline-first local state for the farm knowledge graph
  * (farms → plots → crop cycles → inputs/observations/labor/harvests).
