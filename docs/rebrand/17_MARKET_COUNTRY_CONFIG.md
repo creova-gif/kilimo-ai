@@ -77,8 +77,11 @@ literals.
 
 ## 5. Sequencing
 
-1. Land the two seed files (`tz.json`, `ke.json`) + `lib/markets.ts`
-   resolver with tests, fields marked `verify` where unconfirmed.
+1. ~~Land the two seed files (`tz.json`, `ke.json`) + `lib/markets.ts`
+   resolver with tests, fields marked `verify` where unconfirmed.~~
+   **Done** — `config/markets/{tz,ke}.json`, `lib/markets.ts`
+   (`marketForCountry`/`marketForOrg`/`useActiveMarket`/`formatMoney`/
+   `formatDate`/`phoneNormalize`), `__tests__/markets.test.ts` (7 tests).
 2. Sweep literals into the helpers (money, phone, timezone) — small PRs
    by surface, same discipline as the rebrand.
 3. Legal/entity addresses stay a manual field — entity country (legal

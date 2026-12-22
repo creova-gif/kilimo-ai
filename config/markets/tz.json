@@ -1,0 +1,21 @@
+{
+  "iso": "TZ",
+  "name": { "en": "Tanzania", "sw": "Tanzania" },
+  "locales": { "default": "sw", "available": ["sw", "en"] },
+  "currency": { "code": "TZS", "symbol": "TSh", "decimals": 0 },
+  "timezone": "Africa/Dar_es_Salaam",
+  "phone": { "countryCode": "+255", "nsnLength": 9 },
+  "mobileMoney": {
+    "providers": ["mpesa", "airtel_money", "tigopesa"],
+    "settlementRails": "vodacom_open_api"
+  },
+  "units": { "mass": "kg", "area": "ha", "volume": "l" },
+  "regulatory": {
+    "eudrExport": true,
+    "dataResidency": "none-declared",
+    "kycTier": "national-id"
+  },
+  "legal": {
+    "entityAddress": "verify-pending-entity-registration"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "iso": "KE",
+  "name": { "en": "Kenya", "sw": "Kenya" },
+  "locales": { "default": "sw", "available": ["sw", "en"] },
+  "currency": { "code": "KES", "symbol": "KSh", "decimals": 0 },
+  "timezone": "Africa/Nairobi",
+  "phone": { "countryCode": "+254", "nsnLength": 9 },
+  "mobileMoney": {
+    "providers": ["mpesa", "airtel_money"],
+    "settlementRails": "safaricom_daraja"
+  },
+  "units": { "mass": "kg", "area": "ha", "volume": "l" },
+  "regulatory": {
+    "eudrExport": true,
+    "dataResidency": "none-declared",
+    "kycTier": "national-id"
+  },
+  "legal": {
+    "entityAddress": "verify-pending-entity-registration"
+  }
+}
