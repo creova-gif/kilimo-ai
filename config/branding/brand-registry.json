@@ -401,12 +401,12 @@
       }
     },
     {
-      "productId": "rillstone-labs",
-      "publicName": "Rillstone Labs",
+      "productId": "rillstone-foundry",
+      "publicName": "Rillstone Foundry",
       "workingStatus": "provisional",
       "function": "Applied research and development",
       "implementationStatus": "planned",
-      "description": "Research initiative: experiments, simulations and evaluation infrastructure. Shares the corporate working name (was 'Teravyn Labs'); if a distinct research-arm identity is needed it requires a new working name. Present in-repo as research/simulation assets, not a shipped product surface.",
+      "description": "Research arm: experiments, simulations and evaluation infrastructure. Distinct working name 'Rillstone Foundry' approved by founder 2026-12-22 (previously shared the corporate slot 'rillstone-labs'; 'Teravyn Labs'/'Teravy Labs' before that). Present in-repo as research/simulation assets, not a shipped product surface.",
       "legacyNames": [
         "Research initiative"
       ],
@@ -419,7 +419,7 @@
       },
       "identifiers": {},
       "localizationKeys": {
-        "name": "brand.products.teravy_labs.name"
+        "name": "brand.products.rillstone_foundry.name"
       }
     }
   ],

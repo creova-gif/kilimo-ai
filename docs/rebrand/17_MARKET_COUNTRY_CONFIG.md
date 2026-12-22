@@ -1,6 +1,6 @@
 # 17 — Market / Country Configuration Design (draft for approval)
 
-Status: **proposal — awaiting founder sign-off** (per doc 12 §5:
+Status: **approved — founder sign-off received 2026-12-22** (per doc 12 §5:
 "global config — currencies, time zones, mobile money, regulations —
 needs a design pass; nothing fabricated").
 

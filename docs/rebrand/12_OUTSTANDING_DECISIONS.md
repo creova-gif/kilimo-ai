@@ -17,8 +17,8 @@ list has been executed.
   product family (RillField/RillSignal/RillMap/RillBadge). A formal trademark
   knockout search (USPTO/CIPO/EUIPO/KIPI) is still required before
   incorporation, domain registration, or public use — that item stays open
-  below. The research-initiative slot `rillstone-labs` shares the corporate
-  name — decide whether the research arm needs a distinct identity.
+  below. The research arm's distinct identity is decided: **Rillstone Foundry**
+  (`rillstone-foundry` slot, approved by founder 2026-12-22).
   Domain acquisition (e.g. rillstonelabs.com) remains to be checked and
   registered. The informal web sweep is NOT a substitute for the formal
   USPTO/CIPO/EUIPO/KIPI search, which remains open. Full sweep evidence:
@@ -61,7 +61,7 @@ list has been executed.
   product IDs: `product/rillfield`, `product/farmmantle`,
   `product/cropstation`, `product/agronudge`, `product/rillsignal`,
   `product/lotspoke`, `product/rillbadge`, `product/cropstall`,
-  `product/rillmap`, `product/rillstone-labs`. Stale pointers
+  `product/rillmap`, `product/rillstone-foundry`. Stale pointers
   `product/farmer-mobile` and `product/enterprise-erp` deleted 2026-12-21.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
   `kilimo-ai` slug, `SITE_BASE_PATH`.
@@ -84,7 +84,7 @@ list has been executed.
 
 ## 5. Product architecture decisions deferred
 
-- [~] **CropStation** — implementation epic drafted for approval:
+- [x] **CropStation** — implementation epic APPROVED by founder 2026-12-22:
   `docs/rebrand/16_CROPSTATION_IMPLEMENTATION_EPIC.md` (Tauri 2 + React
   proposal, SQLite outbox, serial-scale sidecar). Open questions listed
   in doc 16 §7. No desktop codebase exists yet.
@@ -93,7 +93,7 @@ list has been executed.
   provider wired in `app/_layout.tsx`, `__tests__/i18n.test.ts`. Remaining:
   screen-by-screen string migration onto `t()`/`localizationKeys`. Proposal:
   `docs/rebrand/14_I18N_RECOMMENDATION.md`.
-- [~] Market/country scope — design pass drafted for approval:
+- [x] Market/country scope — design pass APPROVED by founder 2026-12-22:
   `docs/rebrand/17_MARKET_COUNTRY_CONFIG.md` (`config/markets/<ISO>.json`
   + `lib/markets.ts` resolver; TZ/KE seeds with `verify` sentinels).
 
