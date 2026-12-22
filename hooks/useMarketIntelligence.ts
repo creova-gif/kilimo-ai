@@ -1,5 +1,5 @@
 /**
- * CropPalm — Market Intelligence Hook
+ * RillField — Market Intelligence Hook
  *
  * Provides real-time market price feeds via Supabase Realtime.
  * Falls back to cached data when offline.

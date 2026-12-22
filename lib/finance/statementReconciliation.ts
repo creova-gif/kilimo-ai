@@ -1,5 +1,5 @@
 /**
- * CropPalm — M-Pesa/bank statement ↔ b2c_payments reconciliation.
+ * RillField — M-Pesa/bank statement ↔ b2c_payments reconciliation.
  *
  * Parses statement text (CSV-ish rows) into candidate transactions and
  * matches them against authoritative b2c_payments rows by normalized

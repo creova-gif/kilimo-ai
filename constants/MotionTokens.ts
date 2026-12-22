@@ -1,5 +1,5 @@
 /**
- * CropPalm — Motion Tokens (motion-foundations compliant)
+ * RillField — Motion Tokens (motion-foundations compliant)
  *
  * Single source of truth for ALL animation values in the app.
  * No component may hardcode duration, easing, or spring values.

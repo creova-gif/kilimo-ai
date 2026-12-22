@@ -24,7 +24,7 @@ export function RequireVerification({ children }: { children: React.ReactNode })
     // 'pending' means a real KYC submission is already under backend review
     // (see supabase/functions/submit-verification + app/verification/pending.tsx)
     // — send the user to that status screen, not Home. Home's activation card
-    // is a *different* flow (minting the PlotBadge itself via mintAgroId); its
+    // is a *different* flow (minting the RillBadge itself via mintAgroId); its
     // retry button can round-trip successfully even while KYC is still under
     // review, which would let the client mark itself "verified" without the
     // backend's real verification_status agreeing. Only route to Home for the
@@ -53,10 +53,10 @@ export function RequireVerification({ children }: { children: React.ReactNode })
     language === 'sw'
       ? status === 'pending'
         ? 'Hati zako za utambulisho zimewasilishwa na sasa zinakaguliwa. Kwa kawaida huchukua saa 24–48. Utaarifiwa mara zitakapothibitishwa.'
-        : 'Ili kulinda jamii na kufuata kanuni za CropPalm, lazima uhakiki kitambulisho chako ili kupata huduma hii.'
+        : 'Ili kulinda jamii na kufuata kanuni za RillField, lazima uhakiki kitambulisho chako ili kupata huduma hii.'
       : status === 'pending'
         ? 'Your identity documents have been submitted and are currently under review. This usually takes 24-48 hours. You will be notified once approved.'
-        : 'To protect the community and comply with CropPalm guidelines, you must verify your identity to access this feature.';
+        : 'To protect the community and comply with RillField guidelines, you must verify your identity to access this feature.';
 
   const btnLabel =
     status === 'pending'

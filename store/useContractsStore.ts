@@ -1,5 +1,5 @@
 /**
- * CropPalm — Contract Farming Store
+ * RillField — Contract Farming Store
  *
  * Implements the contract lifecycle from PRD 5.3:
  *   Draft → Sent → Under Review → Signed → Active → Milestone Due → Completed

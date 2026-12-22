@@ -5,6 +5,23 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # SDK-versioned packages must move with a coordinated Expo SDK upgrade,
+      # not piecemeal majors (expo@54 is pinned; RN 0.81 peer ranges break).
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-device"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-file-system"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-haptics"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-reanimated"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

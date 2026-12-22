@@ -54,7 +54,7 @@ I design and build deterministic AI infrastructure, offline-first financial and 
 
 ## Selected Venture & Enterprise Case Studies (Private Repositories)
 
-- **Kilimo AI (`creova-gif/teravy-labs`) — Offline-First Agricultural OS & EUDR Enterprise ERP:**
+- **Kilimo AI (`creova-gif/rillstone-labs`) — Offline-First Agricultural OS & EUDR Enterprise ERP:**
   - *Problem & Constraints:* East African coffee/maize cooperatives and smallholder farmers need offline-first cherry intake, tamper-evident scale receipts, EU Deforestation Regulation (EUDR 2023/1115) polygon verification, and automated mobile-money escrow under intermittent rural connectivity.
   - *Architecture & Validation:* Universal Expo / React Native + Enterprise ERP platform backed by Supabase PostgreSQL (26 RLS-enforced migrations, 13 Deno Edge Functions). Includes a TLA+ formally verified 90-minute agro-dealer PO auto-cascade (`KilimoSupplyEscrow.tla`), Copernicus Sentinel-2 deforestation audits, CHIRPS drought insurance triggers, and an executable verification harness (`control-kilimo`) with **80 Jest test suites (827 passing tests)**.
 - **Kora & goPay (`creova-gif/kora-research`, `creova-solutions/gopay`) — East African Mobile-Money Reconciliation & Double-Entry Ledger:**

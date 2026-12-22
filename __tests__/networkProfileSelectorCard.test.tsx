@@ -1,5 +1,5 @@
 /**
- * CropPalm — NetworkProfileSelectorCard Component Tests
+ * RillField — NetworkProfileSelectorCard Component Tests
  *
  * Verifies interactive profile selection, live metric updates,
  * forced drop toggle, and benchmark execution with 2G bandwidth budget feedback.

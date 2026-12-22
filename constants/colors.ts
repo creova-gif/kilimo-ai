@@ -3,7 +3,7 @@
 
 export const COLORS = {
   // Brand Primary — CREOVA "deep forest green" (see DESIGN.md). Canonical token.
-  brandPrimary: '#2E6B3C', // verdant-500 — primary in light mode (Teravy)
+  brandPrimary: '#2E6B3C', // verdant-500 — primary in light mode (Rillstone)
   brandPrimaryBright: '#3A8D52', // brighter — primary in dark mode (AA on near-black)
   brandPrimaryDim: '#275A34', // verdant-600 — pressed/hover states
   brandShadow: '#0D2417', // verdant-900 bedrock — deep shadow behind primary elements
@@ -23,7 +23,7 @@ export const COLORS = {
   },
 
   // Luxury Neutrals
-  bgLight: '#F5F3EE', // bone — Teravy default ground
+  bgLight: '#F5F3EE', // bone — Rillstone default ground
   bgDark: '#080A08', // Pure luxury dark
   cardLight: '#FCFBF8', // ivory — raised surface on bone
   cardDark: '#121812', // Brighter dark card instead of dim gray
@@ -32,7 +32,7 @@ export const COLORS = {
   ivory: '#FCFBF8',
   charcoalDark: '#080A08',
 
-  // Teravy neutrals & accents (Paper master file — config/branding/teravy-labs-tokens.json)
+  // Rillstone neutrals & accents (Paper master file — config/branding/rillstone-labs-tokens.json)
   bone: '#F5F3EE', // default page ground
   limestone: '#EBE8DF', // inset/sunken surfaces
   sand: '#DCD8CB', // hairline borders/dividers
@@ -64,8 +64,8 @@ export const COLORS = {
   successText: '#15803D', // body-size success text (AA on light)
   warning: '#D97706',
   warningText: '#B45309', // body-size warning text (AA on light)
-  error: '#B4432F', // Teravy error — softer rust, matches Paper semantic.error
-  info: '#4A6E8A', // Teravy info — slate blue, matches Paper semantic.info
+  error: '#B4432F', // Rillstone error — softer rust, matches Paper semantic.error
+  info: '#4A6E8A', // Rillstone info — slate blue, matches Paper semantic.info
 
   // Brand accents (kilimo-tokens.json)
   accentGold: '#D9A441', // Harvest Gold — premium/verified marks only

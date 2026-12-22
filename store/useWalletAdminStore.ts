@@ -1,5 +1,5 @@
 /**
- * CropPalm — Wallet Admin Store
+ * RillField — Wallet Admin Store
  *
  * Enterprise/Co-op operator surface for:
  *  • Aggregated ledger of M-Pesa transactions across members

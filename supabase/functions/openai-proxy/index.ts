@@ -1,4 +1,4 @@
-// CropPalm — OpenAI proxy edge function.
+// RillField — OpenAI proxy edge function.
 //
 // Single endpoint with an `action` discriminator so the mobile client never
 // holds the OpenAI key. JWT verification is on (config.toml). The user id
@@ -37,7 +37,7 @@ class InvalidModelOutputError extends Error {
   }
 }
 
-const AGRONUDGE_SYSTEM = `Wewe ni AgroNudge, msaidizi wa kilimo wa CropPalm. Jibu kwa Kiswahili kwa lugha rahisi inayoweza kueleweka na mkulima wa kawaida Tanzania. Toa ushauri wa vitendo kwa mahindi, mpunga, kahawa, mbogamboga na mifugo. Kuwa mfupi (sentensi 2-4) na thibitisha hatua zinazohitajika.`;
+const AGRONUDGE_SYSTEM = `Wewe ni AgroNudge, msaidizi wa kilimo wa RillField. Jibu kwa Kiswahili kwa lugha rahisi inayoweza kueleweka na mkulima wa kawaida Tanzania. Toa ushauri wa vitendo kwa mahindi, mpunga, kahawa, mbogamboga na mifugo. Kuwa mfupi (sentensi 2-4) na thibitisha hatua zinazohitajika.`;
 
 function json(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

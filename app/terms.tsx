@@ -64,9 +64,10 @@ export default function TermsScreen() {
         — You are responsible for maintaining the confidentiality of your RillBadge and any
         authentication credentials.{'\n'}— You must provide accurate, current, and complete
         information during registration.{'\n'}— You are responsible for all activities conducted
-        under your account.{'\n'}— You must notify us immediately at support@teravylabs.example.com
-        if you suspect unauthorized access to your account.{'\n'}— We reserve the right to suspend
-        or terminate accounts that provide false information or violate these Terms.
+        under your account.{'\n'}— You must notify us immediately at
+        support@rillstonelabs.example.com if you suspect unauthorized access to your account.{'\n'}—
+        We reserve the right to suspend or terminate accounts that provide false information or
+        violate these Terms.
       </Section>
 
       <Section title="5. Permitted Use" color={textColor} sub={subTextColor}>

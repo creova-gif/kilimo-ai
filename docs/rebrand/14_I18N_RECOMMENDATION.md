@@ -36,7 +36,7 @@ same system or keeps its own.
 - Expo guide is mature; `i18n.changeLanguage` maps cleanly onto the existing
   `themePreference`-style user setting in `useKilimoStore`.
 - ICU MessageFormat covers Swahili plural + gender-free grammar without hacks.
-- Namespaces split by product surface (`croppalm`, `soko`, `enterprise`,
+- Namespaces split by product surface (`rillfield`, `soko`, `enterprise`,
   `agroid`) so the migration is per-route, not flag-day.
 - Website can reuse `react-i18next` (Next.js app router) or `next-intl` —
   share the same JSON catalogs via `config/i18n/` so Swahili copy is

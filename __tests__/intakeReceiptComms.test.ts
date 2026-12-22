@@ -1,5 +1,5 @@
 /**
- * CropPalm — Automated Intake Receipt Communications Test Suite
+ * RillField — Automated Intake Receipt Communications Test Suite
  *
  * Verifies:
  * 1. WhatsApp message formatting with rich markers, contextual emojis (☕/🌽, ⚖️, 💰, 🛡️),
@@ -95,7 +95,7 @@ describe('Intake Receipt Communications Suite', () => {
       const message = formatWhatsAppReceiptMessage(baseCoffeePayload);
 
       // Bold markers
-      expect(message).toContain('*CropPalm — UTHIBITISHO WA MAPOKEZI*');
+      expect(message).toContain('*RillField — UTHIBITISHO WA MAPOKEZI*');
       expect(message).toContain('*Nambari ya Risiti:* #STA-0042');
       expect(message).toContain('*Mkulima:* Juma Bakari');
       expect(message).toContain('*Kituo:* Moshi Coffee Cooperative (TERM-01)');
@@ -122,7 +122,7 @@ describe('Intake Receipt Communications Suite', () => {
       const message = formatWhatsAppReceiptMessage(baseMaizePayload);
 
       // English labels
-      expect(message).toContain('*CropPalm — INTAKE DELIVERY RECEIPT*');
+      expect(message).toContain('*RillField — INTAKE DELIVERY RECEIPT*');
       expect(message).toContain('*Ticket #:* #STA-0099');
       expect(message).toContain('*Farmer:* Juma Bakari');
       expect(message).toContain('*Crop:* Maize (Grade A Dry)');
@@ -141,7 +141,7 @@ describe('Intake Receipt Communications Suite', () => {
     it('formats an ultra-compact single-part SMS in Swahili under 160 characters', () => {
       const sms = formatSmsReceiptMessage(baseCoffeePayload);
 
-      expect(sms).toContain('CropPalm: Risiti #STA-0042');
+      expect(sms).toContain('RillField: Risiti #STA-0042');
       expect(sms).toContain('Juma Bakari');
       expect(sms).toContain('kilo 110.5 safi (Grade 1 AA)');
       expect(sms).toContain('Malipo KES 12,155');
@@ -156,7 +156,7 @@ describe('Intake Receipt Communications Suite', () => {
     it('formats an ultra-compact single-part SMS in English under 160 characters', () => {
       const sms = formatSmsReceiptMessage(baseMaizePayload);
 
-      expect(sms).toContain('CropPalm: Receipt #STA-0099');
+      expect(sms).toContain('RillField: Receipt #STA-0099');
       expect(sms).toContain('Juma Bakari');
       expect(sms).toContain('450.0kg clean (Grade A Dry)');
       expect(sms).toContain('Advance KES 22,500');
@@ -182,7 +182,7 @@ describe('Intake Receipt Communications Suite', () => {
       const sms = formatSmsReceiptMessage(longPayload);
 
       expect(sms.length).toBeLessThanOrEqual(160);
-      expect(sms).toContain('CropPalm: Risiti #STA-999999-LONG');
+      expect(sms).toContain('RillField: Risiti #STA-999999-LONG');
       expect(sms).toContain('Uthibitisho: e3b0c442');
     });
 
@@ -230,7 +230,7 @@ describe('Intake Receipt Communications Suite', () => {
 
       expect(result.status).toBe('SENT');
       expect(result.channelUsed).toBe('WHATSAPP');
-      expect(result.messageBody).toContain('*CropPalm — UTHIBITISHO WA MAPOKEZI*');
+      expect(result.messageBody).toContain('*RillField — UTHIBITISHO WA MAPOKEZI*');
       expect(result.messageLength).toBe(result.messageBody.length);
       expect(result.verificationUrl).toBe(
         'https://verify.kilimo.ai/t/STA-0042?h=e3b0c44298fc1c149afbf4c8996fb924'
@@ -249,7 +249,7 @@ describe('Intake Receipt Communications Suite', () => {
 
       expect(result.status).toBe('SENT');
       expect(result.channelUsed).toBe('SMS');
-      expect(result.messageBody).toContain('CropPalm: Risiti #STA-0042');
+      expect(result.messageBody).toContain('RillField: Risiti #STA-0042');
       expect(result.messageLength).toBeLessThanOrEqual(160);
     });
 
@@ -261,7 +261,7 @@ describe('Intake Receipt Communications Suite', () => {
 
       expect(result.status).toBe('SENT');
       expect(result.channelUsed).toBe('SMS');
-      expect(result.messageBody).toContain('CropPalm: Risiti #STA-0042');
+      expect(result.messageBody).toContain('RillField: Risiti #STA-0042');
       expect(result.messageLength).toBeLessThanOrEqual(160);
     });
 

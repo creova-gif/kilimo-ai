@@ -8,22 +8,22 @@
   "aliases": [
     {
       "legacy": "Kilimo AI",
-      "resolvesTo": "Teravy Labs",
+      "resolvesTo": "Rillstone Labs",
       "kind": "corporate",
       "contexts": ["marketing", "corporate copy", "company attribution"],
-      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'CropPalm'. In corporate/company context it resolves to 'Teravy Labs'.",
-      "alsoAmbiguousWith": "croppalm"
+      "displayRule": "In user-facing product surfaces, 'Kilimo AI' as the app brand resolves to 'RillField'. In corporate/company context it resolves to 'Rillstone Labs'.",
+      "alsoAmbiguousWith": "rillfield"
     },
     {
       "legacy": "KilimoAI",
-      "resolvesTo": "Teravy Labs",
+      "resolvesTo": "Rillstone Labs",
       "kind": "corporate",
       "contexts": ["identifier-form mentions", "legacy docs"],
-      "alsoAmbiguousWith": "croppalm"
+      "alsoAmbiguousWith": "rillfield"
     },
     {
       "legacy": "kilimo-ai",
-      "resolvesTo": "Teravy Labs",
+      "resolvesTo": "Rillstone Labs",
       "kind": "corporate",
       "contexts": ["repo name", "slug", "URLs"],
       "rename": false,
@@ -31,14 +31,14 @@
     },
     {
       "legacy": "Kilimo",
-      "resolvesTo": "croppalm",
+      "resolvesTo": "rillfield",
       "kind": "product",
       "contexts": ["app display name", "user-facing strings"],
       "caveat": "Bare lowercase 'kilimo' inside Swahili copy means 'agriculture' and is NOT an alias — never rewrite language."
     },
     {
       "legacy": "Mkulima",
-      "resolvesTo": "croppalm",
+      "resolvesTo": "rillfield",
       "kind": "product",
       "contexts": ["farmer app references", "website route /mkulima"],
       "caveat": "Bare 'mkulima' in Swahili means 'farmer'. 'Mkulima Mdogo' = 'smallholder farmer', not a product name."
@@ -72,14 +72,14 @@
     },
     {
       "legacy": "Agro-ID",
-      "resolvesTo": "plotbadge",
+      "resolvesTo": "rillbadge",
       "kind": "product",
       "contexts": ["identity/verification UI"],
       "caveat": "Edge functions mint-agro-id, verify-agro-id and columns agro_id/agro_id_verified are infrastructure/database identifiers — do not rename."
     },
     {
       "legacy": "AgroID",
-      "resolvesTo": "plotbadge",
+      "resolvesTo": "rillbadge",
       "kind": "product",
       "contexts": ["code symbol prefix (AgroId type, agroid dirs)", "identity UI"],
       "rename": "display-only"
@@ -93,7 +93,7 @@
     },
     {
       "legacy": "IoT systems",
-      "resolvesTo": "furrowsignal",
+      "resolvesTo": "rillsignal",
       "kind": "product",
       "contexts": ["iot modules", "iot-ingest function (display name only)"]
     },
@@ -105,13 +105,13 @@
     },
     {
       "legacy": "Geospatial systems",
-      "resolvesTo": "furrowmap",
+      "resolvesTo": "rillmap",
       "kind": "product",
       "contexts": ["maps", "copernicus-statistics"]
     },
     {
       "legacy": "Research initiative",
-      "resolvesTo": "teravy-labs",
+      "resolvesTo": "rillstone-labs",
       "kind": "product",
       "contexts": ["simulations", "experiments"]
     }
@@ -121,6 +121,6 @@
     "schemes": ["kilimoai"],
     "storageKeys": ["kilimo-ai-store", "kilimo-farm-data", "kilimo-farm-ops", "kilimo-farm-twin-v1", "kilimo-soko-store", "kilimo-enterprise-storage", "kilimo-ledger-storage", "kilimo-contracts-store", "kilimo-wallet-admin-v", "kilimo_session_token", "kilimo_phone", "kilimo_email", "soko_sync"],
     "dbIdentifiers": ["soko_listings", "soko_offers", "soko_fulfillments", "agro_ledger", "agro_ledger_summary", "agro_profiles", "verification_requests", "agro_id", "agro_id_verified", "soko_offers_seller_idx", "soko_offers_listing_idx", "soko_offers_buyer_idx", "soko_listings_status_idx", "soko_listings_seller_idx", "soko_fulfillments_offer_idx", "agro_id_idx"],
-    "infrastructure": ["vwestumjbrpwlbsewupz", "1ee34dcc-aa20-4f85-988c-466261953362", "jaymafie (eas owner)", "SITE_BASE_PATH=/kilimo-ai", "creova-gif/teravy-labs"]
+    "infrastructure": ["vwestumjbrpwlbsewupz", "1ee34dcc-aa20-4f85-988c-466261953362", "jaymafie (eas owner)", "SITE_BASE_PATH=/kilimo-ai", "creova-gif/rillstone-labs"]
   }
 }

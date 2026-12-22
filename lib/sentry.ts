@@ -1,5 +1,5 @@
 /**
- * CropPalm — crash & error reporting (Sentry).
+ * RillField — crash & error reporting (Sentry).
  *
  * Fully DSN-gated: with no EXPO_PUBLIC_SENTRY_DSN set, every export here is a
  * no-op, so local/dev builds and CI run identically without a Sentry project.

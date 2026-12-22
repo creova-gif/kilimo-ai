@@ -128,7 +128,8 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@teravylabs.example.com. We will respond within 30 days.
+        To exercise any right, email privacy@rillstonelabs.example.com. We will respond within 30
+        days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
@@ -145,7 +146,7 @@ export default function PrivacyScreen() {
       <Section title="10. Children's Privacy" color={textColor} sub={subTextColor}>
         The App is not directed at children under the age of 16. We do not knowingly collect
         personal data from minors. If you believe a minor has registered, please contact us at
-        privacy@teravylabs.example.com and we will delete the account.
+        privacy@rillstonelabs.example.com and we will delete the account.
       </Section>
 
       <Section title="11. International Data Transfers" color={textColor} sub={subTextColor}>

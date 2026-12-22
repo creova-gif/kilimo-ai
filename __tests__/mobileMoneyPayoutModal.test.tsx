@@ -1,5 +1,5 @@
 /**
- * CropPalm — Mobile Money B2C Advance Payout Modal Unit Test Suite
+ * RillField — Mobile Money B2C Advance Payout Modal Unit Test Suite
  *
  * Verifies:
  *   1. Rendering modal with prefilled farmer details (name, member number, advance amount).

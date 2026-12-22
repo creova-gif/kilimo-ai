@@ -1,5 +1,5 @@
 /**
- * CropPalm — Instant Delivery Receipt SMS Dispatcher
+ * RillField — Instant Delivery Receipt SMS Dispatcher
  *
  * Dispatches instant Swahili / English delivery verification SMS to farmers
  * right after gross/tare deduction is locked at the collection scale.
@@ -59,10 +59,10 @@ export function formatReceiptSms(
   const gradeLabel = delivery.grade === 'grade_1_cherry' ? 'G1 Cherry' : 'Buni';
 
   if (language === 'sw') {
-    return `CropPalm Risiti #${shortTicket}: Umewasilisha kg ${netKg} (${grossKg}-${tareKg} chombo), ${gradeLabel}. Malipo ya Awali: KES ${advanceKes}. ${coopName}.`;
+    return `RillField Risiti #${shortTicket}: Umewasilisha kg ${netKg} (${grossKg}-${tareKg} chombo), ${gradeLabel}. Malipo ya Awali: KES ${advanceKes}. ${coopName}.`;
   }
 
-  return `CropPalm Receipt #${shortTicket}: Delivered ${netKg}kg (${grossKg}-${tareKg} tare), ${gradeLabel}. Advance: KES ${advanceKes}. ${coopName}.`;
+  return `RillField Receipt #${shortTicket}: Delivered ${netKg}kg (${grossKg}-${tareKg} tare), ${gradeLabel}. Advance: KES ${advanceKes}. ${coopName}.`;
 }
 
 /**

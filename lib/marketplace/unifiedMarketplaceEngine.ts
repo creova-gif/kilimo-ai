@@ -1,5 +1,5 @@
 /**
- * CropPalm — Unified Agricultural Marketplace Engine
+ * RillField — Unified Agricultural Marketplace Engine
  *
  * Core integrated platform capability connecting:
  *   - Smallholder Farmers
@@ -109,7 +109,7 @@ export class UnifiedMarketplaceEngine {
 
   /**
    * Publishes a cooperative produce lot onto the managed produce trading marketplace,
-   * binding smallholder PlotBadge farm polygons and EUDR zero-deforestation proofs.
+   * binding smallholder RillBadge farm polygons and EUDR zero-deforestation proofs.
    */
   public publishProduceLot(params: {
     cooperativeId: string;
