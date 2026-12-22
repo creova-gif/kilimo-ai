@@ -131,5 +131,8 @@
     "3 Days",
     "1 Week",
     "2 Weeks"
-  ]
+  ],
+  "minsAgo": "{{count}}m",
+  "hrsAgo": "{{count}}h",
+  "daysAgo": "{{count}}d"
 }

@@ -32,6 +32,7 @@ import {
 } from 'lucide-react-native';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { defaultMobileMoneyGateway } from '../lib/payments/mobileMoneyGateway';
 
@@ -100,7 +101,7 @@ const TIERS = [
       'All Premium features',
       'Wallet admin & payouts',
       'Group member management',
-      'PlotBadge verification',
+      'RillBadge verification',
       'Collective market selling',
       'Priority support',
     ],
@@ -108,7 +109,7 @@ const TIERS = [
       'Vipengele vyote vya Premium',
       'Msimamizi wa mkoba na malipo',
       'Usimamizi wa wanachama wa kikundi',
-      'Uthibitishaji wa PlotBadge',
+      'Uthibitishaji wa RillBadge',
       'Uuzaji wa pamoja wa soko',
       'Msaada wa kipaumbele',
     ],
@@ -140,6 +141,7 @@ const TIER_RANK: Record<'Free' | 'Premium' | 'Cooperative', number> = {
 };
 
 export default function UpgradeScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -169,10 +171,8 @@ export default function UpgradeScreen() {
     if (requiresUnavailablePayment) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       addNotification({
-        title: isSw ? 'Malipo Bado Hayapatikani' : 'Payments Not Yet Available',
-        body: isSw
-          ? 'Uwezo wa kulipia kupitia M-Pesa unakuja hivi karibuni. Bado hujatozwa chochote.'
-          : 'M-Pesa billing is coming soon. You have not been charged.',
+        title: t('paymentsNotYetAvailable'),
+        body: t('mPesaBillingIsComing'),
         type: 'warning',
       });
       return;
@@ -187,8 +187,8 @@ export default function UpgradeScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     updateAgroId({ tier: selected });
     addNotification({
-      title: isSw ? 'Kiwango Kimebadilishwa' : 'Tier Updated',
-      body: isSw ? `Umebadilisha kwa ${selected}.` : `Switched to ${selected}.`,
+      title: t('tierUpdated'),
+      body: t('switchedTo', { selected }),
       type: 'success',
     });
     if (router.canGoBack()) router.back();
@@ -201,12 +201,7 @@ export default function UpgradeScreen() {
     // MPESA receipt and granting the tier with no money moved. Deferred
     // honestly outside demo sessions until a real C2B rail lands.
     if (!isDemoMode) {
-      Alert.alert(
-        isSw ? 'Malipo Hayajawashwa' : 'Mobile Checkout Not Yet Available',
-        isSw
-          ? 'Malipo ya simu yatawashwa kwenye toleo la uzalishaji. Kwa upatikanaji wa beta, wasiliana na timu ya CropPalm.'
-          : 'Mobile money billing activates with the production payment rail. For beta access to this plan, contact the CropPalm team.'
-      );
+      Alert.alert(t('mobileCheckoutNotYetAvailable'), t('mobileMoneyBillingActivatesWith'));
       return;
     }
     const amount = TIER_AMOUNT_TZS[selected];
@@ -219,18 +214,18 @@ export default function UpgradeScreen() {
       coopId: 'KILIMO-SUBS-TZ',
       recipient: {
         phoneNumber: normalized,
-        name: agroId?.name || 'CropPalm Farmer',
+        name: agroId?.name || 'RillField Farmer',
         memberNumber: agroId?.id || 'AGRO-TZ-001',
       },
       amount,
       currency: 'TZS',
-      remarks: `CropPalm ${selected} Subscription`,
+      remarks: `RillField ${selected} Subscription`,
     });
 
     if (!queued.success || !queued.record) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       addNotification({
-        title: isSw ? 'Hitilafu ya Malipo' : 'Payment Error',
+        title: t('paymentError'),
         body: queued.error || 'Could not initiate mobile money checkout.',
         type: 'warning',
       });
@@ -250,7 +245,7 @@ export default function UpgradeScreen() {
     addLedgerEntry({
       date: new Date().toISOString(),
       category: 'other',
-      description: `CropPalm ${selected} Subscription (${txRef})`,
+      description: `RillField ${selected} Subscription (${txRef})`,
       amountTZS: -amount,
     });
 
@@ -258,9 +253,14 @@ export default function UpgradeScreen() {
     setStkReceipt(txRef);
     updateAgroId({ tier: selected });
     addNotification({
-      title: isSw ? 'Malipo Yamethibitishwa!' : 'Subscription Activated!',
+      title: t('subscriptionActivated'),
       body: isSw
-        ? `Umelipia TZS ${amount.toLocaleString()} kupitia ${provider} (Kumb: ${txRef}). Kiwango cha ${selected} kimewashwa.`
+        ? t('paidViaProvider', {
+            amount: amount.toLocaleString(),
+            provider,
+            ref: txRef,
+            tier: selected,
+          })
         : `Paid TZS ${amount.toLocaleString()} via ${provider} (Ref: ${txRef}). ${selected} plan is now active.`,
       type: 'success',
     });
@@ -287,21 +287,17 @@ export default function UpgradeScreen() {
               else router.replace('/');
             }}
             style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            accessibilityLabel={isSw ? 'Rudi' : 'Go back'}
+            accessibilityLabel={t('goBack')}
           >
             <ChevronLeft size={22} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[s.headerTitle, { color: colors.text }]}>
-            {isSw ? 'Chagua Kiwango' : 'Choose Plan'}
-          </Text>
+          <Text style={[s.headerTitle, { color: colors.text }]}>{t('choosePlan')}</Text>
           <View style={{ width: 42 }} />
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
           <Text style={[s.subtitle, { color: colors.textMute }]}>
-            {isSw
-              ? 'Fungua vipengele zaidi vya CropPalm kwa kiwango kinachokufaa.'
-              : 'Unlock more of CropPalm with the plan that fits your farm.'}
+            {t('unlockMoreOfRillfieldWith')}
           </Text>
 
           {TIERS.map((tier) => {
@@ -349,7 +345,7 @@ export default function UpgradeScreen() {
                           ]}
                         >
                           <Text style={[s.currentBadgeText, { color: tier.color }]}>
-                            {isSw ? 'SASA' : 'CURRENT'}
+                            {t('current')}
                           </Text>
                         </View>
                       )}
@@ -391,12 +387,8 @@ export default function UpgradeScreen() {
             <Lock size={13} color={colors.textMute} />
             <Text style={[s.noteText, { color: colors.textMute }]}>
               {PAYMENT_INTEGRATION_LIVE
-                ? isSw
-                  ? 'Malipo yanashughulikiwa kwa usalama kupitia M-Pesa. Ghairi wakati wowote.'
-                  : 'Payments processed securely via M-Pesa. Cancel anytime.'
-                : isSw
-                  ? 'Malipo kupitia M-Pesa yanakuja hivi karibuni. Hakuna malipo yanayochukuliwa sasa.'
-                  : 'M-Pesa billing is launching soon. No payment is taken right now.'}
+                ? t('paymentsProcessedSecurelyViaM')
+                : t('mPesaBillingIsLaunching')}
             </Text>
           </View>
 
@@ -412,7 +404,7 @@ export default function UpgradeScreen() {
             ]}
             onPress={handleUpgrade}
             activeOpacity={0.85}
-            accessibilityLabel={isSw ? 'Thibitisha kiwango' : 'Confirm plan'}
+            accessibilityLabel={t('confirmPlan')}
           >
             <Text
               style={[
@@ -426,19 +418,16 @@ export default function UpgradeScreen() {
               ]}
             >
               {selected === currentTier
-                ? isSw
-                  ? 'Endelea na kiwango cha sasa'
-                  : 'Continue with current plan'
+                ? t('continueWithCurrentPlan')
                 : requiresUnavailablePayment
-                  ? isSw
-                    ? 'Inakuja Hivi Karibuni'
-                    : 'Coming Soon'
+                  ? t('comingSoon')
                   : isDowngrade
-                    ? isSw
-                      ? `Shuka kwa ${selected}`
-                      : `Downgrade to ${selected}`
+                    ? t('downgradeTo', { selected })
                     : isSw
-                      ? `Lipia ${selected} (TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()})`
+                      ? t('payTier', {
+                          tier: selected,
+                          amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
+                        })
                       : `Upgrade to ${selected} (TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()})`}
             </Text>
           </TouchableOpacity>
@@ -459,17 +448,20 @@ export default function UpgradeScreen() {
               <View style={s.modalHeader}>
                 <Smartphone size={22} color={COLORS.brandPrimary} />
                 <Text style={[s.modalTitle, { color: colors.text }]}>
-                  {isSw ? 'Malipo ya M-Pesa / PawaPay STK' : 'M-Pesa / PawaPay STK Checkout'}
+                  {t('mPesaPawapayStkCheckout')}
                 </Text>
               </View>
               <Text style={[s.modalSub, { color: colors.textMute }]}>
                 {isDemoMode
                   ? isSw
-                    ? `Weka nambari yako ya simu ili kupokea ujumbe wa STK Push wa TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} kwa kiwango cha ${selected}.`
-                    : `Enter your mobile number to receive an STK Push prompt for TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()} (${selected} plan).`
-                  : isSw
-                    ? `Kiwango cha ${selected} kitaanzishwa baada ya malipo ya simu kuwashwa kwenye toleo la uzalishaji.`
-                    : `The ${selected} plan activates once mobile billing is enabled in the production release.`}
+                    ? t('enterPhoneForStk', {
+                        amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
+                        tier: selected,
+                      })
+                    : `Enter your mobile number to receive an STK Push prompt for TZS ${TIER_AMOUNT_TZS[
+                        selected
+                      ].toLocaleString()} (${selected} plan).`
+                  : t('thePlanActivatesOnceMobile', { selected })}
               </Text>
 
               <TextInput
@@ -492,9 +484,7 @@ export default function UpgradeScreen() {
                 <View style={s.receiptBox}>
                   <ShieldCheck size={20} color={COLORS.teal[500]} />
                   <View style={{ flex: 1 }}>
-                    <Text style={s.receiptTitle}>
-                      {isSw ? 'Malipo Yamethibitishwa!' : 'Payment Confirmed!'}
-                    </Text>
+                    <Text style={s.receiptTitle}>{t('paymentConfirmed')}</Text>
                     <Text style={[s.receiptRef, { color: colors.textMute }]}>
                       Ref: {stkReceipt}
                     </Text>
@@ -508,7 +498,7 @@ export default function UpgradeScreen() {
                   onPress={() => setShowStkModal(false)}
                 >
                   <Text style={[s.modalCancelText, { color: colors.textMute }]}>
-                    {stkReceipt ? (isSw ? 'Funga' : 'Done') : isSw ? 'Ghairi' : 'Cancel'}
+                    {stkReceipt ? t('done') : t('cancel')}
                   </Text>
                 </TouchableOpacity>
                 {!stkReceipt && (
@@ -522,9 +512,7 @@ export default function UpgradeScreen() {
                     ]}
                     onPress={handleConfirmStkPayment}
                   >
-                    <Text style={s.modalConfirmText}>
-                      {isSw ? 'Tuma STK Push' : 'Send STK Push'}
-                    </Text>
+                    <Text style={s.modalConfirmText}>{t('sendStkPush')}</Text>
                   </TouchableOpacity>
                 )}
               </View>

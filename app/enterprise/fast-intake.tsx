@@ -1,8 +1,8 @@
 /**
- * CropPalm — Enterprise 8-Second Fast-Intake Screen
+ * RillField — Enterprise 8-Second Fast-Intake Screen
  *
  * Implements high-speed physical wet mill collection:
- *   - 1-tap Camera QR badge scanning for PlotBadge cards
+ *   - 1-tap Camera QR badge scanning for RillBadge cards
  *   - Instant 1-tap Container Tare Presets: Gunny Bag (1.5kg), Crate (2.0kg), Bucket (0.5kg)
  *   - Ultra-high contrast tabular gross weight entry with instant net weight math
  *   - Offline-first durable local commit with HMAC-SHA256 tamper-evident receipt
@@ -38,6 +38,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   CoffeeGrade,
@@ -81,6 +82,7 @@ export const TARE_PRESETS: TarePreset[] = [
 ];
 
 export default function FastIntakeScreen() {
+  const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -188,7 +190,7 @@ export default function FastIntakeScreen() {
   // Submit Fast Delivery Ticket
   const handleSubmitDelivery = async () => {
     if (!selectedMember) {
-      Alert.alert('Chagua Mkulima', 'Tafadhali chagua au changanua PlotBadge ya mkulima.');
+      Alert.alert('Chagua Mkulima', 'Tafadhali chagua au changanua RillBadge ya mkulima.');
       return;
     }
     if (numGross <= 0 || netWeight <= 0) {
@@ -252,7 +254,7 @@ export default function FastIntakeScreen() {
         delivery,
         selectedMember.phone,
         activeOrg.name,
-        language === 'sw' ? 'sw' : 'en'
+        language
       );
       if (res.ok) {
         setSmsStatus('SMS Imefika Kikamilifu');
@@ -269,7 +271,9 @@ export default function FastIntakeScreen() {
       void requestApproval({
         kind: 'member_exception',
         title: `Weight anomaly · ${delivery.farmerName}`,
-        summary: `${delivery.netWeightKg.toFixed(1)} kg net (${delivery.grade}) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
+        summary: `${delivery.netWeightKg.toFixed(1)} kg net (${
+          delivery.grade
+        }) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
         subjectType: 'enterprise_delivery',
         subjectId: delivery.id,
         requiredRole: 'clerk',
@@ -286,7 +290,13 @@ export default function FastIntakeScreen() {
       SCALE_TERMINALS.find((s) => s.id === lastStationId)?.label || lastStationId;
     try {
       await Share.share({
-        message: `CropPalm — RISITI YA UPIMAJI KAHAVA\nTiketi: #${lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)}\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${lastSavedDelivery.memberNumber})\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(lastSavedDelivery.totalAdvanceKes).toLocaleString()}\nUshirika: ${activeOrg.name}`,
+        message: `RillField — RISITI YA UPIMAJI KAHAVA\nTiketi: #${
+          lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)
+        }\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${
+          lastSavedDelivery.memberNumber
+        })\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(
+          lastSavedDelivery.totalAdvanceKes
+        ).toLocaleString()}\nUshirika: ${activeOrg.name}`,
       });
     } catch {
       // Ignored
@@ -407,9 +417,7 @@ export default function FastIntakeScreen() {
             <View style={styles.stationHeaderRow}>
               <View style={styles.stationTitleWrap}>
                 <Text style={[styles.stationSectionLabel, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'MIZANI INAYOTUMIKA (SCALE TERMINAL)'
-                    : 'ACTIVE SCALE TERMINAL'}
+                  {t('activeScaleTerminal')}
                 </Text>
                 <Text style={[styles.activeStationTitle, { color: colors.text }]}>
                   {activeStation.label}
@@ -417,7 +425,7 @@ export default function FastIntakeScreen() {
               </View>
               <View style={[styles.pendingTicketPill, { backgroundColor: colors.primaryLight }]}>
                 <Text style={[styles.pendingTicketLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'TIKETI INAYOFUATA' : 'NEXT TICKET'}
+                  {t('nextTicket')}
                 </Text>
                 <Text style={[styles.pendingTicketCode, { color: colors.primary }]}>
                   {pendingTicketNumber}
@@ -481,15 +489,15 @@ export default function FastIntakeScreen() {
             </View>
           </GlassCard>
 
-          {/* Section 1: Farmer PlotBadge Quick Lock */}
+          {/* Section 1: Farmer RillBadge Quick Lock */}
           <GlassCard style={styles.farmerCard}>
             <View style={styles.farmerCardTop}>
               <View style={styles.farmerInfo}>
                 <Text style={[styles.sectionLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'MKULIMA ALIYETHIBITISHWA' : 'VERIFIED GROWER (AGRO-ID)'}
+                  {t('verifiedGrowerAgroId')}
                 </Text>
                 <Text style={[styles.farmerName, { color: colors.text }]} numberOfLines={1}>
-                  {selectedMember ? selectedMember.name : 'Changanua PlotBadge'}
+                  {selectedMember ? selectedMember.name : 'Changanua RillBadge'}
                 </Text>
                 <View style={styles.farmerMetaRow}>
                   <Text style={[styles.farmerMeta, { color: colors.textMute }]}>
@@ -542,7 +550,7 @@ export default function FastIntakeScreen() {
           {/* Section 2: 1-Tap Container Tare Presets */}
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Chagua Chombo (Container Tare)' : 'Select Container Tare'}
+              {t('selectContainerTare')}
             </Text>
             <Text style={[styles.tareWeightDisplay, { color: COLORS.amber[500] }]}>
               - {numTare.toFixed(1)} kg Tare
@@ -623,7 +631,7 @@ export default function FastIntakeScreen() {
           <GlassCard style={styles.weightBoardCard}>
             <View style={styles.weightBoardHeaderRow}>
               <Text style={[styles.scaleInputLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'UZITO GHAFI (SCALE READING)' : 'GROSS WEIGHT ON SCALE'}
+                {t('grossWeightOnScale')}
               </Text>
               <View style={[styles.activeScalePill, { backgroundColor: colors.primaryLight }]}>
                 <Text style={[styles.activeScalePillText, { color: colors.primary }]}>
@@ -715,11 +723,7 @@ export default function FastIntakeScreen() {
             testID="submit-delivery-btn"
           >
             <CheckCircle2 size={24} color={COLORS.cardLight} />
-            <Text style={styles.submitBtnText}>
-              {language === 'sw'
-                ? 'Kamilisha Upimaji & Tuma Risiti'
-                : 'Commit Ticket & Dispatch SMS'}
-            </Text>
+            <Text style={styles.submitBtnText}>{t('commitTicketDispatchSms')}</Text>
           </TouchableOpacity>
         </ScrollView>
 
@@ -738,7 +742,7 @@ export default function FastIntakeScreen() {
               ]}
             >
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Tafuta Mkulima (PlotBadge)
+                Tafuta Mkulima (RillBadge)
               </Text>
               <TextInput
                 style={[

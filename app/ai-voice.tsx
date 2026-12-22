@@ -51,6 +51,7 @@ import {
 import * as FileSystem from 'expo-file-system/legacy';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/ai';
 import { demoChat } from '../lib/ai-demo';
 import { askAgriExpert, formatAgriReply } from '../lib/agri-ai';
@@ -244,15 +245,8 @@ function MessageBubble({
 }
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
-function EmptyState({
-  colors,
-  isDark,
-  language,
-}: {
-  colors: any;
-  isDark: boolean;
-  language: string;
-}) {
+function EmptyState({ colors, isDark }: { colors: any; isDark: boolean }) {
+  const { t } = useT('screens');
   const pulse = useSharedValue(1);
   useEffect(() => {
     pulse.value = withRepeat(
@@ -292,22 +286,16 @@ function EmptyState({
         </Animated.View>
       </View>
 
-      <Text style={[S.emptyTitle, { color: colors.text }]}>
-        {language === 'sw' ? 'Sema na AI Yako' : 'Talk to Your AI'}
-      </Text>
-      <Text style={[S.emptyBody, { color: colors.textMute }]}>
-        {language === 'sw'
-          ? 'Bonyeza kitufe cha maikrofoni hapa chini au chagua swali la haraka.'
-          : 'Tap the mic orb below, or pick a quick phrase to get started.'}
-      </Text>
+      <Text style={[S.emptyTitle, { color: colors.text }]}>{t('talkToYourAi')}</Text>
+      <Text style={[S.emptyBody, { color: colors.textMute }]}>{t('tapTheMicOrbBelow')}</Text>
 
       {/* Feature chips */}
       <View style={S.emptyChips}>
         {[
-          { icon: '🌾', label: language === 'sw' ? 'Mazao' : 'Crops' },
-          { icon: '☁️', label: language === 'sw' ? 'Hewa' : 'Weather' },
-          { icon: '📊', label: language === 'sw' ? 'Bei' : 'Prices' },
-          { icon: '💡', label: language === 'sw' ? 'Ushauri' : 'Advice' },
+          { icon: '🌾', label: t('crops') },
+          { icon: '☁️', label: t('weather') },
+          { icon: '📊', label: t('prices') },
+          { icon: '💡', label: t('advice') },
         ].map((chip, i) => (
           <View
             key={i}
@@ -332,6 +320,7 @@ function EmptyState({
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 export default function AiVoiceScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -351,14 +340,8 @@ export default function AiVoiceScreen() {
     await voiceModelOrchestrator.downloadOnDemandPack('SW_SPEECH_WHISPER_TINY_INT8');
     setWhisperPackReady(true);
     addNotification({
-      title:
-        language === 'sw'
-          ? 'Whisper-Tiny INT8 (Kiswahili) Tayari'
-          : 'Whisper-Tiny INT8 (Swahili) Active',
-      body:
-        language === 'sw'
-          ? 'Kifurushi cha sauti cha Kiswahili (24.5 MB INT8) kimewashwa kwa matumizi ya nje ya mtandao.'
-          : 'On-device Swahili ASR pack (24.5 MB INT8) is now active for offline speech recognition.',
+      title: t('whisperTinyInt8SwahiliActive'),
+      body: t('onDeviceSwahiliAsrPack'),
       type: 'success',
     });
   };
@@ -404,24 +387,12 @@ export default function AiVoiceScreen() {
       } else {
         answer = await demoChat(question);
       }
-      appendExchange(
-        question,
-        aiConfigured()
-          ? answer
-          : `${answer}\n\n${language === 'sw' ? '(Hali ya Onyesho)' : '(Demo Mode)'}`
-      );
+      appendExchange(question, aiConfigured() ? answer : `${answer}\n\n${t('demoMode')}`);
     } catch (err) {
       const e = err as AIError;
       addNotification({
         title: 'Sauti AI',
-        body:
-          e?.kind === 'network'
-            ? language === 'sw'
-              ? 'Hakuna mtandao. Jaribu tena.'
-              : 'No connection. Try again.'
-            : language === 'sw'
-              ? 'Samahani, imeshindikana kujibu. Jaribu tena.'
-              : 'Sorry, could not get a response. Try again.',
+        body: e?.kind === 'network' ? t('noConnectionTryAgain') : t('sorryCouldNotGetA'),
         type: 'warning',
       });
     } finally {
@@ -444,10 +415,7 @@ export default function AiVoiceScreen() {
       if (!perm.granted) {
         addNotification({
           title: 'Sauti AI',
-          body:
-            language === 'sw'
-              ? 'Tafadhali ruhusu kipaza sauti kwenye mipangilio.'
-              : 'Please allow microphone access in settings.',
+          body: t('pleaseAllowMicrophoneAccessIn'),
           type: 'warning',
         });
         return;
@@ -459,8 +427,7 @@ export default function AiVoiceScreen() {
     } catch {
       addNotification({
         title: 'Sauti AI',
-        body:
-          language === 'sw' ? 'Kipaza sauti hakikuanzishwa.' : 'Could not start the microphone.',
+        body: t('couldNotStartTheMicrophone'),
         type: 'warning',
       });
       setVoiceState('IDLE');
@@ -484,10 +451,7 @@ export default function AiVoiceScreen() {
         // that instead of pretending to transcribe.
         addNotification({
           title: 'Sauti AI',
-          body:
-            language === 'sw'
-              ? 'Kuandika sauti kunahitaji muunganisho wa AI. Tumia maswali ya haraka kwa sasa.'
-              : 'Voice transcription needs the live AI backend. Use a quick phrase for now.',
+          body: t('voiceTranscriptionNeedsTheLive'),
           type: 'info',
         });
         setVoiceState('IDLE');
@@ -509,7 +473,7 @@ export default function AiVoiceScreen() {
       if (!transcript || !transcript.trim()) {
         addNotification({
           title: 'Sauti AI',
-          body: language === 'sw' ? 'Sikukusikia. Jaribu tena.' : "Didn't catch that. Try again.",
+          body: t('didnTCatchThatTry'),
           type: 'warning',
         });
         setVoiceState('IDLE');
@@ -536,12 +500,8 @@ export default function AiVoiceScreen() {
           e?.kind === 'validation'
             ? e.message
             : e?.kind === 'network'
-              ? language === 'sw'
-                ? 'Hakuna mtandao. Jaribu tena.'
-                : 'No connection. Try again.'
-              : language === 'sw'
-                ? 'Samahani, sauti haijachanganuliwa. Jaribu tena.'
-                : 'Sorry, the recording could not be processed. Try again.',
+              ? t('noConnectionTryAgain')
+              : t('sorryTheRecordingCouldNot'),
         type: 'warning',
       });
       setVoiceState('IDLE');
@@ -600,9 +560,7 @@ export default function AiVoiceScreen() {
               <Wand2 size={11} color={PRIMARY} />
               <Text style={[S.badgeText, { color: PRIMARY }]}>SAUTI AI</Text>
             </View>
-            <Text style={[S.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Mshauri wa Sauti' : 'Voice Assistant'}
-            </Text>
+            <Text style={[S.headerTitle, { color: colors.text }]}>{t('voiceAssistant')}</Text>
           </View>
 
           <View
@@ -629,20 +587,12 @@ export default function AiVoiceScreen() {
               style={[S.statusText, { color: recording || processing ? PRIMARY : colors.textMute }]}
             >
               {recording
-                ? language === 'sw'
-                  ? 'INASIKILIZA'
-                  : 'LISTENING'
+                ? t('listening')
                 : processing
-                  ? language === 'sw'
-                    ? 'INACHAKATA'
-                    : 'THINKING'
+                  ? t('thinking')
                   : !aiConfigured()
-                    ? language === 'sw'
-                      ? 'ONYESHO'
-                      : 'DEMO'
-                    : language === 'sw'
-                      ? 'TAYARI'
-                      : 'READY'}
+                    ? t('demo')
+                    : t('ready')}
             </Text>
           </View>
         </Animated.View>
@@ -666,20 +616,16 @@ export default function AiVoiceScreen() {
               },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={
-              language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'
-            }
+            accessibilityLabel={t('offlinePestDiagnosis')}
           >
             <View style={S.offlineBtnLeft}>
               <Bug size={14} color={PRIMARY} />
               <Text style={[S.offlineBtnText, { color: colors.text }]}>
-                {language === 'sw' ? 'Utambuzi wa Wadudu Nje ya Mtandao' : 'Offline Pest Diagnosis'}
+                {t('offlinePestDiagnosis')}
               </Text>
             </View>
             <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
-              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
-                {language === 'sw' ? 'Mti wa Maamuzi' : 'Decision Tree'}
-              </Text>
+              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>{t('decisionTree')}</Text>
               <ChevronRight size={12} color={PRIMARY} />
             </View>
           </TouchableOpacity>
@@ -702,12 +648,8 @@ export default function AiVoiceScreen() {
               <Zap size={14} color={PRIMARY} />
               <Text style={[S.offlineBtnText, { color: colors.text }]}>
                 {whisperPackReady
-                  ? language === 'sw'
-                    ? 'Whisper-Tiny INT8 Kiswahili ASR (Imewashwa • 24.5 MB)'
-                    : 'Whisper-Tiny INT8 Swahili ASR (Active • 24.5 MB)'
-                  : language === 'sw'
-                    ? 'Washa Whisper-Tiny INT8 (Kiswahili Nje ya Mtandao)'
-                    : 'Enable Whisper-Tiny INT8 (Offline Swahili ASR)'}
+                  ? t('whisperTinyInt8SwahiliAsr')
+                  : t('enableWhisperTinyInt8Offline')}
               </Text>
             </View>
             <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
@@ -725,9 +667,7 @@ export default function AiVoiceScreen() {
           contentContainerStyle={S.transcriptContent}
           showsVerticalScrollIndicator={false}
         >
-          {messages.length === 0 && (
-            <EmptyState colors={colors} isDark={isDark} language={language} />
-          )}
+          {messages.length === 0 && <EmptyState colors={colors} isDark={isDark} />}
           {messages.map((m, i) => (
             <MessageBubble key={m.ts + i} m={m} colors={colors} isDark={isDark} />
           ))}
@@ -737,9 +677,7 @@ export default function AiVoiceScreen() {
         <View style={S.phrasesSection}>
           <View style={S.phrasesHeader}>
             <View style={[S.phrasesLine, { backgroundColor: colors.border }]} />
-            <Text style={[S.phrasesLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'MASWALI YA HARAKA' : 'QUICK QUERIES'}
-            </Text>
+            <Text style={[S.phrasesLabel, { color: colors.textMute }]}>{t('quickQueries')}</Text>
             <View style={[S.phrasesLine, { backgroundColor: colors.border }]} />
           </View>
           <ScrollView
@@ -787,12 +725,10 @@ export default function AiVoiceScreen() {
                 }}
                 style={[S.clearBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Futa mazungumzo' : 'Clear conversation'}
+                accessibilityLabel={t('clearConversation')}
               >
                 <RotateCcw size={14} color={colors.textMute} />
-                <Text style={[S.clearText, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Futa' : 'Clear'}
-                </Text>
+                <Text style={[S.clearText, { color: colors.textMute }]}>{t('clear')}</Text>
               </TouchableOpacity>
             </Animated.View>
           )}
@@ -814,17 +750,7 @@ export default function AiVoiceScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: processing }}
                 accessibilityLabel={
-                  recording
-                    ? language === 'sw'
-                      ? 'Simama'
-                      : 'Stop recording'
-                    : processing
-                      ? language === 'sw'
-                        ? 'Inachakata'
-                        : 'Processing'
-                      : language === 'sw'
-                        ? 'Anza kuzungumza'
-                        : 'Start speaking'
+                  recording ? t('stopRecording') : processing ? t('processing') : t('startSpeaking')
                 }
                 style={[S.orbTouchable, processing && { opacity: 0.6 }]}
               >
@@ -871,16 +797,10 @@ export default function AiVoiceScreen() {
           {/* Hint text */}
           <Text style={[S.micHint, { color: colors.textMute }]}>
             {recording
-              ? language === 'sw'
-                ? 'Inasikiliza — gusa kusimama'
-                : 'Listening — tap to stop'
+              ? t('listeningTapToStop')
               : processing
-                ? language === 'sw'
-                  ? 'Inachakata jibu...'
-                  : 'Getting your answer...'
-                : language === 'sw'
-                  ? 'Gusa kuanza kuzungumza'
-                  : 'Tap to start speaking'}
+                ? t('gettingYourAnswer')
+                : t('tapToStartSpeaking')}
           </Text>
         </View>
 

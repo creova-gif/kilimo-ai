@@ -1,5 +1,5 @@
 /**
- * CropPalm — Enterprise Factory Weighing Clerk Intake
+ * RillField — Enterprise Factory Weighing Clerk Intake
  *
  * Implements the Kenya coffee wet mill clerk operational journey:
  *   - Fast member lookup & quick-add at the gate
@@ -46,6 +46,7 @@ import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   CoffeeGrade,
@@ -64,9 +65,9 @@ import {
 } from '../../lib/iot/hardwareTelemetryFleet';
 
 export default function EnterpriseClerkIntakeScreen() {
+  const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
 
   const members = useEnterpriseStore((s) => s.members);
   const _deliveries = useEnterpriseStore((s) => s.deliveries);
@@ -240,7 +241,9 @@ export default function EnterpriseClerkIntakeScreen() {
       void requestApproval({
         kind: 'member_exception',
         title: `Weight anomaly · ${saved.farmerName}`,
-        summary: `${saved.netWeightKg.toFixed(1)} kg net (${saved.grade}) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
+        summary: `${saved.netWeightKg.toFixed(1)} kg net (${
+          saved.grade
+        }) exceeds the 200 kg verification threshold — confirm scale & member before advance payout.`,
         subjectType: 'enterprise_delivery',
         subjectId: saved.id,
         requiredRole: 'clerk',
@@ -254,7 +257,15 @@ export default function EnterpriseClerkIntakeScreen() {
     if (!lastSavedDelivery) return;
     try {
       await Share.share({
-        message: `KILIMO ENTERPRISE — Risiti ya Kahawa Kiwandani\nKiwanda: Gatugi Wet Mill Station\nMwanachama: ${lastSavedDelivery.farmerName} (${lastSavedDelivery.memberNumber})\nDaraja: ${lastSavedDelivery.grade === 'buni' ? 'Mbuni / Buni' : 'Grade 1 Cherry'}\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nKadirio la Malipo: KES ${lastSavedDelivery.totalAdvanceKes.toLocaleString()}\nChecksum: ${lastSavedDelivery.receiptChecksum}`,
+        message: `KILIMO ENTERPRISE — Risiti ya Kahawa Kiwandani\nKiwanda: Gatugi Wet Mill Station\nMwanachama: ${
+          lastSavedDelivery.farmerName
+        } (${lastSavedDelivery.memberNumber})\nDaraja: ${
+          lastSavedDelivery.grade === 'buni' ? 'Mbuni / Buni' : 'Grade 1 Cherry'
+        }\nUzito Halisi: ${
+          lastSavedDelivery.netWeightKg
+        } kg\nKadirio la Malipo: KES ${lastSavedDelivery.totalAdvanceKes.toLocaleString()}\nChecksum: ${
+          lastSavedDelivery.receiptChecksum
+        }`,
       });
     } catch {
       // Ignored
@@ -312,9 +323,7 @@ export default function EnterpriseClerkIntakeScreen() {
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardTitleRow}>
                 <User size={18} color={COLORS.brandPrimary} />
-                <Text style={[styles.cardTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Mwanachama / Mkulima' : 'Co-op Member'}
-                </Text>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>{t('coOpMember')}</Text>
               </View>
 
               <TouchableOpacity
@@ -322,7 +331,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 onPress={() => setShowNewMemberModal(true)}
               >
                 <Plus size={14} color={COLORS.bgDark} />
-                <Text style={styles.quickAddText}>{language === 'sw' ? 'Mpya' : 'New Member'}</Text>
+                <Text style={styles.quickAddText}>{t('newMember')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -341,7 +350,7 @@ export default function EnterpriseClerkIntakeScreen() {
                   <Text style={[styles.memberMeta, { color: colors.textMute }]}>
                     #{selectedMember.memberNumber} • Aina: {selectedMember.primaryVariety}
                     {selectedMember.phone ? ` • ${selectedMember.phone}` : ''}
-                    {selectedMember.isSample ? (language === 'sw' ? ' · MFANO' : ' · SAMPLE') : ''}
+                    {selectedMember.isSample ? t('sample') : ''}
                   </Text>
                 </View>
                 <CheckCircle2 size={18} color={COLORS.brandPrimary} />
@@ -352,11 +361,7 @@ export default function EnterpriseClerkIntakeScreen() {
             <View style={[styles.searchWrap, { borderColor: colors.border }]}>
               <Search size={16} color={colors.textMute} />
               <TextInput
-                placeholder={
-                  language === 'sw'
-                    ? 'Tafuta jina au namba ya mwanachama...'
-                    : 'Search member name or ID...'
-                }
+                placeholder={t('searchMemberNameOrId')}
                 placeholderTextColor={colors.textMute}
                 style={[styles.searchInput, { color: colors.text }]}
                 value={memberQuery}
@@ -404,15 +409,13 @@ export default function EnterpriseClerkIntakeScreen() {
           <GlassCard style={styles.card}>
             <View style={styles.cardTitleRow}>
               <Scale size={18} color={COLORS.brandPrimary} />
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Vipimo vya Uzito (kg)' : 'Scale Weights (kg)'}
-              </Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('scaleWeightsKg')}</Text>
             </View>
 
             <View style={styles.weightsRow}>
               <View style={styles.weightCol}>
                 <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Jumla (Gross kg)' : 'Gross Weight (kg)'}
+                  {t('grossWeightKg')}
                 </Text>
                 <TextInput
                   style={[styles.weightInput, { color: colors.text, borderColor: colors.border }]}
@@ -426,7 +429,7 @@ export default function EnterpriseClerkIntakeScreen() {
 
               <View style={styles.weightCol}>
                 <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Tare (Gunia/Kikapu)' : 'Tare Deduction (kg)'}
+                  {t('tareDeductionKg')}
                 </Text>
                 <TextInput
                   style={[styles.weightInput, { color: colors.text, borderColor: colors.border }]}
@@ -441,9 +444,7 @@ export default function EnterpriseClerkIntakeScreen() {
 
             {/* Calculated Net Weight Display */}
             <View style={styles.netWeightBox}>
-              <Text style={styles.netWeightLabel}>
-                {language === 'sw' ? 'UZITO HALISI (NET WEIGHT)' : 'OFFICIAL NET WEIGHT'}
-              </Text>
+              <Text style={styles.netWeightLabel}>{t('officialNetWeight')}</Text>
               <Text style={styles.netWeightVal}>
                 {netWeight.toFixed(1)} <Text style={{ fontSize: 20 }}>kg</Text>
               </Text>
@@ -455,7 +456,7 @@ export default function EnterpriseClerkIntakeScreen() {
             <View style={styles.cardTitleRow}>
               <Tag size={18} color={COLORS.brandPrimary} />
               <Text style={[styles.cardTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Daraja la Kahawa' : 'Cherry Quality Grade'}
+                {t('cherryQualityGrade')}
               </Text>
             </View>
 
@@ -478,9 +479,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 >
                   Grade 1 (Cherry)
                 </Text>
-                <Text style={styles.gradeBtnSub}>
-                  {language === 'sw' ? 'Imeiva Nyekundu' : 'Red Ripe Cherry'} • KES 110/kg
-                </Text>
+                <Text style={styles.gradeBtnSub}>{t('redRipeCherry')} • KES 110/kg</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -498,9 +497,7 @@ export default function EnterpriseClerkIntakeScreen() {
                 >
                   Mbuni / Buni
                 </Text>
-                <Text style={styles.gradeBtnSub}>
-                  {language === 'sw' ? 'Kavu / Floaters' : 'Dry / Stripped'} • KES 55/kg
-                </Text>
+                <Text style={styles.gradeBtnSub}>{t('dryStripped')} • KES 55/kg</Text>
               </TouchableOpacity>
             </View>
 
@@ -508,7 +505,7 @@ export default function EnterpriseClerkIntakeScreen() {
             <View style={styles.advanceBanner}>
               <View>
                 <Text style={[styles.advanceBannerLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Kadirio la Malipo ya Awali' : 'Estimated Advance Payment'}
+                  {t('estimatedAdvancePayment')}
                 </Text>
                 <Text style={styles.advanceBannerVal}>KES {totalAdvanceKes.toLocaleString()}</Text>
               </View>
@@ -557,7 +554,7 @@ export default function EnterpriseClerkIntakeScreen() {
                   <Text
                     style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.bgDark }}
                   >
-                    {language === 'sw' ? 'Pima Unyevu/NIR' : 'Scan NIR'}
+                    {t('scanNir')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -621,11 +618,7 @@ export default function EnterpriseClerkIntakeScreen() {
             activeOpacity={0.85}
           >
             <FileCheck2 size={20} color={COLORS.bgDark} />
-            <Text style={styles.submitIntakeText}>
-              {language === 'sw'
-                ? 'Thibitisha Upimaji & Toa Risiti'
-                : 'Record Delivery & Print Receipt'}
-            </Text>
+            <Text style={styles.submitIntakeText}>{t('recordDeliveryPrintReceipt')}</Text>
             <ArrowRight size={20} color={COLORS.bgDark} />
           </TouchableOpacity>
 
@@ -775,7 +768,7 @@ export default function EnterpriseClerkIntakeScreen() {
               ]}
             >
               <Text style={[styles.sheetTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Sajili Mwanachama Mpya' : 'Register New Co-op Member'}
+                {t('registerNewCoOpMember')}
               </Text>
 
               <Text style={[styles.inputLabel, { color: colors.textMute, marginTop: 12 }]}>

@@ -70,8 +70,12 @@ same system or keeps its own.
    **Tab screens complete** — `market` (126 literals + 4 hand-migrated
    templates incl. `getFixedT` for the language-toggle alert), `profile`
    (41 + delete-account alert), `ai` (40, `language` prop removed from
-   ChatMessage/ExcelPreviewCard), `fields` (14). Namespaces:
-   `common, home, market, profile, ai, fields`.
+   ChatMessage/ExcelPreviewCard), `fields` (14).
+   **All routes complete** — every `app/` route harvested via codemod +
+   hand-converted interpolations. ~930 total keys across 9 namespaces:
+   `common, home, market, profile, ai, fields, screens` (30 standalone
+   routes), `enterprise` (6 ERP files), `soko` (4 marketplace files).
+   Cataloged strings rebranded to Rillstone names alongside.
 4. `verification`: Jest snapshot per screen in both locales.
    **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
    `sw` fallback, and sw/en catalog key-parity (catches missing translations).

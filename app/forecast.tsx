@@ -37,10 +37,12 @@ import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated'
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useRouter } from 'expo-router';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function ForecastScreen() {
+  const { t } = useT('screens');
   const { colors: _colors, isDark: _isDark } = useTheme();
   const router = useRouter();
   const language = useKilimoStore((s) => s.language);
@@ -140,28 +142,19 @@ export default function ForecastScreen() {
   const errorCopy = React.useMemo(() => {
     if (errorKind === 'unknown_location') {
       return {
-        title: language === 'sw' ? 'ENEO HALITAMBULIWI' : 'UNKNOWN LOCATION',
-        body:
-          language === 'sw'
-            ? `Mfumo haukutambui "${location}". Sahihisha eneo lako kwenye Wasifu.`
-            : `We couldn't recognize "${location}". Please correct your location in Profile.`,
+        title: t('unknownLocation'),
+        body: t('weCouldnTRecognizePlease', { location }),
       };
     }
     if (errorKind === 'network') {
       return {
-        title: language === 'sw' ? 'HITILAFU YA MTANDAO' : 'NETWORK ERROR',
-        body:
-          language === 'sw'
-            ? 'Hakikisha mtandao unafanya kazi kisha jaribu tena.'
-            : 'Please check your internet connection and try again.',
+        title: t('networkError'),
+        body: t('pleaseCheckYourInternetConnection'),
       };
     }
     return {
-      title: language === 'sw' ? 'HITILAFU' : 'ERROR',
-      body:
-        language === 'sw'
-          ? 'Imeshindwa kupata data ya hali ya hewa.'
-          : 'Failed to retrieve weather data.',
+      title: t('error'),
+      body: t('failedToRetrieveWeatherData'),
     };
   }, [errorKind, location, language]);
 
@@ -197,7 +190,7 @@ export default function ForecastScreen() {
             </BlurView>
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>{language === 'sw' ? 'Hali ya Hewa' : 'Weather'}</Text>
+          <Text style={styles.headerTitle}>{t('weather')}</Text>
 
           <View style={styles.locationBadge}>
             <BlurView intensity={25} tint="dark" style={styles.badgeBlur}>
@@ -237,12 +230,8 @@ export default function ForecastScreen() {
                         ? current.conditionLabel.charAt(0).toUpperCase() +
                           current.conditionLabel.slice(1)
                         : loading
-                          ? language === 'sw'
-                            ? 'Inapakia…'
-                            : 'Loading…'
-                          : language === 'sw'
-                            ? 'Data haipatikani'
-                            : 'Data unavailable'}
+                          ? t('loading')
+                          : t('dataUnavailable')}
                     </Text>
                   </View>
                 </View>
@@ -258,7 +247,7 @@ export default function ForecastScreen() {
                   <View style={styles.sliderLabels}>
                     <Text style={styles.sliderLabelText}>{forecastDays[0].low}°C</Text>
                     <Text style={[styles.sliderLabelText, { opacity: 0.5 }]}>
-                      {language === 'sw' ? 'Siku inayofuata' : 'Next forecast day'}
+                      {t('nextForecastDay')}
                     </Text>
                     <Text style={styles.sliderLabelText}>{forecastDays[0].high}°C</Text>
                   </View>
@@ -282,14 +271,8 @@ export default function ForecastScreen() {
               <View style={styles.cardDivider} />
 
               {/* Hourly Forecast Capsules */}
-              <Text style={styles.hourlyTitle}>
-                {language === 'sw' ? 'Utabiri wa Saa' : 'Hourly Forecast'}
-              </Text>
-              <Text style={styles.unavailableText}>
-                {language === 'sw'
-                  ? 'Utabiri wa saa haupatikani kutoka chanzo cha sasa.'
-                  : 'Hourly data is unavailable from the current weather source.'}
-              </Text>
+              <Text style={styles.hourlyTitle}>{t('hourlyForecast')}</Text>
+              <Text style={styles.unavailableText}>{t('hourlyDataIsUnavailableFrom')}</Text>
             </BlurView>
           </Animated.View>
 
@@ -303,13 +286,11 @@ export default function ForecastScreen() {
               <BlurView intensity={30} tint="dark" style={styles.bentoCard}>
                 <View style={styles.bentoHeader}>
                   <Zap size={14} color={COLORS.amber[500]} />
-                  <Text style={styles.bentoTitle}>
-                    {language === 'sw' ? 'Kielezo cha UV' : 'UV Index'}
-                  </Text>
+                  <Text style={styles.bentoTitle}>{t('uvIndex')}</Text>
                 </View>
                 <Text style={styles.bentoValue}>—</Text>
                 <Text style={[styles.bentoSubText, { color: COLORS.amber[500] }]}>
-                  {language === 'sw' ? 'Haipatikani' : 'Unavailable'}
+                  {t('unavailable')}
                 </Text>
               </BlurView>
             </Animated.View>
@@ -322,21 +303,13 @@ export default function ForecastScreen() {
               <BlurView intensity={30} tint="dark" style={styles.bentoCard}>
                 <View style={styles.bentoHeader}>
                   <Droplets size={14} color={COLORS.info} />
-                  <Text style={styles.bentoTitle}>
-                    {language === 'sw' ? 'Unyevunyevu' : 'Humidity'}
-                  </Text>
+                  <Text style={styles.bentoTitle}>{t('humidity')}</Text>
                 </View>
                 <Text style={styles.bentoValue}>
                   {current?.humidity == null ? '—' : `${current.humidity}%`}
                 </Text>
                 <Text style={[styles.bentoSubText, { color: COLORS.info }]}>
-                  {current
-                    ? language === 'sw'
-                      ? 'Soma la sasa'
-                      : 'Current reading'
-                    : language === 'sw'
-                      ? 'Haipatikani'
-                      : 'Unavailable'}
+                  {current ? t('currentReading') : t('unavailable')}
                 </Text>
               </BlurView>
             </Animated.View>
@@ -347,16 +320,11 @@ export default function ForecastScreen() {
             <BlurView intensity={35} tint="dark" style={styles.alertCard}>
               <View style={styles.alertHeader}>
                 <Sparkles size={16} color={COLORS.lime[400]} />
-                <Text style={styles.alertTitle}>
-                  {language === 'sw' ? 'DOKEZO LA HALI YA HEWA' : 'WEATHER-BASED FIELD NOTE'}
-                </Text>
+                <Text style={styles.alertTitle}>{t('weatherBasedFieldNote')}</Text>
               </View>
               <View style={styles.alertBody}>
                 <Text style={styles.alertText}>
-                  {forecastDays[0]?.desc ??
-                    (language === 'sw'
-                      ? 'Dokezo la shambani litapatikana baada ya utabiri wa moja kwa moja kupakiwa.'
-                      : 'A field note will appear once live forecast data is available.')}
+                  {forecastDays[0]?.desc ?? t('aFieldNoteWillAppear')}
                 </Text>
               </View>
             </BlurView>
@@ -380,20 +348,14 @@ export default function ForecastScreen() {
             <Animated.View entering={FadeIn}>
               <BlurView intensity={20} tint="dark" style={styles.demoBanner}>
                 <Sparkles size={14} color={COLORS.lime[400]} />
-                <Text style={styles.demoText}>
-                  {language === 'sw'
-                    ? 'Data ya hali ya hewa ya moja kwa moja haipatikani sasa.'
-                    : 'Live weather data is currently unavailable.'}
-                </Text>
+                <Text style={styles.demoText}>{t('liveWeatherDataIsCurrently')}</Text>
               </BlurView>
             </Animated.View>
           )}
 
           {/* Weekly Forecast List */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
-              {language === 'sw' ? 'Wiki Nzima' : '7-Day Forecast'}
-            </Text>
+            <Text style={styles.sectionTitle}>{t('7DayForecast')}</Text>
             <View style={styles.sectionLine} />
           </View>
 
@@ -404,11 +366,7 @@ export default function ForecastScreen() {
           )}
 
           {forecastDays.length === 0 ? (
-            <Text style={styles.unavailableText}>
-              {language === 'sw'
-                ? 'Utabiri wa siku 7 utaonekana hapa baada ya data ya moja kwa moja kupatikana.'
-                : 'The 7-day forecast will appear here once live weather data is available.'}
-            </Text>
+            <Text style={styles.unavailableText}>{t('the7DayForecastWill')}</Text>
           ) : (
             <View style={styles.forecastList}>
               {forecastDays.map((item, index) => (

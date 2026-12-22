@@ -1,5 +1,5 @@
 /**
- * CropPalm — Enterprise SaaS Command Center (Web & Tablet Portal)
+ * RillField — Enterprise SaaS Command Center (Web & Tablet Portal)
  *
  * Multidisciplinary B2B Agricultural ERP SaaS for Exporters, Cooperatives,
  * Wet Mill Stations, SACCOs, and Agronomic Field Directors.
@@ -9,7 +9,7 @@
  *   2. Real-Time Factory Floor Telemetry & Tare-Deducted Cherry Intake
  *   3. EUDR Satellite Deforestation Verification & Sourced Lots Portal
  *   4. Treasury Advance Liability & 1-Click M-Pesa B2C Batch Payouts
- *   5. Smallholder PlotBadge Credit Passport Underwriting Engine
+ *   5. Smallholder RillBadge Credit Passport Underwriting Engine
  *   6. Export Due Diligence Statements (EUDR JSON/XML) & Weighing CSV Audits
  */
 
@@ -65,6 +65,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   StaffRole,
@@ -132,7 +133,7 @@ const TAB_DEFS: {
   },
   {
     id: 'growers',
-    label: 'Growers & Credit PlotBadge',
+    label: 'Growers & Credit RillBadge',
     mobileLabel: 'Growers',
     icon: Users,
     roles: ['clerk', 'treasurer', 'admin'],
@@ -147,11 +148,11 @@ const TAB_DEFS: {
 ];
 
 export default function EnterpriseSaaSWebScreen() {
+  const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 860;
-  const language = useKilimoStore((s) => s.language);
   const pendingApprovals = useApprovalsStore(
     (s) => s.approvals.filter((a) => a.status === 'pending').length
   );
@@ -377,7 +378,9 @@ export default function EnterpriseSaaSWebScreen() {
       void requestApproval({
         kind: 'payout_batch',
         title: `Payout batch ${batch.batchCode}`,
-        summary: `KES ${batch.totalKes.toLocaleString()} to ${batch.recipientCount} growers — pending treasurer approval and provider dispatch.`,
+        summary: `KES ${batch.totalKes.toLocaleString()} to ${
+          batch.recipientCount
+        } growers — pending treasurer approval and provider dispatch.`,
         subjectType: 'payout_batch',
         subjectId: batch.id,
         requiredRole: 'treasurer',
@@ -388,7 +391,9 @@ export default function EnterpriseSaaSWebScreen() {
         },
       }).catch(() => {});
       setPayoutDisbursedNotice(
-        `Batch ${batch.batchCode} ya KES ${batch.totalKes.toLocaleString()} imewekwa kwenye folio la idhini (hawajatumwa — kusubiri idhini ya treasurer na muunganisho wa malipo).`
+        `Batch ${
+          batch.batchCode
+        } ya KES ${batch.totalKes.toLocaleString()} imewekwa kwenye folio la idhini (hawajatumwa — kusubiri idhini ya treasurer na muunganisho wa malipo).`
       );
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -571,7 +576,7 @@ export default function EnterpriseSaaSWebScreen() {
               accessibilityRole="button"
             >
               <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-                {language === 'sw' ? 'Na msimbo wa mwaliko?' : 'Have an invite code?'}
+                {t('haveAnInviteCode')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -795,9 +800,12 @@ export default function EnterpriseSaaSWebScreen() {
                   color: COLORS.amber[500],
                 }}
               >
-                {language === 'sw'
-                  ? `Nje ya mtandao — data inaweza kuwa ya zamani.${queuedSyncCount > 0 ? ` ${queuedSyncCount} rekodi zinazosubiri kusawazishwa.` : ''}`
-                  : `Offline — displayed data may be stale.${queuedSyncCount > 0 ? ` ${queuedSyncCount} records queued to sync.` : ''}`}
+                {t('offlineStaleData', {
+                  suffix:
+                    queuedSyncCount > 0
+                      ? ` ${t('recordsQueuedSuffix', { count: queuedSyncCount })}`
+                      : '',
+                })}
               </Text>
             </View>
           )}
@@ -845,7 +853,9 @@ export default function EnterpriseSaaSWebScreen() {
                     <ClipboardCheck size={16} color={colors.warning ?? COLORS.warningText} />
                     <Text style={[styles.needsYouText, { color: colors.text }]}>
                       {pendingApprovals > 0
-                        ? `${pendingApprovals} approval${pendingApprovals === 1 ? '' : 's'} need${pendingApprovals === 1 ? 's' : ''} your decision`
+                        ? `${pendingApprovals} approval${pendingApprovals === 1 ? '' : 's'} need${
+                            pendingApprovals === 1 ? 's' : ''
+                          } your decision`
                         : 'All caught up on approvals'}
                       {queuedSyncCount > 0 ? ` · ${queuedSyncCount} queued to sync` : ''}
                     </Text>
@@ -1192,9 +1202,7 @@ export default function EnterpriseSaaSWebScreen() {
                         { color: colors.textMute, textAlign: 'center' },
                       ]}
                     >
-                      {language === 'sw'
-                        ? `Inaonyesha 50 kati ya ${filteredDeliveries.length} — tumia utafutaji kupata zaidi.`
-                        : `Showing 50 of ${filteredDeliveries.length} — use search to narrow results.`}
+                      {t('showing50OfUseSearch', { length: filteredDeliveries.length })}
                     </Text>
                   ) : null}
                 </View>
@@ -1223,9 +1231,7 @@ export default function EnterpriseSaaSWebScreen() {
                   {orgLots.length === 0 ? (
                     <GlassCard style={styles.lotCard}>
                       <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? 'Hakuna mizigo ya kahawa iliyosajiliwa kwa shirika hili bado.'
-                          : 'No sourced lots registered for this organization yet.'}
+                        {t('noSourcedLotsRegisteredFor')}
                       </Text>
                     </GlassCard>
                   ) : null}
@@ -1322,9 +1328,7 @@ export default function EnterpriseSaaSWebScreen() {
                   ))}
                   {orgLots.length > LIST_RENDER_CAP ? (
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `+${orgLots.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
-                        : `+${orgLots.length - LIST_RENDER_CAP} more not shown`}
+                      {t('moreNotShown', { count: orgLots.length - LIST_RENDER_CAP })}
                     </Text>
                   ) : null}
                 </View>
@@ -1480,9 +1484,7 @@ export default function EnterpriseSaaSWebScreen() {
                   ))}
                   {payoutBatches.length > LIST_RENDER_CAP ? (
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `+${payoutBatches.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
-                        : `+${payoutBatches.length - LIST_RENDER_CAP} more not shown`}
+                      {t('moreNotShown', { count: payoutBatches.length - LIST_RENDER_CAP })}
                     </Text>
                   ) : null}
                 </View>
@@ -1498,7 +1500,7 @@ export default function EnterpriseSaaSWebScreen() {
                       Registered Cooperative Growers
                     </Text>
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      PlotBadge verified smallholder farmer registry and credit profiles
+                      RillBadge verified smallholder farmer registry and credit profiles
                     </Text>
                   </View>
                 </View>
@@ -1507,9 +1509,7 @@ export default function EnterpriseSaaSWebScreen() {
                   {orgMembers.length === 0 ? (
                     <GlassCard style={styles.growerCard}>
                       <Text style={[styles.growerMeta, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? 'Hakuna wakulima waliojisajili kwa shirika hili bado.'
-                          : 'No growers registered for this organization yet.'}
+                        {t('noGrowersRegisteredForThis')}
                       </Text>
                     </GlassCard>
                   ) : null}
@@ -1551,13 +1551,7 @@ export default function EnterpriseSaaSWebScreen() {
                                 color: m.eudrConsentAt ? COLORS.brandPrimary : COLORS.amber[500],
                               }}
                             >
-                              {m.eudrConsentAt
-                                ? language === 'sw'
-                                  ? 'IDHINI EUDR'
-                                  : 'EUDR CONSENT'
-                                : language === 'sw'
-                                  ? 'IDHINI INASUBILIWA'
-                                  : 'CONSENT PENDING'}
+                              {m.eudrConsentAt ? t('eudrConsent') : t('consentPending')}
                             </Text>
                           </View>
                           {!m.eudrConsentAt && (
@@ -1583,7 +1577,7 @@ export default function EnterpriseSaaSWebScreen() {
                                   color: COLORS.amber[500],
                                 }}
                               >
-                                {language === 'sw' ? 'Rekodi Idhini' : 'Record Consent'}
+                                {t('recordConsent')}
                               </Text>
                             </TouchableOpacity>
                           )}
@@ -1608,9 +1602,7 @@ export default function EnterpriseSaaSWebScreen() {
                   ))}
                   {orgMembers.length > LIST_RENDER_CAP ? (
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `+${orgMembers.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
-                        : `+${orgMembers.length - LIST_RENDER_CAP} more not shown`}
+                      {t('moreNotShown', { count: orgMembers.length - LIST_RENDER_CAP })}
                     </Text>
                   ) : null}
                 </View>
@@ -1872,9 +1864,7 @@ export default function EnterpriseSaaSWebScreen() {
                   })}
                   {soilTelemetry.length > LIST_RENDER_CAP ? (
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `+${soilTelemetry.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
-                        : `+${soilTelemetry.length - LIST_RENDER_CAP} more not shown`}
+                      {t('moreNotShown', { count: soilTelemetry.length - LIST_RENDER_CAP })}
                     </Text>
                   ) : null}
                 </View>
@@ -1971,9 +1961,7 @@ export default function EnterpriseSaaSWebScreen() {
                   ))}
                   {diseaseIncidents.length > LIST_RENDER_CAP ? (
                     <Text style={[styles.sectionSubtitle, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `+${diseaseIncidents.length - LIST_RENDER_CAP} zaidi hazijaonyeshwa`
-                        : `+${diseaseIncidents.length - LIST_RENDER_CAP} more not shown`}
+                      {t('moreNotShown', { count: diseaseIncidents.length - LIST_RENDER_CAP })}
                     </Text>
                   ) : null}
                 </View>
@@ -2290,7 +2278,7 @@ export default function EnterpriseSaaSWebScreen() {
               <View style={styles.modalHeader}>
                 <Award size={28} color={colors.primary} />
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  PlotBadge Credit Passport Underwriting
+                  RillBadge Credit Passport Underwriting
                 </Text>
                 <Text style={[styles.modalSubTitle, { color: colors.textMute }]}>
                   {selectedGrowerForCredit?.name} (#{selectedGrowerForCredit?.memberNumber})
@@ -2309,19 +2297,21 @@ export default function EnterpriseSaaSWebScreen() {
                   </Text>
                   <View style={[styles.creditBandPill, { backgroundColor: colors.primaryLight }]}>
                     <Text style={[styles.creditBandText, { color: colors.primary }]}>
-                      {language === 'sw' ? 'Mizigo Iliyorekodiwa' : 'Recorded Deliveries'}
+                      {t('recordedDeliveries')}
                     </Text>
                   </View>
                 </View>
                 <Text style={[styles.creditSummaryText, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? `Miti ${selectedGrowerForCredit?.treeCount ?? 0} · ${selectedGrowerForCredit?.primaryVariety ?? '—'} · ${selectedGrowerForCredit?.phone ?? '—'}`
-                    : `${selectedGrowerForCredit?.treeCount ?? 0} trees · ${selectedGrowerForCredit?.primaryVariety ?? '—'} · ${selectedGrowerForCredit?.phone ?? '—'}`}
+                  {t('growerMeta', {
+                    trees: selectedGrowerForCredit?.treeCount ?? 0,
+                    variety: selectedGrowerForCredit?.primaryVariety ?? '—',
+                    phone: selectedGrowerForCredit?.phone ?? '—',
+                  })}
                 </Text>
 
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
                   <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Jumla ya Kilosafi:' : 'Total net weight:'}
+                    {t('totalNetWeight')}
                   </Text>
                   <Text style={[styles.creditFactorVal, { color: colors.text }]}>
                     {`${selectedGrowerDeliveries
@@ -2331,12 +2321,10 @@ export default function EnterpriseSaaSWebScreen() {
                 </View>
                 <View style={[styles.creditFactorRow, { borderTopColor: colors.border }]}>
                   <Text style={[styles.creditFactorLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Alama ya Mkopo:' : 'Credit score:'}
+                    {t('creditScore')}
                   </Text>
                   <Text style={[styles.creditFactorVal, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Haijapimwa — tathmini bado'
-                      : 'Not computed — underwriting pending'}
+                    {t('notComputedUnderwritingPending')}
                   </Text>
                 </View>
               </View>
@@ -2584,7 +2572,11 @@ export default function EnterpriseSaaSWebScreen() {
                 <TouchableOpacity
                   style={[styles.tenderShareBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
-                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${currentTender.tenderId}\nJumla ya Mifuko: ${currentTender.total50kgBags} (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na CropPalm Enterprise.`;
+                    const msg = `ZABUNI YA PEMBEJEO: ${currentTender.coopName}\nTender #${
+                      currentTender.tenderId
+                    }\nJumla ya Mifuko: ${
+                      currentTender.total50kgBags
+                    } (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na RillField Enterprise.`;
                     void Share.share({ message: msg });
                   }}
                 >

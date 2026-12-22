@@ -13,10 +13,26 @@ import swAi from '../config/i18n/sw/ai.json';
 import enAi from '../config/i18n/en/ai.json';
 import swFields from '../config/i18n/sw/fields.json';
 import enFields from '../config/i18n/en/fields.json';
+import swScreens from '../config/i18n/sw/screens.json';
+import enScreens from '../config/i18n/en/screens.json';
+import swEnterprise from '../config/i18n/sw/enterprise.json';
+import enEnterprise from '../config/i18n/en/enterprise.json';
+import swSoko from '../config/i18n/sw/soko.json';
+import enSoko from '../config/i18n/en/soko.json';
 
 // Catalogs are bundled in-app — no remote fetch (offline-first, doc 14).
 // Swahili is the source language and fallback; English is the translation.
-export const I18N_NAMESPACES = ['common', 'home', 'market', 'profile', 'ai', 'fields'] as const;
+export const I18N_NAMESPACES = [
+  'common',
+  'home',
+  'market',
+  'profile',
+  'ai',
+  'fields',
+  'screens',
+  'enterprise',
+  'soko',
+] as const;
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
 
 i18n.use(initReactI18next).init({
@@ -28,6 +44,9 @@ i18n.use(initReactI18next).init({
       profile: swProfile,
       ai: swAi,
       fields: swFields,
+      screens: swScreens,
+      enterprise: swEnterprise,
+      soko: swSoko,
     },
     en: {
       common: enCommon,
@@ -36,6 +55,9 @@ i18n.use(initReactI18next).init({
       profile: enProfile,
       ai: enAi,
       fields: enFields,
+      screens: enScreens,
+      enterprise: enEnterprise,
+      soko: enSoko,
     },
   },
   lng: useKilimoStore.getState().language,

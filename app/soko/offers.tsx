@@ -1,5 +1,5 @@
 /**
- * CropPalm — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
+ * RillField — Kituo cha Ofa na Majadiliano (Offers & Negotiation Hub)
  *
  * Implements two-sided offer tracking, counter-offer negotiations,
  * contract escalation, and order fulfillment transitions.
@@ -32,15 +32,15 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import { useSokoStore, SokoOffer } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { hydrateSoko, pushSokoOffer, pushSokoFulfillment } from '../../lib/soko/sync';
 
 export default function SokoOffersHubScreen() {
+  const { t } = useT('soko');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
 
   const offers = useSokoStore((s) => s.offers);
   const respondToOffer = useSokoStore((s) => s.respondToOffer);
@@ -69,44 +69,32 @@ export default function SokoOffersHubScreen() {
     void pushSokoOffer(offer.id);
     const accepted = useSokoStore.getState().offers.find((x) => x.id === offer.id);
     if (accepted?.fulfillmentId) void pushSokoFulfillment(accepted.fulfillmentId);
-    Alert.alert(
-      language === 'sw' ? 'Ofa Imekubaliwa!' : 'Offer Accepted!',
-      language === 'sw'
-        ? `Agizo limethibitishwa na ufuatiliaji wa usafirishaji umeanza.`
-        : `Order confirmed and fulfillment workflow initialized.`,
-      [
-        {
-          text: language === 'sw' ? 'Fuatilia Mzigo' : 'Track Delivery',
-          onPress: () => {
-            const updated = useSokoStore.getState().offers.find((x) => x.id === offer.id);
-            if (updated?.fulfillmentId) {
-              router.push(`/soko/fulfillment/${updated.fulfillmentId}`);
-            }
-          },
+    Alert.alert(t('offerAccepted'), t('orderConfirmedAndFulfillmentWorkflow'), [
+      {
+        text: t('trackDelivery'),
+        onPress: () => {
+          const updated = useSokoStore.getState().offers.find((x) => x.id === offer.id);
+          if (updated?.fulfillmentId) {
+            router.push(`/soko/fulfillment/${updated.fulfillmentId}`);
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleReject = (offerId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Alert.alert(
-      language === 'sw' ? 'Kataa Ofa' : 'Decline Offer',
-      language === 'sw'
-        ? 'Una uhakika unataka kukataa ofa hii?'
-        : 'Are you sure you want to decline this offer?',
-      [
-        { text: 'Hapana (Cancel)', style: 'cancel' },
-        {
-          text: 'Ndio, Kataa',
-          style: 'destructive',
-          onPress: () => {
-            respondToOffer(offerId, 'reject');
-            void pushSokoOffer(offerId);
-          },
+    Alert.alert(t('declineOffer'), t('areYouSureYouWant'), [
+      { text: 'Hapana (Cancel)', style: 'cancel' },
+      {
+        text: 'Ndio, Kataa',
+        style: 'destructive',
+        onPress: () => {
+          respondToOffer(offerId, 'reject');
+          void pushSokoOffer(offerId);
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleOpenCounter = (offer: SokoOffer) => {
@@ -138,29 +126,19 @@ export default function SokoOffersHubScreen() {
     const contractId = escalateOfferToContract(offerId);
     void pushSokoOffer(offerId);
     if (contractId) {
-      Alert.alert(
-        language === 'sw' ? 'Mkataba Umeundwa!' : 'Contract Generated!',
-        language === 'sw'
-          ? 'Ofa hii imeboreshwa kuwa mkataba rasmi wenye malipo ya awamu (escrow) na uhakiki wa QR.'
-          : 'Offer upgraded to milestone contract with escrow and QR verification.',
-        [
-          {
-            text: language === 'sw' ? 'Tazama Mkataba' : 'View Contract',
-            onPress: () => router.push(`/contracts/${contractId}`),
-          },
-        ]
-      );
+      Alert.alert(t('contractGenerated'), t('offerUpgradedToMilestoneContract'), [
+        {
+          text: t('viewContract'),
+          onPress: () => router.push(`/contracts/${contractId}`),
+        },
+      ]);
     }
   };
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Ofa na Majadiliano' : 'Offers & Negotiation'}
-      subtitle={
-        language === 'sw'
-          ? `${filteredOffers.length} ofa zilizorekodiwa`
-          : `${filteredOffers.length} active trade negotiations`
-      }
+      title={t('offersNegotiation')}
+      subtitle={t('activeTradeNegotiations', { length: filteredOffers.length })}
       scroll={false}
     >
       <View style={styles.container}>
@@ -181,7 +159,7 @@ export default function SokoOffersHubScreen() {
                 { color: activeTab === 'sent' ? COLORS.cardLight : colors.textMute },
               ]}
             >
-              {language === 'sw' ? 'Ofa Nilizotuma' : 'Sent Offers'}
+              {t('sentOffers')}
             </Text>
           </TouchableOpacity>
 
@@ -200,7 +178,7 @@ export default function SokoOffersHubScreen() {
                 { color: activeTab === 'received' ? COLORS.cardLight : colors.textMute },
               ]}
             >
-              {language === 'sw' ? 'Ofa Nilizopokea' : 'Received Offers'}
+              {t('receivedOffers')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -209,20 +187,16 @@ export default function SokoOffersHubScreen() {
           {filteredOffers.length === 0 ? (
             <GlassCard style={styles.emptyCard}>
               <Clock size={36} color={colors.textMute} />
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Hakuna Ofa Zilizopo' : 'No Offers Yet'}
-              </Text>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('noOffersYet')}</Text>
               <Text style={[styles.emptySubtitle, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Chagua bidhaa sokoni na utume ofa ya bei unayotaka kuanza majadiliano.'
-                  : 'Browse the CropStall marketplace and submit counter offers to begin.'}
+                {t('browseTheCropstallMarketplaceAnd')}
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/market')}
                 style={[styles.emptyBrowseBtn, { backgroundColor: colors.primary }]}
               >
                 <Text style={{ color: COLORS.cardLight, fontWeight: '700' }}>
-                  {language === 'sw' ? 'Tazama Bidhaa Sokoni' : 'Browse CropStall'}
+                  {t('browseCropstall')}
                 </Text>
               </TouchableOpacity>
             </GlassCard>
@@ -337,9 +311,7 @@ export default function SokoOffersHubScreen() {
                           style={[styles.actionBtnPrimary, { backgroundColor: colors.primary }]}
                         >
                           <CheckCircle2 size={16} color={COLORS.cardLight} />
-                          <Text style={styles.actionBtnPrimaryText}>
-                            {language === 'sw' ? 'Kubali Ofa' : 'Accept'}
-                          </Text>
+                          <Text style={styles.actionBtnPrimaryText}>{t('accept')}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -347,7 +319,7 @@ export default function SokoOffersHubScreen() {
                           style={[styles.actionBtnOutline, { borderColor: colors.border }]}
                         >
                           <Text style={[styles.actionBtnOutlineText, { color: colors.text }]}>
-                            {language === 'sw' ? 'Ofa Mbadala' : 'Counter'}
+                            {t('counter')}
                           </Text>
                         </TouchableOpacity>
 
@@ -371,7 +343,7 @@ export default function SokoOffersHubScreen() {
                       >
                         <FileSignature size={16} color={colors.primary} />
                         <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>
-                          {language === 'sw' ? 'Unda Mkataba Rasmi' : 'Create Formal Contract'}
+                          {t('createFormalContract')}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -384,7 +356,7 @@ export default function SokoOffersHubScreen() {
                       >
                         <PackageCheck size={16} color={COLORS.cardLight} />
                         <Text style={{ color: COLORS.cardLight, fontWeight: '700', fontSize: 13 }}>
-                          {language === 'sw' ? 'Fuatilia Usafirishaji' : 'Track Order'}
+                          {t('trackOrder')}
                         </Text>
                         <ArrowRight size={14} color={COLORS.cardLight} />
                       </TouchableOpacity>
@@ -412,11 +384,11 @@ export default function SokoOffersHubScreen() {
             ]}
           >
             <Text style={[styles.modalHeading, { color: colors.text }]}>
-              {language === 'sw' ? 'Weka Ofa Mbadala (Counter Offer)' : 'Submit Counter Offer'}
+              {t('submitCounterOffer')}
             </Text>
 
             <Text style={[styles.modalLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Bei Mpya kwa kila Kizio (TSh)' : 'New Unit Price (TSh)'}
+              {t('newUnitPriceTsh')}
             </Text>
             <TextInput
               value={counterPrice}
@@ -428,9 +400,7 @@ export default function SokoOffersHubScreen() {
               ]}
             />
 
-            <Text style={[styles.modalLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Ufafanuzi kwa Mhusika (Sababu ya bei)' : 'Counter Notes'}
-            </Text>
+            <Text style={[styles.modalLabel, { color: colors.textMute }]}>{t('counterNotes')}</Text>
             <TextInput
               value={counterNotes}
               onChangeText={setCounterNotes}

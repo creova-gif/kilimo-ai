@@ -23,6 +23,7 @@ import * as Haptics from 'expo-haptics';
 import { Phone, ChevronLeft, ShieldCheck, AlertCircle } from 'lucide-react-native';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { cacheAccessToken, getSupabase } from '../lib/supabase';
 
 const supabase = getSupabase();
@@ -37,10 +38,9 @@ interface Props {
 }
 
 export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: Props) {
+  const { t } = useT('screens');
   const { colors, isDark: _isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
   const updateAgroId = useKilimoStore((s) => s.updateAgroId);
-  const isSw = language === 'sw';
 
   const [step, setStep] = useState<AuthStep>(SUPABASE_CONFIGURED ? 'phone' : 'not_configured');
   const [phone, setPhone] = useState('+255');
@@ -73,7 +73,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
     if (!supabase) return;
     const normalized = phone.replace(/\s/g, '');
     if (normalized.length < 9) {
-      setError(isSw ? 'Weka nambari sahihi ya simu' : 'Enter a valid phone number');
+      setError(t('enterAValidPhoneNumber'));
       return;
     }
     setLoading(true);
@@ -86,7 +86,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
       startCooldown();
     } catch (e: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setError(e.message ?? (isSw ? 'Imeshindwa kutuma OTP' : 'Failed to send OTP'));
+      setError(e.message ?? t('failedToSendOtp'));
     } finally {
       setLoading(false);
     }
@@ -96,7 +96,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
     if (!supabase) return;
     const normalized = phone.replace(/\s/g, '');
     if (otp.length < 6) {
-      setError(isSw ? 'Weka nambari 6 za OTP' : 'Enter the 6-digit OTP');
+      setError(t('enterThe6DigitOtp'));
       return;
     }
     setLoading(true);
@@ -115,7 +115,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
       setTimeout(() => onSuccess?.(normalized), 800);
     } catch (e: any) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setError(e.message ?? (isSw ? 'OTP si sahihi' : 'Invalid OTP'));
+      setError(e.message ?? t('invalidOtp'));
     } finally {
       setLoading(false);
     }
@@ -125,18 +125,12 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
     return (
       <View style={[s.notConfigured, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <AlertCircle size={28} color={COLORS.amber[500]} />
-        <Text style={[s.ncTitle, { color: colors.text }]}>
-          {isSw ? 'Uthibitishaji wa OTP haujawekwa' : 'OTP Auth Not Configured'}
-        </Text>
-        <Text style={[s.ncBody, { color: colors.textMute }]}>
-          {isSw
-            ? 'Ongeza EXPO_PUBLIC_SUPABASE_URL na EXPO_PUBLIC_SUPABASE_ANON_KEY ili uwezeshe uthibitishaji wa simu.'
-            : 'Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to enable phone verification.'}
-        </Text>
+        <Text style={[s.ncTitle, { color: colors.text }]}>{t('otpAuthNotConfigured')}</Text>
+        <Text style={[s.ncBody, { color: colors.textMute }]}>{t('addExpoPublicSupabaseUrl')}</Text>
         {onSkip && (
           <TouchableOpacity style={[s.skipBtn, { borderColor: colors.border }]} onPress={onSkip}>
             <Text style={[s.skipText, { color: colors.textMute }]}>
-              {isSw ? 'Endelea bila kuthibitisha' : 'Continue without verifying'}
+              {t('continueWithoutVerifying')}
             </Text>
           </TouchableOpacity>
         )}
@@ -148,9 +142,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
     return (
       <View style={[s.successWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <ShieldCheck size={40} color={colors.primary} />
-        <Text style={[s.successText, { color: colors.text }]}>
-          {isSw ? 'Nambari imethibitishwa!' : 'Phone verified!'}
-        </Text>
+        <Text style={[s.successText, { color: colors.text }]}>{t('phoneVerified')}</Text>
       </View>
     );
   }
@@ -162,15 +154,9 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
           <>
             <View style={s.iconRow}>
               <Phone size={20} color={colors.primary} />
-              <Text style={[s.cardTitle, { color: colors.text }]}>
-                {isSw ? 'Nambari ya Simu' : 'Phone Number'}
-              </Text>
+              <Text style={[s.cardTitle, { color: colors.text }]}>{t('phoneNumber')}</Text>
             </View>
-            <Text style={[s.cardSub, { color: colors.textMute }]}>
-              {isSw
-                ? 'Tutakutumia nambari ya kuthibitisha kwa SMS.'
-                : "We'll send you a verification code by SMS."}
-            </Text>
+            <Text style={[s.cardSub, { color: colors.textMute }]}>{t('weLlSendYouA')}</Text>
             <TextInput
               style={[
                 s.input,
@@ -190,25 +176,25 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               placeholderTextColor={colors.textMute}
               autoFocus
               maxLength={15}
-              accessibilityLabel={isSw ? 'Nambari ya simu' : 'Phone number'}
+              accessibilityLabel={t('phoneNumber2')}
             />
             {error ? <Text style={s.errorText}>{error}</Text> : null}
             <TouchableOpacity
               style={[s.btn, { backgroundColor: colors.primary }]}
               onPress={sendOtp}
               disabled={loading}
-              accessibilityLabel={isSw ? 'Tuma OTP' : 'Send OTP'}
+              accessibilityLabel={t('sendOtp')}
             >
               {loading ? (
                 <ActivityIndicator color={COLORS.black} />
               ) : (
-                <Text style={s.btnText}>{isSw ? 'Tuma Nambari' : 'Send Code'}</Text>
+                <Text style={s.btnText}>{t('sendCode')}</Text>
               )}
             </TouchableOpacity>
             {onSkip && (
               <TouchableOpacity style={s.skipLink} onPress={onSkip}>
                 <Text style={[s.skipLinkText, { color: colors.textMute }]}>
-                  {isSw ? 'Ruka hatua hii' : 'Skip this step'}
+                  {t('skipThisStep')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -217,13 +203,9 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
           <>
             <View style={s.iconRow}>
               <ShieldCheck size={20} color={colors.primary} />
-              <Text style={[s.cardTitle, { color: colors.text }]}>
-                {isSw ? 'Weka Nambari ya SMS' : 'Enter SMS Code'}
-              </Text>
+              <Text style={[s.cardTitle, { color: colors.text }]}>{t('enterSmsCode')}</Text>
             </View>
-            <Text style={[s.cardSub, { color: colors.textMute }]}>
-              {isSw ? `Imetumwa kwa ${phone}` : `Sent to ${phone}`}
-            </Text>
+            <Text style={[s.cardSub, { color: colors.textMute }]}>{t('sentTo', { phone })}</Text>
             <TextInput
               style={[
                 s.input,
@@ -251,12 +233,12 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               style={[s.btn, { backgroundColor: colors.primary }]}
               onPress={verifyOtp}
               disabled={loading || otp.length < 6}
-              accessibilityLabel={isSw ? 'Thibitisha' : 'Verify'}
+              accessibilityLabel={t('verify')}
             >
               {loading ? (
                 <ActivityIndicator color={COLORS.black} />
               ) : (
-                <Text style={s.btnText}>{isSw ? 'Thibitisha' : 'Verify'}</Text>
+                <Text style={s.btnText}>{t('verify')}</Text>
               )}
             </TouchableOpacity>
             <TouchableOpacity
@@ -267,13 +249,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               <Text
                 style={[s.skipLinkText, { color: cooldown > 0 ? colors.textMute : colors.primary }]}
               >
-                {cooldown > 0
-                  ? isSw
-                    ? `Tuma tena baada ya ${cooldown}s`
-                    : `Resend in ${cooldown}s`
-                  : isSw
-                    ? 'Tuma tena'
-                    : 'Resend code'}
+                {cooldown > 0 ? t('resendInS', { cooldown }) : t('resendCode')}
               </Text>
             </TouchableOpacity>
           </>
@@ -284,10 +260,9 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
 }
 
 export default function OtpAuthScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
-  const isSw = language === 'sw';
 
   return (
     <View style={[s.root, { backgroundColor: colors.background }]}>
@@ -303,7 +278,7 @@ export default function OtpAuthScreen() {
           <TouchableOpacity
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            accessibilityLabel={isSw ? 'Rudi' : 'Back'}
+            accessibilityLabel={t('back')}
           >
             <ChevronLeft size={22} color={colors.text} />
           </TouchableOpacity>

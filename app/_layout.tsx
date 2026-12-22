@@ -30,7 +30,7 @@ import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
 import '../lib/auth/mockAuthPolicy';
 // Initialise i18next with bundled sw/en catalogs; follows store `language`.
-import '../lib/i18n';
+import { useT } from '../lib/i18n';
 
 // Initialise crash reporting as early as possible (no-op without a DSN).
 initSentry();
@@ -107,8 +107,8 @@ function useAuthOverlay(disabled = false): boolean {
  * connection is restored so it can appear again on the next outage.
  */
 function OfflineBanner() {
+  const { t } = useT('screens');
   const isOffline = useKilimoStore((s) => s.isOffline);
-  const language = useKilimoStore((s) => s.language);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -117,10 +117,7 @@ function OfflineBanner() {
 
   if (!isOffline || dismissed) return null;
 
-  const msg =
-    language === 'sw'
-      ? 'Hakuna mtandao — data inaweza kuwa ya zamani'
-      : 'No connection — data may be stale';
+  const msg = t('noConnectionDataMayBe');
 
   return (
     <View style={styles.offlineBanner} pointerEvents="box-none">

@@ -43,10 +43,11 @@ import Animated, {
   SlideInDown as _SlideInDown,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-const DEFAULT_SYSTEM_PROMPT = `Wewe ni AgroNudge — mshauri mkuu wa kilimo wa CropPalm, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
+const DEFAULT_SYSTEM_PROMPT = `Wewe ni AgroNudge — mshauri mkuu wa kilimo wa RillField, ukihudumia wakulima wa Tanzania na Afrika Mashariki.
 
 KANUNI ZA LAZIMA (zifuatwe KILA wakati bila ubaguzi):
 
@@ -57,6 +58,7 @@ KANUNI ZA LAZIMA (zifuatwe KILA wakati bila ubaguzi):
 3. LUGHA — Gundua lugha ya mtumiaji na jibu kwa LUGHA HIYO HIYO. Ikiwa mtumiaji anaandika kwa Kiingereza, jibu Kiingereza. Swahili → Swahili. Endelea bila kuuliza.`;
 
 export default function AIAdminScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const language = useKilimoStore((s) => s.language);
@@ -183,12 +185,7 @@ export default function AIAdminScreen() {
   const handleSavePrompt = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setCustomSystemPrompt(promptText);
-    Alert.alert(
-      language === 'sw' ? 'Imehifadhiwa kwenye Kifaa Hiki' : 'Saved On This Device Only',
-      language === 'sw'
-        ? 'Hii ni onyesho la mfano — bado halijaunganishwa na mfumo halisi wa AgroNudge.'
-        : 'This is a prototype view — it is not yet connected to the live AgroNudge system.'
-    );
+    Alert.alert(t('savedOnThisDeviceOnly'), t('thisIsAPrototypeView'));
   };
 
   // Reset prompt to system default
@@ -196,12 +193,7 @@ export default function AIAdminScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setPromptText(DEFAULT_SYSTEM_PROMPT);
     setCustomSystemPrompt(null);
-    Alert.alert(
-      language === 'sw' ? 'Imerejeshwa!' : 'Reset Successful!',
-      language === 'sw'
-        ? 'Prompt ya mfumo imerudishwa kwenye hali ya msingi.'
-        : 'The system prompt has been reset to defaults.'
-    );
+    Alert.alert(t('resetSuccessful'), t('theSystemPromptHasBeen'));
   };
 
   // Add mock seeded document
@@ -211,12 +203,7 @@ export default function AIAdminScreen() {
     // Simple file validation
     const name = newDocName.trim();
     if (!name.endsWith('.pdf') && !name.endsWith('.txt') && !name.endsWith('.docx')) {
-      Alert.alert(
-        language === 'sw' ? 'Aina ya Faili Isiyo Sahihi' : 'Invalid File Type',
-        language === 'sw'
-          ? 'Tafadhali tumia faili za (.pdf, .txt, .docx)'
-          : 'Please use (.pdf, .txt, or .docx) formats.'
-      );
+      Alert.alert(t('invalidFileType'), t('pleaseUsePdfTxtOr'));
       return;
     }
 
@@ -248,7 +235,7 @@ export default function AIAdminScreen() {
 
   const handleSeedTemplate = (templateName: string) => {
     if (seededDocuments.includes(templateName)) {
-      Alert.alert(language === 'sw' ? 'Ipo Tayari' : 'Already Seeded', templateName);
+      Alert.alert(t('alreadySeeded'), templateName);
       return;
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -263,40 +250,24 @@ export default function AIAdminScreen() {
   const runRetrainingPipeline = () => {
     setIsRetraining(true);
     setPipelineProgress(0.1);
-    setPipelineStep(
-      language === 'sw'
-        ? '1/4: Inachanganua faili za muktadha...'
-        : '1/4: Parsing knowledge documents...'
-    );
+    setPipelineStep(t('14ParsingKnowledgeDocuments'));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     setTimeout(() => {
       setPipelineProgress(0.4);
-      setPipelineStep(
-        language === 'sw'
-          ? '2/4: Inatengeneza embeddings...'
-          : '2/4: Regenerating vector embeddings...'
-      );
+      setPipelineStep(t('24RegeneratingVectorEmbeddings'));
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }, 500);
 
     setTimeout(() => {
       setPipelineProgress(0.7);
-      setPipelineStep(
-        language === 'sw'
-          ? '3/4: Inapanga vigezo vya mtindo...'
-          : '3/4: Fine-tuning prompt weights...'
-      );
+      setPipelineStep(t('34FineTuningPrompt'));
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }, 1000);
 
     setTimeout(() => {
       setPipelineProgress(1.0);
-      setPipelineStep(
-        language === 'sw'
-          ? '4/4: Kazi imekamilika! Inapima usahihi...'
-          : '4/4: Success! Compiling metrics...'
-      );
+      setPipelineStep(t('44SuccessCompilingMetrics'));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }, 1500);
 
@@ -353,13 +324,9 @@ export default function AIAdminScreen() {
             <ArrowLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Usimamizi wa AI' : 'AI Admin Console'}
-            </Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('aiAdminConsole')}</Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {language === 'sw'
-                ? 'Marekebisho ya AgroNudge Chatbot'
-                : 'AgroNudge Chatbot Customizer'}
+              {t('agronudgeChatbotCustomizer')}
             </Text>
           </View>
           <View style={{ width: 44 }} />
@@ -384,9 +351,7 @@ export default function AIAdminScreen() {
           ]}
         >
           <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
-            {language === 'sw'
-              ? 'ONYESHO LA MFANO — hakuna kinachobadilika kwenye AgroNudge halisi.'
-              : 'PROTOTYPE — nothing here changes the live AgroNudge.'}
+            {t('prototypeNothingHereChangesThe')}
           </Text>
         </View>
 
@@ -462,7 +427,7 @@ export default function AIAdminScreen() {
                 <View style={styles.cardHeader}>
                   <TrendingUp size={20} color={colors.primary} />
                   <Text style={[styles.cardTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kiwango cha Usahihi wa AI' : 'AI Model Accuracy'}
+                    {t('aiModelAccuracy')}
                   </Text>
                 </View>
 
@@ -470,13 +435,13 @@ export default function AIAdminScreen() {
                   <View style={styles.meterContainer}>
                     <Text style={[styles.meterNumber, { color: colors.text }]}>{aiAccuracy}%</Text>
                     <Text style={[styles.meterSub, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Katika Mazingira Halisi' : 'Real-world Context'}
+                      {t('realWorldContext')}
                     </Text>
                   </View>
                   <View style={styles.accuracyDetails}>
                     <View style={styles.metricItem}>
                       <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                        {language === 'sw' ? 'Usawazishaji RAG:' : 'Knowledge Sources:'}
+                        {t('knowledgeSources')}
                       </Text>
                       <Text style={[styles.metricValue, { color: colors.text }]}>
                         {seededDocuments.length} docs
@@ -484,7 +449,7 @@ export default function AIAdminScreen() {
                     </View>
                     <View style={styles.metricItem}>
                       <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                        {language === 'sw' ? 'Muda wa Kufundisha:' : 'Last Retrained:'}
+                        {t('lastRetrained')}
                       </Text>
                       <Text style={[styles.metricValue, { color: colors.text }]}>Today</Text>
                     </View>
@@ -500,7 +465,7 @@ export default function AIAdminScreen() {
                   style={[styles.gridCard, { borderColor: colors.border }]}
                 >
                   <Text style={[styles.gridLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Wateja Walioridhika' : 'Customer Satisfaction'}
+                    {t('customerSatisfaction')}
                   </Text>
                   <Text style={[styles.gridValue, { color: colors.text }]}>92.4%</Text>
                   <Text style={styles.gridSubText}>+1.2% this month</Text>
@@ -512,7 +477,7 @@ export default function AIAdminScreen() {
                   style={[styles.gridCard, { borderColor: colors.border }]}
                 >
                   <Text style={[styles.gridLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Maswali ya AI Leo' : 'AI Inquiries Today'}
+                    {t('aiInquiriesToday')}
                   </Text>
                   <Text style={[styles.gridValue, { color: colors.text }]}>412</Text>
                   <Text style={styles.gridSubText}>Avg response: 1.4s</Text>
@@ -534,16 +499,12 @@ export default function AIAdminScreen() {
                   <Bot size={24} color={colors.primary} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.linkCardTitle, { color: colors.text }]}>
-                      {language === 'sw' ? 'Hariri Mfumo wa Prompt' : 'Edit System Prompts'}
+                      {t('editSystemPrompts')}
                     </Text>
                     <Text style={[styles.linkCardSub, { color: colors.textMute }]}>
                       {customSystemPrompt
-                        ? language === 'sw'
-                          ? 'Prompt Maalum inatumika sasa'
-                          : 'Custom instructions active'
-                        : language === 'sw'
-                          ? 'Hakuna marekebisho (Chaguo-msingi)'
-                          : 'Using standard system model defaults'}
+                        ? t('customInstructionsActive')
+                        : t('usingStandardSystemModelDefaults')}
                     </Text>
                   </View>
                   <ChevronRight size={20} color={colors.textMute} />
@@ -570,14 +531,10 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'Kiongozi cha AgroNudge System Prompt'
-                    : 'AgroNudge System Prompt Override'}
+                  {t('agronudgeSystemPromptOverride')}
                 </Text>
                 <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Marekebisho haya yanabadilisha kanuni za ndani za AgroNudge kwa maswali yote mapya.'
-                    : 'Modifying these rules alters the inner guidelines of AgroNudge for all future chat sessions.'}
+                  {t('modifyingTheseRulesAltersThe')}
                 </Text>
 
                 <TextInput
@@ -609,7 +566,7 @@ export default function AIAdminScreen() {
                   >
                     <RotateCcw size={16} color={colors.text} />
                     <Text style={[styles.outlineBtnText, { color: colors.text }]}>
-                      {language === 'sw' ? 'Rudisha Chaguo-msingi' : 'Reset Default'}
+                      {t('resetDefault')}
                     </Text>
                   </TouchableOpacity>
 
@@ -620,9 +577,7 @@ export default function AIAdminScreen() {
                     accessibilityLabel="Save Prompt Changes"
                   >
                     <CheckCircle2 size={16} color={COLORS.cardLight} />
-                    <Text style={styles.primaryBtnText}>
-                      {language === 'sw' ? 'Hifadhi Prompt' : 'Save Prompt'}
-                    </Text>
+                    <Text style={styles.primaryBtnText}>{t('savePrompt')}</Text>
                   </TouchableOpacity>
                 </View>
               </BlurView>
@@ -647,9 +602,7 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'Nyaraka za Muktadha (RAG Seeding)'
-                    : 'Context Knowledge Seeding (RAG)'}
+                  {t('contextKnowledgeSeedingRag')}
                 </Text>
 
                 {/* Upload Section */}
@@ -683,7 +636,7 @@ export default function AIAdminScreen() {
 
                 {/* Quick seed templates */}
                 <Text style={[styles.subLabel, { color: colors.textMute, marginTop: 12 }]}>
-                  {language === 'sw' ? 'Violezo vya Haraka:' : 'Quick seed templates:'}
+                  {t('quickSeedTemplates')}
                 </Text>
                 <View style={styles.templateList}>
                   {RAG_TEMPLATES.map((tpl) => (
@@ -714,17 +667,13 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.subLabel, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'Nyaraka Amilifu kwenye Mfumo:'
-                    : 'Currently Seeded Context Documents:'}
+                  {t('currentlySeededContextDocuments')}
                 </Text>
 
                 <View style={styles.docList}>
                   {seededDocuments.length === 0 ? (
                     <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Hakuna nyaraka zilizowekwa.'
-                        : 'No context files seeded yet.'}
+                      {t('noContextFilesSeededYet')}
                     </Text>
                   ) : (
                     seededDocuments.map((doc) => (
@@ -781,12 +730,10 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {language === 'sw' ? 'Fundisha Chatbot Upya' : 'Model Retraining Pipeline'}
+                  {t('modelRetrainingPipeline')}
                 </Text>
                 <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Kuanzisha mifereji kutasawazisha nyaraka zote za RAG kwenye mtindo na kuongeza usahihi wa majibu.'
-                    : 'Running the pipeline will align all seeded RAG documents into the AI model vector database.'}
+                  {t('runningThePipelineWillAlign')}
                 </Text>
 
                 {isRetraining ? (
@@ -825,9 +772,7 @@ export default function AIAdminScreen() {
                     accessibilityLabel="Trigger retraining pipeline"
                   >
                     <Play size={16} color={COLORS.cardLight} />
-                    <Text style={styles.primaryBtnText}>
-                      {language === 'sw' ? 'Anza Kufundisha Mfumo' : 'Trigger Pipeline execution'}
-                    </Text>
+                    <Text style={styles.primaryBtnText}>{t('triggerPipelineExecution')}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -836,9 +781,7 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.subLabel, { color: colors.text, marginBottom: 12 }]}>
-                  {language === 'sw'
-                    ? 'Kumbukumbu za Utekelezaji (Pipeline Logs):'
-                    : 'Pipeline Execution Logs:'}
+                  {t('pipelineExecutionLogs')}
                 </Text>
 
                 <View
@@ -881,12 +824,10 @@ export default function AIAdminScreen() {
                 />
 
                 <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {language === 'sw' ? 'Mkaguzi wa Maoni ya Wakulima' : 'Farmer Feedback Reviewer'}
+                  {t('farmerFeedbackReviewer')}
                 </Text>
                 <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Chambua maoni ya wakulima kuhusu majibu ya AgroNudge ili kuboresha prompt au kuongeza nyaraka za RAG.'
-                    : 'Analyze farmer feedback on AgroNudge replies to optimize system prompts or seed additional RAG documents.'}
+                  {t('analyzeFarmerFeedbackOnAgronudge')}
                 </Text>
 
                 <View style={styles.feedbackList}>
@@ -933,13 +874,7 @@ export default function AIAdminScreen() {
                               color: f.type === 'positive' ? COLORS.teal[500] : COLORS.red[500],
                             }}
                           >
-                            {f.type === 'positive'
-                              ? language === 'sw'
-                                ? 'IMEPENDWA'
-                                : 'HELPFUL'
-                              : language === 'sw'
-                                ? 'HAIJAPENDWA'
-                                : 'UNHELPFUL'}
+                            {f.type === 'positive' ? t('helpful') : t('unhelpful')}
                           </Text>
                         </View>
                       </View>
@@ -959,16 +894,12 @@ export default function AIAdminScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Mark feedback as resolved"
                           >
-                            <Text style={styles.resolveBtnText}>
-                              {language === 'sw' ? 'Maliza' : 'Resolve'}
-                            </Text>
+                            <Text style={styles.resolveBtnText}>{t('resolve')}</Text>
                           </TouchableOpacity>
                         ) : (
                           <View style={styles.resolvedLabel}>
                             <CheckCircle2 size={14} color={COLORS.teal[500]} />
-                            <Text style={styles.resolvedLabelText}>
-                              {language === 'sw' ? 'Imeisha' : 'Resolved'}
-                            </Text>
+                            <Text style={styles.resolvedLabelText}>{t('resolved')}</Text>
                           </View>
                         )}
                       </View>

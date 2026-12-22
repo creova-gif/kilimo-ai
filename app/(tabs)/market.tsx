@@ -62,7 +62,8 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useKilimoStore, AppLanguage } from '../../store/useKilimoStore';
+import i18n from '../../lib/i18n';
 import { useT } from '../../lib/i18n';
 import {
   useSokoStore,
@@ -259,12 +260,13 @@ const CROP_EN: Record<string, string> = {
   Kabichi: 'Cabbage',
 };
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
-const timeAgo = (iso: string, sw: boolean) => {
+const timeAgo = (iso: string, language: AppLanguage) => {
+  const tt = i18n.getFixedT(language, 'market');
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return sw ? `${mins}dk` : `${mins}m`;
+  if (mins < 60) return tt('minsAgo', { count: mins });
   const hrs = Math.round(mins / 60);
-  if (hrs < 24) return sw ? `${hrs}saa` : `${hrs}h`;
-  return sw ? `${Math.round(hrs / 24)}siku` : `${Math.round(hrs / 24)}d`;
+  if (hrs < 24) return tt('hrsAgo', { count: hrs });
+  return tt('daysAgo', { count: Math.round(hrs / 24) });
 };
 
 // ─── Pembejeo Store Data ──────────────────────────────────────────────────────
@@ -428,7 +430,9 @@ function sparkPath(data: number[], w: number, h: number): { line: string; area: 
     const prevX = (i - 1) * step;
     const currX = i * step;
     const cpx = (prevX + currX) / 2;
-    d += ` C${cpx.toFixed(1)} ${toY(data[i - 1]).toFixed(1)},${cpx.toFixed(1)} ${toY(data[i]).toFixed(1)},${currX.toFixed(1)} ${toY(data[i]).toFixed(1)}`;
+    d += ` C${cpx.toFixed(1)} ${toY(data[i - 1]).toFixed(1)},${cpx.toFixed(1)} ${toY(
+      data[i]
+    ).toFixed(1)},${currX.toFixed(1)} ${toY(data[i]).toFixed(1)}`;
   }
   return { line: d, area: `${d} L${((data.length - 1) * step).toFixed(1)} ${h} L0 ${h} Z` };
 }
@@ -1519,7 +1523,7 @@ export default function MarketScreen() {
                             </Text>
                             <Clock size={11} color={colors.textMute} style={{ marginLeft: 4 }} />
                             <Text style={{ fontSize: 10, color: colors.textMute }}>
-                              {timeAgo(l.createdAt, language === 'sw')}
+                              {timeAgo(l.createdAt, language)}
                             </Text>
                           </View>
                           {isMine && (

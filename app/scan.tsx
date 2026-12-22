@@ -50,6 +50,7 @@ import Animated, {
   SlideOutLeft,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
@@ -74,6 +75,7 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
 };
 
 export default function ScanScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const addToSyncQueue = useKilimoStore((s) => s.addToSyncQueue);
@@ -288,8 +290,8 @@ export default function ScanScreen() {
           payload: {
             ...capturedPhoto,
             language,
-            label: language === 'sw' ? 'Uchunguzi wa Picha' : 'Photo Diagnosis',
-            sub: language === 'sw' ? 'Inasubiri mtandao' : 'Waiting for connection',
+            label: t('photoDiagnosis'),
+            sub: t('waitingForConnection'),
           },
         });
         setPhase('QUEUED');
@@ -301,16 +303,10 @@ export default function ScanScreen() {
         e?.kind === 'validation'
           ? e.message
           : e?.kind === 'unauthorized'
-            ? language === 'sw'
-              ? 'Tafadhali ingia tena ili kutumia uchunguzi wa picha.'
-              : 'Please sign in again to use photo diagnosis.'
+            ? t('pleaseSignInAgainTo')
             : e?.kind === 'network'
-              ? language === 'sw'
-                ? 'Hakuna mtandao. Tafadhali jaribu tena ukiwa na mtandao.'
-                : 'No connection. Please try again when connected.'
-              : language === 'sw'
-                ? 'Samahani, uchunguzi wa picha umeshindikana. Jaribu tena.'
-                : 'Sorry, photo diagnosis failed. Please try again.';
+              ? t('noConnectionPleaseTryAgain')
+              : t('sorryPhotoDiagnosisFailedPlease');
       setErrorMsg(friendly);
       setPhase('ERROR');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -430,11 +426,7 @@ export default function ScanScreen() {
           <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.offlineToast}>
             <BlurView intensity={60} tint="dark" style={styles.offlineInner}>
               <CloudOff size={16} color={COLORS.amber[400]} />
-              <Text style={styles.offlineText}>
-                {language === 'sw'
-                  ? 'Hakuna mtandao — uchunguzi wa AI haupatikani sasa hivi.'
-                  : "No connection — AI diagnosis isn't available right now."}
-              </Text>
+              <Text style={styles.offlineText}>{t('noConnectionAiDiagnosisIsn')}</Text>
             </BlurView>
           </Animated.View>
         )}
@@ -456,14 +448,8 @@ export default function ScanScreen() {
               </View>
 
               <Animated.View style={styles.instructions}>
-                <Text style={styles.instructionLarge}>
-                  {language === 'sw' ? 'Mlengelwe Kwenye Jani' : 'Target Crop Anomaly'}
-                </Text>
-                <Text style={styles.instructionSmall}>
-                  {language === 'sw'
-                    ? 'Hakikisha jani lililoathirika lina mwanga wa kutosha.'
-                    : 'Ensure the affected leaf is well-lit and in focus.'}
-                </Text>
+                <Text style={styles.instructionLarge}>{t('targetCropAnomaly')}</Text>
+                <Text style={styles.instructionSmall}>{t('ensureTheAffectedLeafIs')}</Text>
               </Animated.View>
             </Animated.View>
           )}
@@ -508,7 +494,7 @@ export default function ScanScreen() {
                 <View style={[styles.hudProgressBadge, { backgroundColor: colors.primary }]}>
                   <Sparkles size={12} color={COLORS.cardLight} style={{ marginRight: 4 }} />
                   <Text style={styles.hudProgressText}>
-                    {analysisProgress}% {language === 'sw' ? 'Uchambuzi' : 'Analyse'}
+                    {analysisProgress}% {t('analyse')}
                   </Text>
                 </View>
               </View>
@@ -535,13 +521,7 @@ export default function ScanScreen() {
 
               {/* Status / Instructions Text */}
               <Text style={styles.hudStatusText}>
-                {phase === 'SCANNING'
-                  ? language === 'sw'
-                    ? 'Inafunga Shabaha...'
-                    : 'LOCKING TARGET...'
-                  : language === 'sw'
-                    ? 'Inachambua jani...'
-                    : 'ANALYZING LEAF PATTERNS...'}
+                {phase === 'SCANNING' ? t('lockingTarget') : t('analyzingLeafPatterns')}
               </Text>
 
               {/* Cancel Button at bottom */}
@@ -553,9 +533,7 @@ export default function ScanScreen() {
                 accessibilityLabel="Cancel scan"
               >
                 <BlurView intensity={30} tint="dark" style={styles.hudCancelInner}>
-                  <Text style={styles.hudCancelText}>
-                    {language === 'sw' ? 'Ghairi' : 'Cancel'}
-                  </Text>
+                  <Text style={styles.hudCancelText}>{t('cancel')}</Text>
                 </BlurView>
               </TouchableOpacity>
             </Animated.View>
@@ -633,11 +611,9 @@ export default function ScanScreen() {
                     <Clock size={32} color={COLORS.cardLight} />
                   </View>
                   <View style={styles.resultMeta}>
-                    <Text style={[styles.resultName, { color: colors.text }]}>
-                      {language === 'sw' ? 'Imewekwa Foleni' : 'Queued'}
-                    </Text>
+                    <Text style={[styles.resultName, { color: colors.text }]}>{t('queued')}</Text>
                     <Text style={[styles.confText, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Itachanganuliwa baadaye' : 'Will analyze later'}
+                      {t('willAnalyzeLater')}
                     </Text>
                   </View>
                 </View>
@@ -652,21 +628,17 @@ export default function ScanScreen() {
                   ]}
                 >
                   <Text style={[styles.detailBody, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Hakuna mtandao kwa sasa. Picha yako imehifadhiwa na itachunguzwa moja kwa moja ukiwa na mtandao — utapata arifa hapa app.'
-                      : 'No connection right now. Your photo is saved and will be analyzed automatically once you’re back online — you’ll get a notification in the app.'}
+                    {t('noConnectionRightNowYour')}
                   </Text>
                 </View>
                 <TouchableOpacity
                   style={styles.resetBtn}
                   onPress={handleReset}
-                  accessibilityLabel={language === 'sw' ? 'Sawa' : 'OK'}
+                  accessibilityLabel={t('ok')}
                   accessibilityRole="button"
                 >
                   <CheckCircle2 size={18} color={colors.textMute} />
-                  <Text style={[styles.resetBtnText, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Sawa' : 'OK'}
-                  </Text>
+                  <Text style={[styles.resetBtnText, { color: colors.textMute }]}>{t('ok')}</Text>
                 </TouchableOpacity>
               </BlurView>
             </Animated.View>
@@ -714,9 +686,7 @@ export default function ScanScreen() {
                   const gateDecision = diagnosis?.qualityGate?.decision;
                   const body =
                     gateDecision === 'block'
-                      ? language === 'sw'
-                        ? 'Picha hii haitoshi kuthibitisha tatizo. Piga picha nyingine yenye mwanga mzuri au wasiliana na mtaalamu wa kilimo. Hakuna hatua iliyochukuliwa moja kwa moja.'
-                        : 'This image cannot support a diagnosis. Retake it in better light or contact an agronomist. No action was taken automatically.'
+                      ? t('thisImageCannotSupportA')
                       : actions.length > 0
                         ? actions.map((a) => `• ${a}`).join('\n')
                         : (diagnosis?.raw?.slice(0, 280) ?? FALLBACK_RESULT.recommendation);
@@ -737,11 +707,7 @@ export default function ScanScreen() {
                           <Animated.View entering={FadeInDown} style={styles.confBadge}>
                             <Text style={styles.confText}>
                               {cropLine}
-                              {aiConfigured()
-                                ? 'AI Diagnosis'
-                                : language === 'sw'
-                                  ? 'Mfano wa Onyesho'
-                                  : 'Sample Demo Result'}
+                              {aiConfigured() ? 'AI Diagnosis' : t('sampleDemoResult')}
                             </Text>
                           </Animated.View>
                         </View>
@@ -750,11 +716,7 @@ export default function ScanScreen() {
                       {!aiConfigured() && (
                         <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
                           <AlertCircle size={16} color={COLORS.amber[400]} />
-                          <Text style={styles.offlineNoticeText}>
-                            {language === 'sw'
-                              ? 'Hali ya Onyesho: matokeo haya si uchambuzi wa picha yako halisi — ni mfano wa jinsi programu itakavyofanya kazi ukiunganishwa na AI. Usitumie ushauri huu wa dawa bila kushauriana na mtaalamu wa kilimo.'
-                              : 'Demo mode: this result is not a real analysis of your photo — it illustrates how the feature will behave once connected to the AI backend. Do not act on this treatment advice without consulting an agronomist.'}
-                          </Text>
+                          <Text style={styles.offlineNoticeText}>{t('demoModeThisResultIs')}</Text>
                         </Animated.View>
                       )}
 
@@ -763,12 +725,8 @@ export default function ScanScreen() {
                           <AlertCircle size={16} color={COLORS.amber[400]} />
                           <Text style={styles.offlineNoticeText}>
                             {gateDecision === 'block'
-                              ? language === 'sw'
-                                ? 'Kizuizi cha usalama: matokeo hayatoshi kutoa hatua. Hakuna kazi, arifa, ukumbusho au SMS iliyotumwa.'
-                                : 'Safety block: the evidence is insufficient for actions. No task, notification, reminder, or SMS was sent.'
-                              : language === 'sw'
-                                ? 'Uhakiki wa mtaalamu unahitajika kabla ya kuchukua hatua. Hakuna hatua iliyochukuliwa moja kwa moja.'
-                                : 'Expert review is required before acting. No action was taken automatically.'}
+                              ? t('safetyBlockTheEvidenceIs')
+                              : t('expertReviewIsRequiredBefore')}
                           </Text>
                         </Animated.View>
                       )}
@@ -915,7 +873,7 @@ export default function ScanScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Sparkles size={18} color={colors.primary} />
                 <Text style={[styles.tipsTitleText, { color: colors.text }]}>
-                  {language === 'sw' ? 'Vidokezo vya Uchunguzi' : 'AI Scanning Guidelines'}
+                  {t('aiScanningGuidelines')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -970,12 +928,10 @@ export default function ScanScreen() {
                     HATUA YA 1: UMBALI SAHIHI
                   </Text>
                   <Text style={[styles.tipsStepHeading, { color: colors.text }]}>
-                    {language === 'sw' ? 'Shika Simu sm 15-30' : 'Maintain 15-30cm Distance'}
+                    {t('maintain1530cmDistance')}
                   </Text>
                   <Text style={[styles.tipsStepBody, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Weka kamera ya simu yako umbali wa sm 15 hadi 30 (nusu rula) kutoka kwenye jani. Kaa karibu vya kutosha kuona maelezo lakini usikaribie sana hadi picha izibwe.'
-                      : 'Position your device camera 15 to 30 cm away from the target leaf. Close enough to capture fine details, but far enough to avoid lens distortion or shadows.'}
+                    {t('positionYourDeviceCamera15')}
                   </Text>
                 </Animated.View>
               )}
@@ -996,12 +952,10 @@ export default function ScanScreen() {
                     HATUA YA 2: MWANGA WA KUTOSHA
                   </Text>
                   <Text style={[styles.tipsStepHeading, { color: colors.text }]}>
-                    {language === 'sw' ? 'Mwangaza Mzuri wa Jua' : 'Ensure Optimal Lighting'}
+                    {t('ensureOptimalLighting')}
                   </Text>
                   <Text style={[styles.tipsStepBody, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Piga picha wakati kuna mwanga wa jua lakini epuka kivuli cha simu yako au mwili wako kuangukia kwenye jani. Usipige picha gizani.'
-                      : 'Take photos under bright, indirect sunlight. Ensure your own body shadow or device shadow does not drape over the leaf block.'}
+                    {t('takePhotosUnderBrightIndirect')}
                   </Text>
                 </Animated.View>
               )}
@@ -1031,12 +985,10 @@ export default function ScanScreen() {
                     HATUA YA 3: ZINGATIA ALAMA YA UGONJWA
                   </Text>
                   <Text style={[styles.tipsStepHeading, { color: colors.text }]}>
-                    {language === 'sw' ? 'Weka Doa Katikati' : 'Center the Leaf Anomaly'}
+                    {t('centerTheLeafAnomaly')}
                   </Text>
                   <Text style={[styles.tipsStepBody, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Lenga doa au sehemu iliyoathirika ya jani iwe katikati ya kisanduku cha kulenga. AI inategemea alama hiyo kufanya uchambuzi sahihi.'
-                      : 'Lock the camera focus precisely on the diseased spot or leaf damage. Centering the anomaly ensures the neural model scans the correct pixels.'}
+                    {t('lockTheCameraFocusPrecisely')}
                   </Text>
                 </Animated.View>
               )}
@@ -1055,7 +1007,7 @@ export default function ScanScreen() {
                   accessibilityLabel="Back"
                 >
                   <Text style={[styles.tipsFooterBtnTextSec, { color: colors.text }]}>
-                    {language === 'sw' ? 'Nyuma' : 'Back'}
+                    {t('back')}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -1078,7 +1030,7 @@ export default function ScanScreen() {
                       { color: isDark ? COLORS.black : COLORS.cream[50] },
                     ]}
                   >
-                    {language === 'sw' ? 'Mbele' : 'Next'}
+                    {t('next')}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -1097,7 +1049,7 @@ export default function ScanScreen() {
                       { color: isDark ? COLORS.black : COLORS.cream[50] },
                     ]}
                   >
-                    {language === 'sw' ? 'Nimeelewa' : 'Got It'}
+                    {t('gotIt')}
                   </Text>
                 </TouchableOpacity>
               )}

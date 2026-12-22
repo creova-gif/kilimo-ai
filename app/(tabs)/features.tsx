@@ -361,7 +361,7 @@ const ALL_FEATURES: FeatureEntry[] = [
   },
   {
     feature: 'agro_id',
-    label: 'PlotBadge',
+    label: 'RillBadge',
     sub: 'Kitambulisho · PDF ya P&L',
     route: '/agro-id',
     icon: null,

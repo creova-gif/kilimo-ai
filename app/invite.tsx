@@ -1,7 +1,7 @@
 /**
- * CropPalm — Beta Invite Redemption
+ * RillField — Beta Invite Redemption
  *
- * Clarks/co-op staff receive a KIL-XXXXXXXX code from Teravy ops and redeem
+ * Clarks/co-op staff receive a KIL-XXXXXXXX code from Rillstone ops and redeem
  * it here to join their organization. Redemption goes through the
  * `redeem-invite` edge function (service role) — the client never touches
  * beta_invites or organization_memberships directly.
@@ -22,15 +22,14 @@ import * as Haptics from 'expo-haptics';
 import { TicketCheck } from 'lucide-react-native';
 import PageScaffold from '../components/PageScaffold';
 import { useTheme, COLORS } from '../constants/Theme';
-import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { invokeAuthedFunction } from '../lib/supabase';
 import { hydrateEnterpriseOrgs } from '../lib/enterprise/orgHydration';
 
 export default function InviteScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
-  const sw = language === 'sw';
 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,34 +53,15 @@ export default function InviteScreen() {
     if (fnError || !data?.ok) {
       const code_err = (data as any)?.error ?? fnError?.message ?? 'unknown';
       const messages: Record<string, [string, string]> = {
-        not_authenticated: [
-          sw ? 'Ingia kwanza kwenye akaunti yako' : 'Sign in to your account first',
-          sw
-            ? 'Fungua CropPalm, ingia, kisha rudi hapa kukamilisha msimbo.'
-            : 'Open CropPalm, sign in, then return here to redeem your code.',
-        ],
-        invalid_code: [
-          sw ? 'Msimbo si sahihi' : 'Invalid code',
-          sw
-            ? 'Angalia msimbo uliopewa na CropPalm kisha jaribu tena.'
-            : 'Check the code CropPalm gave you and try again.',
-        ],
-        code_expired: [
-          sw ? 'Msimbo umeisha muda' : 'Code expired',
-          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
-        ],
-        code_exhausted: [
-          sw ? 'Msimbo umetumika vyote' : 'Code fully used',
-          sw ? 'Omba msimbo mpya kutoka kwa CropPalm.' : 'Request a new code from CropPalm.',
-        ],
-        supabase_not_configured: [
-          sw ? 'Muunganisho haupo' : 'Connection unavailable',
-          sw ? 'Jaribu tena baadaye.' : 'Try again later.',
-        ],
+        not_authenticated: [t('signInToYourAccount'), t('openRillfieldSignInThen')],
+        invalid_code: [t('invalidCode'), t('checkTheCodeRillfieldGave')],
+        code_expired: [t('codeExpired'), t('requestANewCodeFrom')],
+        code_exhausted: [t('codeFullyUsed'), t('requestANewCodeFrom')],
+        supabase_not_configured: [t('connectionUnavailable'), t('tryAgainLater')],
       };
       const [title, bodyMsg] = messages[code_err] ?? [
-        sw ? 'Imeshindwa kukamilika' : 'Could not redeem',
-        sw ? 'Jaribu tena au wasiliana na CropPalm.' : 'Try again or contact CropPalm.',
+        t('couldNotRedeem'),
+        t('tryAgainOrContactRillfield'),
       ];
       setError(bodyMsg);
       Alert.alert(title, bodyMsg);
@@ -92,20 +72,16 @@ export default function InviteScreen() {
     await hydrateEnterpriseOrgs().catch(() => {});
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
-      sw ? 'Umejiunga!' : 'Welcome aboard!',
+      t('welcomeAboard'),
       data.organization?.name
-        ? sw
-          ? `Umeunganishwa na ${data.organization.name}.`
-          : `You joined ${data.organization.name}.`
-        : sw
-          ? 'Umeunganishwa na shirika lako.'
-          : 'You joined your organization.',
-      [{ text: sw ? 'Endelea' : 'Continue', onPress: () => router.replace('/enterprise') }]
+        ? t('youJoined', { name: data.organization.name })
+        : t('youJoinedYourOrganization'),
+      [{ text: t('continue'), onPress: () => router.replace('/enterprise') }]
     );
   };
 
   return (
-    <PageScaffold title={sw ? 'Msimbo wa Mwaliko' : 'Invite Code'}>
+    <PageScaffold title={t('inviteCode')}>
       <View style={{ paddingHorizontal: 20, paddingTop: 24, gap: 16 }}>
         <View style={{ alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <View
@@ -128,7 +104,7 @@ export default function InviteScreen() {
               textAlign: 'center',
             }}
           >
-            {sw ? 'Ulizo na msimbo wa mwaliko?' : 'Have an invite code?'}
+            {t('haveAnInviteCode')}
           </Text>
           <Text
             style={{
@@ -139,16 +115,14 @@ export default function InviteScreen() {
               lineHeight: 19,
             }}
           >
-            {sw
-              ? 'Weka msimbo wa KIL- uliokupatia CropPalm ili ujiunge na shirika lako la FarmMantle.'
-              : 'Enter the KIL- code CropPalm gave you to join your FarmMantle organization.'}
+            {t('enterTheKilCodeRillfield')}
           </Text>
         </View>
 
         <TextInput
           value={code}
           onChangeText={(t) => setCode(t.toUpperCase())}
-          placeholder={sw ? 'KIL-XXXXXXXX' : 'KIL-XXXXXXXX'}
+          placeholder={t('kilXxxxxxxx')}
           placeholderTextColor={colors.textMute}
           autoCapitalize="characters"
           autoCorrect={false}
@@ -192,13 +166,13 @@ export default function InviteScreen() {
             opacity: busy || !code.trim() ? 0.6 : 1,
           }}
           accessibilityRole="button"
-          accessibilityLabel={sw ? 'Kamilisha mwaliko' : 'Redeem invite'}
+          accessibilityLabel={t('redeemInvite')}
         >
           {busy ? (
             <ActivityIndicator color={COLORS.bgDark} />
           ) : (
             <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 15, color: COLORS.bgDark }}>
-              {sw ? 'Kamilisha Mwaliko' : 'Redeem Invite'}
+              {t('redeemInvite2')}
             </Text>
           )}
         </TouchableOpacity>
@@ -208,7 +182,7 @@ export default function InviteScreen() {
           style={{ alignItems: 'center', paddingVertical: 8 }}
         >
           <Text style={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: colors.textMute }}>
-            {sw ? 'Rudi nyuma' : 'Go back'}
+            {t('goBack')}
           </Text>
         </TouchableOpacity>
       </View>

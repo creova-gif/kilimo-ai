@@ -1913,7 +1913,9 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const prompt = `Act as an agricultural search RAG system. Answer the following search query: "${query}" in ${t('english')}.
+        const prompt = `Act as an agricultural search RAG system. Answer the following search query: "${query}" in ${t(
+          'english'
+        )}.
         Keep the answer very brief (max 3 sentences). 
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
@@ -1958,7 +1960,9 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${t('english')}: "${query}"`;
+        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${t(
+          'english'
+        )}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
@@ -1989,7 +1993,9 @@ export default function HomeScreen() {
       setInsightLoading(true);
       try {
         const cropsList = primaryCrops.join(', ');
-        const prompt = `Generate a human-like, actionable weekly farming recommendation for a farmer in ${farmProfile?.region || 'Mbeya'}, Tanzania growing ${cropsList}. 
+        const prompt = `Generate a human-like, actionable weekly farming recommendation for a farmer in ${
+          farmProfile?.region || 'Mbeya'
+        }, Tanzania growing ${cropsList}. 
         Write the response in ${t('english')}.
         Respond with a clean JSON format ONLY, with no markdown code blocks:
         {

@@ -1,11 +1,11 @@
 /**
- * CropPalm — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
+ * RillField — Ufuatiliaji wa Mzigo & Risiti ya Kidijitali
  * Order Tracking, Dispatch Timeline & Tamper-Proof Cryptographic Receipt
  *
  * Implements screens from Figma Soko & Finance specifications:
  *   - 4-stage connected milestone tracker (Confirmed -> Packaging -> Dispatched -> Delivered)
  *   - Driver / Carrier contact & Live dispatch coordinates
- *   - Tamper-proof cryptographic receipt with SHA-256 checksum and PlotBadge verification
+ *   - Tamper-proof cryptographic receipt with SHA-256 checksum and RillBadge verification
  *   - Interactive step progression for buyer/seller demonstration
  */
 
@@ -54,6 +54,7 @@ import Svg, {
 } from 'react-native-svg';
 import { useTheme, COLORS, withAlpha } from '../../../constants/Theme';
 import { useKilimoStore } from '../../../store/useKilimoStore';
+import { useT } from '../../../lib/i18n';
 import { useSokoStore, FulfillmentStep, SokoFulfillment } from '../../../store/useSokoStore';
 import { pushSokoFulfillment } from '../../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../../components/PageScaffold';
@@ -103,6 +104,7 @@ const TIMELINE_STEPS: {
 ];
 
 export default function SokoFulfillmentScreen() {
+  const { t } = useT('soko');
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -125,7 +127,7 @@ export default function SokoFulfillmentScreen() {
       cropOrItemName: 'Mahindi Meupe ya Msimu (Grade 1)',
       quantity: 50,
       unit: 'Magunia (100kg)',
-      buyerName: 'Mteja wa Kilimo (PlotBadge #8842)',
+      buyerName: 'Mteja wa Kilimo (RillBadge #8842)',
       buyerPhone: '+255 768 000 000',
       sellerName: 'Juma Mkwawa',
       sellerPhone: '+255 754 112 334',
@@ -160,12 +162,7 @@ export default function SokoFulfillmentScreen() {
       void pushSokoFulfillment(fulfillment.id);
     } else {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      Alert.alert(
-        language === 'sw' ? 'Oda Imekamilika' : 'Order Completed',
-        language === 'sw'
-          ? 'Mzigo huu umeshakamilika na kufikishwa kikamilifu.'
-          : 'This order has already been fully delivered and completed.'
-      );
+      Alert.alert(t('orderCompleted'), t('thisOrderHasAlreadyBeen'));
     }
   };
 
@@ -173,7 +170,13 @@ export default function SokoFulfillmentScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       await Share.share({
-        message: `CropPalm — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${fulfillment.id}\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${fulfillment.unit}\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${fulfillment.receiptChecksum}\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
+        message: `RillField — Risiti ya Kidijitali (Cryptographic Trade Receipt)\nOda: #${
+          fulfillment.id
+        }\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${
+          fulfillment.unit
+        }\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${
+          fulfillment.receiptChecksum
+        }\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
       });
     } catch {
       // Ignored
@@ -207,9 +210,7 @@ export default function SokoFulfillmentScreen() {
           </TouchableOpacity>
 
           <View style={styles.headerTitles}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Ufuatiliaji wa Mzigo' : 'Cargo Tracking'}
-            </Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('cargoTracking')}</Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
               #{fulfillment.id.toUpperCase()}
             </Text>
@@ -224,7 +225,7 @@ export default function SokoFulfillmentScreen() {
             activeOpacity={0.8}
           >
             <FileText size={16} color={COLORS.cardLight} />
-            <Text style={styles.receiptBtnText}>{language === 'sw' ? 'Risiti' : 'Receipt'}</Text>
+            <Text style={styles.receiptBtnText}>{t('receipt')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -264,7 +265,7 @@ export default function SokoFulfillmentScreen() {
             <View style={styles.metricsRow}>
               <View style={styles.metricItem}>
                 <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Kiasi / Uzito' : 'Quantity / Weight'}
+                  {t('quantityWeight')}
                 </Text>
                 <Text style={[styles.metricValue, { color: colors.text }]}>
                   {fulfillment.quantity} {fulfillment.unit}
@@ -275,7 +276,7 @@ export default function SokoFulfillmentScreen() {
 
               <View style={styles.metricItem}>
                 <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Jumla ya Malipo' : 'Total Payment'}
+                  {t('totalPayment')}
                 </Text>
                 <Text style={styles.totalPriceTsh}>
                   TSh {fulfillment.totalTsh.toLocaleString()}
@@ -286,17 +287,13 @@ export default function SokoFulfillmentScreen() {
             {/* Escrow badge */}
             <View style={styles.escrowBadge}>
               <ShieldCheck size={16} color={COLORS.brandPrimary} />
-              <Text style={styles.escrowText}>
-                {language === 'sw'
-                  ? 'Fedha zinalindwa na CropStall Escrow hadi mzigo ukaguliwe.'
-                  : 'Funds protected by CropStall Escrow until quality verified.'}
-              </Text>
+              <Text style={styles.escrowText}>{t('fundsProtectedByCropstallEscrow')}</Text>
             </View>
           </GlassCard>
 
           {/* Stepper Timeline Section */}
           <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Hatua za Usafirishaji' : 'Fulfillment Milestones'}
+            {t('fulfillmentMilestones')}
           </Text>
 
           <GlassCard style={styles.timelineCard}>
@@ -361,9 +358,7 @@ export default function SokoFulfillmentScreen() {
 
                       {isCurrent && (
                         <View style={styles.nowBadge}>
-                          <Text style={styles.nowBadgeText}>
-                            {language === 'sw' ? 'SASA' : 'ACTIVE'}
-                          </Text>
+                          <Text style={styles.nowBadgeText}>{t('active')}</Text>
                         </View>
                       )}
                     </View>
@@ -419,7 +414,7 @@ export default function SokoFulfillmentScreen() {
 
           {/* Logistics & Route Details */}
           <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Njia na Wasiliana na Dereva' : 'Route & Transporter Details'}
+            {t('routeTransporterDetails')}
           </Text>
 
           <GlassCard style={styles.routeCard}>
@@ -427,7 +422,7 @@ export default function SokoFulfillmentScreen() {
               <MapPin size={18} color={COLORS.brandPrimary} style={styles.routeIcon} />
               <View style={styles.routeContent}>
                 <Text style={[styles.routeLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Kituo cha Mwisho (Destination)' : 'Destination Depot'}
+                  {t('destinationDepot')}
                 </Text>
                 <Text style={[styles.routeVal, { color: colors.text }]}>
                   {fulfillment.deliveryLocation}
@@ -454,7 +449,7 @@ export default function SokoFulfillmentScreen() {
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   Alert.alert(
-                    language === 'sw' ? 'Piga Simu' : 'Call Seller',
+                    t('callSeller'),
                     `${fulfillment.sellerName}: ${fulfillment.sellerPhone}`
                   );
                 }}
@@ -473,9 +468,12 @@ export default function SokoFulfillmentScreen() {
             >
               <Sparkles size={18} color={COLORS.bgDark} />
               <Text style={styles.advanceStepText}>
-                {language === 'sw'
-                  ? `Sasisha Hatua: ${TIMELINE_STEPS[currentStepIndex + 1].titleSw}`
-                  : `Advance Milestone: ${TIMELINE_STEPS[currentStepIndex + 1].titleEn}`}
+                {t('advanceMilestone', {
+                  title:
+                    language === 'sw'
+                      ? TIMELINE_STEPS[currentStepIndex + 1].titleSw
+                      : TIMELINE_STEPS[currentStepIndex + 1].titleEn,
+                })}
               </Text>
               <ArrowRight size={18} color={COLORS.bgDark} />
             </TouchableOpacity>
@@ -551,13 +549,13 @@ export default function SokoFulfillmentScreen() {
                     <Rect x="96" y="96" width="12" height="12" fill={COLORS.bgDark} />
                     <Rect x="116" y="104" width="12" height="20" fill={COLORS.brandPrimary} />
                   </Svg>
-                  <Text style={styles.qrLabel}>Scan to verify on PlotBadge Ledger</Text>
+                  <Text style={styles.qrLabel}>Scan to verify on RillBadge Ledger</Text>
                 </View>
 
                 {/* Amount in InstrumentSerif */}
                 <View style={styles.receiptTotalBlock}>
                   <Text style={[styles.receiptAmountLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Kiasi Kilicholipwa (Total Paid)' : 'Total Paid'}
+                    {t('totalPaid')}
                   </Text>
                   <Text style={[styles.receiptAmountVal, { color: colors.text }]}>
                     TSh {fulfillment.totalTsh.toLocaleString()}
@@ -568,7 +566,7 @@ export default function SokoFulfillmentScreen() {
                 <View style={styles.receiptMetaList}>
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Namba ya Oda' : 'Order ID'}
+                      {t('orderId')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       #{fulfillment.id}
@@ -577,7 +575,7 @@ export default function SokoFulfillmentScreen() {
 
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Bidhaa' : 'Item / Crop'}
+                      {t('itemCrop')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       {fulfillment.cropOrItemName}
@@ -586,7 +584,7 @@ export default function SokoFulfillmentScreen() {
 
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Uzito / Wingi' : 'Quantity'}
+                      {t('quantity')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       {fulfillment.quantity} {fulfillment.unit}
@@ -595,7 +593,7 @@ export default function SokoFulfillmentScreen() {
 
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Muuzaji' : 'Seller'}
+                      {t('seller')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       {fulfillment.sellerName}
@@ -604,7 +602,7 @@ export default function SokoFulfillmentScreen() {
 
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Mnunuzi' : 'Buyer'}
+                      {t('buyer')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       {fulfillment.buyerName}
@@ -613,7 +611,7 @@ export default function SokoFulfillmentScreen() {
 
                   <View style={styles.receiptMetaRow}>
                     <Text style={[styles.receiptMetaKey, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Tarehe ya Uthibitisho' : 'Timestamp'}
+                      {t('timestamp')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
                       {new Date().toLocaleString('sw-TZ')}
@@ -642,9 +640,7 @@ export default function SokoFulfillmentScreen() {
                     )}
                   </TouchableOpacity>
                   <Text style={styles.checksumHint}>
-                    {language === 'sw'
-                      ? 'Uthibitisho huu hauwezi kughushiwa au kubadilishwa.'
-                      : 'Cryptographically sealed and tamper-evident.'}
+                    {t('cryptographicallySealedAndTamperEvident')}
                   </Text>
                 </View>
 
@@ -655,9 +651,7 @@ export default function SokoFulfillmentScreen() {
                   activeOpacity={0.8}
                 >
                   <Share2 size={18} color={COLORS.cardLight} />
-                  <Text style={styles.shareReceiptText}>
-                    {language === 'sw' ? 'Shiriki Risiti ya PDF' : 'Share Certified Receipt'}
-                  </Text>
+                  <Text style={styles.shareReceiptText}>{t('shareCertifiedReceipt')}</Text>
                 </TouchableOpacity>
               </ScrollView>
             </View>

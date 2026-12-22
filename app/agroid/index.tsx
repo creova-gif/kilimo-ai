@@ -1,8 +1,8 @@
 /**
- * CropPalm — Mobile PlotBadge Credit Passport & Waybill Verification Route
+ * RillField — Mobile RillBadge Credit Passport & Waybill Verification Route
  *
  * Dedicated route for smallholder and commercial farmers to:
- *   - View their live PlotBadge credit passport card with score, tier badge,
+ *   - View their live RillBadge credit passport card with score, tier badge,
  *     maximum credit limit in KES, delivery consistency, and tare honesty rating.
  *   - Inspect signed digital transit waybills and verify Ed25519 signatures offline.
  *   - Monitor cherries / parchment yield conversion and advance payment status.
@@ -38,6 +38,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import PageScaffold from '../../components/PageScaffold';
 import { AgroIdPassportCard } from '../../components/agroid/AgroIdPassportCard';
 import { WaybillVerificationModal } from '../../components/waybill/WaybillVerificationModal';
@@ -54,12 +55,12 @@ const DEMO_DISPATCHER_PRIVKEY = '01da8793c8c126778fcb1830bd11ab1521945e3fb58642e
 const DEMO_DISPATCHER_PUBKEY = '8856269a420582f9ed2afcb605772f6e4bc9be14ce1a2a06e4a461a4100c3b42';
 
 export default function AgroIdScreen() {
+  const { t } = useT('screens');
   const _router = useRouter();
   const { colors: _colors, isDark: _isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const farmerPersona = useKilimoStore((s) => s.farmerPersona);
-  const sw = language === 'sw';
 
   // Modal State
   const [selectedWaybill, setSelectedWaybill] = useState<SignedWaybill | null>(null);
@@ -131,7 +132,7 @@ export default function AgroIdScreen() {
     };
   }, []);
 
-  const farmerName = agroId?.name || (sw ? 'Baraka Mwenda' : 'Baraka Mwenda');
+  const farmerName = agroId?.name || t('barakaMwenda');
   const farmerIdStr = agroId?.id || 'FARM-KE-2026-089';
 
   const defaultProfile = useMemo(() => {
@@ -157,14 +158,12 @@ export default function AgroIdScreen() {
 
   return (
     <PageScaffold
-      title={sw ? 'Pasipoti ya PlotBadge' : 'PlotBadge Credit Passport'}
-      subtitle={
-        sw ? 'Leja ya Mikopo & Waybill za Kidijitali' : 'Underwriting Passport & Digital Waybills'
-      }
+      title={t('rillbadgeCreditPassport')}
+      subtitle={t('underwritingPassportDigitalWaybills')}
       badge="ED25519 VERIFIED"
     >
       <View testID="agroid-screen" style={styles.container}>
-        {/* Visual PlotBadge Passport Card */}
+        {/* Visual RillBadge Passport Card */}
         <AgroIdPassportCard
           farmerId={farmerIdStr}
           farmerName={farmerName}
@@ -198,9 +197,7 @@ export default function AgroIdScreen() {
             <View style={{ flex: 1 }}>
               <View style={styles.saccoBadgeRow}>
                 <Zap size={11} color={COLORS.brandPrimary} />
-                <Text style={styles.saccoBadgeText}>
-                  {sw ? 'HAKIKI NDANI YA 60s' : '60-SECOND INSTANT EVALUATION'}
-                </Text>
+                <Text style={styles.saccoBadgeText}>{t('60SecondInstantEvaluation')}</Text>
               </View>
               <Text style={styles.saccoCtaTitle}>
                 Omba Mkopo wa SACCO (Input Loan Pre-Qualification)
@@ -209,27 +206,17 @@ export default function AgroIdScreen() {
             <ChevronRight size={18} color={COLORS.brandPrimary} />
           </View>
 
-          <Text style={styles.saccoCtaSubtitle}>
-            {sw
-              ? 'Hakiki ustahiki wako wa mkopo wa pembejeo, vifaa vya umwagiliaji na pampu za jua bila dhamana ya ardhi.'
-              : 'Pre-qualify in 60s for seasonal inputs, irrigation, and solar equipment with off-taker harvest deduction.'}
-          </Text>
+          <Text style={styles.saccoCtaSubtitle}>{t('preQualifyIn60sFor')}</Text>
 
           <View style={styles.saccoCtaFooter}>
             <View style={styles.saccoFeaturePill}>
-              <Text style={styles.saccoFeatureText}>
-                {sw ? '0 TZS Kipindi cha Ukuaji' : '0 TZS Grace Period'}
-              </Text>
+              <Text style={styles.saccoFeatureText}>{t('0TzsGracePeriod')}</Text>
             </View>
             <View style={styles.saccoFeaturePill}>
-              <Text style={styles.saccoFeatureText}>
-                {sw ? 'Makato Wakati wa Mavuno' : 'Wet Mill Deduction'}
-              </Text>
+              <Text style={styles.saccoFeatureText}>{t('wetMillDeduction')}</Text>
             </View>
             <View style={styles.saccoFeaturePill}>
-              <Text style={styles.saccoFeatureText}>
-                {sw ? 'Tokeni ya SHA-256' : 'SHA-256 Token'}
-              </Text>
+              <Text style={styles.saccoFeatureText}>{t('sha256Token')}</Text>
             </View>
           </View>
         </TouchableOpacity>
@@ -238,13 +225,9 @@ export default function AgroIdScreen() {
         <View style={styles.waybillsSection}>
           <View style={styles.sectionHeaderRow}>
             <View>
-              <Text style={styles.sectionHeading}>
-                {sw ? 'WAYBILL ZA KIDIITALI (ED25519)' : 'SIGNED DIGITAL WAYBILLS'}
-              </Text>
+              <Text style={styles.sectionHeading}>{t('signedDigitalWaybills')}</Text>
               <Text style={styles.sectionSubheading}>
-                {sw
-                  ? 'Ukaguzi wa stakabadhi za usafirishaji na malipo ya awali'
-                  : 'Cryptographic produce transit receipts & advance status'}
+                {t('cryptographicProduceTransitReceiptsAdvance')}
               </Text>
             </View>
             <View style={styles.secureBadge}>
@@ -284,25 +267,21 @@ export default function AgroIdScreen() {
                     </View>
                     <View style={styles.disbursedChip}>
                       <CheckCircle2 size={11} color={COLORS.ink[900]} />
-                      <Text style={styles.disbursedChipText}>{sw ? 'IMELIPWA' : 'DISBURSED'}</Text>
+                      <Text style={styles.disbursedChipText}>{t('disbursed')}</Text>
                     </View>
                   </View>
 
                   {/* Weights & Yield Breakdown */}
                   <View style={styles.waybillMetricsRow}>
                     <View style={styles.waybillMetricBox}>
-                      <Text style={styles.metricLabelSmall}>
-                        {sw ? 'Uzito Halisi' : 'Net Weight'}
-                      </Text>
+                      <Text style={styles.metricLabelSmall}>{t('netWeight')}</Text>
                       <Text style={styles.metricValueLarge}>{netWeight.toLocaleString()} kg</Text>
                     </View>
 
                     <View style={styles.metricDivider} />
 
                     <View style={styles.waybillMetricBox}>
-                      <Text style={styles.metricLabelSmall}>
-                        {sw ? 'Parchment (5.5x)' : 'Parchment Yield'}
-                      </Text>
+                      <Text style={styles.metricLabelSmall}>{t('parchmentYield')}</Text>
                       <Text style={styles.metricValueLarge}>
                         {parchmentEquivalent.toLocaleString()} kg
                       </Text>
@@ -311,7 +290,7 @@ export default function AgroIdScreen() {
                     <View style={styles.metricDivider} />
 
                     <View style={styles.waybillMetricBox}>
-                      <Text style={styles.metricLabelSmall}>{sw ? 'Malipo Awali' : 'Advance'}</Text>
+                      <Text style={styles.metricLabelSmall}>{t('advance')}</Text>
                       <Text style={styles.metricValueLarge}>KES {advanceKes.toLocaleString()}</Text>
                     </View>
                   </View>
@@ -322,9 +301,7 @@ export default function AgroIdScreen() {
                       Checksum: <Text style={styles.checksumMono}>{checksum}</Text>
                     </Text>
                     <View style={styles.inspectActionPill}>
-                      <Text style={styles.inspectActionText}>
-                        {sw ? 'Kagua Sahihi' : 'Verify Signature'}
-                      </Text>
+                      <Text style={styles.inspectActionText}>{t('verifySignature')}</Text>
                       <ChevronRight size={14} color={COLORS.brandPrimary} />
                     </View>
                   </View>

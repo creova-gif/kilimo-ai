@@ -1,5 +1,5 @@
 /**
- * CropPalm — Exporter Sourced Lots & EUDR Traceability
+ * RillField — Exporter Sourced Lots & EUDR Traceability
  *
  * Implements the Kenya coffee exporter operational workflow:
  *   - Aggregated Sourced Lots across Cooperatives & Wet Mills
@@ -40,6 +40,7 @@ import * as Haptics from 'expo-haptics';
 import Svg, { Rect } from 'react-native-svg';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   SourcedLot,
@@ -69,6 +70,7 @@ import {
 } from '../../lib/marketplace/unifiedMarketplaceEngine';
 
 export default function EnterpriseLotsScreen() {
+  const { t } = useT('enterprise');
   const _router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -151,19 +153,22 @@ export default function EnterpriseLotsScreen() {
       void requestApproval({
         kind: 'eudr_lot_review',
         title: `EUDR lot review · ${lot.lotNumber}`,
-        summary: `${lot.commodity ?? 'Coffee'} · ${lot.netParchmentWeightKg?.toLocaleString() ?? '—'} kg parchment · cupping ${lot.cuppingScore ?? '—'}`,
+        summary: `${lot.commodity ?? 'Coffee'} · ${
+          lot.netParchmentWeightKg?.toLocaleString() ?? '—'
+        } kg parchment · cupping ${lot.cuppingScore ?? '—'}`,
         subjectType: 'eudr_lot',
         subjectId: lot.lotNumber,
         requiredRole: 'admin',
       }).catch(() => {});
 
       Alert.alert(
-        language === 'sw'
-          ? 'Imesajiliwa Soko la Kimataifa & Escrow'
-          : 'Marketplace Listed & Escrow Locked',
-        language === 'sw'
-          ? `Mkataba: ${fundedOrder.orderNumber}\nThamani: USD ${fundedOrder.totalAmount.toLocaleString()}\nEscrow Ref: ${fundedOrder.escrowReference}\nHash ya EUDR: ${fundedOrder.eudrTraceabilityDdsRef}`
-          : `Contract: ${fundedOrder.orderNumber}\nTotal Value: USD ${fundedOrder.totalAmount.toLocaleString()}\nEscrow Ref: ${fundedOrder.escrowReference}\nEUDR Hash: ${fundedOrder.eudrTraceabilityDdsRef}`
+        t('marketplaceListedEscrowLocked'),
+        t('escrowLockedBody', {
+          order: fundedOrder.orderNumber,
+          usd: fundedOrder.totalAmount.toLocaleString(),
+          ref: fundedOrder.escrowReference,
+          hash: fundedOrder.eudrTraceabilityDdsRef,
+        })
       );
     } catch (err: any) {
       Alert.alert('Error', err?.message || 'Marketplace listing failed');
@@ -198,10 +203,12 @@ export default function EnterpriseLotsScreen() {
         },
       }));
       Alert.alert(
-        language === 'sw' ? 'Escrow Imeachiliwa Kikamilifu' : 'Escrow Settled & Released',
-        language === 'sw'
-          ? `Mkataba: ${settledOrder.orderNumber}\nMalipo: USD ${settledOrder.totalAmount.toLocaleString()} yameingizwa kwenye akaunti ya ${lot.coopName}.`
-          : `Contract: ${settledOrder.orderNumber}\nPayout: USD ${settledOrder.totalAmount.toLocaleString()} released to ${lot.coopName} settlement account.`
+        t('escrowSettledReleased'),
+        t('escrowSettledBody', {
+          order: settledOrder.orderNumber,
+          usd: settledOrder.totalAmount.toLocaleString(),
+          coop: lot.coopName,
+        })
       );
     } catch (err: any) {
       Alert.alert('Error', err?.message || 'Escrow settlement failed');
@@ -336,10 +343,7 @@ export default function EnterpriseLotsScreen() {
   const handleCreateLot = () => {
     const coop = organizations.find((o) => o.id === form.coopId);
     if (!coop) {
-      Alert.alert(
-        language === 'sw' ? 'Kosa' : 'Missing',
-        language === 'sw' ? 'Chagua chama cha ushirika.' : 'Select a cooperative source.'
-      );
+      Alert.alert(t('missing'), t('selectACooperativeSource'));
       return;
     }
     const mills = millOptionsFor(coop.id);
@@ -360,21 +364,13 @@ export default function EnterpriseLotsScreen() {
       !Number.isFinite(lat) ||
       !Number.isFinite(lng)
     ) {
-      Alert.alert(
-        language === 'sw' ? 'Kosa' : 'Invalid input',
-        language === 'sw'
-          ? 'Jaza namba ya shehena, uzito, idadi ya magunia, unyevu, na GPS.'
-          : 'Lot number, weight, bags, moisture and GPS coordinates are required.'
-      );
+      Alert.alert(t('invalidInput'), t('lotNumberWeightBagsMoisture'));
       return;
     }
     const cupping = form.cupping.trim() ? parseFloat(form.cupping) : undefined;
     const lotNumber = form.lotNumber.trim().toUpperCase();
     if (lots.some((l) => l.lotNumber === lotNumber)) {
-      Alert.alert(
-        language === 'sw' ? 'Kosa' : 'Duplicate',
-        language === 'sw' ? 'Namba ya shehena tayari ipo.' : 'Lot number already exists.'
-      );
+      Alert.alert(t('duplicate'), t('lotNumberAlreadyExists'));
       return;
     }
 
@@ -413,12 +409,7 @@ export default function EnterpriseLotsScreen() {
         invalid = true;
       }
       if (invalid || !polygonCoordinates) {
-        Alert.alert(
-          language === 'sw' ? 'Kosa' : 'Invalid boundary',
-          language === 'sw'
-            ? 'Weka kila mstari kama lat,lng na angalau point 4 zinazofunga duara.'
-            : 'Enter each vertex as lat,lng — at least 4 points forming a closed ring.'
-        );
+        Alert.alert(t('invalidBoundary'), t('enterEachVertexAsLat'));
         return;
       }
     }
@@ -464,12 +455,7 @@ export default function EnterpriseLotsScreen() {
     // lots must complete field survey first (PLOT_POLYGON_INCOMPLETE).
     const boundary = lot.eudrLocation.polygonCoordinates;
     if (!boundary || boundary.length < 3) {
-      Alert.alert(
-        language === 'sw' ? 'Eneo halijasahili' : 'Boundary required',
-        language === 'sw'
-          ? 'Kamwea mpaka wa kiwanja (polygonCoordinates) kabla ya kutuma TRACES-NT.'
-          : 'Capture the plot boundary polygon before submitting a TRACES-NT dossier.'
-      );
+      Alert.alert(t('boundaryRequired'), t('captureThePlotBoundaryPolygon'));
       return;
     }
 
@@ -529,7 +515,7 @@ export default function EnterpriseLotsScreen() {
 
   const handleShareCertificate = async (lot: SourcedLot) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const content = `CropPalm — CERTIFICATE OF ORIGIN & EUDR TRACEABILITY
+    const content = `RillField — CERTIFICATE OF ORIGIN & EUDR TRACEABILITY
 Lot: ${lot.lotNumber}
 Exporter: ${activeExporter.name}
 Origin: ${lot.coopName} (${lot.wetMillName})
@@ -545,7 +531,7 @@ EUDR Status: ${
 Centroid: ${lot.eudrLocation.centroidLatitude}, ${lot.eudrLocation.centroidLongitude}
 Ledger Hash: ${lot.certificateOfOriginChecksum}
 Authority: ${lot.eudrLocation.assessmentAuthority}
-Verified via CropPalm Enterprise Agricultural OS.`;
+Verified via RillField Enterprise Agricultural OS.`;
 
     try {
       await Share.share({
@@ -559,13 +545,9 @@ Verified via CropPalm Enterprise Agricultural OS.`;
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Shehena za Kahawa' : 'Sourced Coffee Lots'}
-      subtitle={
-        language === 'sw'
-          ? 'Ufuatiliaji wa EUDR & Mauzo ya Nje'
-          : 'EUDR Traceability & Export Logistics'
-      }
-      badge={language === 'sw' ? 'MAUZO YA NJE' : 'EXPORTER'}
+      title={t('sourcedCoffeeLots')}
+      subtitle={t('eudrTraceabilityExportLogistics')}
+      badge={t('exporter')}
       headerRight={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <SyncBadge />
@@ -595,14 +577,10 @@ Verified via CropPalm Enterprise Agricultural OS.`;
             </View>
             <View style={styles.eudrBannerTexts}>
               <Text style={[styles.eudrBannerTitle, { color: colors.text }]}>
-                {language === 'sw'
-                  ? 'Utii Kamili wa EUDR (Sheria 2023/1115)'
-                  : 'EUDR Compliance Ready (Reg 2023/1115)'}
+                {t('eudrComplianceReadyReg2023')}
               </Text>
               <Text style={[styles.eudrBannerDesc, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Kila shehena ina rejea ya GPS polygon na rekodi ya ukaguzi wa kutokata misitu. Shehena za mfano zimewekwa alama "sample".'
-                  : 'Each lot carries a GPS polygon reference and deforestation assessment record. Sample lots are marked "sample".'}
+                {t('eachLotCarriesAGps')}
               </Text>
             </View>
           </View>
@@ -611,9 +589,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
         {/* 4-KPI Metric Grid */}
         <View style={styles.kpiGrid}>
           <GlassCard style={styles.kpiCard}>
-            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Magunia (60kg)' : 'Export Bags'}
-            </Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>{t('exportBags')}</Text>
             <Text style={[styles.kpiValue, { color: COLORS.brandPrimary }]}>
               {summary.totalBags}
             </Text>
@@ -623,9 +599,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
           </GlassCard>
 
           <GlassCard style={styles.kpiCard}>
-            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Alama ya Cupping' : 'Avg Cupping'}
-            </Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>{t('avgCupping')}</Text>
             <Text style={[styles.kpiValue, { color: COLORS.amber[500] }]}>
               {summary.averageCuppingScore.toFixed(1)}
             </Text>
@@ -633,9 +607,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
           </GlassCard>
 
           <GlassCard style={styles.kpiCard}>
-            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Uthibitisho EUDR' : 'EUDR Compliant'}
-            </Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>{t('eudrCompliant')}</Text>
             <Text style={[styles.kpiValue, { color: COLORS.brandPrimary }]}>
               {summary.eudrCompliantPercentage}%
             </Text>
@@ -643,9 +615,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
           </GlassCard>
 
           <GlassCard style={styles.kpiCard}>
-            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Cherry Iliyonunuliwa' : 'Cherry Sourced'}
-            </Text>
+            <Text style={[styles.kpiLabel, { color: colors.textMute }]}>{t('cherrySourced')}</Text>
             <Text style={[styles.kpiValue, { color: colors.text }]}>
               {Math.round((summary.totalExportWeightKg * 5.5) / 1000)}t
             </Text>
@@ -657,20 +627,20 @@ Verified via CropPalm Enterprise Agricultural OS.`;
         <View style={styles.filterTabsRow}>
           {(
             [
-              { id: 'all', label: language === 'sw' ? 'Zote' : 'All', count: tenantLots.length },
+              { id: 'all', label: t('all'), count: tenantLots.length },
               {
                 id: 'ready_for_export',
-                label: language === 'sw' ? 'Tayari Kusafirishwa' : 'Ready to Export',
+                label: t('readyToExport'),
                 count: tenantLots.filter((l) => l.status === 'ready_for_export').length,
               },
               {
                 id: 'cupped',
-                label: language === 'sw' ? 'Zilizopimwa' : 'Cupped',
+                label: t('cupped'),
                 count: tenantLots.filter((l) => l.status === 'cupped').length,
               },
               {
                 id: 'processing',
-                label: language === 'sw' ? 'Kwenye Mtambo' : 'Processing',
+                label: t('processing'),
                 count: tenantLots.filter((l) => l.status === 'processing').length,
               },
             ] as const
@@ -716,7 +686,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
         <View style={styles.lotsSection}>
           <View style={styles.sectionHeaderRow}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Orodha ya Shehena za Kahawa' : 'Export Sourced Coffee Lots'}
+              {t('exportSourcedCoffeeLots')}
             </Text>
             <TouchableOpacity
               style={styles.newLotBtn}
@@ -725,25 +695,21 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 setShowNewLot(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Unda shehena mpya' : 'Create new lot'}
+              accessibilityLabel={t('createNewLot')}
               testID="new-lot-btn"
             >
               <Plus size={15} color={COLORS.bgDark} />
-              <Text style={styles.newLotBtnText}>
-                {language === 'sw' ? 'Shehena Mpya' : 'New Lot'}
-              </Text>
+              <Text style={styles.newLotBtnText}>{t('newLot')}</Text>
             </TouchableOpacity>
           </View>
 
           {filteredLots.length === 0 ? (
             <GlassCard style={styles.lotCard}>
               <Text style={[styles.emptyStateTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Hakuna Mizinga ya Bidhaa' : 'No Sourced Lots'}
+                {t('noSourcedLots')}
               </Text>
               <Text style={[styles.emptyStateSub, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Hakuna mizigo ya kahawa iliyosajiliwa kwa shirika hili bado.'
-                  : 'No coffee deliveries have been consolidated into export lots for this organization yet.'}
+                {t('noCoffeeDeliveriesHaveBeen')}
               </Text>
             </GlassCard>
           ) : null}
@@ -817,7 +783,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 <View style={styles.metricsBox}>
                   <View style={styles.metricColumn}>
                     <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Magunia' : 'Export Bags'}
+                      {t('exportBags')}
                     </Text>
                     <Text style={[styles.metricBoxVal, { color: colors.text }]}>
                       {lot.bagCount} x 60kg
@@ -826,7 +792,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                   <View style={styles.metricDivider} />
                   <View style={styles.metricColumn}>
                     <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Uzito Safi' : 'Net Weight'}
+                      {t('netWeight')}
                     </Text>
                     <Text style={[styles.metricBoxVal, { color: colors.text }]}>
                       {lot.netParchmentWeightKg.toLocaleString()} kg
@@ -835,7 +801,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                   <View style={styles.metricDivider} />
                   <View style={styles.metricColumn}>
                     <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Cherry (5.5:1)' : 'Cherry Equiv'}
+                      {t('cherryEquiv')}
                     </Text>
                     <Text style={[styles.metricBoxVal, { color: colors.text }]}>
                       {lot.cherryEquivalentKg.toLocaleString()} kg
@@ -844,7 +810,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                   <View style={styles.metricDivider} />
                   <View style={styles.metricColumn}>
                     <Text style={[styles.metricBoxLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Unyevu' : 'Moisture'}
+                      {t('moisture')}
                     </Text>
                     <Text style={[styles.metricBoxVal, { color: colors.text }]}>
                       {lot.moisturePct}%
@@ -900,15 +866,12 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                     <Text
                       style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 6 }]}
                     >
-                      {language === 'sw' ? 'Alama' : 'Evidence'}: {lot.plotsGeolocated ?? 0}/
-                      {lot.plotsTotal ?? 0}{' '}
-                      {language === 'sw' ? 'viwanja zenye GPS' : 'plots geolocated'} ·{' '}
-                      {lot.membersConsented ?? 0}{' '}
-                      {language === 'sw' ? 'wanachama walikubali' : 'members consented'}
+                      {t('evidence')}: {lot.plotsGeolocated ?? 0}/{lot.plotsTotal ?? 0}{' '}
+                      {t('plotsGeolocated')} · {lot.membersConsented ?? 0} {t('membersConsented')}
                       {lot.childLaborClear === true
-                        ? ` · ${language === 'sw' ? 'kushirikisha watoto: safi' : 'child labor: clear'}`
+                        ? ` · ${t('childLaborClear')}`
                         : lot.childLaborClear === false
-                          ? ` · ${language === 'sw' ? 'kushirikisha watoto: pengo' : 'child labor: gap'}`
+                          ? ` · ${t('childLaborGap')}`
                           : ''}
                     </Text>
                   )}
@@ -956,7 +919,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                                   color: COLORS.brandPrimary,
                                 }}
                               >
-                                {language === 'sw' ? 'Thibitisha' : 'Attest'}
+                                {t('attest')}
                               </Text>
                             </TouchableOpacity>
                           )}
@@ -1003,16 +966,12 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                       Haptics.selectionAsync();
                       setSelectedLotForAudit(lot);
                     }}
-                    accessibilityLabel={
-                      language === 'sw' ? 'Ukaguzi wa Satelaiti EUDR' : 'Sentinel-2 Radar Audit'
-                    }
+                    accessibilityLabel={t('sentinel2RadarAudit')}
                     accessibilityRole="button"
                     testID={`radar-audit-btn-${lot.id}`}
                   >
                     <Radio size={16} color={COLORS.bgDark} />
-                    <Text style={styles.radarAuditBtnText}>
-                      {language === 'sw' ? 'Ukaguzi wa Satelaiti EUDR' : 'Sentinel-2 Radar Audit'}
-                    </Text>
+                    <Text style={styles.radarAuditBtnText}>{t('sentinel2RadarAudit')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -1033,11 +992,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                     accessibilityRole="button"
                   >
                     <FileCheck2 size={16} color={COLORS.brandPrimary} />
-                    <Text style={styles.viewCertBtnText}>
-                      {language === 'sw'
-                        ? 'Angalia Cheti cha Asili & EUDR'
-                        : 'View Certificate of Origin & EUDR'}
-                    </Text>
+                    <Text style={styles.viewCertBtnText}>{t('viewCertificateOfOriginEudr')}</Text>
                   </TouchableOpacity>
 
                   {publishedLotsMap[lot.id] ? (
@@ -1116,9 +1071,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                               color: COLORS.brandPrimary,
                             }}
                           >
-                            {language === 'sw'
-                              ? 'Thibitisha Uwasilishaji & Achilia Escrow'
-                              : 'Verify Delivery & Release Escrow'}
+                            {t('verifyDeliveryReleaseEscrow')}
                           </Text>
                         </TouchableOpacity>
                       )}
@@ -1140,9 +1093,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                     >
                       <Sparkles size={16} color={COLORS.info} />
                       <Text style={[styles.viewCertBtnText, { color: COLORS.info }]}>
-                        {language === 'sw'
-                          ? 'Chapisha Soko & Funga Escrow (USD)'
-                          : 'Publish to Marketplace & Lock Escrow'}
+                        {t('publishToMarketplaceLockEscrow')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -1350,9 +1301,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                   onPress={() => handleShareCertificate(selectedLotForCert)}
                 >
                   <Share2 size={18} color={COLORS.bgDark} />
-                  <Text style={styles.certShareBtnText}>
-                    {language === 'sw' ? 'Tuma Cheti / Pakua' : 'Share / Export Certificate'}
-                  </Text>
+                  <Text style={styles.certShareBtnText}>{t('shareExportCertificate')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1372,7 +1321,9 @@ Verified via CropPalm Enterprise Agricultural OS.`;
           void requestApproval({
             kind: 'eudr_lot_review',
             title: `EUDR compliance review · ${lot.lotNumber}`,
-            summary: `Satellite audit ${report.status} · canopy loss ${report.metrics.canopyLossPct}% · checksum ${report.checksumSha256.slice(0, 12)}…`,
+            summary: `Satellite audit ${report.status} · canopy loss ${
+              report.metrics.canopyLossPct
+            }% · checksum ${report.checksumSha256.slice(0, 12)}…`,
             subjectType: 'eudr_lot',
             subjectId: lot.lotNumber,
             payload: {
@@ -1384,12 +1335,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
             requiredRole: 'admin',
           }).then((id) => {
             if (id) {
-              Alert.alert(
-                language === 'sw' ? 'Imesilishwa' : 'Submitted',
-                language === 'sw'
-                  ? 'Ukaguzi umetumwa kwa idhini ya msimamizi.'
-                  : 'Audit submitted for admin compliance review.'
-              );
+              Alert.alert(t('submitted'), t('auditSubmittedForAdminCompliance'));
             }
           });
         }}
@@ -1418,7 +1364,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               <View style={styles.certHeaderTitleGroup}>
                 <Plus size={20} color={COLORS.brandPrimary} />
                 <Text style={[styles.certMainTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Unda Shehena Mpya' : 'Register New Lot'}
+                  {t('registerNewLot')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -1432,14 +1378,12 @@ Verified via CropPalm Enterprise Agricultural OS.`;
 
             <ScrollView style={styles.certScrollBody} showsVerticalScrollIndicator={false}>
               <Text style={[styles.formHint, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Shehena huanza kama "registered" — uhakiki wa EUDR hufanyika kupitia ukaguzi wa satelaiti.'
-                  : 'Lots start as "registered" — EUDR verification happens through the satellite audit, not at intake.'}
+                {t('lotsStartAsRegisteredEudr')}
               </Text>
 
               {/* Cooperative picker */}
               <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Chama cha Ushirika' : 'Source Cooperative'}
+                {t('sourceCooperative')}
               </Text>
               <View style={styles.chipRow}>
                 {coopOptions.map((o) => (
@@ -1478,9 +1422,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               {/* Wet mill picker (when the coop has registered mills) */}
               {form.coopId && millOptionsFor(form.coopId).length > 0 ? (
                 <>
-                  <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Kiwanda cha Unyevu' : 'Wet Mill'}
-                  </Text>
+                  <Text style={[styles.formLabel, { color: colors.textMute }]}>{t('wetMill')}</Text>
                   <View style={styles.chipRow}>
                     {millOptionsFor(form.coopId).map((m) => (
                       <TouchableOpacity
@@ -1519,7 +1461,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               {form.coopId && millOptionsFor(form.coopId).length === 0 ? (
                 <>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Jina la Kiwanda (hiari)' : 'Wet Mill Name (optional)'}
+                    {t('wetMillNameOptional')}
                   </Text>
                   <TextInput
                     style={[
@@ -1533,15 +1475,13 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                     ]}
                     value={form.wetMillNameManual}
                     onChangeText={setF('wetMillNameManual')}
-                    placeholder={language === 'sw' ? 'Kiwanda cha unyevu' : 'Wet mill station'}
+                    placeholder={t('wetMillStation')}
                     placeholderTextColor={colors.textMute}
                   />
                 </>
               ) : null}
 
-              <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Namba ya Shehena' : 'Lot Number'}
-              </Text>
+              <Text style={[styles.formLabel, { color: colors.textMute }]}>{t('lotNumber')}</Text>
               <TextInput
                 style={[
                   styles.formInput,
@@ -1559,9 +1499,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 autoCapitalize="characters"
               />
 
-              <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Daraja' : 'Grade'}
-              </Text>
+              <Text style={[styles.formLabel, { color: colors.textMute }]}>{t('grade')}</Text>
               <View style={styles.chipRow}>
                 {(['AA', 'AB', 'PB', 'C', 'E'] as ExportCoffeeGrade[]).map((g) => (
                   <TouchableOpacity
@@ -1595,9 +1533,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 ))}
               </View>
 
-              <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Aina ya Kahawa' : 'Variety'}
-              </Text>
+              <Text style={[styles.formLabel, { color: colors.textMute }]}>{t('variety')}</Text>
               <TextInput
                 style={[
                   styles.formInput,
@@ -1615,7 +1551,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               <View style={styles.formTwoCol}>
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Magunia (60kg)' : 'Bags (60kg)'}
+                    {t('bags60kg')}
                   </Text>
                   <TextInput
                     style={[
@@ -1634,7 +1570,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 </View>
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Uzito (kg)' : 'Net Weight (kg)'}
+                    {t('netWeightKg')}
                   </Text>
                   <TextInput
                     style={[
@@ -1656,7 +1592,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               <View style={styles.formTwoCol}>
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Unyevu %' : 'Moisture %'}
+                    {t('moisture2')}
                   </Text>
                   <TextInput
                     style={[
@@ -1675,7 +1611,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 </View>
                 <View style={styles.formHalf}>
                   <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Cupping (hiari)' : 'Cupping (optional)'}
+                    {t('cuppingOptional')}
                   </Text>
                   <TextInput
                     style={[
@@ -1697,7 +1633,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               </View>
 
               <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'ID ya Polygon EUDR' : 'EUDR Polygon ID'}
+                {t('eudrPolygonId')}
               </Text>
               <TextInput
                 style={[
@@ -1754,9 +1690,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
               </View>
 
               <Text style={[styles.formLabel, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Mipaka ya kiwanja (hiari) — lat,lng kila mstari'
-                  : 'Plot boundary (optional) — one lat,lng per line'}
+                {t('plotBoundaryOptionalOneLat')}
               </Text>
               <TextInput
                 style={[
@@ -1780,9 +1714,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 autoCapitalize="none"
               />
               <Text style={[styles.eudrCoordinatesText, { color: colors.textMute, marginTop: 4 }]}>
-                {language === 'sw'
-                  ? 'Kata mstari wa mpaka wa kiwanja na uingize point za GPS. Ukiacha wazi, kiwanja kitawekwa kama kinachohitaji GPS.'
-                  : 'Walk the plot perimeter and enter each GPS fix. Leave empty for a centroid-only lot flagged for field survey.'}
+                {t('walkThePlotPerimeterAnd')}
               </Text>
             </ScrollView>
 
@@ -1793,9 +1725,7 @@ Verified via CropPalm Enterprise Agricultural OS.`;
                 accessibilityRole="button"
                 testID="create-lot-submit"
               >
-                <Text style={styles.certShareBtnText}>
-                  {language === 'sw' ? 'Sajili Shehena' : 'Register Lot'}
-                </Text>
+                <Text style={styles.certShareBtnText}>{t('registerLot')}</Text>
               </TouchableOpacity>
             </View>
           </View>

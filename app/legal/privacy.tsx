@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <Shield size={48} color={colors.primary} />
-          <Text style={[styles.title, { color: colors.text }]}>CropPalm Privacy Policy</Text>
+          <Text style={[styles.title, { color: colors.text }]}>RillField Privacy Policy</Text>
           <Text style={[styles.lastUpdated, { color: colors.textMute }]}>
             Last Updated: May 2026
           </Text>
@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
         <GlassCard style={styles.card}>
           <Text style={[styles.heading, { color: colors.text }]}>1. Introduction</Text>
           <Text style={[styles.body, { color: colors.textMute }]}>
-            Welcome to CropPalm. We respect your privacy and are committed to protecting your
+            Welcome to RillField. We respect your privacy and are committed to protecting your
             personal data in compliance with the Tanzania Personal Data Protection Act (PDPA) and
             other applicable regulations. This policy explains how we collect, use, and safeguard
             your information.

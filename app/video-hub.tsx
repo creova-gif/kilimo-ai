@@ -37,6 +37,7 @@ import _Animated, {
   SlideInDown as _SlideInDown,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { WebView } from 'react-native-webview';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -143,6 +144,7 @@ const VIDEOS_CATALOG: VideoItem[] = [
 ];
 
 export default function VideoHubScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const language = useKilimoStore((s) => s.language);
@@ -231,12 +233,10 @@ export default function VideoHubScreen() {
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Maktaba ya Video' : 'Agriculture Video Hub'}
+              {t('agricultureVideoHub')}
             </Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {language === 'sw'
-                ? 'Miongozo rahisi ya picha na sauti'
-                : 'Simple audio-visual tutorials'}
+              {t('simpleAudioVisualTutorials')}
             </Text>
           </View>
           <View style={{ width: 44 }} />
@@ -256,9 +256,7 @@ export default function VideoHubScreen() {
               onChangeText={(text) => {
                 setSearchQuery(text);
               }}
-              placeholder={
-                language === 'sw' ? 'Tafuta mada ya kilimo...' : 'Search farming topics...'
-              }
+              placeholder={t('searchFarmingTopics')}
               placeholderTextColor={colors.textMute}
               accessibilityLabel="Search videos input"
             />
@@ -279,9 +277,7 @@ export default function VideoHubScreen() {
           {/* Language filters */}
           <View style={styles.langToggleRow}>
             <Globe size={14} color={colors.primary} />
-            <Text style={[styles.langLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Lugha ya Video:' : 'Video Language:'}
-            </Text>
+            <Text style={[styles.langLabel, { color: colors.textMute }]}>{t('videoLanguage')}</Text>
             <View
               style={[
                 styles.langSwitchBg,
@@ -294,8 +290,7 @@ export default function VideoHubScreen() {
             >
               {(['all', 'sw', 'en'] as const).map((lang) => {
                 const isActive = selectedLanguage === lang;
-                const label =
-                  lang === 'all' ? (language === 'sw' ? 'Zote' : 'All') : lang.toUpperCase();
+                const label = lang === 'all' ? t('all') : lang.toUpperCase();
                 return (
                   <TouchableOpacity
                     key={lang}
@@ -378,12 +373,10 @@ export default function VideoHubScreen() {
               <View style={styles.emptyContainer}>
                 <Tv size={48} color={colors.textMute} />
                 <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Hakuna Video Zilizopatikana' : 'No Videos Found'}
+                  {t('noVideosFound')}
                 </Text>
                 <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Jaribu kutafuta kwa kutumia neno lingine.'
-                    : 'Try searching for another keyword.'}
+                  {t('trySearchingForAnotherKeyword')}
                 </Text>
               </View>
             ) : (
