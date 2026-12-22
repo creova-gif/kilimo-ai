@@ -77,8 +77,10 @@ same system or keeps its own.
    routes), `enterprise` (6 ERP files), `soko` (4 marketplace files).
    Cataloged strings rebranded to Rillstone names alongside.
 4. `verification`: Jest snapshot per screen in both locales.
-   **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
-   `sw` fallback, and sw/en catalog key-parity (catches missing translations).
+   **Done** — `__tests__/i18n.test.ts` covers store sync, interpolation,
+   `sw` fallback, sw/en key parity across all 9 namespaces, and a static
+   audit asserting every literal `t()` call in every `app/` screen resolves
+   in both catalogs (catches missing translations where they're used).
 
 ## Open questions for founder
 
