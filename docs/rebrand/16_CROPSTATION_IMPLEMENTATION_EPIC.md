@@ -1,6 +1,6 @@
 # 16 — CropStation Implementation Epic (draft for approval)
 
-Status: **proposal — awaiting founder sign-off** (per doc 12 §5).
+Status: **approved — founder sign-off received 2026-12-22** (per doc 12 §5).
 Date: 2026-12-21.
 
 Registry definition: *"Planned desktop workstation for high-throughput

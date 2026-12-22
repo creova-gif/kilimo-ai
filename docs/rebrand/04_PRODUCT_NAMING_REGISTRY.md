@@ -26,7 +26,7 @@ authoritative; this document is the review copy. **All names provisional** —
 | **RillBadge** | `rillbadge` | Agro-ID / AgroID | Agricultural identity | implemented |
 | **CropStall** | `cropstall` | Soko | Marketplace | implemented |
 | **RillMap** | `rillmap` | Geospatial systems | Geospatial intelligence | partially implemented |
-| **Rillstone Labs** | `rillstone-labs` | Research initiative | Applied R&D | planned |
+| **Rillstone Foundry** | `rillstone-foundry` | Research initiative | Applied R&D | planned |
 
 `productId` values are stable internal identifiers — they do not change with
 public-name decisions and are the key apps should use to look up branding.
@@ -43,14 +43,14 @@ public-name decisions and are the key apps should use to look up branding.
 | RillBadge | `app/agroid/`, `lib/agroid/`, `components/agroid/`, `lib/credit/`, `mint-agro-id`/`verify-agro-id`/`submit-verification` functions, `agro_*` tables |
 | CropStall | `app/soko/`, `lib/soko/`, `lib/marketplace/`, `lib/escrow/`, `components/escrow/`, `store/useSokoStore`, `soko_*` tables |
 | RillMap | `app/field/`, maps components, `copernicus-statistics` function, `lib/farmtwin/` |
-| Rillstone Labs | `simulations/`, `docs/experiments/`, `docs/presentations/` |
+| Rillstone Foundry | `simulations/`, `docs/experiments/`, `docs/presentations/` |
 
 ## Name-clearance status
 
 | Name | Clearance | Note |
 |---|---|---|
 | Rillstone (Systems) | ❌ conflict flagged | Existing agtech business uses similar name — highest-risk item |
-| RillField, FarmMantle, CropStation, AgroNudge, RillSignal, LotSpoke, RillBadge, CropStall, RillMap, Rillstone Labs | ⚠️ unchecked | No trademark searches performed; all working names |
+| RillField, FarmMantle, CropStation, AgroNudge, RillSignal, LotSpoke, RillBadge, CropStall, RillMap, Rillstone Foundry | ⚠️ unchecked | No trademark searches performed; all working names |
 
 ## Renaming policy reminder
 

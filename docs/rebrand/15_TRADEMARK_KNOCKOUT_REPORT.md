@@ -271,3 +271,18 @@ Any further candidates would need to be either (a) founder-personal names,
 or (b) truly arbitrary strings with no linguistic anchor — at which point
 brand equity arguments matter more than collision math. A proper counsel
 search on the top pick remains mandatory either way.
+
+---
+
+## §8 — Post-selection addendum (2026-12-22)
+
+- **Research arm named:** the `rillstone-labs` product slot (research
+  initiative) now has a distinct working name — **Rillstone Foundry**
+  (`rillstone-foundry`), founder-approved. Web sweep of the compound
+  shows zero collisions (consistent with the compounds-survive pattern).
+- **Flag for counsel:** a **dormant Hong Kong company "Rillstone
+  Limited"** surfaced on re-sweep (incorporated 2026-01, filed a
+  dormant-company resolution 2026-12). Also a dissolved NZ "Rillstone
+  Investments" and a US law practice "Douglas J. Rillstone P.A.".
+  None are in-sector or active under our exact "Rillstone Labs" mark,
+  but the formal search must weigh them.
