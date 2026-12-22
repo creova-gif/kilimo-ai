@@ -33,7 +33,7 @@
     "@google/generative-ai": "^0.24.1",
     "@noble/ed25519": "^1.7.5",
     "@noble/hashes": "^1.8.0",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.2.1",
     "@react-native-community/netinfo": "11.4.1",
     "@react-native-community/slider": "5.0.1",
     "@react-navigation/native": "^7.0.0",
