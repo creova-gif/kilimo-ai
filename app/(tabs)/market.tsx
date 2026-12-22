@@ -71,6 +71,8 @@ import {
   SokoListing as _SokoListing,
 } from '../../store/useSokoStore';
 import { hydrateSoko } from '../../lib/soko/sync';
+import { Gate } from '../../lib/access';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
@@ -468,7 +470,29 @@ const NeuralSparkline = ({ data, positive }: { data: number[]; positive: boolean
 };
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
+// Market is a primary tab (Figma nav) but not every role may use it
+// (lib/access.tsx: extension_officer has marketplace 'none'). The tab bar
+// hides it for those roles; this guard covers deep links.
 export default function MarketScreen() {
+  const { t } = useT('market');
+  return (
+    <Gate
+      feature="marketplace"
+      fallback={
+        <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+          <EmptyState
+            title={t('marketNotAvailable')}
+            description={t('marketNotAvailableForRole')}
+          />
+        </View>
+      }
+    >
+      <MarketContent />
+    </Gate>
+  );
+}
+
+function MarketContent() {
   const { t } = useT('market');
   const { colors, isDark } = useTheme();
   const router = useRouter();
