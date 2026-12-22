@@ -48,6 +48,8 @@ updates:
       - dependency-name: "expo-system-ui"
       - dependency-name: "react-native-safe-area-context"
       - dependency-name: "react-native-screens"
+      - dependency-name: "react-native-maps"
+      - dependency-name: "@react-native-async-storage/async-storage"
       - dependency-name: "react-native-svg"
       - dependency-name: "react-native-worklets"
       - dependency-name: "react-native-webview"
