@@ -1966,18 +1966,8 @@ export default function HomeScreen() {
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
-        const queryLower = query.toLowerCase();
-        if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
-          setChatReply(t('lowNitrogenIsUsuallyCaused'));
-        } else if (
-          queryLower.includes('bei') ||
-          queryLower.includes('market') ||
-          queryLower.includes('price')
-        ) {
-          setChatReply(t('maizePricesAtTandaleMarket'));
-        } else {
-          setChatReply(t('agronudgeHasReceivedYourQuery'));
-        }
+        // No AI backend configured: say so instead of inventing an answer.
+        setChatReply(t('agronudgeUnavailable'));
       }
     } catch {
       setChatReply(t('networkErrorPleaseTryAgain'));
