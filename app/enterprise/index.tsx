@@ -67,6 +67,7 @@ import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useT } from '../../lib/i18n';
 import {
+  useActiveMarket,
   useEnterpriseStore,
   StaffRole,
   CoffeeGrade,
@@ -80,6 +81,7 @@ import { useApprovalsStore, requestApproval } from '../../lib/enterprise/approva
 import { refreshPendingPayoutBatches } from '../../lib/payments/payoutDispatch';
 import { pushCoopMember } from '../../lib/enterprise/memberSync';
 import SyncBadge from '../../components/enterprise/SyncBadge';
+import { formatMoney } from '../../lib/markets';
 
 const enterpriseSupplierOrchestrator = new InputSupplierOrchestrator();
 
@@ -148,6 +150,7 @@ const TAB_DEFS: {
 ];
 
 export default function EnterpriseSaaSWebScreen() {
+  const market = useActiveMarket();
   const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -361,7 +364,7 @@ export default function EnterpriseSaaSWebScreen() {
     if (coopSummary.totalAdvanceLiabilityKes <= 0) {
       Alert.alert(
         'Taarifa ya Malipo',
-        'Hakuna madai ya malipo ya mapema (Advance liability KES 0).'
+        `Hakuna madai ya malipo ya mapema (Advance liability ${formatMoney(0, market, { form: 'code' })}).`
       );
       return;
     }
@@ -378,7 +381,7 @@ export default function EnterpriseSaaSWebScreen() {
       void requestApproval({
         kind: 'payout_batch',
         title: `Payout batch ${batch.batchCode}`,
-        summary: `KES ${batch.totalKes.toLocaleString()} to ${
+        summary: `${formatMoney(batch.totalKes, market, { form: 'code' })} to ${
           batch.recipientCount
         } growers — pending treasurer approval and provider dispatch.`,
         subjectType: 'payout_batch',
@@ -393,7 +396,7 @@ export default function EnterpriseSaaSWebScreen() {
       setPayoutDisbursedNotice(
         `Batch ${
           batch.batchCode
-        } ya KES ${batch.totalKes.toLocaleString()} imewekwa kwenye folio la idhini (hawajatumwa — kusubiri idhini ya treasurer na muunganisho wa malipo).`
+        } ya ${formatMoney(batch.totalKes, market, { form: 'code' })} imewekwa kwenye folio la idhini (hawajatumwa — kusubiri idhini ya treasurer na muunganisho wa malipo).`
       );
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -904,7 +907,7 @@ export default function EnterpriseSaaSWebScreen() {
                       ADVANCE LIABILITY
                     </Text>
                     <Text style={[styles.kpiValueBig, { color: COLORS.amber[500] }]}>
-                      KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                      {formatMoney(coopSummary.totalAdvanceLiabilityKes, market, { form: 'code' })}
                     </Text>
                     <TouchableOpacity
                       style={styles.payoutMiniBtn}
@@ -1067,7 +1070,7 @@ export default function EnterpriseSaaSWebScreen() {
                           </Text>
                         </View>
                         <Text style={styles.ticketAdvanceText}>
-                          KES {d.totalAdvanceKes.toLocaleString()}
+                          {formatMoney(d.totalAdvanceKes, market, { form: 'code' })}
                         </Text>
                       </View>
                     </GlassCard>
@@ -1188,7 +1191,7 @@ export default function EnterpriseSaaSWebScreen() {
                               {item.grade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'}
                             </Text>
                             <Text style={styles.ticketAdvanceText}>
-                              KES {item.totalAdvanceKes.toLocaleString()}
+                              {formatMoney(item.totalAdvanceKes, market, { form: 'code' })}
                             </Text>
                           </View>
                         </View>
@@ -1383,7 +1386,9 @@ export default function EnterpriseSaaSWebScreen() {
                         ACTIVE ADVANCE PAYOUT LIABILITY
                       </Text>
                       <Text style={styles.liabilityMainAmount}>
-                        KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                        {formatMoney(coopSummary.totalAdvanceLiabilityKes, market, {
+                          form: 'code',
+                        })}
                       </Text>
                     </View>
                     <View style={styles.reconciledPill}>
@@ -1393,9 +1398,10 @@ export default function EnterpriseSaaSWebScreen() {
                   </View>
 
                   <Text style={[styles.liabilityMainBody, { color: colors.textMute }]}>
-                    Advance disbursements calculated in accordance with cooperative bylaws (KES
-                    110/kg Grade 1 Cherry, KES 55/kg Buni). Funds disbursed instantly to
-                    smallholders' registered M-Pesa accounts.
+                    Advance disbursements calculated in accordance with cooperative bylaws (
+                    {formatMoney(110, market, { form: 'code' })}/kg Grade 1 Cherry,{' '}
+                    {formatMoney(55, market, { form: 'code' })}/kg Buni). Funds disbursed instantly
+                    to smallholders' registered M-Pesa accounts.
                   </Text>
 
                   <TouchableOpacity
@@ -1435,7 +1441,7 @@ export default function EnterpriseSaaSWebScreen() {
                           </Text>
                         </View>
                         <Text style={styles.batchAmount}>
-                          KES {batch.totalKes.toLocaleString()}
+                          {formatMoney(batch.totalKes, market, { form: 'code' })}
                         </Text>
                       </View>
                       <View style={styles.batchBottomRow}>
@@ -1655,7 +1661,10 @@ export default function EnterpriseSaaSWebScreen() {
                       <Text style={styles.kpiUnit}>Mifuko</Text>
                     </Text>
                     <Text style={[styles.kpiFooterNote, { color: colors.primary }]}>
-                      Akiba: KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                      Akiba:{' '}
+                      {formatMoney(currentTender.totalEstimatedSavingsKes, market, {
+                        form: 'code',
+                      })}
                     </Text>
                   </GlassCard>
 
@@ -1723,7 +1732,7 @@ export default function EnterpriseSaaSWebScreen() {
                         Bei ya Jumla (Wholesale)
                       </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.text }]}>
-                        KES {currentTender.totalWholesaleCostKes.toLocaleString()}
+                        {formatMoney(currentTender.totalWholesaleCostKes, market, { form: 'code' })}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
@@ -1731,7 +1740,7 @@ export default function EnterpriseSaaSWebScreen() {
                         Bei ya Sokoni (Retail)
                       </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.textMute }]}>
-                        KES {currentTender.totalRetailCostKes.toLocaleString()}
+                        {formatMoney(currentTender.totalRetailCostKes, market, { form: 'code' })}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
@@ -1739,7 +1748,9 @@ export default function EnterpriseSaaSWebScreen() {
                         SACCO Mkopo (80%)
                       </Text>
                       <Text style={[styles.tenderMetricVal, { color: COLORS.cyan[500] }]}>
-                        KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
+                        {formatMoney(currentTender.saccoCreditAdvanceRequiredKes, market, {
+                          form: 'code',
+                        })}
                       </Text>
                     </View>
                     <View style={styles.tenderMetricCol}>
@@ -1747,7 +1758,10 @@ export default function EnterpriseSaaSWebScreen() {
                         Akiba ya Wakulima
                       </Text>
                       <Text style={[styles.tenderMetricVal, { color: colors.primary }]}>
-                        +KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                        +
+                        {formatMoney(currentTender.totalEstimatedSavingsKes, market, {
+                          form: 'code',
+                        })}
                       </Text>
                     </View>
                   </View>
@@ -2218,7 +2232,7 @@ export default function EnterpriseSaaSWebScreen() {
                     Kiasi cha Kutoa:
                   </Text>
                   <Text style={[styles.payoutRowVal, { color: colors.primary, fontWeight: '800' }]}>
-                    KES {coopSummary.totalAdvanceLiabilityKes.toLocaleString()}
+                    {formatMoney(coopSummary.totalAdvanceLiabilityKes, market, { form: 'code' })}
                   </Text>
                 </View>
               </View>
@@ -2407,7 +2421,7 @@ export default function EnterpriseSaaSWebScreen() {
                             Jumla (Wholesale)
                           </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.text }]}>
-                            KES {it.totalWholesaleCostKes.toLocaleString()}
+                            {formatMoney(it.totalWholesaleCostKes, market, { form: 'code' })}
                           </Text>
                         </View>
                         <View>
@@ -2415,7 +2429,7 @@ export default function EnterpriseSaaSWebScreen() {
                             Rejareja (Retail)
                           </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.textMute }]}>
-                            KES {it.totalRetailCostKes.toLocaleString()}
+                            {formatMoney(it.totalRetailCostKes, market, { form: 'code' })}
                           </Text>
                         </View>
                         <View>
@@ -2423,7 +2437,7 @@ export default function EnterpriseSaaSWebScreen() {
                             Akiba ya Wakulima
                           </Text>
                           <Text style={[styles.tenderItemPriceVal, { color: colors.primary }]}>
-                            +KES {it.totalSavingsKes.toLocaleString()}
+                            +{formatMoney(it.totalSavingsKes, market, { form: 'code' })}
                           </Text>
                         </View>
                       </View>
@@ -2455,7 +2469,7 @@ export default function EnterpriseSaaSWebScreen() {
                       Gharama ya Jumla (Wholesale Total):
                     </Text>
                     <Text style={[styles.tenderTotalValue, { color: colors.text }]}>
-                      KES {currentTender.totalWholesaleCostKes.toLocaleString()}
+                      {formatMoney(currentTender.totalWholesaleCostKes, market, { form: 'code' })}
                     </Text>
                   </View>
                   <View style={styles.tenderTotalRow}>
@@ -2463,7 +2477,9 @@ export default function EnterpriseSaaSWebScreen() {
                       SACCO Checkoff Facility (80% Mkopo):
                     </Text>
                     <Text style={[styles.tenderTotalValue, { color: COLORS.cyan[500] }]}>
-                      KES {currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}
+                      {formatMoney(currentTender.saccoCreditAdvanceRequiredKes, market, {
+                        form: 'code',
+                      })}
                     </Text>
                   </View>
                   <View style={styles.tenderTotalRow}>
@@ -2471,7 +2487,9 @@ export default function EnterpriseSaaSWebScreen() {
                       Jumla ya Akiba ya Ushirika:
                     </Text>
                     <Text style={[styles.tenderTotalValue, { color: colors.primary }]}>
-                      KES {currentTender.totalEstimatedSavingsKes.toLocaleString()}
+                      {formatMoney(currentTender.totalEstimatedSavingsKes, market, {
+                        form: 'code',
+                      })}
                     </Text>
                   </View>
                 </View>
@@ -2576,7 +2594,7 @@ export default function EnterpriseSaaSWebScreen() {
                       currentTender.tenderId
                     }\nJumla ya Mifuko: ${
                       currentTender.total50kgBags
-                    } (50kg)\nGharama ya Jumla: KES ${currentTender.totalWholesaleCostKes.toLocaleString()}\nSACCO 80% Advance: KES ${currentTender.saccoCreditAdvanceRequiredKes.toLocaleString()}\nAkiba ya Wakulima: KES ${currentTender.totalEstimatedSavingsKes.toLocaleString()}\nImetengenezwa na RillField Enterprise.`;
+                    } (50kg)\nGharama ya Jumla: ${formatMoney(currentTender.totalWholesaleCostKes, market, { form: 'code' })}\nSACCO 80% Advance: ${formatMoney(currentTender.saccoCreditAdvanceRequiredKes, market, { form: 'code' })}\nAkiba ya Wakulima: ${formatMoney(currentTender.totalEstimatedSavingsKes, market, { form: 'code' })}\nImetengenezwa na RillField Enterprise.`;
                     void Share.share({ message: msg });
                   }}
                 >

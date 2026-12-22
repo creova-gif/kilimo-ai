@@ -78,6 +78,8 @@ import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
 import { UnifiedMarketplaceEngine } from '../../lib/marketplace/unifiedMarketplaceEngine';
 import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 const sokoMarketplaceEngine = new UnifiedMarketplaceEngine();
 
@@ -493,6 +495,7 @@ export default function MarketScreen() {
 }
 
 function MarketContent() {
+  const market = useActiveMarket();
   const { t } = useT('market');
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -1109,7 +1112,7 @@ function MarketContent() {
                         </Text>
                         <Text style={[styles.sellerItemSub, { color: colors.textMute }]}>
                           {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn} •
-                          TSh {listing.pricePerUnit.toLocaleString()} / kizio
+                          {formatMoney(listing.pricePerUnit, market)} / kizio
                         </Text>
                       </View>
                       <View style={styles.sellerStatusActivePill}>
@@ -1252,7 +1255,7 @@ function MarketContent() {
                                 {t('unitPrice')}
                               </Text>
                               <Text style={styles.sokoPriceTsh}>
-                                TSh {listing.pricePerUnit.toLocaleString()}
+                                {formatMoney(listing.pricePerUnit, market)}
                               </Text>
                             </View>
 
@@ -1391,7 +1394,7 @@ function MarketContent() {
 
                         <View style={styles.prodCardFooter}>
                           <Text style={[styles.prodPrice, { color: colors.text }]}>
-                            TSh {fmt(prod.price)}
+                            {formatMoney(prod.price, market)}
                           </Text>
                           <TouchableOpacity
                             onPress={() => addToCart(prod)}
@@ -1669,7 +1672,7 @@ function MarketContent() {
                               {t('averagePrice')}
                             </Text>
                             <Text style={[styles.priceBig, { color: colors.text }]}>
-                              TZS {fmt(item.priceNum)}
+                              {formatMoney(item.priceNum, market, { form: 'code' })}
                             </Text>
                           </View>
                           <View style={styles.trendArea}>
@@ -1865,7 +1868,7 @@ function MarketContent() {
                       textAlign: 'right',
                     }}
                   >
-                    Total: TSh {fmt(ord.total)}
+                    Total: {formatMoney(ord.total, market)}
                   </Text>
                 </GlassCard>
               ))}
@@ -2081,7 +2084,7 @@ function MarketContent() {
                       : getComparedProducts[0].name}
                   </Text>
                   <Text style={[styles.compValue, { color: colors.primary }]}>
-                    TSh {fmt(getComparedProducts[0].price)}
+                    {formatMoney(getComparedProducts[0].price, market)}
                   </Text>
                   <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
                   <Text style={[styles.compValue, { color: colors.text }]}>
@@ -2110,7 +2113,7 @@ function MarketContent() {
                       : getComparedProducts[1].name}
                   </Text>
                   <Text style={[styles.compValue, { color: colors.primary }]}>
-                    TSh {fmt(getComparedProducts[1].price)}
+                    {formatMoney(getComparedProducts[1].price, market)}
                   </Text>
                   <Text style={[styles.compLabel, { color: colors.textMute }]}>Rating</Text>
                   <Text style={[styles.compValue, { color: colors.text }]}>
@@ -2265,7 +2268,7 @@ function MarketContent() {
                         color: colors.primary,
                       }}
                     >
-                      TSh {fmt(item.product.price)}
+                      {formatMoney(item.product.price, market)}
                     </Text>
                   </View>
                   <View style={styles.qtyControlRow}>
@@ -2307,7 +2310,7 @@ function MarketContent() {
                 <Text
                   style={{ color: colors.text, fontFamily: 'Inter_800ExtraBold', fontSize: 18 }}
                 >
-                  TSh {fmt(checkoutTotal)}
+                  {formatMoney(checkoutTotal, market)}
                 </Text>
               </View>
 
@@ -2577,6 +2580,7 @@ function PriceAlertsModal({ visible, onClose, alerts, onAdd, onDelete, colors, i
 
 // ─── Make Offer Modal ─────────────────────────────────────────────────────────
 function MakeOfferModal({ item, onClose, colors, isDark, addNotification, language }: any) {
+  const market = useActiveMarket();
   const { t } = useT('market');
   const [qty, setQty] = useState('');
   const [offerPrice, setOfferPrice] = useState(item ? String(item.price) : '');
@@ -2743,7 +2747,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                     fontSize: 18,
                   }}
                 >
-                  TZS {fmt(Math.round(total))}
+                  {formatMoney(Math.round(total), market, { form: 'code' })}
                 </Text>
               </View>
             )}
@@ -2780,6 +2784,7 @@ function SellListingModal({
   createListing,
   defaultLocation,
 }: any) {
+  const market = useActiveMarket();
   const { t } = useT('market');
   const [crop, setCrop] = useState('Mahindi');
   const [qty, setQty] = useState('');
@@ -2972,7 +2977,7 @@ function SellListingModal({
                     fontSize: 18,
                   }}
                 >
-                  TZS {fmt(parseFloat(qty) * parseFloat(price))}
+                  {formatMoney(parseFloat(qty) * parseFloat(price), market, { form: 'code' })}
                 </Text>
               </View>
             )}

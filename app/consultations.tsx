@@ -36,8 +36,8 @@ import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, Expert } from '../store/useFarmDataStore';
 import { useT } from '../lib/i18n';
 import { Gate } from '../lib/access';
-
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, localeTag } from '../lib/markets';
 
 // Regional list of Tanzania
 const REGIONS = ['Yote', 'Arusha', 'Mbeya', 'Dodoma', 'Morogoro', 'Kilimanjaro'];
@@ -131,6 +131,7 @@ const EXPERT_METADATA: Record<
 };
 
 export default function ConsultationsScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const { colors, isDark: _isDark } = useTheme();
 
@@ -272,7 +273,8 @@ export default function ConsultationsScreen() {
                       <View style={[s.schedRow, { borderTopColor: colors.border }]}>
                         <Calendar size={11} color={colors.textMute} />
                         <Text style={[s.schedText, { color: colors.textMute }]}>
-                          {new Date(c.scheduledFor).toLocaleString('en-GB', {
+                          {new Date(c.scheduledFor).toLocaleString(localeTag(market, 'en'), {
+                            timeZone: market.timezone,
                             dateStyle: 'medium',
                             timeStyle: 'short',
                           })}
@@ -597,7 +599,7 @@ export default function ConsultationsScreen() {
                   {/* Call and Chat booking action bar */}
                   <View style={[s.rateRow, { borderTopColor: colors.border }]}>
                     <Text style={[s.rate, { color: colors.text }]}>
-                      TZS {fmt(e.ratePerHourTZS)}
+                      {formatMoney(e.ratePerHourTZS, market, { form: 'code' })}
                       <Text style={[s.rateUnit, { color: colors.textMute }]}>/hr</Text>
                     </Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>

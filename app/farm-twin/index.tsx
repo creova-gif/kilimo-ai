@@ -34,9 +34,11 @@ import { useDigitalFarmTwinStore, Scenario } from '../../store/useDigitalFarmTwi
 import { useT } from '../../lib/i18n';
 import Svg, { Rect, Circle, Polygon, Text as SvgText, G } from 'react-native-svg';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney, MarketConfig } from '../../lib/markets';
 
 const MAX_SCENARIOS = 6;
-const fmtTZS = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(Math.round(n))}`;
+const fmtTZS = (n: number, market: MarketConfig) => formatMoney(Math.round(n), market);
 
 function MiniBar({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
@@ -68,6 +70,7 @@ function riskColor(score: number) {
 }
 
 export default function FarmTwinList() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -183,7 +186,7 @@ export default function FarmTwinList() {
                 { color: output.netProfitTZS >= 0 ? COLORS.info : COLORS.red[500] },
               ]}
             >
-              {fmtTZS(output.netProfitTZS)}
+              {fmtTZS(output.netProfitTZS, market)}
             </Text>
           </View>
           <View style={s.metricRow}>

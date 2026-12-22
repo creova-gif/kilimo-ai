@@ -51,6 +51,8 @@ import { tryComputeCreditScore } from '../lib/credit/score';
 import { pushLedgerEntry } from '../lib/credit/ledgerSync';
 import { CREDIT_ALLOW_REAL } from '../lib/credit/realDataFlag';
 import { agroIdSharingAllowed, SHARING_PAUSED_COPY } from '../lib/credit/legalHold';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, formatDate } from '../lib/markets';
 
 const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -73,6 +75,7 @@ const TRACK_RECORDS = [
 ];
 
 export default function AgroIdScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark, radius: _radius } = useTheme();
@@ -755,7 +758,8 @@ export default function AgroIdScreen() {
                     color: net < 0 ? COLORS.red[500] : colors.primary,
                   }}
                 >
-                  NET: {net < 0 ? '−' : ''}TZS {fmt(net)}
+                  NET: {net < 0 ? '−' : ''}
+                  {formatMoney(net, market, { form: 'code' })}
                 </Text>
               </View>
 
@@ -790,7 +794,7 @@ export default function AgroIdScreen() {
                             {e.description}
                           </Text>
                           <Text style={[styles.ledgerMeta, { color: colors.textMute }]}>
-                            {e.category} · {new Date(e.date).toLocaleDateString('en-GB')}
+                            {e.category} · {formatDate(e.date, market, {}, 'en')}
                           </Text>
                         </View>
                         <Text

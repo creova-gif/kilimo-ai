@@ -18,6 +18,8 @@ import { useTheme, COLORS } from '../../constants/Theme';
 import { Gate, useHasFullAccess } from '../../lib/access';
 import { useWalletAdminStore, PayoutRequest, PayoutStatus } from '../../store/useWalletAdminStore';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney, MarketConfig } from '../../lib/markets';
 
 const FILTERS: { key: 'all' | PayoutStatus; label: string }[] = [
   { key: 'all', label: 'Yote' },
@@ -27,7 +29,7 @@ const FILTERS: { key: 'all' | PayoutStatus; label: string }[] = [
   { key: 'rejected', label: 'Imekataliwa' },
 ];
 
-const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
+const fmt = (n: number, market: MarketConfig) => formatMoney(n, market);
 
 const STATUS_COLOR: Record<PayoutStatus, string> = {
   requested: COLORS.amber[500],
@@ -44,6 +46,7 @@ const STATUS_LABEL: Record<PayoutStatus, string> = {
 };
 
 export default function PayoutsScreen() {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const payouts = useWalletAdminStore((s) => s.payouts);
   const approvePayout = useWalletAdminStore((s) => s.approvePayout);
@@ -101,7 +104,7 @@ export default function PayoutsScreen() {
           </View>
         </View>
 
-        <Text style={[s.amount, { color: colors.text }]}>{fmt(item.amountTZS)}</Text>
+        <Text style={[s.amount, { color: colors.text }]}>{fmt(item.amountTZS, market)}</Text>
         <Text style={[s.reason, { color: colors.textMute }]}>{item.reason}</Text>
 
         <View style={s.metaRow}>

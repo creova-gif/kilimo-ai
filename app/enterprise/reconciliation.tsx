@@ -51,6 +51,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useT } from '../../lib/i18n';
 import {
+  useActiveMarket,
   useEnterpriseStore,
   StaffRole as _StaffRole,
   CoffeeGrade,
@@ -69,8 +70,10 @@ import {
   DiscrepancyItem,
   DiscrepancyResolution,
 } from '../../components/finance/ReconciliationReviewCard';
+import { formatMoney, localeTag } from '../../lib/markets';
 
 export default function EnterpriseReconciliationScreen() {
+  const market = useActiveMarket();
   const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -219,7 +222,8 @@ export default function EnterpriseReconciliationScreen() {
       currency: 'KES',
       batchId: latestBatch?.batchCode ?? '—',
       reconciledAt: latestBatch?.disbursedAt
-        ? new Date(latestBatch.disbursedAt).toLocaleString('en-KE', {
+        ? new Date(latestBatch.disbursedAt).toLocaleString(localeTag(market, 'en'), {
+            timeZone: market.timezone,
             day: 'numeric',
             month: 'short',
             year: 'numeric',
@@ -338,7 +342,7 @@ export default function EnterpriseReconciliationScreen() {
       void requestApproval({
         kind: 'payout_batch',
         title: `Payout batch ${batch.batchCode}`,
-        summary: `KES ${batch.totalKes.toLocaleString()} to ${
+        summary: `${formatMoney(batch.totalKes, market, { form: 'code' })} to ${
           batch.recipientCount
         } growers — pending treasurer approval and provider dispatch.`,
         subjectType: 'payout_batch',
@@ -549,7 +553,9 @@ export default function EnterpriseReconciliationScreen() {
                     <Text style={[styles.ledgerLabel, { color: colors.textMute }]}>
                       COOPERATIVE ESCROW & TELCO FLOAT LEDGER
                     </Text>
-                    <Text style={styles.ledgerAmount}>KES {floatBalanceKes.toLocaleString()}</Text>
+                    <Text style={styles.ledgerAmount}>
+                      {formatMoney(floatBalanceKes, market, { form: 'code' })}
+                    </Text>
                   </View>
 
                   <View
@@ -584,7 +590,7 @@ export default function EnterpriseReconciliationScreen() {
                       Bank Escrow
                     </Text>
                     <Text style={[styles.ledgerMetricValue, { color: colors.text }]}>
-                      KES 2,450,000
+                      {formatMoney(2450000, market, { form: 'code' })}
                     </Text>
                   </View>
 
@@ -598,7 +604,7 @@ export default function EnterpriseReconciliationScreen() {
                         { color: floatBalanceKes < 50000 ? COLORS.red[500] : COLORS.brandPrimary },
                       ]}
                     >
-                      KES {floatBalanceKes.toLocaleString()}
+                      {formatMoney(floatBalanceKes, market, { form: 'code' })}
                     </Text>
                   </View>
 
@@ -650,7 +656,7 @@ export default function EnterpriseReconciliationScreen() {
                   {t('totalAdvancePayoutBatch')}
                 </Text>
                 <Text style={styles.liabilityAmount}>
-                  KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
+                  {formatMoney(summary.totalAdvanceLiabilityKes, market, { form: 'code' })}
                 </Text>
               </View>
               <View style={styles.verifiedEscrowBadge}>
@@ -789,7 +795,7 @@ export default function EnterpriseReconciliationScreen() {
                       </View>
 
                       <Text style={styles.ticketAdvanceKes}>
-                        KES {item.totalAdvanceKes.toLocaleString()}
+                        {formatMoney(item.totalAdvanceKes, market, { form: 'code' })}
                       </Text>
                     </View>
                   </GlassCard>
@@ -920,7 +926,7 @@ export default function EnterpriseReconciliationScreen() {
                   <Text
                     style={[styles.modalRowVal, { color: COLORS.brandPrimary, fontWeight: '800' }]}
                   >
-                    KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
+                    {formatMoney(summary.totalAdvanceLiabilityKes, market, { form: 'code' })}
                   </Text>
                 </View>
                 <View style={styles.modalRow}>

@@ -36,6 +36,8 @@ import { useT } from '../../lib/i18n';
 import { useSokoStore } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushSokoListing } from '../../lib/soko/sync';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 const UNITS = [
   { id: 'magunia_100', labelSw: 'Magunia (100kg)', labelEn: 'Bags (100kg)' },
@@ -47,6 +49,7 @@ const UNITS = [
 ];
 
 export default function CreateSokoListingScreen() {
+  const market = useActiveMarket();
   const { t } = useT('soko');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -352,7 +355,7 @@ export default function CreateSokoListingScreen() {
                     {t('estimatedGrossValue')}
                   </Text>
                   <Text style={[styles.totalValue, { color: colors.primary }]}>
-                    TSh {calculatedTotal.toLocaleString()}
+                    {formatMoney(calculatedTotal, market)}
                   </Text>
                 </GlassCard>
               )}

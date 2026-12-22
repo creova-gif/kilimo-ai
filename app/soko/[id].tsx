@@ -47,10 +47,13 @@ import { useSokoStore } from '../../store/useSokoStore';
 import { pushSokoOffer } from '../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import RemoteImage from '../../components/RemoteImage';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function SokoProductDetailScreen() {
+  const market = useActiveMarket();
   const { t } = useT('soko');
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -199,7 +202,7 @@ export default function SokoProductDetailScreen() {
           {/* Large Price in InstrumentSerif convention */}
           <View style={styles.priceRow}>
             <Text style={[styles.priceTsh, { color: colors.primary }]}>
-              TSh {listing.pricePerUnit.toLocaleString()}
+              {formatMoney(listing.pricePerUnit, market)}
             </Text>
             <Text style={[styles.priceUnit, { color: colors.textMute }]}>
               / {language === 'sw' ? listing.unitSw : listing.unitEn}
@@ -426,7 +429,7 @@ export default function SokoProductDetailScreen() {
                     {t('proposedUnitPrice')}
                   </Text>
                   <Text style={{ fontSize: 12, color: colors.primary, fontWeight: '600' }}>
-                    Bei ya Awali: TSh {listing.pricePerUnit.toLocaleString()}
+                    Bei ya Awali: {formatMoney(listing.pricePerUnit, market)}
                   </Text>
                 </View>
 
@@ -472,7 +475,7 @@ export default function SokoProductDetailScreen() {
                   {t('totalOfferAmount')}
                 </Text>
                 <Text style={[styles.modalTotalVal, { color: colors.primary }]}>
-                  TSh {totalOfferTsh.toLocaleString()}
+                  {formatMoney(totalOfferTsh, market)}
                 </Text>
               </GlassCard>
 

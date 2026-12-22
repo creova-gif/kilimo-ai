@@ -82,7 +82,18 @@ literals.
    **Done** — `config/markets/{tz,ke}.json`, `lib/markets.ts`
    (`marketForCountry`/`marketForOrg`/`useActiveMarket`/`formatMoney`/
    `formatDate`/`phoneNormalize`), `__tests__/markets.test.ts` (7 tests).
-2. Sweep literals into the helpers (money, phone, timezone) — small PRs
-   by surface, same discipline as the rebrand.
+2. ~~Sweep literals into the helpers (money, phone, timezone) — small PRs
+   by surface, same discipline as the rebrand.~~ **Done** — `lib/` money
+   + phone surface (pnl.ts, saccoUnderwriter, reconciliationEngine,
+   receipt SMS/WhatsApp, thermalPrinter; `sanitizeEastAfricaPhone` and
+   `normalizePhoneNumberE164` now delegate to `phoneNormalize`) and the
+   `app/` display surface (121 sites across 31 files → `formatMoney`/
+   `formatDate`/`localeTag` + `useActiveMarket`). New resolvers:
+   `marketForDialCode`, `marketForDialString`, `marketForCurrency`;
+   `formatMoney` gained `form: 'code'` for formal docs. Deliberately
+   deferred: pre-formatted fixture data strings (`'TSh 572,000'` —
+   needs a data-shape decision like `*Sw` fields), `*Kes`/`*Tzs`
+   data-model field names, and `mobileMoneyGateway`'s 5-country
+   normalizer (needs UG/GH/NG market configs first).
 3. Legal/entity addresses stay a manual field — entity country (legal
    home) ≠ operating market; keep separate keys.

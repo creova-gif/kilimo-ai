@@ -58,6 +58,8 @@ import { useT } from '../../../lib/i18n';
 import { useSokoStore, FulfillmentStep, SokoFulfillment } from '../../../store/useSokoStore';
 import { pushSokoFulfillment } from '../../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../../components/PageScaffold';
+import { useActiveMarket } from '../../../store/useEnterpriseStore';
+import { formatMoney, formatDate, localeTag } from '../../../lib/markets';
 
 const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -104,6 +106,7 @@ const TIMELINE_STEPS: {
 ];
 
 export default function SokoFulfillmentScreen() {
+  const market = useActiveMarket();
   const { t } = useT('soko');
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -174,7 +177,7 @@ export default function SokoFulfillmentScreen() {
           fulfillment.id
         }\nBidhaa: ${fulfillment.cropOrItemName}\nKiasi: ${fulfillment.quantity} ${
           fulfillment.unit
-        }\nJumla: TSh ${fulfillment.totalTsh.toLocaleString()}\nChecksum: ${
+        }\nJumla: ${formatMoney(fulfillment.totalTsh, market)}\nChecksum: ${
           fulfillment.receiptChecksum
         }\nImethibitishwa: https://kilimo.ai/verify/${fulfillment.receiptChecksum}`,
       });
@@ -250,11 +253,16 @@ export default function SokoFulfillmentScreen() {
               </View>
 
               <Text style={[styles.heroDate, { color: colors.textMute }]}>
-                {new Date().toLocaleDateString('sw-TZ', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
+                {formatDate(
+                  new Date(),
+                  market,
+                  {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  },
+                  'sw'
+                )}
               </Text>
             </View>
 
@@ -279,7 +287,7 @@ export default function SokoFulfillmentScreen() {
                   {t('totalPayment')}
                 </Text>
                 <Text style={styles.totalPriceTsh}>
-                  TSh {fulfillment.totalTsh.toLocaleString()}
+                  {formatMoney(fulfillment.totalTsh, market)}
                 </Text>
               </View>
             </View>
@@ -558,7 +566,7 @@ export default function SokoFulfillmentScreen() {
                     {t('totalPaid')}
                   </Text>
                   <Text style={[styles.receiptAmountVal, { color: colors.text }]}>
-                    TSh {fulfillment.totalTsh.toLocaleString()}
+                    {formatMoney(fulfillment.totalTsh, market)}
                   </Text>
                 </View>
 
@@ -614,7 +622,9 @@ export default function SokoFulfillmentScreen() {
                       {t('timestamp')}
                     </Text>
                     <Text style={[styles.receiptMetaVal, { color: colors.text }]}>
-                      {new Date().toLocaleString('sw-TZ')}
+                      {new Date().toLocaleString(localeTag(market, 'sw'), {
+                        timeZone: market.timezone,
+                      })}
                     </Text>
                   </View>
                 </View>

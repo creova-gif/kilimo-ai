@@ -32,6 +32,7 @@ import {
   VraPrescriptionSummary,
   GridSample,
 } from '../lib/precision/vraEngine';
+import { marketForOrg } from '../lib/markets';
 
 export type { EscrowContract, EscrowState, BankSettlementInstruction };
 export { NonCustodialEscrowMachine, InvalidStateTransitionError };
@@ -1866,3 +1867,12 @@ ${polygonPoints}
     }
   )
 );
+
+/** Active enterprise org's market config (doc 17), TZ fallback for org-less state. */
+export function selectActiveMarket(s: Pick<EnterpriseState, 'organizations' | 'activeOrgId'>) {
+  return marketForOrg(s.organizations.find((o) => o.id === s.activeOrgId));
+}
+
+export function useActiveMarket() {
+  return useEnterpriseStore(selectActiveMarket);
+}

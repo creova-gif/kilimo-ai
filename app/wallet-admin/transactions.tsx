@@ -24,6 +24,8 @@ import PageScaffold, { GlassCard, EmptyState } from '../../components/PageScaffo
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useWalletAdminStore, Transaction, TxnType } from '../../store/useWalletAdminStore';
+import { formatMoney, formatDate, MarketConfig } from '../../lib/markets';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
 
 const FILTERS: { key: 'all' | TxnType; label: string; symbol: string }[] = [
   { key: 'all', label: 'Yote', symbol: '●' },
@@ -47,12 +49,13 @@ const STATUS_COLORS: Record<string, string> = {
   reversed: COLORS.slate[400],
 };
 
-const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
+const fmt = (n: number, market: MarketConfig) => formatMoney(n, market);
 
 // ─────────────────────────────────────────
 //  Summary Banner
 // ─────────────────────────────────────────
 function SummaryBanner({ items }: { items: Transaction[] }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
 
   const totalIn = items
@@ -86,7 +89,7 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
         </View>
         <View>
           <Text style={bn.label}>MAPOKEZI</Text>
-          <Text style={[bn.val, { color: colors.primary }]}>+{fmt(totalIn)}</Text>
+          <Text style={[bn.val, { color: colors.primary }]}>+{fmt(totalIn, market)}</Text>
         </View>
       </View>
 
@@ -99,7 +102,7 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
         </View>
         <View>
           <Text style={bn.label}>MATUMIZI</Text>
-          <Text style={[bn.val, { color: COLORS.red[500] }]}>−{fmt(totalOut)}</Text>
+          <Text style={[bn.val, { color: COLORS.red[500] }]}>−{fmt(totalOut, market)}</Text>
         </View>
       </View>
 
@@ -127,6 +130,7 @@ function SummaryBanner({ items }: { items: Transaction[] }) {
 //  Transaction Card
 // ─────────────────────────────────────────
 function TxnCard({ item, index }: { item: Transaction; index: number }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
 
   const isOut = item.type === 'payout' || item.type === 'fee';
@@ -134,10 +138,15 @@ function TxnCard({ item, index }: { item: Transaction; index: number }) {
   const accent = isFailed ? COLORS.slate[400] : isOut ? COLORS.red[500] : colors.primary;
   const statusClr = STATUS_COLORS[item.status] ?? COLORS.slate[400];
 
-  const dateStr = new Date(item.createdAt).toLocaleDateString('sw-TZ', {
-    day: 'numeric',
-    month: 'short',
-  });
+  const dateStr = formatDate(
+    item.createdAt,
+    market,
+    {
+      day: 'numeric',
+      month: 'short',
+    },
+    'sw'
+  );
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 45).springify()}>
@@ -206,7 +215,7 @@ function TxnCard({ item, index }: { item: Transaction; index: number }) {
         {/* Amount */}
         <Text style={[cd.amount, { color: accent }]}>
           {isOut ? '−' : '+'}
-          {fmt(item.amountTZS)}
+          {fmt(item.amountTZS, market)}
         </Text>
       </View>
     </Animated.View>

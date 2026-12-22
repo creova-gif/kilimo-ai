@@ -36,8 +36,11 @@ import { useT } from '../../lib/i18n';
 import { useSokoStore, SokoOffer } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { hydrateSoko, pushSokoOffer, pushSokoFulfillment } from '../../lib/soko/sync';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 export default function SokoOffersHubScreen() {
+  const market = useActiveMarket();
   const { t } = useT('soko');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -268,13 +271,13 @@ export default function SokoOffersHubScreen() {
                         Kiasi & Bei ya Ofa
                       </Text>
                       <Text style={[styles.priceNumber, { color: colors.primary }]}>
-                        TSh {offer.totalAmount.toLocaleString()}
+                        {formatMoney(offer.totalAmount, market)}
                       </Text>
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={{ fontSize: 11, color: colors.textMute }}>Bei kwa Kizio</Text>
                       <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>
-                        TSh {offer.offeredPricePerUnit.toLocaleString()} ({offer.requestedQty}{' '}
+                        {formatMoney(offer.offeredPricePerUnit, market)} ({offer.requestedQty}{' '}
                         vitengo)
                       </Text>
                     </View>
@@ -286,7 +289,7 @@ export default function SokoOffersHubScreen() {
                       <TrendingUp size={16} color={COLORS.info} />
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
-                          Ofa Mbadala: TSh {offer.counterOffer.counterPricePerUnit.toLocaleString()}{' '}
+                          Ofa Mbadala: {formatMoney(offer.counterOffer.counterPricePerUnit, market)}{' '}
                           / kitengo
                         </Text>
                         <Text style={{ fontSize: 12, color: colors.textMute }}>

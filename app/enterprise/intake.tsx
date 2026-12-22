@@ -48,6 +48,7 @@ import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useT } from '../../lib/i18n';
 import {
+  useActiveMarket,
   useEnterpriseStore,
   CoffeeGrade,
   EnterpriseDelivery,
@@ -63,8 +64,10 @@ import {
   analyzeGrainSample,
   generateSpectrometerOledPayload,
 } from '../../lib/iot/hardwareTelemetryFleet';
+import { formatMoney } from '../../lib/markets';
 
 export default function EnterpriseClerkIntakeScreen() {
+  const market = useActiveMarket();
   const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -263,7 +266,7 @@ export default function EnterpriseClerkIntakeScreen() {
           lastSavedDelivery.grade === 'buni' ? 'Mbuni / Buni' : 'Grade 1 Cherry'
         }\nUzito Halisi: ${
           lastSavedDelivery.netWeightKg
-        } kg\nKadirio la Malipo: KES ${lastSavedDelivery.totalAdvanceKes.toLocaleString()}\nChecksum: ${
+        } kg\nKadirio la Malipo: ${formatMoney(lastSavedDelivery.totalAdvanceKes, market, { form: 'code' })}\nChecksum: ${
           lastSavedDelivery.receiptChecksum
         }`,
       });
@@ -479,7 +482,9 @@ export default function EnterpriseClerkIntakeScreen() {
                 >
                   Grade 1 (Cherry)
                 </Text>
-                <Text style={styles.gradeBtnSub}>{t('redRipeCherry')} • KES 110/kg</Text>
+                <Text style={styles.gradeBtnSub}>
+                  {t('redRipeCherry')} • {formatMoney(110, market, { form: 'code' })}/kg
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -497,7 +502,9 @@ export default function EnterpriseClerkIntakeScreen() {
                 >
                   Mbuni / Buni
                 </Text>
-                <Text style={styles.gradeBtnSub}>{t('dryStripped')} • KES 55/kg</Text>
+                <Text style={styles.gradeBtnSub}>
+                  {t('dryStripped')} • {formatMoney(55, market, { form: 'code' })}/kg
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -507,7 +514,9 @@ export default function EnterpriseClerkIntakeScreen() {
                 <Text style={[styles.advanceBannerLabel, { color: colors.textMute }]}>
                   {t('estimatedAdvancePayment')}
                 </Text>
-                <Text style={styles.advanceBannerVal}>KES {totalAdvanceKes.toLocaleString()}</Text>
+                <Text style={styles.advanceBannerVal}>
+                  {formatMoney(totalAdvanceKes, market, { form: 'code' })}
+                </Text>
               </View>
               <ShieldCheck size={24} color={COLORS.brandPrimary} />
             </View>
@@ -718,7 +727,7 @@ export default function EnterpriseClerkIntakeScreen() {
                       Kadirio la Awali
                     </Text>
                     <Text style={styles.receiptTotalVal}>
-                      KES {lastSavedDelivery.totalAdvanceKes.toLocaleString()}
+                      {formatMoney(lastSavedDelivery.totalAdvanceKes, market, { form: 'code' })}
                     </Text>
                   </View>
 

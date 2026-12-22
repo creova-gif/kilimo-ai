@@ -11,6 +11,9 @@ import {
   formatDate,
   localeTag,
   phoneNormalize,
+  marketForDialCode,
+  marketForDialString,
+  marketForCurrency,
 } from '../lib/markets';
 
 describe('markets', () => {
@@ -69,5 +72,23 @@ describe('markets', () => {
     const ke = MARKETS.KE;
     expect(phoneNormalize('0712123456', ke)).toBe('+254712123456');
     expect(phoneNormalize('+254712123456', ke)).toBe('+254712123456');
+  });
+
+  it('formats money in ISO-code form for formal documents', () => {
+    expect(formatMoney(18240, MARKETS.TZ, { form: 'code' })).toBe('TZS 18,240');
+    expect(formatMoney(4200, MARKETS.KE, { form: 'code' })).toBe('KES 4,200');
+    expect(formatMoney(-500, MARKETS.KE, { form: 'code' })).toBe('−KES 500');
+  });
+
+  it('resolves markets by dial code, dial string, and currency code', () => {
+    expect(marketForDialCode('+254')).toBe(MARKETS.KE);
+    expect(marketForDialCode('+255')).toBe(MARKETS.TZ);
+    expect(marketForDialCode('+999')).toBe(MARKETS.TZ); // fallback
+    expect(marketForDialString('+254 700 111 222')).toBe(MARKETS.KE);
+    expect(marketForDialString('254700111222')).toBe(MARKETS.KE);
+    expect(marketForDialString('0712345678')).toBeNull();
+    expect(marketForCurrency('KES')).toBe(MARKETS.KE);
+    expect(marketForCurrency('tzs')).toBe(MARKETS.TZ);
+    expect(marketForCurrency('XXX')).toBe(MARKETS.TZ); // fallback
   });
 });

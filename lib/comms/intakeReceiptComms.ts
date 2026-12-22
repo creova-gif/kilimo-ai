@@ -8,6 +8,13 @@
 
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { sendSms } from '../sms';
+import {
+  formatMoney,
+  marketForDialCode,
+  marketForDialString,
+  phoneNormalize,
+  MARKETS,
+} from '../markets';
 
 export interface ReceiptNotificationPayload {
   ticketNumber: string;
@@ -66,10 +73,15 @@ export function normalizePhoneNumberE164(
   if (cleaned.startsWith('+')) {
     return cleaned;
   }
+  const market = marketForDialString(cleaned) ?? marketForDialCode(defaultPrefix);
+  const normalized = phoneNormalize(cleaned, market);
+  if (normalized) {
+    return normalized;
+  }
   if (cleaned.startsWith('0')) {
     return `${defaultPrefix}${cleaned.slice(1)}`;
   }
-  if (['254', '255', '256', '250'].some((prefix) => cleaned.startsWith(prefix))) {
+  if (/^25[0456]/.test(cleaned)) {
     return `+${cleaned}`;
   }
   return `${defaultPrefix}${cleaned}`;
@@ -116,7 +128,9 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const advanceStr = Math.round(payload.advanceAmountKes).toLocaleString('en-US');
+  const advanceStr = formatMoney(Math.round(payload.advanceAmountKes), MARKETS.KE, {
+    form: 'code',
+  });
 
   if (payload.language === 'sw') {
     return [
@@ -127,7 +141,7 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
       `*Kituo:* ${payload.coopName} (${payload.stationTerminalId})`,
       `${cropEmoji} *Zao:* ${payload.crop} (${payload.grade})`,
       `⚖️ *Uzito Halisi:* ${weightStr} kg`,
-      `💰 *Malipo ya Awali:* KES ${advanceStr}`,
+      `💰 *Malipo ya Awali:* ${advanceStr}`,
       `🕒 *Muda:* ${payload.timestampIso}`,
       ``,
       `🛡️ *Uthibitisho wa Risiti:*`,
@@ -145,7 +159,7 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
     `*Station:* ${payload.coopName} (${payload.stationTerminalId})`,
     `${cropEmoji} *Crop:* ${payload.crop} (${payload.grade})`,
     `⚖️ *Net Weight:* ${weightStr} kg`,
-    `💰 *Advance Amount:* KES ${advanceStr}`,
+    `💰 *Advance Amount:* ${advanceStr}`,
     `🕒 *Time:* ${payload.timestampIso}`,
     ``,
     `🛡️ *Verify Receipt:*`,
@@ -162,13 +176,15 @@ export function formatWhatsAppReceiptMessage(payload: ReceiptNotificationPayload
 export function formatSmsReceiptMessage(payload: ReceiptNotificationPayload): string {
   const shortChecksum = payload.receiptChecksum.slice(0, 8);
   const netWeightStr = payload.netWeightKg.toFixed(1);
-  const advanceFormatted = Math.round(payload.advanceAmountKes).toLocaleString('en-US');
+  const advanceFormatted = formatMoney(Math.round(payload.advanceAmountKes), MARKETS.KE, {
+    form: 'code',
+  });
 
   const isSw = payload.language === 'sw';
   const prefix = isSw
     ? `RillField: Risiti #${payload.ticketNumber}.`
     : `RillField: Receipt #${payload.ticketNumber}.`;
-  const payment = isSw ? `Malipo KES ${advanceFormatted}.` : `Advance KES ${advanceFormatted}.`;
+  const payment = isSw ? `Malipo ${advanceFormatted}.` : `Advance ${advanceFormatted}.`;
   const verify = isSw ? `Uthibitisho: ${shortChecksum}.` : `Verify: ${shortChecksum}.`;
   const thanks = isSw ? `Asante!` : `Thanks!`;
 

@@ -49,6 +49,8 @@ import {
 import { Gate } from '../../lib/access';
 import { RequireVerification } from '../../components/RequireVerification';
 import PageScaffold, { GlassCard, EmptyState } from '../../components/PageScaffold';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 const { width: _SW } = Dimensions.get('window');
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
@@ -109,6 +111,7 @@ function CreateContractModal({
   onClose: () => void;
   onCreate: (id: string) => void;
 }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const createContract = useContractsStore((s) => s.createContract);
   const [title, setTitle] = useState('');
@@ -220,7 +223,7 @@ function CreateContractModal({
                   Thamani ya mkataba
                 </Text>
                 <Text style={[cm.valueBarAmount, { color: colors.primary }]}>
-                  TZS {fmt(contractValue)}
+                  {formatMoney(contractValue, market, { form: 'code' })}
                 </Text>
               </Animated.View>
             )}
@@ -408,6 +411,7 @@ function LabelRow({
 
 // ─── Main screen ───────────────────────────────────────────────────────────────
 export default function ContractsScreen() {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const contracts = useContractsStore((s) => s.contracts);
@@ -535,7 +539,7 @@ export default function ContractsScreen() {
                         Thamani ya Jumla
                       </Text>
                       <Text style={[s.portfolioValue, { color: colors.text }]}>
-                        TZS {fmt(portfolio)}
+                        {formatMoney(portfolio, market, { form: 'code' })}
                       </Text>
                     </View>
                     <TrendingUp size={22} color={colors.primary} />
@@ -637,6 +641,7 @@ function StatChip({ count, label, color }: { count: number; label: string; color
 
 // ─── ContractCard ──────────────────────────────────────────────────────────────
 function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const totalValue = c.quantityKg * c.pricePerKgTZS;
   const paidMilestones = c.milestones.filter((m) => m.paid).length;
@@ -692,7 +697,9 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
 
           {/* Value + crop chip row */}
           <View style={s.cardMidRow}>
-            <Text style={[s.cardValue, { color: colors.primary }]}>TZS {fmt(totalValue)}</Text>
+            <Text style={[s.cardValue, { color: colors.primary }]}>
+              {formatMoney(totalValue, market, { form: 'code' })}
+            </Text>
             <View
               style={[s.cropPill, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
@@ -712,7 +719,10 @@ function ContractCard({ c, onPress }: { c: Contract; onPress: () => void }) {
           >
             <MetricTile label="Kiasi" value={`${fmt(c.quantityKg)} kg`} />
             <View style={[s.metricDiv, { backgroundColor: colors.border }]} />
-            <MetricTile label="Bei/kg" value={`TZS ${fmt(c.pricePerKgTZS)}`} />
+            <MetricTile
+              label="Bei/kg"
+              value={`${formatMoney(c.pricePerKgTZS, market, { form: 'code' })}`}
+            />
             {c.milestones.length > 0 && (
               <>
                 <View style={[s.metricDiv, { backgroundColor: colors.border }]} />
