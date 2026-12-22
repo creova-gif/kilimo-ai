@@ -13,6 +13,7 @@
  */
 
 import { sha256 } from '@noble/hashes/sha2.js';
+import { formatMoney, MARKETS } from '../markets';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import type { CreditRatingTier, AgroIdScoreResult } from '../agroid/scoreEngine';
 import { base64UrlToBytes, bytesToBase64Url, bytesToUtf8, utf8ToBytes } from '../utils/bytes';
@@ -1102,7 +1103,7 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
   // Check if minimum ticket size can be met
   if (maxEligibleAmountTzs < product.minAmountTzs) {
     decisionReasons.push(
-      `DECLINED: Capped allowable loan (${maxEligibleAmountTzs.toLocaleString()} TZS) is below minimum product ticket size (${product.minAmountTzs.toLocaleString()} TZS).`
+      `DECLINED: Capped allowable loan (${formatMoney(maxEligibleAmountTzs, MARKETS.TZ, { form: 'code' })}) is below minimum product ticket size (${formatMoney(product.minAmountTzs, MARKETS.TZ, { form: 'code' })}).`
     );
     return {
       applicationId,
@@ -1131,22 +1132,22 @@ export function underwriteLoanApplication(request: LoanApplicationRequest): Unde
 
     if (request.requestedAmountTzs > dprMaxLimit) {
       decisionReasons.push(
-        `Requested loan (${request.requestedAmountTzs.toLocaleString()} TZS) exceeds 30% Debt-to-Production Ratio cap (${dprMaxLimit.toLocaleString()} TZS). Capped to safe debt service limit.`
+        `Requested loan (${formatMoney(request.requestedAmountTzs, MARKETS.TZ, { form: 'code' })}) exceeds 30% Debt-to-Production Ratio cap (${formatMoney(dprMaxLimit, MARKETS.TZ, { form: 'code' })}). Capped to safe debt service limit.`
       );
     }
     if (request.requestedAmountTzs > tierMaxLimit) {
       decisionReasons.push(
-        `Requested loan exceeds RillBadge Tier ${request.scoreResult.tier} maximum credit limit (${tierMaxLimit.toLocaleString()} TZS).`
+        `Requested loan exceeds RillBadge Tier ${request.scoreResult.tier} maximum credit limit (${formatMoney(tierMaxLimit, MARKETS.TZ, { form: 'code' })}).`
       );
     }
     if (request.requestedAmountTzs > lenderMaxLimit) {
       decisionReasons.push(
-        `Requested loan exceeds lender's institutional max ticket size (${lenderMaxLimit.toLocaleString()} TZS).`
+        `Requested loan exceeds lender's institutional max ticket size (${formatMoney(lenderMaxLimit, MARKETS.TZ, { form: 'code' })}).`
       );
     }
   } else {
     decisionReasons.push(
-      `Loan approved for full requested ticket size (${approvedAmountTzs.toLocaleString()} TZS) backed by RillBadge Tier ${request.scoreResult.tier} rating.`
+      `Loan approved for full requested ticket size (${formatMoney(approvedAmountTzs, MARKETS.TZ, { form: 'code' })}) backed by RillBadge Tier ${request.scoreResult.tier} rating.`
     );
   }
 

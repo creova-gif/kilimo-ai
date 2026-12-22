@@ -7,6 +7,13 @@
 
 import { EnterpriseDelivery } from '../../store/useEnterpriseStore';
 import { sendSms } from './index';
+import {
+  formatMoney,
+  marketForDialCode,
+  marketForDialString,
+  phoneNormalize,
+  MARKETS,
+} from '../markets';
 
 export interface ReceiptDispatchResult {
   ok: boolean;
@@ -27,15 +34,15 @@ export function sanitizeEastAfricaPhone(
   if (cleaned.startsWith('+')) {
     return cleaned;
   }
+  const market = marketForDialString(cleaned) ?? marketForDialCode(defaultCountryPrefix);
+  const normalized = phoneNormalize(cleaned, market);
+  if (normalized) {
+    return normalized;
+  }
   if (cleaned.startsWith('0')) {
     return `${defaultCountryPrefix}${cleaned.slice(1)}`;
   }
-  if (
-    cleaned.startsWith('255') ||
-    cleaned.startsWith('254') ||
-    cleaned.startsWith('256') ||
-    cleaned.startsWith('250')
-  ) {
+  if (/^25[0456]/.test(cleaned)) {
     return `+${cleaned}`;
   }
   return `${defaultCountryPrefix}${cleaned}`;
@@ -55,14 +62,13 @@ export function formatReceiptSms(
   const netKg = delivery.netWeightKg.toFixed(1);
   const grossKg = delivery.grossWeightKg.toFixed(1);
   const tareKg = delivery.tareWeightKg.toFixed(1);
-  const advanceKes = Math.round(delivery.totalAdvanceKes).toLocaleString();
   const gradeLabel = delivery.grade === 'grade_1_cherry' ? 'G1 Cherry' : 'Buni';
 
   if (language === 'sw') {
-    return `RillField Risiti #${shortTicket}: Umewasilisha kg ${netKg} (${grossKg}-${tareKg} chombo), ${gradeLabel}. Malipo ya Awali: KES ${advanceKes}. ${coopName}.`;
+    return `RillField Risiti #${shortTicket}: Umewasilisha kg ${netKg} (${grossKg}-${tareKg} chombo), ${gradeLabel}. Malipo ya Awali: ${formatMoney(Math.round(delivery.totalAdvanceKes), MARKETS.KE, { form: 'code' })}. ${coopName}.`;
   }
 
-  return `RillField Receipt #${shortTicket}: Delivered ${netKg}kg (${grossKg}-${tareKg} tare), ${gradeLabel}. Advance: KES ${advanceKes}. ${coopName}.`;
+  return `RillField Receipt #${shortTicket}: Delivered ${netKg}kg (${grossKg}-${tareKg} tare), ${gradeLabel}. Advance: ${formatMoney(Math.round(delivery.totalAdvanceKes), MARKETS.KE, { form: 'code' })}. ${coopName}.`;
 }
 
 /**

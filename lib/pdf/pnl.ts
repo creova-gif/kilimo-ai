@@ -13,6 +13,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { AgroID } from '../../store/useKilimoStore';
 import { COLORS } from '../../constants/colors';
+import { formatMoney, MARKETS } from '../markets';
 
 export interface PnlLineItem {
   date: string; // ISO
@@ -29,8 +30,7 @@ export interface PnlReport {
   qrPayload: string; // String to encode in the QR — usually a verification URL
 }
 
-const fmtTZS = (n: number) =>
-  new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.abs(n));
+const fmtMoney = (n: number) => formatMoney(Math.abs(n), MARKETS.TZ, { form: 'code' });
 
 function htmlEscape(s: string): string {
   return s.replace(
@@ -53,9 +53,10 @@ function renderHtml(r: PnlReport): string {
   const income = r.items.filter((i) => i.amount > 0).reduce((s, i) => s + i.amount, 0);
   const expense = r.items.filter((i) => i.amount < 0).reduce((s, i) => s + Math.abs(i.amount), 0);
   const net = income - expense;
-  const generated = new Date(r.generatedAt).toLocaleString('en-GB', {
+  const generated = new Date(r.generatedAt).toLocaleString('en-TZ', {
     dateStyle: 'long',
     timeStyle: 'short',
+    timeZone: MARKETS.TZ.timezone,
   });
 
   const rows = r.items
@@ -69,7 +70,7 @@ function renderHtml(r: PnlReport): string {
           <td>${htmlEscape(i.category)}</td>
           <td>${htmlEscape(i.description)}</td>
           <td class="amt ${positive ? 'pos' : 'neg'}">
-            ${positive ? '+' : '−'} TZS ${fmtTZS(i.amount)}
+            ${positive ? '+' : '−'} ${fmtMoney(i.amount)}
           </td>
         </tr>`;
     })
@@ -154,9 +155,9 @@ function renderHtml(r: PnlReport): string {
   </div>
 
   <div class="summary">
-    <div class="card income"><div class="k">Total Income</div><div class="v">TZS ${fmtTZS(income)}</div></div>
-    <div class="card expense"><div class="k">Total Expense</div><div class="v">TZS ${fmtTZS(expense)}</div></div>
-    <div class="card net"><div class="k">Net Position</div><div class="v">${net >= 0 ? '+' : '−'} TZS ${fmtTZS(net)}</div></div>
+    <div class="card income"><div class="k">Total Income</div><div class="v">${fmtMoney(income)}</div></div>
+    <div class="card expense"><div class="k">Total Expense</div><div class="v">${fmtMoney(expense)}</div></div>
+    <div class="card net"><div class="k">Net Position</div><div class="v">${net >= 0 ? '+' : '−'} ${fmtMoney(net)}</div></div>
   </div>
 
   <h2>Transaction Ledger (${r.items.length} entries)</h2>

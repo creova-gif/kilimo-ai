@@ -1,6 +1,5 @@
 import tz from '../config/markets/tz.json';
 import ke from '../config/markets/ke.json';
-import { useEnterpriseStore } from '../store/useEnterpriseStore';
 
 // One file per market; the app resolves a market at org/user level and
 // reads everything from it — nothing country-specific hardcoded (doc 17).
@@ -35,26 +34,27 @@ export function marketForOrg(org?: { country?: string } | null): MarketConfig {
   return marketForCountry(org?.country);
 }
 
-/** Active-enterprise-org market, falling back to the farmer default. */
-export function useActiveMarket(): MarketConfig {
-  const orgs = useEnterpriseStore((s) => s.organizations);
-  const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
-  return marketForOrg(orgs.find((o) => o.id === activeOrgId));
-}
-
 /** BCP-47 tag for date/number formatting in this market. */
 export function localeTag(market: MarketConfig, lang?: 'sw' | 'en'): string {
   const lng = lang ?? market.locales.default;
   return `${lng}-${market.iso}`;
 }
 
-/** `formatMoney(18240, TZ)` → `TSh 18,240`; `formatMoney(4200, KE)` → `KSh 4,200`. */
-export function formatMoney(amount: number, market: MarketConfig = DEFAULT_MARKET): string {
+/**
+ * `formatMoney(18240, TZ)` → `TSh 18,240`; `form: 'code'` → `TZS 18,240`
+ * (formal documents where the ISO code reads better than the symbol).
+ */
+export function formatMoney(
+  amount: number,
+  market: MarketConfig = DEFAULT_MARKET,
+  options: { form?: 'symbol' | 'code' } = {}
+): string {
   const grouped = Math.abs(amount).toLocaleString('en-US', {
     minimumFractionDigits: market.currency.decimals,
     maximumFractionDigits: market.currency.decimals,
   });
-  return `${amount < 0 ? '−' : ''}${market.currency.symbol} ${grouped}`;
+  const unit = options.form === 'code' ? market.currency.code : market.currency.symbol;
+  return `${amount < 0 ? '−' : ''}${unit} ${grouped}`;
 }
 
 export function formatDate(
@@ -83,4 +83,29 @@ export function phoneNormalize(raw: string, market: MarketConfig = DEFAULT_MARKE
   else if (d.startsWith('0')) nsn = d.slice(1);
   if (nsn.length !== market.phone.nsnLength) return null;
   return `${market.phone.countryCode}${nsn}`;
+}
+
+/** Market whose `phone.countryCode` matches `'+255'`/`'+254'`/… — TZ fallback. */
+export function marketForDialCode(dialCode: string): MarketConfig {
+  return Object.values(MARKETS).find((m) => m.phone.countryCode === dialCode) ?? DEFAULT_MARKET;
+}
+
+/**
+ * Which configured market's dial code the string already carries, if any —
+ * `marketForDialString('+254 700…')` → KE. Local-format numbers return null.
+ */
+export function marketForDialString(raw: string): MarketConfig | null {
+  const d = raw.replace(/[^\d+]/g, '').replace(/^\+/, '');
+  for (const m of Object.values(MARKETS)) {
+    if (d.startsWith(m.phone.countryCode.replace('+', ''))) return m;
+  }
+  return null;
+}
+
+/** Market whose `currency.code` matches `'KES'`/`'TZS'`/… — TZ fallback. */
+export function marketForCurrency(currencyCode: string): MarketConfig {
+  return (
+    Object.values(MARKETS).find((m) => m.currency.code === currencyCode.toUpperCase()) ??
+    DEFAULT_MARKET
+  );
 }

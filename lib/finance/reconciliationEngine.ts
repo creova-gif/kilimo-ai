@@ -7,6 +7,8 @@
  * weighbridge intake deliveries and treasurer payment advances.
  */
 
+import { formatMoney, MARKETS } from '../markets';
+
 export type StatementProvider = 'MPESA_B2C' | 'AIRTEL_MONEY' | 'PAWAPAY';
 
 export type DiscrepancyClassification =
@@ -738,7 +740,7 @@ export class ReconciliationEngine {
           classification: 'FLOAT_LOW',
           statementRecord: record,
           varianceKes: 0,
-          reason: `Statement running balance KES ${record.balance.toLocaleString()} is below minimum safety threshold of KES ${floatThreshold.toLocaleString()}`,
+          reason: `Statement running balance ${formatMoney(record.balance, MARKETS.KE, { form: 'code' })} is below minimum safety threshold of ${formatMoney(floatThreshold, MARKETS.KE, { form: 'code' })}`,
         });
       }
     }
@@ -773,7 +775,7 @@ export class ReconciliationEngine {
             statementRecord: statementMatch,
             intakeRecord: ticket,
             varianceKes: variance,
-            reason: `Telco amount KES ${statementMatch.withdrawn.toLocaleString()} differs from ticket advance KES ${ticket.advanceAmountKes.toLocaleString()} (variance: ${variance > 0 ? '+' : ''}${variance} KES)`,
+            reason: `Telco amount ${formatMoney(statementMatch.withdrawn, MARKETS.KE, { form: 'code' })} differs from ticket advance ${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })} (variance: ${variance > 0 ? '+' : ''}${variance} KES)`,
           });
         }
       }
@@ -814,7 +816,7 @@ export class ReconciliationEngine {
           intakeRecord: ticket,
           matchedScore: 1.0,
           varianceKes: 0,
-          reason: `Exact match on phone ${ticket.farmerPhone} and amount KES ${ticket.advanceAmountKes.toLocaleString()} within time tolerance`,
+          reason: `Exact match on phone ${ticket.farmerPhone} and amount ${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })} within time tolerance`,
         });
       }
     }
@@ -856,7 +858,7 @@ export class ReconciliationEngine {
             intakeRecord: ticket,
             matchedScore: parseFloat(highestSimilarity.toFixed(2)),
             varianceKes: 0,
-            reason: `Fuzzy name match ('${ticket.farmerName}' ≈ '${bestMatch.recipientName}', score: ${(highestSimilarity * 100).toFixed(0)}%) with identical amount KES ${ticket.advanceAmountKes.toLocaleString()}`,
+            reason: `Fuzzy name match ('${ticket.farmerName}' ≈ '${bestMatch.recipientName}', score: ${(highestSimilarity * 100).toFixed(0)}%) with identical amount ${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })}`,
           });
         } else {
           discrepancyItems.push({
@@ -866,7 +868,7 @@ export class ReconciliationEngine {
             intakeRecord: ticket,
             matchedScore: parseFloat(highestSimilarity.toFixed(2)),
             varianceKes: variance,
-            reason: `Farmer matched by name ('${ticket.farmerName}' ≈ '${bestMatch.recipientName}') but amount differs: telco KES ${bestMatch.withdrawn.toLocaleString()} vs ticket KES ${ticket.advanceAmountKes.toLocaleString()}`,
+            reason: `Farmer matched by name ('${ticket.farmerName}' ≈ '${bestMatch.recipientName}') but amount differs: telco ${formatMoney(bestMatch.withdrawn, MARKETS.KE, { form: 'code' })} vs ticket ${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })}`,
           });
         }
       }
@@ -906,7 +908,7 @@ export class ReconciliationEngine {
           statementRecord: candidate,
           intakeRecord: ticket,
           varianceKes: variance,
-          reason: `Telco amount KES ${candidate.withdrawn.toLocaleString()} differs from ticket advance KES ${ticket.advanceAmountKes.toLocaleString()} (variance: ${variance > 0 ? '+' : ''}${variance} KES)`,
+          reason: `Telco amount ${formatMoney(candidate.withdrawn, MARKETS.KE, { form: 'code' })} differs from ticket advance ${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })} (variance: ${variance > 0 ? '+' : ''}${variance} KES)`,
         });
       }
     }
@@ -961,7 +963,7 @@ export class ReconciliationEngine {
         classification: 'UNMATCHED_STATEMENT_ROW',
         statementRecord: s,
         varianceKes: s.withdrawn,
-        reason: `Telco statement debit of KES ${s.withdrawn.toLocaleString()} (${s.details || s.receiptNo}) has no corresponding weighbridge delivery ticket (potential off-book or fraud alert)`,
+        reason: `Telco statement debit of ${formatMoney(s.withdrawn, MARKETS.KE, { form: 'code' })} (${s.details || s.receiptNo}) has no corresponding weighbridge delivery ticket (potential off-book or fraud alert)`,
       });
     }
 
@@ -975,7 +977,7 @@ export class ReconciliationEngine {
           classification: 'UNSETTLED_INTAKE',
           intakeRecord: ticket,
           varianceKes: -ticket.advanceAmountKes,
-          reason: `Delivery ticket ${ticket.ticketId} for ${ticket.farmerName} (KES ${ticket.advanceAmountKes.toLocaleString()}) marked disbursed locally, but missing from telco statement (pending callback or telco failure)`,
+          reason: `Delivery ticket ${ticket.ticketId} for ${ticket.farmerName} (${formatMoney(ticket.advanceAmountKes, MARKETS.KE, { form: 'code' })}) marked disbursed locally, but missing from telco statement (pending callback or telco failure)`,
         });
       }
     }
@@ -996,7 +998,7 @@ export class ReconciliationEngine {
       thresholdKes: floatThreshold,
       lowestBalanceKes: lowestBalance,
       warningMessage: floatTriggered
-        ? `CRITICAL ALERT: Statement running balance dropped to KES ${lowestBalance.toLocaleString()}, below minimum operating threshold of KES ${floatThreshold.toLocaleString()}. Top-up cooperative float immediately.`
+        ? `CRITICAL ALERT: Statement running balance dropped to ${formatMoney(lowestBalance, MARKETS.KE, { form: 'code' })}, below minimum operating threshold of ${formatMoney(floatThreshold, MARKETS.KE, { form: 'code' })}. Top-up cooperative float immediately.`
         : undefined,
     };
 

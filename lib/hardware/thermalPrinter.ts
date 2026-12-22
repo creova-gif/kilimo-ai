@@ -4,6 +4,8 @@
  * Supports standard 58mm (32 chars/line) and 80mm (48 chars/line) thermal roll printers.
  */
 
+import { marketForCurrency, MARKETS } from '../markets';
+
 export interface IntakeReceiptData {
   ticketNumber: string;
   stationTerminalId: string;
@@ -199,6 +201,7 @@ export class ThermalPrinterDriver {
       day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: marketForCurrency(data.currency).timezone,
     });
 
     const lines: string[] = [
@@ -581,7 +584,7 @@ export function formatReceipt58mm(options: FormatReceipt58mmOptions): FormattedT
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    lines.push(padLine('ADVANCE:', `KES ${formattedAmt}`));
+    lines.push(padLine('ADVANCE:', `${MARKETS.KE.currency.code} ${formattedAmt}`));
   }
 
   if (options.checksum) {
