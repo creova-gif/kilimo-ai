@@ -42,7 +42,7 @@ Always follow the established architectural guidelines in [`.agents/memory/`](fi
 
 ## Development Workflow
 
-`feature/* → dev → staging → main`, both protected, CI (`npm run lint`, `npm run typecheck`, `npm run test` via Jest, and `npx expo export --platform web --clear`) required to pass.
+`feature/* → main` — trunk-based. `dev` and `staging` were retired; `main` is protected, CI (`npm run lint`, `npm run typecheck`, `npm run test` via Jest, and `npx expo export --platform web --clear`) required to pass.
 
 ## Database
 
