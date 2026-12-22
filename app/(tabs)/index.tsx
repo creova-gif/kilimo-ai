@@ -106,7 +106,7 @@ import { Button } from '../../components/ui/Button';
 import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { chat, aiConfigured } from '../../lib/ai';
-import { useT } from '../../lib/i18n';
+import i18n, { useT } from '../../lib/i18n';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -465,6 +465,7 @@ const CROP_PLANTS_HA: Record<string, number> = {
 
 // ─── Crop Value Card — inspired by Nogyo "Bell Pepper / Pumpkin Field" cards ──
 const _CropValueCard = ({ colors, isDark, language }: any) => {
+  const { t } = useT('home');
   const routerInner = useRouter();
   const farmProfile = useKilimoStore((s) => s.farmProfile);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
@@ -473,7 +474,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
   const [idx, setIdx] = useState(0);
 
   const activeCrop = primaryCrops[idx] || '';
-  const cropMeta = useMemo(() => getCropMetadata(activeCrop, language), [activeCrop, language]);
+  const cropMeta = useMemo(() => getCropMetadata(activeCrop), [activeCrop, language]);
 
   if (!activeCrop) return null;
 
@@ -492,17 +493,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
 
   // Stage-contextual daily tip
   const stageTip = (() => {
-    if (pctDone < 30)
-      return language === 'sw'
-        ? `Weka mbolea ya DAP mapema (kilo 50/hekta) kuimarisha mizizi ya ${cropMeta.displayName}.`
-        : `Apply DAP fertilizer early (50 kg/ha) to strengthen ${cropMeta.displayName} root systems.`;
-    if (pctDone < 70)
-      return language === 'sw'
-        ? `Kagua wadudu kila siku 3 kwenye ${cropMeta.displayName} — hatua hii ni muhimu kwa mavuno bora.`
-        : `Scout ${cropMeta.displayName} for pests every 3 days — this stage is critical for yield quality.`;
-    return language === 'sw'
-      ? `Tayarisha ghala na magunia ya safi. Vuna ${cropMeta.displayName} mapema asubuhi kuepuka joto kali.`
-      : `Prepare clean storage bags. Harvest ${cropMeta.displayName} early morning to avoid heat stress.`;
+    const vars = { crop: cropMeta.displayName };
+    if (pctDone < 30) return t('cropValue.tip.early', vars);
+    if (pctDone < 70) return t('cropValue.tip.mid', vars);
+    return t('cropValue.tip.late', vars);
   })();
 
   const healthColor = !hasFarmVitals
@@ -511,16 +505,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
       ? colors.primary
       : COLORS.amber[500];
   const healthLabel = !hasFarmVitals
-    ? language === 'sw'
-      ? 'Hakuna data'
-      : 'No data'
+    ? t('cropValue.health.noData')
     : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
-      ? language === 'sw'
-        ? 'Nzuri'
-        : 'Good'
-      : language === 'sw'
-        ? 'Wastani'
-        : 'Fair';
+      ? t('cropValue.health.good')
+      : t('cropValue.health.fair');
 
   return (
     <Animated.View entering={FadeInDown.delay(60).springify()}>
@@ -556,8 +544,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 }}>
               <View style={styles.cropValueFieldBadge}>
                 <Text style={styles.cropValueFieldText}>
-                  {acreageHa.toFixed(1)} Ha · {estPlants.toLocaleString()}{' '}
-                  {language === 'sw' ? 'miche' : 'plants'}
+                  {acreageHa.toFixed(1)} Ha · {estPlants.toLocaleString()} {t('cropValue.plants')}
                 </Text>
               </View>
               {primaryCrops.length > 1 && (
@@ -568,7 +555,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
                     }
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Mmea uliotangulia' : 'Previous crop'}
+                    accessibilityLabel={t('cropValue.prevCropA11y')}
                   >
                     <ChevronLeft size={16} color={colors.textMute} />
                   </TouchableOpacity>
@@ -585,7 +572,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
                     onPress={() => setIdx((p) => (p + 1) % primaryCrops.length)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Mmea unaofuata' : 'Next crop'}
+                    accessibilityLabel={t('cropValue.nextCropA11y')}
                   >
                     <ChevronRight size={16} color={colors.textMute} />
                   </TouchableOpacity>
@@ -604,7 +591,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
           >
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: healthColor }} />
             <Text style={[styles.cropHealthText, { color: healthColor }]}>
-              {language === 'sw' ? 'Afya: ' : 'Health: '}
+              {t('cropValue.healthPrefix')}
               {healthLabel}
             </Text>
           </View>
@@ -614,7 +601,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
         <View style={styles.cropValueStats}>
           <View style={styles.cropValueStatCol}>
             <Text style={[styles.cropValueStatLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Est. Mavuno' : 'Est. Total'}
+              {t('cropValue.estYield')}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
               <Text
@@ -641,7 +628,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
 
           <View style={styles.cropValueStatCol}>
             <Text style={[styles.cropValueStatLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Est. Thamani' : 'Est. Market Value'}
+              {t('cropValue.estValue')}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
               <Text style={[styles.cropValueStatBig, { color: colors.primary }]}>
@@ -667,10 +654,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
             </Text>
             <View>
               <Text style={[styles.cropValueCountdownLabel, { color: colors.textMute }]}>
-                {language === 'sw' ? 'siku · kasi ya kawaida' : 'days at regular rate'}
+                {t('cropValue.daysAtRate')}
               </Text>
               <Text style={[styles.cropValueCountdownSub, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Hadi Mavuno' : 'Est. Harvest due in'}
+                {t('cropValue.harvestDue')}
               </Text>
             </View>
           </View>
@@ -687,7 +674,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
           >
             <Target size={11} color={colors.textMute} />
             <Text style={[styles.cropValueLaborText, { color: colors.textMute }]}>
-              ~{laborDays} {language === 'sw' ? 'siku za kazi' : 'work days'}
+              ~{laborDays} {t('cropValue.workDays')}
             </Text>
           </View>
         </View>
@@ -725,12 +712,10 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
               },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Fungua Mpango wa Mazao' : 'Open Crop Plan'}
+            accessibilityLabel={t('cropValue.cropPlanA11y')}
           >
             <Leaf size={12} color={colors.primary} />
-            <Text style={styles.cropValueCtaText}>
-              {language === 'sw' ? 'Mpango wa Mazao' : 'Crop Plan'}
-            </Text>
+            <Text style={styles.cropValueCtaText}>{t('cropValue.cropPlan')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
@@ -747,11 +732,11 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
               },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Fungua Bei za Masoko' : 'Open Market Prices'}
+            accessibilityLabel={t('cropValue.marketA11y')}
           >
             <TrendingUp size={12} color={COLORS.amber[500]} />
             <Text style={[styles.cropValueCtaText, { color: COLORS.amber[500] }]}>
-              {language === 'sw' ? 'Angalia Soko' : 'Market Prices'}
+              {t('cropValue.market')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -762,6 +747,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
 
 // ─── Daily Organizer Strip — inspired by Nogyo "Jeremy Zucker" daily task card ─
 const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
+  const { t } = useT('home');
   const routerInner = useRouter();
   const { tasks } = useTasks();
 
@@ -806,12 +792,12 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
     })[p] ?? colors.textMute;
 
   const formatDue = (dueDate?: string) => {
-    if (!dueDate) return language === 'sw' ? 'Leo' : 'Today';
+    if (!dueDate) return t('organizer.due.today');
     const ms = new Date(dueDate).getTime() - Date.now();
     const hrs = Math.round(ms / (60 * 60 * 1000));
-    if (hrs <= 0) return language === 'sw' ? 'Sasa hivi' : 'Due now';
-    if (hrs < 24) return language === 'sw' ? `Saa ${hrs} zijazo` : `in ${hrs}h`;
-    return language === 'sw' ? 'Kesho' : 'Tomorrow';
+    if (hrs <= 0) return t('organizer.due.now');
+    if (hrs < 24) return t('organizer.due.inHours', { hrs });
+    return t('organizer.due.tomorrow');
   };
 
   return (
@@ -839,7 +825,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
             <Text
               style={[styles.organizerTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
             >
-              {language === 'sw' ? 'Leo Shambani' : "Today's Schedule"}
+              {t('organizer.title')}
             </Text>
             <Text style={{ fontSize: 10, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
               {new Date().toLocaleDateString(language === 'sw' ? 'sw-TZ' : 'en-TZ', {
@@ -870,7 +856,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
                 { color: pendingTotal > 0 ? COLORS.red[500] : colors.primary },
               ]}
             >
-              {pendingTotal} {language === 'sw' ? 'zingooja' : 'pending'}
+              {t('organizer.pendingCount', { count: pendingTotal })}
             </Text>
           </View>
         </View>
@@ -880,7 +866,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
           <View style={styles.organizerEmpty}>
             <Check size={16} color={colors.primary} />
             <Text style={[styles.organizerEmptyText, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Hakuna kazi leo — imara sana!' : 'No tasks due — all clear!'}
+              {t('organizer.empty')}
             </Text>
           </View>
         ) : (
@@ -957,9 +943,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
           ]}
         >
           <LayoutGrid size={12} color={colors.primary} />
-          <Text style={styles.organizerFooterText}>
-            {language === 'sw' ? 'Angalia Ratiba Yote' : 'View Full Schedule'}
-          </Text>
+          <Text style={styles.organizerFooterText}>{t('organizer.viewAll')}</Text>
           <ArrowRight size={12} color={colors.primary} />
         </TouchableOpacity>
       </View>
@@ -968,7 +952,8 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
 };
 
 // Growth Rates vertical bar chart component
-const _GrowthChart = ({ colors, isDark, language }: any) => {
+const _GrowthChart = ({ colors, isDark, language: _language }: any) => {
+  const { t } = useT('home');
   const [selectedRange, setSelectedRange] = useState('M');
   // Dimensions.get('window').width can read 0 on first web hydration (before
   // the window is measured). 0 is never a real device width, so fall back to
@@ -991,7 +976,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
       const { uri } = await Print.printToFileAsync({ html });
       await Sharing.shareAsync(uri);
     } catch {
-      Alert.alert('Error', 'Failed to export report');
+      Alert.alert(t('growth.exportErrorTitle'), t('growth.exportErrorBody'));
     }
   };
 
@@ -1017,9 +1002,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
     >
       <View style={styles.chartHeader}>
         <View>
-          <Text style={[styles.chartSub, { color: colors.textMute }]}>
-            {language === 'sw' ? 'Kiwango cha ukuaji' : 'Growth rate'}
-          </Text>
+          <Text style={[styles.chartSub, { color: colors.textMute }]}>{t('growth.title')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
             <Text style={[styles.chartValue, { color: colors.text }]}>0.75</Text>
             <Text style={[styles.chartUnit, { color: colors.textMute }]}> kg/ha</Text>
@@ -1031,7 +1014,7 @@ const _GrowthChart = ({ colors, isDark, language }: any) => {
             style={[styles.rangeBtn, { backgroundColor: colors.primaryLight }]}
           >
             <Text style={{ color: colors.primary, fontSize: 12, fontFamily: 'Inter_700Bold' }}>
-              Export
+              {t('growth.export')}
             </Text>
           </TouchableOpacity>
           <View
@@ -1372,291 +1355,100 @@ function Step4GrowingSproutAnimation() {
   );
 }
 
-// Get crop layout specifications and images based on their names
-const getCropMetadata = (cropName: string, language: 'en' | 'sw') => {
+// Crop imagery + layout specs. Title/sub/displayName strings live in the
+// `home:crops.*` catalog (Swahili source, English translation — doc 14);
+// i18n.t resolves the active locale at call time.
+const getCropMetadata = (cropName: string) => {
   const nameLower = (cropName || '').toLowerCase();
   let image = require('../../assets/images/rice-field-bg.png');
-  let displayName = cropName;
+  let cropKey = '';
   let harvestDays = 74;
   let currentDay = 65;
   let markers = {
-    left: {
-      title: language === 'sw' ? 'Mbolea' : 'Manure',
-      sub: language === 'sw' ? 'Kabla ya Kupanda' : 'Before Planting',
-      top: 120,
-      left: '8%',
-      lineW: '20%',
-      lineH: 42,
-      dotTop: 174,
-    },
-    right: {
-      title: language === 'sw' ? 'Mbolea ya KCl' : 'KCl Fertilizer',
-      sub: language === 'sw' ? 'Wiki 2 - 3' : 'Age 2 - 3 Weeks',
-      top: 88,
-      right: '6%',
-      lineW: '18%',
-      lineH: 48,
-      dotTop: 148,
-    },
+    left: { top: 120, left: '8%', lineW: '20%', lineH: 42, dotTop: 174 },
+    right: { top: 88, right: '6%', lineW: '18%', lineH: 48, dotTop: 148 },
   };
 
   if (nameLower.includes('maize') || nameLower.includes('mahindi')) {
     image = require('../../assets/images/crop_maize.png');
-    displayName = language === 'sw' ? 'Mahindi' : 'Maize';
+    cropKey = 'maize';
     harvestDays = 120;
     currentDay = 98;
     markers = {
-      left: {
-        title: language === 'sw' ? 'Nafasi ya Mbegu' : 'Seed Spacing',
-        sub: language === 'sw' ? 'Siku ya Kwanza' : 'Day 1 planting',
-        top: 110,
-        left: '8%',
-        lineW: '22%',
-        lineH: 38,
-        dotTop: 160,
-      },
-      right: {
-        title: language === 'sw' ? 'Mbolea ya Urea' : 'Urea Fertilizer',
-        sub: language === 'sw' ? 'Wiki ya 4 - 6' : 'Week 4 - 6 dressing',
-        top: 85,
-        right: '8%',
-        lineW: '20%',
-        lineH: 52,
-        dotTop: 150,
-      },
+      left: { top: 110, left: '8%', lineW: '22%', lineH: 38, dotTop: 160 },
+      right: { top: 85, right: '8%', lineW: '20%', lineH: 52, dotTop: 150 },
     };
   } else if (nameLower.includes('beans') || nameLower.includes('maharage')) {
     image = require('../../assets/images/crop_beans.png');
-    displayName = language === 'sw' ? 'Maharage' : 'Beans';
+    cropKey = 'beans';
     harvestDays = 85;
     currentDay = 60;
     markers = {
-      left: {
-        title: language === 'sw' ? 'Kuweka Maji' : 'Watering',
-        sub: language === 'sw' ? 'Ua la kwanza' : 'First flowering',
-        top: 130,
-        left: '5%',
-        lineW: '24%',
-        lineH: 40,
-        dotTop: 180,
-      },
-      right: {
-        title: language === 'sw' ? 'Dawa ya Wadudu' : 'Pesticide',
-        sub: language === 'sw' ? 'Wiki ya 3' : 'Week 3 spray',
-        top: 95,
-        right: '5%',
-        lineW: '18%',
-        lineH: 45,
-        dotTop: 152,
-      },
+      left: { top: 130, left: '5%', lineW: '24%', lineH: 40, dotTop: 180 },
+      right: { top: 95, right: '5%', lineW: '18%', lineH: 45, dotTop: 152 },
     };
   } else if (nameLower.includes('tomato') || nameLower.includes('nyanya')) {
     image = require('../../assets/images/crop_tomato.png');
-    displayName = language === 'sw' ? 'Nyanya' : 'Tomato';
+    cropKey = 'tomato';
     harvestDays = 90;
     currentDay = 72;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kupandikiza' : 'Transplanting',
-        sub: language === 'sw' ? 'Siku ya 1' : 'Day 1 field',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Kukata Matawi' : 'Pruning',
-        sub: language === 'sw' ? 'Kila Wiki' : 'Weekly trimming',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('banana') || nameLower.includes('ndizi')) {
     image = require('../../assets/images/crop_banana.png');
-    displayName = language === 'sw' ? 'Ndizi' : 'Bananas';
+    cropKey = 'banana';
     harvestDays = 270;
     currentDay = 150;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kukata Majani' : 'Deleafing',
-        sub: language === 'sw' ? 'Kila Mwezi' : 'Monthly pruning',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Kuwekea Mbolea' : 'Fertilization',
-        sub: language === 'sw' ? 'Mbolea ya NPK' : 'NPK Application',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('rice') || nameLower.includes('mpunga')) {
     image = require('../../assets/images/crop_rice.png');
-    displayName = language === 'sw' ? 'Mpunga' : 'Rice';
+    cropKey = 'rice';
     harvestDays = 130;
     currentDay = 105;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kupandikiza' : 'Transplanting',
-        sub: language === 'sw' ? 'Siku ya 1' : 'Day 1 flooded',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Kukata Maji' : 'Drain Field',
-        sub: language === 'sw' ? 'Wiki 2 kabla ya kuvuna' : '2 weeks pre-harvest',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('onion') || nameLower.includes('vitunguu')) {
     image = require('../../assets/images/crop_onion.png');
-    displayName = language === 'sw' ? 'Vitunguu' : 'Onions';
+    cropKey = 'onion';
     harvestDays = 120;
     currentDay = 85;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kupandikiza' : 'Transplanting',
-        sub: language === 'sw' ? 'Siku ya 1' : 'Day 1 field',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Palizi ya Kwanza' : 'First Weeding',
-        sub: language === 'sw' ? 'Wiki ya 3' : 'Week 3',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('cabbage') || nameLower.includes('kabichi')) {
     image = require('../../assets/images/crop_cabbage.png');
-    displayName = language === 'sw' ? 'Kabichi' : 'Cabbage';
+    cropKey = 'cabbage';
     harvestDays = 90;
     currentDay = 60;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Mbolea ya Urea' : 'Urea Fertilizer',
-        sub: language === 'sw' ? 'Wiki ya 4' : 'Week 4',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Viwavi' : 'Caterpillars',
-        sub: language === 'sw' ? 'Siku ya 45' : 'Day 45 spray',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('sunflower') || nameLower.includes('alizeti')) {
     image = require('../../assets/images/crop_sunflower.png');
-    displayName = language === 'sw' ? 'Alizeti' : 'Sunflower';
+    cropKey = 'sunflower';
     harvestDays = 95;
     currentDay = 70;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Nafasi ya Kupanda' : 'Plant Spacing',
-        sub: language === 'sw' ? '75cm × 30cm' : 'Spacing 75x30cm',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Kukomaa' : 'Maturity Check',
-        sub: language === 'sw' ? 'Siku ya 85' : 'Day 85 check',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('chili') || nameLower.includes('pilipili')) {
     image = require('../../assets/images/crop_chili.png');
-    displayName = language === 'sw' ? 'Pilipili Kali' : 'Chili Peppers';
+    cropKey = 'chili';
     harvestDays = 120;
     currentDay = 90;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kitalu' : 'Nursery Bed',
-        sub: language === 'sw' ? 'Wiki 4 mapema' : '4 weeks before',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Mavuno ya Kwanza' : 'First Harvest',
-        sub: language === 'sw' ? 'Wiki ya 17' : 'Week 17 harvest',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   } else if (nameLower.includes('sorghum') || nameLower.includes('mtama')) {
     image = require('../../assets/images/crop_sorghum.png');
-    displayName = language === 'sw' ? 'Mtama' : 'Sorghum';
+    cropKey = 'sorghum';
     harvestDays = 90;
     currentDay = 65;
-    markers = {
-      left: {
-        title: language === 'sw' ? 'Kupalilia' : 'Weeding',
-        sub: language === 'sw' ? 'Wiki ya 3' : 'Week 3 weed',
-        top: 120,
-        left: '8%',
-        lineW: '20%',
-        lineH: 42,
-        dotTop: 174,
-      },
-      right: {
-        title: language === 'sw' ? 'Kuzuia Ndege' : 'Bird Scaring',
-        sub: language === 'sw' ? 'Wiki ya 10' : 'Week 10 bird net',
-        top: 88,
-        right: '6%',
-        lineW: '18%',
-        lineH: 48,
-        dotTop: 148,
-      },
-    };
   }
 
-  return { image, displayName, harvestDays, currentDay, markers };
+  const strings = i18n.t(`crops.${cropKey || 'default'}`, { ns: 'home' }) as any;
+  return {
+    image,
+    displayName: cropKey ? strings.displayName : cropName,
+    harvestDays,
+    currentDay,
+    markers: {
+      left: { ...markers.left, title: strings.markers.left.title, sub: strings.markers.left.sub },
+      right: {
+        ...markers.right,
+        title: strings.markers.right.title,
+        sub: strings.markers.right.sub,
+      },
+    },
+  };
 };
 
 // ─── Weather Widget Card ──────────────────────────────────────────────────────
-function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: any) {
+function WeatherWidget({ weather, language: _language, colors, isDark: _isDark, router }: any) {
+  const { t } = useT('home');
   if (!weather.configured || !weather.current) {
     return (
       <Animated.View
@@ -1669,16 +1461,14 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
             { color: colors.textMute, marginLeft: 4, marginBottom: 8 },
           ]}
         >
-          {language === 'sw' ? 'HALI YA HEWA' : 'WEATHER'}
+          {t('weather.title')}
         </Text>
         <Card
           variant="solid"
           style={[styles.wxCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
           <Text style={[styles.wxCond, { color: colors.textMute }]}>
-            {language === 'sw'
-              ? 'Data ya hali ya hewa haipatikani kwa sasa.'
-              : 'Weather data is not available right now.'}
+            {t('weather.unavailable')}
           </Text>
         </Card>
       </Animated.View>
@@ -1729,7 +1519,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
           { color: colors.textMute, marginLeft: 4, marginBottom: 8 },
         ]}
       >
-        {language === 'sw' ? 'HALI YA HEWA' : 'WEATHER'}
+        {t('weather.title')}
       </Text>
       <TouchableOpacity
         activeOpacity={0.93}
@@ -1739,9 +1529,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
         }}
         style={[styles.wxCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         accessibilityRole="button"
-        accessibilityLabel={
-          language === 'sw' ? 'Fungua hali kamili ya hewa' : 'Open full weather forecast'
-        }
+        accessibilityLabel={t('weather.openForecastA11y')}
       >
         {/* Header */}
         <View style={styles.wxHead}>
@@ -1753,7 +1541,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
           </View>
           <View style={[styles.wxBadge, { backgroundColor: colors.primaryLight }]}>
             <Text style={[styles.wxBadgeText, { color: colors.primary }]}>
-              {language === 'sw' ? 'Leo' : 'Today'}
+              {t('weather.today')}
             </Text>
             <ChevronRight size={11} color={colors.primary} strokeWidth={2.5} />
           </View>
@@ -1841,12 +1629,12 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
             {
               icon: <Droplets size={13} color={COLORS.info} />,
               val: `${humidity}%`,
-              lbl: language === 'sw' ? 'Unyevu' : 'Humidity',
+              lbl: t('weather.humidity'),
             },
             {
               icon: <Thermometer size={13} color={colors.primary} />,
               val: `${feelsLike}°`,
-              lbl: language === 'sw' ? 'Hisi' : 'Feels like',
+              lbl: t('weather.feelsLike'),
             },
           ].map((s, i) => (
             <React.Fragment key={i}>
@@ -1866,6 +1654,7 @@ function WeatherWidget({ weather, language, colors, isDark: _isDark, router }: a
 
 export default function HomeScreen() {
   const { colors, isDark, radius, shadows } = useTheme();
+  const { t } = useT('home');
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -1999,33 +1788,33 @@ export default function HomeScreen() {
   }, [primaryCrops]);
 
   const activeCrop = primaryCrops[activeCropIndex] || '';
-  const cropMeta = useMemo(() => getCropMetadata(activeCrop, language), [activeCrop, language]);
+  const cropMeta = useMemo(() => getCropMetadata(activeCrop), [activeCrop, language]);
 
   // Translate Bento Stats — sensor-derived values only render while a real
   // (or demo-flagged) reading exists; otherwise an honest empty marker.
-  const noDataLabel = language === 'sw' ? 'Hakuna data' : 'No data';
+  const noDataLabel = t('noData');
   const FARM_STATS = [
     {
       id: 'soil',
-      label: language === 'sw' ? 'Afya ya Udongo' : 'Soil Health',
+      label: t('soilHealth'),
       value: hasFarmVitals ? `${farmVitals.soilHealth}%` : '—',
       chart: <SoilHealthChart color={colors.primary} />,
       icon: <Leaf size={18} color={colors.primary} />,
       color: colors.primary,
-      trend: hasFarmVitals ? (language === 'sw' ? 'Nzuri' : 'Optimal') : noDataLabel,
+      trend: hasFarmVitals ? t('optimal') : noDataLabel,
     },
     {
       id: 'moisture',
-      label: language === 'sw' ? 'Unyevu' : 'Moisture',
+      label: t('moisture'),
       value: hasFarmVitals ? `${farmVitals.moisture}%` : '—',
       chart: <MoistureChart />,
       icon: <Droplets size={18} color={COLORS.info} />,
       color: COLORS.info,
-      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
+      trend: hasFarmVitals ? t('optimal') : noDataLabel,
     },
     {
       id: 'weather',
-      label: language === 'sw' ? 'Joto' : 'Temperature',
+      label: t('temperature'),
       value:
         weather.current?.temp != null
           ? `${Math.round(weather.current.temp)}°C`
@@ -2035,18 +1824,16 @@ export default function HomeScreen() {
       chart: <TemperatureChart />,
       icon: <Sun size={18} color={COLORS.amber[500]} />,
       color: COLORS.amber[500],
-      trend:
-        weather.current?.conditionLabel ??
-        (hasFarmVitals ? (language === 'sw' ? 'Imara' : 'Optimal') : noDataLabel),
+      trend: weather.current?.conditionLabel ?? (hasFarmVitals ? t('optimal') : noDataLabel),
     },
     {
       id: 'yield',
-      label: language === 'sw' ? 'Kadirio Mavuno' : 'Yield Est.',
+      label: t('yieldEst'),
       value: hasFarmVitals ? `${farmVitals.yieldEstimate}t` : '—',
       chart: <YieldChart />,
       icon: <TrendingUp size={18} color={COLORS.violet[500]} />,
       color: COLORS.violet[500],
-      trend: hasFarmVitals ? (language === 'sw' ? 'Kawaida' : 'Optimal') : noDataLabel,
+      trend: hasFarmVitals ? t('optimal') : noDataLabel,
     },
   ];
 
@@ -2126,7 +1913,9 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const prompt = `Act as an agricultural search RAG system. Answer the following search query: "${query}" in ${language === 'sw' ? 'Kiswahili' : 'English'}.
+        const prompt = `Act as an agricultural search RAG system. Answer the following search query: "${query}" in ${t(
+          'english'
+        )}.
         Keep the answer very brief (max 3 sentences). 
         You MUST output a clean JSON object ONLY, with no markdown styling:
         {
@@ -2138,58 +1927,22 @@ export default function HomeScreen() {
         setRagResult(parsed);
       } else {
         const queryLower = query.toLowerCase();
+        const offlineSource = t('rag.offlineSource');
         if (
           queryLower.includes('mbeya') ||
           queryLower.includes('maize') ||
           queryLower.includes('mahindi')
         ) {
-          if (language === 'sw') {
-            setRagResult({
-              summary:
-                'Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.',
-              source: 'RillField — mwongozo wa nje ya mtandao',
-            });
-          } else {
-            setRagResult({
-              summary:
-                'Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.',
-              source: 'RillField — offline guidance',
-            });
-          }
+          setRagResult({ summary: t('rag.maizeSummary'), source: offlineSource });
         } else if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
-          if (language === 'sw') {
-            setRagResult({
-              summary:
-                'Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.',
-              source: 'RillField — mwongozo wa nje ya mtandao',
-            });
-          } else {
-            setRagResult({
-              summary:
-                'Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.',
-              source: 'RillField — offline guidance',
-            });
-          }
+          setRagResult({ summary: t('rag.nitrogenSummary'), source: offlineSource });
         } else {
-          if (language === 'sw') {
-            setRagResult({
-              summary: `Majibu ya utafutaji wa "${query}": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi.`,
-              source: 'RillField — mwongozo wa nje ya mtandao',
-            });
-          } else {
-            setRagResult({
-              summary: `Search results for "${query}": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions.`,
-              source: 'RillField — offline guidance',
-            });
-          }
+          setRagResult({ summary: t('rag.genericSummary', { query }), source: offlineSource });
         }
       }
     } catch {
       setRagResult({
-        summary:
-          language === 'sw'
-            ? 'Imeshindwa kupata majibu kwa sasa.'
-            : 'Unable to retrieve search context right now.',
+        summary: t('unableToRetrieveSearchContext'),
         source: 'System Error',
       });
     } finally {
@@ -2207,41 +1960,27 @@ export default function HomeScreen() {
 
     try {
       if (aiConfigured()) {
-        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${language === 'sw' ? 'Kiswahili' : 'English'}: "${query}"`;
+        const promptText = `Wewe ni msaidizi wa RillField. Jibu kwa kifupi swali hili kwa ${t(
+          'english'
+        )}: "${query}"`;
         const reply = await chat([{ role: 'user', content: promptText }]);
         setChatReply(reply);
       } else {
         const queryLower = query.toLowerCase();
         if (queryLower.includes('nitrogen') || queryLower.includes('nitrojeni')) {
-          setChatReply(
-            language === 'sw'
-              ? 'Nitrojeni iko chini kwa sababu ya kilimo cha mfululizo. Kupanda maharage au kuweka mbolea ya Urea kutarudisha rutuba.'
-              : 'Low nitrogen is usually caused by repeated mono-cropping. Intercropping with beans or applying Urea fertilizer will restore soil nutrients.'
-          );
+          setChatReply(t('lowNitrogenIsUsuallyCaused'));
         } else if (
           queryLower.includes('bei') ||
           queryLower.includes('market') ||
           queryLower.includes('price')
         ) {
-          setChatReply(
-            language === 'sw'
-              ? 'Bei ya Mahindi soko la Tandale imepanda hadi TZS 85,000 kwa gunia la kilo 100 leo. Hii ni ongezeko la 2.4%.'
-              : 'Maize prices at Tandale market increased to TZS 85,000 per 100kg bag today. That is a 2.4% increase.'
-          );
+          setChatReply(t('maizePricesAtTandaleMarket'));
         } else {
-          setChatReply(
-            language === 'sw'
-              ? 'AgroNudge imepokea swali lako. Mwagilia mmea asubuhi kabla ya jua kali na uhakikishe mifereji iko wazi shambani.'
-              : 'AgroNudge has received your query. Please irrigate your crops early in the morning and verify field drainage is optimal.'
-          );
+          setChatReply(t('agronudgeHasReceivedYourQuery'));
         }
       }
     } catch {
-      setChatReply(
-        language === 'sw'
-          ? 'Kuna hitilafu ya mtandao, jaribu tena.'
-          : 'Network error. Please try again.'
-      );
+      setChatReply(t('networkErrorPleaseTryAgain'));
     } finally {
       setChatLoading(false);
     }
@@ -2254,8 +1993,10 @@ export default function HomeScreen() {
       setInsightLoading(true);
       try {
         const cropsList = primaryCrops.join(', ');
-        const prompt = `Generate a human-like, actionable weekly farming recommendation for a farmer in ${farmProfile?.region || 'Mbeya'}, Tanzania growing ${cropsList}. 
-        Write the response in ${language === 'sw' ? 'Kiswahili' : 'English'}.
+        const prompt = `Generate a human-like, actionable weekly farming recommendation for a farmer in ${
+          farmProfile?.region || 'Mbeya'
+        }, Tanzania growing ${cropsList}. 
+        Write the response in ${t('english')}.
         Respond with a clean JSON format ONLY, with no markdown code blocks:
         {
           "title": "short catchy title",
@@ -2267,19 +2008,11 @@ export default function HomeScreen() {
         if (aiConfigured()) {
           insightText = await chat([{ role: 'user', content: prompt }]);
         } else {
-          if (language === 'sw') {
-            insightText = JSON.stringify({
-              title: 'Muda wa Kupalilia na Kuweka Urea',
-              body: `Kwa kuwa mahindi yako yana wiki 4 sasa mkoani ${farmProfile?.region || 'Mbeya'}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka.`,
-              source: 'RillField',
-            });
-          } else {
-            insightText = JSON.stringify({
-              title: 'Weeding and Urea Application',
-              body: `Since your maize is at week 4 in ${farmProfile?.region || 'Mbeya'}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth.`,
-              source: 'RillField',
-            });
-          }
+          insightText = JSON.stringify({
+            title: t('insight.fallbackTitle'),
+            body: t('insight.fallbackBody', { region: farmProfile?.region || 'Mbeya' }),
+            source: 'RillField',
+          });
         }
 
         if (!active) return;
@@ -2289,7 +2022,7 @@ export default function HomeScreen() {
           setWeeklyInsight(parsed);
         } catch {
           setWeeklyInsight({
-            title: language === 'sw' ? 'Ushauri wa Mbolea' : 'Fertilization Advice',
+            title: t('fertilizationAdvice'),
             body: insightText.slice(0, 150),
             source: 'RillField',
           });
@@ -2298,11 +2031,8 @@ export default function HomeScreen() {
         if (active) {
           setInsightAiGenerated(false);
           setWeeklyInsight({
-            title: language === 'sw' ? 'Dhibiti Unyevu wa Udongo' : 'Manage Soil Moisture',
-            body:
-              language === 'sw'
-                ? 'Mwagilia asubuhi na jioni ili kulinda mimea dhidi ya ukame unaotarajiwa.'
-                : 'Water your crops in the morning and evening to protect against the expected dry spell.',
+            title: t('manageSoilMoisture'),
+            body: t('waterYourCropsInThe'),
             source: 'RillField',
           });
         }
@@ -2537,7 +2267,7 @@ export default function HomeScreen() {
                       fontFamily: 'Inter_500Medium',
                     }}
                   >
-                    {language === 'sw' ? 'Habari,' : 'Hello,'}
+                    {t('hello')}
                   </Text>
                   <Text
                     style={{
@@ -2547,11 +2277,7 @@ export default function HomeScreen() {
                       letterSpacing: 0.1,
                     }}
                   >
-                    {agroId?.name
-                      ? agroId.name.split(' ')[0]
-                      : language === 'sw'
-                        ? 'Mkulima'
-                        : 'Farmer'}
+                    {agroId?.name ? agroId.name.split(' ')[0] : t('farmer')}
                   </Text>
                   <View
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}
@@ -2625,7 +2351,7 @@ export default function HomeScreen() {
                       letterSpacing: 0.7,
                     }}
                   >
-                    {language === 'sw' ? 'HALI YA HEWA' : 'FORECAST'}
+                    {t('forecast')}
                   </Text>
                 </TouchableOpacity>
 
@@ -2731,11 +2457,7 @@ export default function HomeScreen() {
                 <View style={styles.personaAcresChip}>
                   <Text style={styles.personaAcresText}>
                     {activePersonaMeta.acresRange}{' '}
-                    {farmerPersona !== 'cooperative_clerk'
-                      ? language === 'sw'
-                        ? 'Eka'
-                        : 'Acres'
-                      : ''}
+                    {farmerPersona !== 'cooperative_clerk' ? t('acres') : ''}
                   </Text>
                 </View>
               </View>
@@ -2790,21 +2512,17 @@ export default function HomeScreen() {
               >
                 <View style={[styles.noCropWarningBadge, { backgroundColor: COLORS.amber[500] }]}>
                   <Sparkles size={12} color={COLORS.black} />
-                  <Text style={styles.noCropWarningBadgeText}>
-                    {language === 'sw' ? 'MIPANGILIO INAHITAJIKA' : 'SETUP REQUIRED'}
-                  </Text>
+                  <Text style={styles.noCropWarningBadgeText}>{t('setupRequired')}</Text>
                 </View>
                 <Text style={[styles.noCropTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Bado Haujasajili Mazao Yako' : 'No Crops Registered Yet'}
+                  {t('noCropsRegisteredYet')}
                 </Text>
                 <Text style={[styles.noCropDesc, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Bofya hapa ili kuongeza mazao kwenye wasifu wako ili kupata miongozo na uchambuzi wa AI.'
-                    : 'Click here to configure your primary crops in Settings and unlock guides & AI analysis.'}
+                  {t('clickHereToConfigureYour')}
                 </Text>
                 <View style={[styles.noCropActionBtn, { backgroundColor: colors.primary }]}>
                   <Text style={[styles.noCropActionBtnText, { color: COLORS.cream[50] }]}>
-                    {language === 'sw' ? 'Kamilisha Wasifu' : 'Complete Profile'}
+                    {t('completeProfile')}
                   </Text>
                   <ArrowRight size={14} color={COLORS.cream[50]} />
                 </View>
@@ -2819,9 +2537,7 @@ export default function HomeScreen() {
                     marginBottom: 10,
                   }}
                 >
-                  <Text style={styles.cropLabel}>
-                    {language === 'sw' ? 'MAZAO YAKO YA KILIMO' : 'YOUR AGRICULTURAL CROPS'}
-                  </Text>
+                  <Text style={styles.cropLabel}>{t('yourAgriculturalCrops')}</Text>
                   <View
                     style={[
                       styles.liveBadge,
@@ -2832,9 +2548,7 @@ export default function HomeScreen() {
                       },
                     ]}
                   >
-                    <Text style={styles.liveText}>
-                      {language === 'sw' ? 'DATA YA APP' : 'APP DATA'}
-                    </Text>
+                    <Text style={styles.liveText}>{t('appData')}</Text>
                   </View>
                 </View>
 
@@ -2923,9 +2637,7 @@ export default function HomeScreen() {
                         letterSpacing: 0.3,
                       }}
                     >
-                      {language === 'sw' ? 'KUVUNA' : 'HARVEST'} ·{' '}
-                      {cropMeta.harvestDays - cropMeta.currentDay}{' '}
-                      {language === 'sw' ? 'SIKU ZILIZOBAKI' : 'DAYS LEFT'}
+                      {t('harvest')} · {cropMeta.harvestDays - cropMeta.currentDay} {t('daysLeft')}
                     </Text>
                   </View>
 
@@ -2959,7 +2671,7 @@ export default function HomeScreen() {
                           letterSpacing: 0.5,
                         }}
                       >
-                        {language === 'sw' ? 'UKUAJI' : 'GROWTH'}
+                        {t('growthSectionTitle')}
                       </Text>
                     </View>
                     <View
@@ -2991,7 +2703,7 @@ export default function HomeScreen() {
                           letterSpacing: 0.5,
                         }}
                       >
-                        {language === 'sw' ? 'SIKU' : 'DAY'}
+                        {t('day')}
                       </Text>
                     </View>
                   </View>
@@ -3029,11 +2741,7 @@ export default function HomeScreen() {
               </View>
               <TextInput
                 style={[styles.searchBarInput, { color: colors.text }]}
-                placeholder={
-                  language === 'sw'
-                    ? 'Tafuta miongozo ya mazao, udongo au masoko...'
-                    : 'Search crop guides, soil, or markets...'
-                }
+                placeholder={t('searchCropGuidesSoilOr')}
                 placeholderTextColor={colors.textMute}
                 value={searchQuery}
                 onChangeText={(text) => {
@@ -3075,7 +2783,7 @@ export default function HomeScreen() {
               <View style={styles.searchLoading}>
                 <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={[styles.searchLoadingText, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Inatafuta nyaraka...' : 'Retrieving context...'}
+                  {t('retrievingContext')}
                 </Text>
               </View>
             )}
@@ -3096,7 +2804,7 @@ export default function HomeScreen() {
                 <View style={styles.searchResultHeader}>
                   <Sparkles size={14} color={colors.primary} />
                   <Text style={[styles.searchResultTitle, { color: colors.primary }]}>
-                    {language === 'sw' ? 'Jibu la AI (RAG)' : 'AI Synthesis (RAG)'}
+                    {t('aiSynthesisRag')}
                   </Text>
                 </View>
                 <Text style={[styles.searchResultBody, { color: colors.text }]}>
@@ -3115,9 +2823,7 @@ export default function HomeScreen() {
                 >
                   <Globe size={12} color={colors.primary} />
                   <Text style={[styles.citedText, { color: colors.primary }]}>
-                    {language === 'sw'
-                      ? `Kumbukumbu: ${ragResult.source}`
-                      : `Cited Source: ${ragResult.source}`}
+                    {t('citedSource', { source: ragResult.source })}
                   </Text>
                 </View>
               </Animated.View>
@@ -3144,7 +2850,7 @@ export default function HomeScreen() {
               }}
             >
               <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
-                {language === 'sw' ? 'NJIA ZA HARAKA' : 'QUICK ACTIONS'}
+                {t('quickActions')}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 4 }}>
                 <View
@@ -3232,15 +2938,9 @@ export default function HomeScreen() {
                     <Sparkles size={18} color={colors.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.personaModuleTitle}>
-                      {language === 'sw'
-                        ? 'Daktari wa Sauti & Utambuzi wa Magonjwa'
-                        : 'Voice & Visual Crop Doctor'}
-                    </Text>
+                    <Text style={styles.personaModuleTitle}>{t('voiceVisualCropDoctor')}</Text>
                     <Text style={styles.personaModuleSub}>
-                      {language === 'sw'
-                        ? 'Mshauri wako wa kilimo kwa Kiswahili na AI inayotambua wadudu kwa picha.'
-                        : 'Swahili voice agronomist & instant camera pest diagnostics.'}
+                      {t('swahiliVoiceAgronomistInstantCamera')}
                     </Text>
                   </View>
                 </View>
@@ -3255,13 +2955,11 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: colors.primary }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Ongea na Daktari wa Sauti' : 'Voice Ag Doctor'
-                    }
+                    accessibilityLabel={t('voiceAgDoctor')}
                   >
                     <Mic size={18} color={COLORS.ink[900]} />
                     <Text style={[styles.personaPrimaryBtnText, { color: COLORS.ink[900] }]}>
-                      {language === 'sw' ? 'Ongea na Daktari' : 'Voice Doctor'}
+                      {t('voiceDoctor')}
                     </Text>
                   </TouchableOpacity>
 
@@ -3274,14 +2972,10 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Piga Picha Ugonjwa' : 'Photo Pest Scan'
-                    }
+                    accessibilityLabel={t('photoPestScan')}
                   >
                     <Camera size={18} color={colors.primary} />
-                    <Text style={styles.personaSecondaryBtnText}>
-                      {language === 'sw' ? 'Piga Picha Jani' : 'Photo Scan'}
-                    </Text>
+                    <Text style={styles.personaSecondaryBtnText}>{t('photoScan')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -3289,9 +2983,9 @@ export default function HomeScreen() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
                     <Fingerprint size={16} color={COLORS.info} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
-                      {language === 'sw'
-                        ? `RillBadge: ${agroId?.verificationStatus === 'verified' ? 'Imethibitishwa' : 'Tayari'}`
-                        : `RillBadge: ${agroId?.verificationStatus === 'verified' ? 'Verified' : 'Ready'}`}
+                      {agroId?.verificationStatus === 'verified'
+                        ? t('persona.badgeVerified')
+                        : t('persona.badgeReady')}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -3303,12 +2997,10 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSmallActionBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Uza Sokoni' : 'Sell on Soko'}
+                    accessibilityLabel={t('sellOnSoko')}
                   >
                     <TrendingUp size={14} color={colors.primary} />
-                    <Text style={styles.personaSmallActionText}>
-                      {language === 'sw' ? 'Uza Sokoni' : 'Sell Soko'}
-                    </Text>
+                    <Text style={styles.personaSmallActionText}>{t('sellSoko')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -3341,14 +3033,10 @@ export default function HomeScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.personaModuleTitle}>
-                      {language === 'sw'
-                        ? 'Usimamizi wa Shamba Mkuu & Vitalu'
-                        : 'Commercial Estate & Parcel Fleet'}
+                      {t('commercialEstateParcelFleet')}
                     </Text>
                     <Text style={styles.personaModuleSub}>
-                      {language === 'sw'
-                        ? 'Ramani ya setilaiti ya vitalu vyote, sensa za umwagiliaji na mikataba ya utoaji.'
-                        : 'Satellite parcel mapping, telemetry irrigation valves & forward delivery contracts.'}
+                      {t('satelliteParcelMappingTelemetryIrrigation')}
                     </Text>
                   </View>
                 </View>
@@ -3356,21 +3044,15 @@ export default function HomeScreen() {
                 <View style={styles.personaMetricsRow}>
                   <View style={styles.personaMetricBox}>
                     <Text style={styles.personaMetricValue}>148 Eka</Text>
-                    <Text style={styles.personaMetricLabel}>
-                      {language === 'sw' ? 'Jumla ya Eka' : 'Total Acreage'}
-                    </Text>
+                    <Text style={styles.personaMetricLabel}>{t('totalAcreage')}</Text>
                   </View>
                   <View style={styles.personaMetricBox}>
                     <Text style={styles.personaMetricValue}>3 Vitalu</Text>
-                    <Text style={styles.personaMetricLabel}>
-                      {language === 'sw' ? 'Vitalu Hai' : 'Active Zones'}
-                    </Text>
+                    <Text style={styles.personaMetricLabel}>{t('activeZones')}</Text>
                   </View>
                   <View style={styles.personaMetricBox}>
                     <Text style={styles.personaMetricValue}>4 IoT</Text>
-                    <Text style={styles.personaMetricLabel}>
-                      {language === 'sw' ? 'Sensa Zilizoungwa' : 'Connected Probes'}
-                    </Text>
+                    <Text style={styles.personaMetricLabel}>{t('connectedProbes')}</Text>
                   </View>
                 </View>
 
@@ -3384,13 +3066,11 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.teal[600] }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Ramani ya Vitalu' : 'Field Satellite Map'
-                    }
+                    accessibilityLabel={t('fieldSatelliteMap')}
                   >
                     <Layers size={18} color={COLORS.cream[50]} />
                     <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
-                      {language === 'sw' ? 'Ramani ya Vitalu' : 'Field Map'}
+                      {t('fieldMap')}
                     </Text>
                   </TouchableOpacity>
 
@@ -3403,12 +3083,10 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Pacha wa Shamba' : 'Digital Farm Twin'}
+                    accessibilityLabel={t('digitalFarmTwin')}
                   >
                     <BrainCircuit size={18} color={COLORS.teal[400]} />
-                    <Text style={styles.personaSecondaryBtnText}>
-                      {language === 'sw' ? 'Pacha wa Shamba (3D)' : 'Farm Twin (3D)'}
-                    </Text>
+                    <Text style={styles.personaSecondaryBtnText}>{t('farmTwin3d')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -3416,9 +3094,7 @@ export default function HomeScreen() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
                     <BarChart3 size={16} color={COLORS.teal[400]} />
                     <Text style={styles.personaFooterText} numberOfLines={1}>
-                      {language === 'sw'
-                        ? 'Mikataba 2 ya Kahawa Inasubiri'
-                        : '2 Forward Contracts Active'}
+                      {t('2ForwardContractsActive')}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -3430,12 +3106,10 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSmallActionBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Pembejeo Jumla' : 'Bulk Inputs'}
+                    accessibilityLabel={t('bulkInputs')}
                   >
                     <Package size={14} color={COLORS.teal[400]} />
-                    <Text style={styles.personaSmallActionText}>
-                      {language === 'sw' ? 'Pembejeo Jumla' : 'Bulk Inputs'}
-                    </Text>
+                    <Text style={styles.personaSmallActionText}>{t('bulkInputs')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -3467,15 +3141,9 @@ export default function HomeScreen() {
                     <Scale size={18} color={COLORS.sky[400]} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.personaModuleTitle}>
-                      {language === 'sw'
-                        ? 'Mizani ya Ushirika & Sekunde 8 Fast-Intake'
-                        : 'Co-op Wet Mill 8-Sec Fast-Intake'}
-                    </Text>
+                    <Text style={styles.personaModuleTitle}>{t('coOpWetMill8')}</Text>
                     <Text style={styles.personaModuleSub}>
-                      {language === 'sw'
-                        ? 'Kipimo cha papo hapo cha uzito wa kahawa, makato ya chombo (tare) na stakabadhi za SMS.'
-                        : 'Rugged physical intake scale, instant container tare presets & SMS receipts.'}
+                      {t('ruggedPhysicalIntakeScaleInstant')}
                     </Text>
                   </View>
                 </View>
@@ -3490,22 +3158,14 @@ export default function HomeScreen() {
                   }}
                   style={[styles.fastIntakeHeroBtn, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Fungua Kipimo cha Sekunde 8' : 'Launch 8-Sec Fast Intake'
-                  }
+                  accessibilityLabel={t('launch8SecFastIntake')}
                 >
                   <Zap size={22} color={COLORS.ink[900]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.fastIntakeHeroBtnTitle}>
-                      {language === 'sw'
-                        ? 'FUNGUA MIZANI YA SEKUNDE 8'
-                        : 'LAUNCH 8-SECOND FAST INTAKE'}
+                      {t('launch8SecondFastIntake')}
                     </Text>
-                    <Text style={styles.fastIntakeHeroBtnSub}>
-                      {language === 'sw'
-                        ? 'Upimaji wa Cherry, Tare & Stakabadhi ya SMS'
-                        : 'Cherry Scale, Tare Math & SMS Receipt'}
-                    </Text>
+                    <Text style={styles.fastIntakeHeroBtnSub}>{t('cherryScaleTareMathSms')}</Text>
                   </View>
                   <ArrowRight size={20} color={COLORS.ink[900]} />
                 </TouchableOpacity>
@@ -3532,7 +3192,7 @@ export default function HomeScreen() {
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Fungua FarmMantle' : 'Open FarmMantle'}
+                    accessibilityLabel={t('openFarmmantle')}
                   >
                     <Building size={18} color={COLORS.cream[50]} />
                     <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
@@ -3549,12 +3209,10 @@ export default function HomeScreen() {
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Sawazisha Nje' : 'Outbox Sync'}
+                    accessibilityLabel={t('outboxSync')}
                   >
                     <WifiOff size={18} color={COLORS.amber[500]} />
-                    <Text style={styles.personaSecondaryBtnText}>
-                      {language === 'sw' ? 'Sawazisha Nje' : 'Outbox Sync'}
-                    </Text>
+                    <Text style={styles.personaSecondaryBtnText}>{t('outboxSync')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -3564,7 +3222,7 @@ export default function HomeScreen() {
           {/* Farming Guides / Miongozo ya Kilimo */}
           <Animated.View entering={FadeInDown.delay(100).springify()} style={{ marginVertical: 8 }}>
             <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
-              {language === 'sw' ? 'MIONGOZO YA KILIMO' : 'FARMING GUIDES'}
+              {t('farmingGuides')}
             </Text>
             <TouchableOpacity
               activeOpacity={0.9}
@@ -3574,9 +3232,7 @@ export default function HomeScreen() {
                 setActiveGuideModal(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw' ? 'Mwongozo wa Kupanda Mahindi' : 'Maize Planting Guide'
-              }
+              accessibilityLabel={t('maizePlantingGuide')}
               style={[
                 styles.guideCard,
                 { borderColor: colors.border, backgroundColor: colors.card },
@@ -3595,18 +3251,10 @@ export default function HomeScreen() {
                   <Sparkles size={10} color={COLORS.cream[50]} />
                   <Text style={styles.guideBadgeText}>TARI RECOMMENDED</Text>
                 </View>
-                <Text style={styles.guideCardTitle}>
-                  {language === 'sw' ? 'Jinsi ya Kupanda Mahindi' : 'How to Plant Maize'}
-                </Text>
-                <Text style={styles.guideCardDesc}>
-                  {language === 'sw'
-                    ? 'Mwongozo kamili wa nafasi, kina, mbolea na maandalizi ya udongo.'
-                    : 'Full step-by-step guide on spacing, depth, fertilizing and soil prep.'}
-                </Text>
+                <Text style={styles.guideCardTitle}>{t('howToPlantMaize')}</Text>
+                <Text style={styles.guideCardDesc}>{t('fullStepByStepGuide')}</Text>
                 <View style={styles.showStepsBtn}>
-                  <Text style={styles.showStepsBtnText}>
-                    {language === 'sw' ? 'Onyesha Hatua' : 'Show steps'}
-                  </Text>
+                  <Text style={styles.showStepsBtnText}>{t('showSteps')}</Text>
                   <ArrowRight size={12} color={COLORS.black} />
                 </View>
               </View>
@@ -3646,7 +3294,7 @@ export default function HomeScreen() {
               </View>
 
               <Text style={[styles.balanceLabel, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
-                {language === 'sw' ? 'Akiba Yako (TZS)' : 'Your Savings (TZS)'}
+                {t('yourSavingsTzs')}
               </Text>
               <View style={styles.balanceRow}>
                 <Text style={[styles.balanceAmount, { color: COLORS.cream[50] }]}>
@@ -3669,7 +3317,7 @@ export default function HomeScreen() {
                 >
                   <ArrowDownLeft size={16} color={COLORS.bgDark} />
                   <Text style={[styles.walletBtnText, { color: COLORS.bgDark }]}>
-                    {language === 'sw' ? 'Weka Pesa' : 'Deposit'}
+                    {t('deposit')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -3690,7 +3338,7 @@ export default function HomeScreen() {
                 >
                   <ArrowUpRight size={16} color={COLORS.cream[50]} />
                   <Text style={[styles.walletBtnText, { color: COLORS.cream[50] }]}>
-                    {language === 'sw' ? 'Lipa Co-op' : 'Pay Co-op'}
+                    {t('payCoOp')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -3700,9 +3348,7 @@ export default function HomeScreen() {
           {/* Bento Vitals Grid */}
           <View style={styles.bentoSection}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Taarifa za Shamba' : 'Farm Data'}
-              </Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('farmData')}</Text>
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -3712,7 +3358,7 @@ export default function HomeScreen() {
                 accessibilityLabel="View farm data"
               >
                 <Text style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-                  {language === 'sw' ? 'DATA →' : 'DATA →'}
+                  {t('data')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -3795,24 +3441,17 @@ export default function HomeScreen() {
             <View style={styles.chatWidgetHeader}>
               <BrainCircuit size={20} color={colors.primary} />
               <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Uliza RillField' : 'Ask RillField'}
+                {t('askRillfield')}
               </Text>
               <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
             </View>
 
             <Text style={[styles.chatWidgetDesc, { color: colors.textMute }]}>
-              {language === 'sw'
-                ? 'Uliza lolote kuhusu nitrojeni, wadudu au masoko ya karibu.'
-                : 'Ask about Nitrogen levels, disease control, or localized markets.'}
+              {t('askAboutNitrogenLevelsDisease')}
             </Text>
 
             <View style={styles.suggestionsWrapper}>
-              {[
-                language === 'sw'
-                  ? 'Mbona nitrogen iko chini Zone 42?'
-                  : 'Why is Nitrogen low in Zone 42?',
-                language === 'sw' ? 'Bei ya mahindi Mbeya?' : 'Maize market price in Mbeya?',
-              ].map((query, index) => (
+              {[t('whyIsNitrogenLowIn'), t('maizeMarketPriceInMbeya')].map((query, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() => {
@@ -3839,7 +3478,7 @@ export default function HomeScreen() {
             >
               <TextInput
                 style={[styles.chatWidgetInput, { color: colors.text }]}
-                placeholder={language === 'sw' ? 'Uliza RillField...' : 'Ask RillField...'}
+                placeholder={t('askRillfield2')}
                 placeholderTextColor={colors.textMute}
                 value={chatInput}
                 onChangeText={setChatInput}
@@ -3894,7 +3533,7 @@ export default function HomeScreen() {
                   accessibilityLabel="Open in full screen chat"
                 >
                   <Text style={[styles.chatWidgetReplyActionText, { color: colors.primary }]}>
-                    {language === 'sw' ? 'Fungua Mazungumzo Kamili →' : 'Open Full Chat →'}
+                    {t('openFullChat')}
                   </Text>
                 </TouchableOpacity>
               </Animated.View>
@@ -3909,9 +3548,7 @@ export default function HomeScreen() {
             <View style={styles.sectionHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Lightbulb size={18} color={colors.primary} />
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Mapendekezo ya AI' : 'AgroNudge'}
-                </Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('agronudge')}</Text>
               </View>
               <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 11 }}>
                 {recommendations.length + (weeklyInsight ? 1 : 0)} NEW
@@ -3942,9 +3579,7 @@ export default function HomeScreen() {
                       fontFamily: 'Inter_500Medium',
                     }}
                   >
-                    {language === 'sw'
-                      ? 'Inapakia Ushauri wa AI...'
-                      : 'Generating Weekly Insights...'}
+                    {t('generatingWeeklyInsights')}
                   </Text>
                 </Card>
               )}
@@ -3972,11 +3607,7 @@ export default function HomeScreen() {
                       <View style={styles.weeklyHeroAiBadge}>
                         <Sparkles size={10} color={colors.primary} />
                         <Text style={styles.weeklyHeroAiBadgeText}>
-                          {insightAiGenerated
-                            ? 'AI ENGINE V4.5'
-                            : language === 'sw'
-                              ? 'MWONGOZO'
-                              : 'GUIDE'}
+                          {insightAiGenerated ? 'AI ENGINE V4.5' : t('guide')}
                         </Text>
                       </View>
                       {insightAiGenerated && (
@@ -3989,14 +3620,10 @@ export default function HomeScreen() {
                     <Text style={styles.weeklyHeroBody}>{weeklyInsight.body}</Text>
                     <View style={styles.weeklyHeroFooter}>
                       <Text style={styles.weeklyHeroSource} numberOfLines={1}>
-                        {language === 'sw'
-                          ? `Chanzo: ${weeklyInsight.source}`
-                          : `Source: ${weeklyInsight.source}`}
+                        {t('source', { source: weeklyInsight.source })}
                       </Text>
                       <View style={styles.weeklyHeroCtaBtn}>
-                        <Text style={styles.weeklyHeroCtaText}>
-                          {language === 'sw' ? 'Angalia' : 'Explore'}
-                        </Text>
+                        <Text style={styles.weeklyHeroCtaText}>{t('explore')}</Text>
                         <ArrowUpRight size={12} color={colors.primary} />
                       </View>
                     </View>
@@ -4029,16 +3656,10 @@ export default function HomeScreen() {
                 })();
                 const sevLabel =
                   rec.severity === 'urgent'
-                    ? language === 'sw'
-                      ? 'DHARURA'
-                      : 'URGENT'
+                    ? t('urgent')
                     : rec.severity === 'opportunity'
-                      ? language === 'sw'
-                        ? 'FURSA'
-                        : 'OPP'
-                      : language === 'sw'
-                        ? 'HABARI'
-                        : 'INFO';
+                      ? t('opp')
+                      : t('info');
                 return (
                   <Pressable
                     key={rec.id}
@@ -4139,10 +3760,10 @@ export default function HomeScreen() {
                 <Leaf size={20} color={colors.primary} />
                 <View>
                   <Text style={[styles.guideModalTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kupanda Mahindi' : 'Maize Planting Guide'}
+                    {t('maizePlantingGuide')}
                   </Text>
                   <Text style={[styles.guideModalSub, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Mwongozo wa Kilimo wa TARI' : 'TARI Agronomy Guideline'}
+                    {t('tariAgronomyGuideline')}
                   </Text>
                 </View>
               </View>
@@ -4199,14 +3820,10 @@ export default function HomeScreen() {
                     HATUA YA 1: MAANDALIZI YA UDONGO
                   </Text>
                   <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Kutayarisha Udongo & Rutuba'
-                      : 'Soil Preparation & Tillage'}
+                    {t('soilPreparationTillage')}
                   </Text>
                   <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Tayarisha shamba lako wiki 2-3 kabla ya msimu wa mvua kuanza ili kuruhusu udongo kupumua. Palilia na utishe udongo vizuri kwa kina cha kutosha. Changanya samadi au mboji tani 8-16 kwa hekta kuboresha unyevu na muundo wa udongo.'
-                      : 'Tillage and prepare your field 2-3 weeks before the onset of rains to allow aeration. Weed and loosen the soil. Incorporate 8-16 tonnes of compost or farmyard manure per hectare to enhance organic content.'}
+                    {t('tillageAndPrepareYourField')}
                   </Text>
                 </Animated.View>
               )}
@@ -4223,14 +3840,10 @@ export default function HomeScreen() {
                     HATUA YA 2: NAFASI NA KINA YA UPANDAJI
                   </Text>
                   <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Nafasi ya Kupanda & Mbegu'
-                      : 'Planting Spacing & Seed Rate'}
+                    {t('plantingSpacingSeedRate')}
                   </Text>
                   <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Chimba mashimo yenye kina cha sm 2-5. Weka nafasi ya sm 75 kati ya mistari ya mashimo na sm 25-30 kutoka shimo hadi shimo ndani ya mstari mmoja. Panda mbegu 2 kwa kila shimo; baadaye utapunguza na kubakiza mmea mmoja wenye nguvu.'
-                      : 'Dig planting holes at a depth of 2-5 cm. Space them exactly 75 cm between rows and 25-30 cm between plants within each row. Place 2 seeds per hole, then thin to 1 strong plant after germination.'}
+                    {t('digPlantingHolesAtA')}
                   </Text>
                 </Animated.View>
               )}
@@ -4247,14 +3860,10 @@ export default function HomeScreen() {
                     HATUA YA 3: MBOLEA YA AWALI (BASAL)
                   </Text>
                   <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Uwekaji wa Mbolea ya Kwanza'
-                      : 'Basal Fertilizer Placement'}
+                    {t('basalFertilizerPlacement')}
                   </Text>
                   <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Weka mbolea yenye Fosforasi (kama DAP, NPK 17-17-17, au Minjingu Nafaka) wakati wa kupanda. Weka kwenye shimo umbali wa sm 5 pembeni mwa mbegu na ufunike kwa udongo kabla ya kuweka mbegu ili kuzuia mizizi kuungua.'
-                      : 'Apply a phosphorus-rich fertilizer (like DAP, NPK 17-17-17, or Minjingu Nafaka) at planting. Place the fertilizer in a hole 5 cm away from the seed and cover with soil first to prevent direct seed contact.'}
+                    {t('applyAPhosphorusRichFertilizer')}
                   </Text>
                 </Animated.View>
               )}
@@ -4271,12 +3880,10 @@ export default function HomeScreen() {
                     HATUA YA 4: PALIZI NA MBOLEA YA JUU
                   </Text>
                   <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kupalilia & Uwekaji wa Urea' : 'Weeding & Top-Dressing'}
+                    {t('weedingTopDressing')}
                   </Text>
                   <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'Palilia shamba ndani ya wiki 2-3 baada ya kuota ili kuzuia magugu. Wiki ya 4-6 (urefu wa goti), weka mbolea ya Nitrojeni kama Urea au CAN (kilo 50 kwa ekari). Weka wakati udongo una unyevu na baada tu ya kupalilia.'
-                      : 'Weed the field 2-3 weeks post-germination. At week 4-6 (knee-high stage), apply nitrogen top-dressing such as Urea or CAN (50kg/acre). Ensure application is done immediately after weeding on moist soils.'}
+                    {t('weedTheField23')}
                   </Text>
                 </Animated.View>
               )}
@@ -4295,7 +3902,7 @@ export default function HomeScreen() {
                   accessibilityLabel="Back"
                 >
                   <Text style={[styles.guideFooterBtnTextSec, { color: colors.text }]}>
-                    {language === 'sw' ? 'Nyuma' : 'Back'}
+                    {t('back')}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -4318,7 +3925,7 @@ export default function HomeScreen() {
                       { color: isDark ? COLORS.black : COLORS.cream[50] },
                     ]}
                   >
-                    {language === 'sw' ? 'Mbele' : 'Next'}
+                    {t('next')}
                   </Text>
                 </TouchableOpacity>
               ) : (
@@ -4355,25 +3962,15 @@ export default function HomeScreen() {
                     });
 
                     addNotification({
-                      title:
-                        language === 'sw'
-                          ? '📅 Ratiba ya Mahindi Imewekwa'
-                          : '📅 Maize Schedule Configured',
-                      body:
-                        language === 'sw'
-                          ? 'Kazi 3 za miongozo ya TARI zimeongezwa kwenye ratiba yako!'
-                          : '3 tasks from TARI planting guides have been added to your schedule!',
+                      title: t('maizeScheduleConfigured'),
+                      body: t('3TasksFromTariPlanting'),
                       type: 'success',
                     });
 
                     setActiveGuideModal(false);
-                    Alert.alert(
-                      language === 'sw' ? 'Kazi Zimeongezwa!' : 'Tasks Scheduled!',
-                      language === 'sw'
-                        ? 'Ratiba ya kazi za kupanda mahindi kulingana na TARI imeongezwa kwenye ukurasa wako wa Kazi.'
-                        : 'A schedule of maize planting tasks matching TARI guidelines has been added to your Tasks tab.',
-                      [{ text: 'Sawa' }]
-                    );
+                    Alert.alert(t('tasksScheduled'), t('aScheduleOfMaizePlanting'), [
+                      { text: 'Sawa' },
+                    ]);
                   }}
                   style={[styles.guideFooterBtnPrim, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
@@ -4385,7 +3982,7 @@ export default function HomeScreen() {
                       { color: isDark ? COLORS.black : COLORS.cream[50] },
                     ]}
                   >
-                    {language === 'sw' ? 'Weka Kazi' : 'Schedule Tasks'}
+                    {t('scheduleTasks')}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -4469,7 +4066,7 @@ export default function HomeScreen() {
                   marginBottom: 8,
                 }}
               >
-                {language === 'sw' ? 'Uhakiki wa Kitambulisho' : 'Identity Verification'}
+                {t('identityVerification')}
               </Text>
               <Text
                 style={{
@@ -4480,9 +4077,7 @@ export default function HomeScreen() {
                   lineHeight: 18,
                 }}
               >
-                {language === 'sw'
-                  ? 'Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha RillBadge.'
-                  : 'Your account is pending activation. Click below to scan and activate your digital RillBadge.'}
+                {t('yourAccountIsPendingActivation')}
               </Text>
             </View>
 
@@ -4515,7 +4110,7 @@ export default function HomeScreen() {
                         textAlign: 'center',
                       }}
                     >
-                      {language === 'sw' ? 'Imewezeshwa!' : 'Activated Successfully!'}
+                      {t('activatedSuccessfully')}
                     </Text>
                   </Animated.View>
                 ) : (
@@ -4530,7 +4125,7 @@ export default function HomeScreen() {
                         textAlign: 'center',
                       }}
                     >
-                      {language === 'sw' ? 'Kuhakiki kitambulisho...' : 'Verifying credentials...'}
+                      {t('verifyingCredentials')}
                     </Text>
                   </View>
                 )}
@@ -4559,7 +4154,7 @@ export default function HomeScreen() {
                       marginBottom: 4,
                     }}
                   >
-                    {language === 'sw' ? 'Hati Iliyosajiliwa' : 'Registered Document'}
+                    {t('registeredDocument')}
                   </Text>
                   <Text
                     style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 14, color: colors.text }}
@@ -4575,9 +4170,7 @@ export default function HomeScreen() {
                 </View>
 
                 <Button
-                  label={
-                    language === 'sw' ? 'Anza Uhakiki wa RillBadge' : 'Begin RillBadge Activation'
-                  }
+                  label={t('beginRillbadgeActivation')}
                   onPress={handleActivateHome}
                   style={{ width: '100%' }}
                 />
@@ -4587,7 +4180,7 @@ export default function HomeScreen() {
                     setDismissedActivation(true);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Baadaye' : 'Later'}
+                  accessibilityLabel={t('later')}
                   style={{ marginTop: 14, paddingVertical: 8 }}
                 >
                   <Text
@@ -4598,7 +4191,7 @@ export default function HomeScreen() {
                       textAlign: 'center',
                     }}
                   >
-                    {language === 'sw' ? 'Baadaye' : 'Later'}
+                    {t('later')}
                   </Text>
                 </TouchableOpacity>
               </View>

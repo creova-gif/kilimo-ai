@@ -34,7 +34,7 @@ import * as Haptics from 'expo-haptics';
 import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../components/PageScaffold';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, Expert } from '../store/useFarmDataStore';
-import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { Gate } from '../lib/access';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
@@ -131,6 +131,7 @@ const EXPERT_METADATA: Record<
 };
 
 export default function ConsultationsScreen() {
+  const { t } = useT('screens');
   const { colors, isDark: _isDark } = useTheme();
 
   // Zustand State
@@ -138,7 +139,6 @@ export default function ConsultationsScreen() {
   const consultations = useFarmDataStore((s) => s.consultations);
   const requestConsultation = useFarmDataStore((s) => s.requestConsultation);
   const cancelConsultation = useFarmDataStore((s) => s.cancelConsultation);
-  const language = useKilimoStore((s) => s.language);
 
   // Directory UI filters
   const [selectedRegion, setSelectedRegion] = useState('Yote');
@@ -156,10 +156,8 @@ export default function ConsultationsScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     Alert.prompt(
-      language === 'sw' ? 'Mada ya Ushauri' : 'Consultation Topic',
-      language === 'sw'
-        ? `Andika mada unayotaka kuongea na ${expert.name}:`
-        : `Enter the topic you want to discuss with ${expert.name}:`,
+      t('consultationTopic'),
+      t('enterTheTopicYouWant', { name: expert.name }),
       [
         { text: 'Ghairi · Cancel', style: 'cancel' },
         {
@@ -168,10 +166,8 @@ export default function ConsultationsScreen() {
             const topic = text || `Consultation on ${expert.specialty}`;
             requestConsultation(expert.id, topic, channel);
             Alert.alert(
-              language === 'sw' ? 'Ombi Limewasilishwa' : 'Request Submitted',
-              language === 'sw'
-                ? `Ombi lako la kupiga ${channel === 'video' ? 'video' : 'chat'} limetumwa kwa ${expert.name}.`
-                : `Your ${channel} consultation request has been sent to ${expert.name}.`
+              t('requestSubmitted'),
+              t('consultRequestSent', { channel, name: expert.name })
             );
           },
         },
@@ -182,30 +178,18 @@ export default function ConsultationsScreen() {
 
   function handleDirectCall(phone: string, name: string) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert(
-      language === 'sw' ? 'Piga Simu' : 'Call Professional',
-      language === 'sw'
-        ? `Unataka kumpigia simu ${name}?`
-        : `Do you want to place a call to ${name}?`,
-      [
-        { text: 'Hapana', style: 'cancel' },
-        { text: 'Ndiyo', onPress: () => Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`) },
-      ]
-    );
+    Alert.alert(t('callProfessional'), t('doYouWantToPlace', { name }), [
+      { text: 'Hapana', style: 'cancel' },
+      { text: 'Ndiyo', onPress: () => Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`) },
+    ]);
   }
 
   function handleDirectEmail(email: string, name: string) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert(
-      language === 'sw' ? 'Tuma Barua Pepe' : 'Send Email',
-      language === 'sw'
-        ? `Unataka kumtumia barua pepe ${name}?`
-        : `Do you want to send an email to ${name}?`,
-      [
-        { text: 'Hapana', style: 'cancel' },
-        { text: 'Ndiyo', onPress: () => Linking.openURL(`mailto:${email}`) },
-      ]
-    );
+    Alert.alert(t('sendEmail'), t('doYouWantToSend', { name }), [
+      { text: 'Hapana', style: 'cancel' },
+      { text: 'Ndiyo', onPress: () => Linking.openURL(`mailto:${email}`) },
+    ]);
   }
 
   function toggleReviews(expertId: string) {
@@ -257,9 +241,7 @@ export default function ConsultationsScreen() {
       >
         {upcoming.length > 0 && (
           <View style={{ marginBottom: 16 }}>
-            <SectionHeader
-              title={language === 'sw' ? 'Vinavyongoja · Upcoming Sessions' : 'Upcoming Sessions'}
-            />
+            <SectionHeader title={t('upcomingSessions')} />
             <View style={{ paddingHorizontal: 24, gap: 10 }}>
               {upcoming.map((c) => {
                 const e = experts.find((x) => x.id === c.expertId);
@@ -339,11 +321,7 @@ export default function ConsultationsScreen() {
             <Search size={16} color={colors.textMute} />
             <TextInput
               style={[s.searchInput, { color: colors.text }]}
-              placeholder={
-                language === 'sw'
-                  ? 'Tafuta kwa jina au utaalamu...'
-                  : 'Search by name or specialty...'
-              }
+              placeholder={t('searchByNameOrSpecialty')}
               placeholderTextColor={colors.textMute}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -383,7 +361,7 @@ export default function ConsultationsScreen() {
                   <Text
                     style={[s.filterText, { color: active ? colors.primary : colors.textMute }]}
                   >
-                    {r === 'Yote' ? (language === 'sw' ? 'Mikoa Yote' : 'All Regions') : r}
+                    {r === 'Yote' ? t('allRegions') : r}
                   </Text>
                 </TouchableOpacity>
               );
@@ -418,7 +396,7 @@ export default function ConsultationsScreen() {
                   <Text
                     style={[s.filterText, { color: active ? colors.primary : colors.textMute }]}
                   >
-                    {sp === 'Yote' ? (language === 'sw' ? 'Utaalamu Wote' : 'All Specialties') : sp}
+                    {sp === 'Yote' ? t('allSpecialties') : sp}
                   </Text>
                 </TouchableOpacity>
               );
@@ -426,11 +404,7 @@ export default function ConsultationsScreen() {
           </ScrollView>
         </View>
 
-        <SectionHeader
-          title={
-            language === 'sw' ? 'Orodha ya Wataalamu · Experts list' : 'Verified Professionals'
-          }
-        />
+        <SectionHeader title={t('verifiedProfessionals')} />
         <View style={{ paddingHorizontal: 24, gap: 12, paddingBottom: 100 }}>
           {filteredExperts.length === 0 ? (
             <GlassCard style={{ padding: 24, alignItems: 'center' }}>
@@ -560,8 +534,7 @@ export default function ConsultationsScreen() {
                             color: colors.textMute,
                           }}
                         >
-                          {language === 'sw' ? 'Maoni ya Wakulima' : 'Farmer Reviews'} (
-                          {meta.reviews.length})
+                          {t('farmerReviews')} ({meta.reviews.length})
                         </Text>
                         {isExpanded ? (
                           <ChevronUp size={13} color={colors.textMute} />
@@ -661,16 +634,12 @@ export default function ConsultationsScreen() {
 }
 
 function AccessDenied() {
-  const language = useKilimoStore((s) => s.language);
+  const { t } = useT('screens');
   return (
     <EmptyState
       icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
-      body={
-        language === 'sw'
-          ? 'Upatikanaji wa wataalamu haupatikani kwa jukumu lako.'
-          : 'Expert consultations are not accessible for your role.'
-      }
+      body={t('expertConsultationsAreNotAccessible')}
     />
   );
 }

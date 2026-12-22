@@ -26,6 +26,7 @@ import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import {
   computeNdviAndNdre,
   estimateSoilMapping,
@@ -37,9 +38,9 @@ const PH_MIN_HEALTHY = 6.0;
 const PH_MAX_HEALTHY = 7.0;
 
 export default function SoilAnalysis() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
   const farmVitals = useKilimoStore((s) => s.farmVitals);
   const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const isDemoMode = useKilimoStore((s) => s.isDemoMode);
@@ -84,14 +85,13 @@ export default function SoilAnalysis() {
     });
 
     addNotification({
-      title:
-        language === 'sw'
-          ? 'Kipimo cha RTK Hexacopter & AS7265x Kimesawazishwa'
-          : 'RTK Hexacopter & AS7265x Telemetry Synced',
-      body:
-        language === 'sw'
-          ? `NDVI: ${ndviRes.ndvi.toFixed(2)} • Udongo pH: ${soilRes.estimatedPh.toFixed(1)} • Unyevu: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`
-          : `NDVI: ${ndviRes.ndvi.toFixed(2)} • Soil pH: ${soilRes.estimatedPh.toFixed(1)} • Moisture: ${soilRes.estimatedMoisturePct.toFixed(1)}% • Aflatoxin: ${spec.aflatoxinPpb.toFixed(1)} ppb`,
+      title: t('rtkHexacopterAs7265xTelemetrySynced'),
+      body: t('telemetrySyncedBody', {
+        ndvi: ndviRes.ndvi.toFixed(2),
+        ph: soilRes.estimatedPh.toFixed(1),
+        moisture: soilRes.estimatedMoisturePct.toFixed(1),
+        aflatoxin: spec.aflatoxinPpb.toFixed(1),
+      }),
       type: 'success',
     });
   };
@@ -131,7 +131,7 @@ export default function SoilAnalysis() {
                 onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
                 style={[styles.backBtn, { backgroundColor: withAlpha(COLORS.cardLight, 0.2) }]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+                accessibilityLabel={t('goBack')}
               >
                 <ChevronLeft color={COLORS.cardLight} size={24} />
               </TouchableOpacity>
@@ -139,16 +139,10 @@ export default function SoilAnalysis() {
             <View style={styles.heroContent}>
               <View style={styles.heroBadge}>
                 <Sprout size={11} color={colors.primary} />
-                <Text style={styles.heroBadgeText}>
-                  {language === 'sw' ? 'UCHAMBUZI' : 'ANALYSIS'}
-                </Text>
+                <Text style={styles.heroBadgeText}>{t('analysis')}</Text>
               </View>
-              <Text style={styles.heroTitle}>
-                {language === 'sw' ? 'Uchunguzi wa Udongo' : 'Soil Nutrient Analysis'}
-              </Text>
-              <Text style={styles.heroSub}>
-                {language === 'sw' ? 'Tathmini afya ya udongo wako' : 'Assess your soil health'}
-              </Text>
+              <Text style={styles.heroTitle}>{t('soilNutrientAnalysis')}</Text>
+              <Text style={styles.heroSub}>{t('assessYourSoilHealth')}</Text>
             </View>
           </SafeAreaView>
         </LinearGradient>
@@ -164,7 +158,7 @@ export default function SoilAnalysis() {
             <View style={styles.statusHeader}>
               <View>
                 <Text style={[styles.statusLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Afya ya Udongo' : 'Overall Soil Health'}
+                  {t('overallSoilHealth')}
                 </Text>
                 <View style={styles.statusRow}>
                   <Text
@@ -174,16 +168,10 @@ export default function SoilAnalysis() {
                     ]}
                   >
                     {isAcidic
-                      ? language === 'sw'
-                        ? 'Tishio la Asidi'
-                        : 'Acidic Alert'
+                      ? t('acidicAlert')
                       : isAlkaline
-                        ? language === 'sw'
-                          ? 'pH ya Juu'
-                          : 'Alkaline Alert'
-                        : language === 'sw'
-                          ? 'pH ni Sawa'
-                          : 'pH is Healthy'}
+                        ? t('alkalineAlert')
+                        : t('phIsHealthy')}
                   </Text>
                 </View>
               </View>
@@ -200,13 +188,7 @@ export default function SoilAnalysis() {
                 {hasFarmVitals ? soilPh.toFixed(1) : '—'}
               </Text>
               <Text style={[styles.phReadingLabel, { color: colors.textMute }]}>
-                {hasFarmVitals
-                  ? language === 'sw'
-                    ? 'pH ya sasa · lengo 6.0–7.0'
-                    : 'current pH · target 6.0–7.0'
-                  : language === 'sw'
-                    ? 'hakuna kipimo bado · lengo 6.0–7.0'
-                    : 'no reading yet · target 6.0–7.0'}
+                {hasFarmVitals ? t('currentPhTarget60') : t('noReadingYetTarget6')}
               </Text>
             </View>
 
@@ -225,12 +207,8 @@ export default function SoilAnalysis() {
                   ]}
                 >
                   {liveTelemetry
-                    ? language === 'sw'
-                      ? `TELEMETRY YA MFANO · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
-                      : `SIMULATED TELEMETRY · NDVI ${liveTelemetry.ndvi.toFixed(2)}`
-                    : language === 'sw'
-                      ? 'MFANO — hakuna kipimo cha virutubisho bado'
-                      : 'SAMPLE — no nutrient sensor data yet'}
+                    ? t('simulatedTelemetryNdvi', { ndvi: liveTelemetry.ndvi.toFixed(2) })
+                    : t('sampleNoNutrientSensorData')}
                 </Text>
                 {isDemoMode ? (
                   <TouchableOpacity
@@ -253,7 +231,7 @@ export default function SoilAnalysis() {
                         color: COLORS.black,
                       }}
                     >
-                      {language === 'sw' ? 'Demo RTK/NIR' : 'Demo RTK/NIR'}
+                      {t('demoRtkNir')}
                     </Text>
                   </TouchableOpacity>
                 ) : (
@@ -277,7 +255,7 @@ export default function SoilAnalysis() {
                         color: colors.textMute,
                       }}
                     >
-                      {language === 'sw' ? 'Hakuna kifaa' : 'No device'}
+                      {t('noDevice')}
                     </Text>
                   </View>
                 )}
@@ -328,17 +306,9 @@ export default function SoilAnalysis() {
             >
               <ShieldAlert size={20} color={COLORS.red[500]} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.anomalyTitle}>
-                  {language === 'sw' ? 'TAHADHARI YA pH YA UDONGO' : 'SOIL pH OUT OF RANGE'}
-                </Text>
+                <Text style={styles.anomalyTitle}>{t('soilPhOutOfRange')}</Text>
                 <Text style={styles.anomalyDesc}>
-                  {isAcidic
-                    ? language === 'sw'
-                      ? `pH ya udongo wako ni ${soilPh.toFixed(1)}, chini ya kiwango kinachopendekezwa (6.0–7.0). Udongo ni asidi.`
-                      : `Your soil pH is ${soilPh.toFixed(1)}, below the recommended range (6.0–7.0). Soil is acidic.`
-                    : language === 'sw'
-                      ? `pH ya udongo wako ni ${soilPh.toFixed(1)}, juu ya kiwango kinachopendekezwa (6.0–7.0). Udongo ni alkali.`
-                      : `Your soil pH is ${soilPh.toFixed(1)}, above the recommended range (6.0–7.0). Soil is alkaline.`}
+                  {t(isAcidic ? 'soilAcidicDesc' : 'soilAlkalineDesc', { ph: soilPh.toFixed(1) })}
                 </Text>
               </View>
             </View>
@@ -353,9 +323,7 @@ export default function SoilAnalysis() {
                 marginTop: 4,
               }}
             >
-              {language === 'sw'
-                ? 'Ufuatiliaji wa mwenendo wa pH kwa muda haujapatikana bado — thamani hii ni kipimo cha sasa pekee.'
-                : 'Historical pH trend tracking isn’t available yet — this is your current reading only.'}
+              {t('historicalPhTrendTrackingIsn')}
             </Text>
           )}
 
@@ -395,9 +363,7 @@ export default function SoilAnalysis() {
                     color: isDark ? COLORS.green[100] : COLORS.teal[800],
                   }}
                 >
-                  {language === 'sw'
-                    ? 'Kipimo Halisi cha VRA & Mbolea'
-                    : 'Variable Rate Agronomy (VRA)'}
+                  {t('variableRateAgronomyVra')}
                 </Text>
                 <Text
                   style={{
@@ -407,9 +373,7 @@ export default function SoilAnalysis() {
                     marginTop: 2,
                   }}
                 >
-                  {language === 'sw'
-                    ? 'Hesabu kiasi kamili cha chokaa (CaCO3) na mbolea kwa kila kitalu cha shamba lako.'
-                    : 'Calculate exact agricultural lime (CaCO3) and fertilizer blends per estate block.'}
+                  {t('calculateExactAgriculturalLimeCaco3')}
                 </Text>
               </View>
               <ChevronRight size={18} color={colors.primary} />
@@ -418,76 +382,44 @@ export default function SoilAnalysis() {
 
           {/* Recommendations */}
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            {isOffOptimal
-              ? language === 'sw'
-                ? 'Mapendekezo ya Haraka'
-                : 'Urgent Recommendations'
-              : language === 'sw'
-                ? 'Endelea Kudumisha'
-                : 'Keep It Up'}
+            {isOffOptimal ? t('urgentRecommendations') : t('keepItUp')}
           </Text>
 
           {isAcidic && (
             <>
               <RecommendationItem
-                title={
-                  language === 'sw'
-                    ? 'Weka Chokaa cha Kilimo (Agri-Lime)'
-                    : 'Apply Agriculture Agri-Lime'
-                }
-                desc={
-                  language === 'sw'
-                    ? 'Chokaa cha kilimo (agri-lime) hupunguza asidi ya udongo. Pata mahesabu halisi ya mifuko kwa kila ekari kulingana na pH kupitia injini yetu ya VRA.'
-                    : 'Agricultural lime reduces soil acidity. Calculate exact bag requirements per acre calibrated to your soil pH with our VRA engine.'
-                }
+                title={t('applyAgricultureAgriLime')}
+                desc={t('agriculturalLimeReducesSoilAcidity')}
                 imageUri="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=300&auto=format&fit=crop"
                 onPress={() => router.push('/precision' as any)}
-                btnText={language === 'sw' ? 'Hesabu VRA & Chokaa' : 'Calculate VRA Lime'}
+                btnText={t('calculateVraLime')}
               />
 
               <RecommendationItem
-                title={
-                  language === 'sw'
-                    ? 'Badilisha Mazao yanayohimili Asidi'
-                    : 'Shift to Acid-Tolerant Crops'
-                }
-                desc={
-                  language === 'sw'
-                    ? 'Chai, muhogo, na viazi vitamu huvumilia udongo wenye asidi zaidi ya mazao mengine.'
-                    : 'Tea, cassava, and sweet potatoes tolerate acidic soil better than many staple crops.'
-                }
+                title={t('shiftToAcidTolerantCrops')}
+                desc={t('teaCassavaAndSweetPotatoes')}
                 imageUri="https://images.unsplash.com/photo-1590682680695-43b964a3ae17?q=80&w=300&auto=format&fit=crop"
                 onPress={() => router.push('/crop-library' as any)}
-                btnText={language === 'sw' ? 'Maktaba ya Mazao' : 'Crop Library'}
+                btnText={t('cropLibrary')}
               />
 
               <RecommendationItem
-                title={
-                  language === 'sw' ? 'Epuka Mbolea zenye Ammonium' : 'Avoid Ammonium Fertilizers'
-                }
-                desc={
-                  language === 'sw'
-                    ? 'Mbolea zenye ammonium (mfano Ammonium Sulphate) huongeza zaidi asidi kwenye udongo.'
-                    : 'Ammonium-based fertilizers (e.g. Ammonium Sulphate) can further acidify soil that is already acidic.'
-                }
+                title={t('avoidAmmoniumFertilizers')}
+                desc={t('ammoniumBasedFertilizersEG')}
                 imageUri="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=300&auto=format&fit=crop"
                 onPress={() => router.push('/consultations' as any)}
-                btnText={language === 'sw' ? 'Ongea na Mtaalamu' : 'Ask Agronomist'}
+                btnText={t('askAgronomist')}
               />
             </>
           )}
 
           {isAlkaline && (
             <RecommendationItem
-              title={language === 'sw' ? 'Punguza Alkali ya Udongo' : 'Lower Soil Alkalinity'}
-              desc={
-                language === 'sw'
-                  ? 'Kiwango cha pH kilicho juu kinaweza kuzuia mimea kunyonya baadhi ya virutubisho. Muulize mtaalamu wa kilimo kwa hatua zinazofaa eneo lako.'
-                  : 'A high pH can block plants from absorbing certain nutrients. Ask a local agronomist for corrective steps suited to your area.'
-              }
+              title={t('lowerSoilAlkalinity')}
+              desc={t('aHighPhCanBlock')}
               imageUri="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=300&auto=format&fit=crop"
               onPress={() => router.push('/consultations' as any)}
-              btnText={language === 'sw' ? 'Ongea na Mtaalamu' : 'Ask Agronomist'}
+              btnText={t('askAgronomist')}
             />
           )}
 
@@ -506,9 +438,7 @@ export default function SoilAnalysis() {
                   textAlign: 'center',
                 }}
               >
-                {language === 'sw'
-                  ? 'pH ya udongo wako iko ndani ya kiwango kinachopendekezwa. Endelea kufuatilia mara kwa mara.'
-                  : 'Your soil pH is within the recommended range. Keep monitoring it periodically.'}
+                {t('yourSoilPhIsWithin')}
               </Text>
             </View>
           )}

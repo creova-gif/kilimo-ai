@@ -32,7 +32,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import { useSokoStore } from '../../store/useSokoStore';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushSokoListing } from '../../lib/soko/sync';
@@ -47,9 +47,9 @@ const UNITS = [
 ];
 
 export default function CreateSokoListingScreen() {
+  const { t } = useT('soko');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
   const addListing = useSokoStore((s) => s.addListing);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -72,12 +72,7 @@ export default function CreateSokoListingScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (step === 1) {
       if (!title.trim()) {
-        Alert.alert(
-          language === 'sw' ? 'Jina linahitajika' : 'Title required',
-          language === 'sw'
-            ? 'Tafadhali weka jina la bidhaa/zao lako.'
-            : 'Please enter a title for your listing.'
-        );
+        Alert.alert(t('titleRequired'), t('pleaseEnterATitleFor'));
         return;
       }
       setStep(2);
@@ -85,12 +80,7 @@ export default function CreateSokoListingScreen() {
       const qtyNum = parseFloat(quantity);
       const priceNum = parseFloat(pricePerUnit);
       if (isNaN(qtyNum) || qtyNum <= 0 || isNaN(priceNum) || priceNum <= 0) {
-        Alert.alert(
-          language === 'sw' ? 'Nambari zisizo sahihi' : 'Invalid numbers',
-          language === 'sw'
-            ? 'Tafadhali weka kiasi na bei sahihi kwa nambari.'
-            : 'Please enter valid quantity and price numbers.'
-        );
+        Alert.alert(t('invalidNumbers'), t('pleaseEnterValidQuantityAnd'));
         return;
       }
       setStep(3);
@@ -125,34 +115,23 @@ export default function CreateSokoListingScreen() {
 
     void pushSokoListing(newListing.id);
 
-    Alert.alert(
-      language === 'sw' ? 'Hongera! Tangazo Limewekwa' : 'Listing Published!',
-      language === 'sw'
-        ? `Tangazo lako la "${title}" lipo hewani sokoni.`
-        : `Your listing for "${title}" is now active on CropStall.`,
-      [
-        {
-          text: 'Sawa (OK)',
-          onPress: () => router.replace(`/soko/${newListing.id}`),
-        },
-      ]
-    );
+    Alert.alert(t('listingPublished'), t('yourListingForIsNow', { title }), [
+      {
+        text: 'Sawa (OK)',
+        onPress: () => router.replace(`/soko/${newListing.id}`),
+      },
+    ]);
   };
 
   const calculatedTotal = (parseFloat(quantity) || 0) * (parseFloat(pricePerUnit) || 0);
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Weka Tangazo la CropStall' : 'New CropStall Listing'}
-      subtitle={
-        language === 'sw'
-          ? `Hatua ya ${step} kati ya 3: ${
-              step === 1 ? 'Aina ya Zao' : step === 2 ? 'Kiasi na Bei' : 'Mahali na Usafiri'
-            }`
-          : `Step ${step} of 3: ${
-              step === 1 ? 'Crop & Category' : step === 2 ? 'Quantity & Price' : 'Location'
-            }`
-      }
+      title={t('newCropstallListing')}
+      subtitle={t('stepOf3', {
+        step,
+        label: step === 1 ? t('step1Label') : step === 2 ? t('step2Label') : t('step3Label'),
+      })}
       scroll={false}
     >
       <KeyboardAvoidingView
@@ -182,7 +161,7 @@ export default function CreateSokoListingScreen() {
           {step === 1 && (
             <View style={styles.stepBox}>
               <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                {language === 'sw' ? 'Unauza zao au bidhaa gani?' : 'What are you listing?'}
+                {t('whatAreYouListing')}
               </Text>
 
               {/* Category selector */}
@@ -225,17 +204,11 @@ export default function CreateSokoListingScreen() {
               </View>
 
               {/* Title input */}
-              <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Kichwa cha Tangazo' : 'Listing Title'} *
-              </Text>
+              <Text style={[styles.label, { color: colors.textMute }]}>{t('listingTitle')} *</Text>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
-                placeholder={
-                  language === 'sw'
-                    ? 'Mfano: Mahindi Meupe ya Msimu (Daraja 1)'
-                    : 'e.g., Seasonal White Maize (Grade 1)'
-                }
+                placeholder={t('eGSeasonalWhiteMaize')}
                 placeholderTextColor={colors.textMute}
                 style={[
                   styles.input,
@@ -248,9 +221,7 @@ export default function CreateSokoListingScreen() {
               />
 
               {/* Crop type */}
-              <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Aina Kuu (Crop Variety)' : 'Crop Variety'}
-              </Text>
+              <Text style={[styles.label, { color: colors.textMute }]}>{t('cropVariety')}</Text>
               <TextInput
                 value={cropType}
                 onChangeText={setCropType}
@@ -267,19 +238,13 @@ export default function CreateSokoListingScreen() {
               />
 
               {/* Description */}
-              <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Maelezo ya Ziada (Unyevu, ubora n.k)' : 'Additional Notes'}
-              </Text>
+              <Text style={[styles.label, { color: colors.textMute }]}>{t('additionalNotes')}</Text>
               <TextInput
                 value={description}
                 onChangeText={setDescription}
                 multiline
                 numberOfLines={3}
-                placeholder={
-                  language === 'sw'
-                    ? 'Eleza kiwango cha unyevu, jinsi yalivyohifadhiwa...'
-                    : 'Moisture level, storage method, grade...'
-                }
+                placeholder={t('moistureLevelStorageMethodGrade')}
                 placeholderTextColor={colors.textMute}
                 style={[
                   styles.input,
@@ -298,12 +263,12 @@ export default function CreateSokoListingScreen() {
           {step === 2 && (
             <View style={styles.stepBox}>
               <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                {language === 'sw' ? 'Kiasi na Bei ya Mauzo' : 'Quantity and Asking Price'}
+                {t('quantityAndAskingPrice')}
               </Text>
 
               {/* Quantity */}
               <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Kiasi Unachouza' : 'Available Quantity'} *
+                {t('availableQuantity')} *
               </Text>
               <TextInput
                 value={quantity}
@@ -323,7 +288,7 @@ export default function CreateSokoListingScreen() {
 
               {/* Unit selector pills */}
               <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Kizio cha Kipimo (Unit)' : 'Unit of Measurement'}
+                {t('unitOfMeasurement')}
               </Text>
               <View style={styles.pillsWrap}>
                 {UNITS.map((u) => {
@@ -359,9 +324,7 @@ export default function CreateSokoListingScreen() {
 
               {/* Price per unit */}
               <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? `Bei kwa kila ${selectedUnit.labelSw} (TSh)`
-                  : `Price per ${selectedUnit.labelEn} (TSh)`}{' '}
+                {t('pricePerTsh', { labelSw: selectedUnit.labelSw, labelEn: selectedUnit.labelEn })}{' '}
                 *
               </Text>
               <TextInput
@@ -386,9 +349,7 @@ export default function CreateSokoListingScreen() {
               {calculatedTotal > 0 && (
                 <GlassCard style={styles.totalPreviewCard}>
                   <Text style={[styles.totalLabel, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Thamani ya Jumla (Gross Value):'
-                      : 'Estimated Gross Value:'}
+                    {t('estimatedGrossValue')}
                   </Text>
                   <Text style={[styles.totalValue, { color: colors.primary }]}>
                     TSh {calculatedTotal.toLocaleString()}
@@ -402,15 +363,12 @@ export default function CreateSokoListingScreen() {
           {step === 3 && (
             <View style={styles.stepBox}>
               <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                {language === 'sw' ? 'Mahali na Makabidhiano' : 'Location & Logistics'}
+                {t('locationLogistics')}
               </Text>
 
               {/* Location */}
               <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Mahali Mzigo Ulipo (Kituo/Kijiji)'
-                  : 'Pickup Location / Market'}{' '}
-                *
+                {t('pickupLocationMarket')} *
               </Text>
               <View
                 style={[
@@ -429,9 +387,7 @@ export default function CreateSokoListingScreen() {
               </View>
 
               {/* Minimum order */}
-              <Text style={[styles.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Kiwango cha Chini cha Agizo (Min Order)' : 'Minimum Order'}
-              </Text>
+              <Text style={[styles.label, { color: colors.textMute }]}>{t('minimumOrder')}</Text>
               <TextInput
                 value={minOrder}
                 onChangeText={setMinOrder}
@@ -453,12 +409,10 @@ export default function CreateSokoListingScreen() {
                 <ShieldCheck size={24} color={colors.primary} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.trustTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Uthibitisho wa RillBadge' : 'RillBadge Verified'}
+                    {t('rillbadgeVerified')}
                   </Text>
                   <Text style={[styles.trustSubtitle, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Tangazo lako litaonekana na beji ya mkulima aliyethibitishwa ili kuvutia wanunuzi wakubwa.'
-                      : 'Your listing will carry the verified producer badge to attract institutional buyers.'}
+                    {t('yourListingWillCarryThe')}
                   </Text>
                 </View>
               </GlassCard>
@@ -499,13 +453,7 @@ export default function CreateSokoListingScreen() {
             accessibilityLabel={step === 3 ? 'Kamilisha na Weka Tangazo' : 'Endelea'}
           >
             <Text style={styles.primaryBtnText}>
-              {step === 3
-                ? language === 'sw'
-                  ? 'Weka Tangazo Sokoni'
-                  : 'Publish Listing'
-                : language === 'sw'
-                  ? 'Endelea'
-                  : 'Continue'}
+              {step === 3 ? t('publishListing') : t('continue')}
             </Text>
             <ArrowRight size={18} color={COLORS.cardLight} />
           </TouchableOpacity>

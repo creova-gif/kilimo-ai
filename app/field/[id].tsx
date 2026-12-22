@@ -22,6 +22,7 @@ import {
 } from 'lucide-react-native';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import { ZONES } from '../../constants/FarmData';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInUp, FadeInDown as _FadeInDown } from 'react-native-reanimated';
@@ -76,14 +77,18 @@ function NutrientGauge({
 
   const bgStart = polarToXY(CX, CY, R, START);
   const bgEnd = polarToXY(CX, CY, R, START + SWEEP);
-  const bgPath = `M ${bgStart.x.toFixed(2)} ${bgStart.y.toFixed(2)} A ${R} ${R} 0 1 1 ${bgEnd.x.toFixed(2)} ${bgEnd.y.toFixed(2)}`;
+  const bgPath = `M ${bgStart.x.toFixed(2)} ${bgStart.y.toFixed(
+    2
+  )} A ${R} ${R} 0 1 1 ${bgEnd.x.toFixed(2)} ${bgEnd.y.toFixed(2)}`;
 
   const progAngle = START + SWEEP * pct;
   const progEnd = polarToXY(CX, CY, R, progAngle);
   const largeArc = SWEEP * pct > 180 ? 1 : 0;
   const progPath =
     pct > 0.01
-      ? `M ${bgStart.x.toFixed(2)} ${bgStart.y.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${progEnd.x.toFixed(2)} ${progEnd.y.toFixed(2)}`
+      ? `M ${bgStart.x.toFixed(2)} ${bgStart.y.toFixed(
+          2
+        )} A ${R} ${R} 0 ${largeArc} 1 ${progEnd.x.toFixed(2)} ${progEnd.y.toFixed(2)}`
       : '';
 
   return (
@@ -269,6 +274,7 @@ function NDVIChart({ colors }: { colors: any }) {
 }
 
 export default function FieldDetailScreen() {
+  const { t } = useT('screens');
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -405,9 +411,7 @@ export default function FieldDetailScreen() {
           <View style={styles.heroBody}>
             <View style={styles.heroBadge}>
               <Sprout size={10} color={COLORS.brandPrimary} />
-              <Text style={styles.heroBadgeText}>
-                {language === 'sw' ? 'UCHAGUZI WA BASA' : 'FIELD SELECTION'}
-              </Text>
+              <Text style={styles.heroBadgeText}>{t('fieldSelection')}</Text>
             </View>
             <Text style={styles.heroTitle}>{language === 'sw' ? zone.nameSw : zone.nameEn}</Text>
             <View style={styles.heroStatusRow}>
@@ -458,7 +462,7 @@ export default function FieldDetailScreen() {
             <View style={styles.sectionHeader}>
               <Sprout size={16} color={colors.primary} />
               <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Uchambuzi wa Virutubisho' : 'Nutrient Analysis'}
+                {t('nutrientAnalysis')}
               </Text>
             </View>
 
@@ -474,9 +478,7 @@ export default function FieldDetailScreen() {
                 style={styles.nutrientGaugeHeader}
               >
                 <Text style={[styles.nutrientHeaderLabel, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Virutubisho vya Udongo — NPK'
-                    : 'Soil Nutrient Levels — NPK'}
+                  {t('soilNutrientLevelsNpk')}
                 </Text>
               </LinearGradient>
 
@@ -501,7 +503,7 @@ export default function FieldDetailScreen() {
                 onPress={() => router.push('/soil-analysis' as any)}
               >
                 <Text style={[styles.nutrientMoreText, { color: colors.primary }]}>
-                  {language === 'sw' ? 'Gusa kwa maelezo zaidi' : 'Tap for full soil analysis'}
+                  {t('tapForFullSoilAnalysis')}
                 </Text>
                 <ChevronRight size={14} color={colors.primary} />
               </TouchableOpacity>
@@ -512,11 +514,9 @@ export default function FieldDetailScreen() {
           <Animated.View entering={FadeInUp.delay(240)}>
             <View style={styles.sectionHeader}>
               <TrendingUp size={16} color={COLORS.info} />
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Mwenendo wa NDVI' : 'NDVI Timeline'}
-              </Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('ndviTimeline')}</Text>
               <View style={[styles.ndviBadge, { backgroundColor: withAlpha(COLORS.info, 0.125) }]}>
-                <Text style={styles.ndviBadgeText}>6 {language === 'sw' ? 'Miezi' : 'Months'}</Text>
+                <Text style={styles.ndviBadgeText}>6 {t('months')}</Text>
               </View>
             </View>
 
@@ -528,9 +528,7 @@ export default function FieldDetailScreen() {
             >
               <NDVIChart colors={colors} />
               <Text style={[styles.chartFootnote, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'NDVI inayozidi 0.7 inaonyesha afya bora ya mazao'
-                  : 'NDVI above 0.7 indicates excellent crop health'}
+                {t('ndviAbove07Indicates')}
               </Text>
             </View>
           </Animated.View>
@@ -547,7 +545,7 @@ export default function FieldDetailScreen() {
               <Sprout size={20} color={COLORS.brandPrimary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.cropStripLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Zao linalolimwa' : 'Current Crop'}
+                  {t('currentCrop')}
                 </Text>
                 <Text style={[styles.cropStripValue, { color: colors.text }]}>
                   {language === 'sw' ? zone.cropSw : zone.cropEn}
@@ -586,9 +584,7 @@ export default function FieldDetailScreen() {
             style={styles.ctaGradient}
           >
             <Combine color={COLORS.cardLight} size={20} />
-            <Text style={styles.ctaBtnText}>
-              {language === 'sw' ? 'Sanidi VRA (Matumizi Mbadala)' : 'Set Up VRA Protocol'}
-            </Text>
+            <Text style={styles.ctaBtnText}>{t('setUpVraProtocol')}</Text>
           </LinearGradient>
         </TouchableOpacity>
       </View>

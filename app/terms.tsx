@@ -193,7 +193,7 @@ export default function TermsScreen() {
 
       <Section title="18. Contact" color={textColor} sub={subTextColor}>
         For questions about these Terms:{'\n\n'}
-        Email: legal@rillstonelabs.example.com{'\n'}
+        Email: legal@teravylabs.example.com{'\n'}
         Rillstone Labs Ltd.{'\n'}
         Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000

@@ -44,6 +44,7 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { useFarmDataStore, LedgerEntry } from '../store/useFarmDataStore';
 import { useContractsStore } from '../store/useContractsStore';
 import { pushLedgerEntry } from '../lib/credit/ledgerSync';
@@ -289,6 +290,7 @@ function MonthlyChart({
 }
 
 export default function FinanceScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -392,7 +394,7 @@ export default function FinanceScreen() {
   const handleAdd = async () => {
     const amt = parseFloat(newAmount.replace(/,/g, ''));
     if (!newLabel || !amt || amt <= 0) {
-      Alert.alert(language === 'sw' ? 'Tafadhali jaza fomu' : 'Please complete the form');
+      Alert.alert(t('pleaseCompleteTheForm'));
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -423,12 +425,7 @@ export default function FinanceScreen() {
     if (!INVOICE_GENERATION_LIVE) {
       setShowInvoiceModal(false);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      Alert.alert(
-        language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        language === 'sw'
-          ? 'Kutengeneza na kutuma ankara halisi haipatikani bado kwenye programu.'
-          : 'Generating and sending a real invoice isn’t available in the app yet.'
-      );
+      Alert.alert(t('comingSoon'), t('generatingAndSendingAReal'));
       return;
     }
 
@@ -487,16 +484,14 @@ Total Due: TSh ${fmt(amountTZS)}`;
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+            accessibilityLabel={t('goBack')}
           >
             <ChevronLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={[s.title, { color: colors.text }]}>
-              {language === 'sw' ? 'Daftari la Fedha' : 'Finance Tracker'}
-            </Text>
+            <Text style={[s.title, { color: colors.text }]}>{t('financeTracker')}</Text>
             <Text style={[s.sub, { color: colors.textMute }]}>
-              {entries.length} {language === 'sw' ? 'rekodi' : 'records'}
+              {entries.length} {t('records')}
             </Text>
           </View>
           <TouchableOpacity
@@ -509,7 +504,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
               },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Pakua ripoti ya PDF' : 'Download PDF report'}
+            accessibilityLabel={t('downloadPdfReport')}
           >
             <FileText size={14} color={colors.primary} />
             <Text style={[s.exportTxt, { color: colors.primary }]}>PDF</Text>
@@ -527,14 +522,8 @@ Total Due: TSh ${fmt(amountTZS)}`;
             <Animated.View entering={FadeInUp} style={s.cashFlowWarning}>
               <ShieldAlert size={18} color={COLORS.red[500]} />
               <View style={{ flex: 1 }}>
-                <Text style={s.warningTitle}>
-                  {language === 'sw' ? 'TAHADHARI YA CASH FLOW' : 'CASH FLOW ALERT'}
-                </Text>
-                <Text style={s.warningDesc}>
-                  {language === 'sw'
-                    ? 'Faida yako ya sasa iko chini. Fikiria kupunguza gharama za pembejeo mpaka mapato yaongezeke.'
-                    : 'Your current profit margin is low. Consider deferring input expenses until income picks up.'}
-                </Text>
+                <Text style={s.warningTitle}>{t('cashFlowAlert')}</Text>
+                <Text style={s.warningDesc}>{t('yourCurrentProfitMarginIs')}</Text>
               </View>
             </Animated.View>
           )}
@@ -559,25 +548,19 @@ Total Due: TSh ${fmt(amountTZS)}`;
             >
               <View style={s.plRow}>
                 <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'MAPATO' : 'INCOME'}
-                  </Text>
+                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('income')}</Text>
                   <Text style={[s.plValue, { color: colors.primary }]}>{fmtTZS(totalIncome)}</Text>
                 </View>
                 <View style={[s.plDivider, { backgroundColor: colors.border }]} />
                 <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'MATUMIZI' : 'EXPENSES'}
-                  </Text>
+                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('expenses')}</Text>
                   <Text style={[s.plValue, { color: COLORS.red[500] }]}>
                     {fmtTZS(totalExpense)}
                   </Text>
                 </View>
                 <View style={[s.plDivider, { backgroundColor: colors.border }]} />
                 <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'FAIDA' : 'PROFIT'}
-                  </Text>
+                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('profit')}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {profit >= 0 ? (
                       <TrendingUp size={14} color={colors.primary} />
@@ -606,9 +589,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 }}
               >
                 <Text style={[s.chartTitle, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'Kikomo cha Bajeti ya Matumizi'
-                    : 'Monthly Operations Budget'}
+                  {t('monthlyOperationsBudget')}
                 </Text>
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.primary }}>
                   {fmtTZS(currentMonthExpense)} / {fmtTZS(budgetLimit)}
@@ -626,9 +607,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 />
               </View>
               <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-                {language === 'sw'
-                  ? `Umetumia ${Math.round(budgetProgressPct * 100)}% ya bajeti ya matumizi ya mwezi huu.`
-                  : `You have consumed ${Math.round(budgetProgressPct * 100)}% of your monthly operational budget.`}
+                {t('budgetConsumed', { pct: Math.round(budgetProgressPct * 100) })}
               </Text>
             </GlassCard>
           </Animated.View>
@@ -642,18 +621,12 @@ Total Due: TSh ${fmt(amountTZS)}`;
               style={[s.chartCard, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <View style={s.chartHeader}>
-                <Text style={[s.chartTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Muhtasari wa Miezi 6' : '6-Month Overview'}
-                </Text>
+                <Text style={[s.chartTitle, { color: colors.text }]}>{t('6MonthOverview')}</Text>
                 <View style={s.legendRow}>
                   <View style={[s.legendDot, { backgroundColor: colors.primary }]} />
-                  <Text style={[s.legendTxt, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Mapato' : 'Income'}
-                  </Text>
+                  <Text style={[s.legendTxt, { color: colors.textMute }]}>{t('income2')}</Text>
                   <View style={[s.legendDot, { backgroundColor: COLORS.red[500] }]} />
-                  <Text style={[s.legendTxt, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Matumizi' : 'Expenses'}
-                  </Text>
+                  <Text style={[s.legendTxt, { color: colors.textMute }]}>{t('expenses2')}</Text>
                 </View>
               </View>
               <MonthlyChart months={months} colors={colors} />
@@ -670,7 +643,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
           >
             <GlassCard style={{ padding: 16, gap: 10 }}>
               <Text style={[s.chartTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Akaunti za Mobile Money' : 'Mobile Money Integrations'}
+                {t('mobileMoneyIntegrations')}
               </Text>
               <View style={s.syncRow}>
                 <Smartphone size={16} color={colors.textMute} />
@@ -679,7 +652,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   <Text
                     style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}
                   >
-                    {language === 'sw' ? 'Bado haijaunganishwa' : 'Not connected yet'}
+                    {t('notConnectedYet')}
                   </Text>
                 </View>
               </View>
@@ -691,7 +664,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   <Text
                     style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}
                   >
-                    {language === 'sw' ? 'Bado haijaunganishwa' : 'Not connected yet'}
+                    {t('notConnectedYet')}
                   </Text>
                 </View>
               </View>
@@ -704,9 +677,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
             style={{ paddingHorizontal: 16, marginTop: 12 }}
           >
             <View style={[s.catCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Text style={[s.chartTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Mgawanyo wa Gharama' : 'Breakdown by Category'}
-              </Text>
+              <Text style={[s.chartTitle, { color: colors.text }]}>{t('breakdownByCategory')}</Text>
               <View style={{ gap: 10, marginTop: 10 }}>
                 {catTotals.map(([cat, val]) => {
                   const meta = CAT_META[cat];
@@ -776,16 +747,10 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 accessibilityRole="button"
                 accessibilityLabel={
                   f === 'all'
-                    ? language === 'sw'
-                      ? 'Onyesha rekodi zote za fedha'
-                      : 'Show all financial records'
+                    ? t('showAllFinancialRecords')
                     : f === 'income'
-                      ? language === 'sw'
-                        ? 'Onyesha mapato pekee'
-                        : 'Show income only'
-                      : language === 'sw'
-                        ? 'Onyesha matumizi pekee'
-                        : 'Show expenses only'
+                      ? t('showIncomeOnly')
+                      : t('showExpensesOnly')
                 }
                 accessibilityState={{ selected: filter === f }}
               >
@@ -795,17 +760,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                     { color: filter === f ? COLORS.cardLight : colors.textMute },
                   ]}
                 >
-                  {f === 'all'
-                    ? language === 'sw'
-                      ? 'Zote'
-                      : 'All'
-                    : f === 'income'
-                      ? language === 'sw'
-                        ? 'Mapato'
-                        : 'Income'
-                      : language === 'sw'
-                        ? 'Matumizi'
-                        : 'Expenses'}
+                  {f === 'all' ? t('all') : f === 'income' ? t('income2') : t('expenses2')}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -816,9 +771,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
               }}
               style={[s.invoiceBtn, { borderColor: colors.primary }]}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw' ? 'Tengeneza ankara ya mkataba' : 'Generate contract invoice'
-              }
+              accessibilityLabel={t('generateContractInvoice')}
             >
               <FileText size={16} color={colors.primary} />
             </TouchableOpacity>
@@ -829,11 +782,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
               }}
               style={[s.addBtn, { backgroundColor: colors.primary }]}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw'
-                  ? 'Fungua fomu ya kuongeza rekodi mpya'
-                  : 'Open form to add a new record'
-              }
+              accessibilityLabel={t('openFormToAddA')}
             >
               <Plus size={16} color={COLORS.cardLight} />
             </TouchableOpacity>
@@ -848,20 +797,18 @@ Total Due: TSh ${fmt(amountTZS)}`;
               <View
                 style={[s.addForm, { backgroundColor: colors.card, borderColor: colors.border }]}
               >
-                <Text style={[s.formTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Ingiza Rekodi' : 'Add Entry'}
-                </Text>
+                <Text style={[s.formTitle, { color: colors.text }]}>{t('addEntry')}</Text>
                 <View style={s.typeRow}>
-                  {(['income', 'expense'] as const).map((t) => (
+                  {(['income', 'expense'] as const).map((opt) => (
                     <TouchableOpacity
-                      key={t}
-                      onPress={() => setNewType(t)}
+                      key={opt}
+                      onPress={() => setNewType(opt)}
                       style={[
                         s.typeBtn,
                         {
                           backgroundColor:
-                            newType === t
-                              ? t === 'income'
+                            newType === opt
+                              ? opt === 'income'
                                 ? colors.primary
                                 : COLORS.red[500]
                               : colors.background,
@@ -870,40 +817,28 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       ]}
                       accessibilityRole="button"
                       accessibilityLabel={
-                        t === 'income'
-                          ? language === 'sw'
-                            ? 'Chagua kama Mapato'
-                            : 'Select as Income'
-                          : language === 'sw'
-                            ? 'Chagua kama Matumizi'
-                            : 'Select as Expense'
+                        opt === 'income' ? t('selectAsIncome') : t('selectAsExpense')
                       }
-                      accessibilityState={{ selected: newType === t }}
+                      accessibilityState={{ selected: newType === opt }}
                     >
-                      {t === 'income' ? (
+                      {opt === 'income' ? (
                         <ArrowDownLeft
                           size={14}
-                          color={newType === t ? COLORS.cardLight : colors.textMute}
+                          color={newType === opt ? COLORS.cardLight : colors.textMute}
                         />
                       ) : (
                         <ArrowUpRight
                           size={14}
-                          color={newType === t ? COLORS.cardLight : colors.textMute}
+                          color={newType === opt ? COLORS.cardLight : colors.textMute}
                         />
                       )}
                       <Text
                         style={[
                           s.typeTxt,
-                          { color: newType === t ? COLORS.cardLight : colors.textMute },
+                          { color: newType === opt ? COLORS.cardLight : colors.textMute },
                         ]}
                       >
-                        {t === 'income'
-                          ? language === 'sw'
-                            ? 'Mapato'
-                            : 'Income'
-                          : language === 'sw'
-                            ? 'Matumizi'
-                            : 'Expense'}
+                        {opt === 'income' ? t('income2') : t('expense')}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -917,22 +852,12 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       color: colors.text,
                     },
                   ]}
-                  placeholder={
-                    language === 'sw'
-                      ? 'Maelezo (e.g. Uza mahindi)'
-                      : 'Description (e.g. Sold maize)'
-                  }
+                  placeholder={t('descriptionEGSoldMaize')}
                   placeholderTextColor={colors.textMute}
                   value={newLabel}
                   onChangeText={setNewLabel}
-                  accessibilityLabel={
-                    language === 'sw' ? 'Maelezo ya rekodi' : 'Record description'
-                  }
-                  accessibilityHint={
-                    language === 'sw'
-                      ? 'Weka jina au maelezo ya muamala'
-                      : 'Enter transaction name or description'
-                  }
+                  accessibilityLabel={t('recordDescription')}
+                  accessibilityHint={t('enterTransactionNameOrDescription')}
                 />
                 <TextInput
                   style={[
@@ -943,17 +868,13 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       color: colors.text,
                     },
                   ]}
-                  placeholder={language === 'sw' ? 'Kiasi (TZS)' : 'Amount (TZS)'}
+                  placeholder={t('amountTzs')}
                   placeholderTextColor={colors.textMute}
                   keyboardType="numeric"
                   value={newAmount}
                   onChangeText={setNewAmount}
-                  accessibilityLabel={language === 'sw' ? 'Kiasi cha fedha' : 'Transaction amount'}
-                  accessibilityHint={
-                    language === 'sw'
-                      ? 'Weka kiasi cha fedha kwa Shilingi za Kitanzania'
-                      : 'Enter amount in Tanzanian shillings'
-                  }
+                  accessibilityLabel={t('transactionAmount')}
+                  accessibilityHint={t('enterAmountInTanzanianShillings')}
                 />
                 <ScrollView
                   horizontal
@@ -974,11 +895,10 @@ Total Due: TSh ${fmt(amountTZS)}`;
                           },
                         ]}
                         accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw'
-                            ? `Chagua kikundi cha ${meta.label}`
-                            : `Select category ${meta.labelEn}`
-                        }
+                        accessibilityLabel={t('selectCategory', {
+                          label: meta.label,
+                          labelEn: meta.labelEn,
+                        })}
                         accessibilityState={{ selected: newCat === c }}
                       >
                         {meta.icon(newCat === c ? COLORS.cardLight : meta.color)}
@@ -998,9 +918,9 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   onPress={handleAdd}
                   style={[s.saveBtn, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Hifadhi rekodi hii' : 'Save this record'}
+                  accessibilityLabel={t('saveThisRecord')}
                 >
-                  <Text style={s.saveTxt}>{language === 'sw' ? 'Hifadhi' : 'Save'}</Text>
+                  <Text style={s.saveTxt}>{t('save')}</Text>
                 </TouchableOpacity>
               </View>
             </Animated.View>
@@ -1011,18 +931,12 @@ Total Due: TSh ${fmt(amountTZS)}`;
             {entries.length === 0 && (
               <EmptyState
                 icon={<FileText size={40} color={colors.primary} />}
-                title={language === 'sw' ? 'Hakuna rekodi bado' : 'No records yet'}
+                title={t('noRecordsYet')}
                 body={
                   // CRE-179: don't promise a credit score while the legal hold is on.
-                  CREDIT_ALLOW_REAL
-                    ? language === 'sw'
-                      ? 'Ongeza mapato na matumizi yako ili kuona muhtasari na alama yako ya mikopo.'
-                      : 'Add your income and expenses to see a summary and build your credit score.'
-                    : language === 'sw'
-                      ? 'Ongeza mapato na matumizi yako ili kuona muhtasari.'
-                      : 'Add your income and expenses to see a summary.'
+                  CREDIT_ALLOW_REAL ? t('addYourIncomeAndExpenses') : t('addYourIncomeAndExpenses2')
                 }
-                cta={language === 'sw' ? 'Ongeza Rekodi ya Kwanza' : 'Add First Record'}
+                cta={t('addFirstRecord')}
                 onCta={() => setShowAdd(true)}
               />
             )}
@@ -1078,21 +992,15 @@ Total Due: TSh ${fmt(amountTZS)}`;
               onPress={() => router.push('/agro-id' as any)}
               style={[s.exportLink, { backgroundColor: colors.card, borderColor: colors.border }]}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw'
-                  ? 'Toa Ripoti ya P&L, fungua RillBadge'
-                  : 'Export P&L Report, open RillBadge'
-              }
+              accessibilityLabel={t('exportPLReportOpen')}
             >
               <FileText size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={[s.exportLinkTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Toa Ripoti ya P&L' : 'Export P&L Report'}
+                  {t('exportPLReport')}
                 </Text>
                 <Text style={[s.exportLinkSub, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'PDF yenye nembo — kupitia RillBadge'
-                    : 'Branded PDF via your RillBadge'}
+                  {t('brandedPdfViaYourRillbadge')}
                 </Text>
               </View>
               <ChevronRight size={16} color={colors.textMute} />
@@ -1117,13 +1025,13 @@ Total Due: TSh ${fmt(amountTZS)}`;
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
               <Text style={[s.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Tengeneza Ankara ya Mkataba' : 'Generate Contract Invoice'}
+                {t('generateContractInvoice2')}
               </Text>
               <TouchableOpacity
                 onPress={() => setShowInvoiceModal(false)}
                 style={s.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga dirisha hili' : 'Close this modal'}
+                accessibilityLabel={t('closeThisModal')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -1150,9 +1058,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                     textAlign: 'center',
                   }}
                 >
-                  {language === 'sw'
-                    ? 'Huna mkataba wowote bado. Tengeneza mkataba kwanza kwenye ukurasa wa Mikataba.'
-                    : 'You have no contracts yet. Create one on the Contracts page first.'}
+                  {t('youHaveNoContractsYet')}
                 </Text>
               </View>
             ) : (
@@ -1175,11 +1081,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                         },
                       ]}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw'
-                          ? `Chagua ${con.title}, mnunuzi ${con.buyer}`
-                          : `Select ${con.title}, buyer ${con.buyer}`
-                      }
+                      accessibilityLabel={t('selectBuyer', { title: con.title, buyer: con.buyer })}
                       accessibilityState={{ selected }}
                     >
                       <Text
@@ -1226,20 +1128,10 @@ Total Due: TSh ${fmt(amountTZS)}`;
                 },
               ]}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw'
-                  ? 'Tengeneza ankara ya mkataba na uhifadhi'
-                  : 'Generate contract invoice and save'
-              }
+              accessibilityLabel={t('generateContractInvoiceAndSave')}
             >
               <Text style={{ color: COLORS.black, fontSize: 14, fontFamily: 'Inter_700Bold' }}>
-                {INVOICE_GENERATION_LIVE
-                  ? language === 'sw'
-                    ? 'Tengeneza Ankara'
-                    : 'Generate & Save'
-                  : language === 'sw'
-                    ? 'Tengeneza Ankara (Hivi Karibuni)'
-                    : 'Generate & Save (Coming Soon)'}
+                {INVOICE_GENERATION_LIVE ? t('generateSave') : t('generateSaveComingSoon')}
               </Text>
             </TouchableOpacity>
           </View>

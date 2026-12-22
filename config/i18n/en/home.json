@@ -10,10 +10,346 @@
     "viewSchedule": "View Schedule →",
     "viewScheduleA11y": "View Schedule",
     "items": [
-      { "date": "Feb 10", "title": "Compost", "subtitle": "Fertilizer", "completed": true },
-      { "date": "Feb 17", "title": "Superior", "subtitle": "Seeds", "completed": true },
-      { "date": "Feb 24", "title": "KCl Fertilizer", "subtitle": "Fertilizer", "completed": false },
-      { "date": "Mar 03", "title": "SP-36", "subtitle": "Fertilizer", "completed": false }
+      {
+        "date": "Feb 10",
+        "title": "Compost",
+        "subtitle": "Fertilizer",
+        "completed": true
+      },
+      {
+        "date": "Feb 17",
+        "title": "Superior",
+        "subtitle": "Seeds",
+        "completed": true
+      },
+      {
+        "date": "Feb 24",
+        "title": "KCl Fertilizer",
+        "subtitle": "Fertilizer",
+        "completed": false
+      },
+      {
+        "date": "Mar 03",
+        "title": "SP-36",
+        "subtitle": "Fertilizer",
+        "completed": false
+      }
     ]
-  }
+  },
+  "cropValue": {
+    "plants": "plants",
+    "prevCropA11y": "Previous crop",
+    "nextCropA11y": "Next crop",
+    "healthPrefix": "Health: ",
+    "health": {
+      "noData": "No data",
+      "good": "Good",
+      "fair": "Fair"
+    },
+    "estYield": "Est. Total",
+    "estValue": "Est. Market Value",
+    "daysAtRate": "days at regular rate",
+    "harvestDue": "Est. Harvest due in",
+    "workDays": "work days",
+    "tip": {
+      "early": "Apply DAP fertilizer early (50 kg/ha) to strengthen {{crop}} root systems.",
+      "mid": "Scout {{crop}} for pests every 3 days — this stage is critical for yield quality.",
+      "late": "Prepare clean storage bags. Harvest {{crop}} early morning to avoid heat stress."
+    },
+    "cropPlan": "Crop Plan",
+    "cropPlanA11y": "Open Crop Plan",
+    "market": "Market Prices",
+    "marketA11y": "Open Market Prices"
+  },
+  "organizer": {
+    "title": "Today's Schedule",
+    "pendingCount": "{{count}} pending",
+    "empty": "No tasks due — all clear!",
+    "viewAll": "View Full Schedule",
+    "due": {
+      "today": "Today",
+      "now": "Due now",
+      "inHours": "in {{hrs}}h",
+      "tomorrow": "Tomorrow"
+    }
+  },
+  "crops": {
+    "default": {
+      "markers": {
+        "left": {
+          "title": "Manure",
+          "sub": "Before Planting"
+        },
+        "right": {
+          "title": "KCl Fertilizer",
+          "sub": "Age 2 - 3 Weeks"
+        }
+      }
+    },
+    "maize": {
+      "displayName": "Maize",
+      "markers": {
+        "left": {
+          "title": "Seed Spacing",
+          "sub": "Day 1 planting"
+        },
+        "right": {
+          "title": "Urea Fertilizer",
+          "sub": "Week 4 - 6 dressing"
+        }
+      }
+    },
+    "beans": {
+      "displayName": "Beans",
+      "markers": {
+        "left": {
+          "title": "Watering",
+          "sub": "First flowering"
+        },
+        "right": {
+          "title": "Pesticide",
+          "sub": "Week 3 spray"
+        }
+      }
+    },
+    "tomato": {
+      "displayName": "Tomato",
+      "markers": {
+        "left": {
+          "title": "Transplanting",
+          "sub": "Day 1 field"
+        },
+        "right": {
+          "title": "Pruning",
+          "sub": "Weekly trimming"
+        }
+      }
+    },
+    "banana": {
+      "displayName": "Bananas",
+      "markers": {
+        "left": {
+          "title": "Deleafing",
+          "sub": "Monthly pruning"
+        },
+        "right": {
+          "title": "Fertilization",
+          "sub": "NPK Application"
+        }
+      }
+    },
+    "rice": {
+      "displayName": "Rice",
+      "markers": {
+        "left": {
+          "title": "Transplanting",
+          "sub": "Day 1 flooded"
+        },
+        "right": {
+          "title": "Drain Field",
+          "sub": "2 weeks pre-harvest"
+        }
+      }
+    },
+    "onion": {
+      "displayName": "Onions",
+      "markers": {
+        "left": {
+          "title": "Transplanting",
+          "sub": "Day 1 field"
+        },
+        "right": {
+          "title": "First Weeding",
+          "sub": "Week 3"
+        }
+      }
+    },
+    "cabbage": {
+      "displayName": "Cabbage",
+      "markers": {
+        "left": {
+          "title": "Urea Fertilizer",
+          "sub": "Week 4"
+        },
+        "right": {
+          "title": "Caterpillars",
+          "sub": "Day 45 spray"
+        }
+      }
+    },
+    "sunflower": {
+      "displayName": "Sunflower",
+      "markers": {
+        "left": {
+          "title": "Plant Spacing",
+          "sub": "Spacing 75x30cm"
+        },
+        "right": {
+          "title": "Maturity Check",
+          "sub": "Day 85 check"
+        }
+      }
+    },
+    "chili": {
+      "displayName": "Chili Peppers",
+      "markers": {
+        "left": {
+          "title": "Nursery Bed",
+          "sub": "4 weeks before"
+        },
+        "right": {
+          "title": "First Harvest",
+          "sub": "Week 17 harvest"
+        }
+      }
+    },
+    "sorghum": {
+      "displayName": "Sorghum",
+      "markers": {
+        "left": {
+          "title": "Weeding",
+          "sub": "Week 3 weed"
+        },
+        "right": {
+          "title": "Bird Scaring",
+          "sub": "Week 10 bird net"
+        }
+      }
+    }
+  },
+  "rag": {
+    "offlineSource": "RillField — offline guidance",
+    "maizeSummary": "Maize production in Mbeya benefit from fertile loam soil with pH 6.2. The optimal harvest window is between June and August. It is recommended to harvest when grain moisture is below 15% to prevent aflatoxin.",
+    "nitrogenSummary": "Low nitrogen in Zone 42 is caused by continuous cropping without legume rotation. We recommend applying Urea (50kg/acre) or intercropping with beans to naturally restore nitrogen levels.",
+    "genericSummary": "Search results for \"{{query}}\": Your farm crops require proper fertilization and scheduled irrigation. Please consult your local extension officer for crop-specific actions."
+  },
+  "insight": {
+    "fallbackTitle": "Weeding and Urea Application",
+    "fallbackBody": "Since your maize is at week 4 in {{region}}, apply Urea fertilizer (50kg/acre) immediately after weeding. This boosts leafy vegetative growth."
+  },
+  "persona": {
+    "badgeVerified": "RillBadge: Verified",
+    "badgeReady": "RillBadge: Ready"
+  },
+  "weather": {
+    "title": "WEATHER",
+    "unavailable": "Weather data is not available right now.",
+    "openForecastA11y": "Open full weather forecast",
+    "today": "Today",
+    "humidity": "Humidity",
+    "feelsLike": "Feels like"
+  },
+  "noData": "No data",
+  "soilHealth": "Soil Health",
+  "optimal": "Optimal",
+  "moisture": "Moisture",
+  "temperature": "Temperature",
+  "yieldEst": "Yield Est.",
+  "english": "English",
+  "unableToRetrieveSearchContext": "Unable to retrieve search context right now.",
+  "lowNitrogenIsUsuallyCaused": "Low nitrogen is usually caused by repeated mono-cropping. Intercropping with beans or applying Urea fertilizer will restore soil nutrients.",
+  "maizePricesAtTandaleMarket": "Maize prices at Tandale market increased to TZS 85,000 per 100kg bag today. That is a 2.4% increase.",
+  "agronudgeHasReceivedYourQuery": "AgroNudge has received your query. Please irrigate your crops early in the morning and verify field drainage is optimal.",
+  "networkErrorPleaseTryAgain": "Network error. Please try again.",
+  "fertilizationAdvice": "Fertilization Advice",
+  "manageSoilMoisture": "Manage Soil Moisture",
+  "waterYourCropsInThe": "Water your crops in the morning and evening to protect against the expected dry spell.",
+  "hello": "Hello,",
+  "farmer": "Farmer",
+  "forecast": "FORECAST",
+  "acres": "Acres",
+  "setupRequired": "SETUP REQUIRED",
+  "noCropsRegisteredYet": "No Crops Registered Yet",
+  "clickHereToConfigureYour": "Click here to configure your primary crops in Settings and unlock guides & AI analysis.",
+  "completeProfile": "Complete Profile",
+  "yourAgriculturalCrops": "YOUR AGRICULTURAL CROPS",
+  "appData": "APP DATA",
+  "harvest": "HARVEST",
+  "daysLeft": "DAYS LEFT",
+  "day": "DAY",
+  "searchCropGuidesSoilOr": "Search crop guides, soil, or markets...",
+  "retrievingContext": "Retrieving context...",
+  "aiSynthesisRag": "AI Synthesis (RAG)",
+  "citedSource": "Cited Source: {{source}}",
+  "quickActions": "QUICK ACTIONS",
+  "voiceVisualCropDoctor": "Voice & Visual Crop Doctor",
+  "swahiliVoiceAgronomistInstantCamera": "Swahili voice agronomist & instant camera pest diagnostics.",
+  "voiceAgDoctor": "Voice Ag Doctor",
+  "voiceDoctor": "Voice Doctor",
+  "photoPestScan": "Photo Pest Scan",
+  "photoScan": "Photo Scan",
+  "sellOnSoko": "Sell on Soko",
+  "sellSoko": "Sell Soko",
+  "commercialEstateParcelFleet": "Commercial Estate & Parcel Fleet",
+  "satelliteParcelMappingTelemetryIrrigation": "Satellite parcel mapping, telemetry irrigation valves & forward delivery contracts.",
+  "totalAcreage": "Total Acreage",
+  "activeZones": "Active Zones",
+  "connectedProbes": "Connected Probes",
+  "fieldSatelliteMap": "Field Satellite Map",
+  "fieldMap": "Field Map",
+  "digitalFarmTwin": "Digital Farm Twin",
+  "farmTwin3d": "Farm Twin (3D)",
+  "2ForwardContractsActive": "2 Forward Contracts Active",
+  "bulkInputs": "Bulk Inputs",
+  "coOpWetMill8": "Co-op Wet Mill 8-Sec Fast-Intake",
+  "ruggedPhysicalIntakeScaleInstant": "Rugged physical intake scale, instant container tare presets & SMS receipts.",
+  "launch8SecFastIntake": "Launch 8-Sec Fast Intake",
+  "launch8SecondFastIntake": "LAUNCH 8-SECOND FAST INTAKE",
+  "cherryScaleTareMathSms": "Cherry Scale, Tare Math & SMS Receipt",
+  "openFarmmantle": "Open FarmMantle",
+  "outboxSync": "Outbox Sync",
+  "farmingGuides": "FARMING GUIDES",
+  "maizePlantingGuide": "Maize Planting Guide",
+  "howToPlantMaize": "How to Plant Maize",
+  "fullStepByStepGuide": "Full step-by-step guide on spacing, depth, fertilizing and soil prep.",
+  "showSteps": "Show steps",
+  "yourSavingsTzs": "Your Savings (TZS)",
+  "deposit": "Deposit",
+  "payCoOp": "Pay Co-op",
+  "farmData": "Farm Data",
+  "data": "DATA →",
+  "askAboutNitrogenLevelsDisease": "Ask about Nitrogen levels, disease control, or localized markets.",
+  "whyIsNitrogenLowIn": "Why is Nitrogen low in Zone 42?",
+  "maizeMarketPriceInMbeya": "Maize market price in Mbeya?",
+  "openFullChat": "Open Full Chat →",
+  "agronudge": "AgroNudge",
+  "generatingWeeklyInsights": "Generating Weekly Insights...",
+  "guide": "GUIDE",
+  "source": "Source: {{source}}",
+  "explore": "Explore",
+  "urgent": "URGENT",
+  "opp": "OPP",
+  "info": "INFO",
+  "tariAgronomyGuideline": "TARI Agronomy Guideline",
+  "soilPreparationTillage": "Soil Preparation & Tillage",
+  "tillageAndPrepareYourField": "Tillage and prepare your field 2-3 weeks before the onset of rains to allow aeration. Weed and loosen the soil. Incorporate 8-16 tonnes of compost or farmyard manure per hectare to enhance organic content.",
+  "plantingSpacingSeedRate": "Planting Spacing & Seed Rate",
+  "digPlantingHolesAtA": "Dig planting holes at a depth of 2-5 cm. Space them exactly 75 cm between rows and 25-30 cm between plants within each row. Place 2 seeds per hole, then thin to 1 strong plant after germination.",
+  "basalFertilizerPlacement": "Basal Fertilizer Placement",
+  "applyAPhosphorusRichFertilizer": "Apply a phosphorus-rich fertilizer (like DAP, NPK 17-17-17, or Minjingu Nafaka) at planting. Place the fertilizer in a hole 5 cm away from the seed and cover with soil first to prevent direct seed contact.",
+  "weedingTopDressing": "Weeding & Top-Dressing",
+  "weedTheField23": "Weed the field 2-3 weeks post-germination. At week 4-6 (knee-high stage), apply nitrogen top-dressing such as Urea or CAN (50kg/acre). Ensure application is done immediately after weeding on moist soils.",
+  "back": "Back",
+  "next": "Next",
+  "maizeScheduleConfigured": "📅 Maize Schedule Configured",
+  "3TasksFromTariPlanting": "3 tasks from TARI planting guides have been added to your schedule!",
+  "tasksScheduled": "Tasks Scheduled!",
+  "aScheduleOfMaizePlanting": "A schedule of maize planting tasks matching TARI guidelines has been added to your Tasks tab.",
+  "scheduleTasks": "Schedule Tasks",
+  "identityVerification": "Identity Verification",
+  "yourAccountIsPendingActivation": "Your account is pending activation. Click below to scan and activate your digital RillBadge.",
+  "activatedSuccessfully": "Activated Successfully!",
+  "verifyingCredentials": "Verifying credentials...",
+  "registeredDocument": "Registered Document",
+  "later": "Later",
+  "growthSectionTitle": "GROWTH",
+  "growth": {
+    "title": "Growth rate",
+    "export": "Export",
+    "exportErrorTitle": "Error",
+    "exportErrorBody": "Failed to export report"
+  },
+  "askRillfield": "Ask RillField",
+  "askRillfield2": "Ask RillField...",
+  "beginRillbadgeActivation": "Begin RillBadge Activation"
 }

@@ -69,14 +69,18 @@ function YieldProjectionChart({
     let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
     for (let i = 1; i < pts.length; i++) {
       const cpx = (pts[i - 1].x + pts[i].x) / 2;
-      d += ` C${cpx.toFixed(1)} ${pts[i - 1].y.toFixed(1)},${cpx.toFixed(1)} ${pts[i].y.toFixed(1)},${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+      d += ` C${cpx.toFixed(1)} ${pts[i - 1].y.toFixed(1)},${cpx.toFixed(1)} ${pts[i].y.toFixed(
+        1
+      )},${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
     }
     return d;
   };
 
   const projectionLine = buildCurve(projectionPts);
   const lastPt = projectionPts[projectionPts.length - 1];
-  const areaPath = `${projectionLine} L${lastPt.x.toFixed(1)} ${PAD_TOP + chartH} L${PAD_LEFT} ${PAD_TOP + chartH} Z`;
+  const areaPath = `${projectionLine} L${lastPt.x.toFixed(1)} ${PAD_TOP + chartH} L${PAD_LEFT} ${
+    PAD_TOP + chartH
+  } Z`;
 
   // Y-axis gridlines at 3 levels
   const gridPcts = [0.25, 0.55, 0.85];

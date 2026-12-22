@@ -33,6 +33,7 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 
 const { width: _SW } = Dimensions.get('window');
 
@@ -172,6 +173,7 @@ const pt = StyleSheet.create({
 });
 
 export default function MobileMoneyScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -185,12 +187,7 @@ export default function MobileMoneyScreen() {
 
   const showComingSoon = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Alert.alert(
-      language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-      language === 'sw'
-        ? 'Huduma za pesa za simu kupitia app bado hazipatikani. Hakuna hatua iliyochukuliwa.'
-        : 'Mobile-money actions through the app aren’t available yet. No action was taken.'
-    );
+    Alert.alert(t('comingSoon'), t('mobileMoneyActionsThroughThe'));
   };
 
   const handleAction = (id: string) => {
@@ -207,7 +204,7 @@ export default function MobileMoneyScreen() {
   const handleSubmit = () => {
     const n = parseInt(amount.replace(/,/g, ''), 10);
     if (!phone || !n || n <= 0) {
-      Alert.alert(language === 'sw' ? 'Tafadhali jaza fomu' : 'Please complete the form');
+      Alert.alert(t('pleaseCompleteTheForm'));
       return;
     }
     if (!MOBILE_MONEY_LIVE) {
@@ -216,10 +213,7 @@ export default function MobileMoneyScreen() {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Alert.alert(
-      language === 'sw' ? 'Imekamilika' : 'Success',
-      language === 'sw' ? `${fmtTZS(n)} imetumwa kwa ${phone}` : `${fmtTZS(n)} sent to ${phone}`
-    );
+    Alert.alert(t('success'), t('amountSentTo', { amount: fmtTZS(n), phone }));
     setActiveAction(null);
   };
 
@@ -246,9 +240,7 @@ export default function MobileMoneyScreen() {
             <ChevronLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={[s.title, { color: colors.text }]}>
-              {language === 'sw' ? 'Pesa za Simu' : 'Mobile Money'}
-            </Text>
+            <Text style={[s.title, { color: colors.text }]}>{t('mobileMoney')}</Text>
           </View>
           <View style={s.providerRow}>
             {(['mpesa', 'airtel'] as Provider[]).map((p) => (
@@ -305,9 +297,7 @@ export default function MobileMoneyScreen() {
             >
               <View style={s.balCardTop}>
                 <View>
-                  <Text style={s.balLabel}>
-                    {language === 'sw' ? 'Salio la Mtoa Huduma' : 'Provider Balance'}
-                  </Text>
+                  <Text style={s.balLabel}>{t('providerBalance')}</Text>
                   <Text style={s.balProvider}>
                     {provider === 'mpesa' ? 'M-PESA' : 'AIRTEL MONEY'}
                   </Text>
@@ -316,18 +306,14 @@ export default function MobileMoneyScreen() {
                     wallet.mpesaPhone is never set today, so hide the eye toggle and
                     do not render a fabricated TSh 0 balance. */}
               </View>
-              <Text style={s.balAmount}>
-                {language === 'sw' ? 'Haijaunganishwa' : 'Not linked'}
-              </Text>
+              <Text style={s.balAmount}>{t('notLinked')}</Text>
               <View style={s.balFooter}>
                 {/* No real M-Pesa/Airtel account linkage exists in this app
                     (wallet.mpesaPhone is never set anywhere) — this used to
                     unconditionally claim "Active Account" regardless. */}
                 <View style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}>
                   <AlertCircle size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
-                  <Text style={s.balBadgeTxt}>
-                    {language === 'sw' ? 'Haijaunganishwa' : 'Not Linked'}
-                  </Text>
+                  <Text style={s.balBadgeTxt}>{t('notLinked2')}</Text>
                 </View>
                 <TouchableOpacity
                   disabled={!MOBILE_MONEY_LIVE}
@@ -335,9 +321,7 @@ export default function MobileMoneyScreen() {
                   style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}
                 >
                   <RefreshCw size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
-                  <Text style={s.balBadgeTxt}>
-                    {language === 'sw' ? 'Haipatikani' : 'Unavailable'}
-                  </Text>
+                  <Text style={s.balBadgeTxt}>{t('unavailable')}</Text>
                 </TouchableOpacity>
               </View>
             </LinearGradient>
@@ -345,9 +329,7 @@ export default function MobileMoneyScreen() {
 
           {/* Quick Actions */}
           <View style={s.section}>
-            <Text style={[s.sectionTitle, { color: colors.textMute }]}>
-              {language === 'sw' ? 'VITENDO VYA HARAKA' : 'QUICK ACTIONS'}
-            </Text>
+            <Text style={[s.sectionTitle, { color: colors.textMute }]}>{t('quickActions')}</Text>
             <View style={s.actionsGrid}>
               {QUICK_ACTIONS.map((a, i) => (
                 <Animated.View
@@ -406,16 +388,10 @@ export default function MobileMoneyScreen() {
               >
                 <Text style={[s.formTitle, { color: colors.text }]}>
                   {activeAction === 'send'
-                    ? language === 'sw'
-                      ? 'Tuma Pesa'
-                      : 'Send Money'
+                    ? t('sendMoney')
                     : activeAction === 'receive'
-                      ? language === 'sw'
-                        ? 'Omba Pesa'
-                        : 'Request Money'
-                      : language === 'sw'
-                        ? 'Lipa Bili'
-                        : 'Pay Bill'}
+                      ? t('requestMoney')
+                      : t('payBill')}
                 </Text>
                 <TextInput
                   style={[
@@ -426,11 +402,7 @@ export default function MobileMoneyScreen() {
                       color: colors.text,
                     },
                   ]}
-                  placeholder={
-                    language === 'sw'
-                      ? 'Nambari ya simu (e.g. 0712...)'
-                      : 'Phone number (e.g. 0712...)'
-                  }
+                  placeholder={t('phoneNumberEG0712')}
                   placeholderTextColor={colors.textMute}
                   keyboardType="phone-pad"
                   value={phone}
@@ -445,7 +417,7 @@ export default function MobileMoneyScreen() {
                       color: colors.text,
                     },
                   ]}
-                  placeholder={language === 'sw' ? 'Kiasi (TZS)' : 'Amount (TZS)'}
+                  placeholder={t('amountTzs')}
                   placeholderTextColor={colors.textMute}
                   keyboardType="numeric"
                   value={amount}
@@ -458,7 +430,7 @@ export default function MobileMoneyScreen() {
                     { backgroundColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
                   ]}
                 >
-                  <Text style={s.submitTxt}>{language === 'sw' ? 'Thibitisha' : 'Confirm'}</Text>
+                  <Text style={s.submitTxt}>{t('confirm')}</Text>
                 </TouchableOpacity>
               </View>
             </Animated.View>
@@ -469,7 +441,7 @@ export default function MobileMoneyScreen() {
             <View style={s.sectionRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={[s.sectionTitle, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'MIAMALA YA HIVI KARIBUNI' : 'RECENT TRANSACTIONS'}
+                  {t('recentTransactions')}
                 </Text>
                 {/* No transaction backend exists yet (WalletState only tracks
                     balanceTZS/mpesaPhone/lastTransaction, no ledger) — SAMPLE_TXNS
@@ -486,19 +458,17 @@ export default function MobileMoneyScreen() {
                   <Text
                     style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: COLORS.warningText }}
                   >
-                    {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+                    {t('sample')}
                   </Text>
                 </View>
               </View>
               <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions' as any)}>
-                <Text style={[s.seeAll, { color: colors.primary }]}>
-                  {language === 'sw' ? 'Zote →' : 'See all →'}
-                </Text>
+                <Text style={[s.seeAll, { color: colors.primary }]}>{t('seeAll')}</Text>
               </TouchableOpacity>
             </View>
             <View style={{ paddingHorizontal: 16, gap: 8 }}>
-              {SAMPLE_TXNS.map((t, i) => (
-                <Animated.View key={t.id} entering={FadeInDown.delay(i * 40).springify()}>
+              {SAMPLE_TXNS.map((txn, i) => (
+                <Animated.View key={txn.id} entering={FadeInDown.delay(i * 40).springify()}>
                   <View
                     style={[s.txnRow, { backgroundColor: colors.card, borderColor: colors.border }]}
                   >
@@ -507,13 +477,13 @@ export default function MobileMoneyScreen() {
                         s.txnDot,
                         {
                           backgroundColor:
-                            t.direction === 'in'
+                            txn.direction === 'in'
                               ? withAlpha(COLORS.brandPrimary, 0.133)
                               : withAlpha(COLORS.red[500], 0.133),
                         },
                       ]}
                     >
-                      {t.direction === 'in' ? (
+                      {txn.direction === 'in' ? (
                         <ArrowDownLeft size={16} color={COLORS.brandPrimary} />
                       ) : (
                         <ArrowUpRight size={16} color={COLORS.red[500]} />
@@ -521,15 +491,15 @@ export default function MobileMoneyScreen() {
                     </View>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={[s.txnLabel, { color: colors.text }]} numberOfLines={1}>
-                        {t.label}
+                        {txn.label}
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <ProviderTag p={t.provider} />
+                        <ProviderTag p={txn.provider} />
                         <Clock size={10} color={colors.textMute} />
                         <Text style={[s.txnMeta, { color: colors.textMute }]}>
-                          {fmtAge(t.ts)} {language === 'sw' ? 'iliyopita' : 'ago'}
+                          {fmtAge(txn.ts)} {t('ago')}
                         </Text>
-                        {t.status === 'pending' && (
+                        {txn.status === 'pending' && (
                           <AlertCircle size={10} color={COLORS.amber[500]} />
                         )}
                       </View>
@@ -537,11 +507,11 @@ export default function MobileMoneyScreen() {
                     <Text
                       style={[
                         s.txnAmount,
-                        { color: t.direction === 'in' ? COLORS.brandPrimary : COLORS.red[500] },
+                        { color: txn.direction === 'in' ? COLORS.brandPrimary : COLORS.red[500] },
                       ]}
                     >
-                      {t.direction === 'in' ? '+' : '-'}
-                      {fmtTZS(t.amount)}
+                      {txn.direction === 'in' ? '+' : '-'}
+                      {fmtTZS(txn.amount)}
                     </Text>
                   </View>
                 </Animated.View>
@@ -559,9 +529,7 @@ export default function MobileMoneyScreen() {
               style={[s.walletLink, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <Wallet size={18} color={colors.primary} />
-              <Text style={[s.walletLinkTxt, { color: colors.text }]}>
-                {language === 'sw' ? 'Fungua Pochi Kamili' : 'Open Full Wallet'}
-              </Text>
+              <Text style={[s.walletLinkTxt, { color: colors.text }]}>{t('openFullWallet')}</Text>
               <ChevronRight size={16} color={colors.textMute} />
             </TouchableOpacity>
           </Animated.View>

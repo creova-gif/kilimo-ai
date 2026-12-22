@@ -49,7 +49,7 @@ import * as Haptics from 'expo-haptics';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   StaffRole as _StaffRole,
@@ -71,9 +71,9 @@ import {
 } from '../../components/finance/ReconciliationReviewCard';
 
 export default function EnterpriseReconciliationScreen() {
+  const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
 
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const organizations = useEnterpriseStore((s) => s.organizations);
@@ -338,7 +338,9 @@ export default function EnterpriseReconciliationScreen() {
       void requestApproval({
         kind: 'payout_batch',
         title: `Payout batch ${batch.batchCode}`,
-        summary: `KES ${batch.totalKes.toLocaleString()} to ${batch.recipientCount} growers — pending treasurer approval and provider dispatch.`,
+        summary: `KES ${batch.totalKes.toLocaleString()} to ${
+          batch.recipientCount
+        } growers — pending treasurer approval and provider dispatch.`,
         subjectType: 'payout_batch',
         subjectId: batch.id,
         requiredRole: 'treasurer',
@@ -421,9 +423,7 @@ export default function EnterpriseReconciliationScreen() {
         >
           <AlertTriangle size={14} color={colors.warning ?? COLORS.warningText} />
           <Text style={[styles.demoBannerText, { color: colors.text }]}>
-            {language === 'sw'
-              ? 'MFANO — salio la M-Pesa na tofauti zilizo hapa ni data ya mfano. Taarifa halisi za malipo bado hazijaunganishwa.'
-              : 'SAMPLE — float balance and discrepancies shown are demo data. Real payout statements are not yet connected.'}
+            {t('sampleFloatBalanceAndDiscrepancies')}
           </Text>
         </View>
 
@@ -647,9 +647,7 @@ export default function EnterpriseReconciliationScreen() {
             <View style={styles.liabilityHeader}>
               <View>
                 <Text style={[styles.liabilityLabel, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Jumla ya Malipo ya Awali (Advance Liability)'
-                    : 'Total Advance Payout Batch'}
+                  {t('totalAdvancePayoutBatch')}
                 </Text>
                 <Text style={styles.liabilityAmount}>
                   KES {summary.totalAdvanceLiabilityKes.toLocaleString()}
@@ -661,9 +659,7 @@ export default function EnterpriseReconciliationScreen() {
               </View>
             </View>
             <Text style={[styles.liabilityNote, { color: colors.textMute }]}>
-              {language === 'sw'
-                ? 'Kiwango cha malipo ya awali kimeidhinishwa kwa mujibu wa taratibu za Ushirika (KES 110/kg Grade 1, KES 55/kg Buni).'
-                : 'Advance payout calculated per cooperative schedule (KES 110/kg Grade 1, KES 55/kg Buni).'}
+              {t('advancePayoutCalculatedPerCooperative')}
             </Text>
 
             {/* 1-Click M-Pesa Payout Action */}
@@ -676,19 +672,13 @@ export default function EnterpriseReconciliationScreen() {
                 <>
                   <CheckCircle2 size={18} color={COLORS.bgDark} />
                   <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw'
-                      ? 'Ombi la Malipo Limewekwa (Inasubiri Idhini)'
-                      : 'Payout Request Recorded (Pending Approval)'}
+                    {t('payoutRequestRecordedPendingApproval')}
                   </Text>
                 </>
               ) : (
                 <>
                   <Zap size={18} color={COLORS.bgDark} />
-                  <Text style={styles.payoutTriggerBtnText}>
-                    {language === 'sw'
-                      ? 'Omba Malipo ya Awali ya M-Pesa'
-                      : 'Request M-Pesa Advance Payout'}
-                  </Text>
+                  <Text style={styles.payoutTriggerBtnText}>{t('requestMPesaAdvancePayout')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -702,7 +692,7 @@ export default function EnterpriseReconciliationScreen() {
                 {/* Total Cherry Intake */}
                 <GlassCard style={styles.kpiCard}>
                   <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Jumla ya Cherry (kg)' : 'Total Cherry Intake'}
+                    {t('totalCherryIntake')}
                   </Text>
                   <Text style={[styles.kpiVal, { color: colors.text }]}>
                     {summary.totalCherryKg.toLocaleString()}{' '}
@@ -721,7 +711,7 @@ export default function EnterpriseReconciliationScreen() {
                 {/* Estimated Parchment Equivalent */}
                 <GlassCard style={styles.kpiCard}>
                   <Text style={[styles.kpiLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Kadirio la Parchment (kg)' : 'Parchment Yield (5.5:1)'}
+                    {t('parchmentYield551')}
                   </Text>
                   <Text style={[styles.kpiVal, { color: COLORS.brandPrimary }]}>
                     {summary.estimatedParchmentKg.toLocaleString()}{' '}
@@ -737,9 +727,7 @@ export default function EnterpriseReconciliationScreen() {
 
               <View style={styles.logHeaderRow}>
                 <Text style={[styles.logSectionTitle, { color: colors.text }]}>
-                  {language === 'sw'
-                    ? 'Kumbukumbu za Upimaji (Delivery Log)'
-                    : 'Intake Tickets Log'}
+                  {t('intakeTicketsLog')}
                 </Text>
 
                 {/* Filter Pills */}

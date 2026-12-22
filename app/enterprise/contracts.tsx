@@ -51,7 +51,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useEnterpriseStore,
   EscrowContract,
@@ -126,11 +126,11 @@ const STATE_CONFIG: Record<
 };
 
 export default function EnterpriseContractsScreen() {
+  const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 860;
-  const language = useKilimoStore((s) => s.language);
 
   // Store state & actions
   const escrowContracts = useEnterpriseStore((s) => s.escrowContracts || []);
@@ -817,9 +817,7 @@ export default function EnterpriseContractsScreen() {
                                 { color: COLORS.bgDark, fontWeight: '800' },
                               ]}
                             >
-                              {language === 'sw'
-                                ? 'Tengeneza Maagizo ya Malipo'
-                                : 'Generate Payment Instruction'}
+                              {t('generatePaymentInstruction')}
                             </Text>
                           </TouchableOpacity>
 

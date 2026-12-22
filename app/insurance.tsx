@@ -42,6 +42,7 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../component
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, InsurancePolicy } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { Gate } from '../lib/access';
 import {
   ParametricInsuranceGateway,
@@ -105,6 +106,7 @@ const INSURER_POLICIES = [
 ];
 
 export default function InsuranceScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
 
   // Stores
@@ -193,12 +195,7 @@ export default function InsuranceScreen() {
   function openEnrollment(p: InsurancePolicy) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (!INSURANCE_INTEGRATION_LIVE) {
-      Alert.alert(
-        language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        language === 'sw'
-          ? 'Usajili wa bima haujaunganishwa na mtoa bima. Hakuna sera au malipo yatakayoundwa.'
-          : 'Insurance enrollment is not connected to a provider yet. No policy or payment will be created.'
-      );
+      Alert.alert(t('comingSoon'), t('insuranceEnrollmentIsNotConnected'));
       return;
     }
     setSelectedEnrollPolicy(p);
@@ -266,10 +263,12 @@ export default function InsuranceScreen() {
       setEnrollModalVisible(false);
 
       Alert.alert(
-        language === 'sw' ? 'Sera Imewashwa Kikamilifu' : 'Policy Officially Active',
-        language === 'sw'
-          ? `Nambari ya Sera: ${activePolicy.policyNumber}\nMalipo ya premium bado hayajathibitishwa — malipo ya M-Pesa yatatumwa kukamilisha uhamisho.\nKizingiti cha mvua: <${activePolicy.triggerThreshold}mm (CHIRPS).\nUko chini ya bima ya ${selectedEnrollPolicy.provider}.`
-          : `Policy Number: ${activePolicy.policyNumber}\nPremium payment is not yet confirmed — an M-Pesa payment request will be sent to complete activation.\nRainfall Trigger: <${activePolicy.triggerThreshold}mm (CHIRPS Satellite).\nCovered by ${selectedEnrollPolicy.provider}.`
+        t('policyOfficiallyActive'),
+        t('policyNumberNpremiumPaymentIs', {
+          policyNumber: activePolicy.policyNumber,
+          triggerThreshold: activePolicy.triggerThreshold,
+          provider: selectedEnrollPolicy.provider,
+        })
       );
     } catch (err: any) {
       setLoadingEnroll(false);
@@ -332,17 +331,20 @@ export default function InsuranceScreen() {
         );
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         Alert.alert(
-          language === 'sw' ? 'Kagua Satelaiti: ONYESHO LA MFANO' : 'Satellite Check: DEMO',
-          language === 'sw'
-            ? `Hii ni onyesho la mfano — hakuna data halisi ya CHIRPS bado. Kipimo cha mfano (${simulatedRainfallMm}mm) kipo chini ya kizingiti (${evalResult.policy.triggerThreshold}mm).\n\nDai limewekwa kwa ukaguzi wa fidia ya TZS ${fmt(p.payoutMaxTZS)}. Malipo BADO hayajatumwa — yatathibitishwa na mshikaji wa bima.`
-            : `This is a demonstration — no live CHIRPS feed is connected yet. The sample reading (${simulatedRainfallMm}mm) is below the trigger (${evalResult.policy.triggerThreshold}mm).\n\nA claim for TZS ${fmt(p.payoutMaxTZS)} has been filed for review. NO payout has been dispatched — it requires insurer confirmation.`
+          t('satelliteCheckDemo'),
+          t('satelliteDemoBody', {
+            rain: simulatedRainfallMm,
+            trigger: evalResult.policy.triggerThreshold,
+            payout: fmt(p.payoutMaxTZS),
+          })
         );
       } else {
         Alert.alert(
-          language === 'sw' ? 'Hali ya Hewa ya Satelaiti: ONYESHO' : 'Satellite Weather: DEMO',
-          language === 'sw'
-            ? `Onyesho la mfano: kipimo (${simulatedRainfallMm}mm) kipo juu ya kizingiti (${evalResult.policy.triggerThreshold}mm). Bima inaendelea. Hakuna data halisi ya satelaiti.`
-            : `Demo reading: ${simulatedRainfallMm}mm is above the trigger threshold (${evalResult.policy.triggerThreshold}mm). Cover continues. No live satellite data is connected.`
+          t('satelliteWeatherDemo'),
+          t('demoReadingMmIsAbove', {
+            simulatedRainfallMm,
+            triggerThreshold: evalResult.policy.triggerThreshold,
+          })
         );
       }
     } catch (err: any) {
@@ -354,12 +356,7 @@ export default function InsuranceScreen() {
   function openClaimModal(p: InsurancePolicy) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (!INSURANCE_INTEGRATION_LIVE) {
-      Alert.alert(
-        language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        language === 'sw'
-          ? 'Uwasilishaji wa madai haujaunganishwa na mtoa bima. Usipakie ushahidi kwenye onyesho hili.'
-          : 'Claims submission is not connected to a provider yet. Do not upload evidence through this preview.'
-      );
+      Alert.alert(t('comingSoon'), t('claimsSubmissionIsNotConnected'));
       return;
     }
     setSelectedClaimPolicy(p);
@@ -403,10 +400,8 @@ export default function InsuranceScreen() {
       setLoadingClaim(false);
       setClaimModalVisible(false);
       Alert.alert(
-        language === 'sw' ? 'Dai Limewasilishwa' : 'Claim Submitted',
-        language === 'sw'
-          ? `Dai lako la TZS ${fmt(estPayout)} limepokewa na linafanyiwa kazi na ${selectedClaimPolicy.provider}.`
-          : `Your claim of TZS ${fmt(estPayout)} was received and is under review by ${selectedClaimPolicy.provider}.`
+        t('claimSubmitted'),
+        t('claimSubmittedBody', { amount: fmt(estPayout), provider: selectedClaimPolicy.provider })
       );
     }, 1500);
   }
@@ -443,7 +438,7 @@ export default function InsuranceScreen() {
                 <Text
                   style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
                 >
-                  {language === 'sw' ? 'RillBadge haijathibitishwa' : 'RillBadge unverified'}
+                  {t('rillbadgeUnverified')}
                 </Text>
                 <Text
                   style={{
@@ -453,9 +448,7 @@ export default function InsuranceScreen() {
                     marginTop: 1,
                   }}
                 >
-                  {language === 'sw'
-                    ? 'Thibitisha wasifu wako ili upate punguzo la ruzuku ya bima kupitia ushirika wako.'
-                    : 'Verify your profile to unlock cooperative insurance subsidies.'}
+                  {t('verifyYourProfileToUnlock')}
                 </Text>
               </View>
             </GlassCard>
@@ -483,9 +476,7 @@ export default function InsuranceScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Satellite size={18} color={COLORS.brandPrimary} />
                 <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
-                  {language === 'sw'
-                    ? 'Uchambuzi wa Hatari ya Satelaiti'
-                    : 'Satellite Risk Intelligence'}
+                  {t('satelliteRiskIntelligence')}
                 </Text>
               </View>
               <View
@@ -517,9 +508,14 @@ export default function InsuranceScreen() {
                 lineHeight: 17,
               }}
             >
-              {language === 'sw'
-                ? `Eneo: ${hectares} ha · Kiwango cha Ukame: ${DROUGHT_VULN_SW[riskAssessment.droughtVulnerability]} · Kizingiti cha Fidia Kiotomatiki: <${riskAssessment.triggerRainfallThresholdMm}mm (CHIRPS & Sentinel-2).`
-                : `Plot: ${hectares} ha · Drought Vulnerability: ${riskAssessment.droughtVulnerability} · Automated Trigger: <${riskAssessment.triggerRainfallThresholdMm}mm (CHIRPS & Sentinel-2).`}
+              {t('droughtVulnSummary', {
+                ha: hectares,
+                vuln:
+                  language === 'sw'
+                    ? DROUGHT_VULN_SW[riskAssessment.droughtVulnerability]
+                    : riskAssessment.droughtVulnerability,
+                trigger: riskAssessment.triggerRainfallThresholdMm,
+              })}
             </Text>
 
             <View
@@ -566,16 +562,12 @@ export default function InsuranceScreen() {
           </GlassCard>
         </View>
 
-        <SectionHeader title={language === 'sw' ? 'Sera Zangu · My Policies' : 'My Policies'} />
+        <SectionHeader title={t('myPolicies')} />
         {myPolicies.length === 0 ? (
           <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
             <GlassCard style={{ padding: 20, alignItems: 'center' }}>
               <Shield size={24} color={colors.textMute} style={{ opacity: 0.7 }} />
-              <Text style={[s.empty, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Hakuna sera bado · No active policies'
-                  : 'No active policies yet'}
-              </Text>
+              <Text style={[s.empty, { color: colors.textMute }]}>{t('noActivePoliciesYet')}</Text>
               <Text
                 style={{
                   fontSize: 12,
@@ -585,9 +577,7 @@ export default function InsuranceScreen() {
                   marginTop: 4,
                 }}
               >
-                {language === 'sw'
-                  ? 'Sajili mazao au mifugo yako ili ujilinde na majanga ya tabianchi.'
-                  : 'Enroll in a coverage below to protect your farming investments.'}
+                {t('enrollInACoverageBelow')}
               </Text>
             </GlassCard>
           </View>
@@ -605,9 +595,7 @@ export default function InsuranceScreen() {
           </View>
         )}
 
-        <SectionHeader
-          title={language === 'sw' ? 'Chagua Sera · Available Coverage' : 'Available Coverage'}
-        />
+        <SectionHeader title={t('availableCoverage')} />
         <View style={{ paddingHorizontal: 24, gap: 12, paddingBottom: 80 }}>
           {available.map((p) => (
             <GlassCard key={p.id} style={{ padding: 18 }}>
@@ -632,10 +620,7 @@ export default function InsuranceScreen() {
                   lineHeight: 17,
                 }}
               >
-                {(p as any).desc ||
-                  (language === 'sw'
-                    ? 'Kinga dhidi ya mabadiliko ya hali ya hewa.'
-                    : 'Coverage against climatic anomalies.')}
+                {(p as any).desc || t('coverageAgainstClimaticAnomalies')}
               </Text>
 
               <View style={[s.specs, { borderTopColor: colors.border }]}>
@@ -649,15 +634,9 @@ export default function InsuranceScreen() {
                 style={[s.enrollBtn, { backgroundColor: colors.primary }]}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw'
-                    ? `Omba bima ya ${p.product} kutoka ${p.provider}`
-                    : `Apply for ${p.product} from ${p.provider}`
-                }
+                accessibilityLabel={t('applyForFrom', { product: p.product, provider: p.provider })}
               >
-                <Text style={s.enrollText}>
-                  {language === 'sw' ? 'Omba Bima · Apply Now' : 'Apply Now'}
-                </Text>
+                <Text style={s.enrollText}>{t('applyNow')}</Text>
               </TouchableOpacity>
             </GlassCard>
           ))}
@@ -674,7 +653,7 @@ export default function InsuranceScreen() {
             <View style={[s.modalHeader, { borderBottomColor: colors.border }]}>
               <View>
                 <Text style={[s.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Ombi la Bima' : 'Insurance Application'}
+                  {t('insuranceApplication')}
                 </Text>
                 <Text
                   style={{ fontSize: 12, fontFamily: 'Inter_600SemiBold', color: colors.primary }}
@@ -686,9 +665,7 @@ export default function InsuranceScreen() {
                 onPress={() => setEnrollModalVisible(false)}
                 style={s.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Funga dirisha la maombi' : 'Close application modal'
-                }
+                accessibilityLabel={t('closeApplicationModal')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -739,9 +716,7 @@ export default function InsuranceScreen() {
                   <View style={s.prefillBanner}>
                     <Sparkles size={14} color={colors.primary} />
                     <Text style={s.prefillBannerText}>
-                      {language === 'sw'
-                        ? 'Habari zimejazwa moja kwa moja kutoka kwenye RillBadge yako.'
-                        : 'Details prefilled using your verified RillBadge profile.'}
+                      {t('detailsPrefilledUsingYourVerified')}
                     </Text>
                   </View>
 
@@ -757,10 +732,8 @@ export default function InsuranceScreen() {
                         onChangeText={setFarmerName}
                         placeholder="Enter full name"
                         placeholderTextColor={colors.textMute}
-                        accessibilityLabel={language === 'sw' ? 'Jina la Mkulima' : 'Farmer Name'}
-                        accessibilityHint={
-                          language === 'sw' ? 'Weka jina lako kamili' : 'Enter your full name'
-                        }
+                        accessibilityLabel={t('farmerName')}
+                        accessibilityHint={t('enterYourFullName')}
                       />
                     </View>
                   </View>
@@ -778,12 +751,8 @@ export default function InsuranceScreen() {
                         keyboardType="phone-pad"
                         placeholder="e.g. +255 765 123 456"
                         placeholderTextColor={colors.textMute}
-                        accessibilityLabel={language === 'sw' ? 'Nambari ya Simu' : 'Phone Number'}
-                        accessibilityHint={
-                          language === 'sw'
-                            ? 'Weka nambari yako ya simu ya mkononi'
-                            : 'Enter your mobile phone number'
-                        }
+                        accessibilityLabel={t('phoneNumber')}
+                        accessibilityHint={t('enterYourMobilePhoneNumber')}
                       />
                     </View>
                   </View>
@@ -800,14 +769,8 @@ export default function InsuranceScreen() {
                         onChangeText={setNationalId}
                         placeholder="NIDA Number (digits)"
                         placeholderTextColor={colors.textMute}
-                        accessibilityLabel={
-                          language === 'sw' ? 'Nambari ya NIDA' : 'National ID Number'
-                        }
-                        accessibilityHint={
-                          language === 'sw'
-                            ? 'Weka nambari yako ya NIDA ya Kitanzania'
-                            : 'Enter your Tanzanian NIDA number'
-                        }
+                        accessibilityLabel={t('nationalIdNumber')}
+                        accessibilityHint={t('enterYourTanzanianNidaNumber')}
                       />
                     </View>
                   </View>
@@ -824,14 +787,8 @@ export default function InsuranceScreen() {
                         onChangeText={setFarmerRegion}
                         placeholder="e.g. Mbeya, Rungwe"
                         placeholderTextColor={colors.textMute}
-                        accessibilityLabel={
-                          language === 'sw' ? 'Mkoa na Wilaya' : 'Region and District'
-                        }
-                        accessibilityHint={
-                          language === 'sw'
-                            ? 'Weka eneo lilipo shamba lako'
-                            : 'Enter where your farm is located'
-                        }
+                        accessibilityLabel={t('regionAndDistrict')}
+                        accessibilityHint={t('enterWhereYourFarmIs')}
                       />
                     </View>
                   </View>
@@ -849,7 +806,7 @@ export default function InsuranceScreen() {
                       marginBottom: 4,
                     }}
                   >
-                    {language === 'sw' ? 'Maelezo ya Shamba' : 'Farm Details'}
+                    {t('farmDetails')}
                   </Text>
 
                   <View style={s.inputGroup}>
@@ -865,12 +822,8 @@ export default function InsuranceScreen() {
                       onChangeText={setCropCovered}
                       placeholder="e.g. Maize / Nyanya"
                       placeholderTextColor={colors.textMute}
-                      accessibilityLabel={
-                        language === 'sw' ? 'Zao Linalokatiwa Bima' : 'Crop to Cover'
-                      }
-                      accessibilityHint={
-                        language === 'sw' ? 'Weka jina la zao' : 'Enter the crop type'
-                      }
+                      accessibilityLabel={t('cropToCover')}
+                      accessibilityHint={t('enterTheCropType')}
                     />
                   </View>
 
@@ -888,14 +841,8 @@ export default function InsuranceScreen() {
                       keyboardType="numeric"
                       placeholder="e.g. 5"
                       placeholderTextColor={colors.textMute}
-                      accessibilityLabel={
-                        language === 'sw' ? 'Ukubwa wa Shamba kwa Ekari' : 'Farm Size in Acres'
-                      }
-                      accessibilityHint={
-                        language === 'sw'
-                          ? 'Weka idadi ya ekari za shamba'
-                          : 'Enter the size of the farm in acres'
-                      }
+                      accessibilityLabel={t('farmSizeInAcres')}
+                      accessibilityHint={t('enterTheSizeOfThe')}
                     />
                   </View>
 
@@ -959,7 +906,7 @@ export default function InsuranceScreen() {
               {enrollStep === 3 && (
                 <View style={{ gap: 16 }}>
                   <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
-                    {language === 'sw' ? 'Malipo ya Bima' : 'Premium Payment'}
+                    {t('premiumPayment')}
                   </Text>
 
                   <View style={[s.pnlBox, { borderColor: colors.border }]}>
@@ -1116,9 +1063,7 @@ export default function InsuranceScreen() {
                         flex: 1,
                       }}
                     >
-                      {language === 'sw'
-                        ? 'Mkataba wako wa bima utaanza mara moja baada ya malipo kuthibitishwa.'
-                        : 'Your cover goes active immediately upon automated mobile money confirmation.'}
+                      {t('yourCoverGoesActiveImmediately')}
                     </Text>
                   </View>
                 </View>
@@ -1131,7 +1076,7 @@ export default function InsuranceScreen() {
                     onPress={() => setEnrollStep(enrollStep - 1)}
                     style={[s.modalSecBtn, { borderColor: colors.border }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+                    accessibilityLabel={t('goBack')}
                   >
                     <Text style={[s.modalSecBtnText, { color: colors.text }]}>Back</Text>
                   </TouchableOpacity>
@@ -1142,7 +1087,7 @@ export default function InsuranceScreen() {
                     onPress={() => setEnrollStep(enrollStep + 1)}
                     style={[s.modalPriBtn, { backgroundColor: colors.primary, flex: 1 }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Endelea' : 'Continue'}
+                    accessibilityLabel={t('continue')}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
                     <ChevronRight size={16} color={COLORS.black} />
@@ -1153,19 +1098,13 @@ export default function InsuranceScreen() {
                     disabled={loadingEnroll}
                     style={[s.modalPriBtn, { backgroundColor: colors.primary, flex: 1 }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw'
-                        ? 'Thibitisha na wasilisha ombi'
-                        : 'Confirm and submit application'
-                    }
+                    accessibilityLabel={t('confirmAndSubmitApplication')}
                   >
                     {loadingEnroll ? (
                       <ActivityIndicator size="small" color={COLORS.black} />
                     ) : (
                       <>
-                        <Text style={s.modalPriBtnText}>
-                          {language === 'sw' ? 'Wasilisha Ombi' : 'Submit Application'}
-                        </Text>
+                        <Text style={s.modalPriBtnText}>{t('submitApplication')}</Text>
                         <Check size={16} color={COLORS.black} />
                       </>
                     )}
@@ -1187,7 +1126,7 @@ export default function InsuranceScreen() {
             <View style={[s.modalHeader, { borderBottomColor: colors.border }]}>
               <View>
                 <Text style={[s.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Wasilisha Dai la Fidia' : 'Submit Insurance Claim'}
+                  {t('submitInsuranceClaim')}
                 </Text>
                 <Text
                   style={{ fontSize: 12, fontFamily: 'Inter_600SemiBold', color: colors.primary }}
@@ -1199,9 +1138,7 @@ export default function InsuranceScreen() {
                 onPress={() => setClaimModalVisible(false)}
                 style={s.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Funga dirisha la madai' : 'Close claims modal'
-                }
+                accessibilityLabel={t('closeClaimsModal')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -1250,7 +1187,7 @@ export default function InsuranceScreen() {
               {claimStep === 1 && (
                 <View style={{ gap: 14 }}>
                   <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
-                    {language === 'sw' ? 'Hatua ya 1: Chanzo cha hasara' : 'Step 1: Cause of Loss'}
+                    {t('step1CauseOfLoss')}
                   </Text>
 
                   <View style={s.inputGroup}>
@@ -1263,20 +1200,10 @@ export default function InsuranceScreen() {
                       numberOfLines={4}
                       value={claimReason}
                       onChangeText={setClaimReason}
-                      placeholder={
-                        language === 'sw'
-                          ? 'Eleza kwa kifupi uharibifu uliotokea na tarehe yake...'
-                          : 'Describe what happened (e.g. drought impact, armyworms, flooding)...'
-                      }
+                      placeholder={t('describeWhatHappenedEG')}
                       placeholderTextColor={colors.textMute}
-                      accessibilityLabel={
-                        language === 'sw' ? 'Sababu ya Hasara' : 'Reason for Loss'
-                      }
-                      accessibilityHint={
-                        language === 'sw'
-                          ? 'Eleza kwa nini unadai fidia na nini kilitokea shambani'
-                          : 'Explain why you are filing a claim and what happened'
-                      }
+                      accessibilityLabel={t('reasonForLoss')}
+                      accessibilityHint={t('explainWhyYouAreFiling')}
                     />
                   </View>
 
@@ -1300,11 +1227,7 @@ export default function InsuranceScreen() {
                           },
                         ]}
                         accessibilityRole="button"
-                        accessibilityLabel={
-                          language === 'sw'
-                            ? `Kiwango cha uharibifu: ${sev}`
-                            : `Damage level: ${sev}`
-                        }
+                        accessibilityLabel={t('damageLevel', { sev })}
                         accessibilityState={{ selected: damageLevel === sev }}
                       >
                         <Text
@@ -1380,9 +1303,7 @@ export default function InsuranceScreen() {
               {claimStep === 2 && (
                 <View style={{ gap: 14 }}>
                   <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
-                    {language === 'sw'
-                      ? 'Hatua ya 2: Ushahidi wa Picha'
-                      : 'Step 2: Upload Photo Evidence'}
+                    {t('step2UploadPhotoEvidence')}
                   </Text>
 
                   {/* Viewfinder simulator */}
@@ -1406,9 +1327,7 @@ export default function InsuranceScreen() {
                               color: colors.textMute,
                             }}
                           >
-                            {language === 'sw'
-                              ? 'Inapakua picha ya ushahidi...'
-                              : 'Analyzing crop damage image...'}
+                            {t('analyzingCropDamageImage')}
                           </Text>
                         </View>
                       ) : (
@@ -1422,24 +1341,16 @@ export default function InsuranceScreen() {
                               textAlign: 'center',
                             }}
                           >
-                            {language === 'sw'
-                              ? 'Piga picha ya shamba lako au mifugo ili kuthibitisha hasara.'
-                              : 'Take a clear photo of the damaged area to prove the claim.'}
+                            {t('takeAClearPhotoOf')}
                           </Text>
                           <TouchableOpacity
                             onPress={simulateCameraCapture}
                             style={[s.cameraBtn, { backgroundColor: colors.primary }]}
                             accessibilityRole="button"
-                            accessibilityLabel={
-                              language === 'sw'
-                                ? 'Piga picha ya ushahidi wa hasara'
-                                : 'Capture photo evidence of damage'
-                            }
+                            accessibilityLabel={t('capturePhotoEvidenceOfDamage')}
                           >
                             <Camera size={16} color={COLORS.black} />
-                            <Text style={s.cameraBtnText}>
-                              {language === 'sw' ? 'Piga Picha · Capture' : 'Capture Evidence'}
-                            </Text>
+                            <Text style={s.cameraBtnText}>{t('captureEvidence')}</Text>
                           </TouchableOpacity>
                         </View>
                       )}
@@ -1458,12 +1369,10 @@ export default function InsuranceScreen() {
                           onPress={() => setClaimPhoto(null)}
                           style={[s.modalSecBtn, { borderColor: colors.border, flex: 1 }]}
                           accessibilityRole="button"
-                          accessibilityLabel={
-                            language === 'sw' ? 'Piga picha tena' : 'Retake photo'
-                          }
+                          accessibilityLabel={t('retakePhoto')}
                         >
                           <Text style={[s.modalSecBtnText, { color: colors.text }]}>
-                            {language === 'sw' ? 'Piga Tena' : 'Retake'}
+                            {t('retake')}
                           </Text>
                         </TouchableOpacity>
                         <View
@@ -1497,9 +1406,7 @@ export default function InsuranceScreen() {
               {claimStep === 3 && (
                 <View style={{ gap: 16 }}>
                   <Text style={{ fontSize: 13, fontFamily: 'Inter_700Bold', color: colors.text }}>
-                    {language === 'sw'
-                      ? 'Hatua ya 3: Uhakiki na Kutuma'
-                      : 'Step 3: Review & Submit'}
+                    {t('step3ReviewSubmit')}
                   </Text>
 
                   <View style={[s.pnlBox, { borderColor: colors.border }]}>
@@ -1595,9 +1502,7 @@ export default function InsuranceScreen() {
                       <Text
                         style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: colors.text }}
                       >
-                        {language === 'sw'
-                          ? 'Ushahidi wa picha umepakiwa'
-                          : 'Photo evidence attached'}
+                        {t('photoEvidenceAttached')}
                       </Text>
                       <Text
                         style={{
@@ -1636,7 +1541,7 @@ export default function InsuranceScreen() {
                     onPress={() => setClaimStep(claimStep - 1)}
                     style={[s.modalSecBtn, { borderColor: colors.border }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+                    accessibilityLabel={t('goBack')}
                   >
                     <Text style={[s.modalSecBtnText, { color: colors.text }]}>Back</Text>
                   </TouchableOpacity>
@@ -1646,19 +1551,14 @@ export default function InsuranceScreen() {
                   <TouchableOpacity
                     onPress={() => {
                       if (claimStep === 2 && !claimPhoto) {
-                        Alert.alert(
-                          language === 'sw' ? 'Ushahidi unahitajika' : 'Evidence required',
-                          language === 'sw'
-                            ? 'Tafadhali piga picha kwanza.'
-                            : 'Please capture photo evidence before continuing.'
-                        );
+                        Alert.alert(t('evidenceRequired'), t('pleaseCapturePhotoEvidenceBefore'));
                         return;
                       }
                       setClaimStep(claimStep + 1);
                     }}
                     style={[s.modalPriBtn, { backgroundColor: colors.primary, flex: 1 }]}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Endelea' : 'Continue'}
+                    accessibilityLabel={t('continue')}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
                     <ChevronRight size={16} color={COLORS.black} />
@@ -1669,17 +1569,13 @@ export default function InsuranceScreen() {
                     disabled={loadingClaim}
                     style={[s.modalPriBtn, { backgroundColor: colors.primary, flex: 1 }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Tuma dai la fidia' : 'Submit crop claim'
-                    }
+                    accessibilityLabel={t('submitCropClaim')}
                   >
                     {loadingClaim ? (
                       <ActivityIndicator size="small" color={COLORS.black} />
                     ) : (
                       <>
-                        <Text style={s.modalPriBtnText}>
-                          {language === 'sw' ? 'Tuma Dai Sasa' : 'Submit Claim'}
-                        </Text>
+                        <Text style={s.modalPriBtnText}>{t('submitClaim')}</Text>
                         <Check size={16} color={COLORS.black} />
                       </>
                     )}
@@ -1830,16 +1726,12 @@ function Spec({ label, value, highlight }: any) {
 }
 
 function AccessDenied() {
-  const language = useKilimoStore((s) => s.language);
+  const { t } = useT('screens');
   return (
     <EmptyState
       icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
-      body={
-        language === 'sw'
-          ? 'Bima haipatikani kwa jukumu lako.'
-          : 'Insurance features are not accessible for your role.'
-      }
+      body={t('insuranceFeaturesAreNotAccessible')}
     />
   );
 }

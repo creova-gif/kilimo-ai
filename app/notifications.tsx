@@ -29,7 +29,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { getSupabase } from '../lib/supabase';
-import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 
 // Keyed on user_notifications.type exactly as written by process-notifications
 // (supabase/migrations/20260527000000_ai_rag_notifications.sql's check
@@ -75,7 +75,7 @@ function NotificationItem({
   onDelete: (id: string) => void;
   colors: any;
 }) {
-  const language = useKilimoStore((s) => s.language);
+  const { t } = useT('screens');
   const cfg = TYPE_CONFIG[item.type] ?? DEFAULT_TYPE_CONFIG;
   const Icon = cfg.icon;
   const isRead = item.status === 'read';
@@ -89,13 +89,7 @@ function NotificationItem({
           onRead(item.id);
         }}
         accessibilityRole="button"
-        accessibilityLabel={
-          isRead
-            ? item.title
-            : language === 'sw'
-              ? `Soma bado haijasomwa: ${item.title}`
-              : `Unread: ${item.title}`
-        }
+        accessibilityLabel={isRead ? item.title : t('unread', { title: item.title })}
       >
         <View
           style={[
@@ -140,7 +134,7 @@ function NotificationItem({
                 onDelete(item.id);
               }}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Futa arifa' : 'Delete notification'}
+              accessibilityLabel={t('deleteNotification')}
             >
               <Trash2 size={16} color={colors.textMute} />
             </TouchableOpacity>
@@ -152,9 +146,9 @@ function NotificationItem({
 }
 
 export default function NotificationsScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
 
   const [dbNotifications, setDbNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -275,23 +269,13 @@ export default function NotificationsScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={styles.backBtn}
             accessibilityRole="button"
-            accessibilityLabel={
-              unreadCount > 0
-                ? language === 'sw'
-                  ? 'Rudi nyuma, arifa'
-                  : 'Go back, notifications'
-                : language === 'sw'
-                  ? 'Rudi nyuma'
-                  : 'Go back'
-            }
+            accessibilityLabel={unreadCount > 0 ? t('goBackNotifications') : t('goBack')}
           >
             <ChevronLeft size={28} color={colors.text} />
           </TouchableOpacity>
 
           <View style={styles.headerCenter}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Arifa' : 'Notifications'}
-            </Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('notifications')}</Text>
             {unreadCount > 0 && (
               <View style={styles.countBadge}>
                 <Text style={styles.countText}>{unreadCount}</Text>
@@ -305,7 +289,7 @@ export default function NotificationsScreen() {
             style={styles.actionBtn}
             accessibilityRole="button"
             accessibilityState={{ disabled: unreadCount === 0 }}
-            accessibilityLabel={language === 'sw' ? 'Soma zote' : 'Mark all as read'}
+            accessibilityLabel={t('markAllAsRead')}
           >
             <CheckCheck size={20} color={unreadCount === 0 ? colors.textMute : colors.primary} />
           </TouchableOpacity>
@@ -331,13 +315,9 @@ export default function NotificationsScreen() {
               >
                 <AlertTriangle size={36} color={COLORS.red[500]} />
               </View>
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Imeshindwa Kupakia' : 'Failed to Load'}
-              </Text>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('failedToLoad')}</Text>
               <Text style={[styles.emptySubtitle, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Hakikisha una mtandao kisha jaribu tena.'
-                  : 'Check your connection and try again.'}
+                {t('checkYourConnectionAndTry')}
               </Text>
               <TouchableOpacity
                 onPress={() => {
@@ -347,13 +327,13 @@ export default function NotificationsScreen() {
                 }}
                 style={[styles.retryBtn, { backgroundColor: colors.primary }]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Jaribu tena' : 'Retry'}
+                accessibilityLabel={t('retry')}
               >
                 <RefreshCw size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
                 <Text
                   style={[styles.retryBtnText, { color: isDark ? COLORS.black : COLORS.cardLight }]}
                 >
-                  {language === 'sw' ? 'Jaribu Tena' : 'Retry'}
+                  {t('retry')}
                 </Text>
               </TouchableOpacity>
             </Animated.View>
