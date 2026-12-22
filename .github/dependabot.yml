@@ -26,6 +26,60 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-web"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-asset"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-audio"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-blur"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-constants"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-crypto"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-document-picker"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-font"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-image"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-image-picker"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-linear-gradient"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-linking"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-local-authentication"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-localization"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-module-scripts"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-print"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-router"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-secure-store"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-sharing"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-splash-screen"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-sqlite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-status-bar"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-system-ui"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-safe-area-context"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-screens"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-svg"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-worklets"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-webview"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
