@@ -57,38 +57,45 @@ list has been executed.
   External systems referencing the old name (self-hosted runner config,
   EAS, docs) still point at `kilimo-ai` — redirects cover git operations
   but hardcoded links should be updated as surfaces are touched.
-- [x] **Product branches created** off `dev` tip (`aca25289`) matching the
-  registry's canonical product IDs: `product/rillfield`, `product/farmmantle`,
+- [x] **Product branches created** matching the registry's canonical
+  product IDs: `product/rillfield`, `product/farmmantle`,
   `product/cropstation`, `product/agronudge`, `product/rillsignal`,
   `product/lotspoke`, `product/rillbadge`, `product/cropstall`,
-  `product/rillmap`, `product/rillstone-labs`. Pre-existing stale pointers
-  `product/farmer-mobile` (local-only) and `product/enterprise-erp`
-  (ancestors of `dev`) remain — safe to delete if unused.
+  `product/rillmap`, `product/rillstone-labs`. Stale pointers
+  `product/farmer-mobile` and `product/enterprise-erp` deleted 2026-12-21.
 - [ ] Whether/when to change `com.jaymafie.kilimoai`, `kilimoai` scheme,
   `kilimo-ai` slug, `SITE_BASE_PATH`.
   Each is a separate approved change with store-listing/account impact.
 - [ ] Domains: `rillstonelabs.example.com` and all `support@`/`https://` URLs in the
-  registry are **placeholders** — real domain registration TBD.
+  registry are **placeholders** — real domain registration TBD. **RDAP check
+  2026-12-21: `rillstonelabs.com`, `rillstone.dev`, `rillstone.africa`,
+  `rillstonelabs.africa` and `rillstone.farm` are all UNREGISTERED** —
+  register `rillstonelabs.com` promptly (no premium purchase needed).
+  `rillstone.com` itself is taken (active through Oct 2027, Dreamscape
+  registrar) — acquisition optional, not required.
 - [ ] EAS owner `jaymafie` — move to an org account? (separate decision)
 
 ## 4. CI / verification
 
-- [ ] **Self-hosted runner `kilimo-docker-runner` is OFFLINE.** Recent Validate
-  jobs failed in ~8–10s (queue/checkout failure). Either restore the runner or
-  approve local-only verification for this effort; green CI is not currently
-  achievable. Prior `main` CI failure appears runner-related too.
+- [x] **Self-hosted runner `kilimo-docker-runner` is back ONLINE**
+  (2026-12-21). Full pipelines green on PRs #166–#169 (lint, typecheck,
+  tests, Expo web export). Single-runner serialization means queued jobs
+  can wait several minutes — expected, not a failure.
 
 ## 5. Product architecture decisions deferred
 
-- [ ] **CropStation** — no desktop app exists. Approve a separate
-  implementation epic (architecture, offline model, equipment integration,
-  framework choice) before any desktop branding is claimed.
-- [ ] Localization architecture — no i18n framework today; approve introducing
-  a dictionary (registry `localizationKeys` namespace is the target shape).
-  **Proposal ready: `docs/rebrand/14_I18N_RECOMMENDATION.md`** (i18next +
-  react-i18next, Swahili as source language).
-- [ ] Market/country scope — global config (currencies, time zones, mobile
-  money, regulations) needs a design pass; nothing fabricated in this phase.
+- [~] **CropStation** — implementation epic drafted for approval:
+  `docs/rebrand/16_CROPSTATION_IMPLEMENTATION_EPIC.md` (Tauri 2 + React
+  proposal, SQLite outbox, serial-scale sidecar). Open questions listed
+  in doc 16 §7. No desktop codebase exists yet.
+- [~] Localization architecture — **scaffold landed** (PR #167): i18next +
+  react-i18next installed, `lib/i18n.ts`, `config/i18n/{en,sw}/` dictionaries,
+  provider wired in `app/_layout.tsx`, `__tests__/i18n.test.ts`. Remaining:
+  screen-by-screen string migration onto `t()`/`localizationKeys`. Proposal:
+  `docs/rebrand/14_I18N_RECOMMENDATION.md`.
+- [~] Market/country scope — design pass drafted for approval:
+  `docs/rebrand/17_MARKET_COUNTRY_CONFIG.md` (`config/markets/<ISO>.json`
+  + `lib/markets.ts` resolver; TZ/KE seeds with `verify` sentinels).
 
 ## 6. Data & legal
 
