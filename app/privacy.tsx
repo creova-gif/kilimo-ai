@@ -32,7 +32,7 @@ export default function PrivacyScreen() {
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
         Rillstone Labs Ltd. is the data controller responsible for your personal information.
         Contact us at:{'\n\n'}
-        Email: privacy@rillstonelabs.example.com{'\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
         Phone: +255 22 000 0000
       </Section>
@@ -185,7 +185,7 @@ export default function PrivacyScreen() {
 
       <Section title="16. Contact & Complaints" color={textColor} sub={subTextColor}>
         For privacy questions or to exercise your rights:{'\n\n'}
-        Email: privacy@rillstonelabs.example.com{'\n'}
+        Email: privacy@teravylabs.example.com{'\n'}
         Rillstone Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
         If you are unsatisfied with our response, you may lodge a complaint with the Tanzania
         Communications Regulatory Authority (TCRA) or relevant data protection authority in your

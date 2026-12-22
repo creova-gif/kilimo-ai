@@ -42,6 +42,7 @@ import Animated, {
   FadeInUp,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import MapView from '../components/MapViewWrapper';
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get('window');
@@ -59,6 +60,7 @@ const FIELDS_LIST = [
 ];
 
 export default function MapScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -80,9 +82,9 @@ export default function MapScreen() {
   };
 
   const LAYER_LABELS = {
-    ndvi: language === 'sw' ? 'NDVI (Afya ya Mimea)' : 'NDVI (Plant Health)',
-    moisture: language === 'sw' ? 'Unyevu wa Udongo' : 'Soil Moisture',
-    standard: language === 'sw' ? 'Ramani ya Kawaida' : 'Standard Map',
+    ndvi: t('ndviPlantHealth'),
+    moisture: t('soilMoisture'),
+    standard: t('standardMap'),
   };
 
   const speak = (text: string) => {
@@ -104,10 +106,7 @@ export default function MapScreen() {
   };
 
   const triggerVoiceGuidance = () => {
-    const text =
-      language === 'sw'
-        ? 'Umeingia kwenye eneo lako la mkataba wa kilimo. Udongo hapa una pH ya sita nukta nne, na unyevu ni wa wastani.'
-        : 'You have entered your contract farming zone. The soil here has a pH of 6.4, and moisture levels are optimal.';
+    const text = t('youHaveEnteredYourContract');
     speak(text);
   };
 
@@ -117,10 +116,7 @@ export default function MapScreen() {
       activeLayer === 'standard' ? 'ndvi' : activeLayer === 'ndvi' ? 'moisture' : 'standard';
     setSelectedField(next === 'ndvi' ? '3' : next === 'moisture' ? '2' : '1');
     setActiveLayer(next);
-    const text =
-      language === 'sw'
-        ? `Kubadilisha tabaka la ramani kwenda ${LAYER_LABELS[next]}`
-        : `Changing map layer to ${LAYER_LABELS[next]}`;
+    const text = t('changingMapLayerTo', { layer: LAYER_LABELS[next] });
     speak(text);
   };
 
@@ -133,27 +129,14 @@ export default function MapScreen() {
   // farm region pin, honestly.
   const handleLocate = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const text =
-      language === 'sw'
-        ? `Eneo la shamba lako: ${farmProfile?.region || 'Tanzania'}.`
-        : `Your farm's region: ${farmProfile?.region || 'Tanzania'}.`;
+    const text = t('yourFarmsRegion', { region: farmProfile?.region || 'Tanzania' });
     speak(text);
-    Alert.alert(
-      language === 'sw' ? 'Eneo la Shamba' : 'Farm Region',
-      language === 'sw'
-        ? `${farmProfile?.region || 'Tanzania'}\nGPS halisi bado haijawezeshwa kwenye onyesho hili.`
-        : `${farmProfile?.region || 'Tanzania'}\nLive GPS is not enabled in this preview yet.`
-    );
+    Alert.alert(t('farmRegion'), t('regionNoGps', { region: farmProfile?.region || 'Tanzania' }));
   };
 
   const handleFullscreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert(
-      language === 'sw' ? 'Ramani Kamili' : 'Full Map',
-      language === 'sw'
-        ? 'Fungua RillField kwenye simu yako ili upate ramani kamili ya mwingiliano.'
-        : 'Interactive maps optimized for mobile devices.'
-    );
+    Alert.alert(t('fullMap'), t('interactiveMapsOptimizedForMobile'));
   };
 
   return (
@@ -249,7 +232,7 @@ export default function MapScreen() {
                   <Text style={styles.detailText}>5 mm Rain</Text>
                 </View>
               </View>
-              <Text style={styles.weatherDemoLabel}>{language === 'sw' ? 'MFANO' : 'EXAMPLE'}</Text>
+              <Text style={styles.weatherDemoLabel}>{t('example')}</Text>
             </BlurView>
           </Animated.View>
 
@@ -353,14 +336,12 @@ export default function MapScreen() {
               <View style={styles.sheetHeader}>
                 <View>
                   <Text style={[styles.sheetTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Mavuno na Tabaka' : 'Field Layers'}
+                    {t('fieldLayers')}
                   </Text>
                   <View style={styles.metaRow}>
                     <Navigation size={12} color={colors.primary} style={{ marginRight: 6 }} />
                     <Text style={[styles.metaText, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Ramani na mchanganuo wa mbolea'
-                        : 'Ensuring efficient resource utilization'}
+                      {t('ensuringEfficientResourceUtilization')}
                     </Text>
                   </View>
                 </View>
@@ -372,9 +353,7 @@ export default function MapScreen() {
                   }}
                 >
                   <Plus size={18} color={COLORS.cardLight} />
-                  <Text style={styles.addPlotText}>
-                    {language === 'sw' ? 'Kitalu' : 'Add Plot'}
-                  </Text>
+                  <Text style={styles.addPlotText}>{t('addPlot')}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -462,7 +441,7 @@ export default function MapScreen() {
               >
                 <Zap size={15} color={colors.primary} style={{ marginRight: 8 }} />
                 <Text style={[styles.fullAnalysisText, { color: colors.primary }]}>
-                  {language === 'sw' ? 'Changanua Mbolea na AI' : 'Trigger Full VRA AI Analysis'}
+                  {t('triggerFullVraAiAnalysis')}
                 </Text>
               </TouchableOpacity>
             </BlurView>

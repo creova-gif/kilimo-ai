@@ -545,7 +545,9 @@ export default function FarmsScreen() {
                           ? ` · ${Math.round(s.total_yield_kg).toLocaleString()} kg`
                           : ''}
                         {s.yield_kg_per_ha != null
-                          ? ` · ${s.yield_kg_per_ha.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg/ha`
+                          ? ` · ${s.yield_kg_per_ha.toLocaleString(undefined, {
+                              maximumFractionDigits: 0,
+                            })} kg/ha`
                           : ''}
                       </Text>
                     </View>

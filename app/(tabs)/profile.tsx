@@ -38,6 +38,8 @@ import Animated, {
   FadeInUp as _FadeInUp,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
+import i18n from '../../lib/i18n';
 import { useAgroAuth } from '../../hooks/useAgroAuth';
 import { processSyncQueue } from '../../lib/offline';
 import { ArrowUpRight as _ArrowUpRight } from 'lucide-react-native';
@@ -45,13 +47,14 @@ import { Alert, AlertButton } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
+  const t = i18n.getFixedT(language, 'profile');
   const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (diffMin < 1) return language === 'sw' ? 'Sasa hivi' : 'Just now';
-  if (diffMin < 60) return language === 'sw' ? `Dakika ${diffMin} zilizopita` : `${diffMin}m ago`;
+  if (diffMin < 1) return t('justNow');
+  if (diffMin < 60) return t('mAgo', { diffMin });
   const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return language === 'sw' ? `Saa ${diffHr} zilizopita` : `${diffHr}h ago`;
+  if (diffHr < 24) return t('hAgo', { diffHr });
   const diffDay = Math.round(diffHr / 24);
-  return language === 'sw' ? `Siku ${diffDay} zilizopita` : `${diffDay}d ago`;
+  return t('dAgo', { diffDay });
 };
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -109,6 +112,7 @@ const showSafeAlert = (
 };
 
 export default function ProfileScreen() {
+  const { t } = useT('profile');
   const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
   const router = useRouter();
   const storedAgroId = useKilimoStore((s) => s.agroId);
@@ -134,18 +138,18 @@ export default function ProfileScreen() {
     if (storedAgroId) return storedAgroId;
     return {
       ...AGRO_ID_FALLBACK,
-      role: language === 'sw' ? 'Mkulima Mkuu' : 'Master Farmer',
-      tier: language === 'sw' ? 'Mwanachama wa Ushirika wa Premium' : 'Premium Co-op Member',
+      role: t('masterFarmer'),
+      tier: t('premiumCoOpMember'),
     };
   }, [storedAgroId, language]);
 
   const PROFILE_SECTIONS = [
     {
-      title: language === 'sw' ? 'AGRO ID & USALAMA' : 'AGRO ID & SECURITY',
+      title: t('agroIdSecurity'),
       items: [
         {
           id: 'identity',
-          title: language === 'sw' ? 'Uthibitisho wa Kibayometriki' : 'Biometric Identity',
+          title: t('biometricIdentity'),
           icon: <Fingerprint size={20} color={COLORS.info} />,
           hasSwitch: true,
           switchVal: biometric,
@@ -157,12 +161,7 @@ export default function ProfileScreen() {
             }
             if (!biometricAvailable) {
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-              showSafeAlert(
-                language === 'sw' ? 'Haipatikani' : 'Not Available',
-                language === 'sw'
-                  ? 'Kifaa hiki hakina uthibitisho wa kibayometriki ulioandikishwa (Uso au Kidole).'
-                  : 'This device has no biometric authentication enrolled (Face ID or fingerprint).'
-              );
+              showSafeAlert(t('notAvailable'), t('thisDeviceHasNoBiometric'));
               return;
             }
             const ok = await authenticateWithBiometric();
@@ -177,7 +176,7 @@ export default function ProfileScreen() {
         },
         {
           id: 'security',
-          title: language === 'sw' ? 'Usalama & Faragha' : 'Security & Privacy',
+          title: t('securityPrivacy'),
           icon: <ShieldCheck size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
@@ -186,25 +185,19 @@ export default function ProfileScreen() {
       ],
     },
     {
-      title: language === 'sw' ? 'AI & MAFUNZO' : 'AI & TRAINING',
+      title: t('aiTraining'),
       items: [
         {
           id: 'ai-hub',
-          title: language === 'sw' ? 'Mafunzo ya AgroNudge' : 'AgroNudge Training Hub',
+          title: t('agronudgeTrainingHub'),
           icon: <Award size={20} color={COLORS.amber[500]} />,
           hasSwitch: false,
-          value: aiCertified
-            ? language === 'sw'
-              ? 'Imethibitishwa'
-              : 'Certified'
-            : language === 'sw'
-              ? 'Anza'
-              : 'Start',
+          value: aiCertified ? t('certified') : t('start'),
           onPress: () => router.push('/ai-training-hub' as any),
         },
         {
           id: 'video-hub',
-          title: language === 'sw' ? 'Maktaba ya Video' : 'Agriculture Video Hub',
+          title: t('agricultureVideoHub'),
           icon: <Tv size={20} color={COLORS.red[500]} />,
           hasSwitch: false,
           value: '',
@@ -213,11 +206,11 @@ export default function ProfileScreen() {
       ],
     },
     {
-      title: language === 'sw' ? 'KILIMO CHA KISASA' : 'SMART FARMING',
+      title: t('smartFarming'),
       items: [
         {
           id: 'iot',
-          title: language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems',
+          title: t('iotDroneSystems'),
           icon: <Settings size={20} color={COLORS.sky[500]} />,
           hasSwitch: false,
           value: '',
@@ -225,7 +218,7 @@ export default function ProfileScreen() {
         },
         {
           id: 'soil',
-          title: language === 'sw' ? 'Uchambuzi wa Udongo' : 'Soil Analysis',
+          title: t('soilAnalysis'),
           icon: <Database size={20} color={COLORS.lime[400]} />,
           hasSwitch: false,
           value: '',
@@ -234,29 +227,25 @@ export default function ProfileScreen() {
       ],
     },
     {
-      title: language === 'sw' ? 'MIFUMO & MTANDAO' : 'SYSTEM & NETWORK',
+      title: t('systemNetwork'),
       items: [
         {
           id: 'language',
-          title: language === 'sw' ? 'Lugha ya Programu' : 'App Language',
+          title: t('appLanguage'),
           icon: <Globe size={20} color={colors.primary} />,
           hasSwitch: false,
-          value: language === 'sw' ? 'Kiswahili' : 'English',
+          value: t('english'),
           onPress: () => {
-            const nextLang = language === 'sw' ? 'en' : 'sw';
+            const nextLang: 'sw' | 'en' = language === 'sw' ? 'en' : 'sw';
             setLanguage(nextLang);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            showSafeAlert(
-              nextLang === 'sw' ? 'Lugha Imesasishwa' : 'Language Updated',
-              nextLang === 'sw'
-                ? 'Lugha ya programu sasa ni Kiswahili.'
-                : 'App language is now English.'
-            );
+            const tNext = i18n.getFixedT(nextLang, 'profile');
+            showSafeAlert(tNext('languageUpdated'), tNext('languageUpdatedBody'));
           },
         },
         {
           id: 'offline',
-          title: language === 'sw' ? 'Njia ya Nje ya Mtandao' : 'Offline-First Mode',
+          title: t('offlineFirstMode'),
           icon: <WifiOff size={20} color={COLORS.red[500]} />,
           hasSwitch: true,
           switchVal: isOffline,
@@ -268,32 +257,20 @@ export default function ProfileScreen() {
         },
         {
           id: 'sync',
-          title: language === 'sw' ? 'Kusawazisha Data' : 'Local Cache Sync',
+          title: t('localCacheSync'),
           icon: <Database size={20} color={COLORS.violet[500]} />,
           hasSwitch: false,
           value: lastSyncedAt
-            ? `${language === 'sw' ? 'Mwisho' : 'Last sync'}: ${formatSyncTime(lastSyncedAt, language)}`
-            : language === 'sw'
-              ? 'Bado hazijasawazishwa'
-              : 'Never synced',
+            ? `${t('lastSync')}: ${formatSyncTime(lastSyncedAt, language)}`
+            : t('neverSynced'),
           onPress: async () => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             if (isOffline) {
-              showSafeAlert(
-                language === 'sw' ? 'Nje ya Mtandao' : 'Offline',
-                language === 'sw'
-                  ? 'Huwezi kusawazisha ukiwa nje ya mtandao.'
-                  : 'You need a connection to sync.'
-              );
+              showSafeAlert(t('offline'), t('youNeedAConnectionTo'));
               return;
             }
             if (syncQueue.length === 0) {
-              showSafeAlert(
-                language === 'sw' ? 'Tayari Sawa' : 'Already Synced',
-                language === 'sw'
-                  ? 'Hakuna data inayosubiri kusawazishwa.'
-                  : 'There is nothing waiting to sync.'
-              );
+              showSafeAlert(t('alreadySynced'), t('thereIsNothingWaitingTo'));
               return;
             }
             await processSyncQueue();
@@ -304,25 +281,19 @@ export default function ProfileScreen() {
                 : Haptics.NotificationFeedbackType.Warning
             );
             showSafeAlert(
-              language === 'sw' ? 'Kusawazisha' : 'Sync',
-              remaining === 0
-                ? language === 'sw'
-                  ? 'Data yako imesawazishwa kikamilifu.'
-                  : 'Your data has been fully synchronized.'
-                : language === 'sw'
-                  ? `Vitu ${remaining} bado vinasubiri, vitajaribiwa tena baadaye.`
-                  : `${remaining} item(s) are still pending and will retry later.`
+              t('sync'),
+              remaining === 0 ? t('yourDataHasBeenFully') : t('itemSAreStillPending', { remaining })
             );
           },
         },
       ],
     },
     {
-      title: language === 'sw' ? 'MSAADA & VIGEZO' : 'HELP & SUPPORT',
+      title: t('helpSupport'),
       items: [
         {
           id: 'help',
-          title: language === 'sw' ? 'Msaada & Huduma' : 'Help & Support',
+          title: t('helpSupport2'),
           icon: <HelpCircle size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
@@ -356,9 +327,7 @@ export default function ProfileScreen() {
           <View>
             {/* Header */}
             <Animated.View style={styles.header}>
-              <Text style={[styles.headerTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Kitambulisho' : 'Identity'}
-              </Text>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>{t('identity')}</Text>
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -473,9 +442,7 @@ export default function ProfileScreen() {
                       {AGRO_ID_DATA.tier}
                     </Text>
                     <Text style={[styles.joinText, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `Mwanachama tangu ${AGRO_ID_DATA.joinDate}`
-                        : `Member since ${AGRO_ID_DATA.joinDate}`}
+                      {t('memberSince', { joinDate: AGRO_ID_DATA.joinDate })}
                     </Text>
                   </View>
                 </BlurView>
@@ -587,16 +554,13 @@ export default function ProfileScreen() {
                 disabled={authLoading}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                  const isSw = language === 'sw';
                   showSafeAlert(
-                    isSw ? 'Futa Akaunti' : 'Delete Account',
-                    isSw
-                      ? 'Hii itafuta kabisa akaunti yako na taarifa zako zote (rekodi za fedha, RillBadge). Haiwezi kutenduliwa.'
-                      : 'This permanently deletes your account and all your data (financial records, RillBadge). This cannot be undone.',
+                    t('deleteAccountTitle'),
+                    t('deleteAccountMessage'),
                     [
-                      { text: isSw ? 'Ghairi' : 'Cancel', style: 'cancel' },
+                      { text: t('cancel'), style: 'cancel' },
                       {
-                        text: isSw ? 'Futa Kabisa' : 'Delete Forever',
+                        text: t('deleteForever'),
                         style: 'destructive',
                         onPress: async () => {
                           const res = await deleteAccount();
@@ -605,9 +569,8 @@ export default function ProfileScreen() {
                             resetOnboarding();
                           } else {
                             showSafeAlert(
-                              isSw ? 'Imeshindikana' : 'Deletion failed',
-                              (isSw ? 'Tafadhali jaribu tena. ' : 'Please try again. ') +
-                                (res.error ?? '')
+                              t('deletionFailed'),
+                              t('pleaseTryAgain') + (res.error ?? '')
                             );
                           }
                         },
@@ -619,17 +582,11 @@ export default function ProfileScreen() {
                 }}
                 style={styles.deleteAccountBtn}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Futa akaunti' : 'Delete account'}
-                accessibilityHint={
-                  language === 'sw'
-                    ? 'Kufuta akaunti yako na taarifa zote kabisa'
-                    : 'Permanently deletes your account and all data'
-                }
+                accessibilityLabel={t('deleteAccount')}
+                accessibilityHint={t('permanentlyDeletesYourAccountAnd')}
               >
                 <Trash2 size={16} color={COLORS.red[500]} />
-                <Text style={styles.deleteAccountText}>
-                  {language === 'sw' ? 'Futa Akaunti (Delete Account)' : 'Delete Account'}
-                </Text>
+                <Text style={styles.deleteAccountText}>{t('deleteAccount2')}</Text>
               </TouchableOpacity>
             </View>
           </View>

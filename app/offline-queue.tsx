@@ -38,6 +38,7 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { processSyncQueue } from '../lib/offline';
 import { NetworkProfileSelectorCard } from '../components/network/NetworkProfileSelectorCard';
 import {
@@ -104,9 +105,9 @@ function SyncSpinner({ syncing }: { syncing: boolean }) {
 }
 
 export default function OfflineQueueScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
-  const language = useKilimoStore((s) => s.language);
   const online = useKilimoStore((s) => s.isOnline);
   const queue = useKilimoStore((s) => s.syncQueue);
   const dequeueAction = useKilimoStore((s) => s.dequeueAction);
@@ -163,10 +164,11 @@ export default function OfflineQueueScreen() {
       setDownloadingPackId(null);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
-        language === 'sw' ? 'Kifurushi Kimepakuliwa' : 'Model Pack Downloaded',
-        language === 'sw'
-          ? `${res.model.modelName} (${res.model.fileSizeMb} MB) imehifadhiwa kwenye simu na kuhakikiwa kwa SHA-256.`
-          : `${res.model.modelName} (${res.model.fileSizeMb} MB) saved locally and verified via SHA-256.`
+        t('modelPackDownloaded'),
+        t('mbSavedLocallyAndVerified', {
+          modelName: res.model.modelName,
+          fileSizeMb: res.model.fileSizeMb,
+        })
       );
     } catch (err: any) {
       setDownloadingPackId(null);
@@ -179,10 +181,7 @@ export default function OfflineQueueScreen() {
 
   const handleSync = async () => {
     if (!online) {
-      Alert.alert(
-        language === 'sw' ? 'Hakuna Mtandao' : 'No Connection',
-        language === 'sw' ? 'Unganisha mtandao kwanza.' : 'Please connect to the internet first.'
-      );
+      Alert.alert(t('noConnection'), t('pleaseConnectToTheInternet'));
       return;
     }
     setSyncing(true);
@@ -241,11 +240,9 @@ export default function OfflineQueueScreen() {
             <ChevronLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={[s.title, { color: colors.text }]}>
-              {language === 'sw' ? 'Nje ya Mtandao' : 'Offline Queue'}
-            </Text>
+            <Text style={[s.title, { color: colors.text }]}>{t('offlineQueue')}</Text>
             <Text style={[s.sub, { color: colors.textMute }]}>
-              {queue.length} {language === 'sw' ? 'zinasubiri' : 'pending'}
+              {queue.length} {t('pending')}
             </Text>
           </View>
           <TouchableOpacity
@@ -268,13 +265,7 @@ export default function OfflineQueueScreen() {
               <WifiOff size={16} color={COLORS.red[500]} />
             )}
             <Text style={[s.onlineTxt, { color: online ? colors.primary : COLORS.red[500] }]}>
-              {online
-                ? language === 'sw'
-                  ? 'MTANDAO'
-                  : 'ONLINE'
-                : language === 'sw'
-                  ? 'BILA MTANDAO'
-                  : 'OFFLINE'}
+              {online ? t('online') : t('offline')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -317,20 +308,12 @@ export default function OfflineQueueScreen() {
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[s.statusTitle, { color: colors.text }]}>
-                {online
-                  ? language === 'sw'
-                    ? 'Umeunganishwa — tayari kusawazisha'
-                    : 'Connected — ready to sync'
-                  : language === 'sw'
-                    ? 'Huna mtandao — mabadiliko yamehifadhiwa'
-                    : 'No connection — changes saved locally'}
+                {online ? t('connectedReadyToSync') : t('noConnectionChangesSavedLocally')}
               </Text>
               <Text style={[s.statusMeta, { color: colors.textMute }]}>
-                {(totalKB / 1024).toFixed(1)} MB{' '}
-                {language === 'sw' ? 'inangojea kupakia' : 'waiting to upload'}
+                {(totalKB / 1024).toFixed(1)} MB {t('waitingToUpload')}
                 {'  ·  '}
-                {language === 'sw' ? 'Hifadhi' : 'Storage'}: 87%{' '}
-                {language === 'sw' ? 'bado' : 'free'}
+                {t('storage')}: 87% {t('free')}
               </Text>
             </View>
             <View style={[s.storageBar, { backgroundColor: colors.border }]}>
@@ -352,13 +335,9 @@ export default function OfflineQueueScreen() {
           {queue.length === 0 && (
             <Animated.View entering={FadeInUp} style={[s.empty, { borderColor: colors.border }]}>
               <CheckCircle2 size={32} color={colors.primary} />
-              <Text style={[s.emptyTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Hakuna kinachongojea!' : 'Queue is clear!'}
-              </Text>
+              <Text style={[s.emptyTitle, { color: colors.text }]}>{t('queueIsClear')}</Text>
               <Text style={[s.emptySub, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'Data yote imesawazishwa kikamilifu.'
-                  : 'All data has been synced successfully.'}
+                {t('allDataHasBeenSynced')}
               </Text>
             </Animated.View>
           )}
@@ -415,7 +394,7 @@ export default function OfflineQueueScreen() {
                           <Text style={[s.qMeta, { color: colors.textMute }]}>·</Text>
                           <AlertTriangle size={10} color={COLORS.amber[500]} />
                           <Text style={[s.qMeta, { color: COLORS.amber[500] }]}>
-                            {item.retries}x {language === 'sw' ? 'jaribio' : 'retried'}
+                            {item.retries}x {t('retried')}
                           </Text>
                         </>
                       )}
@@ -457,9 +436,7 @@ export default function OfflineQueueScreen() {
                     letterSpacing: 0.8,
                   }}
                 >
-                  {language === 'sw'
-                    ? 'Vifurushi vya AI vya Simu (Offline INT8)'
-                    : 'On-Device AI Models & APK Budget'}
+                  {t('onDeviceAiModelsApk')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -501,7 +478,7 @@ export default function OfflineQueueScreen() {
               >
                 <View>
                   <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                    {language === 'sw' ? 'Ukubwa wa APK ya Msingi' : 'Initial APK Download Budget'}
+                    {t('initialApkDownloadBudget')}
                   </Text>
                   <Text
                     style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}
@@ -542,9 +519,7 @@ export default function OfflineQueueScreen() {
                 <Text
                   style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: colors.textMute }}
                 >
-                  {language === 'sw'
-                    ? 'Mfumo wa Kumbukumbu (RAM Governor):'
-                    : 'RAM Execution Governor:'}
+                  {t('ramExecutionGovernor')}
                 </Text>
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 11, color: colors.primary }}>
                   {executionProfile.executionMode} (Batch: {executionProfile.maxInferenceBatchSize})
@@ -598,7 +573,7 @@ export default function OfflineQueueScreen() {
                           color: COLORS.brandPrimary,
                         }}
                       >
-                        {language === 'sw' ? 'TAYARI' : 'INSTALLED'}
+                        {t('installed')}
                       </Text>
                     </View>
                   ) : (
@@ -619,11 +594,7 @@ export default function OfflineQueueScreen() {
                           color: COLORS.cardLight,
                         }}
                       >
-                        {downloadingPackId === pack.modelId
-                          ? '...'
-                          : language === 'sw'
-                            ? 'Pakua'
-                            : 'Download'}
+                        {downloadingPackId === pack.modelId ? '...' : t('download')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -645,7 +616,7 @@ export default function OfflineQueueScreen() {
                   letterSpacing: 0.8,
                 }}
               >
-                {language === 'sw' ? 'Zana za Mtandao Shambani' : 'Developer / Field Network Tools'}
+                {t('developerFieldNetworkTools')}
               </Text>
             </View>
             <NetworkProfileSelectorCard />
@@ -669,13 +640,7 @@ export default function OfflineQueueScreen() {
           >
             <SyncSpinner syncing={syncing} />
             <Text style={[s.syncText, { color: online ? COLORS.cardLight : colors.textMute }]}>
-              {syncing
-                ? language === 'sw'
-                  ? 'Inasawazisha...'
-                  : 'Syncing...'
-                : language === 'sw'
-                  ? 'Sawazisha Sasa'
-                  : 'Sync Now'}
+              {syncing ? t('syncing') : t('syncNow')}
             </Text>
           </TouchableOpacity>
         </View>

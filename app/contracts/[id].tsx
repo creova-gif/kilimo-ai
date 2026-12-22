@@ -48,6 +48,7 @@ import {
   ContractStatus,
 } from '../../store/useContractsStore';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import { Gate } from '../../lib/access';
 
 const { height: SH } = Dimensions.get('window');
@@ -174,7 +175,6 @@ export default function ContractDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, isDark } = useTheme();
   const router = useRouter();
-  const language = useKilimoStore((s) => s.language);
   const contract = useContractsStore((s) => s.contracts.find((c) => c.id === id));
   const advance = useContractsStore((s) => s.advance);
   const signAsFarmer = useContractsStore((s) => s.signAsFarmer);
@@ -182,6 +182,7 @@ export default function ContractDetail() {
   const markMilestonePaid = useContractsStore((s) => s.markMilestonePaid);
   const addNotification = useKilimoStore((s) => s.addNotification);
   const [qrVisible, setQrVisible] = React.useState(false);
+  const { t } = useT('screens');
 
   if (!contract) {
     return (
@@ -221,13 +222,12 @@ export default function ContractDetail() {
   const statusColor = STATUS_COLOR[contract.status] as string;
   const currentIdx = LIFECYCLE.indexOf(contract.status);
   const isDestructive = (t: ContractStatus) => t === 'cancelled' || t === 'disputed';
-  const sw = language === 'sw';
 
   function handleAdvance(to: ContractStatus) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     const r = advance(contract!.id, to);
     if (!r.ok) {
-      Alert.alert(sw ? 'Haiwezekani' : 'Cannot advance', r.reason ?? 'Invalid transition');
+      Alert.alert(t('cannotAdvance'), r.reason ?? 'Invalid transition');
     } else {
       addNotification({
         title: `Mkataba ${STATUS_LABEL[to]}`,
@@ -262,34 +262,23 @@ export default function ContractDetail() {
 
   async function handleShare() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const message = sw
-      ? [
-          `📄 Mkataba: ${contract!.title}`,
-          `Mnunuzi: ${contract!.buyer}`,
-          `Zao: ${contract!.crop} · ${fmt(contract!.quantityKg)} kg @ TZS ${fmt(contract!.pricePerKgTZS)}/kg`,
-          `Thamani: TZS ${fmt(total)}`,
-          `Hali: ${STATUS_LABEL[contract!.status]}`,
-          ``,
-          `Thibitisha: ${qrPayload}`,
-          `— Imetumwa kupitia RillField`,
-        ].join('\n')
-      : [
-          `📄 Contract: ${contract!.title}`,
-          `Buyer: ${contract!.buyer}`,
-          `Crop: ${contract!.crop} · ${fmt(contract!.quantityKg)} kg @ TZS ${fmt(contract!.pricePerKgTZS)}/kg`,
-          `Value: TZS ${fmt(total)}`,
-          `Status: ${STATUS_LABEL[contract!.status]}`,
-          ``,
-          `Verify: ${qrPayload}`,
-          `— Shared via RillField`,
-        ].join('\n');
+    const message = t('shareMessage', {
+      title: contract!.title,
+      buyer: contract!.buyer,
+      crop: contract!.crop,
+      qty: fmt(contract!.quantityKg),
+      price: fmt(contract!.pricePerKgTZS),
+      total: fmt(total),
+      status: STATUS_LABEL[contract!.status],
+      qr: qrPayload,
+    });
     try {
       await Share.share(
         Platform.OS === 'ios' ? { message, url: qrPayload } : { title: contract!.title, message }
       );
     } catch (err: any) {
       if (err?.message) {
-        Alert.alert(sw ? 'Imeshindikana kushiriki' : 'Could not share', err.message);
+        Alert.alert(t('couldNotShare'), err.message);
       }
     }
   }
@@ -352,9 +341,7 @@ export default function ContractDetail() {
                   style={S.heroQr}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    sw ? 'Onyesha msimbo wa QR wa mkataba' : 'Show contract QR code'
-                  }
+                  accessibilityLabel={t('showContractQrCode')}
                 >
                   <QrCode size={15} color={COLORS.cardLight} />
                   <Text style={S.heroQrText}>QR Code</Text>
@@ -367,7 +354,7 @@ export default function ContractDetail() {
                   <View style={[S.floatDot, { backgroundColor: COLORS.brandPrimary }]} />
                   <Text style={S.floatText}>
                     {contract.milestones.filter((m) => m.paid).length}/{contract.milestones.length}{' '}
-                    {sw ? 'Hatua Zimekamilika' : 'Milestones Done'}
+                    {t('milestonesDone')}
                   </Text>
                 </View>
               )}
@@ -432,7 +419,7 @@ export default function ContractDetail() {
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={[S.valueLabel, { color: colors.textMute }]}>
-                    {sw ? 'Thamani ya Mkataba' : 'Contract Value'}
+                    {t('contractValue')}
                   </Text>
                   <Text style={[S.valueAmt, { color: colors.text }]}>TZS {fmt(total)}</Text>
                   <Text style={[S.valueSub, { color: colors.textMute }]}>
@@ -442,8 +429,8 @@ export default function ContractDetail() {
                     <View style={S.paidRow}>
                       <TrendingUp size={11} color={COLORS.brandPrimary} />
                       <Text style={S.paidText}>
-                        TZS {fmt(paidAmount)} {sw ? 'Imelipwa' : 'paid'} · TZS{' '}
-                        {fmt(total - paidAmount)} {sw ? 'Imesalia' : 'remaining'}
+                        TZS {fmt(paidAmount)} {t('paid')} · TZS {fmt(total - paidAmount)}{' '}
+                        {t('remaining')}
                       </Text>
                     </View>
                   )}
@@ -465,7 +452,7 @@ export default function ContractDetail() {
             {/* ── Track Records (milestones) ──────────────── */}
             {contract.milestones.length > 0 && (
               <Animated.View entering={FadeInDown.delay(100).springify()}>
-                <SectionTitle label={sw ? 'Rekodi za Hatua' : 'Track Records'} />
+                <SectionTitle label={t('trackRecords')} />
 
                 {/* Horizontal dot timeline */}
                 <ScrollView
@@ -583,7 +570,7 @@ export default function ContractDetail() {
                           ]}
                         >
                           <Banknote size={12} color={COLORS.brandPrimary} />
-                          <Text style={S.payText}>{sw ? 'Lipia' : 'Mark Paid'}</Text>
+                          <Text style={S.payText}>{t('markPaid')}</Text>
                         </TouchableOpacity>
                       ) : (
                         <View
@@ -611,7 +598,7 @@ export default function ContractDetail() {
 
             {/* ── Contract Conditions ─────────────────────── */}
             <Animated.View entering={FadeInDown.delay(160).springify()}>
-              <SectionTitle label={sw ? 'Maelezo ya Mkataba' : 'Contract Details'} />
+              <SectionTitle label={t('contractDetails')} />
               <View
                 style={[
                   S.detailCard,
@@ -621,24 +608,18 @@ export default function ContractDetail() {
                   },
                 ]}
               >
-                <DetailRow label={sw ? 'Mnunuzi' : 'Buyer'} value={contract.buyer} accent />
+                <DetailRow label={t('buyer')} value={contract.buyer} accent />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
-                <DetailRow label={sw ? 'Mkoa' : 'Region'} value={contract.region} />
+                <DetailRow label={t('region')} value={contract.region} />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
-                <DetailRow label={sw ? 'Zao' : 'Crop'} value={contract.crop} />
+                <DetailRow label={t('crop')} value={contract.crop} />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
-                <DetailRow
-                  label={sw ? 'Kiasi' : 'Quantity'}
-                  value={`${fmt(contract.quantityKg)} kg`}
-                />
+                <DetailRow label={t('quantity')} value={`${fmt(contract.quantityKg)} kg`} />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
-                <DetailRow
-                  label={sw ? 'Bei kwa kilo' : 'Price per kg'}
-                  value={`TZS ${fmt(contract.pricePerKgTZS)}`}
-                />
+                <DetailRow label={t('pricePerKg')} value={`TZS ${fmt(contract.pricePerKgTZS)}`} />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
                 <DetailRow
-                  label={sw ? 'Ilisajiliwa' : 'Created'}
+                  label={t('created')}
                   value={new Date(contract.createdAt).toLocaleDateString('en-GB', {
                     day: '2-digit',
                     month: 'short',
@@ -650,7 +631,7 @@ export default function ContractDetail() {
 
             {/* ── Signatures ──────────────────────────────── */}
             <Animated.View entering={FadeInDown.delay(190).springify()}>
-              <SectionTitle label={sw ? 'Saini' : 'Signatures'} />
+              <SectionTitle label={t('signatures')} />
               <View
                 style={[
                   S.detailCard,
@@ -661,14 +642,14 @@ export default function ContractDetail() {
                 ]}
               >
                 <SignatureRow
-                  label={sw ? 'Mkulima' : 'Farmer'}
+                  label={t('farmer')}
                   when={contract.signedByFarmerAt}
                   colors={colors}
                   isDark={isDark}
                 />
                 <View style={[S.divider, { backgroundColor: colors.border }]} />
                 <SignatureRow
-                  label={sw ? 'Mnunuzi' : 'Buyer'}
+                  label={t('buyer')}
                   when={contract.signedByBuyerAt}
                   colors={colors}
                   isDark={isDark}
@@ -678,7 +659,7 @@ export default function ContractDetail() {
 
             {/* ── Lifecycle stepper ───────────────────────── */}
             <Animated.View entering={FadeInDown.delay(210).springify()}>
-              <SectionTitle label={sw ? 'Hatua za Mkataba' : 'Contract Lifecycle'} />
+              <SectionTitle label={t('contractLifecycle')} />
               <View
                 style={[
                   S.detailCard,
@@ -773,14 +754,14 @@ export default function ContractDetail() {
                 entering={FadeInDown.delay(230).springify()}
                 style={{ gap: 10, marginTop: 28 }}
               >
-                <SectionTitle label={sw ? 'Hatua Inayofuata' : 'Next Action'} />
-                {transitions.map((t) => {
-                  const isSign = t === 'signed' && !contract.signedByFarmerAt;
-                  const dest = isDestructive(t);
+                <SectionTitle label={t('nextAction')} />
+                {transitions.map((tr) => {
+                  const isSign = tr === 'signed' && !contract.signedByFarmerAt;
+                  const dest = isDestructive(tr);
                   return (
                     <TouchableOpacity
-                      key={t}
-                      onPress={() => (isSign ? handleSign() : handleAdvance(t))}
+                      key={tr}
+                      onPress={() => (isSign ? handleSign() : handleAdvance(tr))}
                       activeOpacity={0.85}
                     >
                       {dest ? (
@@ -796,7 +777,7 @@ export default function ContractDetail() {
                         >
                           <X size={16} color={COLORS.red[500]} />
                           <Text style={[S.actionText, { color: COLORS.red[500] }]}>
-                            {STATUS_LABEL[t]}
+                            {STATUS_LABEL[tr]}
                           </Text>
                         </View>
                       ) : (
@@ -816,11 +797,7 @@ export default function ContractDetail() {
                             <ArrowRight size={16} color={COLORS.cardLight} />
                           )}
                           <Text style={[S.actionText, { color: COLORS.cardLight }]}>
-                            {isSign
-                              ? sw
-                                ? 'Saini Kidijitali'
-                                : 'Sign Digitally'
-                              : STATUS_LABEL[t]}
+                            {isSign ? t('signDigitally') : STATUS_LABEL[tr]}
                           </Text>
                         </LinearGradient>
                       )}
@@ -844,12 +821,10 @@ export default function ContractDetail() {
                 onPress={openQr}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel={sw ? 'Onyesha msimbo wa QR' : 'Show QR code'}
+                accessibilityLabel={t('showQrCode')}
               >
                 <QrCode size={15} color={colors.textMute} />
-                <Text style={[S.ctaText, { color: colors.textMute }]}>
-                  {sw ? 'Onyesha QR' : 'Show QR'}
-                </Text>
+                <Text style={[S.ctaText, { color: colors.textMute }]}>{t('showQr')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -863,12 +838,10 @@ export default function ContractDetail() {
                 onPress={handleShare}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel={sw ? 'Shiriki mkataba' : 'Share contract'}
+                accessibilityLabel={t('shareContract')}
               >
                 <Package size={15} color={colors.textMute} />
-                <Text style={[S.ctaText, { color: colors.textMute }]}>
-                  {sw ? 'Shiriki' : 'Share'}
-                </Text>
+                <Text style={[S.ctaText, { color: colors.textMute }]}>{t('share')}</Text>
               </TouchableOpacity>
             </Animated.View>
           </View>
@@ -887,7 +860,7 @@ export default function ContractDetail() {
               activeOpacity={1}
               onPress={() => setQrVisible(false)}
               accessibilityRole="button"
-              accessibilityLabel={sw ? 'Funga' : 'Close'}
+              accessibilityLabel={t('close')}
             />
             <View
               style={[
@@ -899,9 +872,7 @@ export default function ContractDetail() {
               ]}
             >
               <View style={S.qrHeader}>
-                <Text style={[S.qrTitle, { color: colors.text }]}>
-                  {sw ? 'Thibitisha Mkataba' : 'Verify Contract'}
-                </Text>
+                <Text style={[S.qrTitle, { color: colors.text }]}>{t('verifyContract')}</Text>
                 <TouchableOpacity
                   onPress={() => setQrVisible(false)}
                   style={[
@@ -913,7 +884,7 @@ export default function ContractDetail() {
                     },
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={sw ? 'Funga' : 'Close'}
+                  accessibilityLabel={t('close')}
                 >
                   <X size={18} color={colors.textMute} />
                 </TouchableOpacity>
@@ -935,9 +906,7 @@ export default function ContractDetail() {
                 {contract.crop} · {fmt(contract.quantityKg)} kg · TZS {fmt(total)}
               </Text>
               <Text style={[S.qrHint, { color: colors.textMute }]}>
-                {sw
-                  ? 'Skani msimbo huu kuthibitisha vigezo vya mkataba.'
-                  : 'Scan this code to verify the contract terms.'}
+                {t('scanThisCodeToVerify')}
               </Text>
 
               <TouchableOpacity
@@ -955,7 +924,7 @@ export default function ContractDetail() {
                   style={S.qrShareInner}
                 >
                   <Package size={15} color={COLORS.cardLight} />
-                  <Text style={S.qrShareText}>{sw ? 'Shiriki Kiungo' : 'Share Link'}</Text>
+                  <Text style={S.qrShareText}>{t('shareLink')}</Text>
                 </LinearGradient>
               </TouchableOpacity>
             </View>

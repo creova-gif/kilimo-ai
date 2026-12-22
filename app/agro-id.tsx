@@ -39,6 +39,7 @@ import QRCode from 'react-native-qrcode-svg';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { exportPnlPdf, PnlReport } from '../lib/pdf/pnl';
 import { Gate } from '../lib/access';
@@ -72,6 +73,7 @@ const TRACK_RECORDS = [
 ];
 
 export default function AgroIdScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark, radius: _radius } = useTheme();
   const agroId = useKilimoStore((s) => s.agroId);
@@ -125,7 +127,9 @@ export default function AgroIdScreen() {
   // Verifiable QR — points at the public verify-agro-id edge function when the
   // backend URL is configured, falling back to the marketing verify page.
   const qrPayload = SUPABASE_URL
-    ? `${SUPABASE_URL}/functions/v1/verify-agro-id?token=${encodeURIComponent(agroId?.id ?? 'unknown')}`
+    ? `${SUPABASE_URL}/functions/v1/verify-agro-id?token=${encodeURIComponent(
+        agroId?.id ?? 'unknown'
+      )}`
     : `https://kilimo.ai/verify/${agroId?.id ?? 'unknown'}`;
 
   async function handleExport() {
@@ -165,10 +169,7 @@ export default function AgroIdScreen() {
     const amt = parseInt(entryAmount.replace(/[^0-9]/g, ''), 10);
     if (!amt || amt <= 0) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(
-        sw ? 'Kiasi si sahihi' : 'Invalid amount',
-        sw ? 'Tafadhali weka kiasi sahihi cha TZS.' : 'Please enter a valid TZS amount.'
-      );
+      Alert.alert(t('invalidAmount'), t('pleaseEnterAValidTzs'));
       return;
     }
     const cat =
@@ -197,19 +198,13 @@ export default function AgroIdScreen() {
     resetEntryForm();
     setUpdateModalVisible(false);
     Alert.alert(
-      sw ? 'Imehifadhiwa' : 'Saved',
+      t('saved'),
       sync.ok
-        ? sw
-          ? 'Muamala umehifadhiwa na kusawazishwa.'
-          : 'Entry saved and synced to your ledger.'
+        ? t('entrySavedAndSyncedTo')
         : sync.reason === 'legal_hold'
           ? // CRE-179: real entries stay on the device; don't promise a sync.
-            sw
-            ? 'Muamala umehifadhiwa kwenye kifaa hiki.'
-            : 'Entry saved on this device.'
-          : sw
-            ? 'Muamala umehifadhiwa kwenye kifaa; itasawazishwa ukiwa mtandaoni.'
-            : 'Entry saved on device; it will sync when you’re online.'
+            t('entrySavedOnThisDevice')
+          : t('entrySavedOnDeviceIt')
     );
   }
 
@@ -222,12 +217,7 @@ export default function AgroIdScreen() {
   // footnote already shown under that card).
   const handleInfoPress = (label: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert(
-      label,
-      language === 'sw'
-        ? 'Hii ni thamani ya mfano kwa onyesho — si data halisi ya ushirika au soko.'
-        : 'This is a sample value for preview — not real cooperative or market data.'
-    );
+    Alert.alert(label, t('thisIsASampleValue'));
   };
 
   if (!agroId) {
@@ -307,7 +297,7 @@ export default function AgroIdScreen() {
                 activeOpacity={0.7}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessibilityRole="button"
-                accessibilityLabel={sw ? 'Rudi nyuma' : 'Go back'}
+                accessibilityLabel={t('goBack')}
               >
                 <BlurView intensity={30} tint="dark" style={styles.iconBtn}>
                   <ChevronLeft size={22} color={COLORS.cardLight} />
@@ -319,7 +309,7 @@ export default function AgroIdScreen() {
               >
                 <MapPin size={12} color={colors.primary} />
                 <Text style={styles.locationText}>
-                  {farmProfile?.region || agroId?.location || (sw ? 'Tanzania' : 'Tanzania')}
+                  {farmProfile?.region || agroId?.location || t('tanzania')}
                 </Text>
               </View>
 
@@ -349,9 +339,7 @@ export default function AgroIdScreen() {
             <Text style={[styles.cropTitle, { color: colors.text }]}>
               {farmProfile?.primaryCrops?.[0]
                 ? `${farmProfile.primaryCrops[0]} Farming`
-                : sw
-                  ? 'Shamba Langu'
-                  : 'My Farm'}
+                : t('myFarm')}
             </Text>
 
             {/* Credit Score — transparent, ledger-derived. CRE-179: when the
@@ -371,12 +359,10 @@ export default function AgroIdScreen() {
                 ]}
               >
                 <Text style={[styles.creditLabel, { color: colors.textMute }]}>
-                  {sw ? 'ALAMA YA MIKOPO' : 'CREDIT SCORE'}
+                  {t('creditScore')}
                 </Text>
                 <Text style={[styles.factorLabel, { color: colors.text, marginTop: 8 }]}>
-                  {sw
-                    ? 'Alama ya mikopo haipatikani kwa sasa tunapokamilisha usajili wa kisheria.'
-                    : 'Credit score unavailable while we complete regulatory registration.'}
+                  {t('creditScoreUnavailableWhileWe')}
                 </Text>
               </View>
             ) : (
@@ -394,7 +380,7 @@ export default function AgroIdScreen() {
                 <View style={styles.creditTop}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.creditLabel, { color: colors.textMute }]}>
-                      {sw ? 'ALAMA YA MIKOPO' : 'CREDIT SCORE'}
+                      {t('creditScore')}
                     </Text>
                     <View style={styles.creditScoreRow}>
                       <Text style={[styles.creditScoreNum, { color: colors.primary }]}>
@@ -416,11 +402,11 @@ export default function AgroIdScreen() {
                       </Text>
                     </View>
                     <TouchableOpacity
-                      onPress={() => handleInfoPress(sw ? 'Alama ya Mikopo' : 'Credit Score')}
+                      onPress={() => handleInfoPress(t('creditScore2'))}
                       style={styles.infoCircle}
                       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                       accessibilityRole="button"
-                      accessibilityLabel={sw ? 'Maelezo ya alama ya mikopo' : 'About credit score'}
+                      accessibilityLabel={t('aboutCreditScore')}
                     >
                       <Info size={12} color={colors.primary} />
                     </TouchableOpacity>
@@ -472,9 +458,7 @@ export default function AgroIdScreen() {
                 </View>
 
                 <Text style={[styles.creditFootnote, { color: colors.textMute }]}>
-                  {sw
-                    ? 'Imehesabiwa kutoka leja yako iliyothibitishwa. Si ushauri wa kifedha.'
-                    : 'Computed from your verified ledger. Not financial advice.'}
+                  {t('computedFromYourVerifiedLedger')}
                 </Text>
               </View>
             )}
@@ -487,7 +471,7 @@ export default function AgroIdScreen() {
                 style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 8 }}
               >
                 <Text style={[styles.sectionHeader, { color: colors.textMute, marginBottom: 0 }]}>
-                  {sw ? 'HALI YA SOKO' : 'MARKET CONDITIONS'}
+                  {t('marketConditions')}
                 </Text>
                 <Text
                   style={{
@@ -496,7 +480,7 @@ export default function AgroIdScreen() {
                     color: withAlpha(colors.textMute, 0.6),
                   }}
                 >
-                  {sw ? '· MFANO' : '· SAMPLE'}
+                  {t('sample')}
                 </Text>
               </View>
               <View style={[styles.cardBlock, { borderColor: colors.border }]}>
@@ -511,7 +495,7 @@ export default function AgroIdScreen() {
                       style={styles.infoCircle}
                       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                       accessibilityRole="button"
-                      accessibilityLabel={sw ? 'Maelezo zaidi' : 'More info'}
+                      accessibilityLabel={t('moreInfo')}
                     >
                       <Info size={12} color={colors.primary} />
                     </TouchableOpacity>
@@ -531,7 +515,7 @@ export default function AgroIdScreen() {
                       style={styles.infoCircle}
                       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                       accessibilityRole="button"
-                      accessibilityLabel={sw ? 'Maelezo zaidi' : 'More info'}
+                      accessibilityLabel={t('moreInfo')}
                     >
                       <Info size={12} color={colors.primary} />
                     </TouchableOpacity>
@@ -568,7 +552,7 @@ export default function AgroIdScreen() {
                       style={styles.infoCircle}
                       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                       accessibilityRole="button"
-                      accessibilityLabel={sw ? 'Maelezo zaidi' : 'More info'}
+                      accessibilityLabel={t('moreInfo')}
                     >
                       <Info size={12} color={colors.primary} />
                     </TouchableOpacity>
@@ -577,7 +561,7 @@ export default function AgroIdScreen() {
                 <View style={[styles.rowDivider, { backgroundColor: colors.border }]} />
                 <View style={styles.detailRow}>
                   <Text style={[styles.detailLabel, { color: colors.textMute }]}>
-                    {sw ? 'Uthibitisho' : 'Verification'}
+                    {t('verification')}
                   </Text>
                   <View style={styles.detailRight}>
                     <Text
@@ -594,16 +578,10 @@ export default function AgroIdScreen() {
                       ]}
                     >
                       {agroId.verificationStatus === 'verified'
-                        ? sw
-                          ? 'Imethibitishwa'
-                          : 'Verified'
+                        ? t('verified')
                         : agroId.verificationStatus === 'pending'
-                          ? sw
-                            ? 'Inasubiri'
-                            : 'Pending'
-                          : sw
-                            ? 'Haijathibitishwa'
-                            : 'Unverified'}
+                          ? t('pending')
+                          : t('unverified')}
                     </Text>
                   </View>
                 </View>
@@ -624,7 +602,7 @@ export default function AgroIdScreen() {
                 }}
               >
                 <Text style={[styles.sectionHeader, { color: colors.textMute, marginBottom: 0 }]}>
-                  TRACK RECORDS {sw ? '· MFANO' : '· SAMPLE'}
+                  TRACK RECORDS {t('sample')}
                 </Text>
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 10, color: colors.primary }}>
                   {TRACK_RECORDS.filter((r) => r.completed).length}/{TRACK_RECORDS.length} Done
@@ -768,7 +746,7 @@ export default function AgroIdScreen() {
             <View style={[styles.section, { marginTop: 8 }]}>
               <View style={styles.ledgerHeader}>
                 <Text style={[styles.sectionHeader, { color: colors.textMute, marginBottom: 0 }]}>
-                  {language === 'sw' ? 'RIPOTI YA MAPATO NA MATUMIZI' : 'FINANCIAL PASSPORT LEDGER'}
+                  {t('financialPassportLedger')}
                 </Text>
                 <Text
                   style={{
@@ -992,12 +970,10 @@ export default function AgroIdScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.addSheetTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Ongeza Muamala' : 'Add Entry'}
+                    {t('addEntry')}
                   </Text>
                   <Text style={[styles.addSheetSub, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Ledger ya RillBadge yako'
-                      : 'Your verified RillBadge ledger'}
+                    {t('yourVerifiedRillbadgeLedger')}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -1016,16 +992,16 @@ export default function AgroIdScreen() {
 
               {/* Income / Expense toggle */}
               <View style={styles.segmentRow}>
-                {(['income', 'expense'] as const).map((t) => {
-                  const active = entryType === t;
-                  const accent = t === 'income' ? colors.primary : COLORS.red[500];
+                {(['income', 'expense'] as const).map((opt) => {
+                  const active = entryType === opt;
+                  const accent = opt === 'income' ? colors.primary : COLORS.red[500];
                   return (
                     <TouchableOpacity
-                      key={t}
+                      key={opt}
                       activeOpacity={0.85}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setEntryType(t);
+                        setEntryType(opt);
                         setEntryCategory('');
                       }}
                       style={[
@@ -1037,11 +1013,9 @@ export default function AgroIdScreen() {
                       ]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      accessibilityLabel={
-                        t === 'income' ? (sw ? 'Mapato' : 'Income') : sw ? 'Gharama' : 'Expense'
-                      }
+                      accessibilityLabel={opt === 'income' ? t('income') : t('expense')}
                     >
-                      {t === 'income' ? (
+                      {opt === 'income' ? (
                         <ArrowDownLeft size={16} color={active ? accent : colors.textMute} />
                       ) : (
                         <ArrowUpRight size={16} color={active ? accent : colors.textMute} />
@@ -1049,7 +1023,7 @@ export default function AgroIdScreen() {
                       <Text
                         style={[styles.segmentText, { color: active ? accent : colors.textMute }]}
                       >
-                        {t === 'income' ? (sw ? 'Mapato' : 'Income') : sw ? 'Gharama' : 'Expense'}
+                        {opt === 'income' ? t('income') : t('expense')}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -1057,9 +1031,7 @@ export default function AgroIdScreen() {
               </View>
 
               {/* Amount */}
-              <Text style={[styles.fieldLabel, { color: colors.textMute }]}>
-                {sw ? 'Kiasi (TZS)' : 'Amount (TZS)'}
-              </Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMute }]}>{t('amountTzs')}</Text>
               <View
                 style={[
                   styles.amountWrap,
@@ -1074,15 +1046,13 @@ export default function AgroIdScreen() {
                   placeholder="0"
                   placeholderTextColor={colors.textMute}
                   style={[styles.amountInput, { color: colors.text }]}
-                  accessibilityLabel={sw ? 'Kiasi cha TZS' : 'TZS amount'}
+                  accessibilityLabel={t('tzsAmount')}
                   returnKeyType="done"
                 />
               </View>
 
               {/* Category chips */}
-              <Text style={[styles.fieldLabel, { color: colors.textMute }]}>
-                {sw ? 'Aina' : 'Category'}
-              </Text>
+              <Text style={[styles.fieldLabel, { color: colors.textMute }]}>{t('category')}</Text>
               <View style={styles.chipRow}>
                 {(entryType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => {
                   const selected =
@@ -1124,12 +1094,12 @@ export default function AgroIdScreen() {
 
               {/* Note */}
               <Text style={[styles.fieldLabel, { color: colors.textMute }]}>
-                {sw ? 'Maelezo (hiari)' : 'Note (optional)'}
+                {t('noteOptional')}
               </Text>
               <TextInput
                 value={entryNote}
                 onChangeText={setEntryNote}
-                placeholder={sw ? 'mf. Mauzo ya mahindi 200kg' : 'e.g. Maize sale 200kg'}
+                placeholder={t('eGMaizeSale200kg')}
                 placeholderTextColor={colors.textMute}
                 style={[
                   styles.noteInput,
@@ -1139,7 +1109,7 @@ export default function AgroIdScreen() {
                     backgroundColor: colors.background,
                   },
                 ]}
-                accessibilityLabel={sw ? 'Maelezo' : 'Note'}
+                accessibilityLabel={t('note')}
               />
 
               {/* Save */}
@@ -1151,10 +1121,10 @@ export default function AgroIdScreen() {
                 onPress={submitEntry}
                 disabled={savingEntry}
                 accessibilityRole="button"
-                accessibilityLabel={sw ? 'Hifadhi muamala' : 'Save entry'}
+                accessibilityLabel={t('saveEntry')}
               >
                 <Check size={18} color={COLORS.cardLight} />
-                <Text style={styles.saveBtnText}>{sw ? 'Hifadhi Muamala' : 'Save Entry'}</Text>
+                <Text style={styles.saveBtnText}>{t('saveEntry2')}</Text>
               </TouchableOpacity>
             </View>
           </KeyboardAvoidingView>

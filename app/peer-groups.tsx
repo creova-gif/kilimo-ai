@@ -36,6 +36,7 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../component
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { Gate } from '../lib/access';
 
 function timeAgo(iso?: string) {
@@ -117,6 +118,7 @@ const INITIAL_GROUP_EVENTS = [
 ];
 
 export default function PeerGroupsScreen() {
+  const { t } = useT('screens');
   const { colors, isDark: _isDark } = useTheme();
 
   // Zustand States
@@ -126,7 +128,6 @@ export default function PeerGroupsScreen() {
   const leaveGroup = useFarmDataStore((s) => s.leaveGroup);
   const addPost = useFarmDataStore((s) => s.addPost);
   const author = useKilimoStore((s) => s.agroId?.name ?? 'Mkulima');
-  const language = useKilimoStore((s) => s.language);
 
   // Screen UI States
   const [activeGroupId, setActiveGroupId] = useState<string | null>(
@@ -155,10 +156,11 @@ export default function PeerGroupsScreen() {
   function handleOpenLink(platform: 'whatsapp' | 'telegram', groupName: string) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Alert.alert(
-      language === 'sw' ? 'Kiungo Hakijapatikana' : 'Link Unavailable',
-      language === 'sw'
-        ? `Msimamizi wa ${groupName} bado hajaweka kiungo kilichothibitishwa cha ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'}.`
-        : `${groupName}'s administrator has not configured a verified ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} link yet.`
+      t('linkUnavailable'),
+      t('adminNoLink', {
+        group: groupName,
+        platform: platform === 'whatsapp' ? 'WhatsApp' : 'Telegram',
+      })
     );
   }
 
@@ -210,7 +212,7 @@ export default function PeerGroupsScreen() {
         subtitle="Peer learning & community collaboration"
         badge="PEER GROUPS"
       >
-        <SectionHeader title={language === 'sw' ? 'Vikundi Vyangu · My Groups' : 'My Groups'} />
+        <SectionHeader title={t('myGroups')} />
         <View style={{ paddingHorizontal: 24, gap: 10 }}>
           {groups.map((g) => {
             const active = g.id === activeGroupId;
@@ -263,7 +265,7 @@ export default function PeerGroupsScreen() {
                       {g.joined ? (
                         <LogOut size={12} color={COLORS.red[500]} />
                       ) : (
-                        <LogIn size={12} color={COLORS.black} />
+                        <LogIn size={12} color={COLORS.white} />
                       )}
                       <Text
                         style={[s.joinText, { color: g.joined ? COLORS.red[500] : COLORS.black }]}
@@ -355,7 +357,7 @@ export default function PeerGroupsScreen() {
                       { color: activeTab === 'chat' ? colors.text : colors.textMute },
                     ]}
                   >
-                    {language === 'sw' ? 'Majadiliano' : 'Chat Feed'}
+                    {t('chatFeed')}
                   </Text>
                 </TouchableOpacity>
 
@@ -382,7 +384,7 @@ export default function PeerGroupsScreen() {
                       { color: activeTab === 'tasks' ? colors.text : colors.textMute },
                     ]}
                   >
-                    {language === 'sw' ? 'Bodi ya Kazi' : 'Shared Tasks'}
+                    {t('sharedTasks')}
                   </Text>
                   {activeTasks.length > 0 && (
                     <View style={s.tabBadge}>
@@ -414,7 +416,7 @@ export default function PeerGroupsScreen() {
                       { color: activeTab === 'meetups' ? colors.text : colors.textMute },
                     ]}
                   >
-                    {language === 'sw' ? 'Mikutano & Semina' : 'Meetups'}
+                    {t('meetups')}
                   </Text>
                 </TouchableOpacity>
               </ScrollView>
@@ -432,11 +434,7 @@ export default function PeerGroupsScreen() {
                       <TextInput
                         value={draft}
                         onChangeText={setDraft}
-                        placeholder={
-                          language === 'sw'
-                            ? 'Andika ujumbe kwa kikundi...'
-                            : 'Share something with the group...'
-                        }
+                        placeholder={t('shareSomethingWithTheGroup')}
                         placeholderTextColor={colors.textMute}
                         multiline
                         style={[s.input, { color: colors.text }]}
@@ -449,24 +447,20 @@ export default function PeerGroupsScreen() {
                           { backgroundColor: colors.primary, opacity: draft.trim() ? 1 : 0.4 },
                         ]}
                       >
-                        <Send size={16} color={COLORS.black} />
+                        <Send size={16} color={COLORS.white} />
                       </TouchableOpacity>
                     </GlassCard>
                   ) : (
                     <GlassCard style={{ padding: 16, alignItems: 'center' }}>
                       <Text style={[s.joinPrompt, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? 'Jiunge na kikundi hiki ili kuchangia mada.'
-                          : 'Join this group to post and reply.'}
+                        {t('joinThisGroupToPost')}
                       </Text>
                     </GlassCard>
                   )}
 
                   {groupPosts.length === 0 ? (
                     <Text style={[s.noPosts, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Kuwa wa kwanza kutuma ujumbe.'
-                        : 'Be the first to post in this group.'}
+                      {t('beTheFirstToPost')}
                     </Text>
                   ) : (
                     groupPosts.map((p) => (
@@ -503,9 +497,7 @@ export default function PeerGroupsScreen() {
                   <View style={s.tabInfoBanner}>
                     <Info size={14} color={colors.primary} />
                     <Text style={s.tabInfoText}>
-                      {language === 'sw'
-                        ? 'Kazi za pamoja za kijamii kusaidia ushirika wenu kukua.'
-                        : 'Collaborative community tasks where members work together.'}
+                      {t('collaborativeCommunityTasksWhereMembers')}
                     </Text>
                   </View>
 
@@ -619,7 +611,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: COLORS.black,
+                                  color: COLORS.white,
                                 }}
                               >
                                 Shiriki · Volunteer
@@ -763,7 +755,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: COLORS.black,
+                                  color: COLORS.white,
                                 }}
                               >
                                 Nitakuja · Attend
@@ -787,16 +779,12 @@ export default function PeerGroupsScreen() {
 }
 
 function AccessDenied() {
-  const language = useKilimoStore((s) => s.language);
+  const { t } = useT('screens');
   return (
     <EmptyState
       icon={<AlertTriangle size={36} color={COLORS.amber[500]} />}
       title="Haipatikani"
-      body={
-        language === 'sw'
-          ? 'Vikundi havipatikani kwa jukumu lako.'
-          : 'Peer groups are not accessible for your role.'
-      }
+      body={t('peerGroupsAreNotAccessible')}
     />
   );
 }

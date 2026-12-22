@@ -289,7 +289,7 @@ export default function ScenarioEditor() {
           onPress={handleSave}
           style={[se.saveBtn, { backgroundColor: colors.primary }]}
         >
-          <Save size={16} color={COLORS.black} />
+          <Save size={16} color={COLORS.white} />
           <Text style={se.saveBtnText}>Hifadhi</Text>
         </TouchableOpacity>
       }
@@ -524,7 +524,7 @@ const se = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  saveBtnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: COLORS.black },
+  saveBtnText: { fontFamily: 'Inter_800ExtraBold', fontSize: 12, color: COLORS.white },
   groupLabel: { fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1 },
   divider: {
     height: StyleSheet.hairlineWidth,

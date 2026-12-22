@@ -50,6 +50,7 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -200,6 +201,7 @@ const MODULES_DATA = (colors: any): Module[] => [
 ];
 
 export default function AITrainingHubScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const language = useKilimoStore((s) => s.language);
@@ -318,11 +320,7 @@ export default function AITrainingHubScreen() {
     ) {
       setBounceDuration(1800);
       setBounceHeight(50);
-      setSquashFeedback(
-        language === 'sw'
-          ? 'AI imeweka mfumo wa vitu VIKUBWA/VIZITO. Mpira unadunda polepole na kufinyika sana!'
-          : 'AI set HEAVY physics. The ball now moves slower and squashes flatter to simulate weight!'
-      );
+      setSquashFeedback(t('aiSetHeavyPhysicsThe'));
     } else if (
       pr.includes('fast') ||
       pr.includes('light') ||
@@ -332,33 +330,17 @@ export default function AITrainingHubScreen() {
     ) {
       setBounceDuration(600);
       setBounceHeight(95);
-      setSquashFeedback(
-        language === 'sw'
-          ? 'AI imeweka mfumo wa EPESI na NISHATI YA JUU. Mpira unadunda haraka na kwa wepesi!'
-          : 'AI set LIGHT & SPRINGY physics. The ball bounce rate increased!'
-      );
+      setSquashFeedback(t('aiSetLightSpringyPhysics'));
     } else if (pr.includes('high') || pr.includes('juu') || pr.includes('tall')) {
       setBounceHeight(130);
       setBounceDuration(1000);
-      setSquashFeedback(
-        language === 'sw'
-          ? 'AI imeweka mwinuko wa juu zaidi. Mpira unanyooka zaidi wakati wa kuanguka!'
-          : 'AI configured extreme height. The ball stretches longer as it drops!'
-      );
+      setSquashFeedback(t('aiConfiguredExtremeHeightThe'));
     } else if (pr.includes('low') || pr.includes('chini') || pr.includes('fupi')) {
       setBounceHeight(30);
       setBounceDuration(800);
-      setSquashFeedback(
-        language === 'sw'
-          ? 'AI imeweka mwinuko wa chini. Mpira unadunda karibu sana na ardhi!'
-          : 'AI configured low bounds. The ball stays close to the floor!'
-      );
+      setSquashFeedback(t('aiConfiguredLowBoundsThe'));
     } else {
-      setSquashFeedback(
-        language === 'sw'
-          ? 'AI imechambua ujumbe wako na kurekebisha urefu na kasi ya dundo ili kuendana na maelezo.'
-          : 'AI parsed your instruction and adjusted the spacing parameters to fit.'
-      );
+      setSquashFeedback(t('aiParsedYourInstructionAnd'));
     }
   };
 
@@ -375,11 +357,7 @@ export default function AITrainingHubScreen() {
       pr.includes('nguvu')
     ) {
       setArrowTension(55);
-      setAnticipationFeedback(
-        language === 'sw'
-          ? 'AI imeweka uvutaji MKUBWA! Mshale unavutwa mbali zaidi kuonyesha matarajio makubwa.'
-          : 'AI configured extreme pullback! The arrow is pulled deep, creating massive anticipation.'
-      );
+      setAnticipationFeedback(t('aiConfiguredExtremePullbackThe'));
     } else if (
       pr.includes('weak') ||
       pr.includes('short') ||
@@ -388,24 +366,12 @@ export default function AITrainingHubScreen() {
     ) {
       setArrowTension(15);
       setArrowDuration(2200);
-      setAnticipationFeedback(
-        language === 'sw'
-          ? 'AI imeweka uvutaji MDOGO. Matarajio ni mafupi na ya taratibu.'
-          : 'AI configured minor pullback. The anticipation is small and soft.'
-      );
+      setAnticipationFeedback(t('aiConfiguredMinorPullbackThe'));
     } else if (pr.includes('fast') || pr.includes('snap') || pr.includes('haraka')) {
       setArrowDuration(800);
-      setAnticipationFeedback(
-        language === 'sw'
-          ? 'AI imeweka ufyatuaji wa KASI YA JUU! Nafasi kati ya fremu imeongezeka.'
-          : 'AI configured rapid speed release! The spacing between frames is wider.'
-      );
+      setAnticipationFeedback(t('aiConfiguredRapidSpeedRelease'));
     } else {
-      setAnticipationFeedback(
-        language === 'sw'
-          ? 'AI imetathmini maelezo yako na kurekebisha umbali wa matarajio ya mshale.'
-          : 'AI evaluated your prompt and updated anticipation pullback parameters.'
-      );
+      setAnticipationFeedback(t('aiEvaluatedYourPromptAnd'));
     }
   };
 
@@ -554,7 +520,7 @@ export default function AITrainingHubScreen() {
             <ArrowLeft size={20} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
-            {language === 'sw' ? 'Kitovu cha Mafunzo AI' : 'AgroNudge Learning Hub'}
+            {t('agronudgeLearningHub')}
           </Text>
           <View style={{ width: 44 }} />
         </View>
@@ -586,7 +552,7 @@ export default function AITrainingHubScreen() {
                 { color: currentTab === 'sankofa' ? COLORS.cream[50] : colors.text },
               ]}
             >
-              {language === 'sw' ? 'Mwongozo wa AgroNudge' : 'AgroNudge Guide'}
+              {t('agronudgeGuide')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -614,7 +580,7 @@ export default function AITrainingHubScreen() {
                 { color: currentTab === 'motion' ? COLORS.cream[50] : colors.text },
               ]}
             >
-              {language === 'sw' ? 'Sanaa ya Picha na Mwendo' : 'Creative Art & Motion'}
+              {t('creativeArtMotion')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -650,13 +616,11 @@ export default function AITrainingHubScreen() {
                   </View>
 
                   <Text style={[styles.certHeading, { color: colors.text }]}>
-                    {language === 'sw' ? 'Hongera Sana!' : 'Congratulations!'}
+                    {t('congratulations')}
                   </Text>
 
                   <Text style={[styles.certSub, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Umekamilisha moduli zote 5 za Mafunzo ya AgroNudge na kuwa Mkulima aliyethibitishwa!'
-                      : 'You have completed all 5 AgroNudge Training modules and are now a Certified AI Farmer!'}
+                    {t('youHaveCompletedAll5')}
                   </Text>
 
                   <View style={styles.badgeShow}>
@@ -667,9 +631,7 @@ export default function AITrainingHubScreen() {
                   <View style={[styles.certDivider, { backgroundColor: colors.border }]} />
 
                   <Text style={[styles.certFoot, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Kitambulisho chako cha RillBadge sasa kimepambwa na beji hii ya hadhi ya juu.'
-                      : 'Your digital RillBadge card has been updated with this prestigious certification badge.'}
+                    {t('yourDigitalRillbadgeCardHas')}
                   </Text>
 
                   <TouchableOpacity
@@ -682,9 +644,7 @@ export default function AITrainingHubScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Review Modules"
                   >
-                    <Text style={styles.primaryBtnText}>
-                      {language === 'sw' ? 'Pitia Mafunzo Tena' : 'Review Training'}
-                    </Text>
+                    <Text style={styles.primaryBtnText}>{t('reviewTraining')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -697,9 +657,7 @@ export default function AITrainingHubScreen() {
                     accessibilityLabel="Go to Profile"
                   >
                     <Text style={[styles.textBtnText, { color: colors.primary }]}>
-                      {language === 'sw'
-                        ? 'Angalia Kitambulisho Chako'
-                        : 'View Your RillBadge Card'}
+                      {t('viewYourRillbadgeCard')}
                     </Text>
                   </TouchableOpacity>
                 </BlurView>
@@ -711,9 +669,7 @@ export default function AITrainingHubScreen() {
                 <View style={styles.progressContainer}>
                   <View style={styles.progressHeader}>
                     <Text style={[styles.progressLabel, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `Hatua ya ${activeIdx + 1} kati ya 5`
-                        : `Module ${activeIdx + 1} of 5`}
+                      {t('moduleOf5', { n: activeIdx + 1 })}
                     </Text>
                     <Text style={[styles.progressVal, { color: colors.primary }]}>
                       {Math.round(getProgressPercent())}%
@@ -794,7 +750,7 @@ export default function AITrainingHubScreen() {
                             { color: isActive ? colors.text : colors.textMute },
                           ]}
                         >
-                          {language === 'sw' ? `Mada ${index + 1}` : `Lesson ${index + 1}`}
+                          {t('lessonN', { n: index + 1 })}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -848,7 +804,7 @@ export default function AITrainingHubScreen() {
                         <View style={styles.sectionHeaderRow}>
                           <BookOpen size={16} color={colors.primary} />
                           <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                            {language === 'sw' ? 'SOMO / LESSON' : 'LESSON CONTENT'}
+                            {t('lessonContent')}
                           </Text>
                         </View>
                         <Text style={[styles.lessonText, { color: colors.text }]}>
@@ -863,9 +819,7 @@ export default function AITrainingHubScreen() {
                         <View style={styles.sectionHeaderRow}>
                           <HelpCircle size={16} color={COLORS.info} />
                           <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                            {language === 'sw'
-                              ? 'JARIBIO LA PAPI KWA PAPO / MINI QUIZ'
-                              : 'POP QUIZ'}
+                            {t('popQuiz')}
                           </Text>
                         </View>
 
@@ -949,11 +903,7 @@ export default function AITrainingHubScreen() {
                           <View style={styles.resultContainer}>
                             <View style={styles.successBanner}>
                               <Sparkles size={16} color={COLORS.teal[500]} />
-                              <Text style={styles.successText}>
-                                {language === 'sw'
-                                  ? 'Jibu Sahihi! Umefaulu.'
-                                  : 'Correct! Well done.'}
-                              </Text>
+                              <Text style={styles.successText}>{t('correctWellDone')}</Text>
                             </View>
                             {activeIdx < modules.length - 1 ? (
                               <TouchableOpacity
@@ -962,9 +912,7 @@ export default function AITrainingHubScreen() {
                                 accessibilityRole="button"
                                 accessibilityLabel="Next Module"
                               >
-                                <Text style={styles.primaryBtnText}>
-                                  {language === 'sw' ? 'Nenda Somo Linalofuata' : 'Next Lesson'}
-                                </Text>
+                                <Text style={styles.primaryBtnText}>{t('nextLesson')}</Text>
                                 <ArrowRight size={18} color={COLORS.cardLight} />
                               </TouchableOpacity>
                             ) : (
@@ -975,11 +923,7 @@ export default function AITrainingHubScreen() {
                                 accessibilityLabel="Finish Training"
                               >
                                 <Award size={18} color={COLORS.cardLight} />
-                                <Text style={styles.primaryBtnText}>
-                                  {language === 'sw'
-                                    ? 'Kamilisha & Pata Cheti'
-                                    : 'Finish & Get Certified'}
-                                </Text>
+                                <Text style={styles.primaryBtnText}>{t('finishGetCertified')}</Text>
                               </TouchableOpacity>
                             )}
                           </View>
@@ -998,9 +942,7 @@ export default function AITrainingHubScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Submit Answer"
                           >
-                            <Text style={styles.primaryBtnText}>
-                              {language === 'sw' ? 'Thibitisha Jibu' : 'Verify Answer'}
-                            </Text>
+                            <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
                           </TouchableOpacity>
                         )}
                       </Animated.View>
@@ -1017,9 +959,7 @@ export default function AITrainingHubScreen() {
               <View style={styles.progressContainer}>
                 <View style={styles.progressHeader}>
                   <Text style={[styles.progressLabel, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? `Mwendo: Mada ${activeMotionIdx + 1} ya 2`
-                      : `Motion: Lesson ${activeMotionIdx + 1} of 2`}
+                    {t('motionLessonOf2', { n: activeMotionIdx + 1 })}
                   </Text>
                   <Text style={[styles.progressVal, { color: colors.primary }]}>
                     {Math.round(getMotionProgressPercent())}%
@@ -1069,7 +1009,7 @@ export default function AITrainingHubScreen() {
                     <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
                   )}
                   <Text style={[styles.motionPillText, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kufinya & Kukaza' : 'Squash & Stretch'}
+                    {t('squashStretch')}
                   </Text>
                 </TouchableOpacity>
 
@@ -1096,7 +1036,7 @@ export default function AITrainingHubScreen() {
                     <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
                   )}
                   <Text style={[styles.motionPillText, { color: colors.text }]}>
-                    {language === 'sw' ? 'Matarajio & Nafasi' : 'Anticipation & Spacing'}
+                    {t('anticipationSpacing')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1130,12 +1070,10 @@ export default function AITrainingHubScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.moduleTitle, { color: colors.text }]}>
-                          {language === 'sw' ? 'Mbinu ya Kufinya na Kukaza' : 'Squash & Stretch'}
+                          {t('squashStretch')}
                         </Text>
                         <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
-                          {language === 'sw'
-                            ? 'Kujifunza wepesi, uzito na kubadilika kwa maumbo'
-                            : 'Learn flexibility, mass, and shape volume'}
+                          {t('learnFlexibilityMassAndShape')}
                         </Text>
                       </View>
                     </View>
@@ -1147,13 +1085,11 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <BookOpen size={16} color={colors.primary} />
                         <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                          {language === 'sw' ? 'MADHUMUNI YA KISANAA' : 'ARTISTIC OBJECTIVE'}
+                          {t('artisticObjective')}
                         </Text>
                       </View>
                       <Text style={[styles.lessonText, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Kufinya na Kukaza (Squash & Stretch) ndio msingi muhimu zaidi wa uhuishaji (animation). Inasaidia kuleta hisia ya uzito na wepesi wa kitu kinachotembea bila kupoteza ujazo wake wa asili. Mfano: Mpira unapoanguka unajinyoosha kiwima (stretch), na unapo gusa ardhi unafinyika kabisa kilalo (squash) kuonyesha nguvu ya mguso.'
-                          : 'Squash & Stretch is the most fundamental principle of animation. It gives static objects a sense of weight, flexibility, and life by changing their shape dynamically during movement. The volume must remain constant: stretching vertically during travel, and squashing horizontally upon floor impact.'}
+                        {t('squashStretchIsTheMost')}
                       </Text>
                     </View>
 
@@ -1161,11 +1097,7 @@ export default function AITrainingHubScreen() {
 
                     {/* Animation Canvas Demo */}
                     <View style={styles.canvasContainer}>
-                      <Text style={styles.canvasLabel}>
-                        {language === 'sw'
-                          ? 'MIFANO YA 60FPS YA UHAKIKA'
-                          : '60FPS HARDWARE-ACCELERATED PREVIEW'}
-                      </Text>
+                      <Text style={styles.canvasLabel}>{t('60fpsHardwareAcceleratedPreview')}</Text>
                       <View
                         style={[
                           styles.motionCanvas,
@@ -1196,20 +1128,18 @@ export default function AITrainingHubScreen() {
                       <Text
                         style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
                       >
-                        {language === 'sw'
-                          ? 'DHIBITI PARAMETA ZA MWENDO'
-                          : 'MOTION PARAMETER CONTROL'}
+                        {t('motionParameterControl')}
                       </Text>
 
                       {/* Speed Presets */}
                       <Text style={[styles.fieldLabel, { color: colors.text }]}>
-                        {language === 'sw' ? 'Kasi ya Dundo / Bounce Speed:' : 'Bounce Speed:'}
+                        {t('bounceSpeed')}
                       </Text>
                       <View style={styles.presetRow}>
                         {[
-                          { label: language === 'sw' ? 'Polepole' : 'Slow', val: 1800 },
-                          { label: language === 'sw' ? 'Kawaida' : 'Normal', val: 1200 },
-                          { label: language === 'sw' ? 'Haraka' : 'Fast', val: 600 },
+                          { label: t('slow'), val: 1800 },
+                          { label: t('normal'), val: 1200 },
+                          { label: t('fast'), val: 600 },
                         ].map((item) => (
                           <TouchableOpacity
                             key={item.val}
@@ -1241,13 +1171,13 @@ export default function AITrainingHubScreen() {
 
                       {/* Height Presets */}
                       <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
-                        {language === 'sw' ? 'Kina cha Juu / Bounce Height:' : 'Bounce Height:'}
+                        {t('bounceHeight')}
                       </Text>
                       <View style={styles.presetRow}>
                         {[
-                          { label: language === 'sw' ? 'Chini' : 'Low', val: 40 },
-                          { label: language === 'sw' ? 'Kati' : 'Medium', val: 80 },
-                          { label: language === 'sw' ? 'Juu' : 'High', val: 130 },
+                          { label: t('low'), val: 40 },
+                          { label: t('medium'), val: 80 },
+                          { label: t('high'), val: 130 },
                         ].map((item) => (
                           <TouchableOpacity
                             key={item.val}
@@ -1284,16 +1214,12 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <Brain size={16} color={COLORS.info} />
                         <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {language === 'sw'
-                            ? 'JARIBU MAELEZO YA KIFANISHAJI (PHYSICS PROMPTING)'
-                            : 'PHYSICS PROMPT CHALLENGE'}
+                          {t('physicsPromptChallenge')}
                         </Text>
                       </View>
 
                       <Text style={[styles.promptDesc, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? 'Andika maelezo ya fizikia (mfano "heavy slow bounce" au "haraka sana chini") kuona AI inavyobadili dundo la mpira.'
-                          : 'Enter a physics text instruction (e.g. "heavy bounce", "extremely fast and springy") to see how the AI parses the command to modify ball physics.'}
+                        {t('enterAPhysicsTextInstruction')}
                       </Text>
 
                       <View style={styles.promptInputContainer}>
@@ -1304,11 +1230,7 @@ export default function AITrainingHubScreen() {
                             styles.promptInput,
                             { color: colors.text, borderColor: colors.border },
                           ]}
-                          placeholder={
-                            language === 'sw'
-                              ? 'Andika mfumo wa fizikia...'
-                              : 'Enter physics prompt...'
-                          }
+                          placeholder={t('enterPhysicsPrompt')}
                           placeholderTextColor={colors.textMute}
                           accessibilityLabel="Squash Prompt Input"
                         />
@@ -1316,9 +1238,7 @@ export default function AITrainingHubScreen() {
                           style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
                           onPress={handleParseSquashPrompt}
                         >
-                          <Text style={styles.promptSubmitBtnText}>
-                            {language === 'sw' ? 'Tathmini' : 'Parse'}
-                          </Text>
+                          <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
                         </TouchableOpacity>
                       </View>
 
@@ -1349,14 +1269,12 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <HelpCircle size={16} color={COLORS.info} />
                         <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {language === 'sw' ? 'MTIHANI WA MADA' : 'LESSON CHECKPOINT'}
+                          {t('lessonCheckpoint')}
                         </Text>
                       </View>
 
                       <Text style={[styles.questionText, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Ni ipi athari kuu ya mbinu ya Kufinya na Kukaza (Squash & Stretch) kwenye kitu kinachotembea?'
-                          : 'What is the primary effect of Squash & Stretch on a moving object?'}
+                        {t('whatIsThePrimaryEffect')}
                       </Text>
 
                       <View style={styles.optionsList}>
@@ -1423,11 +1341,7 @@ export default function AITrainingHubScreen() {
                       {squashQuizStatus === 'success' ? (
                         <View style={styles.successBanner}>
                           <CheckCircle size={16} color={COLORS.teal[500]} />
-                          <Text style={styles.successText}>
-                            {language === 'sw'
-                              ? 'Hongera! Jibu Lako ni Sahihi.'
-                              : 'Correct! Lesson completed.'}
-                          </Text>
+                          <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
                         </View>
                       ) : (
                         <TouchableOpacity
@@ -1442,9 +1356,7 @@ export default function AITrainingHubScreen() {
                           ]}
                           onPress={handleVerifySquashQuiz}
                         >
-                          <Text style={styles.primaryBtnText}>
-                            {language === 'sw' ? 'Thibitisha Jibu' : 'Verify Answer'}
-                          </Text>
+                          <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -1481,14 +1393,10 @@ export default function AITrainingHubScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.moduleTitle, { color: colors.text }]}>
-                          {language === 'sw'
-                            ? 'Mbinu ya Matarajio na Nafasi'
-                            : 'Anticipation & Spacing'}
+                          {t('anticipationSpacing')}
                         </Text>
                         <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
-                          {language === 'sw'
-                            ? 'Kujifunza ufyatuaji na harakati za maandalizi'
-                            : 'Learn pullback, acceleration, and release'}
+                          {t('learnPullbackAccelerationAndRelease')}
                         </Text>
                       </View>
                     </View>
@@ -1500,13 +1408,11 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <BookOpen size={16} color={colors.primary} />
                         <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                          {language === 'sw' ? 'MADHUMUNI YA KISANAA' : 'ARTISTIC OBJECTIVE'}
+                          {t('artisticObjective')}
                         </Text>
                       </View>
                       <Text style={[styles.lessonText, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Mbinu ya Matarajio (Anticipation) hutayarisha akili ya mtazamaji kwa tendo kuu linalofuata. Mfano: Kabla ya kuruka juu, mtu lazima kwanza ainame magoti chini. Katika mfano wa upinde na mshale, mshale lazima kwanza uvutwe nyuma polepole (anticipation) kabla ya kurushwa mbele kwa kasi sana (spacing ya haraka).'
-                          : 'Anticipation prepares the audience for an action by executing a small setup movement in the opposite direction. For instance, a character must crouch down before jumping up. In our bow and arrow example, the arrow slowly pulls backward (anticipation) to gather potential energy before snapping forward instantly (spacing / release).'}
+                        {t('anticipationPreparesTheAudienceFor')}
                       </Text>
                     </View>
 
@@ -1514,11 +1420,7 @@ export default function AITrainingHubScreen() {
 
                     {/* Animation Canvas Demo */}
                     <View style={styles.canvasContainer}>
-                      <Text style={styles.canvasLabel}>
-                        {language === 'sw'
-                          ? 'MIFANO YA 60FPS YA UHAKIKA'
-                          : '60FPS HARDWARE-ACCELERATED PREVIEW'}
-                      </Text>
+                      <Text style={styles.canvasLabel}>{t('60fpsHardwareAcceleratedPreview')}</Text>
                       <View
                         style={[
                           styles.motionCanvas,
@@ -1547,22 +1449,18 @@ export default function AITrainingHubScreen() {
                       <Text
                         style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
                       >
-                        {language === 'sw'
-                          ? 'DHIBITI PARAMETA ZA MWENDO'
-                          : 'MOTION PARAMETER CONTROL'}
+                        {t('motionParameterControl')}
                       </Text>
 
                       {/* Pullback Presets */}
                       <Text style={[styles.fieldLabel, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Urefu wa Kuvuta Nyuma / Pullback Tension:'
-                          : 'Pullback Tension:'}
+                        {t('pullbackTension')}
                       </Text>
                       <View style={styles.presetRow}>
                         {[
-                          { label: language === 'sw' ? 'Kidogo' : 'Light', val: 15 },
-                          { label: language === 'sw' ? 'Kati' : 'Medium', val: 35 },
-                          { label: language === 'sw' ? 'Kubwa' : 'Extreme', val: 55 },
+                          { label: t('light'), val: 15 },
+                          { label: t('medium'), val: 35 },
+                          { label: t('extreme'), val: 55 },
                         ].map((item) => (
                           <TouchableOpacity
                             key={item.val}
@@ -1593,13 +1491,13 @@ export default function AITrainingHubScreen() {
 
                       {/* Release Duration Presets */}
                       <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
-                        {language === 'sw' ? 'Muda wa Kufyatua / Release Cycle:' : 'Release Cycle:'}
+                        {t('releaseCycle')}
                       </Text>
                       <View style={styles.presetRow}>
                         {[
-                          { label: language === 'sw' ? 'Haraka' : 'Snap', val: 800 },
-                          { label: language === 'sw' ? 'Kawaida' : 'Normal', val: 1400 },
-                          { label: language === 'sw' ? 'Taratibu' : 'Slow', val: 2200 },
+                          { label: t('snap'), val: 800 },
+                          { label: t('normal'), val: 1400 },
+                          { label: t('slow'), val: 2200 },
                         ].map((item) => (
                           <TouchableOpacity
                             key={item.val}
@@ -1637,16 +1535,12 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <Brain size={16} color={COLORS.info} />
                         <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {language === 'sw'
-                            ? 'JARIBU MAELEZO YA KIFANISHAJI (PHYSICS PROMPTING)'
-                            : 'PHYSICS PROMPT CHALLENGE'}
+                          {t('physicsPromptChallenge')}
                         </Text>
                       </View>
 
                       <Text style={[styles.promptDesc, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? 'Andika maelezo ya fizikia (mfano "extreme pull back" au "weak short pullback") kuona AI inavyobadili uzani wa mshale.'
-                          : 'Enter a physics text instruction (e.g. "extreme pull back", "weak short pullback") to see how the AI parses the command to modify arrow physics.'}
+                        {t('enterAPhysicsTextInstruction2')}
                       </Text>
 
                       <View style={styles.promptInputContainer}>
@@ -1657,11 +1551,7 @@ export default function AITrainingHubScreen() {
                             styles.promptInput,
                             { color: colors.text, borderColor: colors.border },
                           ]}
-                          placeholder={
-                            language === 'sw'
-                              ? 'Andika mfumo wa fizikia...'
-                              : 'Enter physics prompt...'
-                          }
+                          placeholder={t('enterPhysicsPrompt')}
                           placeholderTextColor={colors.textMute}
                           accessibilityLabel="Anticipation Prompt Input"
                         />
@@ -1669,9 +1559,7 @@ export default function AITrainingHubScreen() {
                           style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
                           onPress={handleParseAnticipationPrompt}
                         >
-                          <Text style={styles.promptSubmitBtnText}>
-                            {language === 'sw' ? 'Tathmini' : 'Parse'}
-                          </Text>
+                          <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
                         </TouchableOpacity>
                       </View>
 
@@ -1702,14 +1590,12 @@ export default function AITrainingHubScreen() {
                       <View style={styles.sectionHeaderRow}>
                         <HelpCircle size={16} color={COLORS.info} />
                         <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {language === 'sw' ? 'MTIHANI WA MADA' : 'LESSON CHECKPOINT'}
+                          {t('lessonCheckpoint')}
                         </Text>
                       </View>
 
                       <Text style={[styles.questionText, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Ni ipi faida kuu ya kuongeza kipindi cha matarajio (Anticipation) kabla ya kufyatua mshale?'
-                          : 'What is the main benefit of adding an anticipation phase before releasing the arrow?'}
+                        {t('whatIsTheMainBenefit')}
                       </Text>
 
                       <View style={styles.optionsList}>
@@ -1776,11 +1662,7 @@ export default function AITrainingHubScreen() {
                       {anticipationQuizStatus === 'success' ? (
                         <View style={styles.successBanner}>
                           <CheckCircle size={16} color={COLORS.teal[500]} />
-                          <Text style={styles.successText}>
-                            {language === 'sw'
-                              ? 'Hongera! Jibu Lako ni Sahihi.'
-                              : 'Correct! Lesson completed.'}
-                          </Text>
+                          <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
                         </View>
                       ) : (
                         <TouchableOpacity
@@ -1795,9 +1677,7 @@ export default function AITrainingHubScreen() {
                           ]}
                           onPress={handleVerifyAnticipationQuiz}
                         >
-                          <Text style={styles.primaryBtnText}>
-                            {language === 'sw' ? 'Thibitisha Jibu' : 'Verify Answer'}
-                          </Text>
+                          <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
                         </TouchableOpacity>
                       )}
                     </View>

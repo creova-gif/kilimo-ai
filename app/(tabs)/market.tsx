@@ -62,13 +62,17 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useKilimoStore, AppLanguage } from '../../store/useKilimoStore';
+import i18n from '../../lib/i18n';
+import { useT } from '../../lib/i18n';
 import {
   useSokoStore,
   SokoCategory as _SokoCategory,
   SokoListing as _SokoListing,
 } from '../../store/useSokoStore';
 import { hydrateSoko } from '../../lib/soko/sync';
+import { Gate } from '../../lib/access';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
@@ -258,12 +262,13 @@ const CROP_EN: Record<string, string> = {
   Kabichi: 'Cabbage',
 };
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
-const timeAgo = (iso: string, sw: boolean) => {
+const timeAgo = (iso: string, language: AppLanguage) => {
+  const tt = i18n.getFixedT(language, 'market');
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return sw ? `${mins}dk` : `${mins}m`;
+  if (mins < 60) return tt('minsAgo', { count: mins });
   const hrs = Math.round(mins / 60);
-  if (hrs < 24) return sw ? `${hrs}saa` : `${hrs}h`;
-  return sw ? `${Math.round(hrs / 24)}siku` : `${Math.round(hrs / 24)}d`;
+  if (hrs < 24) return tt('hrsAgo', { count: hrs });
+  return tt('daysAgo', { count: Math.round(hrs / 24) });
 };
 
 // ─── Pembejeo Store Data ──────────────────────────────────────────────────────
@@ -427,7 +432,9 @@ function sparkPath(data: number[], w: number, h: number): { line: string; area: 
     const prevX = (i - 1) * step;
     const currX = i * step;
     const cpx = (prevX + currX) / 2;
-    d += ` C${cpx.toFixed(1)} ${toY(data[i - 1]).toFixed(1)},${cpx.toFixed(1)} ${toY(data[i]).toFixed(1)},${currX.toFixed(1)} ${toY(data[i]).toFixed(1)}`;
+    d += ` C${cpx.toFixed(1)} ${toY(data[i - 1]).toFixed(1)},${cpx.toFixed(1)} ${toY(
+      data[i]
+    ).toFixed(1)},${currX.toFixed(1)} ${toY(data[i]).toFixed(1)}`;
   }
   return { line: d, area: `${d} L${((data.length - 1) * step).toFixed(1)} ${h} L0 ${h} Z` };
 }
@@ -463,7 +470,30 @@ const NeuralSparkline = ({ data, positive }: { data: number[]; positive: boolean
 };
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
+// Market is a primary tab (Figma nav) but not every role may use it
+// (lib/access.tsx: extension_officer has marketplace 'none'). The tab bar
+// hides it for those roles; this guard covers deep links.
 export default function MarketScreen() {
+  const { t } = useT('market');
+  return (
+    <Gate
+      feature="marketplace"
+      fallback={
+        <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+          <EmptyState
+            title={t('marketNotAvailable')}
+            description={t('marketNotAvailableForRole')}
+          />
+        </View>
+      }
+    >
+      <MarketContent />
+    </Gate>
+  );
+}
+
+function MarketContent() {
+  const { t } = useT('market');
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const addNotification = useKilimoStore((s) => s.addNotification);
@@ -574,14 +604,12 @@ export default function MarketScreen() {
     const funded = sokoMarketplaceEngine.advanceOrderStatus(order.orderId, 'ESCROW_FUNDED');
     setLastExportPoolRef(`${published.traceability.lotId} • ${funded.escrowReference}`);
     addNotification({
-      title:
-        language === 'sw'
-          ? 'Umejiunga na Bahasha ya Ushirika (EUDR)!'
-          : 'Joined Cooperative EUDR Export Pool!',
-      body:
-        language === 'sw'
-          ? `Lot ${published.traceability.lotId} imethibitishwa kwa EUDR (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) na kufungwa kwenye Escrow (${funded.escrowReference}).`
-          : `Lot ${published.traceability.lotId} EUDR-verified (Hash: ${published.traceability.tamperProofHash.slice(0, 12)}) and locked in Escrow (${funded.escrowReference}).`,
+      title: t('joinedCooperativeEudrExportPool'),
+      body: t('lotEudrEscrow', {
+        lotId: published.traceability.lotId,
+        hash: published.traceability.tamperProofHash.slice(0, 12),
+        escrowRef: funded.escrowReference,
+      }),
       type: 'success',
     });
   };
@@ -655,11 +683,8 @@ export default function MarketScreen() {
       return [...prev, { product, qty: 1 }];
     });
     addNotification({
-      title: language === 'sw' ? '🛒 Kikapu Kimeongezwa' : '🛒 Item Added to Cart',
-      body:
-        language === 'sw'
-          ? `${product.nameSw} imeongezwa kwenye kikapu.`
-          : `${product.name} added to cart.`,
+      title: t('itemAddedToCart'),
+      body: t('addedToCart', { nameSw: product.nameSw, name: product.name }),
       type: 'success',
     });
   };
@@ -687,12 +712,7 @@ export default function MarketScreen() {
     setCart([]);
     setShowCartDrawer(false);
     setActiveTab('orders');
-    Alert.alert(
-      language === 'sw' ? 'Agizo Limetumwa!' : 'Order Placed!',
-      language === 'sw'
-        ? 'Utapokea ujumbe wa uthibitisho hivi karibuni kwenye simu yako.'
-        : 'You will receive a confirmation message shortly.'
-    );
+    Alert.alert(t('orderPlaced'), t('youWillReceiveAConfirmation'));
   };
 
   // Comparison operations
@@ -701,12 +721,7 @@ export default function MarketScreen() {
     setComparedIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 2) {
-        Alert.alert(
-          language === 'sw' ? 'Ukomo wa Kulinganisha' : 'Comparison Limit',
-          language === 'sw'
-            ? 'Unaweza kulinganisha bidhaa 2 tu kwa wakati mmoja.'
-            : 'You can only compare 2 products at once.'
-        );
+        Alert.alert(t('comparisonLimit'), t('youCanOnlyCompare2'));
         return prev;
       }
       return [...prev, id];
@@ -739,7 +754,7 @@ export default function MarketScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+            accessibilityLabel={t('goBack')}
           >
             <BlurView
               intensity={isDark ? 30 : 60}
@@ -751,9 +766,7 @@ export default function MarketScreen() {
           </TouchableOpacity>
 
           <View style={styles.headerCenter}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Soko & Biashara' : 'Soko & Commerce'}
-            </Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('sokoCommerce')}</Text>
             <View style={styles.locationContainer}>
               <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
               <Text style={[styles.locationText, { color: colors.textMute }]}>
@@ -771,7 +784,7 @@ export default function MarketScreen() {
                 router.push('/soko/offers');
               }}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Ofa Zangu' : 'My Offers'}
+              accessibilityLabel={t('myOffers')}
             >
               <BlurView
                 intensity={isDark ? 30 : 60}
@@ -797,7 +810,7 @@ export default function MarketScreen() {
                 setShowAlerts(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Fungua arifa za bei' : 'Open price alerts'}
+              accessibilityLabel={t('openPriceAlerts')}
             >
               <BlurView
                 intensity={isDark ? 30 : 60}
@@ -833,7 +846,7 @@ export default function MarketScreen() {
                 { color: marketMode === 'buy' ? COLORS.cardLight : colors.textMute },
               ]}
             >
-              {language === 'sw' ? 'NUNUA (BUY)' : 'BUY PRODUCE'}
+              {t('buyProduce')}
             </Text>
           </TouchableOpacity>
 
@@ -852,7 +865,7 @@ export default function MarketScreen() {
                 { color: marketMode === 'sell' ? COLORS.bgDark : colors.textMute },
               ]}
             >
-              {language === 'sw' ? 'UZA (SELL)' : 'SELL HARVEST'}
+              {t('sellHarvest')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -861,10 +874,10 @@ export default function MarketScreen() {
         {marketMode === 'buy' && (
           <View style={styles.tabBar}>
             {[
-              { id: 'soko', label: language === 'sw' ? 'Soko Kuu' : 'Marketplace' },
-              { id: 'store', label: language === 'sw' ? 'Duka la Pembejeo' : 'Store' },
-              { id: 'prices', label: language === 'sw' ? 'Bei za Mazao' : 'Crop Prices' },
-              { id: 'orders', label: language === 'sw' ? 'Oda Zangu' : 'My Orders' },
+              { id: 'soko', label: t('marketplace') },
+              { id: 'store', label: t('store') },
+              { id: 'prices', label: t('cropPrices') },
+              { id: 'orders', label: t('myOrders') },
             ].map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -923,9 +936,7 @@ export default function MarketScreen() {
                 color: COLORS.amber[500],
               }}
             >
-              {language === 'sw'
-                ? 'Nje ya mtandao — bei na orodha zinaweza kuwa za zamani.'
-                : 'Offline — prices and listings may be stale.'}
+              {t('offlinePricesAndListingsMay')}
             </Text>
           </View>
         )}
@@ -967,16 +978,10 @@ export default function MarketScreen() {
               <TextInput
                 placeholder={
                   activeTab === 'store'
-                    ? language === 'sw'
-                      ? 'Tafuta mbegu, mbolea, vifaa...'
-                      : 'Search seeds, fertilizers, tools...'
+                    ? t('searchSeedsFertilizersTools')
                     : activeTab === 'soko'
-                      ? language === 'sw'
-                        ? 'Tafuta mazao, mahindi, vitunguu, mikoa...'
-                        : 'Search produce, crops, regions...'
-                      : language === 'sw'
-                        ? 'Tafuta bidhaa, masoko, mikoa...'
-                        : 'Search crops, markets, regions...'
+                      ? t('searchProduceCropsRegions')
+                      : t('searchCropsMarketsRegions')
                 }
                 placeholderTextColor={colors.textMute}
                 style={[styles.searchInput, { color: colors.text }]}
@@ -1002,14 +1007,10 @@ export default function MarketScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? 'Weka Tangazo Lako la Mazao Shambani au Ghalani'
-                        : 'List Your Harvest or Inputs'}
+                      {t('listYourHarvestOrInputs')}
                     </Text>
                     <Text style={[styles.sellHeroSub, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Fikia maelfu ya wanunuzi wa jumla na masoko kote nchini Tanzania.'
-                        : 'Reach thousands of commercial buyers and bulk traders across Tanzania.'}
+                      {t('reachThousandsOfCommercialBuyers')}
                     </Text>
                   </View>
                 </View>
@@ -1023,11 +1024,7 @@ export default function MarketScreen() {
                   activeOpacity={0.85}
                 >
                   <Plus size={18} color={COLORS.bgDark} strokeWidth={2.5} />
-                  <Text style={styles.createListingBtnText}>
-                    {language === 'sw'
-                      ? 'Weka Tangazo Jipya (Hatua 3)'
-                      : 'Create New Listing (3 Steps)'}
-                  </Text>
+                  <Text style={styles.createListingBtnText}>{t('createNewListing3Steps')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -1045,9 +1042,7 @@ export default function MarketScreen() {
                 >
                   <ShieldCheck size={17} color={COLORS.teal[500]} />
                   <Text style={[styles.createListingBtnText, { color: COLORS.teal[500] }]}>
-                    {language === 'sw'
-                      ? 'Jiunge na Bahasha ya Ushirika (EUDR + Escrow)'
-                      : 'Join Cooperative Export Pool (EUDR + Escrow)'}
+                    {t('joinCooperativeExportPoolEudr')}
                   </Text>
                 </TouchableOpacity>
                 {lastExportPoolRef && (
@@ -1080,14 +1075,10 @@ export default function MarketScreen() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
-                        {language === 'sw'
-                          ? 'Ofa na Mazungumzo ya Biashara'
-                          : 'Trade Offers & Negotiations'}
+                        {t('tradeOffersNegotiations')}
                       </Text>
                       <Text style={[styles.offersOverviewSub, { color: colors.textMute }]}>
-                        {language === 'sw'
-                          ? `${sokoOffers.length} ofa zilizopo • Tathmini na kubali au fanya counter-offer`
-                          : `${sokoOffers.length} active offers • Review, counter or accept`}
+                        {t('activeOffersReviewCounterOr', { length: sokoOffers.length })}
                       </Text>
                     </View>
                     <ChevronRight size={18} color={colors.textMute} />
@@ -1097,7 +1088,7 @@ export default function MarketScreen() {
 
               {/* My Active Listings */}
               <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 8 }]}>
-                {language === 'sw' ? 'Matangazo Yako Yanayoendelea' : 'Your Active Listings'}
+                {t('yourActiveListings')}
               </Text>
 
               <View style={{ gap: 12 }}>
@@ -1105,9 +1096,7 @@ export default function MarketScreen() {
                   <View style={styles.emptyWrap}>
                     <Leaf size={32} color={colors.textMute} />
                     <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Bado hujaweka tangazo lolote.'
-                        : 'You have no active listings yet.'}
+                      {t('youHaveNoActiveListings')}
                     </Text>
                   </View>
                 ) : null}
@@ -1125,11 +1114,7 @@ export default function MarketScreen() {
                       </View>
                       <View style={styles.sellerStatusActivePill}>
                         <Text style={styles.sellerStatusActiveText}>
-                          {listing.status === 'active'
-                            ? language === 'sw'
-                              ? 'INAUZWA'
-                              : 'ACTIVE'
-                            : listing.status.toUpperCase()}
+                          {listing.status === 'active' ? t('active') : listing.status.toUpperCase()}
                         </Text>
                       </View>
                     </View>
@@ -1149,11 +1134,11 @@ export default function MarketScreen() {
                 contentContainerStyle={{ gap: 8 }}
               >
                 {[
-                  { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
-                  { id: 'crops', label: language === 'sw' ? 'Nafaka na Mazao' : 'Crops & Grains' },
-                  { id: 'inputs', label: language === 'sw' ? 'Pembejeo' : 'Inputs' },
-                  { id: 'livestock', label: language === 'sw' ? 'Mifugo' : 'Livestock' },
-                  { id: 'equipment', label: language === 'sw' ? 'Mitambo' : 'Equipment' },
+                  { id: 'all', label: t('all') },
+                  { id: 'crops', label: t('cropsGrains') },
+                  { id: 'inputs', label: t('inputs') },
+                  { id: 'livestock', label: t('livestock') },
+                  { id: 'equipment', label: t('equipment') },
                 ].map((cat) => {
                   const selected = sokoCategory === cat.id;
                   return (
@@ -1194,12 +1179,10 @@ export default function MarketScreen() {
                 <View style={styles.emptyWrap}>
                   <Leaf size={40} color={colors.textMute} />
                   <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Hakuna bidhaa inayolingana' : 'No listings found'}
+                    {t('noListingsFound')}
                   </Text>
                   <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Jaribu kubadilisha kategoria au maneno ya utafutaji.'
-                      : 'Try changing category or search query.'}
+                    {t('tryChangingCategoryOrSearch')}
                   </Text>
                 </View>
               ) : (
@@ -1239,7 +1222,7 @@ export default function MarketScreen() {
                                   marginLeft: 6,
                                 }}
                               >
-                                {language === 'sw' ? '· MFANO' : '· SAMPLE'}
+                                {t('sample')}
                               </Text>
                             )}
                           </View>
@@ -1258,8 +1241,7 @@ export default function MarketScreen() {
                             <Package size={12} color={COLORS.brandPrimary} />
                             <Text style={styles.sokoStockText}>
                               {listing.quantity}{' '}
-                              {language === 'sw' ? listing.unitSw : listing.unitEn}{' '}
-                              {language === 'sw' ? 'yamebaki' : 'in stock'}
+                              {language === 'sw' ? listing.unitSw : listing.unitEn} {t('inStock')}
                             </Text>
                           </View>
 
@@ -1267,7 +1249,7 @@ export default function MarketScreen() {
                           <View style={styles.sokoBottomRow}>
                             <View>
                               <Text style={[styles.pricePerUnitLabel, { color: colors.textMute }]}>
-                                {language === 'sw' ? 'Bei kwa kizio' : 'Unit Price'}
+                                {t('unitPrice')}
                               </Text>
                               <Text style={styles.sokoPriceTsh}>
                                 TSh {listing.pricePerUnit.toLocaleString()}
@@ -1282,9 +1264,7 @@ export default function MarketScreen() {
                               }}
                               activeOpacity={0.8}
                             >
-                              <Text style={styles.sokoViewOfferText}>
-                                {language === 'sw' ? 'Toa Ofa' : 'Offer'}
-                              </Text>
+                              <Text style={styles.sokoViewOfferText}>{t('offer')}</Text>
                               <ChevronRight size={14} color={COLORS.bgDark} />
                             </TouchableOpacity>
                           </View>
@@ -1307,10 +1287,10 @@ export default function MarketScreen() {
                 contentContainerStyle={{ gap: 8 }}
               >
                 {[
-                  { id: 'all', label: language === 'sw' ? 'Yote' : 'All' },
-                  { id: 'seeds', label: language === 'sw' ? 'Mbegu' : 'Seeds' },
-                  { id: 'fertilizers', label: language === 'sw' ? 'Mbolea' : 'Fertilizers' },
-                  { id: 'tools', label: language === 'sw' ? 'Zana' : 'Tools' },
+                  { id: 'all', label: t('all') },
+                  { id: 'seeds', label: t('seeds') },
+                  { id: 'fertilizers', label: t('fertilizers') },
+                  { id: 'tools', label: t('tools') },
                 ].map((cat) => {
                   const selected = activeStoreCat === cat.id;
                   return (
@@ -1370,9 +1350,10 @@ export default function MarketScreen() {
                             },
                           ]}
                           accessibilityRole="button"
-                          accessibilityLabel={
-                            language === 'sw' ? `Linganisha ${prod.nameSw}` : `Compare ${prod.name}`
-                          }
+                          accessibilityLabel={t('compare', {
+                            nameSw: prod.nameSw,
+                            name: prod.name,
+                          })}
                           accessibilityState={{ selected: isCompared }}
                         >
                           <Scale size={12} color={isCompared ? COLORS.black : COLORS.cardLight} />
@@ -1397,11 +1378,10 @@ export default function MarketScreen() {
                           }}
                           style={styles.ratingRow}
                           accessibilityRole="button"
-                          accessibilityLabel={
-                            language === 'sw'
-                              ? `Soma maoni ya ${prod.nameSw}`
-                              : `Read reviews for ${prod.name}`
-                          }
+                          accessibilityLabel={t('readReviewsFor', {
+                            nameSw: prod.nameSw,
+                            name: prod.name,
+                          })}
                         >
                           <Star size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
                           <Text style={styles.ratingText}>
@@ -1417,16 +1397,13 @@ export default function MarketScreen() {
                             onPress={() => addToCart(prod)}
                             style={styles.addToCartBtn}
                             accessibilityRole="button"
-                            accessibilityLabel={
-                              language === 'sw'
-                                ? `Ongeza ${prod.nameSw} kwenye kikapu`
-                                : `Add ${prod.name} to cart`
-                            }
+                            accessibilityLabel={t('addToCart', {
+                              nameSw: prod.nameSw,
+                              name: prod.name,
+                            })}
                           >
                             <ShoppingCart size={12} color={COLORS.cardLight} />
-                            <Text style={styles.addToCartText}>
-                              {language === 'sw' ? 'Ongeza' : 'Add'}
-                            </Text>
+                            <Text style={styles.addToCartText}>{t('add')}</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -1447,7 +1424,7 @@ export default function MarketScreen() {
               <View>
                 <View style={styles.liveListingsHeaderRow}>
                   <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                    {language === 'sw' ? 'Wanaouza Sasa' : 'Live Sell Listings'}
+                    {t('liveSellListings')}
                   </Text>
                   {listingsLoading && listings.length > 0 && (
                     <Activity size={14} color={colors.textMute} />
@@ -1457,7 +1434,7 @@ export default function MarketScreen() {
                 {listingsLoading && listings.length === 0 ? (
                   <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
                     <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
-                      {language === 'sw' ? 'Inapakia matangazo...' : 'Loading listings...'}
+                      {t('loadingListings')}
                     </Text>
                   </View>
                 ) : listings.length === 0 ? (
@@ -1471,9 +1448,7 @@ export default function MarketScreen() {
                         textAlign: 'center',
                       }}
                     >
-                      {language === 'sw'
-                        ? 'Hakuna tangazo bado. Kuwa wa kwanza kuuza!'
-                        : 'No listings yet. Be the first to sell!'}
+                      {t('noListingsYetBeThe')}
                     </Text>
                   </View>
                 ) : (
@@ -1568,11 +1543,11 @@ export default function MarketScreen() {
                               }}
                               numberOfLines={1}
                             >
-                              {l.location || (language === 'sw' ? 'Haijulikani' : 'Unknown')}
+                              {l.location || t('unknown')}
                             </Text>
                             <Clock size={11} color={colors.textMute} style={{ marginLeft: 4 }} />
                             <Text style={{ fontSize: 10, color: colors.textMute }}>
-                              {timeAgo(l.createdAt, language === 'sw')}
+                              {timeAgo(l.createdAt, language)}
                             </Text>
                           </View>
                           {isMine && (
@@ -1584,7 +1559,7 @@ export default function MarketScreen() {
                                 color: colors.primary,
                               }}
                             >
-                              {language === 'sw' ? 'TANGAZO LAKO' : 'YOUR LISTING'}
+                              {t('yourListing')}
                             </Text>
                           )}
                         </View>
@@ -1598,16 +1573,10 @@ export default function MarketScreen() {
               <View style={styles.benchmarkNoticeCard}>
                 <View style={styles.benchmarkNoticeRow}>
                   <ShieldCheck size={16} color={COLORS.brandPrimary} />
-                  <Text style={styles.benchmarkNoticeTitle}>
-                    {language === 'sw'
-                      ? 'KIELELEZO CHA BEI (BENCHMARK SAMPLE)'
-                      : 'MARKET BENCHMARK SAMPLE'}
-                  </Text>
+                  <Text style={styles.benchmarkNoticeTitle}>{t('marketBenchmarkSample')}</Text>
                 </View>
                 <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
-                  {language === 'sw'
-                    ? 'Bei hizi ni za marejeleo ya masoko makuu (Tandale, Kariakoo, Mbagala). Si miamala ya wakati huo huo.'
-                    : 'These prices reflect regional wholesale benchmarks for market analysis, not live streaming transactions.'}
+                  {t('thesePricesReflectRegionalWholesale')}
                 </Text>
               </View>
 
@@ -1632,11 +1601,7 @@ export default function MarketScreen() {
                       }}
                       activeOpacity={0.9}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw'
-                          ? `${itemName}, bonyeza kupanua maelezo ya bei`
-                          : `${itemName}, press to expand price details`
-                      }
+                      accessibilityLabel={t('pressToExpandPriceDetails', { itemName })}
                       accessibilityState={{ expanded: isExpanded }}
                     >
                       <BlurView
@@ -1701,7 +1666,7 @@ export default function MarketScreen() {
                         <View style={styles.cardBody}>
                           <View style={styles.priceContainer}>
                             <Text style={[styles.priceLabel, { color: colors.textMute }]}>
-                              {language === 'sw' ? 'Wastani wa Bei' : 'Average Price'}
+                              {t('averagePrice')}
                             </Text>
                             <Text style={[styles.priceBig, { color: colors.text }]}>
                               TZS {fmt(item.priceNum)}
@@ -1755,7 +1720,7 @@ export default function MarketScreen() {
                               </View>
                               <View style={styles.analysisItem}>
                                 <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
-                                  {language === 'sw' ? 'Mahitaji' : 'Demand'}
+                                  {t('demand')}
                                 </Text>
                                 <Text style={[styles.analysisValue, { color: colors.text }]}>
                                   {itemDemand}
@@ -1763,7 +1728,7 @@ export default function MarketScreen() {
                               </View>
                               <View style={styles.analysisItem}>
                                 <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
-                                  {language === 'sw' ? 'Kipimo' : 'Unit'}
+                                  {t('unit')}
                                 </Text>
                                 <Text style={[styles.analysisValue, { color: colors.text }]}>
                                   {itemUnit}
@@ -1784,23 +1749,14 @@ export default function MarketScreen() {
                                   Haptics.notificationAsync(
                                     Haptics.NotificationFeedbackType.Warning
                                   );
-                                  Alert.alert(
-                                    language === 'sw' ? 'Sampuli tu' : 'Sample data only',
-                                    language === 'sw'
-                                      ? 'Kadi hii ni rejea ya bei — si tangazo halisi. Tumia "Wanaouza Sasa" hapo juu kutoa ofa.'
-                                      : 'This card is a price reference sample, not a real listing. Use “Live Sell Listings” above to make an offer.'
-                                  );
+                                  Alert.alert(t('sampleDataOnly'), t('thisCardIsAPrice'));
                                 }}
                                 accessibilityRole="button"
-                                accessibilityLabel={
-                                  language === 'sw'
-                                    ? `Sampuli — haiwezi kutoa ofa kwa ${itemName}`
-                                    : `Sample card — cannot make offer for ${itemName}`
-                                }
+                                accessibilityLabel={t('sampleCardCannotMakeOffer', { itemName })}
                               >
-                                <Wallet size={16} color={colors.textMute} />
-                                <Text style={[styles.contractBtnText, { color: colors.textMute }]}>
-                                  {language === 'sw' ? 'Sampuli tu' : 'Sample only'}
+                                <Wallet size={16} color={COLORS.white} />
+                                <Text style={[styles.contractBtnText, { color: COLORS.white }]}>
+                                  {t('sampleOnly')}
                                 </Text>
                               </TouchableOpacity>
                               <TouchableOpacity
@@ -1817,11 +1773,7 @@ export default function MarketScreen() {
                                   router.push('/contracts');
                                 }}
                                 accessibilityRole="button"
-                                accessibilityLabel={
-                                  language === 'sw'
-                                    ? 'Fungua mkataba mwerevu'
-                                    : 'Open smart contract'
-                                }
+                                accessibilityLabel={t('openSmartContract')}
                               >
                                 <FileSignature size={16} color={colors.text} />
                                 <Text style={[styles.contractBtnText, { color: colors.text }]}>
@@ -1933,9 +1885,7 @@ export default function MarketScreen() {
               }}
               style={styles.cartFabBtn}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw' ? 'Fungua kikapu cha ununuzi' : 'Open shopping cart'
-              }
+              accessibilityLabel={t('openShoppingCart')}
             >
               <ShoppingCart size={18} color={COLORS.cardLight} />
               <View style={styles.cartCountBadge}>
@@ -1952,7 +1902,7 @@ export default function MarketScreen() {
           <Animated.View entering={FadeInUp} style={styles.compBar}>
             <View style={styles.compBarInner}>
               <Text style={{ color: COLORS.cardLight, fontSize: 12, fontFamily: 'Inter_700Bold' }}>
-                {comparedIds.length} {language === 'sw' ? 'kulinganisha' : 'to compare'}
+                {comparedIds.length} {t('toCompare')}
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <TouchableOpacity
@@ -1965,7 +1915,7 @@ export default function MarketScreen() {
                     justifyContent: 'center',
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Futa ulinganisho' : 'Clear comparison'}
+                  accessibilityLabel={t('clearComparison')}
                 >
                   <Text
                     style={{
@@ -1991,14 +1941,12 @@ export default function MarketScreen() {
                       justifyContent: 'center',
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Linganisha bidhaa' : 'Compare products'
-                    }
+                    accessibilityLabel={t('compareProducts')}
                   >
                     <Text
                       style={{ color: COLORS.black, fontSize: 12, fontFamily: 'Inter_700Bold' }}
                     >
-                      {language === 'sw' ? 'Linganisha' : 'Compare'}
+                      {t('compare2')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -2017,7 +1965,7 @@ export default function MarketScreen() {
               }}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Weka tangazo la bidhaa' : 'Create listing'}
+              accessibilityLabel={t('createListing')}
             >
               <LinearGradient
                 colors={[COLORS.brandPrimary, COLORS.brandPrimary]}
@@ -2025,7 +1973,7 @@ export default function MarketScreen() {
               >
                 <Plus size={20} color={COLORS.bgDark} strokeWidth={2.5} />
                 <Text style={[styles.fabText, { color: COLORS.bgDark, fontWeight: '800' }]}>
-                  {language === 'sw' ? 'TANGAZO' : 'LIST'}
+                  {t('list')}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -2042,13 +1990,11 @@ export default function MarketScreen() {
               }}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel={
-                language === 'sw' ? 'Weka tangazo la kuza mazao' : 'Sell your crops'
-              }
+              accessibilityLabel={t('sellYourCrops')}
             >
               <LinearGradient colors={[colors.success, COLORS.brandShadow]} style={styles.fabGrad}>
                 <Package size={20} color={COLORS.cardLight} />
-                <Text style={styles.fabText}>{language === 'sw' ? 'UZA' : 'SELL'}</Text>
+                <Text style={styles.fabText}>{t('sell')}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
@@ -2062,15 +2008,15 @@ export default function MarketScreen() {
         alerts={priceAlerts}
         colors={colors}
         isDark={isDark}
-        language={language}
         onAdd={(a: PriceAlert) => {
           setPriceAlerts((p) => [a, ...p]);
           addNotification({
-            title: language === 'sw' ? '🔔 Arifa Imewekwa' : '🔔 Alert Set',
-            body:
-              language === 'sw'
-                ? `${a.crop} — ikifika ${a.direction === 'above' ? 'zaidi ya' : 'chini ya'} TZS ${fmt(a.threshold)}, utaarifiwa.`
-                : `${a.crop} — when price goes ${a.direction === 'above' ? 'above' : 'below'} TZS ${fmt(a.threshold)}, you will be notified.`,
+            title: t('alertSet'),
+            body: t('alertBody', {
+              crop: a.crop,
+              dir: t(a.direction === 'above' ? 'dirAbove' : 'dirBelow'),
+              threshold: fmt(a.threshold),
+            }),
             type: 'info',
           });
         }}
@@ -2094,7 +2040,6 @@ export default function MarketScreen() {
         colors={colors}
         isDark={isDark}
         addNotification={addNotification}
-        language={language}
         createListing={createListing}
         defaultLocation={agroId?.location ?? ''}
       />
@@ -2115,13 +2060,13 @@ export default function MarketScreen() {
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Ulinganisho wa Bidhaa' : 'Product Comparison'}
+                {t('productComparison')}
               </Text>
               <TouchableOpacity
                 onPress={() => setShowCompModal(false)}
                 style={styles.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga ulinganisho' : 'Close comparison'}
+                accessibilityLabel={t('closeComparison')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -2205,14 +2150,12 @@ export default function MarketScreen() {
           />
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Maoni ya Wakulima' : 'Farmer Reviews'}
-              </Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>{t('farmerReviews')}</Text>
               <TouchableOpacity
                 onPress={() => setReviewProduct(null)}
                 style={styles.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga maoni' : 'Close reviews'}
+                accessibilityLabel={t('closeReviews')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -2285,14 +2228,12 @@ export default function MarketScreen() {
           />
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Kikapu Changu' : 'My Shopping Cart'}
-              </Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>{t('myShoppingCart')}</Text>
               <TouchableOpacity
                 onPress={() => setShowCartDrawer(false)}
                 style={styles.closeBtn}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Funga kikapu' : 'Close cart'}
+                accessibilityLabel={t('closeCart')}
               >
                 <X size={20} color={colors.text} />
               </TouchableOpacity>
@@ -2332,7 +2273,7 @@ export default function MarketScreen() {
                       onPress={() => updateCartQty(item.product.id, item.qty - 1)}
                       style={styles.qtyBtn}
                       accessibilityRole="button"
-                      accessibilityLabel={language === 'sw' ? 'Punguza idadi' : 'Decrease quantity'}
+                      accessibilityLabel={t('decreaseQuantity')}
                     >
                       <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>-</Text>
                     </TouchableOpacity>
@@ -2343,7 +2284,7 @@ export default function MarketScreen() {
                       onPress={() => updateCartQty(item.product.id, item.qty + 1)}
                       style={styles.qtyBtn}
                       accessibilityRole="button"
-                      accessibilityLabel={language === 'sw' ? 'Ongeza idadi' : 'Increase quantity'}
+                      accessibilityLabel={t('increaseQuantity')}
                     >
                       <Text style={{ color: colors.text, fontFamily: 'Inter_700Bold' }}>+</Text>
                     </TouchableOpacity>
@@ -2361,7 +2302,7 @@ export default function MarketScreen() {
                 }}
               >
                 <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-                  {language === 'sw' ? 'Jumla Kuu' : 'Grand Total'}
+                  {t('grandTotal')}
                 </Text>
                 <Text
                   style={{ color: colors.text, fontFamily: 'Inter_800ExtraBold', fontSize: 18 }}
@@ -2373,24 +2314,16 @@ export default function MarketScreen() {
               {/* Mobile Money Integration Note */}
               <View style={styles.mobiMoneyNote}>
                 <CheckCircle2 size={12} color={COLORS.brandPrimary} />
-                <Text style={styles.mobiMoneyText}>
-                  {language === 'sw'
-                    ? 'Lipa salama kupitia M-Pesa / TigoPesa'
-                    : 'Pay securely using M-Pesa or TigoPesa'}
-                </Text>
+                <Text style={styles.mobiMoneyText}>{t('paySecurelyUsingMPesa')}</Text>
               </View>
 
               <TouchableOpacity
                 onPress={handleCheckout}
                 style={[styles.saveBtn, { backgroundColor: colors.primary }]}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Agiza sasa na ufanye malipo' : 'Place order checkout'
-                }
+                accessibilityLabel={t('placeOrderCheckout')}
               >
-                <Text style={styles.saveBtnText}>
-                  {language === 'sw' ? 'Agiza Sasa (Checkout)' : 'Place Order (Checkout)'}
-                </Text>
+                <Text style={styles.saveBtnText}>{t('placeOrderCheckout2')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -2401,16 +2334,8 @@ export default function MarketScreen() {
 }
 
 // ─── Price Alerts Modal ───────────────────────────────────────────────────────
-function PriceAlertsModal({
-  visible,
-  onClose,
-  alerts,
-  onAdd,
-  onDelete,
-  colors,
-  isDark,
-  language,
-}: any) {
+function PriceAlertsModal({ visible, onClose, alerts, onAdd, onDelete, colors, isDark }: any) {
+  const { t } = useT('market');
   const [crop, setCrop] = useState('Mahindi');
   const [direction, setDirection] = useState<'above' | 'below'>('above');
   const [threshold, setThreshold] = useState('');
@@ -2418,7 +2343,7 @@ function PriceAlertsModal({
 
   function save() {
     if (!threshold || parseFloat(threshold) <= 0) {
-      Alert.alert(language === 'sw' ? 'Bei inahitajika' : 'Price required');
+      Alert.alert(t('priceRequired'));
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -2452,9 +2377,7 @@ function PriceAlertsModal({
         >
           <View style={[pm.handle, { backgroundColor: colors.border }]} />
           <View style={pm.row}>
-            <Text style={[pm.title, { color: colors.text }]}>
-              {language === 'sw' ? 'Arifa za Bei' : 'Price Alerts'}
-            </Text>
+            <Text style={[pm.title, { color: colors.text }]}>{t('priceAlerts')}</Text>
             <TouchableOpacity
               onPress={onClose}
               style={[pm.closeBtn, { backgroundColor: colors.background }]}
@@ -2465,9 +2388,7 @@ function PriceAlertsModal({
           {alerts.length === 0 && !adding ? (
             <View style={{ alignItems: 'center', padding: 32 }}>
               <Bell size={36} color={colors.textMute} />
-              <Text style={[pm.empty, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Hakuna arifa bado' : 'No alerts set yet'}
-              </Text>
+              <Text style={[pm.empty, { color: colors.textMute }]}>{t('noAlertsSetYet')}</Text>
             </View>
           ) : (
             <ScrollView style={{ maxHeight: 200 }} showsVerticalScrollIndicator={false}>
@@ -2480,15 +2401,8 @@ function PriceAlertsModal({
                     ]}
                   />
                   <Text style={[pm.alertText, { color: colors.text }]}>
-                    {a.crop} —{' '}
-                    {a.direction === 'above'
-                      ? language === 'sw'
-                        ? 'zaidi ya'
-                        : 'above'
-                      : language === 'sw'
-                        ? 'chini ya'
-                        : 'below'}{' '}
-                    TZS {fmt(a.threshold)}
+                    {a.crop} — {a.direction === 'above' ? t('above') : t('below')} TZS{' '}
+                    {fmt(a.threshold)}
                   </Text>
                   <TouchableOpacity
                     onPress={() => {
@@ -2504,9 +2418,7 @@ function PriceAlertsModal({
           )}
           {adding ? (
             <View style={{ gap: 12, marginTop: 8 }}>
-              <Text style={[pm.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'ZAO' : 'CROP'}
-              </Text>
+              <Text style={[pm.label, { color: colors.textMute }]}>{t('crop')}</Text>
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 horizontal
@@ -2540,9 +2452,7 @@ function PriceAlertsModal({
                   </TouchableOpacity>
                 ))}
               </ScrollView>
-              <Text style={[pm.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'MWELEKEO' : 'DIRECTION'}
-              </Text>
+              <Text style={[pm.label, { color: colors.textMute }]}>{t('direction')}</Text>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 {(['above', 'below'] as const).map((d) => (
                   <TouchableOpacity
@@ -2595,21 +2505,13 @@ function PriceAlertsModal({
                               : colors.textMute,
                         }}
                       >
-                        {d === 'above'
-                          ? language === 'sw'
-                            ? 'Zaidi ya'
-                            : 'Above'
-                          : language === 'sw'
-                            ? 'Chini ya'
-                            : 'Below'}
+                        {d === 'above' ? t('above2') : t('below2')}
                       </Text>
                     </View>
                   </TouchableOpacity>
                 ))}
               </View>
-              <Text style={[pm.label, { color: colors.textMute }]}>
-                {language === 'sw' ? 'BEI (TZS)' : 'PRICE (TZS)'}
-              </Text>
+              <Text style={[pm.label, { color: colors.textMute }]}>{t('priceTzs')}</Text>
               <View
                 style={[
                   pm.inputWrap,
@@ -2631,7 +2533,7 @@ function PriceAlertsModal({
                   style={[pm.cancelBtn, { borderColor: colors.border }]}
                 >
                   <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold' }}>
-                    {language === 'sw' ? 'Ghairi' : 'Cancel'}
+                    {t('cancel')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -2645,7 +2547,7 @@ function PriceAlertsModal({
                       fontFamily: 'InstrumentSerif_400Regular',
                     }}
                   >
-                    {language === 'sw' ? 'Hifadhi Arifa' : 'Save Alert'}
+                    {t('saveAlert')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2662,7 +2564,7 @@ function PriceAlertsModal({
                   fontFamily: 'InstrumentSerif_400Regular',
                 }}
               >
-                {language === 'sw' ? 'Ongeza Arifa Mpya' : 'Add New Alert'}
+                {t('addNewAlert')}
               </Text>
             </TouchableOpacity>
           )}
@@ -2675,6 +2577,7 @@ function PriceAlertsModal({
 
 // ─── Make Offer Modal ─────────────────────────────────────────────────────────
 function MakeOfferModal({ item, onClose, colors, isDark, addNotification, language }: any) {
+  const { t } = useT('market');
   const [qty, setQty] = useState('');
   const [offerPrice, setOfferPrice] = useState(item ? String(item.price) : '');
   const [delivery, setDelivery] = useState('Wiki 1');
@@ -2684,16 +2587,17 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
 
   function sendOffer() {
     if (!qty || parseFloat(qty) <= 0) {
-      Alert.alert(language === 'sw' ? 'Kiasi kinahitajika' : 'Quantity required');
+      Alert.alert(t('quantityRequired'));
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     addNotification({
-      title: language === 'sw' ? '✅ Ofa Imetumwa' : '✅ Offer Sent',
-      body:
-        language === 'sw'
-          ? `Ofa yako ya ${item.nameSw} (${qty}kg @ TZS ${fmt(parseFloat(offerPrice))} / mfuko) imetumwa kwa muuzaji.`
-          : `Your offer for ${item.nameEn} (${qty}kg @ TZS ${fmt(parseFloat(offerPrice))} / bag) was sent to the seller.`,
+      title: t('offerSent'),
+      body: t('offerSentBody', {
+        name: language === 'sw' ? item.nameSw : item.nameEn,
+        qty,
+        price: fmt(parseFloat(offerPrice)),
+      }),
       type: 'info',
     });
     onClose();
@@ -2703,8 +2607,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
     parseFloat(qty) > 0 && parseFloat(offerPrice) > 0
       ? (parseFloat(qty) * parseFloat(offerPrice)) / 100
       : 0;
-  const deliveryOptions =
-    language === 'sw' ? ['Siku 3', 'Wiki 1', 'Wiki 2'] : ['3 Days', '1 Week', '2 Weeks'];
+  const deliveryOptions = t('deliveryOptions', { returnObjects: true }) as string[];
 
   return (
     <Modal visible animationType="slide" transparent presentationStyle="overFullScreen">
@@ -2726,9 +2629,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
           <View style={[pm.handle, { backgroundColor: colors.border }]} />
           <View style={pm.row}>
             <View>
-              <Text style={[pm.title, { color: colors.text }]}>
-                {language === 'sw' ? 'Toa Ofa' : 'Make Offer'}
-              </Text>
+              <Text style={[pm.title, { color: colors.text }]}>{t('makeOffer')}</Text>
               <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium', fontSize: 12 }}>
                 {item.emoji} {language === 'sw' ? item.nameSw : item.nameEn} · {item.market}
               </Text>
@@ -2741,9 +2642,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
             </TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'KIASI UNACHOTAKA (kg)' : 'QUANTITY REQUIRED (kg)'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('quantityRequiredKg')}</Text>
             <View
               style={[
                 pm.inputWrap,
@@ -2759,9 +2658,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                 placeholder="e.g. 500"
               />
             </View>
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'BEI UNAYOTOA (TZS kwa mfuko)' : 'OFFER PRICE (TZS per bag)'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('offerPriceTzsPerBag')}</Text>
             <View
               style={[
                 pm.inputWrap,
@@ -2777,9 +2674,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                 placeholder={String(item.price)}
               />
             </View>
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'MUDA WA UWASILISHAJI' : 'DELIVERY TIME'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('deliveryTime')}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {deliveryOptions.map((d) => (
                 <TouchableOpacity
@@ -2810,9 +2705,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'UJUMBE (HIARI)' : 'MESSAGE (OPTIONAL)'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('messageOptional')}</Text>
             <View
               style={[
                 pm.inputWrap,
@@ -2825,7 +2718,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                 multiline
                 style={[pm.input, { color: colors.text }]}
                 placeholderTextColor={colors.textMute}
-                placeholder={language === 'sw' ? 'Maelezo ya ziada...' : 'Additional details...'}
+                placeholder={t('additionalDetails')}
               />
             </View>
             {total > 0 && (
@@ -2841,7 +2734,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                 <Text
                   style={{ color: colors.textMute, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}
                 >
-                  {language === 'sw' ? 'Jumla ya ofa' : 'Total offer'}
+                  {t('totalOffer')}
                 </Text>
                 <Text
                   style={{
@@ -2866,7 +2759,7 @@ function MakeOfferModal({ item, onClose, colors, isDark, addNotification, langua
                   fontSize: 15,
                 }}
               >
-                {language === 'sw' ? 'Tuma Ofa' : 'Send Offer'}
+                {t('sendOffer')}
               </Text>
             </TouchableOpacity>
             <View style={{ height: 32 }} />
@@ -2884,10 +2777,10 @@ function SellListingModal({
   colors,
   isDark,
   addNotification,
-  language,
   createListing,
   defaultLocation,
 }: any) {
+  const { t } = useT('market');
   const [crop, setCrop] = useState('Mahindi');
   const [qty, setQty] = useState('');
   const [price, setPrice] = useState('');
@@ -2896,11 +2789,11 @@ function SellListingModal({
 
   async function publish() {
     if (!qty || parseFloat(qty) <= 0) {
-      Alert.alert(language === 'sw' ? 'Kiasi kinahitajika' : 'Quantity required');
+      Alert.alert(t('quantityRequired'));
       return;
     }
     if (!price || parseFloat(price) <= 0) {
-      Alert.alert(language === 'sw' ? 'Bei inahitajika' : 'Price required');
+      Alert.alert(t('priceRequired'));
       return;
     }
     setSubmitting(true);
@@ -2923,11 +2816,8 @@ function SellListingModal({
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addNotification({
-        title: language === 'sw' ? '📦 Tangazo Limewekwa' : '📦 Listing Posted',
-        body:
-          language === 'sw'
-            ? `${crop} ${qty}kg @ TZS ${fmt(parseFloat(price))}/kg limetangazwa kwenye soko.`
-            : `${crop} ${qty}kg @ TZS ${fmt(parseFloat(price))}/kg listed on the marketplace.`,
+        title: t('listingPosted'),
+        body: t('listingPostedBody', { crop, qty, price: fmt(parseFloat(price)) }),
         type: 'success',
       });
       setQty('');
@@ -2936,12 +2826,7 @@ function SellListingModal({
       onClose();
     } catch {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(
-        language === 'sw' ? 'Imeshindikana' : 'Failed',
-        language === 'sw'
-          ? 'Imeshindwa kuchapisha tangazo. Jaribu tena.'
-          : 'Failed to publish listing. Please try again.'
-      );
+      Alert.alert(t('failed'), t('failedToPublishListingPlease'));
     } finally {
       setSubmitting(false);
     }
@@ -2967,13 +2852,9 @@ function SellListingModal({
           <View style={[pm.handle, { backgroundColor: colors.border }]} />
           <View style={pm.row}>
             <View>
-              <Text style={[pm.title, { color: colors.text }]}>
-                {language === 'sw' ? 'Uza Mazao' : 'Sell Crops'}
-              </Text>
+              <Text style={[pm.title, { color: colors.text }]}>{t('sellCrops')}</Text>
               <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium', fontSize: 12 }}>
-                {language === 'sw'
-                  ? 'Weka tangazo kwenye soko'
-                  : 'List your crops on the marketplace'}
+                {t('listYourCropsOnThe')}
               </Text>
             </View>
             <TouchableOpacity
@@ -2984,9 +2865,7 @@ function SellListingModal({
             </TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'ZAO' : 'CROP'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('crop')}</Text>
             <ScrollView
               showsVerticalScrollIndicator={false}
               horizontal
@@ -3019,9 +2898,7 @@ function SellListingModal({
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text style={[pm.label, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'KIASI (kg) *' : 'QUANTITY (kg) *'}
-                </Text>
+                <Text style={[pm.label, { color: colors.textMute }]}>{t('quantityKg')}</Text>
                 <View
                   style={[
                     pm.inputWrap,
@@ -3039,9 +2916,7 @@ function SellListingModal({
                 </View>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[pm.label, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'BEI/kg (TZS) *' : 'PRICE/kg (TZS) *'}
-                </Text>
+                <Text style={[pm.label, { color: colors.textMute }]}>{t('priceKgTzs')}</Text>
                 <View
                   style={[
                     pm.inputWrap,
@@ -3059,9 +2934,7 @@ function SellListingModal({
                 </View>
               </View>
             </View>
-            <Text style={[pm.label, { color: colors.textMute }]}>
-              {language === 'sw' ? 'MAELEZO ZAIDI (HIARI)' : 'MORE DETAILS (OPTIONAL)'}
-            </Text>
+            <Text style={[pm.label, { color: colors.textMute }]}>{t('moreDetailsOptional')}</Text>
             <View
               style={[
                 pm.inputWrap,
@@ -3074,9 +2947,7 @@ function SellListingModal({
                 multiline
                 style={[pm.input, { color: colors.text }]}
                 placeholderTextColor={colors.textMute}
-                placeholder={
-                  language === 'sw' ? 'Hali ya mazao, mahali..."' : 'Crop condition, location...'
-                }
+                placeholder={t('cropConditionLocation')}
               />
             </View>
             {qty && price && parseFloat(qty) > 0 && parseFloat(price) > 0 && (
@@ -3092,7 +2963,7 @@ function SellListingModal({
                 <Text
                   style={{ color: colors.textMute, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}
                 >
-                  {language === 'sw' ? 'Thamani ya tangazo' : 'Listing value'}
+                  {t('listingValue')}
                 </Text>
                 <Text
                   style={{
@@ -3113,7 +2984,7 @@ function SellListingModal({
                 { backgroundColor: colors.success, marginTop: 16, opacity: submitting ? 0.6 : 1 },
               ]}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Chapisha tangazo' : 'Publish listing'}
+              accessibilityLabel={t('publishListing')}
               accessibilityState={{ disabled: submitting, busy: submitting }}
             >
               <Globe size={16} color={isDark ? COLORS.black : COLORS.cardLight} />
@@ -3124,13 +2995,7 @@ function SellListingModal({
                   fontSize: 15,
                 }}
               >
-                {submitting
-                  ? language === 'sw'
-                    ? 'Inachapisha...'
-                    : 'Publishing...'
-                  : language === 'sw'
-                    ? 'Chapisha Tangazo'
-                    : 'Publish Listing'}
+                {submitting ? t('publishing') : t('publishListing2')}
               </Text>
             </TouchableOpacity>
             <View style={{ height: 32 }} />
@@ -3448,7 +3313,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
   },
-  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   // Benchmark Notice Styles
   benchmarkNoticeCard: {
@@ -3482,7 +3347,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
     marginBottom: 8,
-    backgroundColor: withAlpha(COLORS.black, 0.2),
+    backgroundColor: withAlpha(COLORS.white, 0.2),
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,

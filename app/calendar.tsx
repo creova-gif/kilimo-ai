@@ -55,6 +55,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { useTasks, Task, TaskPriority, TaskCategory } from '../hooks/useTasks';
 import { chat, aiConfigured } from '../lib/ai';
 
@@ -272,7 +273,7 @@ const CompletionBurst = ({ onDone }: { onDone: () => void }) => {
       ]}
     >
       <View style={{ backgroundColor: COLORS.brandPrimary, borderRadius: 20, padding: 10 }}>
-        <Check size={20} color={COLORS.black} strokeWidth={3} />
+        <Check size={20} color={COLORS.white} strokeWidth={3} />
       </View>
     </Animated.View>
   );
@@ -284,6 +285,7 @@ const CompletionBurst = ({ onDone }: { onDone: () => void }) => {
 type FilterType = 'all' | 'tasks' | 'deadlines' | 'ai';
 
 export default function CalendarScreen() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -312,10 +314,7 @@ export default function CalendarScreen() {
   const [aiHistory, setAIHistory] = useState<{ role: string; text: string }[]>([
     {
       role: 'ai',
-      text:
-        language === 'sw'
-          ? 'Habari! Mimi ni AgroNudge. Ninaweza kukusaidia kuongeza kazi, kupanga ratiba, au kukufundisha jinsi ya kutumia kalenda. Sema tu!'
-          : "Hi! I'm AgroNudge. I can help you add tasks, plan your schedule, or guide you through the calendar. Just ask!",
+      text: t('hiIMAgronudgeI'),
     },
   ]);
   const aiScrollRef = useRef<ScrollView>(null);
@@ -390,7 +389,7 @@ export default function CalendarScreen() {
     });
     addNotification({
       type: 'info',
-      title: language === 'sw' ? 'Kazi Mpya Imeongezwa' : 'Task Added',
+      title: t('taskAdded'),
       body: newTitle.trim(),
     });
     setNewTitle('');
@@ -411,7 +410,7 @@ export default function CalendarScreen() {
         setCompletingId(null);
         addNotification({
           type: 'success',
-          title: language === 'sw' ? '✓ Kazi Imekamilika!' : '✓ Task Completed!',
+          title: t('taskCompleted'),
           body: language === 'sw' ? task.titleSw || task.title : task.title,
         });
       }, 700);
@@ -456,10 +455,7 @@ export default function CalendarScreen() {
               dueDate: new Date(today.getTime() + 86400000).toISOString(),
             });
           }
-          replyText =
-            language === 'sw'
-              ? `Nimesonga kazi ${todayPending.length} kutoka leo hadi kesho. ✓`
-              : `Moved ${todayPending.length} task(s) from today to tomorrow. ✓`;
+          replyText = t('movedTaskSFromToday', { length: todayPending.length });
         } else if (isCreate) {
           const parsed = parseNLTask(query);
           if (parsed) {
@@ -475,21 +471,16 @@ export default function CalendarScreen() {
             setCurYear(parsed.date.getFullYear());
             setCurMonth(parsed.date.getMonth());
             const months = language === 'sw' ? MONTHS_SW : MONTHS_EN;
-            replyText =
-              language === 'sw'
-                ? `Nimeweka kazi "${parsed.title}" kwa tarehe ${parsed.date.getDate()} ${months[parsed.date.getMonth()]}. ✓`
-                : `Added "${parsed.title}" for ${months[parsed.date.getMonth()]} ${parsed.date.getDate()}. ✓`;
+            replyText = t('addedTaskForDate', {
+              title: parsed.title,
+              date: parsed.date.getDate(),
+              month: months[parsed.date.getMonth()],
+            });
           } else {
-            replyText =
-              language === 'sw'
-                ? 'Samahani, sijapata kichwa cha kazi. Jaribu mfano: "Ongeza kupanda mbegu Ijumaa"'
-                : 'Sorry, I could not parse a task title. Try: "Add irrigate Block B on Friday"';
+            replyText = t('sorryICouldNotParse');
           }
         } else if (isGuide) {
-          replyText =
-            language === 'sw'
-              ? 'Ili kuongeza kazi:\n1. Bonyeza kitufe cha "+" chini ya skrini\n2. Au bonyeza tarehe yoyote kwenye kalenda\n3. Au niambie hapa: "Ongeza [kazi] [tarehe]"\n\nKukamilisha kazi: Bonyeza ✓ kwenye kazi yoyote kwenye orodha.'
-              : 'To add a task:\n1. Tap the "+" button at the bottom\n2. Or tap any date on the calendar\n3. Or tell me here: "Add [task] [date]"\n\nTo complete a task: Tap ✓ on any task in the day list.';
+          replyText = t('toAddATask1');
         } else if (aiConfigured()) {
           // Use real AI
           const monthName = (language === 'sw' ? MONTHS_SW : MONTHS_EN)[curMonth];
@@ -499,7 +490,7 @@ Current calendar view: ${monthName} ${curYear}.
 Selected date: ${selected.getDate()} ${monthName}.
 Pending tasks on selected date: ${pendingForDay}.
 Total pending tasks: ${pendingCount}.
-User language: ${language === 'sw' ? 'Kiswahili' : 'English'}.
+User language: ${t('english')}.
 User message: "${query}"
 
 Respond helpfully and concisely about the calendar or farming schedule.
@@ -511,13 +502,9 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             ([, ts]) => ts.filter((t) => t.status !== 'done').length > 2
           ).length;
           replyText =
-            language === 'sw'
-              ? overloaded > 0
-                ? `Una siku ${overloaded} zenye kazi nyingi wiki hii. Ningependa kukusaidia kuzisambaza vizuri. Niambie "Songa kazi zote leo kesho" ili nihamisha kazi za siku moja.`
-                : `Ratiba yako inaonekana nzuri! Una kazi ${pendingCount} zinazongoja. Bonyeza tarehe yoyote kuongeza kazi mpya, au niambie: "Ongeza [kazi] [tarehe]".`
-              : overloaded > 0
-                ? `You have ${overloaded} overloaded days this week. Tell me "Move all today's tasks to tomorrow" and I will reschedule them for you.`
-                : `Your schedule looks good! You have ${pendingCount} pending tasks. Tap any date to add a task, or tell me: "Add [task] [date]".`;
+            overloaded > 0
+              ? t('overloadedDaysMsg', { count: overloaded })
+              : t('scheduleGoodMsg', { count: pendingCount });
         }
 
         setAIHistory((h) => [...h, { role: 'ai', text: replyText }]);
@@ -526,8 +513,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
           ...h,
           {
             role: 'ai',
-            text:
-              language === 'sw' ? 'Kuna tatizo. Jaribu tena.' : 'Something went wrong. Try again.',
+            text: t('somethingWentWrongTryAgain'),
           },
         ]);
       } finally {
@@ -734,7 +720,9 @@ If suggesting task changes, be specific. Max 3 sentences.`;
   const renderDayList = () => {
     const months = language === 'sw' ? MONTHS_SW : MONTHS_EN;
     const isToday = isSameDay(selected, today);
-    const dateLabel = `${selected.getDate()} ${months[selected.getMonth()]}${isToday ? (language === 'sw' ? ' · Leo' : ' · Today') : ''}`;
+    const dateLabel = `${selected.getDate()} ${months[selected.getMonth()]}${
+      isToday ? t('today') : ''
+    }`;
 
     return (
       <View style={{ flex: 1 }}>
@@ -747,9 +735,8 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               {dateLabel}
             </Text>
             <Text style={[styles.dayHeaderSub, { color: colors.textMute }]}>
-              {dayTasks.length} {language === 'sw' ? 'kazi' : 'tasks'} ·{' '}
-              {dayTasks.filter((t) => t.status === 'done').length}{' '}
-              {language === 'sw' ? 'zilizokamilika' : 'done'}
+              {dayTasks.length} {t('tasks')} · {dayTasks.filter((t) => t.status === 'done').length}{' '}
+              {t('done')}
             </Text>
           </View>
           <TouchableOpacity
@@ -763,7 +750,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             ]}
           >
             <Plus size={14} color={colors.primary} />
-            <Text style={styles.addDayBtnText}>{language === 'sw' ? 'Ongeza' : 'Add'}</Text>
+            <Text style={styles.addDayBtnText}>{t('add')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -772,16 +759,14 @@ If suggesting task changes, be specific. Max 3 sentences.`;
           <Animated.View entering={FadeIn} style={styles.emptyDay}>
             <Calendar size={28} color={withAlpha(colors.textMute, 0.376)} />
             <Text style={[styles.emptyDayText, { color: colors.textMute }]}>
-              {language === 'sw' ? 'Hakuna kazi kwa tarehe hii' : 'No tasks for this date'}
+              {t('noTasksForThisDate')}
             </Text>
             <TouchableOpacity
               onPress={() => openAdd()}
               style={[styles.emptyDayBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={13} color={COLORS.black} />
-              <Text style={styles.emptyDayBtnText}>
-                {language === 'sw' ? 'Ongeza Kazi' : 'Add a Task'}
-              </Text>
+              <Plus size={13} color={COLORS.white} />
+              <Text style={styles.emptyDayBtnText}>{t('addATask')}</Text>
             </TouchableOpacity>
           </Animated.View>
         ) : (
@@ -944,7 +929,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 <Text
                   style={[styles.modalTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
                 >
-                  {language === 'sw' ? 'Ongeza Kazi' : 'Add Task'}
+                  {t('addTask')}
                 </Text>
                 <Text style={[styles.modalSub, { color: colors.textMute }]}>
                   {newDate.getDate()}{' '}
@@ -975,7 +960,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             >
               <TextInput
                 style={[styles.taskInput, { color: isDark ? COLORS.cardLight : colors.text }]}
-                placeholder={language === 'sw' ? 'Jina la kazi...' : 'Task title...'}
+                placeholder={t('taskTitle')}
                 placeholderTextColor={colors.textMute}
                 value={newTitle}
                 onChangeText={setNewTitle}
@@ -984,9 +969,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             </View>
 
             {/* Priority row */}
-            <Text style={[styles.fieldLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'KIPAUMBELE' : 'PRIORITY'}
-            </Text>
+            <Text style={[styles.fieldLabel, { color: colors.textMute }]}>{t('priority')}</Text>
             <View style={styles.priorityRow}>
               {(['low', 'medium', 'high', 'critical'] as TaskPriority[]).map((p) => (
                 <TouchableOpacity
@@ -1016,9 +999,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             </View>
 
             {/* Category row */}
-            <Text style={[styles.fieldLabel, { color: colors.textMute }]}>
-              {language === 'sw' ? 'AINA' : 'CATEGORY'}
-            </Text>
+            <Text style={[styles.fieldLabel, { color: colors.textMute }]}>{t('category')}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -1080,9 +1061,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             >
               <BrainCircuit size={13} color={colors.primary} />
               <Text style={[styles.aiHintText, { color: colors.primary }]}>
-                {language === 'sw'
-                  ? 'Tumia AgroNudge kuongeza kazi kwa lugha ya kawaida →'
-                  : 'Use AgroNudge to add tasks in plain language →'}
+                {t('useAgronudgeToAddTasks')}
               </Text>
             </TouchableOpacity>
 
@@ -1096,7 +1075,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 ]}
               >
                 <Text style={[styles.cancelBtnText, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Futa' : 'Cancel'}
+                  {t('cancel')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1112,11 +1091,11 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 ]}
               >
                 {saving ? (
-                  <ActivityIndicator size="small" color={COLORS.black} />
+                  <ActivityIndicator size="small" color={COLORS.white} />
                 ) : (
                   <>
-                    <Check size={14} color={COLORS.black} strokeWidth={3} />
-                    <Text style={styles.saveBtnText}>{language === 'sw' ? 'Hifadhi' : 'Save'}</Text>
+                    <Check size={14} color={COLORS.white} strokeWidth={3} />
+                    <Text style={styles.saveBtnText}>{t('save')}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -1128,20 +1107,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
   );
 
   // ── Render: AgroNudge panel ──────────────────────────────────────────────────
-  const QUICK_PROMPTS =
-    language === 'sw'
-      ? [
-          'Ongeza kazi leo',
-          'Songa kazi zote leo kesho',
-          'Nionyeshe kazi nyingi',
-          'Jinsi ya kutumia kalenda?',
-        ]
-      : [
-          'Add task for today',
-          "Move all today's tasks to tomorrow",
-          'Which days are overloaded?',
-          'How do I use the calendar?',
-        ];
+  const QUICK_PROMPTS = t('quickPrompts', { returnObjects: true }) as string[];
 
   const renderAIPanel = () => (
     <Modal
@@ -1188,7 +1154,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                     AgroNudge
                   </Text>
                   <Text style={[styles.aiSub, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'Msaidizi wa Kalenda' : 'Calendar Assistant'}
+                    {t('calendarAssistant')}
                   </Text>
                 </View>
                 <View
@@ -1323,7 +1289,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             >
               <TextInput
                 style={[styles.aiInput, { color: isDark ? COLORS.cardLight : colors.text }]}
-                placeholder={language === 'sw' ? 'Uliza au ongeza kazi...' : 'Ask or add a task...'}
+                placeholder={t('askOrAddATask')}
                 placeholderTextColor={colors.textMute}
                 value={aiInput}
                 onChangeText={setAIInput}
@@ -1368,10 +1334,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={[styles.headerTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
-              {language === 'sw' ? 'Kalenda ya Shamba' : 'Farm Calendar'}
+              {t('farmCalendar')}
             </Text>
             <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {pendingCount} {language === 'sw' ? 'kazi zingooja' : 'tasks pending'}
+              {pendingCount} {t('tasksPending')}
             </Text>
           </View>
           <TouchableOpacity
@@ -1391,7 +1357,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => openAdd()}
             style={[styles.addHeaderBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={16} color={COLORS.black} strokeWidth={2.5} />
+            <Plus size={16} color={COLORS.white} strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
@@ -1411,7 +1377,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         style={[styles.fab, { backgroundColor: colors.primary }]}
         activeOpacity={0.85}
       >
-        <Plus size={24} color={COLORS.black} strokeWidth={2.5} />
+        <Plus size={24} color={COLORS.white} strokeWidth={2.5} />
       </TouchableOpacity>
 
       {/* Modals */}
@@ -1516,7 +1482,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
   },
-  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   taskRow: {
     flexDirection: 'row',
@@ -1649,7 +1615,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 14,
   },
-  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   // ── AI panel ──────────────────────────────────────────────────────────────
   aiOverlay: { flex: 1, justifyContent: 'flex-end' },

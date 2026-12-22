@@ -10,10 +10,344 @@
     "viewSchedule": "Angalia Ratiba →",
     "viewScheduleA11y": "Angalia Ratiba",
     "items": [
-      { "date": "Feb 10", "title": "Mbolea Vuli", "subtitle": "Samadi", "completed": true },
-      { "date": "Feb 17", "title": "Kupanda Mbegu", "subtitle": "Mbegu Bora", "completed": true },
-      { "date": "Feb 24", "title": "Mbolea ya KCl", "subtitle": "Kukua", "completed": false },
-      { "date": "Mar 03", "title": "Dawa SP-36", "subtitle": "Kuzuia wadudu", "completed": false }
+      {
+        "date": "Feb 10",
+        "title": "Mbolea Vuli",
+        "subtitle": "Samadi",
+        "completed": true
+      },
+      {
+        "date": "Feb 17",
+        "title": "Kupanda Mbegu",
+        "subtitle": "Mbegu Bora",
+        "completed": true
+      },
+      {
+        "date": "Feb 24",
+        "title": "Mbolea ya KCl",
+        "subtitle": "Kukua",
+        "completed": false
+      },
+      {
+        "date": "Mar 03",
+        "title": "Dawa SP-36",
+        "subtitle": "Kuzuia wadudu",
+        "completed": false
+      }
     ]
-  }
+  },
+  "cropValue": {
+    "plants": "miche",
+    "prevCropA11y": "Mmea uliotangulia",
+    "nextCropA11y": "Mmea unaofuata",
+    "healthPrefix": "Afya: ",
+    "health": {
+      "noData": "Hakuna data",
+      "good": "Nzuri",
+      "fair": "Wastani"
+    },
+    "estYield": "Est. Mavuno",
+    "estValue": "Est. Thamani",
+    "daysAtRate": "siku · kasi ya kawaida",
+    "harvestDue": "Hadi Mavuno",
+    "workDays": "siku za kazi",
+    "tip": {
+      "early": "Weka mbolea ya DAP mapema (kilo 50/hekta) kuimarisha mizizi ya {{crop}}.",
+      "mid": "Kagua wadudu kila siku 3 kwenye {{crop}} — hatua hii ni muhimu kwa mavuno bora.",
+      "late": "Tayarisha ghala na magunia ya safi. Vuna {{crop}} mapema asubuhi kuepuka joto kali."
+    },
+    "cropPlan": "Mpango wa Mazao",
+    "cropPlanA11y": "Fungua Mpango wa Mazao",
+    "market": "Angalia Soko",
+    "marketA11y": "Fungua Bei za Masoko"
+  },
+  "organizer": {
+    "title": "Leo Shambani",
+    "pendingCount": "{{count}} zingooja",
+    "empty": "Hakuna kazi leo — imara sana!",
+    "viewAll": "Angalia Ratiba Yote",
+    "due": {
+      "today": "Leo",
+      "now": "Sasa hivi",
+      "inHours": "Saa {{hrs}} zijazo",
+      "tomorrow": "Kesho"
+    }
+  },
+  "crops": {
+    "default": {
+      "markers": {
+        "left": {
+          "title": "Mbolea",
+          "sub": "Kabla ya Kupanda"
+        },
+        "right": {
+          "title": "Mbolea ya KCl",
+          "sub": "Wiki 2 - 3"
+        }
+      }
+    },
+    "maize": {
+      "displayName": "Mahindi",
+      "markers": {
+        "left": {
+          "title": "Nafasi ya Mbegu",
+          "sub": "Siku ya Kwanza"
+        },
+        "right": {
+          "title": "Mbolea ya Urea",
+          "sub": "Wiki ya 4 - 6"
+        }
+      }
+    },
+    "beans": {
+      "displayName": "Maharage",
+      "markers": {
+        "left": {
+          "title": "Kuweka Maji",
+          "sub": "Ua la kwanza"
+        },
+        "right": {
+          "title": "Dawa ya Wadudu",
+          "sub": "Wiki ya 3"
+        }
+      }
+    },
+    "tomato": {
+      "displayName": "Nyanya",
+      "markers": {
+        "left": {
+          "title": "Kupandikiza",
+          "sub": "Siku ya 1"
+        },
+        "right": {
+          "title": "Kukata Matawi",
+          "sub": "Kila Wiki"
+        }
+      }
+    },
+    "banana": {
+      "displayName": "Ndizi",
+      "markers": {
+        "left": {
+          "title": "Kukata Majani",
+          "sub": "Kila Mwezi"
+        },
+        "right": {
+          "title": "Kuwekea Mbolea",
+          "sub": "Mbolea ya NPK"
+        }
+      }
+    },
+    "rice": {
+      "displayName": "Mpunga",
+      "markers": {
+        "left": {
+          "title": "Kupandikiza",
+          "sub": "Siku ya 1"
+        },
+        "right": {
+          "title": "Kukata Maji",
+          "sub": "Wiki 2 kabla ya kuvuna"
+        }
+      }
+    },
+    "onion": {
+      "displayName": "Vitunguu",
+      "markers": {
+        "left": {
+          "title": "Kupandikiza",
+          "sub": "Siku ya 1"
+        },
+        "right": {
+          "title": "Palizi ya Kwanza",
+          "sub": "Wiki ya 3"
+        }
+      }
+    },
+    "cabbage": {
+      "displayName": "Kabichi",
+      "markers": {
+        "left": {
+          "title": "Mbolea ya Urea",
+          "sub": "Wiki ya 4"
+        },
+        "right": {
+          "title": "Viwavi",
+          "sub": "Siku ya 45"
+        }
+      }
+    },
+    "sunflower": {
+      "displayName": "Alizeti",
+      "markers": {
+        "left": {
+          "title": "Nafasi ya Kupanda",
+          "sub": "75cm × 30cm"
+        },
+        "right": {
+          "title": "Kukomaa",
+          "sub": "Siku ya 85"
+        }
+      }
+    },
+    "chili": {
+      "displayName": "Pilipili Kali",
+      "markers": {
+        "left": {
+          "title": "Kitalu",
+          "sub": "Wiki 4 mapema"
+        },
+        "right": {
+          "title": "Mavuno ya Kwanza",
+          "sub": "Wiki ya 17"
+        }
+      }
+    },
+    "sorghum": {
+      "displayName": "Mtama",
+      "markers": {
+        "left": {
+          "title": "Kupalilia",
+          "sub": "Wiki ya 3"
+        },
+        "right": {
+          "title": "Kuzuia Ndege",
+          "sub": "Wiki ya 10"
+        }
+      }
+    }
+  },
+  "rag": {
+    "offlineSource": "RillField — mwongozo wa nje ya mtandao",
+    "maizeSummary": "Uzalishaji wa mahindi mkoani Mbeya hufaidika na udongo wa kichanga wenye pH ya 6.2. Mavuno bora hutokea kati ya Juni na Agosti. Inashauriwa kuvuna wakati unyevu wa nafaka uko chini ya 15% ili kuzuia kuvu.",
+    "nitrogenSummary": "Nitrojeni ya chini kwenye Zone 42 inasababishwa na kilimo cha mara kwa mara bila mzunguko wa mazao ya kunde. Inashauriwa kuongeza mbolea ya Urea (kilo 50/ekari) au kupanda maharage ili kurejesha rutuba ya nitrojeni.",
+    "genericSummary": "Majibu ya utafutaji wa \"{{query}}\": Mazao ya shamba lako yanahitaji mbolea sahihi na umwagiliaji kwa wakati. Tafadhali wasiliana na afisa ugani kwa maelezo zaidi."
+  },
+  "insight": {
+    "fallbackTitle": "Muda wa Kupalilia na Kuweka Urea",
+    "fallbackBody": "Kwa kuwa mahindi yako yana wiki 4 sasa mkoani {{region}}, weka mbolea ya Urea (kilo 50 kwa ekari) baada ya kupalilia. Hii itaongeza ukuaji wa majani kwa haraka."
+  },
+  "persona": {
+    "badgeVerified": "RillBadge: Imethibitishwa",
+    "badgeReady": "RillBadge: Tayari"
+  },
+  "weather": {
+    "title": "HALI YA HEWA",
+    "unavailable": "Data ya hali ya hewa haipatikani kwa sasa.",
+    "openForecastA11y": "Fungua hali kamili ya hewa",
+    "today": "Leo",
+    "humidity": "Unyevu",
+    "feelsLike": "Hisi"
+  },
+  "noData": "Hakuna data",
+  "soilHealth": "Afya ya Udongo",
+  "optimal": "Kawaida",
+  "moisture": "Unyevu",
+  "temperature": "Joto",
+  "yieldEst": "Kadirio Mavuno",
+  "english": "Kiswahili",
+  "unableToRetrieveSearchContext": "Imeshindwa kupata majibu kwa sasa.",
+  "agronudgeUnavailable": "AgroNudge haipatikani kwa sasa. Jaribu tena ukiwa na mtandao, au muulize afisa ugani.",
+  "networkErrorPleaseTryAgain": "Kuna hitilafu ya mtandao, jaribu tena.",
+  "fertilizationAdvice": "Ushauri wa Mbolea",
+  "manageSoilMoisture": "Dhibiti Unyevu wa Udongo",
+  "waterYourCropsInThe": "Mwagilia asubuhi na jioni ili kulinda mimea dhidi ya ukame unaotarajiwa.",
+  "hello": "Habari,",
+  "farmer": "Mkulima",
+  "forecast": "HALI YA HEWA",
+  "acres": "Eka",
+  "setupRequired": "MIPANGILIO INAHITAJIKA",
+  "noCropsRegisteredYet": "Bado Haujasajili Mazao Yako",
+  "clickHereToConfigureYour": "Bofya hapa ili kuongeza mazao kwenye wasifu wako ili kupata miongozo na uchambuzi wa AI.",
+  "completeProfile": "Kamilisha Wasifu",
+  "yourAgriculturalCrops": "MAZAO YAKO YA KILIMO",
+  "appData": "DATA YA APP",
+  "harvest": "KUVUNA",
+  "daysLeft": "SIKU ZILIZOBAKI",
+  "day": "SIKU",
+  "searchCropGuidesSoilOr": "Tafuta miongozo ya mazao, udongo au masoko...",
+  "retrievingContext": "Inatafuta nyaraka...",
+  "aiSynthesisRag": "Jibu la AI (RAG)",
+  "citedSource": "Kumbukumbu: {{source}}",
+  "quickActions": "NJIA ZA HARAKA",
+  "voiceVisualCropDoctor": "Daktari wa Sauti & Utambuzi wa Magonjwa",
+  "swahiliVoiceAgronomistInstantCamera": "Mshauri wako wa kilimo kwa Kiswahili na AI inayotambua wadudu kwa picha.",
+  "voiceAgDoctor": "Ongea na Daktari wa Sauti",
+  "voiceDoctor": "Ongea na Daktari",
+  "photoPestScan": "Piga Picha Ugonjwa",
+  "photoScan": "Piga Picha Jani",
+  "sellOnSoko": "Uza Sokoni",
+  "sellSoko": "Uza Sokoni",
+  "commercialEstateParcelFleet": "Usimamizi wa Shamba Mkuu & Vitalu",
+  "satelliteParcelMappingTelemetryIrrigation": "Ramani ya setilaiti ya vitalu vyote, sensa za umwagiliaji na mikataba ya utoaji.",
+  "totalAcreage": "Jumla ya Eka",
+  "activeZones": "Vitalu Hai",
+  "connectedProbes": "Sensa Zilizoungwa",
+  "fieldSatelliteMap": "Ramani ya Vitalu",
+  "fieldMap": "Ramani ya Vitalu",
+  "digitalFarmTwin": "Pacha wa Shamba",
+  "farmTwin3d": "Pacha wa Shamba (3D)",
+  "2ForwardContractsActive": "Mikataba 2 ya Kahawa Inasubiri",
+  "bulkInputs": "Pembejeo Jumla",
+  "coOpWetMill8": "Mizani ya Ushirika & Sekunde 8 Fast-Intake",
+  "ruggedPhysicalIntakeScaleInstant": "Kipimo cha papo hapo cha uzito wa kahawa, makato ya chombo (tare) na stakabadhi za SMS.",
+  "launch8SecFastIntake": "Fungua Kipimo cha Sekunde 8",
+  "launch8SecondFastIntake": "FUNGUA MIZANI YA SEKUNDE 8",
+  "cherryScaleTareMathSms": "Upimaji wa Cherry, Tare & Stakabadhi ya SMS",
+  "openFarmmantle": "Fungua FarmMantle",
+  "outboxSync": "Sawazisha Nje",
+  "farmingGuides": "MIONGOZO YA KILIMO",
+  "maizePlantingGuide": "Kupanda Mahindi",
+  "howToPlantMaize": "Jinsi ya Kupanda Mahindi",
+  "fullStepByStepGuide": "Mwongozo kamili wa nafasi, kina, mbolea na maandalizi ya udongo.",
+  "showSteps": "Onyesha Hatua",
+  "yourSavingsTzs": "Akiba Yako (TZS)",
+  "deposit": "Weka Pesa",
+  "payCoOp": "Lipa Co-op",
+  "farmData": "Taarifa za Shamba",
+  "data": "DATA →",
+  "askAboutNitrogenLevelsDisease": "Uliza lolote kuhusu nitrojeni, wadudu au masoko ya karibu.",
+  "whyIsNitrogenLowIn": "Mbona nitrogen iko chini Zone 42?",
+  "maizeMarketPriceInMbeya": "Bei ya mahindi Mbeya?",
+  "openFullChat": "Fungua Mazungumzo Kamili →",
+  "agronudge": "Mapendekezo ya AI",
+  "generatingWeeklyInsights": "Inapakia Ushauri wa AI...",
+  "guide": "MWONGOZO",
+  "source": "Chanzo: {{source}}",
+  "explore": "Angalia",
+  "urgent": "DHARURA",
+  "opp": "FURSA",
+  "info": "HABARI",
+  "tariAgronomyGuideline": "Mwongozo wa Kilimo wa TARI",
+  "soilPreparationTillage": "Kutayarisha Udongo & Rutuba",
+  "tillageAndPrepareYourField": "Tayarisha shamba lako wiki 2-3 kabla ya msimu wa mvua kuanza ili kuruhusu udongo kupumua. Palilia na utishe udongo vizuri kwa kina cha kutosha. Changanya samadi au mboji tani 8-16 kwa hekta kuboresha unyevu na muundo wa udongo.",
+  "plantingSpacingSeedRate": "Nafasi ya Kupanda & Mbegu",
+  "digPlantingHolesAtA": "Chimba mashimo yenye kina cha sm 2-5. Weka nafasi ya sm 75 kati ya mistari ya mashimo na sm 25-30 kutoka shimo hadi shimo ndani ya mstari mmoja. Panda mbegu 2 kwa kila shimo; baadaye utapunguza na kubakiza mmea mmoja wenye nguvu.",
+  "basalFertilizerPlacement": "Uwekaji wa Mbolea ya Kwanza",
+  "applyAPhosphorusRichFertilizer": "Weka mbolea yenye Fosforasi (kama DAP, NPK 17-17-17, au Minjingu Nafaka) wakati wa kupanda. Weka kwenye shimo umbali wa sm 5 pembeni mwa mbegu na ufunike kwa udongo kabla ya kuweka mbegu ili kuzuia mizizi kuungua.",
+  "weedingTopDressing": "Kupalilia & Uwekaji wa Urea",
+  "weedTheField23": "Palilia shamba ndani ya wiki 2-3 baada ya kuota ili kuzuia magugu. Wiki ya 4-6 (urefu wa goti), weka mbolea ya Nitrojeni kama Urea au CAN (kilo 50 kwa ekari). Weka wakati udongo una unyevu na baada tu ya kupalilia.",
+  "back": "Nyuma",
+  "next": "Mbele",
+  "maizeScheduleConfigured": "📅 Ratiba ya Mahindi Imewekwa",
+  "3TasksFromTariPlanting": "Kazi 3 za miongozo ya TARI zimeongezwa kwenye ratiba yako!",
+  "tasksScheduled": "Kazi Zimeongezwa!",
+  "aScheduleOfMaizePlanting": "Ratiba ya kazi za kupanda mahindi kulingana na TARI imeongezwa kwenye ukurasa wako wa Kazi.",
+  "scheduleTasks": "Weka Kazi",
+  "identityVerification": "Uhakiki wa Kitambulisho",
+  "yourAccountIsPendingActivation": "Akaunti yako haijawashwa. Tafadhali bonyeza kitufe hapa chini ili kukagua na kuamsha Kitambulisho chako cha RillBadge.",
+  "activatedSuccessfully": "Imewezeshwa!",
+  "verifyingCredentials": "Kuhakiki kitambulisho...",
+  "registeredDocument": "Hati Iliyosajiliwa",
+  "later": "Baadaye",
+  "growthSectionTitle": "UKUAJI",
+  "growth": {
+    "title": "Kiwango cha ukuaji",
+    "export": "Hamisha",
+    "exportErrorTitle": "Hitilafu",
+    "exportErrorBody": "Imeshindwa kuhamisha ripoti"
+  },
+  "askRillfield": "Uliza RillField",
+  "askRillfield2": "Uliza RillField...",
+  "beginRillbadgeActivation": "Anza Uhakiki wa RillBadge"
 }

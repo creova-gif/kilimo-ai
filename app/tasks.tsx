@@ -42,6 +42,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, { FadeIn as _FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { useTasks, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
 import { GlassCard } from '../components/PageScaffold';
 
@@ -134,6 +135,7 @@ const formatDue = (iso: string): string => {
 };
 
 export default function TasksScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
 
@@ -268,7 +270,7 @@ export default function TasksScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             style={st.iconBtn}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Rudi Nyuma' : 'Go Back'}
+            accessibilityLabel={t('goBack')}
           >
             <ChevronLeft
               size={22}
@@ -292,7 +294,7 @@ export default function TasksScreen() {
             }}
             style={[st.iconBtn, isOffline && { borderColor: withAlpha(COLORS.red[500], 0.314) }]}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Ongeza kazi mpya' : 'Add new task'}
+            accessibilityLabel={t('addNewTask')}
           >
             {isOffline ? (
               <WifiOff size={18} color={COLORS.red[500]} />
@@ -360,9 +362,7 @@ export default function TasksScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Sparkles size={16} color={COLORS.amber[500]} />
               <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
-                {language === 'sw'
-                  ? 'Jaribu Simulizi za IoT (Alarms)'
-                  : 'Simulate IoT Sensor Alarms'}
+                {t('simulateIotSensorAlarms')}
               </Text>
             </View>
             <ScrollView
@@ -387,12 +387,10 @@ export default function TasksScreen() {
                 }}
                 style={[st.iotTriggerBtn, { borderColor: COLORS.red[500] }]}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? "Simulate Homa ya Ng'ombe" : 'Simulate Cow Fever Alert'
-                }
+                accessibilityLabel={t('simulateCowFeverAlert')}
               >
                 <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.red[500] }}>
-                  {language === 'sw' ? "Homa Ng'ombe" : 'Cow Fever'}
+                  {t('cowFever')}
                 </Text>
               </TouchableOpacity>
 
@@ -413,14 +411,12 @@ export default function TasksScreen() {
                 }}
                 style={[st.iotTriggerBtn, { borderColor: COLORS.amber[500] }]}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Simulate Itilafu ya Bomba' : 'Simulate Pump Failure Alert'
-                }
+                accessibilityLabel={t('simulatePumpFailureAlert')}
               >
                 <Text
                   style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
                 >
-                  {language === 'sw' ? 'Itilafu ya Bomba' : 'Pump Failure'}
+                  {t('pumpFailure')}
                 </Text>
               </TouchableOpacity>
 
@@ -441,12 +437,10 @@ export default function TasksScreen() {
                 }}
                 style={[st.iotTriggerBtn, { borderColor: COLORS.info }]}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Simulate pH imeshuka' : 'Simulate pH Drop Alert'
-                }
+                accessibilityLabel={t('simulatePhDropAlert')}
               >
                 <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.info }}>
-                  {language === 'sw' ? 'pH imeshuka' : 'pH Drop'}
+                  {t('phDrop')}
                 </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -486,11 +480,7 @@ export default function TasksScreen() {
                   },
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw'
-                    ? 'Badilisha mtazamo wa kalenda na orodha'
-                    : 'Toggle calendar and list view'
-                }
+                accessibilityLabel={t('toggleCalendarAndListView')}
                 accessibilityState={{ checked: viewMode === 'calendar' }}
               >
                 {viewMode === 'calendar' ? (
@@ -503,16 +493,10 @@ export default function TasksScreen() {
                 const isSelected = filter === f;
                 const label =
                   f === 'all'
-                    ? language === 'sw'
-                      ? 'Kazi zote'
-                      : 'All tasks'
+                    ? t('allTasks')
                     : f === 'pending'
-                      ? language === 'sw'
-                        ? 'Kazi zinazoendelea'
-                        : 'Pending tasks'
-                      : language === 'sw'
-                        ? 'Kazi zilizokamilika'
-                        : 'Completed tasks';
+                      ? t('pendingTasks')
+                      : t('completedTasks');
                 return (
                   <TouchableOpacity
                     key={f}
@@ -555,10 +539,10 @@ export default function TasksScreen() {
           {/* Role Filter Tabs */}
           <View style={st.roleFilterRow}>
             {[
-              { id: 'all', label: language === 'sw' ? 'Wafanyakazi Wote' : 'All Roles' },
-              { id: 'employee', label: language === 'sw' ? 'Vibarua' : 'Employee' },
-              { id: 'vet', label: language === 'sw' ? 'Vet (Daktari)' : 'Vet' },
-              { id: 'mechanic', label: language === 'sw' ? 'Mfundi' : 'Mechanic' },
+              { id: 'all', label: t('allRoles') },
+              { id: 'employee', label: t('employee') },
+              { id: 'vet', label: t('vet') },
+              { id: 'mechanic', label: t('mechanic') },
             ].map((role) => {
               const selected = roleFilter === role.id;
               return (
@@ -625,7 +609,7 @@ export default function TasksScreen() {
                     onPress={prevMonth}
                     style={st.calNavBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Mwezi uliopita' : 'Previous month'}
+                    accessibilityLabel={t('previousMonth')}
                   >
                     <ChevronLeft
                       size={18}
@@ -639,7 +623,7 @@ export default function TasksScreen() {
                     onPress={nextMonth}
                     style={st.calNavBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={language === 'sw' ? 'Mwezi ujao' : 'Next month'}
+                    accessibilityLabel={t('nextMonth')}
                   >
                     <ChevronRight
                       size={18}
@@ -744,9 +728,7 @@ export default function TasksScreen() {
                       style={st.calAddBtn}
                       hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw' ? 'Ongeza kazi kwa siku hii' : 'Add task for this day'
-                      }
+                      accessibilityLabel={t('addTaskForThisDay')}
                     >
                       <Plus size={11} color={colors.primary} />
                       <Text style={st.calAddText}>Ongeza</Text>
@@ -756,11 +738,7 @@ export default function TasksScreen() {
                       style={{ marginLeft: 8 }}
                       hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw'
-                          ? 'Funga mabango ya kuchagua'
-                          : 'Close selected day banner'
-                      }
+                      accessibilityLabel={t('closeSelectedDayBanner')}
                     >
                       <X size={14} color={colors.primary} />
                     </TouchableOpacity>
@@ -881,14 +859,12 @@ export default function TasksScreen() {
                         ]}
                         hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                         accessibilityRole="checkbox"
-                        accessibilityLabel={
-                          language === 'sw'
-                            ? `Kamilisha kazi: ${task.titleSw ?? task.title}`
-                            : `Complete task: ${task.title}`
-                        }
+                        accessibilityLabel={t('completeTaskTitle', {
+                          title: language === 'sw' ? (task.titleSw ?? task.title) : task.title,
+                        })}
                         accessibilityState={{ checked: isDone }}
                       >
-                        {isDone && <Check size={12} color={COLORS.black} strokeWidth={3} />}
+                        {isDone && <Check size={12} color={COLORS.white} strokeWidth={3} />}
                       </TouchableOpacity>
                       <Text
                         style={[
@@ -986,9 +962,7 @@ export default function TasksScreen() {
                 style={st.modalClose}
                 hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  language === 'sw' ? 'Funga dirisha la kuongeza kazi' : 'Close create task modal'
-                }
+                accessibilityLabel={t('closeCreateTaskModal')}
               >
                 <X size={20} color={colors.textMute} />
               </TouchableOpacity>
@@ -1009,14 +983,8 @@ export default function TasksScreen() {
                     : withAlpha(COLORS.black, 0.03),
                 },
               ]}
-              accessibilityLabel={
-                language === 'sw' ? 'Jina la kazi kwa Kiingereza' : 'Task title in English'
-              }
-              accessibilityHint={
-                language === 'sw'
-                  ? 'Weka jina la kazi kwa Kiingereza'
-                  : 'Enter the task title in English'
-              }
+              accessibilityLabel={t('taskTitleInEnglish')}
+              accessibilityHint={t('enterTheTaskTitleIn')}
             />
             <TextInput
               value={newTitleSw}
@@ -1033,14 +1001,8 @@ export default function TasksScreen() {
                     : withAlpha(COLORS.black, 0.03),
                 },
               ]}
-              accessibilityLabel={
-                language === 'sw' ? 'Jina la kazi kwa Kiswahili' : 'Task title in Swahili'
-              }
-              accessibilityHint={
-                language === 'sw'
-                  ? 'Weka jina la kazi kwa Kiswahili, hii ni hiari'
-                  : 'Enter the task title in Swahili, optional'
-              }
+              accessibilityLabel={t('taskTitleInSwahili')}
+              accessibilityHint={t('enterTheTaskTitleIn2')}
             />
             <TextInput
               value={newBlock}
@@ -1057,12 +1019,8 @@ export default function TasksScreen() {
                     : withAlpha(COLORS.black, 0.03),
                 },
               ]}
-              accessibilityLabel={language === 'sw' ? 'Eneo la shamba' : 'Farm block location'}
-              accessibilityHint={
-                language === 'sw'
-                  ? 'Weka jina la eneo la shamba kama Block A'
-                  : 'Enter the farm block location, e.g. Block A'
-              }
+              accessibilityLabel={t('farmBlockLocation')}
+              accessibilityHint={t('enterTheFarmBlockLocation')}
             />
 
             {/* Stepper */}
@@ -1078,12 +1036,8 @@ export default function TasksScreen() {
                   },
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Punguza siku' : 'Decrease days'}
-                accessibilityHint={
-                  language === 'sw'
-                    ? 'Inapunguza muda wa kukamilisha kwa siku moja'
-                    : 'Decreases due date by one day'
-                }
+                accessibilityLabel={t('decreaseDays')}
+                accessibilityHint={t('decreasesDueDateByOne')}
               >
                 <Text style={{ fontSize: 18, color: colors.text, fontFamily: 'Inter_700Bold' }}>
                   −
@@ -1123,12 +1077,8 @@ export default function TasksScreen() {
                   },
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Ongeza siku' : 'Increase days'}
-                accessibilityHint={
-                  language === 'sw'
-                    ? 'Inaongeza muda wa kukamilisha kwa siku moja'
-                    : 'Increases due date by one day'
-                }
+                accessibilityLabel={t('increaseDays')}
+                accessibilityHint={t('increasesDueDateByOne')}
               >
                 <Text style={{ fontSize: 18, color: colors.text, fontFamily: 'Inter_700Bold' }}>
                   +
@@ -1261,7 +1211,7 @@ export default function TasksScreen() {
               onPress={handleCreate}
               style={st.createBtn}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Ongeza Kazi mpya' : 'Add Task'}
+              accessibilityLabel={t('addTask')}
             >
               <LinearGradient
                 colors={[colors.primary, COLORS.green[700]]}

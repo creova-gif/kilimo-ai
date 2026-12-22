@@ -67,6 +67,7 @@ import {
 import { demoChat } from '../../lib/ai-demo';
 import { askAgriExpert, formatAgriReply } from '../../lib/agri-ai';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import {
   useAudioRecorder,
   RecordingPresets,
@@ -100,6 +101,7 @@ interface Message {
 type VoiceState = 'IDLE' | 'LISTENING' | 'PROCESSING' | 'SPEAKING';
 
 export default function SankofaScreen() {
+  const { t } = useT('ai');
   const router = useRouter();
   const { colors, spacing: _spacing, radius: _radius, isDark } = useTheme();
 
@@ -206,25 +208,13 @@ export default function SankofaScreen() {
             trimmed.toLowerCase().includes('compare');
 
           if (isSummarize) {
-            reply =
-              language === 'sw'
-                ? `Muhtasari wa lahajedwali yako "${fileName}" (${rows} safu, ${cols} nguzo):\n- Safu zote: ${rows}\n- Vichwa: ${headers}`
-                : `Summary of "${fileName}" (${rows} rows, ${cols} cols):\n- Columns: ${headers}`;
+            reply = t('summaryOfRowsColsN', { fileName, rows, cols, headers });
           } else if (isTrends) {
-            reply =
-              language === 'sw'
-                ? `Uchambuzi wa mwenendo wa "${fileName}":\n- Data inaonyesha uzalishaji thabiti na mabadiliko ya kawaida ya msimu.`
-                : `Trend analysis for "${fileName}":\n- Shows standard seasonal variations and solid yield indicators.`;
+            reply = t('trendAnalysisForNShows', { fileName });
           } else if (isCompare) {
-            reply =
-              language === 'sw'
-                ? `Uchambuzi wa kulinganisha wa "${fileName}":\n- Mlinganisho unaonesha tofauti ndogo za uzalishaji.`
-                : `Comparative analysis of "${fileName}":\n- Shows minor yield variances across zones.`;
+            reply = t('comparativeAnalysisOfNShows', { fileName });
           } else {
-            reply =
-              language === 'sw'
-                ? `Nimesoma "${fileName}" (safu ${rows}, nguzo: ${headers}). Namba zinaonyesha maadili yako yapo kwenye wastani mzuri.`
-                : `Analyzed "${fileName}" (${rows} rows, cols: ${headers}). Values are within standard range.`;
+            reply = t('analyzedRowsColsValuesAre', { fileName, rows, headers });
           }
         } else {
           reply = await demoChat(trimmed);
@@ -405,28 +395,17 @@ export default function SankofaScreen() {
   const handleShortcut = async (type: 'summarize' | 'trends' | 'compare') => {
     const promptText =
       type === 'summarize'
-        ? language === 'sw'
-          ? 'Tafadhali nisaidie kufanya muhtasari wa data hizi.'
-          : 'Please summarize this spreadsheet data.'
+        ? t('pleaseSummarizeThisSpreadsheetData')
         : type === 'trends'
-          ? language === 'sw'
-            ? 'Tafuta mwenendo muhimu katika data hizi.'
-            : 'Find key trends in this data.'
-          : language === 'sw'
-            ? 'Nisaidie kulinganisha maadili katika data hizi.'
-            : 'Help me compare values in this data.';
+          ? t('findKeyTrendsInThis')
+          : t('helpMeCompareValuesIn');
     if (promptText) await sendUserMessage(promptText);
   };
 
   const handleExcelPick = async () => {
     setAttachmentMenuVisible(false);
     if (isOffline) {
-      Alert.alert(
-        language === 'sw' ? 'Nje ya Mtandao' : 'Offline Mode',
-        language === 'sw'
-          ? 'Kupakia lahajedwali kunahitaji mtandao.'
-          : 'Uploading spreadsheets requires internet.'
-      );
+      Alert.alert(t('offlineMode'), t('uploadingSpreadsheetsRequiresInternet'));
       return;
     }
     try {
@@ -442,10 +421,7 @@ export default function SankofaScreen() {
       if (result.canceled) return;
       const asset = result.assets[0];
       if (asset.size && asset.size > 10 * 1024 * 1024) {
-        Alert.alert(
-          language === 'sw' ? 'Faili ni kubwa sana' : 'File too large',
-          language === 'sw' ? 'Ukomo ni 10MB.' : 'Limit is 10MB.'
-        );
+        Alert.alert(t('fileTooLarge'), t('limitIs10mb'));
         return;
       }
       setIsParsingExcel(true);
@@ -457,10 +433,7 @@ export default function SankofaScreen() {
       setActiveExcelData(parsed);
       const excelMsg: Message = {
         id: `excel_${Date.now()}`,
-        text:
-          language === 'sw'
-            ? `Nimepakia faili: ${parsed.fileName}`
-            : `Uploaded file: ${parsed.fileName}`,
+        text: t('uploadedFile', { fileName: parsed.fileName }),
         sender: 'excel_preview',
         timestamp: new Date(),
         excelData: parsed,
@@ -468,13 +441,12 @@ export default function SankofaScreen() {
       setMessages((prev) => [...prev, excelMsg]);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       addNotification({
-        title: language === 'sw' ? 'Lahajedwali Imepakiwa' : 'Spreadsheet Loaded',
-        body:
-          language === 'sw' ? `"${parsed.fileName}" ipo tayari.` : `"${parsed.fileName}" is ready.`,
+        title: t('spreadsheetLoaded'),
+        body: t('isReady', { fileName: parsed.fileName }),
         type: 'success',
       });
     } catch (err: any) {
-      Alert.alert(language === 'sw' ? 'Hitilafu' : 'Error', err.message || 'Unknown error');
+      Alert.alert(t('error'), err.message || 'Unknown error');
     } finally {
       setIsParsingExcel(false);
     }
@@ -542,9 +514,7 @@ export default function SankofaScreen() {
                   {isOffline
                     ? 'SMS Fallback'
                     : !aiConfigured()
-                      ? language === 'sw'
-                        ? 'Hali ya Onyesho'
-                        : 'Demo Mode'
+                      ? t('demoMode')
                       : 'Neural Link Active'}
                 </Text>
               </View>
@@ -581,7 +551,6 @@ export default function SankofaScreen() {
                 <ChatMessage
                   item={item}
                   index={index}
-                  language={language}
                   activeExcelData={activeExcelData}
                   setActiveExcelData={setActiveExcelData}
                   onShortcut={handleShortcut}
@@ -631,16 +600,10 @@ export default function SankofaScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={
                   voiceState === 'LISTENING'
-                    ? language === 'sw'
-                      ? 'Acha kurekodi sauti'
-                      : 'Stop voice recording'
+                    ? t('stopVoiceRecording')
                     : voiceState === 'PROCESSING'
-                      ? language === 'sw'
-                        ? 'Inatafakari sauti'
-                        : 'Processing voice'
-                      : language === 'sw'
-                        ? 'Anza kurekodi sauti'
-                        : 'Start voice recording'
+                      ? t('processingVoice')
+                      : t('startVoiceRecording')
                 }
               >
                 {[140, 170, 200].map((sz, i) => (
@@ -696,7 +659,7 @@ export default function SankofaScreen() {
               ]}
               onPress={toggleVoiceMode}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Rudi kwenye maandishi' : 'Switch to Text'}
+              accessibilityLabel={t('switchToText')}
             >
               <MessageSquare
                 size={16}
@@ -734,11 +697,7 @@ export default function SankofaScreen() {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw'
-                          ? `Uliza pendekezo: ${prompt}`
-                          : `Ask suggestion: ${prompt}`
-                      }
+                      accessibilityLabel={t('askSuggestion', { prompt })}
                     >
                       <Sparkles size={11} color={colors.primary} style={{ marginRight: 5 }} />
                       <Text style={[styles.suggestionText, { color: colors.text }]}>{prompt}</Text>
@@ -768,9 +727,7 @@ export default function SankofaScreen() {
                     setAttachmentMenuVisible(true);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    language === 'sw' ? 'Fungua zana za ziada' : 'Open additional tools'
-                  }
+                  accessibilityLabel={t('openAdditionalTools')}
                 >
                   <Plus
                     size={20}
@@ -794,21 +751,15 @@ export default function SankofaScreen() {
                     onChangeText={setInputText}
                     multiline
                     onFocus={() => Haptics.selectionAsync()}
-                    accessibilityLabel={
-                      language === 'sw' ? 'Uwanja wa swali' : 'Question input field'
-                    }
-                    accessibilityHint={
-                      language === 'sw' ? 'Weka ujumbe wako hapa' : 'Type your message here'
-                    }
+                    accessibilityLabel={t('questionInputField')}
+                    accessibilityHint={t('typeYourMessageHere')}
                   />
                   <View style={styles.inputActions}>
                     <TouchableOpacity
                       style={styles.actionBtn}
                       onPress={toggleVoiceMode}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw' ? 'Washa kurekodi sauti' : 'Enable voice recording'
-                      }
+                      accessibilityLabel={t('enableVoiceRecording')}
                     >
                       <Mic
                         size={19}
@@ -830,9 +781,7 @@ export default function SankofaScreen() {
                       onPress={handleSend}
                       disabled={!inputText.trim() || isTyping}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw' ? 'Tuma ujumbe sasa' : 'Send message now'
-                      }
+                      accessibilityLabel={t('sendMessageNow')}
                     >
                       <Send
                         size={15}
@@ -877,21 +826,19 @@ export default function SankofaScreen() {
                 { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.15) : colors.border },
               ]}
             />
-            <Text style={[styles.sheetTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Zana za AgroNudge' : 'AgroNudge Tools'}
-            </Text>
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>{t('agronudgeTools')}</Text>
 
             {[
               {
                 icon: <FileSpreadsheet size={22} color={colors.primary} />,
-                title: language === 'sw' ? 'Pakia Lahajedwali' : 'Upload Spreadsheet',
+                title: t('uploadSpreadsheet'),
                 sub: 'Excel / CSV → Q&A',
                 onPress: handleExcelPick,
               },
               {
                 icon: <Leaf size={22} color={colors.primary} />,
-                title: language === 'sw' ? 'Tathmini ya Mazao' : 'Crop Assessment',
-                sub: language === 'sw' ? 'Kamera / dalili' : 'Camera / checklist',
+                title: t('cropAssessment'),
+                sub: t('cameraChecklist'),
                 onPress: () => {
                   setAttachmentMenuVisible(false);
                   setDiseaseModalVisible(true);
@@ -899,8 +846,8 @@ export default function SankofaScreen() {
               },
               {
                 icon: <Camera size={22} color={colors.primary} />,
-                title: language === 'sw' ? 'Kamera ya AI' : 'AI Vision Scanner',
-                sub: language === 'sw' ? 'Changanua majani' : 'Scan plant leaves',
+                title: t('aiVisionScanner'),
+                sub: t('scanPlantLeaves'),
                 onPress: () => {
                   setAttachmentMenuVisible(false);
                   router.push('/scan' as any);
@@ -936,7 +883,7 @@ export default function SankofaScreen() {
               onPress={() => setAttachmentMenuVisible(false)}
             >
               <Text style={[styles.sheetCancelText, { color: colors.textMute }]}>
-                {language === 'sw' ? 'Ghairi' : 'Cancel'}
+                {t('cancel')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -952,7 +899,7 @@ export default function SankofaScreen() {
           >
             <ActivityIndicator size="large" color={colors.primary} />
             <Text style={[styles.loaderText, { color: colors.text }]}>
-              {language === 'sw' ? 'Inasoma lahajedwali…' : 'Parsing spreadsheet…'}
+              {t('parsingSpreadsheet')}
             </Text>
           </View>
         </View>
@@ -968,11 +915,11 @@ export default function SankofaScreen() {
 function ChatMessage({
   item,
   index: _index,
-  language,
   activeExcelData,
   setActiveExcelData,
   onShortcut,
 }: any) {
+  const { t } = useT('ai');
   const { colors, isDark } = useTheme();
   const isAi = item.sender === 'ai';
   const isExcel = item.sender === 'excel_preview';
@@ -993,9 +940,7 @@ function ChatMessage({
             color={isDark ? withAlpha(COLORS.cardLight, 0.3) : colors.textMute}
           />
           <Text style={[styles.detachedText, { color: colors.text }]}>
-            {language === 'sw'
-              ? `Lahajedwali imetenganishwa: ${item.excelData.fileName}`
-              : `Detached: ${item.excelData.fileName}`}
+            {t('detached', { fileName: item.excelData.fileName })}
           </Text>
         </Animated.View>
       );
@@ -1008,7 +953,6 @@ function ChatMessage({
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         }}
         onShortcut={onShortcut}
-        language={language}
       />
     );
   }
@@ -1101,7 +1045,8 @@ function TypingIndicator() {
   );
 }
 
-function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
+function ExcelPreviewCard({ data, onClear, onShortcut }: any) {
+  const { t } = useT('ai');
   const [expanded, setExpanded] = useState(false);
   const { colors, isDark } = useTheme();
 
@@ -1157,15 +1102,7 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
           setExpanded(!expanded);
         }}
       >
-        <Text style={styles.excelToggleText}>
-          {expanded
-            ? language === 'sw'
-              ? 'Ficha data'
-              : 'Hide preview'
-            : language === 'sw'
-              ? 'Onyesha data'
-              : 'Show preview'}
-        </Text>
+        <Text style={styles.excelToggleText}>{expanded ? t('hidePreview') : t('showPreview')}</Text>
       </TouchableOpacity>
 
       {expanded && (
@@ -1216,9 +1153,9 @@ function ExcelPreviewCard({ data, onClear, onShortcut, language }: any) {
 
       <View style={styles.shortcutRow}>
         {[
-          { key: 'summarize', label: language === 'sw' ? 'Muhtasari' : 'Summarize' },
-          { key: 'trends', label: language === 'sw' ? 'Mwenendo' : 'Trends' },
-          { key: 'compare', label: language === 'sw' ? 'Linganisha' : 'Compare' },
+          { key: 'summarize', label: t('summarize') },
+          { key: 'trends', label: t('trends') },
+          { key: 'compare', label: t('compare') },
         ].map((s) => (
           <TouchableOpacity
             key={s.key}

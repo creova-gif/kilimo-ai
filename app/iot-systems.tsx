@@ -57,6 +57,7 @@ import {
   generateSpectrometerOledPayload,
 } from '../lib/iot/hardwareTelemetryFleet';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { Gate } from '../lib/access';
 import Animated, {
   FadeIn as _FadeIn,
@@ -1033,6 +1034,7 @@ const HARDWARE_DATA: Record<string, DeviceHardwareData> = {
 const IOT_BILLING_LIVE = true;
 
 export default function IOTSystems() {
+  const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -1100,7 +1102,9 @@ export default function IOTSystems() {
         }
       );
       setPilotDiagLog(
-        `[SDI-12 4G Solar] Root Zone Avg VWC: ${probe.rootZoneAvgMoisturePct}% (Wilting Risk: ${probe.wiltingRisk ? 'YES' : 'NO'}) | Leak Check: ${ctrl.leakDetected ? 'LEAK ALERT' : 'SEALED OK'}`
+        `[SDI-12 4G Solar] Root Zone Avg VWC: ${probe.rootZoneAvgMoisturePct}% (Wilting Risk: ${
+          probe.wiltingRisk ? 'YES' : 'NO'
+        }) | Leak Check: ${ctrl.leakDetected ? 'LEAK ALERT' : 'SEALED OK'}`
       );
     } else {
       const channels = parseAS7265xSpectralVector([
@@ -1183,10 +1187,7 @@ export default function IOTSystems() {
 
   const handleRegisterDevice = () => {
     if (!serialInput.trim()) {
-      Alert.alert(
-        language === 'sw' ? 'Namba ya Kifaa inahitajika' : 'Serial Number required',
-        language === 'sw' ? 'Tafadhali weka serial number.' : 'Please input serial number.'
-      );
+      Alert.alert(t('serialNumberRequired'), t('pleaseInputSerialNumber'));
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -1216,11 +1217,8 @@ export default function IOTSystems() {
     if (!IOT_BILLING_LIVE) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       addNotification({
-        title: language === 'sw' ? 'Bado Haipatikani' : 'Coming Soon',
-        body:
-          language === 'sw'
-            ? 'Malipo ya huduma ya Premium IoT bado hayajawezeshwa. Hukutozwa chochote.'
-            : 'Premium IoT billing is not live yet. You have not been charged.',
+        title: t('comingSoon'),
+        body: t('premiumIotBillingIsNot'),
         type: 'warning',
       });
       return;
@@ -1334,12 +1332,12 @@ export default function IOTSystems() {
                   { backgroundColor: colors.card, borderColor: colors.border },
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+                accessibilityLabel={t('goBack')}
               >
                 <ChevronLeft size={24} color={colors.text} />
               </TouchableOpacity>
               <Text style={[styles.headerTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems'}
+                {t('iotDroneSystems')}
               </Text>
               <View style={{ width: 44 }} />
             </View>
@@ -1353,7 +1351,7 @@ export default function IOTSystems() {
                   textAlign: 'center',
                 }}
               >
-                {language === 'sw' ? 'Hairuhusiwi' : 'Not Available'}
+                {t('notAvailable')}
               </Text>
               <Text
                 style={{
@@ -1364,9 +1362,7 @@ export default function IOTSystems() {
                   lineHeight: 19,
                 }}
               >
-                {language === 'sw'
-                  ? 'Mifumo ya IoT & Drones inapatikana kwa Wakulima wa Biashara, Wasimamizi wa Shamba, na Kampuni za Kilimo.'
-                  : 'IoT & Drone Systems is available to Commercial Farmers, Farm Managers, and Agribusinesses.'}
+                {t('iotDroneSystemsIsAvailable')}
               </Text>
             </View>
           </SafeAreaView>
@@ -1398,13 +1394,11 @@ export default function IOTSystems() {
                 { backgroundColor: colors.card, borderColor: colors.border },
               ]}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Rudi nyuma' : 'Go back'}
+              accessibilityLabel={t('goBack')}
             >
               <ChevronLeft size={24} color={colors.text} />
             </TouchableOpacity>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {language === 'sw' ? 'Mifumo ya IoT & Drones' : 'IoT & Drone Systems'}
-            </Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('iotDroneSystems')}</Text>
             <TouchableOpacity
               style={[
                 styles.iconButton,
@@ -1412,7 +1406,7 @@ export default function IOTSystems() {
               ]}
               onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? 'Mipangilio' : 'Settings'}
+              accessibilityLabel={t('settings')}
             >
               <Settings size={22} color={colors.text} />
             </TouchableOpacity>
@@ -1435,9 +1429,7 @@ export default function IOTSystems() {
             ]}
           >
             <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
-              {language === 'sw'
-                ? 'ONYESHO LA MFANO — vidhibiti hapa chini ni onyesho tu, hakuna maunzi halisi yaliyounganishwa.'
-                : 'PROTOTYPE — the controls below are a simulation; no real hardware is connected.'}
+              {t('prototypeTheControlsBelowAre')}
             </Text>
           </View>
 
@@ -1458,9 +1450,7 @@ export default function IOTSystems() {
                 >
                   <Radio size={16} color={colors.primary} />
                   <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                    {language === 'sw'
-                      ? 'Uhakiki wa Vifaa vya Majaribio (Pilot Telemetry)'
-                      : 'Pilot Hardware Telemetry & Calibration'}
+                    {t('pilotHardwareTelemetryCalibration')}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -1545,7 +1535,7 @@ export default function IOTSystems() {
                       ]}
                     />
                     <Text style={[styles.deviceHubTitle, { color: colors.text }]}>
-                      {language === 'sw' ? 'KITUO CHA VIFAA' : 'DEVICE HUB'}
+                      {t('deviceHub')}
                     </Text>
                     <View
                       style={{
@@ -1573,23 +1563,14 @@ export default function IOTSystems() {
                       // Device provisioning is not live — no device registry or
                       // broker exists yet, so registering here would only create
                       // a fake local entry. Explain instead of pretending.
-                      Alert.alert(
-                        language === 'sw' ? 'Usajili wa Vifaa Bado' : 'Device Registration Pending',
-                        language === 'sw'
-                          ? 'Usajili wa vifaa halisi bado haujawezeshwa — hakuna usajili wa vifaa (device registry) uliounganishwa. Kifaa kitapokelewa baada ya miundombinu ya IoT kuanzishwa.'
-                          : 'Real device provisioning is not live yet — no device registry is connected. Devices will be onboarded once the IoT backend ships.'
-                      );
+                      Alert.alert(t('deviceRegistrationPending'), t('realDeviceProvisioningIsNot'));
                     }}
                     style={styles.registerFab}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Sajili kifaa kipya' : 'Register new device'
-                    }
+                    accessibilityLabel={t('registerNewDevice')}
                   >
                     <Plus size={12} color={COLORS.cardLight} />
-                    <Text style={styles.registerFabText}>
-                      {language === 'sw' ? 'Sajili' : 'Register'}
-                    </Text>
+                    <Text style={styles.registerFabText}>{t('register')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -1604,7 +1585,7 @@ export default function IOTSystems() {
                         textAlign: 'center',
                       }}
                     >
-                      {language === 'sw' ? 'Hakuna Kifaa Bado' : 'No Devices Yet'}
+                      {t('noDevicesYet')}
                     </Text>
                     <Text
                       style={{
@@ -1614,9 +1595,7 @@ export default function IOTSystems() {
                         textAlign: 'center',
                       }}
                     >
-                      {language === 'sw'
-                        ? 'Bonyeza "Sajili" hapo juu kuongeza kifaa chako cha kwanza.'
-                        : 'Tap "Register" above to add your first device.'}
+                      {t('tapRegisterAboveToAdd')}
                     </Text>
                   </View>
                 )}
@@ -1643,11 +1622,10 @@ export default function IOTSystems() {
                       key={device.id}
                       onPress={() => handleDevicePress(device)}
                       accessibilityRole="button"
-                      accessibilityLabel={
-                        language === 'sw'
-                          ? `Fungua maelezo ya ${device.nameSw}`
-                          : `Open details for ${device.name}`
-                      }
+                      accessibilityLabel={t('openDetailsFor', {
+                        nameSw: device.nameSw,
+                        name: device.name,
+                      })}
                       style={{
                         borderTopWidth: StyleSheet.hairlineWidth,
                         borderTopColor: colors.border,
@@ -1746,13 +1724,7 @@ export default function IOTSystems() {
                     ]}
                   />
                   <Text style={[styles.deviceHubFooterText, { color: colors.textMute }]}>
-                    {devices.length > 0
-                      ? language === 'sw'
-                        ? 'Salama · LoRaWAN + 4G LTE · Vifaa vyote vinajibu'
-                        : 'Encrypted · LoRaWAN + 4G LTE · All nodes responding'
-                      : language === 'sw'
-                        ? 'Hakuna kifaa kilichosajiliwa'
-                        : 'No devices registered'}
+                    {devices.length > 0 ? t('encryptedLorawan4gLteAll') : t('noDevicesRegistered')}
                   </Text>
                 </View>
               </View>
@@ -1761,7 +1733,7 @@ export default function IOTSystems() {
             {/* Drone Control Panel — simulation only, no drone is linked */}
             <Animated.View entering={FadeInDown.delay(100).springify()}>
               <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {language === 'sw' ? 'DRONE CONTROL · MFANO' : 'DRONE CONTROL · DEMO'}
+                {t('droneControlDemo')}
               </Text>
 
               <View
@@ -1791,13 +1763,7 @@ export default function IOTSystems() {
                         </Text>
                       </Text>
                       <Text style={[styles.cardSubtitle, { color: COLORS.info }]}>
-                        {droneActive
-                          ? language === 'sw'
-                            ? 'Iko Hewani'
-                            : 'In Flight'
-                          : language === 'sw'
-                            ? 'Ipo Kituoni'
-                            : 'Standby'}
+                        {droneActive ? t('inFlight') : t('standby')}
                       </Text>
                     </View>
                   </View>
@@ -1806,9 +1772,7 @@ export default function IOTSystems() {
                     onValueChange={handleDroneToggle}
                     trackColor={{ false: colors.border, true: COLORS.info }}
                     thumbColor={COLORS.cardLight}
-                    accessibilityLabel={
-                      language === 'sw' ? 'Washa au zima drone' : 'Toggle agricultural drone'
-                    }
+                    accessibilityLabel={t('toggleAgriculturalDrone')}
                   />
                 </View>
 
@@ -1863,13 +1827,7 @@ export default function IOTSystems() {
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={
-                      droneActive
-                        ? language === 'sw'
-                          ? 'Tua drone sasa'
-                          : 'Land agricultural drone now'
-                        : language === 'sw'
-                          ? 'Rusha drone sasa'
-                          : 'Launch agricultural drone now'
+                      droneActive ? t('landAgriculturalDroneNow') : t('launchAgriculturalDroneNow')
                     }
                   >
                     {droneActive ? (
@@ -1889,13 +1847,7 @@ export default function IOTSystems() {
                         },
                       ]}
                     >
-                      {droneActive
-                        ? language === 'sw'
-                          ? 'Tua Sasa'
-                          : 'Land Now'
-                        : language === 'sw'
-                          ? 'Rusha Drone'
-                          : 'Launch Drone'}
+                      {droneActive ? t('landNow') : t('launchDrone')}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -1905,13 +1857,11 @@ export default function IOTSystems() {
                       setShowWaypointModal(true);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Chora au panga njia ya drone' : 'Plan drone waypoints'
-                    }
+                    accessibilityLabel={t('planDroneWaypoints')}
                   >
                     <Map size={18} color={colors.text} />
                     <Text style={[styles.actionBtnTextSecondary, { color: colors.text }]}>
-                      {language === 'sw' ? 'Chora Njia' : 'Waypoints'}
+                      {t('waypoints')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1921,7 +1871,7 @@ export default function IOTSystems() {
             {/* Premium Subscription Module */}
             <Animated.View entering={FadeInDown.delay(180).springify()}>
               <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {language === 'sw' ? 'PREMIUM CARE' : 'PREMIUM CARE'}
+                {t('premiumCare')}
               </Text>
 
               <View
@@ -1932,14 +1882,10 @@ export default function IOTSystems() {
               >
                 <View style={{ gap: 4, marginBottom: 12 }}>
                   <Text style={[styles.subTitleText, { color: colors.text }]}>
-                    {language === 'sw'
-                      ? 'KilimoAI Premium IoT Subscription'
-                      : 'KilimoAI Premium IoT Subscription'}
+                    {t('kilimoaiPremiumIotSubscription')}
                   </Text>
                   <Text style={[styles.subBodyText, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Pata huduma ya saa 24, mafundi shamba nyumbani kwako ndani ya masaa 12, na kubadilishiwa kifaa kikiharibika.'
-                      : 'Get 24/7 remote monitoring, field technicians on-site within 12 hours, and replacement parts warranty.'}
+                    {t('get247RemoteMonitoring')}
                   </Text>
                 </View>
 
@@ -1957,16 +1903,10 @@ export default function IOTSystems() {
                       },
                     ]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw'
-                        ? 'Kifurushi cha Kila Mwezi, TSh 15,000 kwa mwezi'
-                        : 'Monthly tier, 15,000 Shillings per month'
-                    }
+                    accessibilityLabel={t('monthlyTier15000Shillings')}
                     accessibilityState={{ selected: selectedSubTier === 'monthly' }}
                   >
-                    <Text style={[styles.subTierName, { color: colors.text }]}>
-                      {language === 'sw' ? 'Kila Mwezi' : 'Monthly'}
-                    </Text>
+                    <Text style={[styles.subTierName, { color: colors.text }]}>{t('monthly')}</Text>
                     <Text style={[styles.subTierPrice, { color: colors.primary }]}>TSh 15,000</Text>
                     <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwezi</Text>
                   </TouchableOpacity>
@@ -1984,16 +1924,10 @@ export default function IOTSystems() {
                       },
                     ]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw'
-                        ? 'Kifurushi cha Kila Mwaka, TSh 150,000 kwa mwaka'
-                        : 'Annual tier, 150,000 Shillings per year'
-                    }
+                    accessibilityLabel={t('annualTier150000Shillings')}
                     accessibilityState={{ selected: selectedSubTier === 'yearly' }}
                   >
-                    <Text style={[styles.subTierName, { color: colors.text }]}>
-                      {language === 'sw' ? 'Kila Mwaka' : 'Annual'}
-                    </Text>
+                    <Text style={[styles.subTierName, { color: colors.text }]}>{t('annual')}</Text>
                     <Text style={[styles.subTierPrice, { color: colors.primary }]}>
                       TSh 150,000
                     </Text>
@@ -2006,7 +1940,7 @@ export default function IOTSystems() {
             {/* Smart Irrigation — simulation only, no valve is linked */}
             <Animated.View entering={FadeInDown.delay(220).springify()}>
               <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {language === 'sw' ? 'SMART IRRIGATION · MFANO' : 'SMART IRRIGATION · DEMO'}
+                {t('smartIrrigationDemo')}
               </Text>
 
               <View
@@ -2028,7 +1962,7 @@ export default function IOTSystems() {
                     </Animated.View>
                     <View>
                       <Text style={[styles.cardTitle, { color: colors.text }]}>
-                        {language === 'sw' ? 'Bomba Kuu · Kanda 1–4' : 'Main Valve · Zones 1–4'}{' '}
+                        {t('mainValveZones14')}{' '}
                         <Text
                           style={{
                             fontSize: 10,
@@ -2045,13 +1979,7 @@ export default function IOTSystems() {
                           { color: irrigationActive ? COLORS.sky[500] : colors.textMute },
                         ]}
                       >
-                        {irrigationActive
-                          ? language === 'sw'
-                            ? 'Inamwagilia (2.4L/s)'
-                            : 'Active (2.4L/s)'
-                          : language === 'sw'
-                            ? 'Imezimwa'
-                            : 'Inactive'}
+                        {irrigationActive ? t('active24lS') : t('inactive')}
                       </Text>
                     </View>
                   </View>
@@ -2060,16 +1988,14 @@ export default function IOTSystems() {
                     onValueChange={handleIrrigationToggle}
                     trackColor={{ false: colors.border, true: COLORS.sky[500] }}
                     thumbColor={COLORS.cardLight}
-                    accessibilityLabel={
-                      language === 'sw' ? 'Washa au zima umwagiliaji' : 'Toggle smart irrigation'
-                    }
+                    accessibilityLabel={t('toggleSmartIrrigation')}
                   />
                 </View>
 
                 <View style={styles.irrigationStats}>
                   <View style={styles.iStat}>
                     <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Unyevu wa Udongo' : 'Soil Moisture'}
+                      {t('soilMoisture')}
                     </Text>
                     <Text
                       style={[
@@ -2099,7 +2025,7 @@ export default function IOTSystems() {
                   </View>
                   <View style={styles.iStat}>
                     <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                      {language === 'sw' ? 'Lengo la Unyevu' : 'Target Moisture'}
+                      {t('targetMoisture')}
                     </Text>
                     <Text
                       style={[
@@ -2125,7 +2051,7 @@ export default function IOTSystems() {
             {/* Environmental Sensors — hardcoded sample readings, no live feed */}
             <Animated.View entering={FadeInDown.delay(300).springify()}>
               <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {language === 'sw' ? 'FIELD SENSORS · MFANO' : 'FIELD SENSORS · SAMPLE'}
+                {t('fieldSensorsSample')}
               </Text>
 
               <View style={styles.sensorsGrid}>
@@ -2133,7 +2059,7 @@ export default function IOTSystems() {
                   [
                     {
                       icon: <Wind size={22} color={COLORS.violet[500]} />,
-                      label: language === 'sw' ? 'Upepo' : 'Wind Speed',
+                      label: t('windSpeed'),
                       value: '14 km/h',
                       trend: '↑ +2',
                       trendColor: COLORS.amber[500],
@@ -2141,9 +2067,9 @@ export default function IOTSystems() {
                     },
                     {
                       icon: <Zap size={22} color={COLORS.amber[500]} />,
-                      label: language === 'sw' ? 'Joto la Udongo' : 'Soil Temp',
+                      label: t('soilTemp'),
                       value: '24°C',
-                      trend: language === 'sw' ? '→ Imara' : '→ Stable',
+                      trend: t('stable'),
                       trendColor: colors.primary,
                       color: COLORS.amber[500],
                     },
@@ -2158,8 +2084,8 @@ export default function IOTSystems() {
                     {
                       icon: <Target size={22} color={COLORS.success} />,
                       label: 'N · P · K',
-                      value: language === 'sw' ? 'Bora' : 'Optimal',
-                      trend: language === 'sw' ? '✓ Sawa' : '✓ Balanced',
+                      value: t('optimal'),
+                      trend: t('balanced'),
                       trendColor: colors.primary,
                       color: COLORS.success,
                     },
@@ -2211,20 +2137,14 @@ export default function IOTSystems() {
               <View style={{ marginTop: 14 }}>
                 <IotTelemetryRollupCard
                   deviceId="DRAGINO-LSE01-01"
-                  deviceName={
-                    language === 'sw'
-                      ? 'Shamba A · Kihisi cha Udongo (LSE01)'
-                      : 'Block A · Soil Moisture & Temp (LSE01)'
-                  }
+                  deviceName={t('blockASoilMoistureTemp')}
                 />
               </View>
             </Animated.View>
             {/* RIFT HerdTag Section */}
             <Animated.View entering={FadeInDown.delay(350).springify()}>
               <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {language === 'sw'
-                  ? 'RIFT HerdTag™ · Ufuatiliaji wa Mifugo'
-                  : 'RIFT HerdTag™ · Livestock Tracking'}
+                {t('riftHerdtagLivestockTracking')}
               </Text>
               <View
                 style={[
@@ -2250,9 +2170,7 @@ export default function IOTSystems() {
                     <View>
                       <Text style={[styles.cardTitle, { color: colors.text }]}>RIFT HerdTag™</Text>
                       <Text style={[styles.cardSubtitle, { color: colors.primary }]}>
-                        {language === 'sw'
-                          ? 'Masikio Smart · 4G + BLE + GPS'
-                          : 'Smart Ear Tag · 4G + BLE + GPS'}
+                        {t('smartEarTag4gBle')}
                       </Text>
                     </View>
                   </View>
@@ -2268,7 +2186,7 @@ export default function IOTSystems() {
                       <Text
                         style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.primary }}
                       >
-                        {language === 'sw' ? '1 IMESAJILIWA' : '1 REGISTERED'}
+                        {t('1Registered')}
                       </Text>
                     </View>
                   </View>
@@ -2277,9 +2195,9 @@ export default function IOTSystems() {
                 {/* Tag metrics */}
                 <View style={[styles.statsRow, { marginTop: 0, marginBottom: 16 }]}>
                   {[
-                    { label: language === 'sw' ? 'Wanyama' : 'Animals', value: '3' },
-                    { label: language === 'sw' ? 'Tag Hai' : 'Tags Active', value: '1' },
-                    { label: language === 'sw' ? 'Maonyo' : 'Alerts', value: '0' },
+                    { label: t('animals'), value: '3' },
+                    { label: t('tagsActive'), value: '1' },
+                    { label: t('alerts'), value: '0' },
                   ].map((s) => (
                     <View key={s.label} style={styles.statBox}>
                       <Text style={[styles.statValue, { color: colors.text }]}>{s.value}</Text>
@@ -2293,7 +2211,7 @@ export default function IOTSystems() {
                   {[
                     {
                       tag: 'TZ-0421',
-                      species: language === 'sw' ? "Ng'ombe" : 'Cattle',
+                      species: t('cattle'),
                       name: 'Sita',
                       lat: -3.3869,
                       lng: 36.683,
@@ -2304,7 +2222,7 @@ export default function IOTSystems() {
                     },
                     {
                       tag: 'TZ-0422',
-                      species: language === 'sw' ? "Ng'ombe" : 'Cattle',
+                      species: t('cattle'),
                       name: 'Bahati',
                       lat: -3.3871,
                       lng: 36.6832,
@@ -2315,7 +2233,7 @@ export default function IOTSystems() {
                     },
                     {
                       tag: 'GT-118',
-                      species: language === 'sw' ? 'Mbuzi' : 'Goat',
+                      species: t('goat'),
                       name: '—',
                       lat: -3.3875,
                       lng: 36.6828,
@@ -2423,7 +2341,7 @@ export default function IOTSystems() {
                           </View>
                         ) : (
                           <Text style={[styles.deviceType, { color: colors.textMute }]}>
-                            {language === 'sw' ? 'Haijasajiliwa bado' : 'Not registered yet'}
+                            {t('notRegisteredYet')}
                           </Text>
                         )}
                       </View>
@@ -2440,13 +2358,7 @@ export default function IOTSystems() {
                             { color: a.active ? colors.primary : COLORS.slate[400] },
                           ]}
                         >
-                          {a.active
-                            ? language === 'sw'
-                              ? 'Hai'
-                              : 'Live'
-                            : language === 'sw'
-                              ? 'Tumisha'
-                              : 'Activate'}
+                          {a.active ? t('live') : t('activate')}
                         </Text>
                       </View>
                     </View>
@@ -2460,11 +2372,11 @@ export default function IOTSystems() {
                   }
                   style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 14 }]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Ona ramani ya mifugo' : 'View Herd Map'}
+                  accessibilityLabel={t('viewHerdMap')}
                 >
                   <Map size={16} color={COLORS.cardLight} />
                   <Text style={[styles.actionBtnText, { color: COLORS.cardLight }]}>
-                    {language === 'sw' ? 'Ona Ramani ya Mifugo' : 'View Herd Map'}
+                    {t('viewHerdMap')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2490,13 +2402,13 @@ export default function IOTSystems() {
             <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Njia ya Ndege (Waypoints)' : 'Flight Waypoints'}
+                  {t('flightWaypoints')}
                 </Text>
                 <TouchableOpacity
                   onPress={() => setShowWaypointModal(false)}
                   style={styles.closeBtn}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                  accessibilityLabel={t('close')}
                 >
                   <X size={20} color={colors.text} />
                 </TouchableOpacity>
@@ -2509,7 +2421,7 @@ export default function IOTSystems() {
                     <TouchableOpacity
                       onPress={() => handleRemoveWaypoint(idx)}
                       accessibilityRole="button"
-                      accessibilityLabel={language === 'sw' ? 'Ondoa waypoint' : 'Remove waypoint'}
+                      accessibilityLabel={t('removeWaypoint')}
                     >
                       <X size={16} color={COLORS.red[500]} />
                     </TouchableOpacity>
@@ -2524,16 +2436,14 @@ export default function IOTSystems() {
                   placeholder="e.g. -6.7952, 39.2100"
                   placeholderTextColor={colors.textMute}
                   style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                  accessibilityLabel={language === 'sw' ? 'Njia mpya ya drone' : 'New waypoint'}
-                  accessibilityHint={
-                    language === 'sw' ? 'Weka viwianishi vya eneo' : 'Enter location coordinates'
-                  }
+                  accessibilityLabel={t('newWaypoint')}
+                  accessibilityHint={t('enterLocationCoordinates')}
                 />
                 <TouchableOpacity
                   onPress={handleAddWaypoint}
                   style={[styles.addWaypointBtn, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Ongeza njia' : 'Add waypoint'}
+                  accessibilityLabel={t('addWaypoint')}
                 >
                   <Plus size={16} color={COLORS.black} />
                 </TouchableOpacity>
@@ -2543,20 +2453,13 @@ export default function IOTSystems() {
                 onPress={() => {
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                   setShowWaypointModal(false);
-                  Alert.alert(
-                    language === 'sw' ? 'Njia Imetumwa!' : 'Path Uploaded!',
-                    language === 'sw'
-                      ? 'Gridi ya usambazaji imehamishiwa kwenye Drone.'
-                      : 'Waypoints grid path uploaded to drone flight deck.'
-                  );
+                  Alert.alert(t('pathUploaded'), t('waypointsGridPathUploadedTo'));
                 }}
                 style={[styles.saveBtn, { backgroundColor: colors.primary }]}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
+                accessibilityLabel={t('uploadToDrone')}
               >
-                <Text style={styles.saveBtnText}>
-                  {language === 'sw' ? 'Tuma Kwenye Drone' : 'Upload to Drone'}
-                </Text>
+                <Text style={styles.saveBtnText}>{t('uploadToDrone')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -2594,7 +2497,7 @@ export default function IOTSystems() {
                   onPress={() => setShowDetailsModal(false)}
                   style={styles.closeBtn}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                  accessibilityLabel={t('close')}
                 >
                   <X size={20} color={colors.text} />
                 </TouchableOpacity>
@@ -2615,7 +2518,7 @@ export default function IOTSystems() {
                     },
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Vipimo' : 'Specifications'}
+                  accessibilityLabel={t('specifications')}
                   accessibilityState={{ selected: activeDetailsTab === 'specs' }}
                 >
                   <Text
@@ -2624,7 +2527,7 @@ export default function IOTSystems() {
                       { color: activeDetailsTab === 'specs' ? colors.primary : colors.textMute },
                     ]}
                   >
-                    {language === 'sw' ? 'Vipimo' : 'Specifications'}
+                    {t('specifications')}
                   </Text>
                 </TouchableOpacity>
 
@@ -2641,7 +2544,7 @@ export default function IOTSystems() {
                     },
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
+                  accessibilityLabel={t('assemblyGuide')}
                   accessibilityState={{ selected: activeDetailsTab === 'guide' }}
                 >
                   <Text
@@ -2650,7 +2553,7 @@ export default function IOTSystems() {
                       { color: activeDetailsTab === 'guide' ? colors.primary : colors.textMute },
                     ]}
                   >
-                    {language === 'sw' ? 'Mwongozo' : 'Assembly Guide'}
+                    {t('assemblyGuide')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2672,10 +2575,10 @@ export default function IOTSystems() {
                             <Text style={[styles.specName, { color: colors.text }]}>
                               {language === 'sw' ? spec.nameSw : spec.name}
                             </Text>
-                            <Text style={[styles.specProduct, { color: colors.textMute }]}>
+                            <Text style={[styles.specProduct, { color: COLORS.white }]}>
                               {spec.product}
                             </Text>
-                            <Text style={[styles.specDesc, { color: colors.textMute }]}>
+                            <Text style={[styles.specDesc, { color: COLORS.white }]}>
                               {language === 'sw' ? spec.descSw : spec.desc}
                             </Text>
                           </View>
@@ -2688,13 +2591,9 @@ export default function IOTSystems() {
                                 onPress={() => Linking.openURL(spec.url!)}
                                 style={[styles.buyBtn, { backgroundColor: colors.primary }]}
                                 accessibilityRole="button"
-                                accessibilityLabel={
-                                  language === 'sw' ? `Nunua ${spec.name}` : `Buy ${spec.name}`
-                                }
+                                accessibilityLabel={t('buy', { name: spec.name })}
                               >
-                                <Text style={styles.buyBtnText}>
-                                  {language === 'sw' ? 'Nunua' : 'Buy'}
-                                </Text>
+                                <Text style={styles.buyBtnText}>{t('buy2')}</Text>
                               </TouchableOpacity>
                             )}
                           </View>
@@ -2704,7 +2603,7 @@ export default function IOTSystems() {
                       {/* Tools Card */}
                       <View style={[styles.toolsCard, { borderColor: colors.border }]}>
                         <Text style={[styles.toolsTitle, { color: colors.text }]}>
-                          {language === 'sw' ? 'Vifaa Vinavyohitajika' : 'Required Assembly Tools'}
+                          {t('requiredAssemblyTools')}
                         </Text>
                         {(language === 'sw'
                           ? selectedDeviceData.toolsSw
@@ -2719,9 +2618,7 @@ export default function IOTSystems() {
                       {/* Assumptions Card */}
                       <View style={[styles.assumptionsCard, { borderColor: colors.border }]}>
                         <Text style={[styles.assumptionsTitle, { color: colors.text }]}>
-                          {language === 'sw'
-                            ? 'Prerequisites na Kudhania'
-                            : 'Prerequisites & Assumptions'}
+                          {t('prerequisitesAssumptions')}
                         </Text>
                         {(language === 'sw'
                           ? selectedDeviceData.assumptionsSw
@@ -2743,9 +2640,7 @@ export default function IOTSystems() {
                       {selectedDeviceData.assembly && selectedDeviceData.assembly.length > 0 && (
                         <View style={styles.guideSectionCard}>
                           <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                            {language === 'sw'
-                              ? '1. Uunganishaji (Assembly)'
-                              : '1. Physical Assembly'}
+                            {t('1PhysicalAssembly')}
                           </Text>
                           {selectedDeviceData.assembly.map((step, idx) => (
                             <View
@@ -2757,7 +2652,7 @@ export default function IOTSystems() {
                               >
                                 <Text
                                   style={{
-                                    color: COLORS.black,
+                                    color: COLORS.white,
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 12,
                                   }}
@@ -2782,9 +2677,7 @@ export default function IOTSystems() {
                       {selectedDeviceData.wiring && selectedDeviceData.wiring.length > 0 && (
                         <View style={styles.guideSectionCard}>
                           <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                            {language === 'sw'
-                              ? '2. Uunganishaji Waya (Wiring)'
-                              : '2. Electrical Wiring'}
+                            {t('2ElectricalWiring')}
                           </Text>
                           {selectedDeviceData.wiring.map((step, idx) => (
                             <View
@@ -2822,9 +2715,7 @@ export default function IOTSystems() {
                         selectedDeviceData.fabrication.length > 0 && (
                           <View style={styles.guideSectionCard}>
                             <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                              {language === 'sw'
-                                ? '3. Kazi za Viwanda (Fabrication)'
-                                : '3. Custom Fabrication'}
+                              {t('3CustomFabrication')}
                             </Text>
                             {selectedDeviceData.fabrication.map((step, idx) => (
                               <View
@@ -2861,9 +2752,7 @@ export default function IOTSystems() {
                       {selectedDeviceData.bringup && selectedDeviceData.bringup.length > 0 && (
                         <View style={styles.guideSectionCard}>
                           <Text style={[styles.guideSectionTitle, { color: colors.primary }]}>
-                            {language === 'sw'
-                              ? '4. Uwashaji wa Mwanzo (Bring-Up)'
-                              : '4. Initial Bring-Up & Calibration'}
+                            {t('4InitialBringUpCalibration')}
                           </Text>
                           {selectedDeviceData.bringup.map((step, idx) => (
                             <View
@@ -2907,9 +2796,7 @@ export default function IOTSystems() {
                         fontSize: 14,
                       }}
                     >
-                      {language === 'sw'
-                        ? 'Hakuna maelezo ya kina ya kifaa hiki cha kienyeji/manually.'
-                        : 'No build specifications available for manually added hardware.'}
+                      {t('noBuildSpecificationsAvailableFor')}
                     </Text>
                   </View>
                 )}
@@ -2934,13 +2821,13 @@ export default function IOTSystems() {
             <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Sajili Kifaa Mpya' : 'Register New Device'}
+                  {t('registerNewDevice2')}
                 </Text>
                 <TouchableOpacity
                   onPress={() => setShowRegModal(false)}
                   style={styles.closeBtn}
                   accessibilityRole="button"
-                  accessibilityLabel={language === 'sw' ? 'Funga' : 'Close'}
+                  accessibilityLabel={t('close')}
                 >
                   <X size={20} color={colors.text} />
                 </TouchableOpacity>
@@ -2952,9 +2839,7 @@ export default function IOTSystems() {
                     <QrCode size={120} color={colors.textMute} strokeWidth={1} />
                     <Animated.View style={[styles.scannerLaser, { borderColor: colors.primary }]} />
                     <Text style={[styles.scannerDescText, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? 'Sogeza QR Code karibu na Kamera'
-                        : 'Align QR Code within the frame'}
+                      {t('alignQrCodeWithinThe')}
                     </Text>
                   </View>
 
@@ -2962,16 +2847,10 @@ export default function IOTSystems() {
                     onPress={startManualRegistration}
                     style={[styles.manualBtn, { borderColor: colors.border }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw'
-                        ? 'Weka namba ya utambulisho kwa mkono'
-                        : 'Enter serial number manually'
-                    }
+                    accessibilityLabel={t('enterSerialNumberManually')}
                   >
                     <Text style={[styles.manualBtnText, { color: colors.text }]}>
-                      {language === 'sw'
-                        ? 'Weka Serial Number kwa Mkono'
-                        : 'Enter Serial Number Manually'}
+                      {t('enterSerialNumberManually2')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -2980,7 +2859,7 @@ export default function IOTSystems() {
               {regStep === 'form' && (
                 <ScrollView contentContainerStyle={{ gap: 14 }}>
                   <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'AINA YA KIFAA' : 'DEVICE TYPE'}
+                    {t('deviceType')}
                   </Text>
                   <View style={styles.typeOptionRow}>
                     {(['SENSOR', 'GATE', 'WATER'] as const).map((type) => (
@@ -3014,7 +2893,7 @@ export default function IOTSystems() {
                   </View>
 
                   <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'JINA LA KIFAA' : 'DEVICE NAME'}
+                    {t('deviceName')}
                   </Text>
                   <TextInput
                     value={deviceNameInput}
@@ -3022,14 +2901,12 @@ export default function IOTSystems() {
                     placeholder="e.g. Sensori ya Udongo Mashariki"
                     placeholderTextColor={colors.textMute}
                     style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                    accessibilityLabel={language === 'sw' ? 'Jina la kifaa' : 'Device name'}
-                    accessibilityHint={
-                      language === 'sw' ? 'Weka jina la kifaa chako' : 'Enter name for your device'
-                    }
+                    accessibilityLabel={t('deviceName2')}
+                    accessibilityHint={t('enterNameForYourDevice')}
                   />
 
                   <Text style={[styles.inputLabel, { color: colors.textMute }]}>
-                    {language === 'sw' ? 'NAMBA YA KITAMBULISHO (S/N)' : 'SERIAL NUMBER (S/N)'}
+                    {t('serialNumberSN')}
                   </Text>
                   <TextInput
                     value={serialInput}
@@ -3037,22 +2914,14 @@ export default function IOTSystems() {
                     placeholder="e.g. RIFT-SM-9041"
                     placeholderTextColor={colors.textMute}
                     style={[styles.modalInput, { color: colors.text, borderColor: colors.border }]}
-                    accessibilityLabel={
-                      language === 'sw' ? 'Namba ya utambulisho' : 'Serial number'
-                    }
-                    accessibilityHint={
-                      language === 'sw'
-                        ? 'Weka namba ya utambulisho ya kifaa'
-                        : 'Enter device serial number'
-                    }
+                    accessibilityLabel={t('serialNumber')}
+                    accessibilityHint={t('enterDeviceSerialNumber')}
                   />
 
                   <View style={styles.linkAlert}>
                     <CheckCircle2 size={16} color={colors.primary} />
                     <Text style={[styles.linkAlertText, { color: colors.textMute }]}>
-                      {language === 'sw'
-                        ? `Kifaa hiki kitaunganishwa kiotomatiki na RillBadge yako: ${agroId?.name ?? 'Justin Mafie'}`
-                        : `This device will link automatically to your RillBadge: ${agroId?.name ?? 'Justin Mafie'}`}
+                      {t('deviceAutoLink', { name: agroId?.name ?? 'Justin Mafie' })}
                     </Text>
                   </View>
 
@@ -3060,13 +2929,9 @@ export default function IOTSystems() {
                     onPress={handleRegisterDevice}
                     style={[styles.saveBtn, { backgroundColor: colors.primary }]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Sajili kifaa sasa' : 'Register device now'
-                    }
+                    accessibilityLabel={t('registerDeviceNow')}
                   >
-                    <Text style={styles.saveBtnText}>
-                      {language === 'sw' ? 'Sajili Kifaa' : 'Register Device'}
-                    </Text>
+                    <Text style={styles.saveBtnText}>{t('registerDevice')}</Text>
                   </TouchableOpacity>
                 </ScrollView>
               )}
@@ -3075,12 +2940,10 @@ export default function IOTSystems() {
                 <View style={styles.successWrapper}>
                   <CheckCircle2 size={64} color={colors.primary} />
                   <Text style={[styles.successTitle, { color: colors.text }]}>
-                    {language === 'sw' ? 'Kifaa Kimeongezwa!' : 'Device Added!'}
+                    {t('deviceAdded')}
                   </Text>
                   <Text style={[styles.successDesc, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Kifaa chako kimeongezwa kwenye orodha yako. Hii ni onyesho la mfano — hakuna muunganisho wa kweli wa maunzi bado.'
-                      : 'Your device has been added to your list. This is a prototype interface — there is no real hardware connection yet.'}
+                    {t('yourDeviceHasBeenAdded')}
                   </Text>
                   <TouchableOpacity
                     onPress={() => {
@@ -3092,13 +2955,9 @@ export default function IOTSystems() {
                       { backgroundColor: colors.primary, width: '100%', marginTop: 24 },
                     ]}
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      language === 'sw' ? 'Kamilisha usajili' : 'Finish registration'
-                    }
+                    accessibilityLabel={t('finishRegistration')}
                   >
-                    <Text style={styles.saveBtnText}>
-                      {language === 'sw' ? 'Kamilisha' : 'Finish'}
-                    </Text>
+                    <Text style={styles.saveBtnText}>{t('finish')}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -3586,7 +3445,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.black,
+    color: COLORS.white,
   },
   successWrapper: {
     alignItems: 'center',
@@ -3683,7 +3542,7 @@ const styles = StyleSheet.create({
   buyBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.black,
+    color: COLORS.white,
   },
   toolsCard: {
     padding: 16,

@@ -60,11 +60,27 @@ same system or keeps its own.
 2. ~~Pilot one screen (`app/(tabs)/index.tsx` home — highest Swahili density).~~ **Done** — `_TrackRecords` component migrated to `t()` incl. the record data itself via `returnObjects`.
 3. Harvest strings screen-by-screen; keep Swahili as source strings,
    English as the translation (Swahili is primary per brand brief).
-   **In progress** — home screen still has ~40 inline `language === 'sw'`
-   ternaries to harvest into `home.json`.
+   **Home screen complete** — all ~120 literal `language === 'sw'` pairs in
+   `app/(tabs)/index.tsx` now resolve through `t()` (cropValue, organizer,
+   growth, weather, crops.*, rag.*, insight.*, persona.* + flat keys).
+   Intentionally left: `sw-TZ`/`en-TZ` locale tags and `titleSw`/`nameSw`
+   domain-data fields (a data-model decision, not UI chrome). Remaining
+   screens: `app/soko/*`, `app/enterprise/*`, and the ~40 single-ternary
+   routes.
+   **Tab screens complete** — `market` (126 literals + 4 hand-migrated
+   templates incl. `getFixedT` for the language-toggle alert), `profile`
+   (41 + delete-account alert), `ai` (40, `language` prop removed from
+   ChatMessage/ExcelPreviewCard), `fields` (14).
+   **All routes complete** — every `app/` route harvested via codemod +
+   hand-converted interpolations. ~930 total keys across 9 namespaces:
+   `common, home, market, profile, ai, fields, screens` (30 standalone
+   routes), `enterprise` (6 ERP files), `soko` (4 marketplace files).
+   Cataloged strings rebranded to Rillstone names alongside.
 4. `verification`: Jest snapshot per screen in both locales.
-   **Started** — `__tests__/i18n.test.ts` covers store sync, interpolation,
-   `sw` fallback, and sw/en catalog key-parity (catches missing translations).
+   **Done** — `__tests__/i18n.test.ts` covers store sync, interpolation,
+   `sw` fallback, sw/en key parity across all 9 namespaces, and a static
+   audit asserting every literal `t()` call in every `app/` screen resolves
+   in both catalogs (catches missing translations where they're used).
 
 ## Open questions for founder
 

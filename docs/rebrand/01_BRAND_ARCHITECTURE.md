@@ -15,7 +15,7 @@ Rillstone Labs  (parent company — legal entity: "Rillstone Labs Ltd.")
 ├── RillBadge       — Agricultural identity          (ex Agro-ID / AgroID)
 ├── CropStall       — Agricultural marketplace       (ex Soko)
 ├── RillMap       — Geospatial intelligence
-└── Rillstone Labs    — Applied research & development
+└── Rillstone Foundry — Applied research & development
 ```
 
 Machine-readable source of truth: `config/branding/brand-registry.json` +
@@ -44,7 +44,7 @@ Per the repo's anti-fabrication standard, the registry records real status:
 - **Partially implemented / in-module:** RillSignal, LotSpoke, RillMap —
   exist as modules inside the single app, not standalone products.
 - **Not implemented:** CropStation (no desktop codebase exists — see
-  `03_REBRANDING_MIGRATION_PLAN.md` § CropStation gap) and Rillstone Labs
+  `03_REBRANDING_MIGRATION_PLAN.md` § CropStation gap) and Rillstone Foundry
   (initiative, not software).
 
 ## Corporate name usage

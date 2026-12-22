@@ -12,6 +12,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Droplets, Target, Combine, Check, ShieldAlert } from 'lucide-react-native';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import { ZONES } from '../constants/FarmData';
 import MapView, { Polygon, PROVIDER_GOOGLE } from '../components/MapViewWrapper';
 import * as Haptics from 'expo-haptics';
@@ -28,6 +29,7 @@ const INPUT_TYPES = [
 ];
 
 export default function VRASetupScreen() {
+  const { t } = useT('screens');
   const { zoneId } = useLocalSearchParams();
   const router = useRouter();
   const { colors, isDark: _isDark } = useTheme();
@@ -91,11 +93,12 @@ export default function VRASetupScreen() {
     const prescription = generateVraPrescription(`ZONE-${zone.id}`, 'maize', samples, 0.25);
 
     addNotification({
-      title: language === 'sw' ? 'Kiwango cha VRA (Mfano)' : 'VRA Preview Generated',
-      body:
-        language === 'sw'
-          ? `Jumla ya N: ${prescription.total_nitrogen_kg}kg (Imeokoa ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Onyesho la mfano — GeoJSON inashirikiwa, hakuna usawazishaji na mtambo.`
-          : `Total N: ${prescription.total_nitrogen_kg}kg (Saved ${prescription.nitrogen_saved_kg}kg / USD ${prescription.cost_savings_usd}). Preview only — GeoJSON shared, no equipment sync.`,
+      title: t('vraPreviewGenerated'),
+      body: t('totalNKgSavedKg', {
+        total_nitrogen_kg: prescription.total_nitrogen_kg,
+        nitrogen_saved_kg: prescription.nitrogen_saved_kg,
+        cost_savings_usd: prescription.cost_savings_usd,
+      }),
       type: 'info',
     });
 
@@ -209,9 +212,7 @@ export default function VRASetupScreen() {
         <Animated.View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Prescription Map</Text>
           <Text style={[styles.sectionSubtitle, { color: withAlpha(colors.text, 0.439) }]}>
-            {language === 'sw'
-              ? 'Onyesho la mfano — si data ya vihisi vya udongo au setilaiti ya moja kwa moja.'
-              : 'Illustrative preview — not derived from live soil sensor or satellite data.'}
+            {t('illustrativePreviewNotDerivedFrom')}
           </Text>
           <View style={styles.mapWrapper}>
             <MapView
@@ -286,13 +287,7 @@ export default function VRASetupScreen() {
             <Combine color={COLORS.cardLight} size={24} />
           )}
           <Text style={styles.primaryBtnText}>
-            {isPushing
-              ? language === 'sw'
-                ? 'Inashirikiwa...'
-                : 'Sharing...'
-              : language === 'sw'
-                ? 'Shiriki GeoJSON (Mfano)'
-                : 'Share GeoJSON (Preview)'}
+            {isPushing ? t('sharing') : t('shareGeojsonPreview')}
           </Text>
         </TouchableOpacity>
       </View>

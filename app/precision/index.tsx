@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TrendingUp, Share2, Plus, Minus, Smartphone } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import PageScaffold from '../../components/PageScaffold';
 import { VraPrescriptionCard } from '../../components/precision/VraPrescriptionCard';
 import { CropVraType, GridSample } from '../../lib/precision/vraEngine';
@@ -95,6 +96,7 @@ export const ESTATE_BLOCKS: FieldBlockOption[] = [
 ];
 
 export default function PrecisionAgronomyScreen() {
+  const { t } = useT('screens');
   const language = useKilimoStore((s) => s.language);
   const sw = language === 'sw';
 
@@ -174,21 +176,15 @@ export default function PrecisionAgronomyScreen() {
 
   return (
     <PageScaffold
-      title={sw ? 'Kilimo cha Usahihi (VRA)' : 'Precision Agronomy & VRA'}
-      subtitle={
-        sw ? 'Ugawaji wa Mbolea & Hali ya Chokaa' : 'Variable Rate Nutrition & Lime Diagnostics'
-      }
+      title={t('precisionAgronomyVra')}
+      subtitle={t('variableRateNutritionLimeDiagnostics')}
       badge="VRA ENGINE v2.4"
     >
       <View testID="precision-vra-screen" style={styles.container}>
         {/* Block / Field Selector */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionHeading}>
-            {sw ? 'CHAGUA KITALU CHA SHAMBA' : 'SELECT FIELD BLOCK / PARCEL'}
-          </Text>
-          <Text style={styles.sectionSub}>
-            {sw ? 'Chagua eneo la kupima mbolea' : 'Switch blocks to compute tailored VRA rates'}
-          </Text>
+          <Text style={styles.sectionHeading}>{t('selectFieldBlockParcel')}</Text>
+          <Text style={styles.sectionSub}>{t('switchBlocksToComputeTailored')}</Text>
         </View>
 
         <ScrollView
@@ -254,14 +250,8 @@ export default function PrecisionAgronomyScreen() {
         <View style={styles.yieldCard}>
           <View style={styles.yieldHeaderRow}>
             <View>
-              <Text style={styles.yieldCardTitle}>
-                {sw ? 'LENGO LA MAVUNO (TARGET YIELD)' : 'TARGET YIELD GOAL'}
-              </Text>
-              <Text style={styles.yieldCardSub}>
-                {sw
-                  ? 'Rekebisha ili kukokotoa mahitaji ya mbolea'
-                  : 'Adjust target to modulate nutrient blends'}
-              </Text>
+              <Text style={styles.yieldCardTitle}>{t('targetYieldGoal')}</Text>
+              <Text style={styles.yieldCardSub}>{t('adjustTargetToModulateNutrient')}</Text>
             </View>
             <View style={styles.yieldIconBox}>
               <TrendingUp size={18} color={COLORS.brandPrimary} />
@@ -276,7 +266,7 @@ export default function PrecisionAgronomyScreen() {
               activeOpacity={0.8}
               style={styles.stepperBtn}
               accessibilityRole="button"
-              accessibilityLabel={sw ? 'Punguza Lengo' : 'Decrease Yield Goal'}
+              accessibilityLabel={t('decreaseYieldGoal')}
             >
               <Minus size={20} color={COLORS.cream[50]} />
             </TouchableOpacity>
@@ -285,11 +275,9 @@ export default function PrecisionAgronomyScreen() {
               <Text testID="target-yield-bags-text" style={styles.yieldNumberBig}>
                 {targetYieldBags}
               </Text>
-              <Text style={styles.yieldUnitsLabel}>
-                {sw ? 'Magunia / Hekta' : 'Bags / Hectare'}
-              </Text>
+              <Text style={styles.yieldUnitsLabel}>{t('bagsHectare')}</Text>
               <Text testID="target-yield-tons-acre-text" style={styles.yieldSubUnits}>
-                ≈ {tonsPerAcre} {sw ? 'Tani / Eka' : 'Tons / Acre'}
+                ≈ {tonsPerAcre} {t('tonsAcre')}
               </Text>
             </View>
 
@@ -299,7 +287,7 @@ export default function PrecisionAgronomyScreen() {
               activeOpacity={0.8}
               style={styles.stepperBtn}
               accessibilityRole="button"
-              accessibilityLabel={sw ? 'Ongeza Lengo' : 'Increase Yield Goal'}
+              accessibilityLabel={t('increaseYieldGoal')}
             >
               <Plus size={20} color={COLORS.cream[50]} />
             </TouchableOpacity>
@@ -322,27 +310,19 @@ export default function PrecisionAgronomyScreen() {
         <View style={styles.offlineCacheCard}>
           <View style={styles.offlineCacheHeader}>
             <Smartphone size={16} color={COLORS.teal[400]} />
-            <Text style={styles.offlineCacheTitle}>
-              {sw ? 'IMEHIFADHIWA NJE YA MTANDAO (OFFLINE CACHED)' : 'OFFLINE FIELD DISPATCH'}
-            </Text>
+            <Text style={styles.offlineCacheTitle}>{t('offlineFieldDispatch')}</Text>
           </View>
-          <Text style={styles.offlineCacheText}>
-            {sw
-              ? 'Dawa hii imehifadhiwa kwenye kumbukumbu ya simu yako na inaweza kusafirishwa kwa njia ya SMS au WhatsApp kwa trekta shambani bila intaneti.'
-              : 'Prescription is cached locally for field deployment. Dispatch directly to tractor operators via SMS or WhatsApp.'}
-          </Text>
+          <Text style={styles.offlineCacheText}>{t('prescriptionIsCachedLocallyFor')}</Text>
 
           <TouchableOpacity
             testID="export-sms-whatsapp-btn"
             onPress={() => handleSharePrescription()}
             style={styles.exportBtn}
             accessibilityRole="button"
-            accessibilityLabel={sw ? 'Tuma kwa WhatsApp / SMS' : 'Export via WhatsApp / SMS'}
+            accessibilityLabel={t('exportViaWhatsappSms')}
           >
             <Share2 size={16} color={COLORS.ink[900]} />
-            <Text style={styles.exportBtnText}>
-              {sw ? 'Tuma kwa WhatsApp / SMS' : 'Export via WhatsApp / SMS'}
-            </Text>
+            <Text style={styles.exportBtnText}>{t('exportViaWhatsappSms')}</Text>
           </TouchableOpacity>
         </View>
       </View>

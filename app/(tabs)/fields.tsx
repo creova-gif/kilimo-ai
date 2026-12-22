@@ -37,6 +37,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import _Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -55,6 +56,7 @@ import { ZoneData, ZONES } from '../../constants/FarmData';
 type MapFilter = 'productivity' | 'ndvi' | 'ph';
 
 export default function FarmHub() {
+  const { t } = useT('fields');
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const language = useKilimoStore((s) => s.language);
@@ -91,9 +93,9 @@ export default function FarmHub() {
   // Localized Farm Name
   const farmName = useMemo(() => {
     if (agroId?.name) {
-      return language === 'sw' ? `Shamba la ${agroId.name}` : `${agroId.name} Farm`;
+      return t('farm', { name: agroId.name });
     }
-    return language === 'sw' ? 'Shamba la North Valleya' : 'North Valleya Farm';
+    return t('northValleyaFarm');
   }, [agroId, language]);
 
   // Zoom configuration coordinates
@@ -215,11 +217,7 @@ export default function FarmHub() {
             </View>
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
-              placeholder={
-                language === 'sw'
-                  ? 'Tafuta maeneo, ukanda au sensa..'
-                  : 'Search fields, zone or sensor..'
-              }
+              placeholder={t('searchFieldsZoneOrSensor')}
               placeholderTextColor={colors.textMute}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -282,9 +280,7 @@ export default function FarmHub() {
                 <Marker coordinate={{ latitude: -6.829, longitude: 37.6688 }}>
                   <View style={[styles.hudBadge, { position: 'relative', left: 0, top: 0 }]}>
                     <Droplets size={10} color={COLORS.info} />
-                    <Text style={styles.hudBadgeText}>
-                      {language === 'sw' ? 'Unyevu 82%' : '82% Humidity'}
-                    </Text>
+                    <Text style={styles.hudBadgeText}>{t('82Humidity')}</Text>
                   </View>
                 </Marker>
               )}
@@ -292,9 +288,7 @@ export default function FarmHub() {
               {filteredZones.some((z) => z.id === 12) && (
                 <Marker coordinate={{ latitude: -6.8268, longitude: 37.6705 }}>
                   <View style={[styles.hudLabel, { position: 'relative', left: 0, top: 0 }]}>
-                    <Text style={styles.hudLabelText}>
-                      {language === 'sw' ? 'Nitrojeni Chini' : 'Low Nitrogen'}
-                    </Text>
+                    <Text style={styles.hudLabelText}>{t('lowNitrogen')}</Text>
                   </View>
                 </Marker>
               )}
@@ -310,8 +304,7 @@ export default function FarmHub() {
               {(['productivity', 'ndvi', 'ph'] as MapFilter[]).map((filter) => {
                 const active = activeFilter === filter;
                 let label = '';
-                if (filter === 'productivity')
-                  label = language === 'sw' ? 'Uzalishaji' : 'Productivity';
+                if (filter === 'productivity') label = t('productivity');
                 if (filter === 'ndvi') label = 'NDVI Index';
                 if (filter === 'ph') label = 'Soil pH';
 
@@ -426,7 +419,7 @@ export default function FarmHub() {
                             textTransform: 'uppercase',
                           }}
                         >
-                          {language === 'sw' ? 'UCHAGUZI WA SASA' : 'ACTIVE SELECTION'}
+                          {t('activeSelection')}
                         </Text>
                       </View>
                       {/* Zone title — editorial serif */}
@@ -476,7 +469,7 @@ export default function FarmHub() {
                       [
                         {
                           key: 'size',
-                          label: language === 'sw' ? 'UKUBWA' : 'SIZE',
+                          label: t('size'),
                           value: activeZone.area,
                           pct: 0.45,
                           barColor: colors.primary,
@@ -502,7 +495,7 @@ export default function FarmHub() {
                         },
                         {
                           key: 'moisture',
-                          label: language === 'sw' ? 'UNYEVU' : 'MOIST.',
+                          label: t('moist'),
                           value: activeZone.moisture,
                           pct: parseInt(activeZone.moisture) / 100,
                           barColor: COLORS.info,
@@ -602,7 +595,7 @@ export default function FarmHub() {
                           letterSpacing: 0.3,
                         }}
                       >
-                        {language === 'sw' ? 'Uchambuzi wa Virutubisho' : 'Soil Nutrient Analysis'}
+                        {t('soilNutrientAnalysis')}
                       </Text>
                     </View>
 
@@ -612,19 +605,19 @@ export default function FarmHub() {
                         {
                           key: 'n',
                           symbol: 'N',
-                          name: language === 'sw' ? 'Nitrojeni' : 'Nitrogen',
+                          name: t('nitrogen'),
                           data: activeZone.nitrogen,
                         },
                         {
                           key: 'p',
                           symbol: 'P',
-                          name: language === 'sw' ? 'Fosforasi' : 'Phosphorus',
+                          name: t('phosphorus'),
                           data: activeZone.phosphorus,
                         },
                         {
                           key: 'k',
                           symbol: 'K',
-                          name: language === 'sw' ? 'Potasiamu' : 'Potassium',
+                          name: t('potassium'),
                           data: activeZone.potassium,
                         },
                       ] as {
@@ -746,7 +739,7 @@ export default function FarmHub() {
                         color: colors.textMute,
                       }}
                     >
-                      {language === 'sw' ? 'Gusa kwa maelezo zaidi' : 'Tap for full details'}
+                      {t('tapForFullDetails')}
                     </Text>
                   </View>
                 </View>

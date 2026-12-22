@@ -31,7 +31,7 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../../compon
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useDigitalFarmTwinStore, Scenario } from '../../store/useDigitalFarmTwinStore';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import Svg, { Rect, Circle, Polygon, Text as SvgText, G } from 'react-native-svg';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -68,9 +68,9 @@ function riskColor(score: number) {
 }
 
 export default function FarmTwinList() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
-  const language = useKilimoStore((s) => s.language);
   const scenarios = useDigitalFarmTwinStore((s) => s.scenarios);
   const createScenario = useDigitalFarmTwinStore((s) => s.createScenario);
   const duplicateScenario = useDigitalFarmTwinStore((s) => s.duplicateScenario);
@@ -246,7 +246,7 @@ export default function FarmTwinList() {
               onPress={() => setShowModal(true)}
               style={[s.addBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={20} color={COLORS.black} />
+              <Plus size={20} color={COLORS.white} />
             </TouchableOpacity>
           ) : undefined
         }
@@ -465,19 +465,13 @@ export default function FarmTwinList() {
                     </View>
                     {selectedZone === 'north' && pastureMoistures.north < 45 && (
                       <View style={s.warningBanner}>
-                        <Text style={s.warningText}>
-                          {language === 'sw'
-                            ? 'Tahadhari: Udongo umekauka sana!'
-                            : 'Warning: High soil moisture depletion!'}
-                        </Text>
+                        <Text style={s.warningText}>{t('warningHighSoilMoistureDepletion')}</Text>
                       </View>
                     )}
                   </Animated.View>
                 ) : (
                   <Text style={[s.instructText, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Gonga kanda za shamba au vifaa kuchunguza au kuendesha.'
-                      : 'Tap pasture zones, gate, or water pump on the map to interact.'}
+                    {t('tapPastureZonesGateOr')}
                   </Text>
                 )}
 
@@ -492,13 +486,7 @@ export default function FarmTwinList() {
                       <Lock size={14} color={COLORS.amber[500]} />
                     )}
                     <Text style={[s.twinActionBtnTxt, { color: colors.text }]}>
-                      {gateOpen
-                        ? language === 'sw'
-                          ? 'Funga Lango'
-                          : 'Lock Gate'
-                        : language === 'sw'
-                          ? 'Fungua Lango'
-                          : 'Unlock Gate'}
+                      {gateOpen ? t('lockGate') : t('unlockGate')}
                     </Text>
                   </TouchableOpacity>
 
@@ -508,13 +496,7 @@ export default function FarmTwinList() {
                   >
                     <Droplets size={14} color={pumpActive ? COLORS.sky[500] : colors.textMute} />
                     <Text style={[s.twinActionBtnTxt, { color: colors.text }]}>
-                      {pumpActive
-                        ? language === 'sw'
-                          ? 'Zima Bomba'
-                          : 'Deactivate Pump'
-                        : language === 'sw'
-                          ? 'Washa Bomba'
-                          : 'Activate Pump'}
+                      {pumpActive ? t('deactivatePump') : t('activatePump')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -581,7 +563,7 @@ export default function FarmTwinList() {
                 style={[s.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleCreate}
               >
-                <Text style={[s.modalBtnText, { color: COLORS.black }]}>Unda</Text>
+                <Text style={[s.modalBtnText, { color: COLORS.white }]}>Unda</Text>
               </TouchableOpacity>
             </View>
           </View>

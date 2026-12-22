@@ -50,6 +50,7 @@ import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { Gate } from '../lib/access';
 import { useFarmDataStore, InputOrder, InputSupplier } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { useT } from '../lib/i18n';
 import {
   InputSupplierOrchestrator,
   AgroSupplier as _AgroSupplier,
@@ -103,7 +104,7 @@ function DeliveryTimeline({ status }: { status: string }) {
           <React.Fragment key={i}>
             <View style={tl.step}>
               <View style={[tl.dot, { backgroundColor: color, borderColor: color }]}>
-                {done && <CheckCircle2 size={9} color={COLORS.black} />}
+                {done && <CheckCircle2 size={9} color={COLORS.white} />}
               </View>
               <Text
                 style={[
@@ -329,7 +330,7 @@ function OrderCard({
             style={oc.confirmBtn}
             activeOpacity={0.8}
           >
-            <CheckCircle2 size={15} color={COLORS.black} />
+            <CheckCircle2 size={15} color={COLORS.white} />
             <Text style={oc.confirmText}>
               {order.pickupVerificationCode
                 ? 'Thibitisha Kuchukua Dukani (Weka OTP)'
@@ -456,7 +457,7 @@ const oc = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.brandPrimary,
   },
-  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.white },
 });
 
 // ─── Supplier card ────────────────────────────────────────────────────────────
@@ -657,6 +658,7 @@ const sc = StyleSheet.create({
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function InputSupplyScreen() {
+  const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
   const suppliers = useFarmDataStore((s) => s.suppliers);
@@ -664,7 +666,6 @@ export default function InputSupplyScreen() {
   const placeOrder = useFarmDataStore((s) => s.placeOrder);
   const advanceOrder = useFarmDataStore((s) => s.advanceOrder);
   const updateOrder = useFarmDataStore((s) => s.updateOrder);
-  const language = useKilimoStore((s) => s.language);
   const agroId = useKilimoStore((s) => s.agroId);
   const addNotification = useKilimoStore((s) => s.addNotification);
 
@@ -780,28 +781,19 @@ export default function InputSupplyScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     addNotification({
-      title: language === 'sw' ? 'Agizo Limehifadhiwa' : 'Order Recorded',
+      title: t('orderRecorded'),
       body: orchestratorPo
-        ? language === 'sw'
-          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. Namba ya Siri (OTP): ${otpCode}.`
-          : `Order ${poNumber} recorded with ${supName}. Pickup OTP: ${otpCode}.`
-        : language === 'sw'
-          ? `Oda ${poNumber} imehifadhiwa kwa ${supName}. OTP ${otpCode} itatumika baada ya oda kufikia muuzaji — usambazaji wa WhatsApp unasubiri muunganisho.`
-          : `Order ${poNumber} recorded with ${supName}. OTP ${otpCode} activates once the order reaches the supplier — WhatsApp dispatch pending connection.`,
+        ? t('orderRecordedWithPickupOtp', { poNumber, supName, otpCode })
+        : t('orderRecordedWithOtpActivates', { poNumber, supName, otpCode }),
       type: 'success',
     });
 
-    Alert.alert(
-      language === 'sw' ? 'Agizo Limehifadhiwa! ✅' : 'Order Recorded! ✅',
-      language === 'sw'
-        ? `Nambari ya Oda: ${poNumber}\nNambari ya Siri (OTP Dukani): ${otpCode}\n\nAgizo limehifadhiwa kwa ${supName}. Usambazaji wa WhatsApp bado haujaunganishwa — duka litathibitishwa baada ya mtandao. Onyesha OTP ukipokea mzigo.`
-        : `PO Number: ${poNumber}\nPickup OTP Code: ${otpCode}\n\nYour order is recorded with ${supName}. WhatsApp dispatch is not yet connected — the dealer will be confirmed once online. Present the OTP when collecting.`
-    );
+    Alert.alert(t('orderRecorded2'), t('poNumberNpickupOtpCode', { poNumber, otpCode, supName }));
   }
 
   async function handleCascadeOrderTimeout(order: InputOrder) {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     let poId = order.orchestratorPoId;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     if (!poId || !orchestrator.getPurchaseOrder(poId)) {
       const created = orchestrator.createPurchaseOrder({
@@ -827,23 +819,16 @@ export default function InputSupplyScreen() {
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
-        language === 'sw'
-          ? 'Oda Imehamishwa kwa Muuzaji Mbadala! 🔄'
-          : 'Order Cascaded to Backup Dealer! 🔄',
-        language === 'sw'
-          ? `Muuzaji wa awali hakuthibitisha ndani ya dakika 90 (MiroFish SLA).\n\nOda ${order.poNumber} sasa imehamishwa kiotomatiki kwenda ${outcome.po.supplierName} (${outcome.backupSupplierId}) na akiba imetengwa.`
-          : `Primary dealer timed out after 90 minutes (MiroFish SLA).\n\nPO ${order.poNumber} has been automatically cascaded to ${outcome.po.supplierName} (${outcome.backupSupplierId}) with inventory reserved.`
+        t('orderCascadedToBackupDealer'),
+        t('primaryDealerTimedOutAfter', {
+          poNumber: order.poNumber,
+          supplierName: outcome.po.supplierName,
+          backupSupplierId: outcome.backupSupplierId,
+        })
       );
     } else if (outcome.status === 'CANCELLED_NO_BACKUP_STOCK') {
       advanceOrder(order.id, 'cancelled');
-      Alert.alert(
-        language === 'sw'
-          ? 'Oda Imesitishwa (Hakuna Akiba Mbadala)'
-          : 'Order Cancelled (No Backup Stock)',
-        language === 'sw'
-          ? 'Hakuna muuzaji mbadala mwenye akiba ya kutosha kwa sasa. Oda imefutwa.'
-          : 'No backup agro-dealer had sufficient stock. The order has been cancelled.'
-      );
+      Alert.alert(t('orderCancelledNoBackupStock'), t('noBackupAgroDealerHad'));
     }
   }
 

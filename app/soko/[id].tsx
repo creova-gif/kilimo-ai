@@ -42,6 +42,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
+import { useT } from '../../lib/i18n';
 import { useSokoStore } from '../../store/useSokoStore';
 import { pushSokoOffer } from '../../lib/soko/sync';
 import PageScaffold, { GlassCard } from '../../components/PageScaffold';
@@ -50,6 +51,7 @@ import RemoteImage from '../../components/RemoteImage';
 const { width: _SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function SokoProductDetailScreen() {
+  const { t } = useT('soko');
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -115,13 +117,16 @@ export default function SokoProductDetailScreen() {
     setShowOfferModal(false);
 
     Alert.alert(
-      language === 'sw' ? 'Ofa Imetumwa kwa Mkulima!' : 'Offer Submitted!',
-      language === 'sw'
-        ? `Ofa yako ya TSh ${totalOfferTsh.toLocaleString()} (${offerQty} ${listing.unitSw}) imefika kwa ${listing.sellerName}. Utapokea jibu hivi punde.`
-        : `Your offer of TSh ${totalOfferTsh.toLocaleString()} has been sent to ${listing.sellerName}.`,
+      t('offerSubmitted'),
+      t('offerSentBody', {
+        total: totalOfferTsh.toLocaleString(),
+        qty: offerQty,
+        unit: listing.unitSw,
+        seller: listing.sellerName,
+      }),
       [
         {
-          text: language === 'sw' ? 'Tazama Ofa Zangu' : 'View My Offers',
+          text: t('viewMyOffers'),
           onPress: () => router.push('/soko/offers'),
         },
       ]
@@ -130,17 +135,14 @@ export default function SokoProductDetailScreen() {
 
   return (
     <PageScaffold
-      title={language === 'sw' ? 'Maelezo ya Zao' : 'Listing Detail'}
+      title={t('listingDetail')}
       subtitle={listing.cropType || 'Soko la Mazao'}
       scroll={false}
       headerRight={
         <TouchableOpacity
           onPress={() => {
             Haptics.selectionAsync();
-            Alert.alert(
-              language === 'sw' ? 'Shiriki' : 'Share',
-              language === 'sw' ? 'Kiungo cha tangazo kimenakiliwa!' : 'Listing link copied!'
-            );
+            Alert.alert(t('share'), t('listingLinkCopied'));
           }}
           accessibilityLabel="Shiriki tangazo"
           style={[styles.iconButton, { borderColor: colors.border }]}
@@ -162,9 +164,7 @@ export default function SokoProductDetailScreen() {
             resizeMode="cover"
           />
           <View style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>
-              {language === 'sw' ? 'INAPATIKANA' : 'IN STOCK'}
-            </Text>
+            <Text style={styles.heroBadgeText}>{t('inStock')}</Text>
           </View>
         </View>
 
@@ -191,7 +191,7 @@ export default function SokoProductDetailScreen() {
             {listing.source === 'sample' && (
               <Text style={{ fontSize: 12, color: COLORS.amber[500], fontFamily: 'Inter_700Bold' }}>
                 {' '}
-                · {language === 'sw' ? 'MFANO' : 'SAMPLE'}
+                · {t('sample')}
               </Text>
             )}
           </Text>
@@ -243,9 +243,7 @@ export default function SokoProductDetailScreen() {
               )}
               <Text style={{ fontSize: 12, color: colors.textMute }}>
                 {listing.source === 'sample'
-                  ? language === 'sw'
-                    ? 'Muuzaji wa Mfano'
-                    : 'Sample Seller'
+                  ? t('sampleSeller')
                   : listing.isAgroIdVerified
                     ? 'Mkulima Aliyethibitishwa'
                     : 'Mkulima'}
@@ -264,9 +262,7 @@ export default function SokoProductDetailScreen() {
               Alert.alert(
                 'Mawasiliano',
                 listing.source === 'sample'
-                  ? language === 'sw'
-                    ? 'Muuzaji huyu ni wa mfano tu — hakuna muuzaji halisi aliyeunganishwa. Ofa unazotuma zitabaki kwenye kifaa chako.'
-                    : 'This is a sample seller — no real seller is connected. Any offer you send stays on your device.'
+                  ? t('thisIsASampleSeller')
                   : `Piga simu kwa muuzaji: ${listing.sellerPhone}`
               );
             }}
@@ -281,7 +277,7 @@ export default function SokoProductDetailScreen() {
         {/* Specifications & Trade Terms */}
         <GlassCard style={styles.specsCard}>
           <Text style={[styles.specsHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Masharti ya Mauzo (Trade Terms)' : 'Trade Specifications'}
+            {t('tradeSpecifications')}
           </Text>
 
           <View style={styles.specsGrid}>
@@ -332,9 +328,7 @@ export default function SokoProductDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="Toa Ofa kwa Mkulima"
         >
-          <Text style={[styles.secondaryBtnText, { color: colors.primary }]}>
-            {language === 'sw' ? 'Toa Ofa' : 'Make Offer'}
-          </Text>
+          <Text style={[styles.secondaryBtnText, { color: colors.primary }]}>{t('makeOffer')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -343,9 +337,7 @@ export default function SokoProductDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="Nunua Moja kwa Moja"
         >
-          <Text style={styles.primaryBuyBtnText}>
-            {language === 'sw' ? 'Nunua Moja kwa Moja' : 'Buy Now'}
-          </Text>
+          <Text style={styles.primaryBuyBtnText}>{t('buyNow')}</Text>
           <ArrowRight size={18} color={COLORS.cardLight} />
         </TouchableOpacity>
       </View>
@@ -374,7 +366,7 @@ export default function SokoProductDetailScreen() {
             <View style={styles.modalHeader}>
               <View style={{ gap: 2 }}>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {language === 'sw' ? 'Toa Ofa Yako' : 'Submit Counter Offer'}
+                  {t('submitCounterOffer')}
                 </Text>
                 <Text style={{ fontSize: 13, color: colors.textMute }}>{listing.titleSw}</Text>
               </View>
@@ -393,7 +385,7 @@ export default function SokoProductDetailScreen() {
               {/* Quantity Stepper (Miller's & Fitts's Law >= 48dp) */}
               <View style={styles.modalInputSection}>
                 <Text style={[styles.modalInputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Idadi Unayotaka (Quantity)' : 'Requested Quantity'}
+                  {t('requestedQuantity')}
                 </Text>
 
                 <View style={styles.stepperRow}>
@@ -431,9 +423,7 @@ export default function SokoProductDetailScreen() {
               <View style={styles.modalInputSection}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={[styles.modalInputLabel, { color: colors.textMute }]}>
-                    {language === 'sw'
-                      ? 'Bei Unayopendekeza kwa Gunia (TSh)'
-                      : 'Proposed Unit Price'}
+                    {t('proposedUnitPrice')}
                   </Text>
                   <Text style={{ fontSize: 12, color: colors.primary, fontWeight: '600' }}>
                     Bei ya Awali: TSh {listing.pricePerUnit.toLocaleString()}
@@ -458,7 +448,7 @@ export default function SokoProductDetailScreen() {
               {/* Delivery destination */}
               <View style={styles.modalInputSection}>
                 <Text style={[styles.modalInputLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Mahali pa Kufikisha Mzigo' : 'Delivery Destination'}
+                  {t('deliveryDestination')}
                 </Text>
                 <TextInput
                   value={deliveryLoc}
@@ -479,7 +469,7 @@ export default function SokoProductDetailScreen() {
               {/* Live Offer Total Card */}
               <GlassCard style={styles.modalTotalCard}>
                 <Text style={[styles.modalTotalLabel, { color: colors.textMute }]}>
-                  {language === 'sw' ? 'Jumla ya Thamani ya Ofa:' : 'Total Offer Amount:'}
+                  {t('totalOfferAmount')}
                 </Text>
                 <Text style={[styles.modalTotalVal, { color: colors.primary }]}>
                   TSh {totalOfferTsh.toLocaleString()}
@@ -493,9 +483,7 @@ export default function SokoProductDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Tuma Ofa Hii"
               >
-                <Text style={styles.submitOfferBtnText}>
-                  {language === 'sw' ? 'Tuma Ofa kwa Mkulima' : 'Submit Offer to Seller'}
-                </Text>
+                <Text style={styles.submitOfferBtnText}>{t('submitOfferToSeller')}</Text>
                 <ArrowRight size={18} color={COLORS.cardLight} />
               </TouchableOpacity>
             </ScrollView>

@@ -4,6 +4,14 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  Inter_900Black,
+} from '@expo-google-fonts/inter';
+import {
   InstrumentSans_400Regular,
   InstrumentSans_500Medium,
   InstrumentSans_600SemiBold,
@@ -30,7 +38,7 @@ import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
 import '../lib/auth/mockAuthPolicy';
 // Initialise i18next with bundled sw/en catalogs; follows store `language`.
-import '../lib/i18n';
+import { useT } from '../lib/i18n';
 
 // Initialise crash reporting as early as possible (no-op without a DSN).
 initSentry();
@@ -107,8 +115,8 @@ function useAuthOverlay(disabled = false): boolean {
  * connection is restored so it can appear again on the next outage.
  */
 function OfflineBanner() {
+  const { t } = useT('screens');
   const isOffline = useKilimoStore((s) => s.isOffline);
-  const language = useKilimoStore((s) => s.language);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -117,10 +125,7 @@ function OfflineBanner() {
 
   if (!isOffline || dismissed) return null;
 
-  const msg =
-    language === 'sw'
-      ? 'Hakuna mtandao — data inaweza kuwa ya zamani'
-      : 'No connection — data may be stale';
+  const msg = t('noConnectionDataMayBe');
 
   return (
     <View style={styles.offlineBanner} pointerEvents="box-none">
@@ -268,16 +273,18 @@ function RootLayout() {
   }
 
   const [loaded, error] = useFonts({
-    Inter_400Regular: InstrumentSans_400Regular,
-    Inter_500Medium: InstrumentSans_500Medium,
-    Inter_600SemiBold: InstrumentSans_600SemiBold,
-    Inter_700Bold: InstrumentSans_700Bold,
-    Inter_800ExtraBold: InstrumentSans_700Bold,
-    Inter_900Black: InstrumentSans_700Bold,
-    InstrumentSans_400Regular: InstrumentSans_400Regular,
-    InstrumentSans_500Medium: InstrumentSans_500Medium,
-    InstrumentSans_600SemiBold: InstrumentSans_600SemiBold,
-    InstrumentSans_700Bold: InstrumentSans_700Bold,
+    // Real Inter for labels/body/buttons (brand guide), plus Instrument Sans
+    // as its own family — components referencing InstrumentSans_* exist.
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    Inter_900Black,
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
     InstrumentSerif_400Regular: InstrumentSerif_400Regular,
   });
 
