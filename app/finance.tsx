@@ -59,8 +59,8 @@ import Svg, {
 } from 'react-native-svg';
 import { BlurView } from 'expo-blur';
 import { GlassCard, EmptyState } from '../components/PageScaffold';
-
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, formatDate, MarketConfig } from '../lib/markets';
 
 const { width: _SW } = Dimensions.get('window');
 
@@ -123,11 +123,11 @@ const CAT_META: Record<
   },
 };
 
-function fmtTZS(n: number) {
-  return `TSh ${new Intl.NumberFormat('en-US').format(Math.round(n))}`;
+function fmtTZS(n: number, market: MarketConfig) {
+  return formatMoney(Math.round(n), market);
 }
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('sw-TZ', { month: 'short', day: 'numeric' });
+function fmtDate(iso: string, market: MarketConfig) {
+  return formatDate(iso, market, { month: 'short', day: 'numeric' }, 'sw');
 }
 
 function MonthlyChart({
@@ -290,6 +290,7 @@ function MonthlyChart({
 }
 
 export default function FinanceScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -457,8 +458,8 @@ Date: ${new Date().toISOString().slice(0, 10)}
 Contract: ${contract.title}
 Buyer: ${contract.buyer}
 Milestone: ${nextMilestone ? nextMilestone.label : 'Full Settlement'}
-Quantity: ${contract.quantityKg.toLocaleString()} kg @ TSh ${fmt(contract.pricePerKgTZS)}/kg
-Total Due: TSh ${fmt(amountTZS)}`;
+Quantity: ${contract.quantityKg.toLocaleString()} kg @ ${formatMoney(contract.pricePerKgTZS, market)}/kg
+Total Due: ${formatMoney(amountTZS, market)}`;
 
     Share.share({
       title: invoiceNumber,
@@ -549,13 +550,15 @@ Total Due: TSh ${fmt(amountTZS)}`;
               <View style={s.plRow}>
                 <View style={s.plItem}>
                   <Text style={[s.plLabel, { color: colors.textMute }]}>{t('income')}</Text>
-                  <Text style={[s.plValue, { color: colors.primary }]}>{fmtTZS(totalIncome)}</Text>
+                  <Text style={[s.plValue, { color: colors.primary }]}>
+                    {fmtTZS(totalIncome, market)}
+                  </Text>
                 </View>
                 <View style={[s.plDivider, { backgroundColor: colors.border }]} />
                 <View style={s.plItem}>
                   <Text style={[s.plLabel, { color: colors.textMute }]}>{t('expenses')}</Text>
                   <Text style={[s.plValue, { color: COLORS.red[500] }]}>
-                    {fmtTZS(totalExpense)}
+                    {fmtTZS(totalExpense, market)}
                   </Text>
                 </View>
                 <View style={[s.plDivider, { backgroundColor: colors.border }]} />
@@ -570,7 +573,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                     <Text
                       style={[s.plValue, { color: profit >= 0 ? colors.primary : COLORS.red[500] }]}
                     >
-                      {fmtTZS(Math.abs(profit))}
+                      {fmtTZS(Math.abs(profit), market)}
                     </Text>
                   </View>
                 </View>
@@ -592,7 +595,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                   {t('monthlyOperationsBudget')}
                 </Text>
                 <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.primary }}>
-                  {fmtTZS(currentMonthExpense)} / {fmtTZS(budgetLimit)}
+                  {fmtTZS(currentMonthExpense, market)} / {fmtTZS(budgetLimit, market)}
                 </Text>
               </View>
               <View style={[s.budgetBarBg, { backgroundColor: colors.border }]}>
@@ -699,7 +702,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                             ]}
                           >
                             {val >= 0 ? '+' : ''}
-                            {fmtTZS(Math.abs(val))}
+                            {fmtTZS(Math.abs(val), market)}
                           </Text>
                         </View>
                         <View style={[s.catTrack, { backgroundColor: colors.background }]}>
@@ -967,7 +970,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                           </Text>
                         </View>
                         <Text style={[s.entryDate, { color: colors.textMute }]}>
-                          {fmtDate(e.date)}
+                          {fmtDate(e.date, market)}
                         </Text>
                       </View>
                     </View>
@@ -975,7 +978,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                       style={[s.entryAmt, { color: isIncome ? colors.primary : COLORS.red[500] }]}
                     >
                       {isIncome ? '+' : '-'}
-                      {fmtTZS(Math.abs(e.amountTZS))}
+                      {fmtTZS(Math.abs(e.amountTZS), market)}
                     </Text>
                   </View>
                 </Animated.View>
@@ -1096,7 +1099,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
                           color: colors.textMute,
                         }}
                       >
-                        Buyer: {con.buyer} · Value: {fmtTZS(value)}
+                        Buyer: {con.buyer} · Value: {fmtTZS(value, market)}
                       </Text>
                       {nextMilestone && (
                         <Text
@@ -1107,7 +1110,8 @@ Total Due: TSh ${fmt(amountTZS)}`;
                             marginTop: 4,
                           }}
                         >
-                          Milestone: {nextMilestone.label} (TSh {fmt(nextMilestone.amountTZS)})
+                          Milestone: {nextMilestone.label} (
+                          {formatMoney(nextMilestone.amountTZS, market)})
                         </Text>
                       )}
                     </TouchableOpacity>

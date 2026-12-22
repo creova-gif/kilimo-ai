@@ -34,6 +34,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, MarketConfig } from '../lib/markets';
 
 const { width: _SW } = Dimensions.get('window');
 
@@ -140,8 +142,8 @@ const QUICK_ACTIONS = [
   },
 ];
 
-function fmtTZS(n: number) {
-  return `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
+function fmtTZS(n: number, market: MarketConfig) {
+  return formatMoney(n, market);
 }
 function fmtAge(ts: number) {
   const d = Date.now() - ts;
@@ -173,6 +175,7 @@ const pt = StyleSheet.create({
 });
 
 export default function MobileMoneyScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -213,7 +216,7 @@ export default function MobileMoneyScreen() {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Alert.alert(t('success'), t('amountSentTo', { amount: fmtTZS(n), phone }));
+    Alert.alert(t('success'), t('amountSentTo', { amount: fmtTZS(n, market), phone }));
     setActiveAction(null);
   };
 
@@ -511,7 +514,7 @@ export default function MobileMoneyScreen() {
                       ]}
                     >
                       {txn.direction === 'in' ? '+' : '-'}
-                      {fmtTZS(txn.amount)}
+                      {fmtTZS(txn.amount, market)}
                     </Text>
                   </View>
                 </Animated.View>

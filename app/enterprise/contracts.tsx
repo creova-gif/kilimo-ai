@@ -53,6 +53,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useT } from '../../lib/i18n';
 import {
+  useActiveMarket,
   useEnterpriseStore,
   EscrowContract,
   EscrowState,
@@ -64,6 +65,7 @@ import {
   EscrowSettlementDispatchModal,
   CombinedBankSettlementInstruction,
 } from '../../components/escrow/EscrowSettlementDispatchModal';
+import { formatMoney } from '../../lib/markets';
 
 const STATE_CONFIG: Record<
   EscrowState,
@@ -126,6 +128,7 @@ const STATE_CONFIG: Record<
 };
 
 export default function EnterpriseContractsScreen() {
+  const market = useActiveMarket();
   const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -472,7 +475,7 @@ export default function EnterpriseContractsScreen() {
                 ACTIVE TRUST DEPOSITS
               </Text>
               <Text style={[styles.kpiVal, { color: COLORS.info }]}>
-                TZS {(metrics.totalEscrowAmountTzs / 1_000_000).toFixed(1)}M
+                {formatMoney(metrics.totalEscrowAmountTzs / 1_000_000, market, { form: 'code' })}M
               </Text>
               <Text style={[styles.kpiSub, { color: colors.textMute }]}>
                 {metrics.activeSecuredCount} contracts secured in bank escrow
@@ -634,10 +637,11 @@ export default function EnterpriseContractsScreen() {
 
                       <View style={{ alignItems: 'flex-end' }}>
                         <Text style={[styles.amountText, { color: COLORS.brandPrimary }]}>
-                          TZS {c.total_amount_tzs.toLocaleString()}
+                          {formatMoney(c.total_amount_tzs, market, { form: 'code' })}
                         </Text>
                         <Text style={[styles.unitRateText, { color: colors.textMute }]}>
-                          {c.total_kg.toLocaleString()} kg @ TZS {c.price_per_kg_tzs}/kg
+                          {c.total_kg.toLocaleString()} kg @{' '}
+                          {formatMoney(c.price_per_kg_tzs, market, { form: 'code' })}/kg
                         </Text>
                       </View>
                     </View>

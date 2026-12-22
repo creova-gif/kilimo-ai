@@ -26,10 +26,13 @@ import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { Gate } from '../../lib/access';
 import { useWalletAdminStore } from '../../store/useWalletAdminStore';
 import { RequireVerification } from '../../components/RequireVerification';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney, MarketConfig } from '../../lib/markets';
 
-const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
+const fmt = (n: number, market: MarketConfig) => formatMoney(n, market);
 
 export default function WalletAdminOverview() {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const router = useRouter();
   const members = useWalletAdminStore((s) => s.members);
@@ -74,7 +77,9 @@ export default function WalletAdminOverview() {
                   JUMLA YA SALIO LA WANACHAMA
                 </Text>
               </View>
-              <Text style={[s.heroAmount, { color: colors.text }]}>{fmt(totalBalance)}</Text>
+              <Text style={[s.heroAmount, { color: colors.text }]}>
+                {fmt(totalBalance, market)}
+              </Text>
               <View style={s.heroMetaRow}>
                 <View style={s.heroMeta}>
                   <Users size={14} color={colors.textMute} />
@@ -171,7 +176,7 @@ export default function WalletAdminOverview() {
                       </View>
                       <Text style={[s.txnAmount, { color }]}>
                         {isOut ? '-' : '+'}
-                        {fmt(t.amountTZS)}
+                        {fmt(t.amountTZS, market)}
                       </Text>
                     </View>
                   );
@@ -208,7 +213,7 @@ export default function WalletAdminOverview() {
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={[s.memBalance, { color: colors.text }]}>
-                        {fmt(m.balanceTZS)}
+                        {fmt(m.balanceTZS, market)}
                       </Text>
                       <Text
                         style={[

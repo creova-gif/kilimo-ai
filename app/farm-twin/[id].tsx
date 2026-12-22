@@ -29,9 +29,10 @@ import {
   SoilType as _SoilType,
 } from '../../store/useDigitalFarmTwinStore';
 import { runTwinModel, CROPS, SOIL_TYPES } from '../../lib/farmtwin/model';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney, MarketConfig } from '../../lib/markets';
 
-const fmtTZS = (n: number) =>
-  `TSh ${new Intl.NumberFormat('en-US').format(Math.round(Math.abs(n)))}`;
+const fmtTZS = (n: number, market: MarketConfig) => formatMoney(Math.round(Math.abs(n)), market);
 const fmtN = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
 
 // ── Stepper (replaces Slider for cross-platform reliability) ─────────────────
@@ -185,6 +186,7 @@ function HorizBar({
   max: number;
   color: string;
 }) {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const pct = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
@@ -195,7 +197,7 @@ function HorizBar({
       <View style={[hb.track, { backgroundColor: colors.card }]}>
         <View style={[hb.fill, { width: `${pct * 100}%` as any, backgroundColor: color }]} />
       </View>
-      <Text style={[hb.val, { color }]}>{fmtTZS(value)}</Text>
+      <Text style={[hb.val, { color }]}>{fmtTZS(value, market)}</Text>
     </View>
   );
 }
@@ -233,6 +235,7 @@ const rg = StyleSheet.create({
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 export default function ScenarioEditor() {
+  const market = useActiveMarket();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const router = useRouter();
@@ -410,14 +413,16 @@ export default function ScenarioEditor() {
               <Text style={[se.heroLabel, { color: colors.textMute }]}>FAIDA HALISI</Text>
               <Text style={[se.heroVal, { color: profit >= 0 ? COLORS.info : COLORS.red[500] }]}>
                 {profit < 0 ? '-' : ''}
-                {fmtTZS(profit)}
+                {fmtTZS(profit, market)}
               </Text>
               <Text style={[se.heroSub, { color: colors.textMute }]}>ROI {output.roi}%</Text>
             </View>
           </View>
           <View style={[se.revRow, { borderTopColor: colors.border }]}>
             <Text style={[se.revLabel, { color: colors.textMute }]}>Mapato ya mauzo</Text>
-            <Text style={[se.revVal, { color: colors.text }]}>{fmtTZS(output.revenuesTZS)}</Text>
+            <Text style={[se.revVal, { color: colors.text }]}>
+              {fmtTZS(output.revenuesTZS, market)}
+            </Text>
           </View>
           {inputs.irrigated && (
             <View style={se.revRow}>
@@ -466,7 +471,9 @@ export default function ScenarioEditor() {
           />
           <View style={[se.totalRow, { borderTopColor: colors.border }]}>
             <Text style={[se.totalLabel, { color: colors.textMute }]}>JUMLA YA GHARAMA</Text>
-            <Text style={[se.totalVal, { color: colors.text }]}>{fmtTZS(output.totalCostTZS)}</Text>
+            <Text style={[se.totalVal, { color: colors.text }]}>
+              {fmtTZS(output.totalCostTZS, market)}
+            </Text>
           </View>
         </GlassCard>
 

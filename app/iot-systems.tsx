@@ -71,6 +71,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { GlassCard as _GlassCard } from '../components/PageScaffold';
 import { IotTelemetryRollupCard } from '../components/iot/IotTelemetryRollupCard';
+import { formatMoney } from '../lib/markets';
+import { useActiveMarket } from '../store/useEnterpriseStore';
 
 interface IoTDevice {
   id: string;
@@ -1034,6 +1036,7 @@ const HARDWARE_DATA: Record<string, DeviceHardwareData> = {
 const IOT_BILLING_LIVE = true;
 
 export default function IOTSystems() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -1907,7 +1910,9 @@ export default function IOTSystems() {
                     accessibilityState={{ selected: selectedSubTier === 'monthly' }}
                   >
                     <Text style={[styles.subTierName, { color: colors.text }]}>{t('monthly')}</Text>
-                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>TSh 15,000</Text>
+                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>
+                      {formatMoney(15000, market)}
+                    </Text>
                     <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwezi</Text>
                   </TouchableOpacity>
 
@@ -1929,7 +1934,7 @@ export default function IOTSystems() {
                   >
                     <Text style={[styles.subTierName, { color: colors.text }]}>{t('annual')}</Text>
                     <Text style={[styles.subTierPrice, { color: colors.primary }]}>
-                      TSh 150,000
+                      {formatMoney(150000, market)}
                     </Text>
                     <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwaka</Text>
                   </TouchableOpacity>

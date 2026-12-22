@@ -57,13 +57,15 @@ import {
   SupplierCatalogueItem as _SupplierCatalogueItem,
   PurchaseOrder,
 } from '../lib/supply/inputSupplierOrchestrator';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, formatDate, MarketConfig } from '../lib/markets';
 
 // Phase 1 verified regional agro-dealer ordering records POs locally with
 // 6-digit OTP verification. WhatsApp Business Cloud API dispatch is NOT yet
 // connected — UI copy must not claim messages were sent until it is.
 const _SUPPLIER_ORDERING_LIVE = true;
 
-const fmt = (n: number) => `TSh ${new Intl.NumberFormat('en-US').format(n)}`;
+const fmt = (n: number, market: MarketConfig) => formatMoney(n, market);
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const ORDER_STATUS: Record<string, { color: string; label: string; step: number }> = {
@@ -158,16 +160,22 @@ function OrderCard({
   onAdvance: (id: string, status: any) => void;
   onCascadeTimeout?: (order: InputOrder) => void;
 }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const meta = ORDER_STATUS[order.status];
   const isCancelled = order.status === 'cancelled';
   const _canConfirm = order.status === 'dispatched';
 
   const dueStr = order.expectedDelivery
-    ? new Date(order.expectedDelivery).toLocaleDateString('sw-TZ', {
-        day: 'numeric',
-        month: 'short',
-      })
+    ? formatDate(
+        order.expectedDelivery,
+        market,
+        {
+          day: 'numeric',
+          month: 'short',
+        },
+        'sw'
+      )
     : null;
 
   return (
@@ -204,7 +212,7 @@ function OrderCard({
               {order.itemName}
             </Text>
             <Text style={[oc.sub, { color: colors.textMute }]}>
-              {order.qty} {order.unit} · {fmt(order.totalTZS)}
+              {order.qty} {order.unit} · {fmt(order.totalTZS, market)}
             </Text>
           </View>
           <View
@@ -658,6 +666,7 @@ const sc = StyleSheet.create({
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function InputSupplyScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -1090,7 +1099,7 @@ export default function InputSupplyScreen() {
                           </Text>
                         </View>
                         <Text style={[modalStyles.itemPrice, { color: colors.text }]}>
-                          {fmt(item.price)}
+                          {fmt(item.price, market)}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -1146,7 +1155,7 @@ export default function InputSupplyScreen() {
                       Jumla ya Malipo
                     </Text>
                     <Text style={modalStyles.totalVal}>
-                      {fmt((availableCatalogue[selectedItemIndex]?.price || 0) * orderQty)}
+                      {fmt((availableCatalogue[selectedItemIndex]?.price || 0) * orderQty, market)}
                     </Text>
                   </View>
 

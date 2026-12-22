@@ -107,6 +107,8 @@ import { useSyncEngine } from '../../hooks/useSyncEngine';
 import { useWeather } from '../../hooks/useWeather';
 import { chat, aiConfigured } from '../../lib/ai';
 import i18n, { useT } from '../../lib/i18n';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { localeTag } from '../../lib/markets';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -747,6 +749,7 @@ const _CropValueCard = ({ colors, isDark, language }: any) => {
 
 // ─── Daily Organizer Strip — inspired by Nogyo "Jeremy Zucker" daily task card ─
 const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
+  const market = useActiveMarket();
   const { t } = useT('home');
   const routerInner = useRouter();
   const { tasks } = useTasks();
@@ -828,7 +831,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
               {t('organizer.title')}
             </Text>
             <Text style={{ fontSize: 10, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-              {new Date().toLocaleDateString(language === 'sw' ? 'sw-TZ' : 'en-TZ', {
+              {new Date().toLocaleDateString(localeTag(market, language), {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'short',

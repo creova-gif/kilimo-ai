@@ -49,6 +49,8 @@ import {
   ParametricPolicy as _ParametricPolicy,
   RiskIntelligenceAssessment,
 } from '../lib/insurance/parametricInsuranceGateway';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney, formatDate } from '../lib/markets';
 
 const DROUGHT_VULN_SW: Record<RiskIntelligenceAssessment['droughtVulnerability'], string> = {
   LOW: 'CHINI',
@@ -106,6 +108,7 @@ const INSURER_POLICIES = [
 ];
 
 export default function InsuranceScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const { colors, isDark } = useTheme();
 
@@ -624,8 +627,15 @@ export default function InsuranceScreen() {
               </Text>
 
               <View style={[s.specs, { borderTopColor: colors.border }]}>
-                <Spec label="Premium / Ada" value={`TZS ${fmt(p.premiumTZS)}`} />
-                <Spec label="Max Payout / Fidia" value={`TZS ${fmt(p.payoutMaxTZS)}`} highlight />
+                <Spec
+                  label="Premium / Ada"
+                  value={`${formatMoney(p.premiumTZS, market, { form: 'code' })}`}
+                />
+                <Spec
+                  label="Max Payout / Fidia"
+                  value={`${formatMoney(p.payoutMaxTZS, market, { form: 'code' })}`}
+                  highlight
+                />
                 <Spec label="Term / Muda" value={`${p.termMonths} mo`} />
               </View>
 
@@ -927,7 +937,9 @@ export default function InsuranceScreen() {
                           color: colors.text,
                         }}
                       >
-                        TZS {fmt(selectedEnrollPolicy?.premiumTZS ?? 0)}
+                        {formatMoney(selectedEnrollPolicy?.premiumTZS ?? 0, market, {
+                          form: 'code',
+                        })}
                       </Text>
                     </View>
                     <View style={s.pnlRow}>
@@ -947,7 +959,12 @@ export default function InsuranceScreen() {
                           color: colors.primary,
                         }}
                       >
-                        - TZS {fmt(Math.round((selectedEnrollPolicy?.premiumTZS ?? 0) * 0.3))}
+                        -{' '}
+                        {formatMoney(
+                          Math.round((selectedEnrollPolicy?.premiumTZS ?? 0) * 0.3),
+                          market,
+                          { form: 'code' }
+                        )}
                       </Text>
                     </View>
                     <View
@@ -966,7 +983,11 @@ export default function InsuranceScreen() {
                           color: colors.primary,
                         }}
                       >
-                        TZS {fmt(Math.round((selectedEnrollPolicy?.premiumTZS ?? 0) * 0.7))}
+                        {formatMoney(
+                          Math.round((selectedEnrollPolicy?.premiumTZS ?? 0) * 0.7),
+                          market,
+                          { form: 'code' }
+                        )}
                       </Text>
                     </View>
                   </View>
@@ -1601,6 +1622,7 @@ function PolicyCard({
   onInspectTrigger?: () => void;
   isEvaluating?: boolean;
 }) {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const meta = STATUS_META[p.status];
   return (
@@ -1613,7 +1635,7 @@ function PolicyCard({
         {p.expiresAt && (
           <Text style={[s.expires, { color: colors.textMute }]}>
             <Clock size={10} color={colors.textMute} /> Until{' '}
-            {new Date(p.expiresAt).toLocaleDateString('en-GB')}
+            {formatDate(p.expiresAt, market, {}, 'en')}
           </Text>
         )}
       </View>
@@ -1646,7 +1668,8 @@ function PolicyCard({
           <FileCheck2 size={14} color={COLORS.info} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[s.claimText, { color: COLORS.info }]}>
-              {p.claimReason || `Claim filed: TZS ${fmt(p.claimAmountTZS ?? 0)}`}
+              {p.claimReason ||
+                `Claim filed: ${formatMoney(p.claimAmountTZS ?? 0, market, { form: 'code' })}`}
             </Text>
             {p.payoutTxId && (
               <Text

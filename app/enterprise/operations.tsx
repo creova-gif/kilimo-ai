@@ -30,7 +30,7 @@ import {
   Clock,
 } from 'lucide-react-native';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useEnterpriseStore } from '../../store/useEnterpriseStore';
+import { useActiveMarket, useEnterpriseStore } from '../../store/useEnterpriseStore';
 import {
   hydrateErpOps,
   addInventoryItem,
@@ -45,6 +45,7 @@ import {
   type PurchaseOrder,
   type ProductionBatch,
 } from '../../lib/enterprise/erpOps';
+import { formatMoney } from '../../lib/markets';
 
 type OpsTab = 'inventory' | 'procurement' | 'production' | 'labor';
 
@@ -71,6 +72,7 @@ const TABS: {
 ];
 
 export default function EnterpriseOperationsScreen() {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const router = useRouter();
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
@@ -294,7 +296,9 @@ export default function EnterpriseOperationsScreen() {
                       <Text style={[styles.cardMeta, { color: colors.textMute }]}>
                         {item.sku ?? 'no SKU'} · {item.category} · {item.quantity_on_hand}{' '}
                         {item.unit}
-                        {item.unit_cost != null ? ` · KES ${item.unit_cost}` : ''}
+                        {item.unit_cost != null
+                          ? ` · ${formatMoney(item.unit_cost, market, { form: 'code' })}`
+                          : ''}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -672,7 +676,7 @@ export default function EnterpriseOperationsScreen() {
                     <Text style={[styles.cardMeta, { color: colors.textMute }]}>
                       {l.task} · {l.shift_date}
                       {l.hours != null ? ` · ${l.hours}h` : ''}
-                      {l.cost != null ? ` · KES ${l.cost.toLocaleString()}` : ''}
+                      {l.cost != null ? ` · ${formatMoney(l.cost, market, { form: 'code' })}` : ''}
                       {l.crew ? ` · ${l.crew}` : ''}
                     </Text>
                   </View>

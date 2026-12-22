@@ -40,6 +40,7 @@ import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useT } from '../../lib/i18n';
 import {
+  useActiveMarket,
   useEnterpriseStore,
   CoffeeGrade,
   EnterpriseDelivery,
@@ -60,6 +61,7 @@ import MobileMoneyPayoutModal, {
 import { B2CPaymentRecord } from '../../lib/payments/mobileMoneyGateway';
 import { requestApproval } from '../../lib/enterprise/approvals';
 import SyncBadge from '../../components/enterprise/SyncBadge';
+import { formatMoney } from '../../lib/markets';
 
 export const SCALE_TERMINALS = [
   { id: 'STA', label: 'Scale A (STA)', code: 'STA' },
@@ -82,6 +84,7 @@ export const TARE_PRESETS: TarePreset[] = [
 ];
 
 export default function FastIntakeScreen() {
+  const market = useActiveMarket();
   const { t } = useT('enterprise');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -294,9 +297,11 @@ export default function FastIntakeScreen() {
           lastTicketNumber || lastSavedDelivery.receiptChecksum?.slice(0, 8)
         }\nMizani: ${stationLabel}\nMkulima: ${lastSavedDelivery.farmerName} (#${
           lastSavedDelivery.memberNumber
-        })\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: KES ${Math.round(
-          lastSavedDelivery.totalAdvanceKes
-        ).toLocaleString()}\nUshirika: ${activeOrg.name}`,
+        })\nUzito Halisi: ${lastSavedDelivery.netWeightKg} kg\nMalipo ya Awali: ${formatMoney(
+          Math.round(lastSavedDelivery.totalAdvanceKes),
+          market,
+          { form: 'code' }
+        )}\nUshirika: ${activeOrg.name}`,
       });
     } catch {
       // Ignored
@@ -683,11 +688,11 @@ export default function FastIntakeScreen() {
             <View style={styles.advanceRow}>
               <View>
                 <Text style={[styles.advanceRateText, { color: colors.textMute }]}>
-                  Kiwango cha Malipo: KES {advanceRateKes}/kg (
+                  Kiwango cha Malipo: {formatMoney(advanceRateKes, market, { form: 'code' })}/kg (
                   {selectedGrade === 'grade_1_cherry' ? 'Grade 1' : 'Buni'})
                 </Text>
                 <Text style={[styles.advanceTotalText, { color: colors.primary }]}>
-                  KES {estimatedAdvanceKes.toLocaleString()}
+                  {formatMoney(estimatedAdvanceKes, market, { form: 'code' })}
                 </Text>
               </View>
 
@@ -879,7 +884,9 @@ export default function FastIntakeScreen() {
                     Malipo ya Awali:
                   </Text>
                   <Text style={[styles.receiptRowVal, { color: colors.primary }]}>
-                    KES {Math.round(lastSavedDelivery?.totalAdvanceKes || 0).toLocaleString()}
+                    {formatMoney(Math.round(lastSavedDelivery?.totalAdvanceKes || 0), market, {
+                      form: 'code',
+                    })}
                   </Text>
                 </View>
                 <View style={styles.receiptRow}>
@@ -899,9 +906,9 @@ export default function FastIntakeScreen() {
                       style={[styles.receiptRowVal, { color: COLORS.teal[500], fontWeight: '800' }]}
                     >
                       {payoutRecord.status === 'COMPLETED' || payoutRecord.status === 'SETTLED'
-                        ? `Imelipwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                        ? `Imelipwa (${formatMoney(payoutRecord.netDisbursed, market, { form: 'code' })})`
                         : payoutRecord.status === 'DISPATCHED'
-                          ? `Inasubiri uthibitisho wa gateway (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                          ? `Inasubiri uthibitisho wa gateway (${formatMoney(payoutRecord.netDisbursed, market, { form: 'code' })})`
                           : payoutRecord.status === 'FAILED'
                             ? 'Imeshindikana — angalia sababu'
                             : 'Imesajiliwa kwenye foleni — inasubiri uthibitisho wa telco'}
@@ -935,7 +942,7 @@ export default function FastIntakeScreen() {
                   ]}
                 >
                   {payoutRecord
-                    ? `Oda ya Malipo Imesajiliwa (KES ${payoutRecord.netDisbursed.toLocaleString()})`
+                    ? `Oda ya Malipo Imesajiliwa (${formatMoney(payoutRecord.netDisbursed, market, { form: 'code' })})`
                     : 'Lipa kwa M-Pesa / MoMo'}
                 </Text>
               </TouchableOpacity>

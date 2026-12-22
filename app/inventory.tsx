@@ -41,6 +41,8 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../component
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmDataStore, InventoryItem, InventoryUnit } from '../store/useFarmDataStore';
 import { Gate } from '../lib/access';
+import { formatMoney, formatDate } from '../lib/markets';
+import { useActiveMarket } from '../store/useEnterpriseStore';
 
 // ─── Category config ──────────────────────────────────────────────────────────
 const CATEGORIES: {
@@ -72,7 +74,6 @@ const UNITS: { key: InventoryUnit; label: string }[] = [
   { key: 'pack', label: 'Pakiti' },
 ];
 
-const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 const fmtShort = (n: number) =>
   n >= 1_000_000
     ? `${(n / 1_000_000).toFixed(1)}M`
@@ -397,6 +398,7 @@ function ItemCard({
   adjust: (id: string, delta: number) => void;
   remove: (id: string) => void;
 }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const cm = catMeta(item.category);
@@ -532,12 +534,12 @@ function ItemCard({
               {item.costPerUnitTZS ? (
                 <>
                   <Text style={[ic.priceTag, { color: colors.textMute }]}>
-                    TZS {fmt(item.costPerUnitTZS)}/{item.unit}
+                    {formatMoney(item.costPerUnitTZS, market, { form: 'code' })}/{item.unit}
                   </Text>
                   <Text style={[ic.totalTag, { color: colors.text }]}>
                     Thamani:{' '}
                     <Text style={{ color: cm.color, fontFamily: 'Inter_500Medium' }}>
-                      TZS {fmt(totalValue)}
+                      {formatMoney(totalValue, market, { form: 'code' })}
                     </Text>
                   </Text>
                 </>
@@ -571,14 +573,14 @@ function ItemCard({
               {item.costPerUnitTZS ? (
                 <DetailRow
                   label="Gharama kwa kipimo"
-                  value={`TZS ${fmt(item.costPerUnitTZS)}`}
+                  value={`${formatMoney(item.costPerUnitTZS, market, { form: 'code' })}`}
                   colors={colors}
                 />
               ) : null}
               {item.costPerUnitTZS ? (
                 <DetailRow
                   label="Thamani yote"
-                  value={`TZS ${fmt(totalValue)}`}
+                  value={`${formatMoney(totalValue, market, { form: 'code' })}`}
                   colors={colors}
                   accent={cm.color}
                 />
@@ -586,7 +588,7 @@ function ItemCard({
               {item.expiresOn ? (
                 <DetailRow
                   label="Tarehe ya mwisho"
-                  value={new Date(item.expiresOn).toLocaleDateString('en-GB')}
+                  value={formatDate(item.expiresOn, market, {}, 'en')}
                   colors={colors}
                 />
               ) : null}

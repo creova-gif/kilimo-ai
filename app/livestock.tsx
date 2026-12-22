@@ -46,6 +46,8 @@ import {
   parseHerdTagLoraPayload,
   evaluateRfidGateSorting,
 } from '../lib/iot/hardwareTelemetryFleet';
+import { formatDate } from '../lib/markets';
+import { useActiveMarket } from '../store/useEnterpriseStore';
 
 // ─── Species config ───────────────────────────────────────────────────────────
 const SPECIES: { key: LivestockSpecies; label: string; swahili: string; color: string }[] = [
@@ -292,6 +294,7 @@ function AnimalCard({
   onUpdateHealth: (id: string, next: LivestockAnimal['healthStatus']) => void;
   onDelete: (id: string) => void;
 }) {
+  const market = useActiveMarket();
   const { colors, isDark } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const sc = speciesColor(a.species);
@@ -496,13 +499,13 @@ function AnimalCard({
             {a.birthDate && (
               <Detail
                 label="Tarehe ya kuzaliwa"
-                value={new Date(a.birthDate).toLocaleDateString('en-GB')}
+                value={formatDate(a.birthDate, market, {}, 'en')}
               />
             )}
             {a.lastVaccineDate && (
               <Detail
                 label="Chanjo ya mwisho"
-                value={new Date(a.lastVaccineDate).toLocaleDateString('en-GB')}
+                value={formatDate(a.lastVaccineDate, market, {}, 'en')}
               />
             )}
             {a.notes && <Detail label="Maelezo" value={a.notes} />}

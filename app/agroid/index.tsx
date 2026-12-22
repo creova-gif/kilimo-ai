@@ -50,11 +50,14 @@ import {
   signWaybill,
   canonicalizePayload as _canonicalizePayload,
 } from '../../lib/crypto/waybillSigner';
+import { useActiveMarket } from '../../store/useEnterpriseStore';
+import { formatMoney } from '../../lib/markets';
 
 const DEMO_DISPATCHER_PRIVKEY = '01da8793c8c126778fcb1830bd11ab1521945e3fb58642e6a9ae31dd7765a2dd';
 const DEMO_DISPATCHER_PUBKEY = '8856269a420582f9ed2afcb605772f6e4bc9be14ce1a2a06e4a461a4100c3b42';
 
 export default function AgroIdScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const _router = useRouter();
   const { colors: _colors, isDark: _isDark } = useTheme();
@@ -291,7 +294,9 @@ export default function AgroIdScreen() {
 
                     <View style={styles.waybillMetricBox}>
                       <Text style={styles.metricLabelSmall}>{t('advance')}</Text>
-                      <Text style={styles.metricValueLarge}>KES {advanceKes.toLocaleString()}</Text>
+                      <Text style={styles.metricValueLarge}>
+                        {formatMoney(advanceKes, market, { form: 'code' })}
+                      </Text>
                     </View>
                   </View>
 

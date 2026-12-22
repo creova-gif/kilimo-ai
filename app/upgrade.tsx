@@ -35,6 +35,8 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
 import { useFarmDataStore } from '../store/useFarmDataStore';
 import { defaultMobileMoneyGateway } from '../lib/payments/mobileMoneyGateway';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney } from '../lib/markets';
 
 const TIERS = [
   {
@@ -141,6 +143,7 @@ const TIER_RANK: Record<'Free' | 'Premium' | 'Cooperative', number> = {
 };
 
 export default function UpgradeScreen() {
+  const market = useActiveMarket();
   const { t } = useT('screens');
   const router = useRouter();
   const { colors, isDark } = useTheme();
@@ -261,7 +264,7 @@ export default function UpgradeScreen() {
             ref: txRef,
             tier: selected,
           })
-        : `Paid TZS ${amount.toLocaleString()} via ${provider} (Ref: ${txRef}). ${selected} plan is now active.`,
+        : `Paid ${formatMoney(amount, market, { form: 'code' })} via ${provider} (Ref: ${txRef}). ${selected} plan is now active.`,
       type: 'success',
     });
   };
@@ -428,7 +431,7 @@ export default function UpgradeScreen() {
                           tier: selected,
                           amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
                         })
-                      : `Upgrade to ${selected} (TZS ${TIER_AMOUNT_TZS[selected].toLocaleString()})`}
+                      : `Upgrade to ${selected} (${formatMoney(TIER_AMOUNT_TZS[selected], market, { form: 'code' })})`}
             </Text>
           </TouchableOpacity>
 
@@ -458,9 +461,11 @@ export default function UpgradeScreen() {
                         amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
                         tier: selected,
                       })
-                    : `Enter your mobile number to receive an STK Push prompt for TZS ${TIER_AMOUNT_TZS[
-                        selected
-                      ].toLocaleString()} (${selected} plan).`
+                    : `Enter your mobile number to receive an STK Push prompt for ${formatMoney(
+                        TIER_AMOUNT_TZS[selected],
+                        market,
+                        { form: 'code' }
+                      )} (${selected} plan).`
                   : t('thePlanActivatesOnceMobile', { selected })}
               </Text>
 

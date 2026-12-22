@@ -17,6 +17,8 @@ import PageScaffold, { GlassCard, SectionHeader, EmptyState } from '../component
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useFarmOpsStore } from '../store/useFarmOpsStore';
 import type { CropCycle, Farm, Plot } from '../lib/farm/types';
+import { useActiveMarket } from '../store/useEnterpriseStore';
+import { formatMoney } from '../lib/markets';
 
 const CROP_OPTIONS = [
   'Maize',
@@ -38,6 +40,7 @@ const statusColor = (status: CropCycle['status'], colors: any) =>
         : colors.textMute;
 
 export default function FarmsScreen() {
+  const market = useActiveMarket();
   const { colors } = useTheme();
   const {
     farms,
@@ -251,7 +254,7 @@ export default function FarmsScreen() {
             <Package size={13} color={colors.textMute} />
             <Text style={[styles.statText, { color: colors.textMute }]}>
               {cycleInputs.length} inputs
-              {totalCost > 0 ? ` · KES ${totalCost.toLocaleString()}` : ''}
+              {totalCost > 0 ? ` · ${formatMoney(totalCost, market, { form: 'code' })}` : ''}
             </Text>
           </View>
           <View style={styles.statItem}>
