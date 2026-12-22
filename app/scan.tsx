@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   primaryBtnText: {
-    color: COLORS.black,
+    color: COLORS.white,
     fontSize: 18,
     fontFamily: 'InstrumentSerif_400Regular',
     marginRight: 12,

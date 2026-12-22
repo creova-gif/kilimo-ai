@@ -269,7 +269,7 @@ const _TrackRecords = ({ colors, isDark, language: _language, router: _router }:
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={11} color={COLORS.black} strokeWidth={3} />
+                    <Check size={11} color={COLORS.white} strokeWidth={3} />
                   ) : isNext ? (
                     <View
                       style={{

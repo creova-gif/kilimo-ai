@@ -1130,7 +1130,7 @@ Total Due: TSh ${fmt(amountTZS)}`;
               accessibilityRole="button"
               accessibilityLabel={t('generateContractInvoiceAndSave')}
             >
-              <Text style={{ color: COLORS.black, fontSize: 14, fontFamily: 'Inter_700Bold' }}>
+              <Text style={{ color: COLORS.white, fontSize: 14, fontFamily: 'Inter_700Bold' }}>
                 {INVOICE_GENERATION_LIVE ? t('generateSave') : t('generateSaveComingSoon')}
               </Text>
             </TouchableOpacity>

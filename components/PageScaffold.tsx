@@ -363,7 +363,7 @@ const scStyles = StyleSheet.create({
   },
   emptyCta: { marginTop: 18, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 },
   emptyCtaText: {
-    color: COLORS.black,
+    color: COLORS.white,
     fontSize: 13,
     fontFamily: 'Inter_900Black',
     letterSpacing: 0.5,

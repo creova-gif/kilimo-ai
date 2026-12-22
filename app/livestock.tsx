@@ -597,7 +597,7 @@ export default function LivestockScreen() {
             }}
             style={[s.addBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={20} color={COLORS.black} />
+            <Plus size={20} color={COLORS.white} />
           </TouchableOpacity>
         }
       >

@@ -56,7 +56,7 @@ export default function VerificationIntro() {
 
         <Button
           label="Start Verification"
-          icon={<ArrowRight size={18} color={COLORS.black} />}
+          icon={<ArrowRight size={18} color={COLORS.white} />}
           disabled={!consent}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

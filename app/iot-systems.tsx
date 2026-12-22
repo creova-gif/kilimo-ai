@@ -2575,10 +2575,10 @@ export default function IOTSystems() {
                             <Text style={[styles.specName, { color: colors.text }]}>
                               {language === 'sw' ? spec.nameSw : spec.name}
                             </Text>
-                            <Text style={[styles.specProduct, { color: colors.textMute }]}>
+                            <Text style={[styles.specProduct, { color: COLORS.white }]}>
                               {spec.product}
                             </Text>
-                            <Text style={[styles.specDesc, { color: colors.textMute }]}>
+                            <Text style={[styles.specDesc, { color: COLORS.white }]}>
                               {language === 'sw' ? spec.descSw : spec.desc}
                             </Text>
                           </View>
@@ -2652,7 +2652,7 @@ export default function IOTSystems() {
                               >
                                 <Text
                                   style={{
-                                    color: COLORS.black,
+                                    color: COLORS.white,
                                     fontFamily: 'Inter_700Bold',
                                     fontSize: 12,
                                   }}
@@ -3445,7 +3445,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     fontSize: 14,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.black,
+    color: COLORS.white,
   },
   successWrapper: {
     alignItems: 'center',
@@ -3542,7 +3542,7 @@ const styles = StyleSheet.create({
   buyBtnText: {
     fontSize: 12,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.black,
+    color: COLORS.white,
   },
   toolsCard: {
     padding: 16,
