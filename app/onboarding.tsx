@@ -1074,7 +1074,13 @@ function RoleStep({ t, role, setRole }: any) {
                     active && { backgroundColor: meta.color, borderColor: meta.color },
                   ]}
                 >
-                  {active && <Check size={12} color={COLORS.black} strokeWidth={3} />}
+                  {active && (
+                    <Check
+                      size={12}
+                      color={meta.color === COLORS.brandPrimary ? COLORS.white : COLORS.black}
+                      strokeWidth={3}
+                    />
+                  )}
                 </View>
               </View>
             </TouchableOpacity>

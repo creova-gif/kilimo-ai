@@ -104,7 +104,7 @@ function DeliveryTimeline({ status }: { status: string }) {
           <React.Fragment key={i}>
             <View style={tl.step}>
               <View style={[tl.dot, { backgroundColor: color, borderColor: color }]}>
-                {done && <CheckCircle2 size={9} color={COLORS.black} />}
+                {done && <CheckCircle2 size={9} color={COLORS.white} />}
               </View>
               <Text
                 style={[
@@ -330,7 +330,7 @@ function OrderCard({
             style={oc.confirmBtn}
             activeOpacity={0.8}
           >
-            <CheckCircle2 size={15} color={COLORS.black} />
+            <CheckCircle2 size={15} color={COLORS.white} />
             <Text style={oc.confirmText}>
               {order.pickupVerificationCode
                 ? 'Thibitisha Kuchukua Dukani (Weka OTP)'
@@ -457,7 +457,7 @@ const oc = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.brandPrimary,
   },
-  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  confirmText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.white },
 });
 
 // ─── Supplier card ────────────────────────────────────────────────────────────

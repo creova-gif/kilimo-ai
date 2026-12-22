@@ -495,7 +495,7 @@ function CropCard({ crop, index, onPress }: { crop: any; index: number; onPress:
             />
             {isHighProfit && (
               <View style={cc.hotChip}>
-                <Zap size={8} color={COLORS.black} />
+                <Zap size={8} color={COLORS.white} />
                 <Text style={cc.hotText}>HOT</Text>
               </View>
             )}
@@ -567,7 +567,7 @@ const cc = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: COLORS.brandPrimary,
   },
-  hotText: { fontSize: 7, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  hotText: { fontSize: 7, fontFamily: 'Inter_700Bold', color: COLORS.white },
   body: { padding: 10, gap: 3 },
   name: { fontSize: 13.5, fontFamily: 'Inter_700Bold' },
   sub: { fontSize: 10, fontFamily: 'Inter_600SemiBold', fontStyle: 'italic' },

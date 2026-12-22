@@ -265,7 +265,7 @@ export default function PeerGroupsScreen() {
                       {g.joined ? (
                         <LogOut size={12} color={COLORS.red[500]} />
                       ) : (
-                        <LogIn size={12} color={COLORS.black} />
+                        <LogIn size={12} color={COLORS.white} />
                       )}
                       <Text
                         style={[s.joinText, { color: g.joined ? COLORS.red[500] : COLORS.black }]}
@@ -447,7 +447,7 @@ export default function PeerGroupsScreen() {
                           { backgroundColor: colors.primary, opacity: draft.trim() ? 1 : 0.4 },
                         ]}
                       >
-                        <Send size={16} color={COLORS.black} />
+                        <Send size={16} color={COLORS.white} />
                       </TouchableOpacity>
                     </GlassCard>
                   ) : (
@@ -611,7 +611,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: COLORS.black,
+                                  color: COLORS.white,
                                 }}
                               >
                                 Shiriki · Volunteer
@@ -755,7 +755,7 @@ export default function PeerGroupsScreen() {
                                 style={{
                                   fontSize: 11.5,
                                   fontFamily: 'Inter_700Bold',
-                                  color: COLORS.black,
+                                  color: COLORS.white,
                                 }}
                               >
                                 Nitakuja · Attend

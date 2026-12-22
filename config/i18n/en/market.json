@@ -1,4 +1,6 @@
 {
+  "marketNotAvailable": "Market not available",
+  "marketNotAvailableForRole": "The marketplace is not available for your role.",
   "joinedCooperativeEudrExportPool": "Joined Cooperative EUDR Export Pool!",
   "itemAddedToCart": "🛒 Item Added to Cart",
   "addedToCart": "{{name}} added to cart.",

@@ -686,7 +686,7 @@ export default function InsuranceScreen() {
                   >
                     <Text
                       style={{
-                        color: COLORS.black,
+                        color: COLORS.white,
                         fontSize: 12,
                         fontFamily: 'Inter_800ExtraBold',
                       }}
@@ -1090,7 +1090,7 @@ export default function InsuranceScreen() {
                     accessibilityLabel={t('continue')}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
-                    <ChevronRight size={16} color={COLORS.black} />
+                    <ChevronRight size={16} color={COLORS.white} />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -1101,11 +1101,11 @@ export default function InsuranceScreen() {
                     accessibilityLabel={t('confirmAndSubmitApplication')}
                   >
                     {loadingEnroll ? (
-                      <ActivityIndicator size="small" color={COLORS.black} />
+                      <ActivityIndicator size="small" color={COLORS.white} />
                     ) : (
                       <>
                         <Text style={s.modalPriBtnText}>{t('submitApplication')}</Text>
-                        <Check size={16} color={COLORS.black} />
+                        <Check size={16} color={COLORS.white} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -1159,7 +1159,7 @@ export default function InsuranceScreen() {
                   >
                     <Text
                       style={{
-                        color: COLORS.black,
+                        color: COLORS.white,
                         fontSize: 12,
                         fontFamily: 'Inter_800ExtraBold',
                       }}
@@ -1349,7 +1349,7 @@ export default function InsuranceScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={t('capturePhotoEvidenceOfDamage')}
                           >
-                            <Camera size={16} color={COLORS.black} />
+                            <Camera size={16} color={COLORS.white} />
                             <Text style={s.cameraBtnText}>{t('captureEvidence')}</Text>
                           </TouchableOpacity>
                         </View>
@@ -1561,7 +1561,7 @@ export default function InsuranceScreen() {
                     accessibilityLabel={t('continue')}
                   >
                     <Text style={s.modalPriBtnText}>Continue</Text>
-                    <ChevronRight size={16} color={COLORS.black} />
+                    <ChevronRight size={16} color={COLORS.white} />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -1572,11 +1572,11 @@ export default function InsuranceScreen() {
                     accessibilityLabel={t('submitCropClaim')}
                   >
                     {loadingClaim ? (
-                      <ActivityIndicator size="small" color={COLORS.black} />
+                      <ActivityIndicator size="small" color={COLORS.white} />
                     ) : (
                       <>
                         <Text style={s.modalPriBtnText}>{t('submitClaim')}</Text>
-                        <Check size={16} color={COLORS.black} />
+                        <Check size={16} color={COLORS.white} />
                       </>
                     )}
                   </TouchableOpacity>
@@ -1770,7 +1770,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   enrollText: {
-    color: COLORS.black,
+    color: COLORS.white,
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
     letterSpacing: 0.5,
@@ -1928,7 +1928,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     gap: 6,
   },
-  modalPriBtnText: { color: COLORS.black, fontSize: 13.5, fontFamily: 'Inter_700Bold' },
+  modalPriBtnText: { color: COLORS.white, fontSize: 13.5, fontFamily: 'Inter_700Bold' },
   modalSecBtn: {
     borderWidth: 1,
     borderRadius: 14,
@@ -1967,7 +1967,7 @@ const s = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
   },
-  cameraBtnText: { color: COLORS.black, fontSize: 12, fontFamily: 'Inter_700Bold' },
+  cameraBtnText: { color: COLORS.white, fontSize: 12, fontFamily: 'Inter_700Bold' },
 
   photoPreviewContainer: {
     height: 220,

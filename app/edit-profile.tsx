@@ -975,7 +975,7 @@ const s = StyleSheet.create({
     paddingVertical: 18,
   },
   saveText: {
-    color: COLORS.black,
+    color: COLORS.white,
     fontSize: 16,
     fontFamily: 'InstrumentSerif_400Regular',
     letterSpacing: 0.3,

@@ -1,4 +1,6 @@
 {
+  "marketNotAvailable": "Soko halipatikani",
+  "marketNotAvailableForRole": "Soko halipatikani kwa jukumu lako.",
   "joinedCooperativeEudrExportPool": "Umejiunga na Bahasha ya Ushirika (EUDR)!",
   "itemAddedToCart": "🛒 Kikapu Kimeongezwa",
   "addedToCart": "{{nameSw}} imeongezwa kwenye kikapu.",

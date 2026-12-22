@@ -864,7 +864,7 @@ export default function TasksScreen() {
                         })}
                         accessibilityState={{ checked: isDone }}
                       >
-                        {isDone && <Check size={12} color={COLORS.black} strokeWidth={3} />}
+                        {isDone && <Check size={12} color={COLORS.white} strokeWidth={3} />}
                       </TouchableOpacity>
                       <Text
                         style={[

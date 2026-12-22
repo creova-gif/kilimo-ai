@@ -186,7 +186,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               accessibilityLabel={t('sendOtp')}
             >
               {loading ? (
-                <ActivityIndicator color={COLORS.black} />
+                <ActivityIndicator color={COLORS.white} />
               ) : (
                 <Text style={s.btnText}>{t('sendCode')}</Text>
               )}
@@ -236,7 +236,7 @@ export function OtpAuthFlow({ onSuccess, onSkip, embedded: _embedded = false }: 
               accessibilityLabel={t('verify')}
             >
               {loading ? (
-                <ActivityIndicator color={COLORS.black} />
+                <ActivityIndicator color={COLORS.white} />
               ) : (
                 <Text style={s.btnText}>{t('verify')}</Text>
               )}

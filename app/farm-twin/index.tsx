@@ -246,7 +246,7 @@ export default function FarmTwinList() {
               onPress={() => setShowModal(true)}
               style={[s.addBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={20} color={COLORS.black} />
+              <Plus size={20} color={COLORS.white} />
             </TouchableOpacity>
           ) : undefined
         }
@@ -563,7 +563,7 @@ export default function FarmTwinList() {
                 style={[s.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleCreate}
               >
-                <Text style={[s.modalBtnText, { color: COLORS.black }]}>Unda</Text>
+                <Text style={[s.modalBtnText, { color: COLORS.white }]}>Unda</Text>
               </TouchableOpacity>
             </View>
           </View>

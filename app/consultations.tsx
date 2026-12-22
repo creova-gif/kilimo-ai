@@ -618,8 +618,8 @@ export default function ConsultationsScreen() {
                         onPress={() => handleRequest(e, 'video')}
                         style={[s.actBtn, { backgroundColor: colors.primary }]}
                       >
-                        <Video size={12} color={COLORS.black} />
-                        <Text style={[s.actText, { color: COLORS.black }]}>Video</Text>
+                        <Video size={12} color={COLORS.white} />
+                        <Text style={[s.actText, { color: COLORS.white }]}>Video</Text>
                       </TouchableOpacity>
                     </View>
                   </View>

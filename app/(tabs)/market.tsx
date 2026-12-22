@@ -71,6 +71,8 @@ import {
   SokoListing as _SokoListing,
 } from '../../store/useSokoStore';
 import { hydrateSoko } from '../../lib/soko/sync';
+import { Gate } from '../../lib/access';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { GlassCard } from '../../components/PageScaffold';
 import { useMarketIntelligence } from '../../hooks/useMarketIntelligence';
 import { getSupabase } from '../../lib/supabase';
@@ -468,7 +470,29 @@ const NeuralSparkline = ({ data, positive }: { data: number[]; positive: boolean
 };
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
+// Market is a primary tab (Figma nav) but not every role may use it
+// (lib/access.tsx: extension_officer has marketplace 'none'). The tab bar
+// hides it for those roles; this guard covers deep links.
 export default function MarketScreen() {
+  const { t } = useT('market');
+  return (
+    <Gate
+      feature="marketplace"
+      fallback={
+        <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+          <EmptyState
+            title={t('marketNotAvailable')}
+            description={t('marketNotAvailableForRole')}
+          />
+        </View>
+      }
+    >
+      <MarketContent />
+    </Gate>
+  );
+}
+
+function MarketContent() {
   const { t } = useT('market');
   const { colors, isDark } = useTheme();
   const router = useRouter();
@@ -1730,8 +1754,8 @@ export default function MarketScreen() {
                                 accessibilityRole="button"
                                 accessibilityLabel={t('sampleCardCannotMakeOffer', { itemName })}
                               >
-                                <Wallet size={16} color={colors.textMute} />
-                                <Text style={[styles.contractBtnText, { color: colors.textMute }]}>
+                                <Wallet size={16} color={COLORS.white} />
+                                <Text style={[styles.contractBtnText, { color: COLORS.white }]}>
                                   {t('sampleOnly')}
                                 </Text>
                               </TouchableOpacity>
@@ -3289,7 +3313,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
   },
-  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  saveBtnText: { fontSize: 14, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   // Benchmark Notice Styles
   benchmarkNoticeCard: {
@@ -3323,7 +3347,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
     marginBottom: 8,
-    backgroundColor: withAlpha(COLORS.black, 0.2),
+    backgroundColor: withAlpha(COLORS.white, 0.2),
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,

@@ -273,7 +273,7 @@ const CompletionBurst = ({ onDone }: { onDone: () => void }) => {
       ]}
     >
       <View style={{ backgroundColor: COLORS.brandPrimary, borderRadius: 20, padding: 10 }}>
-        <Check size={20} color={COLORS.black} strokeWidth={3} />
+        <Check size={20} color={COLORS.white} strokeWidth={3} />
       </View>
     </Animated.View>
   );
@@ -765,7 +765,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
               onPress={() => openAdd()}
               style={[styles.emptyDayBtn, { backgroundColor: colors.primary }]}
             >
-              <Plus size={13} color={COLORS.black} />
+              <Plus size={13} color={COLORS.white} />
               <Text style={styles.emptyDayBtnText}>{t('addATask')}</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -1091,10 +1091,10 @@ If suggesting task changes, be specific. Max 3 sentences.`;
                 ]}
               >
                 {saving ? (
-                  <ActivityIndicator size="small" color={COLORS.black} />
+                  <ActivityIndicator size="small" color={COLORS.white} />
                 ) : (
                   <>
-                    <Check size={14} color={COLORS.black} strokeWidth={3} />
+                    <Check size={14} color={COLORS.white} strokeWidth={3} />
                     <Text style={styles.saveBtnText}>{t('save')}</Text>
                   </>
                 )}
@@ -1357,7 +1357,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
             onPress={() => openAdd()}
             style={[styles.addHeaderBtn, { backgroundColor: colors.primary }]}
           >
-            <Plus size={16} color={COLORS.black} strokeWidth={2.5} />
+            <Plus size={16} color={COLORS.white} strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
@@ -1377,7 +1377,7 @@ If suggesting task changes, be specific. Max 3 sentences.`;
         style={[styles.fab, { backgroundColor: colors.primary }]}
         activeOpacity={0.85}
       >
-        <Plus size={24} color={COLORS.black} strokeWidth={2.5} />
+        <Plus size={24} color={COLORS.white} strokeWidth={2.5} />
       </TouchableOpacity>
 
       {/* Modals */}
@@ -1482,7 +1482,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 14,
   },
-  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  emptyDayBtnText: { fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   taskRow: {
     flexDirection: 'row',
@@ -1615,7 +1615,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 14,
   },
-  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.black },
+  saveBtnText: { fontSize: 13, fontFamily: 'Inter_700Bold', color: COLORS.white },
 
   // ── AI panel ──────────────────────────────────────────────────────────────
   aiOverlay: { flex: 1, justifyContent: 'flex-end' },
