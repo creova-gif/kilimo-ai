@@ -41,13 +41,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
 import { processSyncQueue } from '../lib/offline';
 import { NetworkProfileSelectorCard } from '../components/network/NetworkProfileSelectorCard';
-import {
-  OnDeviceModelOrchestrator,
-  ModelPackageDescriptor,
-  DeviceHardwareProfile,
-} from '../lib/ai/onDeviceModelOrchestrator';
-
-// Removed INITIAL_QUEUE mock
+import { getDeviceHardwareProfile } from '../lib/deviceProfile';
 
 const TYPE_META: Record<
   string,
@@ -113,68 +107,19 @@ export default function OfflineQueueScreen() {
   const dequeueAction = useKilimoStore((s) => s.dequeueAction);
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState<string[]>([]);
-
-  // On-Device AI Model Orchestrator & RAM Governor
-  const orchestrator = React.useMemo(() => new OnDeviceModelOrchestrator(), []);
-  const apkFootprint = React.useMemo(
-    () => orchestrator.getInitialApkDownloadFootprint(),
-    [orchestrator]
-  );
-  const [lowRamDeviceMode, setLowRamDeviceMode] = useState(true);
-  const [availablePacks, setAvailablePacks] = useState<ModelPackageDescriptor[]>(() =>
-    orchestrator.getAvailablePacks()
-  );
-  const [downloadingPackId, setDownloadingPackId] = useState<string | null>(null);
-
-  const hwProfile: DeviceHardwareProfile = React.useMemo(
-    () =>
-      lowRamDeviceMode
-        ? {
-            deviceBrand: 'Tecno',
-            modelName: 'Spark Go 2024',
-            totalRamMb: 2048,
-            freeStorageMb: 640,
-            hasNpuDelegate: false,
-            osVersion: 'Android 13 (Go Edition)',
-            networkConnectivity: online ? '4G_LTE' : 'OFFLINE',
-          }
-        : {
-            deviceBrand: 'Samsung',
-            modelName: 'Galaxy A24',
-            totalRamMb: 4096,
-            freeStorageMb: 2400,
-            hasNpuDelegate: true,
-            osVersion: 'Android 14',
-            networkConnectivity: online ? 'WIFI' : 'OFFLINE',
-          },
-    [lowRamDeviceMode, online]
-  );
-
-  const executionProfile = React.useMemo(
-    () => orchestrator.evaluateDeviceExecutionProfile(hwProfile),
-    [orchestrator, hwProfile]
-  );
-
-  const handleDownloadPack = async (modelId: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setDownloadingPackId(modelId);
-    try {
-      const res = await orchestrator.downloadOnDemandPack(modelId);
-      setAvailablePacks([...orchestrator.getAvailablePacks()]);
-      setDownloadingPackId(null);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert(
-        t('modelPackDownloaded'),
-        t('mbSavedLocallyAndVerified', {
-          modelName: res.model.modelName,
-          fileSizeMb: res.model.fileSizeMb,
-        })
-      );
-    } catch (err: any) {
-      setDownloadingPackId(null);
-      Alert.alert('Error', err?.message || 'Download failed');
-    }
-  };
+  // Real free-disk reading for the storage stat (was a hardcoded "87% free").
+  const [freeStorageMb, setFreeStorageMb] = useState<number | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getDeviceHardwareProfile()
+      .then((p) => {
+        if (!cancelled) setFreeStorageMb(p.freeStorageMb);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Estimate 1KB per payload
   const totalKB = queue.length * 1.5;
@@ -313,16 +258,10 @@ export default function OfflineQueueScreen() {
               <Text style={[s.statusMeta, { color: colors.textMute }]}>
                 {(totalKB / 1024).toFixed(1)} MB {t('waitingToUpload')}
                 {'  ·  '}
-                {t('storage')}: 87% {t('free')}
+                {t('storage')}:{' '}
+                {freeStorageMb != null ? `${(freeStorageMb / 1024).toFixed(1)} GB` : '—'}{' '}
+                {t('free')}
               </Text>
-            </View>
-            <View style={[s.storageBar, { backgroundColor: colors.border }]}>
-              <View
-                style={[
-                  s.storageFill,
-                  { width: '13%', backgroundColor: online ? colors.primary : COLORS.red[500] },
-                ]}
-              />
             </View>
           </LinearGradient>
         </Animated.View>
@@ -415,194 +354,6 @@ export default function OfflineQueueScreen() {
               </Animated.View>
             );
           })}
-          {/* On-Device AI Footprint & Model Pack Manager (Pillar 3) */}
-          <View style={{ marginTop: 20, gap: 10 }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: 2,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <HardDrive size={14} color={colors.primary} />
-                <Text
-                  style={{
-                    fontFamily: 'Inter_700Bold',
-                    fontSize: 12,
-                    color: colors.primary,
-                    textTransform: 'uppercase',
-                    letterSpacing: 0.8,
-                  }}
-                >
-                  {t('onDeviceAiModelsApk')}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setLowRamDeviceMode(!lowRamDeviceMode);
-                }}
-                style={{
-                  backgroundColor: withAlpha(colors.primary, 0.094),
-                  paddingHorizontal: 8,
-                  paddingVertical: 4,
-                  borderRadius: 6,
-                }}
-              >
-                <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 10, color: colors.primary }}>
-                  {hwProfile.deviceBrand} ({hwProfile.totalRamMb / 1024}GB RAM)
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View
-              style={[
-                s.qCard,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  flexDirection: 'column',
-                  alignItems: 'stretch',
-                  gap: 10,
-                },
-              ]}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <View>
-                  <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                    {t('initialApkDownloadBudget')}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: 'Inter_500Medium', fontSize: 11, color: colors.textMute }}
-                  >
-                    Core {apkFootprint.coreRuntimeMb} MB + Vision INT8{' '}
-                    {apkFootprint.bundledModelsMb} MB
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    backgroundColor: withAlpha(COLORS.brandPrimary, 0.125),
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: 8,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: 'Inter_800ExtraBold',
-                      fontSize: 12,
-                      color: COLORS.brandPrimary,
-                    }}
-                  >
-                    {apkFootprint.totalInitialDownloadMb} MB / 75 MB
-                  </Text>
-                </View>
-              </View>
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  paddingTop: 8,
-                  borderTopWidth: StyleSheet.hairlineWidth,
-                  borderTopColor: colors.border,
-                }}
-              >
-                <Text
-                  style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: colors.textMute }}
-                >
-                  {t('ramExecutionGovernor')}
-                </Text>
-                <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 11, color: colors.primary }}>
-                  {executionProfile.executionMode} (Batch: {executionProfile.maxInferenceBatchSize})
-                </Text>
-              </View>
-
-              {availablePacks.map((pack) => (
-                <View
-                  key={pack.modelId}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingTop: 10,
-                    borderTopWidth: StyleSheet.hairlineWidth,
-                    borderTopColor: colors.border,
-                  }}
-                >
-                  <View style={{ flex: 1, paddingRight: 10 }}>
-                    <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
-                      {pack.modelName}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_500Medium',
-                        fontSize: 11,
-                        color: colors.textMute,
-                      }}
-                    >
-                      {pack.quantization} · {pack.fileSizeMb} MB · SHA-256:{' '}
-                      {pack.sha256Checksum.slice(0, 10)}...
-                    </Text>
-                  </View>
-                  {pack.isDownloadedLocally ? (
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 4,
-                        backgroundColor: withAlpha(COLORS.brandPrimary, 0.094),
-                        paddingHorizontal: 8,
-                        paddingVertical: 5,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <CheckCircle2 size={13} color={COLORS.brandPrimary} />
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_700Bold',
-                          fontSize: 10,
-                          color: COLORS.brandPrimary,
-                        }}
-                      >
-                        {t('installed')}
-                      </Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      onPress={() => handleDownloadPack(pack.modelId)}
-                      disabled={downloadingPackId === pack.modelId}
-                      style={{
-                        backgroundColor: colors.primary,
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_700Bold',
-                          fontSize: 11,
-                          color: COLORS.cardLight,
-                        }}
-                      >
-                        {downloadingPackId === pack.modelId ? '...' : t('download')}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              ))}
-            </View>
-          </View>
-
           {/* Developer / Field Network Tools */}
           <View style={{ marginTop: 24, marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>

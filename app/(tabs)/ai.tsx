@@ -617,10 +617,10 @@ export default function SankofaScreen() {
                         borderRadius: sz / 2,
                         borderColor:
                           voiceState === 'LISTENING'
-                            ? `rgba(46, 111, 64,${0.4 - i * 0.12})`
+                            ? withAlpha(COLORS.brandPrimary, 0.4 - i * 0.12)
                             : voiceState === 'PROCESSING'
-                              ? `rgba(139,92,246,${0.4 - i * 0.12})`
-                              : `rgba(46, 111, 64,${0.15 - i * 0.04})`,
+                              ? withAlpha(COLORS.violet[500], 0.4 - i * 0.12)
+                              : withAlpha(COLORS.brandPrimary, 0.15 - i * 0.04),
                       },
                     ]}
                   />

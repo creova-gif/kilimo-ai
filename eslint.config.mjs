@@ -83,5 +83,20 @@ export default [
       'no-undef': 'off',
     },
   },
+  {
+    // Design-token guardrail (CLAUDE.md): hex color literals are only allowed
+    // inside constants/ token definitions. Everywhere else use COLORS.* tokens.
+    files: ['app/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}', 'lib/**/*.{ts,tsx}', 'store/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]",
+          message:
+            'Hardcoded hex color — use COLORS.* tokens from constants/colors.ts (see CLAUDE.md guardrails).',
+        },
+      ],
+    },
+  },
   prettierConfig,
 ];

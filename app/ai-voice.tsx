@@ -19,7 +19,6 @@ import {
   Mic,
   ChevronLeft,
   Sparkles,
-  Zap,
   RotateCcw,
   Headphones,
   Volume2,
@@ -56,9 +55,6 @@ import { chat as aiChat, transcribeAudio, aiConfigured, AIError } from '../lib/a
 import { demoChat } from '../lib/ai-demo';
 import { askAgriExpert, formatAgriReply } from '../lib/agri-ai';
 import { OfflineVoiceAgronomyModal } from '../components/voice/OfflineVoiceAgronomyModal';
-import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
-
-const voiceModelOrchestrator = new OnDeviceModelOrchestrator();
 
 const { width: SW } = Dimensions.get('window');
 const PRIMARY = COLORS.brandPrimary;
@@ -333,18 +329,6 @@ export default function AiVoiceScreen() {
   // independent (and fake) implementation of the same feature.
   const [voiceState, setVoiceState] = useState<VoiceState>('IDLE');
   const [offlineModalVisible, setOfflineModalVisible] = useState(false);
-  const [whisperPackReady, setWhisperPackReady] = useState(false);
-
-  const handleEnableWhisperSwahiliPack = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    await voiceModelOrchestrator.downloadOnDemandPack('SW_SPEECH_WHISPER_TINY_INT8');
-    setWhisperPackReady(true);
-    addNotification({
-      title: t('whisperTinyInt8SwahiliActive'),
-      body: t('onDeviceSwahiliAsrPack'),
-      type: 'success',
-    });
-  };
   const recording = voiceState === 'LISTENING';
   const processing = voiceState === 'PROCESSING';
   const [messages, setMessages] = useState<Message[]>([]);
@@ -627,35 +611,6 @@ export default function AiVoiceScreen() {
             <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
               <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>{t('decisionTree')}</Text>
               <ChevronRight size={12} color={PRIMARY} />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleEnableWhisperSwahiliPack}
-            activeOpacity={0.8}
-            style={[
-              S.offlineBtn,
-              {
-                marginTop: 8,
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.teal[500], 0.1)
-                  : withAlpha(COLORS.teal[500], 0.06),
-                borderColor: `${PRIMARY}35`,
-              },
-            ]}
-          >
-            <View style={S.offlineBtnLeft}>
-              <Zap size={14} color={PRIMARY} />
-              <Text style={[S.offlineBtnText, { color: colors.text }]}>
-                {whisperPackReady
-                  ? t('whisperTinyInt8SwahiliAsr')
-                  : t('enableWhisperTinyInt8Offline')}
-              </Text>
-            </View>
-            <View style={[S.offlineBadge, { backgroundColor: `${PRIMARY}22` }]}>
-              <Text style={[S.offlineBadgeText, { color: PRIMARY }]}>
-                {whisperPackReady ? 'INT8 READY' : '24.5 MB'}
-              </Text>
             </View>
           </TouchableOpacity>
         </View>

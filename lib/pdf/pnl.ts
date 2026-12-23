@@ -83,44 +83,44 @@ function renderHtml(r: PnlReport): string {
   <title>RillBadge P&amp;L — ${htmlEscape(r.agroId.name)}</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #0f172a; margin: 0; padding: 48px; background: #ffffff; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #22d15a; padding-bottom: 24px; margin-bottom: 32px; }
-    .brand { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #22d15a; }
+    body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: ${COLORS.textInk}; margin: 0; padding: 48px; background: ${COLORS.white}; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid ${COLORS.brandPrimary}; padding-bottom: 24px; margin-bottom: 32px; }
+    .brand { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: ${COLORS.brandPrimary}; }
     .title { font-size: 30px; font-weight: 900; margin: 6px 0 0; letter-spacing: -1px; }
-    .sub { font-size: 13px; color: #64748b; margin-top: 4px; }
-    .meta { text-align: right; font-size: 11px; color: #475569; line-height: 1.6; }
-    .meta strong { display: block; color: #0f172a; font-size: 13px; }
+    .sub { font-size: 13px; color: ${COLORS.flint}; margin-top: 4px; }
+    .meta { text-align: right; font-size: 11px; color: ${COLORS.slate[600]}; line-height: 1.6; }
+    .meta strong { display: block; color: ${COLORS.textInk}; font-size: 13px; }
 
-    .identity { display: flex; gap: 32px; margin-bottom: 32px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; }
+    .identity { display: flex; gap: 32px; margin-bottom: 32px; background: ${COLORS.bone}; border: 1px solid ${COLORS.sand}; border-radius: 16px; padding: 24px; }
     .identity .info { flex: 1; }
-    .identity .info .label { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    .identity .info .label { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: ${COLORS.flint}; text-transform: uppercase; margin-bottom: 6px; }
     .identity .info .value { font-size: 22px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
     .identity .info .row { display: flex; gap: 32px; margin-top: 10px; font-size: 12px; }
-    .identity .info .row span { color: #64748b; }
-    .identity .info .row strong { color: #0f172a; }
+    .identity .info .row span { color: ${COLORS.flint}; }
+    .identity .info .row strong { color: ${COLORS.textInk}; }
     .identity .qr { text-align: center; }
     .identity .qr img { width: 140px; height: 140px; }
-    .identity .qr .cap { font-size: 9px; color: #64748b; letter-spacing: 1px; margin-top: 6px; }
+    .identity .qr .cap { font-size: 9px; color: ${COLORS.flint}; letter-spacing: 1px; margin-top: 6px; }
 
     .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px; }
-    .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; }
-    .card .k { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .card { border: 1px solid ${COLORS.sand}; border-radius: 12px; padding: 18px; }
+    .card .k { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: ${COLORS.flint}; text-transform: uppercase; }
     .card .v { font-size: 22px; font-weight: 900; margin-top: 4px; }
-    .card.income .v { color: #22d15a; }
-    .card.expense .v { color: #ef4444; }
+    .card.income .v { color: ${COLORS.success}; }
+    .card.expense .v { color: ${COLORS.red[500]}; }
     .card.net .v { color: ${net >= 0 ? COLORS.brandPrimary : COLORS.red[500]}; }
 
-    h2 { font-size: 16px; margin: 32px 0 12px; color: #0f172a; }
+    h2 { font-size: 16px; margin: 32px 0 12px; color: ${COLORS.textInk}; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    thead th { text-align: left; padding: 10px 12px; background: #f1f5f9; font-weight: 700; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #475569; }
-    tbody td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
-    tbody tr:nth-child(even) td { background: #fafbfc; }
+    thead th { text-align: left; padding: 10px 12px; background: ${COLORS.limestone}; font-weight: 700; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: ${COLORS.slate[600]}; }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid ${COLORS.limestone}; }
+    tbody tr:nth-child(even) td { background: ${COLORS.cardLight}; }
     td.amt { text-align: right; font-weight: 700; }
-    td.amt.pos { color: #22d15a; }
-    td.amt.neg { color: #ef4444; }
+    td.amt.pos { color: ${COLORS.success}; }
+    td.amt.neg { color: ${COLORS.red[500]}; }
 
-    .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 10px; color: #94a3b8; text-align: center; line-height: 1.6; }
-    .footer strong { color: #475569; }
+    .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid ${COLORS.sand}; font-size: 10px; color: ${COLORS.slate[400]}; text-align: center; line-height: 1.6; }
+    .footer strong { color: ${COLORS.slate[600]}; }
   </style>
 </head>
 <body>
@@ -165,7 +165,7 @@ function renderHtml(r: PnlReport): string {
     <thead>
       <tr><th>Date</th><th>Category</th><th>Description</th><th style="text-align:right">Amount</th></tr>
     </thead>
-    <tbody>${rows || '<tr><td colspan="4" style="text-align:center;padding:24px;color:#94a3b8">No transactions recorded yet</td></tr>'}</tbody>
+    <tbody>${rows || `<tr><td colspan="4" style="text-align:center;padding:24px;color:${COLORS.slate[400]}">No transactions recorded yet</td></tr>`}</tbody>
   </table>
 
   <div class="footer">

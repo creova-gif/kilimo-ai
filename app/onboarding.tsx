@@ -793,6 +793,8 @@ function AuthStep({
 }: any) {
   const { colors, isDark } = useTheme();
   const s = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
+  const enterDemoMode = useKilimoStore((st) => st.enterDemoMode);
+  const router = useRouter();
 
   const _isSupabaseConfigured = Boolean(
     process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
@@ -898,6 +900,27 @@ function AuthStep({
             : lang === 'sw'
               ? 'Tumia Namba ya Simu Badala yake'
               : 'Use Phone Number Instead'}
+        </Text>
+      </TouchableOpacity>
+
+      {/* Demo mode — labelled sample data, never synced to a real account */}
+      <TouchableOpacity
+        onPress={() => {
+          Haptics.selectionAsync();
+          enterDemoMode();
+          router.replace('/(tabs)');
+        }}
+        style={[s.methodToggle, { borderColor: colors.border, backgroundColor: colors.card }]}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={
+          lang === 'sw' ? 'Chunguza programu ya mfano' : 'Explore the demo workspace'
+        }
+      >
+        <Text style={[s.methodToggleText, { color: colors.textMute }]}>
+          {lang === 'sw'
+            ? 'Au chunguza demo yenye data za mfano'
+            : 'Or explore a demo workspace with sample data'}
         </Text>
       </TouchableOpacity>
     </BlurView>
