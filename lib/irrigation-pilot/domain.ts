@@ -1,7 +1,7 @@
 import * as ed25519 from '@noble/ed25519';
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
 
-ed25519.utils.sha512Sync = (...messages) => sha512(ed25519.utils.concatBytes(...messages));
+ed25519.hashes.sha512 = (message: Uint8Array) => sha512(message) as Uint8Array<ArrayBuffer>;
 
 export type PilotLanguage = 'en' | 'sw';
 export type PilotStage = 'observe' | 'decide' | 'receipt';
@@ -45,11 +45,7 @@ export type FixtureVerification = {
   hashValid: boolean;
   eligible: boolean;
   reason:
-    | 'verified'
-    | 'signature_invalid'
-    | 'hash_invalid'
-    | 'approval_pending'
-    | 'approval_invalid';
+    'verified' | 'signature_invalid' | 'hash_invalid' | 'approval_pending' | 'approval_invalid';
   fixture?: PilotFixture;
 };
 
@@ -120,9 +116,7 @@ export type ReceiptProjection = {
 };
 
 export type PilotDomainErrorCode =
-  | 'validation_failed'
-  | 'duplicate_transition'
-  | 'receipt_incomplete';
+  'validation_failed' | 'duplicate_transition' | 'receipt_incomplete';
 
 export class PilotDomainError extends Error {
   constructor(
@@ -203,7 +197,7 @@ export function verifyFixtureEnvelope(envelope: FixtureEnvelope): FixtureVerific
   const bytes = utf8Bytes(envelope.bytes);
   const signatureValid = (() => {
     try {
-      return ed25519.sync.verify(
+      return ed25519.verify(
         hexToBytes(envelope.signatureHex),
         bytes,
         hexToBytes(envelope.publicKeyHex)

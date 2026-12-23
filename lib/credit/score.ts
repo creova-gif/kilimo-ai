@@ -76,8 +76,7 @@ const BAND_LABELS: Record<CreditBand, { en: string; sw: string }> = {
 export type GuardedCreditInputs = CreditInputs & { allowRealData: boolean };
 
 export type CreditScoreResult =
-  | { status: 'ok'; score: CreditScore }
-  | { status: 'blocked'; reason: 'legal_hold' };
+  { status: 'ok'; score: CreditScore } | { status: 'blocked'; reason: 'legal_hold' };
 
 /**
  * Score a ledger. Throws CreditDataSourceError if the ledger contains real

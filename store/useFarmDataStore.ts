@@ -129,11 +129,7 @@ export interface PeerPost {
 
 // ─── Expert Consultations ────────────────────────────────────────────────────
 export type ConsultationStatus =
-  | 'available'
-  | 'requested'
-  | 'scheduled'
-  | 'completed'
-  | 'cancelled';
+  'available' | 'requested' | 'scheduled' | 'completed' | 'cancelled';
 
 export interface Expert {
   id: string;

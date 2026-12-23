@@ -54,13 +54,7 @@ export type CropCycle = {
 };
 
 export type InputType =
-  | 'seed'
-  | 'fertilizer'
-  | 'pesticide'
-  | 'herbicide'
-  | 'fungicide'
-  | 'irrigation'
-  | 'other';
+  'seed' | 'fertilizer' | 'pesticide' | 'herbicide' | 'fungicide' | 'irrigation' | 'other';
 
 export type InputApplication = {
   id: string;
@@ -79,13 +73,7 @@ export type InputApplication = {
 };
 
 export type ObservationKind =
-  | 'pest'
-  | 'disease'
-  | 'weed'
-  | 'weather'
-  | 'nutrient'
-  | 'growth_stage'
-  | 'note';
+  'pest' | 'disease' | 'weed' | 'weather' | 'nutrient' | 'growth_stage' | 'note';
 
 export type FieldObservation = {
   id: string;

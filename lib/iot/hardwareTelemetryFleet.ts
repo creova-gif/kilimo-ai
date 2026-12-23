@@ -35,10 +35,7 @@ export interface HerdTagTelemetry {
 }
 
 export type HerdTagAlertType =
-  | 'FEVER_ALERT'
-  | 'HEAT_STRESS_ALERT'
-  | 'LOW_RUMINATION_ALERT'
-  | 'HIGH_AGITATION_ESTRUS_ALERT';
+  'FEVER_ALERT' | 'HEAT_STRESS_ALERT' | 'LOW_RUMINATION_ALERT' | 'HIGH_AGITATION_ESTRUS_ALERT';
 
 export interface HerdTagAlert {
   alertId: string;
@@ -342,12 +339,7 @@ export interface HexacopterBatteryTelemetry {
 }
 
 export type SprayPumpStatus =
-  | 'OFF'
-  | 'IDLE'
-  | 'PRIMING'
-  | 'SPRAYING'
-  | 'CLOGGED_WARNING'
-  | 'EMPTY_LOCKOUT';
+  'OFF' | 'IDLE' | 'PRIMING' | 'SPRAYING' | 'CLOGGED_WARNING' | 'EMPTY_LOCKOUT';
 
 export interface SprayTankTelemetry {
   capacityLiters: number;
@@ -500,11 +492,7 @@ export interface MultispectralBands {
 }
 
 export type CanopyVigorClassification =
-  | 'WATER_SOIL'
-  | 'SPARSE_STRESSED'
-  | 'MODERATE'
-  | 'HEALTHY'
-  | 'DENSE_VIGOROUS';
+  'WATER_SOIL' | 'SPARSE_STRESSED' | 'MODERATE' | 'HEALTHY' | 'DENSE_VIGOROUS';
 
 export interface NdviResult {
   ndvi: number;
@@ -656,12 +644,7 @@ export interface IrrigationZoneStatus {
 }
 
 export type MpptSolarChargeState =
-  | 'NIGHT_IDLE'
-  | 'BULK'
-  | 'ABSORPTION'
-  | 'FLOAT'
-  | 'EQUALIZATION'
-  | 'FAULT';
+  'NIGHT_IDLE' | 'BULK' | 'ABSORPTION' | 'FLOAT' | 'EQUALIZATION' | 'FAULT';
 
 export interface MpptTelemetry {
   solarVoltageV: number;
@@ -832,11 +815,7 @@ export interface SpectrometerAnalysisResult {
 }
 
 export type Esp32BleSyncState =
-  | 'DISCONNECTED'
-  | 'ADVERTISING'
-  | 'CONNECTED'
-  | 'SYNCING'
-  | 'SYNC_COMPLETE';
+  'DISCONNECTED' | 'ADVERTISING' | 'CONNECTED' | 'SYNCING' | 'SYNC_COMPLETE';
 
 export interface OledDisplayPayload {
   titleLine: string;

@@ -7,79 +7,52 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       # SDK-versioned packages must move with a coordinated Expo SDK upgrade,
-      # not piecemeal majors (expo@54 is pinned; RN 0.81 peer ranges break).
+      # not piecemeal bumps (expo@54 / RN 0.81 is pinned; even minor bumps of
+      # e.g. reanimated track newer RN peer ranges — see #173). Ignoring all
+      # update types for these; re-enable after the SDK upgrade.
       - dependency-name: "expo"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-device"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-file-system"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-haptics"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-gesture-handler"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-reanimated"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-test-renderer"
+      - dependency-name: "@testing-library/react-native"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-native"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-notifications"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-web"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-asset"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-audio"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-blur"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-constants"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-crypto"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-document-picker"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-font"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-image"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-image-picker"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-linear-gradient"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-linking"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-local-authentication"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-localization"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-module-scripts"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-print"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-router"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-secure-store"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-sharing"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-splash-screen"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-sqlite"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-status-bar"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-system-ui"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-safe-area-context"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-screens"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native-maps"
+      - dependency-name: "@react-native-async-storage/async-storage"
       - dependency-name: "react-native-svg"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-worklets"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-native-webview"
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

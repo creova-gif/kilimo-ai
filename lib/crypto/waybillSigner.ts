@@ -2,38 +2,17 @@ import * as ed from '@noble/ed25519';
 import { sha512 } from '@noble/hashes/sha2.js';
 
 // Setup sha512 for noble-ed25519 across Node, Web, and React Native
-if (!ed.utils.sha512Sync) {
-  ed.utils.sha512Sync = (...msgs: Uint8Array[]) => {
-    const totalLen = msgs.reduce((acc, m) => acc + m.length, 0);
-    const merged = new Uint8Array(totalLen);
-    let offset = 0;
-    for (const m of msgs) {
-      merged.set(m, offset);
-      offset += m.length;
-    }
-    return sha512(merged);
-  };
-}
-
-if (!ed.utils.sha512) {
-  ed.utils.sha512 = async (...msgs: Uint8Array[]) => {
-    if (ed.utils.sha512Sync) {
-      return ed.utils.sha512Sync(...msgs);
-    }
-    if (typeof globalThis !== 'undefined' && globalThis.crypto?.subtle) {
-      const totalLen = msgs.reduce((acc, m) => acc + m.length, 0);
-      const merged = new Uint8Array(totalLen);
-      let offset = 0;
-      for (const m of msgs) {
-        merged.set(m, offset);
-        offset += m.length;
-      }
-      const buffer = await globalThis.crypto.subtle.digest('SHA-512', merged);
-      return new Uint8Array(buffer);
-    }
-    throw new Error('SHA-512 implementation not available in current runtime');
-  };
-}
+ed.hashes.sha512 = (message: Uint8Array) => sha512(message) as Uint8Array<ArrayBuffer>;
+ed.hashes.sha512Async = async (message: Uint8Array) => {
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.subtle) {
+    const buffer = await globalThis.crypto.subtle.digest(
+      'SHA-512',
+      message as Uint8Array<ArrayBuffer>
+    );
+    return new Uint8Array(buffer);
+  }
+  return sha512(message) as Uint8Array<ArrayBuffer>;
+};
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
@@ -128,11 +107,11 @@ export async function generateDispatcherKeyPair(): Promise<{
   privateKeyHex: string;
   publicKeyHex: string;
 }> {
-  const privBytes = ed.utils.randomPrivateKey();
-  const pubBytes = await ed.getPublicKey(privBytes);
+  const privBytes = ed.utils.randomSecretKey();
+  const pubBytes = ed.getPublicKey(privBytes);
   return {
-    privateKeyHex: ed.bytesToHex(privBytes),
-    publicKeyHex: ed.bytesToHex(pubBytes),
+    privateKeyHex: ed.etc.bytesToHex(privBytes),
+    publicKeyHex: ed.etc.bytesToHex(pubBytes),
   };
 }
 
@@ -144,8 +123,8 @@ export async function signWaybill(
   privateKeyHex: string
 ): Promise<SignedWaybill> {
   const canonicalBytes = canonicalizePayload(payload);
-  const signatureBytes = await ed.sign(canonicalBytes, privateKeyHex);
-  const signatureHex = ed.bytesToHex(signatureBytes);
+  const signatureBytes = ed.sign(canonicalBytes, ed.etc.hexToBytes(privateKeyHex));
+  const signatureHex = ed.etc.bytesToHex(signatureBytes);
 
   const signedObj = {
     p: payload,
@@ -237,10 +216,10 @@ export async function verifyWaybill(
     }
 
     const canonicalBytes = canonicalizePayload(payload);
-    const sigBytes = ed.hexToBytes(signatureHex);
-    const pubKeyBytes = ed.hexToBytes(pubKeyToUse);
+    const sigBytes = ed.etc.hexToBytes(signatureHex);
+    const pubKeyBytes = ed.etc.hexToBytes(pubKeyToUse);
 
-    const isValid = await ed.verify(sigBytes, canonicalBytes, pubKeyBytes);
+    const isValid = ed.verify(sigBytes, canonicalBytes, pubKeyBytes);
     if (!isValid) {
       return {
         valid: false,
