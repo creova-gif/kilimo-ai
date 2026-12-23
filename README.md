@@ -1,3 +1,5 @@
+> **Creova studio venture** — a venture-studio project by [Creova](https://github.com/creova-gif), not an open-source product launch.
+
 # Teravy Labs
 
 > **Rebrand in progress:** Kilimo AI is becoming Teravy Labs. Working product identities — CropPalm (farmer app), FarmMantle (cooperative ERP), AgroNudge (agricultural AI), PlotBadge (farmer identity), CropStall (marketplace) — are provisional pending trademark clearance. Source of truth: [`config/branding/brand-registry.json`](config/branding/brand-registry.json) · Migration record: [`docs/rebrand/`](docs/rebrand/). Internal identifiers (`useKilimoStore`, `control-kilimo`, `KilimoSupplyEscrow.tla`, this repo's slug) intentionally retain their names.
