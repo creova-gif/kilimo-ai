@@ -34,6 +34,7 @@ import { pingActivity } from '../hooks/useIdleTimeout';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { DemoBanner } from '../components/DemoBanner';
 import { initSentry, Sentry } from '../lib/sentry';
 // Runs the production mock-auth assertion as soon as the app loads.
 import '../lib/auth/mockAuthPolicy';
@@ -476,6 +477,8 @@ function RootLayout() {
           )}
           {/* Task #14 — offline banner sits above everything */}
           {!isIrrigationPilot && <OfflineBanner />}
+          {/* Persistent label while the throwaway demo workspace is active */}
+          {!isIrrigationPilot && <DemoBanner />}
           <StatusBar
             style={
               isIrrigationPilot

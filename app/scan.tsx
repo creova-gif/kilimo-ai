@@ -56,6 +56,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
 import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
+import { getDeviceHardwareProfile } from '../lib/deviceProfile';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -94,8 +95,13 @@ export default function ScanScreen() {
   // state while fully connected. Status is now real; see below for why it's
   // no longer a toggle a user can act on.
   const isOffline = useKilimoStore((s) => s.isOffline);
+  const farmProfile = useKilimoStore((s) => s.farmProfile);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<VisionDiagnosis | null>(null);
+  // Tracks whether the shown diagnosis came from the real cloud AI path or
+  // from a simulated/demo fallback — the result badge must not claim "AI
+  // Diagnosis" for simulated output.
+  const [resultSource, setResultSource] = useState<'cloud' | 'simulated' | 'demo' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // Versioning so a stale vision response cannot overwrite a newer one
   const scanSeq = React.useRef(0);
@@ -207,26 +213,22 @@ export default function ScanScreen() {
     let capturedPhoto: { base64: string; mimeType: string } | null = null;
 
     // Start AI analysis in the background
+    let diagnosisKind: 'cloud' | 'simulated' | 'demo' = 'cloud';
     const aiPromise = (async () => {
       if (!aiConfigured() || isOffline) {
         const orchestrator = new OnDeviceModelOrchestrator();
+        const hwProfile = await getDeviceHardwareProfile({ isOffline });
         const localRes = await orchestrator.diagnoseCropImage({
           imageUri: asset.uri,
-          cropHint: 'Maize',
-          hwProfile: {
-            deviceBrand: 'Tecno',
-            modelName: 'Spark Go 2024',
-            totalRamMb: 2048,
-            freeStorageMb: 640,
-            hasNpuDelegate: false,
-            osVersion: 'Android 13',
-            networkConnectivity: isOffline ? 'OFFLINE' : '4G_LTE',
-          },
+          cropHint: farmProfile?.primaryCrops?.[0] ?? 'unknown',
+          hwProfile,
           cloudFallbackAllowed: !isOffline,
         });
         if (!aiConfigured() && !isOffline) {
+          diagnosisKind = 'demo';
           return await demoDiagnosis();
         }
+        diagnosisKind = 'simulated';
         return {
           disease: language === 'sw' ? localRes.diseaseNameSw : localRes.diseaseNameEn,
           confidence: localRes.confidenceScore >= 0.85 ? 'high' : 'medium',
@@ -274,6 +276,7 @@ export default function ScanScreen() {
       const result = await aiPromise;
       if (scanSeq.current !== seq) return; // stale
 
+      setResultSource(diagnosisKind);
       setDiagnosis(result);
       setPhase('RESULT');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -322,6 +325,7 @@ export default function ScanScreen() {
     setPhase('IDLE');
     setPhotoUri(null);
     setDiagnosis(null);
+    setResultSource(null);
     setErrorMsg(null);
   };
 
@@ -707,13 +711,13 @@ export default function ScanScreen() {
                           <Animated.View entering={FadeInDown} style={styles.confBadge}>
                             <Text style={styles.confText}>
                               {cropLine}
-                              {aiConfigured() ? 'AI Diagnosis' : t('sampleDemoResult')}
+                              {resultSource === 'cloud' ? 'AI Diagnosis' : t('sampleDemoResult')}
                             </Text>
                           </Animated.View>
                         </View>
                       </View>
 
-                      {!aiConfigured() && (
+                      {resultSource !== null && resultSource !== 'cloud' && (
                         <Animated.View entering={FadeInDown} style={styles.offlineNoticeBox}>
                           <AlertCircle size={16} color={COLORS.amber[400]} />
                           <Text style={styles.offlineNoticeText}>{t('demoModeThisResultIs')}</Text>
