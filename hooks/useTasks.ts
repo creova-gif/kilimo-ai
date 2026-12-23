@@ -17,12 +17,7 @@ import { useKilimoStore } from '../store/useKilimoStore';
 export type TaskPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TaskStatus = 'pending' | 'in_progress' | 'done' | 'cancelled';
 export type TaskCategory =
-  | 'irrigation'
-  | 'planting'
-  | 'harvest'
-  | 'scouting'
-  | 'finance'
-  | 'general';
+  'irrigation' | 'planting' | 'harvest' | 'scouting' | 'finance' | 'general';
 export type AssignedRole = 'vet' | 'mechanic' | 'employee';
 
 export interface Task {

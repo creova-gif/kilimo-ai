@@ -21,13 +21,7 @@ export type MobileMoneyProvider =
   | 'PAWAPAY_B2C';
 
 export type PaymentStatus =
-  | 'QUEUED'
-  | 'DISPATCHED'
-  | 'PROCESSING'
-  | 'SETTLED'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'REVERSED';
+  'QUEUED' | 'DISPATCHED' | 'PROCESSING' | 'SETTLED' | 'COMPLETED' | 'FAILED' | 'REVERSED';
 
 export interface MobileMoneyRecipient {
   phoneNumber: string; // Any format: 0712345678, +254..., 254...

@@ -44,12 +44,7 @@ export interface SokoListing {
 }
 
 export type SokoOfferStatus =
-  | 'pending'
-  | 'countered'
-  | 'accepted'
-  | 'rejected'
-  | 'fulfilled'
-  | 'cancelled';
+  'pending' | 'countered' | 'accepted' | 'rejected' | 'fulfilled' | 'cancelled';
 
 export interface SokoOffer {
   id: string;

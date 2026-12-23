@@ -9,13 +9,7 @@ import { COLORS } from '../constants/colors';
 
 export type RecSeverity = 'info' | 'opportunity' | 'urgent';
 export type RecCategory =
-  | 'irrigation'
-  | 'market'
-  | 'pest'
-  | 'soil'
-  | 'finance'
-  | 'weather'
-  | 'planning';
+  'irrigation' | 'market' | 'pest' | 'soil' | 'finance' | 'weather' | 'planning';
 
 export interface Recommendation {
   id: string;

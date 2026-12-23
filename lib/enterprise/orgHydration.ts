@@ -20,11 +20,7 @@ import {
 } from '../../store/useEnterpriseStore';
 
 export type HydrationStatus =
-  | 'unconfigured'
-  | 'unauthenticated'
-  | 'no_memberships'
-  | 'hydrated'
-  | 'error';
+  'unconfigured' | 'unauthenticated' | 'no_memberships' | 'hydrated' | 'error';
 
 export interface HydrationResult {
   status: HydrationStatus;
