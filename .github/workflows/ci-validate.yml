@@ -3,21 +3,17 @@ name: CI/CD Branching Pipeline
 on:
   push:
     branches:
-      - dev
-      - staging
       - main
       - enterprise-erp-dev
       - product/enterprise-erp
   pull_request:
     branches:
-      - dev
-      - staging
       - main
       - enterprise-erp-dev
       - product/enterprise-erp
 
 jobs:
-  # VALIDATION: runs on every PR targeting dev, staging, or main.
+  # VALIDATION: runs on every PR targeting main or the enterprise branches.
   validate:
     name: Validate Code Changes
     runs-on: [self-hosted, kilimo]
@@ -70,22 +66,6 @@ jobs:
         run: npx expo export --platform web --clear
         env:
           NODE_OPTIONS: --max-old-space-size=3072
-
-  # STAGING: dress-rehearsal signal on merge to staging.
-  # No deploy step yet — this repo ships via EAS builds (see eas-build.yml,
-  # triggered by version tags or manual dispatch), not a continuous web
-  # deploy target. This job exists so staging pushes get the same validation
-  # gate as everything else; wire an actual staging build/notify step here
-  # once there's a defined staging distribution channel (e.g. an EAS
-  # "staging" build profile).
-  staging-check:
-    name: Staging Merge Check
-    needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    runs-on: [self-hosted, kilimo]
-    steps:
-      - name: Staging validated
-        run: echo "staging branch passed validation — trigger an EAS staging build manually or via workflow_dispatch on eas-build.yml"
 
   # PRODUCTION: sacred main branch — validated merge only.
   # Actual production distribution is the tag-triggered EAS build
