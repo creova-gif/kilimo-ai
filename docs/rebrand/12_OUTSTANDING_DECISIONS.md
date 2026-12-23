@@ -42,7 +42,9 @@ list has been executed.
 
 ## 2. Scope / sequencing
 
-- [ ] Confirm rebrand PRs target `dev` (feature/* → dev → staging → main).
+- [x] ~~Confirm rebrand PRs target `dev` (feature/* → dev → staging → main).~~
+  **Decided by topology change:** dev was promoted into main via PR #191 and
+  deleted (2026-12-22). Trunk is now `main`; all PRs target it directly.
 - [ ] Confirm `feat/global-brand-migration` may be based on
   `feat/marketing-site` (it carries the current website + brand tokens) — else
   rebase onto `dev` and let website work follow the marketing merge.

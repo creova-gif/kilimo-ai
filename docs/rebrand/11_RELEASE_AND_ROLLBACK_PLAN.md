@@ -2,8 +2,10 @@
 
 ## Release path (per repo workflow)
 
-`feat/global-brand-migration` → **dev** → **staging** → **main**
-Protected branches; founder approval required before Phase 8 production.
+`feat/*` → **main**
+(dev/staging retired 2026-12-22 — dev was promoted into main via PR #191 and
+deleted; main is now the sole protected trunk. Founder approval still
+required before Phase 8 production.)
 
 ## Rollback — low risk by design
 

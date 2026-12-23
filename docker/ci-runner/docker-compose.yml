@@ -6,7 +6,7 @@
 #   docker compose -f docker/ci-runner/docker-compose.yml down
 #
 # To unregister: docker compose down, then
-#   gh api -X DELETE repos/creova-gif/kilimo-ai/actions/runners/<id>
+#   gh api -X DELETE repos/creova-gif/rillstone-labs/actions/runners/<id>
 
 services:
   runner:
@@ -17,7 +17,7 @@ services:
     container_name: kilimo-ci-runner
     restart: unless-stopped
     environment:
-      REPO_URL: https://github.com/creova-gif/kilimo-ai
+      REPO_URL: https://github.com/creova-gif/rillstone-labs
       RUNNER_NAME: ${RUNNER_NAME:-kilimo-docker-runner}
       RUNNER_LABELS: ${RUNNER_LABELS:-kilimo}
       RUNNER_TOKEN: ${RUNNER_TOKEN:-}
