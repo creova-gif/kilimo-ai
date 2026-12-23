@@ -186,15 +186,10 @@ export function getLenderProfile(lenderId: string): LenderProfile | undefined {
 // ============================================================================
 
 export type LoanProductCategory =
-  | 'SEASONAL_INPUTS'
-  | 'DRIP_IRRIGATION'
-  | 'SOLAR_WATER_PUMP'
-  | 'EQUIPMENT_MECHANIZATION';
+  'SEASONAL_INPUTS' | 'DRIP_IRRIGATION' | 'SOLAR_WATER_PUMP' | 'EQUIPMENT_MECHANIZATION';
 
 export type RepaymentStructure =
-  | 'HARVEST_BULLET_DEDUCTION'
-  | 'BIANNUAL_HARVEST_SPLIT'
-  | 'MONTHLY_WITH_HARVEST_BALLOON';
+  'HARVEST_BULLET_DEDUCTION' | 'BIANNUAL_HARVEST_SPLIT' | 'MONTHLY_WITH_HARVEST_BALLOON';
 
 export interface LoanProductConfig {
   category: LoanProductCategory;
@@ -294,12 +289,7 @@ export function getLoanProduct(category: LoanProductCategory): LoanProductConfig
 // ============================================================================
 
 export type SupportedCrop =
-  | 'Coffee Arabica'
-  | 'Maize'
-  | 'Tea'
-  | 'Irish Potato'
-  | 'Tomato'
-  | 'Sunflower';
+  'Coffee Arabica' | 'Maize' | 'Tea' | 'Irish Potato' | 'Tomato' | 'Sunflower';
 
 export interface CropProductionBenchmark {
   crop: SupportedCrop;
