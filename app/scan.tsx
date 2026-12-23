@@ -55,8 +55,6 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { diagnoseCropPhoto, aiConfigured, AIError, VisionDiagnosis } from '../lib/ai';
 import { demoDiagnosis } from '../lib/ai-demo';
-import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
-import { getDeviceHardwareProfile } from '../lib/deviceProfile';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -74,6 +72,33 @@ const FALLBACK_RESULT: Required<Pick<VisionDiagnosis, 'disease' | 'severity'>> &
   severity: 'medium',
   recommendation: 'Picha haikutoa matokeo wazi. Tafadhali piga picha nyingine yenye mwanga mzuri.',
 };
+
+/**
+ * Reads a picked image into base64 + mimeType for upload/queueing.
+ * Throws AIError('validation') for unreadable data: URIs.
+ */
+async function encodeImageAsset(asset: {
+  uri: string;
+}): Promise<{ base64: string; mimeType: string }> {
+  if (asset.uri.startsWith('data:')) {
+    const m = asset.uri.match(/^data:([^;]+);base64,(.*)$/);
+    if (!m) throw new AIError('Picha haikuweza kusomwa. Jaribu picha nyingine.', 'validation');
+    return { mimeType: m[1], base64: m[2] };
+  }
+  try {
+    const info = await FileSystem.getInfoAsync(asset.uri);
+    if (info.exists && typeof info.size === 'number' && info.size > 5_000_000) {
+      throw new AIError('Picha ni kubwa sana. Tafadhali piga picha nyepesi.', 'validation');
+    }
+  } catch (e) {
+    if (e instanceof AIError) throw e;
+  }
+  const base64 = await FileSystem.readAsStringAsync(asset.uri, {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  const mimeType = asset.uri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  return { base64, mimeType };
+}
 
 export default function ScanScreen() {
   const { t } = useT('screens');
@@ -95,13 +120,12 @@ export default function ScanScreen() {
   // state while fully connected. Status is now real; see below for why it's
   // no longer a toggle a user can act on.
   const isOffline = useKilimoStore((s) => s.isOffline);
-  const farmProfile = useKilimoStore((s) => s.farmProfile);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<VisionDiagnosis | null>(null);
   // Tracks whether the shown diagnosis came from the real cloud AI path or
-  // from a simulated/demo fallback — the result badge must not claim "AI
-  // Diagnosis" for simulated output.
-  const [resultSource, setResultSource] = useState<'cloud' | 'simulated' | 'demo' | null>(null);
+  // the labelled demo fallback — the result badge must not claim "AI
+  // Diagnosis" for demo output.
+  const [resultSource, setResultSource] = useState<'cloud' | 'demo' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // Versioning so a stale vision response cannot overwrite a newer one
   const scanSeq = React.useRef(0);
@@ -213,55 +237,22 @@ export default function ScanScreen() {
     let capturedPhoto: { base64: string; mimeType: string } | null = null;
 
     // Start AI analysis in the background
-    let diagnosisKind: 'cloud' | 'simulated' | 'demo' = 'cloud';
+    let diagnosisKind: 'cloud' | 'demo' = 'cloud';
     const aiPromise = (async () => {
-      if (!aiConfigured() || isOffline) {
-        const orchestrator = new OnDeviceModelOrchestrator();
-        const hwProfile = await getDeviceHardwareProfile({ isOffline });
-        const localRes = await orchestrator.diagnoseCropImage({
-          imageUri: asset.uri,
-          cropHint: farmProfile?.primaryCrops?.[0] ?? 'unknown',
-          hwProfile,
-          cloudFallbackAllowed: !isOffline,
-        });
-        if (!aiConfigured() && !isOffline) {
-          diagnosisKind = 'demo';
-          return await demoDiagnosis();
-        }
-        diagnosisKind = 'simulated';
-        return {
-          disease: language === 'sw' ? localRes.diseaseNameSw : localRes.diseaseNameEn,
-          confidence: localRes.confidenceScore >= 0.85 ? 'high' : 'medium',
-          severity: localRes.urgency === 'HIGH' ? 'high' : 'medium',
-          actions: [localRes.recommendedTreatmentSw],
-          raw: JSON.stringify(localRes),
-        } as VisionDiagnosis;
-      } else {
-        let base64: string;
-        let mimeType = 'image/jpeg';
-        if (asset.uri.startsWith('data:')) {
-          const m = asset.uri.match(/^data:([^;]+);base64,(.*)$/);
-          if (!m)
-            throw new AIError('Picha haikuweza kusomwa. Jaribu picha nyingine.', 'validation');
-          mimeType = m[1];
-          base64 = m[2];
-        } else {
-          try {
-            const info = await FileSystem.getInfoAsync(asset.uri);
-            if (info.exists && typeof info.size === 'number' && info.size > 5_000_000) {
-              throw new AIError('Picha ni kubwa sana. Tafadhali piga picha nyepesi.', 'validation');
-            }
-          } catch (e) {
-            if (e instanceof AIError) throw e;
-          }
-          base64 = await FileSystem.readAsStringAsync(asset.uri, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
-          if (asset.uri.toLowerCase().endsWith('.png')) mimeType = 'image/png';
-        }
-        capturedPhoto = { base64, mimeType };
-        return await diagnoseCropPhoto(base64, { mimeType });
+      if (!aiConfigured()) {
+        // No AI backend configured — explicit, labelled demo fallback.
+        diagnosisKind = 'demo';
+        return await demoDiagnosis();
       }
+      capturedPhoto = await encodeImageAsset(asset);
+      if (isOffline) {
+        // Never fabricate an on-device diagnosis. Queue the real photo for
+        // analysis when connectivity returns (see the catch block below).
+        throw new AIError(t('noConnectionPleaseTryAgain'), 'network');
+      }
+      return await diagnoseCropPhoto(capturedPhoto.base64, {
+        mimeType: capturedPhoto.mimeType,
+      });
     })();
 
     // Animate progress up to 100%

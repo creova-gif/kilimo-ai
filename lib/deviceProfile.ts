@@ -1,17 +1,24 @@
 import * as Device from 'expo-device';
 import * as FileSystem from 'expo-file-system/legacy';
 import NetInfo from '@react-native-community/netinfo';
-import type { DeviceHardwareProfile } from './ai/onDeviceModelOrchestrator';
+
+export interface DeviceHardwareProfile {
+  deviceBrand: string;
+  modelName: string;
+  totalRamMb: number;
+  freeStorageMb: number;
+  hasNpuDelegate: boolean;
+  osVersion: string;
+  networkConnectivity: 'OFFLINE' | '2G_EDGE' | '3G_HSPA' | '4G_LTE' | 'WIFI';
+}
 
 /**
  * Builds a DeviceHardwareProfile from the real device instead of fabricated
- * specs. Used by the on-device inference orchestrator's execution-mode
- * heuristics (RAM/storage/connectivity thresholds).
+ * specs. Used for honest device-capability reporting (e.g. free storage).
  *
  * Fallback policy: fields expo-device/expo-file-system can't report (mostly
  * web) fall back to conservative values — unknown RAM/storage is treated as
- * constrained so the orchestrator picks the safest execution mode rather than
- * assuming flagship hardware.
+ * constrained rather than assuming flagship hardware.
  */
 export async function getDeviceHardwareProfile(opts?: {
   isOffline?: boolean;

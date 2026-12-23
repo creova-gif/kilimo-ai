@@ -14,7 +14,6 @@ import {
   MIROFISH_CALIBRATED_SUPPLY_CONFIG,
 } from '../lib/supply/inputSupplierOrchestrator';
 import { ParametricInsuranceGateway } from '../lib/insurance/parametricInsuranceGateway';
-import { OnDeviceModelOrchestrator } from '../lib/ai/onDeviceModelOrchestrator';
 import { UnifiedMarketplaceEngine } from '../lib/marketplace/unifiedMarketplaceEngine';
 import {
   packageIntakeBatchForEudr,
@@ -242,37 +241,6 @@ describe('RillField End-to-End Platform Pillars & IoT Calibration Suite', () => 
     const storedPolicy = useFarmDataStore.getState().insurance.find((p) => p.id === 'p_jubilee');
     expect(storedPolicy?.status).toBe('claimed');
     expect(storedPolicy?.payoutTxId).toBe('PWPY-SETTLE-881');
-  });
-
-  it('Pillar 3: enforces <=75MB APK ceiling, 2GB RAM governor, and offline INT8 crop pathology diagnosis', async () => {
-    const orchestrator = new OnDeviceModelOrchestrator();
-    const footprint = orchestrator.getInitialApkDownloadFootprint();
-    expect(footprint.totalInitialDownloadMb).toBeLessThanOrEqual(75.0);
-    expect(footprint.fitsPreferredTarget).toBe(true);
-
-    const hwProfile = {
-      deviceBrand: 'Tecno',
-      modelName: 'Spark Go 2024',
-      totalRamMb: 2048,
-      freeStorageMb: 640,
-      hasNpuDelegate: false,
-      osVersion: 'Android 13',
-      networkConnectivity: 'OFFLINE' as const,
-    };
-
-    const execProfile = orchestrator.evaluateDeviceExecutionProfile(hwProfile);
-    expect(execProfile.executionMode).toBe('LOW_MEMORY_SINGLE_THREAD');
-    expect(execProfile.maxInferenceBatchSize).toBe(1);
-
-    const diag = await orchestrator.diagnoseCropImage({
-      imageUri: 'file:///tmp/maize_leaf.jpg',
-      cropHint: 'Maize',
-      hwProfile,
-      cloudFallbackAllowed: false,
-    });
-    expect(diag.isLocalInference).toBe(true);
-    expect(diag.cascadedToCloud).toBe(false);
-    expect(diag.confidenceScore).toBeGreaterThanOrEqual(0.85);
   });
 
   it('Pillar 4 & Unified Marketplace: links EUDR DDS TRACES-NT packet with non-custodial escrow produce orders', () => {
