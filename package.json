@@ -31,7 +31,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/metro-runtime": "~58.0.19",
     "@google/generative-ai": "^0.24.1",
-    "@noble/ed25519": "^1.7.5",
+    "@noble/ed25519": "^3.3.0",
     "@noble/hashes": "^1.8.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "11.4.1",
