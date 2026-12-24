@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BrandMark from './BrandMark';
 
 export default function SiteFooter() {
   return (
@@ -7,7 +8,7 @@ export default function SiteFooter() {
         <div className="footer-grid">
           <div>
             <Link href="/" className="brand">
-              <span className="brand-mark">T</span>
+              <BrandMark inverse />
               Rillstone Labs
             </Link>
             <p>
@@ -20,19 +21,18 @@ export default function SiteFooter() {
             <Link href="/rillfield">RillField</Link>
             <Link href="/farmmantle">FarmMantle</Link>
             <Link href="/pricing">CropStall &amp; pricing</Link>
-            <Link href="/about">RillBadge</Link>
+            <Link href="/about">Trust &amp; data</Link>
           </div>
           <div>
             <h4>Company</h4>
             <Link href="/about">About</Link>
-            <Link href="/about">Trust &amp; data</Link>
-            <Link href="/about">Contact</Link>
+            <Link href="/contact">Contact</Link>
           </div>
           <div>
             <h4>Legal</h4>
-            <Link href="/about">Privacy</Link>
-            <Link href="/about">Terms</Link>
-            <Link href="/about">Data processing</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Data processing</Link>
           </div>
         </div>
         <div className="footer-bottom">

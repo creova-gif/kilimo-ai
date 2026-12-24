@@ -88,7 +88,7 @@ export default function PricingPage() {
                   <ul>
                     {t.features.map((f) => <li key={f}>{f}</li>)}
                   </ul>
-                  <Link href="/about" className={`btn ${t.featured ? 'btn-primary' : 'btn-ghost'}`}>
+                  <Link href="/contact" className={`btn ${t.featured ? 'btn-primary' : 'btn-ghost'}`}>
                     {t.cta}
                   </Link>
                 </div>

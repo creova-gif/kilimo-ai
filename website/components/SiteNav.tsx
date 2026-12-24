@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BrandMark from './BrandMark';
 
 const links = [
   { href: '/#farmers', label: 'Farmers' },
@@ -16,7 +17,7 @@ export default function SiteNav() {
     <nav className="nav">
       <div className="wrap nav-inner">
         <Link href="/" className="brand">
-          <span className="brand-mark">T</span>
+          <BrandMark />
           Rillstone Labs
         </Link>
         <div className="nav-links">
@@ -29,11 +30,8 @@ export default function SiteNav() {
               {l.label}
             </Link>
           ))}
-          <Link href="/pricing" className="lang-toggle" aria-label="Language: English / Kiswahili">
-            EN / SW
-          </Link>
-          <Link href="/pricing" className="nav-cta">
-            Get the app
+          <Link href="/contact" className="nav-cta">
+            Get early access
           </Link>
         </div>
       </div>
