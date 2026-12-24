@@ -10,6 +10,7 @@ import {
   Modal,
   ScrollView,
   Dimensions as _Dimensions,
+  type DimensionValue,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -44,7 +45,9 @@ function MiniBar({ value, max, color }: { value: number; max: number; color: str
   const pct = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
     <View style={mb.track}>
-      <View style={[mb.fill, { width: `${pct * 100}%` as any, backgroundColor: color }]} />
+      <View
+        style={[mb.fill, { width: `${pct * 100}%` as DimensionValue, backgroundColor: color }]}
+      />
     </View>
   );
 }

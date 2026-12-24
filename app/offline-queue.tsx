@@ -309,7 +309,7 @@ export default function OfflineQueueScreen() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Text style={[s.qLabel, { color: colors.text }]} numberOfLines={1}>
-                        {(item.payload as any)?.label || item.type}
+                        {(item.payload as { label?: string })?.label || item.type}
                       </Text>
                       <View
                         style={[s.typeBadge, { backgroundColor: withAlpha(meta.color, 0.094) }]}
@@ -318,7 +318,7 @@ export default function OfflineQueueScreen() {
                       </View>
                     </View>
                     <Text style={[s.qSub, { color: colors.textMute }]} numberOfLines={1}>
-                      {(item.payload as any)?.sub || 'Tukio la nje ya mtandao'}
+                      {(item.payload as { sub?: string })?.sub || 'Tukio la nje ya mtandao'}
                     </Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <Clock size={10} color={colors.textMute} />

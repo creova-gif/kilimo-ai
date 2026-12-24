@@ -14,7 +14,6 @@
 
 import { getSupabase, invokeAuthedFunction } from './supabase';
 import { AIError, aiConfigured } from './ai';
-import { demoChat } from './ai-demo';
 
 const AGRI_FN = 'rag-chat';
 
@@ -55,20 +54,23 @@ export async function askAgriExpert(
   if (!aiConfigured() || !getSupabase())
     throw new AIError('AI backend not configured', 'not_configured');
 
-  const { data, error } = await invokeAuthedFunction<any>(AGRI_FN, {
-    body: { query, language: opts.language },
-  });
+  const { data, error } = await invokeAuthedFunction<{ error?: string } & Record<string, unknown>>(
+    AGRI_FN,
+    {
+      body: { query, language: opts.language },
+    }
+  );
   if (error) {
     if (error.status === 401 || error.message === 'not_authenticated') {
       throw new AIError(error.message ?? 'Not authenticated', 'unauthorized');
     }
     throw new AIError(error.message ?? 'Agriculture AI error', 'server');
   }
-  if (data && (data as any).error) {
-    if ((data as any).error === 'not_authenticated') {
+  if (data?.error) {
+    if (data.error === 'not_authenticated') {
       throw new AIError('not_authenticated', 'unauthorized');
     }
-    throw new AIError(String((data as any).error), 'server');
+    throw new AIError(String(data.error), 'server');
   }
 
   return parseAgriAdvice(data);
@@ -104,18 +106,4 @@ export function formatAgriReply(advice: AgriAdvice, language: 'sw' | 'en' = 'sw'
   }
 
   return parts.join('\n\n');
-}
-
-/**
- * Single entry point for the chat screens: grounded advice when the
- * backend is configured, otherwise lib/ai-demo.ts's honestly-labeled demo
- * reply. Never silently returns a fake "grounded" answer.
- */
-export async function askAgriExpertOrDemo(
-  query: string,
-  opts: { language?: 'sw' | 'en' } = {}
-): Promise<string> {
-  if (!aiConfigured()) return demoChat(query);
-  const advice = await askAgriExpert(query, opts);
-  return formatAgriReply(advice, opts.language ?? 'sw');
 }

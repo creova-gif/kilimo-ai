@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
-import { TextInput, View, Text, StyleSheet, TextInputProps } from 'react-native';
+import {
+  TextInput,
+  View,
+  Text,
+  StyleSheet,
+  TextInputProps,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../constants/Theme';
 
-interface InputProps extends TextInputProps {
+interface InputProps extends Omit<TextInputProps, 'style'> {
   label?: string;
   error?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Input({

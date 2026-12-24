@@ -45,7 +45,11 @@ export type FixtureVerification = {
   hashValid: boolean;
   eligible: boolean;
   reason:
-    'verified' | 'signature_invalid' | 'hash_invalid' | 'approval_pending' | 'approval_invalid';
+    | 'verified'
+    | 'signature_invalid'
+    | 'hash_invalid'
+    | 'approval_pending'
+    | 'approval_invalid';
   fixture?: PilotFixture;
 };
 
@@ -116,7 +120,9 @@ export type ReceiptProjection = {
 };
 
 export type PilotDomainErrorCode =
-  'validation_failed' | 'duplicate_transition' | 'receipt_incomplete';
+  | 'validation_failed'
+  | 'duplicate_transition'
+  | 'receipt_incomplete';
 
 export class PilotDomainError extends Error {
   constructor(

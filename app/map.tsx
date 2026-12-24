@@ -190,7 +190,7 @@ export default function MapScreen() {
               accessibilityLabel="Profile settings"
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                router.push('/edit-profile' as any);
+                router.push('/edit-profile');
               }}
               activeOpacity={0.7}
             >
@@ -349,7 +349,7 @@ export default function MapScreen() {
                   style={[styles.addPlotBtn, { backgroundColor: colors.primary }]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                    router.push('/tasks' as any);
+                    router.push('/tasks');
                   }}
                 >
                   <Plus size={18} color={COLORS.cardLight} />
@@ -436,7 +436,7 @@ export default function MapScreen() {
                 style={[styles.fullAnalysisBtn, { borderColor: withAlpha(colors.primary, 0.188) }]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                  router.push('/analytics' as any);
+                  router.push('/analytics');
                 }}
               >
                 <Zap size={15} color={colors.primary} style={{ marginRight: 8 }} />

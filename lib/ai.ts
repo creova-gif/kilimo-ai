@@ -73,8 +73,8 @@ async function invokeAI<T = any>(body: Record<string, unknown>, timeoutMs?: numb
     }
     throw new AIError(error.message ?? 'AI proxy error', 'server');
   }
-  if (data && (data as any).error) {
-    const errMsg = String((data as any).error);
+  if (data && typeof data === 'object' && 'error' in data && data.error) {
+    const errMsg = String(data.error);
     if (errMsg === 'not_authenticated') {
       throw new AIError(errMsg, 'unauthorized');
     }

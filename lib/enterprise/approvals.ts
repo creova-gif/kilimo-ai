@@ -70,7 +70,7 @@ export const useApprovalsStore = create<ApprovalsState>(() => ({
 function enqueueApprovalRetry(approvalId: string): void {
   const kilimo = useKilimoStore.getState();
   const alreadyQueued = kilimo.syncQueue.some(
-    (item) => item.type === 'approval' && (item.payload as any)?.approvalId === approvalId
+    (item) => item.type === 'approval' && item.payload?.approvalId === approvalId
   );
   if (alreadyQueued) return;
   kilimo.enqueueAction({ type: 'approval', payload: { approvalId } });
@@ -152,7 +152,7 @@ function remapApprovalId(oldId: string, newId: string): void {
   const kilimo = useKilimoStore.getState();
   useKilimoStore.setState({
     syncQueue: kilimo.syncQueue.map((item) =>
-      item.type === 'approval' && (item.payload as any)?.approvalId === oldId
+      item.type === 'approval' && item.payload?.approvalId === oldId
         ? { ...item, payload: { ...(item.payload as object), approvalId: newId } }
         : item
     ),
@@ -184,7 +184,7 @@ async function insertApprovalRow(
   };
   const { data, error } = await supabase!.from('approvals').insert(payload).select('id').single();
   if (!error && data?.id) return { id: data.id as string, error: null };
-  if ((error as any)?.code === '23505') {
+  if (error?.code === '23505') {
     const { data: existing } = await supabase!
       .from('approvals')
       .select('id')
@@ -411,7 +411,7 @@ export async function hydrateApprovals(): Promise<number> {
   // Server-side state wins for rows we already track locally — by uuid or
   // by client_ref (covers the window before the id remap lands).
   const serverByKey = new Map<string, any>();
-  for (const r of data as any[]) {
+  for (const r of data) {
     serverByKey.set(r.id, r);
     if (r.client_ref) serverByKey.set(r.client_ref, r);
   }

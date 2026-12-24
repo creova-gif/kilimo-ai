@@ -23,7 +23,12 @@ import type { LedgerEntry } from '../../../store/useFarmDataStore';
 export const SYNTHETIC_NOW = '2026-06-01T00:00:00.000Z';
 
 export type PersonaKey =
-  'empty' | 'newFarmer' | 'steadyMaize' | 'lossMaking' | 'expenseOnly' | 'maxedOut';
+  | 'empty'
+  | 'newFarmer'
+  | 'steadyMaize'
+  | 'lossMaking'
+  | 'expenseOnly'
+  | 'maxedOut';
 
 const DAY_MS = 86_400_000;
 const daysBefore = (d: number) =>

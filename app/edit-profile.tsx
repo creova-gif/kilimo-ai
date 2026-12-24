@@ -641,7 +641,7 @@ export default function EditProfileScreen() {
                     },
                   ]}
                   accessibilityRole="radio"
-                  accessibilityLabel={(t as any)[a]}
+                  accessibilityLabel={t[a]}
                   accessibilityState={{ checked: activity === a }}
                 >
                   <Text
@@ -651,7 +651,7 @@ export default function EditProfileScreen() {
                       activity === a && { color: colors.primary },
                     ]}
                   >
-                    {(t as any)[a]}
+                    {t[a]}
                   </Text>
                 </TouchableOpacity>
               ))}

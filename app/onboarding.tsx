@@ -53,7 +53,7 @@ import Animated, {
   withSequence as _withSequence,
   Easing as _Easing,
 } from 'react-native-reanimated';
-import { useKilimoStore, FarmProfile, AppLanguage } from '../store/useKilimoStore';
+import { useKilimoStore, FarmProfile, AppLanguage, AgroID } from '../store/useKilimoStore';
 import { CanonicalRole, allRoles, roleLabel, ROLE_DESCRIPTIONS } from '../lib/access';
 import { useAgroAuth } from '../hooks/useAgroAuth';
 import { mintAgroId, DocTag } from '../lib/agro/mintId';
@@ -437,7 +437,7 @@ export default function OnboardingWizard() {
       /* keep local fallback id */
     }
 
-    const newProfile = {
+    const newProfile: AgroID = {
       id: newId,
       name,
       role,
@@ -452,7 +452,7 @@ export default function OnboardingWizard() {
       nationalId: idType === 'nida' ? enteredId : undefined,
       tinNumber: idType === 'tin' ? enteredId : undefined,
       businessLicense: idType === 'license' ? enteredId : undefined,
-    } as any;
+    };
     setAgroId(newProfile);
 
     // File the KYC verification with the backend (best-effort, offline-safe).
@@ -1285,7 +1285,7 @@ function ProfileStep({
                   isSelected && { color: colors.primary },
                 ]}
               >
-                {(t as any)[a]}
+                {t[a]}
               </Text>
             </TouchableOpacity>
           );

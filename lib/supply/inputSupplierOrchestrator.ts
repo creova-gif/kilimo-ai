@@ -11,7 +11,9 @@
  */
 
 export type SupplierTier =
-  'VERIFIED_REGIONAL_AGRODEALER' | 'ENTERPRISE_MANUFACTURER' | 'NATIONAL_DISTRIBUTOR';
+  | 'VERIFIED_REGIONAL_AGRODEALER'
+  | 'ENTERPRISE_MANUFACTURER'
+  | 'NATIONAL_DISTRIBUTOR';
 export type PurchaseOrderStatus =
   | 'DRAFT'
   | 'DISPATCHED_WHATSAPP'
@@ -643,11 +645,11 @@ export class InputSupplierOrchestrator {
     inputCode: string
   ): {
     success: boolean;
-    po: PurchaseOrder;
+    po: PurchaseOrder | null;
     error?: string;
   } {
     const po = this.purchaseOrders.get(poId);
-    if (!po) return { success: false, po: null as any, error: 'PO_NOT_FOUND' };
+    if (!po) return { success: false, po: null, error: 'PO_NOT_FOUND' };
 
     if (po.status !== 'CONFIRMED' && po.status !== 'AWAITING_COLLECTION') {
       return { success: false, po, error: 'PO_NOT_CONFIRMED_YET' };

@@ -29,8 +29,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { COLORS, withAlpha } from '../constants/Theme';
+import { webBlur } from '../lib/webStyles';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -46,7 +47,7 @@ export interface SwipeCard {
   desc: string;
   emoji: string;
   gradientColors: [string, string];
-  route: string;
+  route: Href;
   icon: React.ReactNode;
 }
 
@@ -213,7 +214,7 @@ export default function SwipeCardDeck3D({ cards }: Props) {
                     opacity: opacityFor(i),
                     transform: [
                       { perspective: 900 },
-                      { rotateY: rotateYFor(i) as any },
+                      { rotateY: rotateYFor(i) },
                       { scale: scaleFor(i) },
                     ],
                   },
@@ -224,7 +225,7 @@ export default function SwipeCardDeck3D({ cards }: Props) {
                   onPress={() => {
                     if (activeIndexRef.current === i) {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push(card.route as any);
+                      router.push(card.route);
                     } else {
                       goTo(i);
                     }
@@ -321,7 +322,7 @@ const s = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     backgroundColor: withAlpha(COLORS.black, 1),
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(14px)' } as object) : {}),
+    ...(Platform.OS === 'web' ? webBlur(14) : {}),
   },
   cardWrap: {
     borderRadius: 26,

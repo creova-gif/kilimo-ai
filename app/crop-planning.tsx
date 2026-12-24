@@ -13,6 +13,7 @@ import {
   StatusBar,
   Platform,
   Alert as _Alert,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -47,6 +48,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { useTasks } from '../hooks/useTasks';
 import { useKilimoStore } from '../store/useKilimoStore';
+import { webBlur } from '../lib/webStyles';
 
 const { width: _W } = Dimensions.get('window');
 
@@ -404,7 +406,10 @@ function YieldChart({ crops }: { crops: CropRec[] }) {
               <View
                 style={[
                   yc.fill,
-                  { height: `${(c.yieldNum / max) * 100}%` as any, backgroundColor: c.color },
+                  {
+                    height: `${(c.yieldNum / max) * 100}%` as DimensionValue,
+                    backgroundColor: c.color,
+                  },
                 ]}
               />
             </View>
@@ -492,7 +497,7 @@ function PlantingTimeline({ crop }: { crop: CropRec }) {
               Haptics.selectionAsync();
               setActivePhase(ph.key);
             }}
-            style={{ width: `${ph.pct}%` as any, height: '100%' }}
+            style={{ width: `${ph.pct}%` as DimensionValue, height: '100%' }}
             activeOpacity={0.8}
           >
             <View
@@ -626,8 +631,8 @@ export default function CropPlanningScreen() {
 
       {/* Glows */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <View style={[st.glowTR, Platform.OS === 'web' && ({ filter: 'blur(90px)' } as any)]} />
-        <View style={[st.glowBL, Platform.OS === 'web' && ({ filter: 'blur(70px)' } as any)]} />
+        <View style={[st.glowTR, Platform.OS === 'web' && webBlur(90)]} />
+        <View style={[st.glowBL, Platform.OS === 'web' && webBlur(70)]} />
       </View>
 
       <SafeAreaView style={{ flex: 1 }}>

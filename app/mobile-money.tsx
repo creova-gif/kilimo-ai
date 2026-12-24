@@ -465,7 +465,7 @@ export default function MobileMoneyScreen() {
                   </Text>
                 </View>
               </View>
-              <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions' as any)}>
+              <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions')}>
                 <Text style={[s.seeAll, { color: colors.primary }]}>{t('seeAll')}</Text>
               </TouchableOpacity>
             </View>
@@ -528,7 +528,7 @@ export default function MobileMoneyScreen() {
             style={{ paddingHorizontal: 16 }}
           >
             <TouchableOpacity
-              onPress={() => router.push('/wallet-admin' as any)}
+              onPress={() => router.push('/wallet-admin')}
               style={[s.walletLink, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <Wallet size={18} color={colors.primary} />

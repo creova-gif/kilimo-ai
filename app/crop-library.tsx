@@ -37,6 +37,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import { chat, aiConfigured } from '../lib/ai';
+import { webBlur } from '../lib/webStyles';
 import { useKilimoStore } from '../store/useKilimoStore';
 
 const { width: SW } = Dimensions.get('window');
@@ -629,7 +630,7 @@ export default function CropLibraryScreen() {
 
       {/* Glow */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <View style={[s.glow, Platform.OS === 'web' && ({ filter: 'blur(90px)' } as any)]} />
+        <View style={[s.glow, Platform.OS === 'web' && webBlur(90)]} />
       </View>
 
       <SafeAreaView style={{ flex: 1 }}>

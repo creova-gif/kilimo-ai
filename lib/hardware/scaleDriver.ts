@@ -13,7 +13,11 @@
  */
 
 export type ScaleIndicatorModel =
-  'AVERY_WEIGH_TRONIX' | 'SCALETEC' | 'METTLER_TOLEDO' | 'CARDINAL' | 'GENERIC_AUTO';
+  | 'AVERY_WEIGH_TRONIX'
+  | 'SCALETEC'
+  | 'METTLER_TOLEDO'
+  | 'CARDINAL'
+  | 'GENERIC_AUTO';
 
 export type ScaleTransportType = 'RS232_SERIAL' | 'BLUETOOTH_BLE' | 'MOCK_STREAM';
 

@@ -16,7 +16,7 @@ export const globalSyncWorker = new ResilientSyncWorker();
 
 // Register production sync handlers on global resilient worker
 globalSyncWorker.registerHandler('enterprise_delivery', async (item) => {
-  const payload = item.payload as any;
+  const payload = item.payload as { deliveryId: string };
   const res = await syncEnterpriseDelivery(payload.deliveryId);
   if (!res.ok) {
     // Real failure (unresolved org, RLS, network) — throw so the resilient
@@ -142,7 +142,7 @@ async function runSyncQueue(): Promise<void> {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) throw new Error('Not authenticated');
-        const row = listingToDbRow(item.payload as any, user.id);
+        const row = listingToDbRow(item.payload as Parameters<typeof listingToDbRow>[0], user.id);
         const { error } = await supabase.from('market_listings').insert(row);
         if (error) throw error;
       } else if (item.type === 'task_complete') {
@@ -154,7 +154,7 @@ async function runSyncQueue(): Promise<void> {
         // discarded the moment connectivity returned, with the UI showing
         // a success checkmark the whole time.
         if (!supabase) throw new Error('Supabase not configured');
-        const payload = item.payload as any;
+        const payload = item.payload;
         if (payload && typeof payload.taskId === 'string') {
           // Completion: { taskId, completedAt, userId }
           const { error } = await supabase
@@ -249,7 +249,12 @@ async function runSyncQueue(): Promise<void> {
         const payload = item.payload as { entity: 'listing' | 'offer' | 'fulfillment'; id: string };
         await processSokoSyncItem(payload);
       } else if (item.type === 'intake_receipt_notification') {
-        const payload = item.payload as any;
+        const payload = item.payload as {
+          normalizedPhone?: string;
+          messageBody?: string;
+          ticketNumber?: string;
+          receiptChecksum?: string;
+        };
         if (payload?.normalizedPhone && payload?.messageBody) {
           await sendSms({
             to: payload.normalizedPhone,

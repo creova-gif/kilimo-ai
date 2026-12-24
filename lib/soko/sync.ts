@@ -37,9 +37,7 @@ function enqueueSokoRetry(entity: SokoEntity, id: string): void {
   const kilimo = useKilimoStore.getState();
   const alreadyQueued = kilimo.syncQueue.some(
     (item) =>
-      item.type === 'soko_sync' &&
-      (item.payload as any)?.entity === entity &&
-      (item.payload as any)?.id === id
+      item.type === 'soko_sync' && item.payload?.entity === entity && item.payload?.id === id
   );
   if (alreadyQueued) return;
   kilimo.enqueueAction({

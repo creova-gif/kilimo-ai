@@ -111,7 +111,7 @@ export function OfflineVoiceAgronomyModal({
   );
   const [decisionCard, setDecisionCard] = useState<OfflineDecisionCard | null>(null);
   const [activeAudioPromptId, setActiveAudioPromptId] = useState<string | null>(null);
-  const audioTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const audioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Re-sync crop and session when modal becomes visible or initialCropId changes
   useEffect(() => {

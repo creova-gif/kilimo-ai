@@ -47,7 +47,11 @@ import {
 
 export type SensorModelType = 'DRAGINO_LSE01' | 'MILESIGHT_EM500';
 export type SimulationScenarioType =
-  'OPTIMAL' | 'WILTING_POINT' | 'HIGH_SALINITY' | 'BATTERY_LOW' | 'HEAT_STRESS';
+  | 'OPTIMAL'
+  | 'WILTING_POINT'
+  | 'HIGH_SALINITY'
+  | 'BATTERY_LOW'
+  | 'HEAT_STRESS';
 
 export interface IotTelemetryRollupCardProps {
   deviceId?: string;

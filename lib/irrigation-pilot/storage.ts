@@ -59,7 +59,10 @@ export type PilotDatabase = Pick<
 >;
 
 export type PilotStorageErrorCode =
-  'migration_failed' | 'storage_failed' | 'readback_failed' | 'integrity_failed';
+  | 'migration_failed'
+  | 'storage_failed'
+  | 'readback_failed'
+  | 'integrity_failed';
 
 export class PilotStorageError extends Error {
   constructor(

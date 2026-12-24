@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import {
   Sparkles,
   Leaf,
@@ -54,7 +54,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore } from '../../store/useKilimoStore';
-import { useAccess, useCan, Feature, roleLabel } from '../../lib/access';
+import { useAccess, useCan, Feature, roleLabel, normalizeRole } from '../../lib/access';
 import { scorePestRisk } from '../../lib/analytics/predictions';
 
 // `|| 360` guards against Dimensions.get('window').width reading 0 on first
@@ -154,7 +154,7 @@ type FeatureEntry = {
   feature: Feature;
   label: string;
   sub: string;
-  route: string;
+  route: Href;
   icon: React.ReactNode;
   color: string;
   pinned?: boolean;
@@ -542,7 +542,7 @@ function PinnedCard({ item }: { item: FeatureEntry }) {
       onPress={() => {
         if (!can) return;
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        router.push(item.route as any);
+        router.push(item.route);
       }}
       activeOpacity={0.8}
       style={{ width: (SW - 56) / 2, opacity: can ? 1 : 0.4 }}
@@ -586,7 +586,7 @@ function FeatureRow({ item }: { item: FeatureEntry }) {
       onPress={() => {
         if (locked) return;
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        router.push(item.route as any);
+        router.push(item.route);
       }}
       activeOpacity={locked ? 1 : 0.75}
       style={[fr.row, { opacity: locked ? 0.38 : 1 }]}
@@ -623,7 +623,7 @@ export default function FeaturesScreen() {
   const farmVitals = useKilimoStore((s) => s.farmVitals);
   const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
   const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const role = (agroId?.role ?? 'farmer') as any;
+  const role = normalizeRole(agroId?.role);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('ai');
 
@@ -794,7 +794,7 @@ export default function FeaturesScreen() {
             <TouchableOpacity
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                router.push('/iot-systems' as any);
+                router.push('/iot-systems');
               }}
               activeOpacity={0.85}
             >

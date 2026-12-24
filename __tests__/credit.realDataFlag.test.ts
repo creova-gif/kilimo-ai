@@ -12,11 +12,12 @@ function loadWith(opts: { flag?: string; nodeEnv: string; dev: boolean; hostname
   const g = globalThis as any;
   const savedDev = g.__DEV__;
   const savedLoc = Object.getOwnPropertyDescriptor(g, 'location');
+  const env = process.env as Record<string, string | undefined>;
   let mod: typeof import('../lib/credit/realDataFlag') | undefined;
   try {
     if (opts.flag === undefined) delete process.env[FLAG];
     else process.env[FLAG] = opts.flag;
-    process.env.NODE_ENV = opts.nodeEnv;
+    env.NODE_ENV = opts.nodeEnv;
     g.__DEV__ = opts.dev;
     if (opts.hostname !== undefined) {
       Object.defineProperty(g, 'location', {
@@ -33,7 +34,7 @@ function loadWith(opts: { flag?: string; nodeEnv: string; dev: boolean; hostname
   } finally {
     if (saved.flag === undefined) delete process.env[FLAG];
     else process.env[FLAG] = saved.flag;
-    process.env.NODE_ENV = saved.nodeEnv;
+    env.NODE_ENV = saved.nodeEnv;
     g.__DEV__ = savedDev;
     if (savedLoc) Object.defineProperty(g, 'location', savedLoc);
     else delete g.location;

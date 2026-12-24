@@ -46,6 +46,17 @@ import { ArrowUpRight as _ArrowUpRight } from 'lucide-react-native';
 import { Alert, AlertButton } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+type ProfileMenuItem = {
+  id: string;
+  title: string;
+  icon: React.ReactNode;
+  hasSwitch: boolean;
+  value: string;
+  onPress?: () => void;
+  switchVal?: boolean;
+  onSwitch?: (v: boolean) => void;
+};
+
 const formatSyncTime = (iso: string, language: 'sw' | 'en'): string => {
   const t = i18n.getFixedT(language, 'profile');
   const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -143,7 +154,7 @@ export default function ProfileScreen() {
     };
   }, [storedAgroId, language]);
 
-  const PROFILE_SECTIONS = [
+  const PROFILE_SECTIONS: { title: string; items: ProfileMenuItem[] }[] = [
     {
       title: t('agroIdSecurity'),
       items: [
@@ -180,7 +191,7 @@ export default function ProfileScreen() {
           icon: <ShieldCheck size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
-          onPress: () => router.push('/privacy' as any),
+          onPress: () => router.push('/privacy'),
         },
       ],
     },
@@ -193,7 +204,7 @@ export default function ProfileScreen() {
           icon: <Award size={20} color={COLORS.amber[500]} />,
           hasSwitch: false,
           value: aiCertified ? t('certified') : t('start'),
-          onPress: () => router.push('/ai-training-hub' as any),
+          onPress: () => router.push('/ai-training-hub'),
         },
         {
           id: 'video-hub',
@@ -201,7 +212,7 @@ export default function ProfileScreen() {
           icon: <Tv size={20} color={COLORS.red[500]} />,
           hasSwitch: false,
           value: '',
-          onPress: () => router.push('/video-hub' as any),
+          onPress: () => router.push('/video-hub'),
         },
       ],
     },
@@ -214,7 +225,7 @@ export default function ProfileScreen() {
           icon: <Settings size={20} color={COLORS.sky[500]} />,
           hasSwitch: false,
           value: '',
-          onPress: () => router.push('/iot-systems' as any),
+          onPress: () => router.push('/iot-systems'),
         },
         {
           id: 'soil',
@@ -222,7 +233,7 @@ export default function ProfileScreen() {
           icon: <Database size={20} color={COLORS.lime[400]} />,
           hasSwitch: false,
           value: '',
-          onPress: () => router.push('/soil-analysis' as any),
+          onPress: () => router.push('/soil-analysis'),
         },
       ],
     },
@@ -297,7 +308,7 @@ export default function ProfileScreen() {
           icon: <HelpCircle size={20} color={COLORS.slate[500]} />,
           hasSwitch: false,
           value: '',
-          onPress: () => router.push('/terms' as any),
+          onPress: () => router.push('/terms'),
         },
       ],
     },
@@ -331,7 +342,7 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push('/edit-profile' as any);
+                  router.push('/edit-profile');
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Edit profile settings"
@@ -351,7 +362,7 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push('/agro-id' as any);
+                  router.push('/agro-id');
                 }}
                 activeOpacity={0.92}
                 accessibilityRole="button"
@@ -466,9 +477,9 @@ export default function ProfileScreen() {
                       <TouchableOpacity
                         activeOpacity={item.hasSwitch ? 1 : 0.7}
                         onPress={() => {
-                          if (!item.hasSwitch && (item as any).onPress) {
+                          if (!item.hasSwitch && item.onPress) {
                             Haptics.selectionAsync();
-                            (item as any).onPress();
+                            item.onPress();
                           }
                         }}
                         style={styles.itemRow}
@@ -501,16 +512,16 @@ export default function ProfileScreen() {
 
                         {item.hasSwitch ? (
                           <Switch
-                            value={(item as any).switchVal as boolean}
+                            value={item.switchVal ?? false}
                             trackColor={{
                               false: isDark ? COLORS.ink[600] : COLORS.cream[200],
                               true: colors.primary,
                             }}
                             thumbColor={COLORS.cardLight}
-                            onValueChange={(v) => (item as any).onSwitch?.(v)}
+                            onValueChange={(v) => item.onSwitch?.(v)}
                             accessibilityLabel={item.title}
                             accessibilityRole="switch"
-                            accessibilityState={{ checked: (item as any).switchVal as boolean }}
+                            accessibilityState={{ checked: item.switchVal ?? false }}
                           />
                         ) : (
                           <ChevronRight size={20} color={colors.textMute} />

@@ -38,7 +38,20 @@ import { defaultMobileMoneyGateway } from '../lib/payments/mobileMoneyGateway';
 import { useActiveMarket } from '../store/useEnterpriseStore';
 import { formatMoney } from '../lib/markets';
 
-const TIERS = [
+type UpgradeTier = {
+  id: 'Free' | 'Premium' | 'Cooperative';
+  label: string;
+  labelSw: string;
+  price: string;
+  color: string;
+  icon: React.ReactNode;
+  badge?: string;
+  features: string[];
+  featuresSw: string[];
+  locked: string[];
+};
+
+const TIERS: UpgradeTier[] = [
   {
     id: 'Free' as const,
     label: 'Free',
@@ -352,7 +365,7 @@ export default function UpgradeScreen() {
                           </Text>
                         </View>
                       )}
-                      {(tier as any).badge && !isCurrent && (
+                      {tier.badge && !isCurrent && (
                         <View
                           style={[
                             s.currentBadge,
@@ -360,7 +373,7 @@ export default function UpgradeScreen() {
                           ]}
                         >
                           <Text style={[s.currentBadgeText, { color: tier.color }]}>
-                            {(tier as any).badge}
+                            {tier.badge}
                           </Text>
                         </View>
                       )}

@@ -30,7 +30,7 @@ function TabIcon({
   }, [focused]);
 
   const iconAnimStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + progress.value * 0.06 }] as any,
+    transform: [{ scale: 1 + progress.value * 0.06 }],
   }));
 
   // Soft pill highlight behind the active tab — replaces the old
@@ -38,7 +38,7 @@ function TabIcon({
   // selection at a glance.
   const pillAnimStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ scale: 0.85 + progress.value * 0.15 }] as any,
+    transform: [{ scale: 0.85 + progress.value * 0.15 }],
   }));
 
   return (

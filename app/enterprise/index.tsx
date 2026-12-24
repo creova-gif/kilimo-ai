@@ -705,7 +705,7 @@ export default function EnterpriseSaaSWebScreen() {
                       : withAlpha(COLORS.black, 0.1),
                   },
                 ]}
-                onPress={() => router.push('/enterprise/operations' as any)}
+                onPress={() => router.push('/enterprise/operations')}
                 accessibilityRole="button"
                 accessibilityLabel="Operations — inventory, procurement, production, labor"
               >
@@ -1371,7 +1371,7 @@ export default function EnterpriseSaaSWebScreen() {
 
                     <TouchableOpacity
                       style={[styles.launchEscrowBtn, { backgroundColor: colors.primary }]}
-                      onPress={() => router.push('/enterprise/contracts' as any)}
+                      onPress={() => router.push('/enterprise/contracts')}
                     >
                       <Text style={styles.launchEscrowBtnText}>Open Escrow Hub</Text>
                       <ArrowUpRight size={14} color={COLORS.bgDark} />
@@ -1780,7 +1780,7 @@ export default function EnterpriseSaaSWebScreen() {
                   </View>
                   <TouchableOpacity
                     style={[styles.openVraMobileBtn, { borderColor: colors.primary }]}
-                    onPress={() => router.push('/precision' as any)}
+                    onPress={() => router.push('/precision')}
                   >
                     <Layers size={13} color={colors.primary} />
                     <Text style={[styles.openVraMobileBtnText, { color: colors.primary }]}>
@@ -1866,7 +1866,7 @@ export default function EnterpriseSaaSWebScreen() {
                           </View>
                           <TouchableOpacity
                             style={[styles.vraPillBtn, { backgroundColor: colors.primaryLight }]}
-                            onPress={() => router.push('/precision' as any)}
+                            onPress={() => router.push('/precision')}
                           >
                             <Text style={[styles.vraPillBtnText, { color: colors.primary }]}>
                               {item.vraSummary ? 'VRA Imetengenezwa' : 'Hesabu VRA'}

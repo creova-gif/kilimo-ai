@@ -496,7 +496,7 @@ Total Due: ${formatMoney(amountTZS, market)}`;
             </Text>
           </View>
           <TouchableOpacity
-            onPress={() => router.push('/agro-id' as any)}
+            onPress={() => router.push('/agro-id')}
             style={[
               s.exportBtn,
               {
@@ -992,7 +992,7 @@ Total Due: ${formatMoney(amountTZS, market)}`;
             style={{ paddingHorizontal: 16, marginTop: 16 }}
           >
             <TouchableOpacity
-              onPress={() => router.push('/agro-id' as any)}
+              onPress={() => router.push('/agro-id')}
               style={[s.exportLink, { backgroundColor: colors.card, borderColor: colors.border }]}
               accessibilityRole="button"
               accessibilityLabel={t('exportPLReportOpen')}

@@ -14,6 +14,7 @@ import {
   Modal,
   TextInput as _TextInput,
   Alert,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -51,6 +52,7 @@ import { Gate } from '../lib/access';
 import { useFarmDataStore, InputOrder, InputSupplier } from '../store/useFarmDataStore';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
+import { webBlur } from '../lib/webStyles';
 import {
   InputSupplierOrchestrator,
   AgroSupplier as _AgroSupplier,
@@ -558,7 +560,7 @@ function SupplierCard({
                 style={[
                   sc.stockFill,
                   {
-                    width: `${pct * 100}%` as any,
+                    width: `${pct * 100}%` as DimensionValue,
                     backgroundColor: accent,
                     opacity: 0.4 + i * 0.15,
                   },
@@ -875,7 +877,7 @@ export default function InputSupplyScreen() {
 
         {/* Background glow */}
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <View style={[s.glowTR, Platform.OS === 'web' && ({ filter: 'blur(90px)' } as any)]} />
+          <View style={[s.glowTR, Platform.OS === 'web' && webBlur(90)]} />
         </View>
 
         <SafeAreaView style={{ flex: 1 }}>

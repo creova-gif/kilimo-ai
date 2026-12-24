@@ -755,7 +755,7 @@ export default function ScanScreen() {
                     activeOpacity={0.8}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/(tabs)/ai' as any);
+                      router.push('/(tabs)/ai');
                     }}
                     accessibilityRole="button"
                     accessibilityLabel="Speak with AI Agronomist"

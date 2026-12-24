@@ -13,6 +13,7 @@ import {
   TextInput,
   Alert,
   Linking,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -1033,6 +1034,12 @@ const HARDWARE_DATA: Record<string, DeviceHardwareData> = {
 // occurring — a fabricated billing confirmation. Flip this to true only once
 // a real payment flow (server-verified webhook, subscription state written
 // server-side on confirmed payment) actually exists.
+type PilotHardwareId =
+  | 'HERDTAG_LORA'
+  | 'HEXACOPTER_RTK'
+  | 'SDI12_IRRIGATION'
+  | 'AS7265X_SPECTROMETER';
+
 const IOT_BILLING_LIVE = true;
 
 export default function IOTSystems() {
@@ -1047,9 +1054,7 @@ export default function IOTSystems() {
   // Live Pilot Hardware Telemetry Diagnostics (HerdTag, Hexacopter, SDI-12, AS7265x)
   const [pilotDiagLog, setPilotDiagLog] = useState<string | null>(null);
 
-  const runPilotHardwareCalibration = (
-    system: 'HERDTAG_LORA' | 'HEXACOPTER_RTK' | 'SDI12_IRRIGATION' | 'AS7265X_SPECTROMETER'
-  ) => {
+  const runPilotHardwareCalibration = (system: PilotHardwareId) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (system === 'HERDTAG_LORA') {
       // 14-byte LoRaWAN payload: 38.9°C body temp, 420m rumination, 240m foraging, 360m resting, 30 agitation, 3950mV, 26.5°C ambient, 62% RH
@@ -1315,7 +1320,12 @@ export default function IOTSystems() {
         }}
       >
         <View
-          style={{ width: `${pct}%` as any, height: '100%', backgroundColor: col, borderRadius: 3 }}
+          style={{
+            width: `${pct}%` as DimensionValue,
+            height: '100%',
+            backgroundColor: col,
+            borderRadius: 3,
+          }}
         />
       </View>
     );
@@ -1462,10 +1472,10 @@ export default function IOTSystems() {
                     { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
                     { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
                     { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
-                  ].map((btn) => (
+                  ].map((btn: { id: PilotHardwareId; label: string }) => (
                     <TouchableOpacity
                       key={btn.id}
-                      onPress={() => runPilotHardwareCalibration(btn.id as any)}
+                      onPress={() => runPilotHardwareCalibration(btn.id)}
                       style={{
                         backgroundColor: withAlpha(colors.primary, 0.094),
                         borderColor: withAlpha(colors.primary, 0.271),

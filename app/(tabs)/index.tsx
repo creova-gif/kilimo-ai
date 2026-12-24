@@ -1,6 +1,4 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import {
   StyleSheet,
   View,
@@ -17,6 +15,7 @@ import {
   ActivityIndicator,
   Modal,
   Alert,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -85,12 +84,10 @@ import Svg, {
   Defs,
   LinearGradient as SvgLinearGradient,
   Stop,
-  Rect,
-  Text as SvgText,
   Circle,
 } from 'react-native-svg';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
-import { useKilimoStore } from '../../store/useKilimoStore';
+import { useKilimoStore, AppLanguage } from '../../store/useKilimoStore';
 import {
   FarmerPersona,
   FARMER_PERSONAS,
@@ -112,643 +109,16 @@ import { localeTag } from '../../lib/markets';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const GROWTH_DATA = [
-  { label: 'Jul 24', value: 0.4 },
-  { label: 'Jul 25', value: 0.55 },
-  { label: 'Jul 26', value: 0.65 },
-  { label: 'Jul 27', value: 0.45 },
-  { label: 'Jul 28', value: 0.75 },
-  { label: 'Jul 29', value: 0.9 },
-  { label: 'Jul 30', value: 0.82 },
-  { label: 'Jul 31', value: 0.7 },
-  { label: 'Aug 01', value: 0.88 },
-  { label: 'Aug 02', value: 0.95 },
-  { label: 'Aug 03', value: 0.6 },
-  { label: 'Aug 04', value: 0.85 },
-];
-
-// Pulsing indicator for "🔴 Live" crop telemetry
-const _PulsingDot = () => {
-  const scale = useSharedValue(0.8);
-  const opacity = useSharedValue(1);
-
-  useEffect(() => {
-    scale.value = withRepeat(
-      withSequence(withTiming(1.3, { duration: 800 }), withTiming(0.8, { duration: 800 })),
-      -1,
-      true
-    );
-    opacity.value = withRepeat(
-      withSequence(withTiming(0.4, { duration: 800 }), withTiming(1, { duration: 800 })),
-      -1,
-      true
-    );
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-    opacity: opacity.value,
-  }));
-
-  return (
-    <View style={styles.dotContainer}>
-      <Animated.View style={[styles.liveOuterDot, animatedStyle]} />
-      <View style={styles.liveInnerDot} />
-    </View>
-  );
-};
-
-// Horizontal stepper timeline component — redesigned
-const _TrackRecords = ({ colors, isDark, language: _language, router: _router }: any) => {
-  const { t } = useT('home');
-  const records = t('trackRecords.items', { returnObjects: true }) as any[];
-  const [activeStep, setActiveStep] = useState<number | null>(null);
-  const routerInner = useRouter();
-
-  const completedCount = records.filter((r: any) => r.completed).length;
-  const progressPct = (completedCount / records.length) * 100;
-  const nextIdx = records.findIndex((r: any) => !r.completed);
-
-  return (
-    <View
-      style={[
-        styles.trackCard,
-        {
-          backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
-          borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
-        },
-      ]}
-    >
-      {/* Shimmer strip */}
-      <LinearGradient
-        colors={[withAlpha(colors.primary, 0.078), 'transparent']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-
-      {/* Header */}
-      <View style={styles.trackHeader}>
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.trackTitle, { color: isDark ? COLORS.cardLight : colors.text }]}>
-            {t('trackRecords.title')}
-          </Text>
-          <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-            {t('trackRecords.completedCount', { done: completedCount, total: records.length })}
-          </Text>
-        </View>
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            routerInner.push('/scan' as any);
-          }}
-          activeOpacity={0.8}
-          style={styles.qrBadge}
-          accessibilityRole="button"
-          accessibilityLabel={t('trackRecords.scanA11y')}
-        >
-          <Microscope size={12} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-            {t('trackRecords.scanLabel')}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Progress bar */}
-      <View style={styles.trackProgressTrack}>
-        <View style={[styles.trackProgressFill, { width: `${progressPct}%` as any }]} />
-      </View>
-
-      {/* Vertical timeline */}
-      <View style={{ marginTop: 18 }}>
-        {records.map((item: any, idx: number) => {
-          const isCompleted = item.completed;
-          const isNext = idx === nextIdx;
-          const isActive = activeStep === idx;
-          const isLast = idx === records.length - 1;
-          const dotBorder = isCompleted
-            ? colors.primary
-            : isNext
-              ? COLORS.amber[500]
-              : isDark
-                ? withAlpha(COLORS.cardLight, 0.22)
-                : colors.border;
-          const lineColor = isCompleted
-            ? withAlpha(colors.primary, 0.349)
-            : isDark
-              ? withAlpha(COLORS.cardLight, 0.07)
-              : withAlpha(COLORS.black, 0.08);
-
-          return (
-            <TouchableOpacity
-              key={idx}
-              onPress={() => {
-                Haptics.selectionAsync();
-                setActiveStep(isActive ? null : idx);
-              }}
-              activeOpacity={0.75}
-              style={styles.trackRow}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-            >
-              {/* Left column: dot + vertical connector */}
-              <View style={styles.trackRowLeft}>
-                <View
-                  style={[
-                    styles.trackRowDot,
-                    {
-                      backgroundColor: isCompleted
-                        ? colors.primary
-                        : isNext
-                          ? withAlpha(COLORS.amber[500], 0.12)
-                          : isDark
-                            ? withAlpha(COLORS.cardLight, 0.05)
-                            : colors.background,
-                      borderColor: dotBorder,
-                      borderWidth: isNext ? 2.5 : 2,
-                    },
-                  ]}
-                >
-                  {isCompleted ? (
-                    <Check size={11} color={COLORS.white} strokeWidth={3} />
-                  ) : isNext ? (
-                    <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: COLORS.amber[500],
-                      }}
-                    />
-                  ) : null}
-                </View>
-                {!isLast && <View style={[styles.trackRowLine, { backgroundColor: lineColor }]} />}
-              </View>
-
-              {/* Right column: content */}
-              <View style={[styles.trackRowContent, isLast && { paddingBottom: 4 }]}>
-                <View style={styles.trackRowTopRow}>
-                  <View
-                    style={[
-                      styles.trackRowDateChip,
-                      {
-                        backgroundColor: isCompleted
-                          ? withAlpha(colors.primary, 0.102)
-                          : isNext
-                            ? withAlpha(COLORS.amber[500], 0.1)
-                            : isDark
-                              ? withAlpha(COLORS.cardLight, 0.05)
-                              : withAlpha(COLORS.black, 0.05),
-                        borderColor: isCompleted
-                          ? withAlpha(colors.primary, 0.251)
-                          : isNext
-                            ? withAlpha(COLORS.amber[500], 0.3)
-                            : 'transparent',
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.trackRowDateText,
-                        {
-                          color: isCompleted
-                            ? colors.primary
-                            : isNext
-                              ? COLORS.amber[500]
-                              : colors.textMute,
-                        },
-                      ]}
-                    >
-                      {item.date}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.trackRowStatusChip,
-                      {
-                        backgroundColor: isCompleted
-                          ? withAlpha(colors.primary, 0.102)
-                          : isNext
-                            ? withAlpha(COLORS.amber[500], 0.08)
-                            : 'transparent',
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.trackRowStatusText,
-                        {
-                          color: isCompleted
-                            ? colors.primary
-                            : isNext
-                              ? COLORS.amber[500]
-                              : colors.textMute,
-                        },
-                      ]}
-                    >
-                      {isCompleted
-                        ? t('trackRecords.statusDone')
-                        : isNext
-                          ? t('trackRecords.statusNext')
-                          : t('trackRecords.statusPending')}
-                    </Text>
-                  </View>
-                </View>
-                <Text
-                  style={[styles.trackRowTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
-                >
-                  {item.title}
-                </Text>
-                <Text style={[styles.trackRowSub, { color: colors.textMute }]}>
-                  {item.subtitle}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      {/* Expanded step detail */}
-      {activeStep !== null && (
-        <Animated.View
-          entering={FadeInDown.springify()}
-          style={[
-            styles.trackExpanded,
-            {
-              backgroundColor: isDark
-                ? withAlpha(colors.primary, 0.051)
-                : withAlpha(colors.primary, 0.039),
-              borderColor: withAlpha(colors.primary, 0.149),
-            },
-          ]}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Leaf size={13} color={colors.primary} />
-            <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.primary }}>
-              {records[activeStep].title}
-            </Text>
-          </View>
-          <Text
-            style={{
-              fontFamily: 'Inter_500Medium',
-              fontSize: 12,
-              color: colors.textMute,
-              marginTop: 4,
-              lineHeight: 18,
-            }}
-          >
-            {records[activeStep].subtitle} · {records[activeStep].date}
-          </Text>
-          <TouchableOpacity
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              routerInner.push('/tasks' as any);
-            }}
-            style={styles.trackExpandedBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t('trackRecords.viewScheduleA11y')}
-          >
-            <Text style={styles.trackExpandedBtnText}>{t('trackRecords.viewSchedule')}</Text>
-          </TouchableOpacity>
-        </Animated.View>
-      )}
-    </View>
-  );
-};
-
-// ─── Market price + yield reference tables (Tanzania averages) ─────────────────
-const CROP_PRICE_TZS: Record<string, number> = {
-  maize: 850,
-  beans: 1400,
-  tomato: 1200,
-  rice: 2000,
-  cassava: 700,
-  sunflower: 1500,
-  sorghum: 900,
-  chili: 3500,
-  coffee: 6000,
-  banana: 600,
-  potato: 900,
-  onion: 1100,
-  cabbage: 800,
-  watermelon: 700,
-  groundnut: 2200,
-};
-const CROP_YIELD_T_HA: Record<string, number> = {
-  maize: 2.5,
-  beans: 1.0,
-  tomato: 18,
-  rice: 3.5,
-  cassava: 15,
-  sunflower: 1.3,
-  sorghum: 1.8,
-  chili: 6,
-  coffee: 0.6,
-  banana: 20,
-  potato: 14,
-  onion: 12,
-  cabbage: 20,
-  watermelon: 25,
-  groundnut: 1.5,
-};
-const CROP_PLANTS_HA: Record<string, number> = {
-  maize: 44000,
-  beans: 150000,
-  tomato: 15000,
-  rice: 400000,
-  cassava: 10000,
-  sunflower: 40000,
-  sorghum: 200000,
-  chili: 20000,
-  coffee: 1500,
-  banana: 2500,
-};
-
-// ─── Crop Value Card — inspired by Nogyo "Bell Pepper / Pumpkin Field" cards ──
-const _CropValueCard = ({ colors, isDark, language }: any) => {
-  const { t } = useT('home');
-  const routerInner = useRouter();
-  const farmProfile = useKilimoStore((s) => s.farmProfile);
-  const farmVitals = useKilimoStore((s) => s.farmVitals);
-  const hasFarmVitals = useKilimoStore((s) => s.hasFarmVitals);
-  const primaryCrops = farmProfile?.primaryCrops || [];
-  const [idx, setIdx] = useState(0);
-
-  const activeCrop = primaryCrops[idx] || '';
-  const cropMeta = useMemo(() => getCropMetadata(activeCrop), [activeCrop, language]);
-
-  if (!activeCrop) return null;
-
-  const nameLower = activeCrop.toLowerCase();
-  const cropKey = Object.keys(CROP_PRICE_TZS).find((k) => nameLower.includes(k)) ?? 'maize';
-  const pricePerKg = CROP_PRICE_TZS[cropKey];
-  const yieldTHa = CROP_YIELD_T_HA[cropKey] ?? 2.5;
-  const plantsHa = CROP_PLANTS_HA[cropKey] ?? 44000;
-  const acreageHa = (farmProfile?.farmSizeAcres ?? 2) * 0.405;
-  const estYieldKg = Math.round(acreageHa * yieldTHa * 1000);
-  const estValueTZS = Math.round(estYieldKg * pricePerKg);
-  const daysLeft = cropMeta.harvestDays - cropMeta.currentDay;
-  const laborDays = Math.max(2, Math.ceil(estYieldKg / 300));
-  const pctDone = Math.round((cropMeta.currentDay / cropMeta.harvestDays) * 100);
-  const estPlants = Math.round(acreageHa * plantsHa);
-
-  // Stage-contextual daily tip
-  const stageTip = (() => {
-    const vars = { crop: cropMeta.displayName };
-    if (pctDone < 30) return t('cropValue.tip.early', vars);
-    if (pctDone < 70) return t('cropValue.tip.mid', vars);
-    return t('cropValue.tip.late', vars);
-  })();
-
-  const healthColor = !hasFarmVitals
-    ? colors.textMute
-    : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
-      ? colors.primary
-      : COLORS.amber[500];
-  const healthLabel = !hasFarmVitals
-    ? t('cropValue.health.noData')
-    : farmVitals.soilPh >= 6 && farmVitals.soilPh <= 7.5
-      ? t('cropValue.health.good')
-      : t('cropValue.health.fair');
-
-  return (
-    <Animated.View entering={FadeInDown.delay(60).springify()}>
-      <View
-        style={[
-          styles.cropValueCard,
-          {
-            backgroundColor: isDark ? withAlpha(COLORS.bgDark, 0.98) : colors.card,
-            borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
-          },
-        ]}
-      >
-        <LinearGradient
-          colors={[
-            withAlpha(colors.primary, 0.09),
-            withAlpha(colors.primary, 0.031),
-            'transparent',
-          ]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
-
-        {/* Header row */}
-        <View style={styles.cropValueHeader}>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[styles.cropValueTitle, { color: isDark ? COLORS.cardLight : colors.text }]}
-            >
-              {cropMeta.displayName}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 }}>
-              <View style={styles.cropValueFieldBadge}>
-                <Text style={styles.cropValueFieldText}>
-                  {acreageHa.toFixed(1)} Ha · {estPlants.toLocaleString()} {t('cropValue.plants')}
-                </Text>
-              </View>
-              {primaryCrops.length > 1 && (
-                <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      setIdx((p) => (p - 1 + primaryCrops.length) % primaryCrops.length)
-                    }
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('cropValue.prevCropA11y')}
-                  >
-                    <ChevronLeft size={16} color={colors.textMute} />
-                  </TouchableOpacity>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: 'Inter_600SemiBold',
-                      color: colors.textMute,
-                    }}
-                  >
-                    {idx + 1}/{primaryCrops.length}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => setIdx((p) => (p + 1) % primaryCrops.length)}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('cropValue.nextCropA11y')}
-                  >
-                    <ChevronRight size={16} color={colors.textMute} />
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-          </View>
-          <View
-            style={[
-              styles.cropHealthBadge,
-              {
-                backgroundColor: withAlpha(healthColor, 0.094),
-                borderColor: withAlpha(healthColor, 0.208),
-              },
-            ]}
-          >
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: healthColor }} />
-            <Text style={[styles.cropHealthText, { color: healthColor }]}>
-              {t('cropValue.healthPrefix')}
-              {healthLabel}
-            </Text>
-          </View>
-        </View>
-
-        {/* Big stats */}
-        <View style={styles.cropValueStats}>
-          <View style={styles.cropValueStatCol}>
-            <Text style={[styles.cropValueStatLabel, { color: colors.textMute }]}>
-              {t('cropValue.estYield')}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-              <Text
-                style={[
-                  styles.cropValueStatBig,
-                  { color: isDark ? COLORS.cardLight : colors.text },
-                ]}
-              >
-                {(estYieldKg / 1000).toFixed(1)}
-              </Text>
-              <Text style={[styles.cropValueStatUnit, { color: colors.textMute }]}>T</Text>
-            </View>
-            <Text style={[styles.cropValueStatSub, { color: colors.textMute }]}>
-              ~{estYieldKg.toLocaleString()} kg
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.cropValueDivider,
-              { backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border },
-            ]}
-          />
-
-          <View style={styles.cropValueStatCol}>
-            <Text style={[styles.cropValueStatLabel, { color: colors.textMute }]}>
-              {t('cropValue.estValue')}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-              <Text style={[styles.cropValueStatBig, { color: colors.primary }]}>
-                {(estValueTZS / 1000000).toFixed(2)}M
-              </Text>
-            </View>
-            <Text style={[styles.cropValueStatSub, { color: colors.textMute }]}>
-              TZS @{pricePerKg.toLocaleString()}/kg
-            </Text>
-          </View>
-        </View>
-
-        {/* Harvest countdown + labor */}
-        <View style={styles.cropValueCountdown}>
-          <View style={styles.cropValueCountdownLeft}>
-            <Text
-              style={[
-                styles.cropValueCountdownNum,
-                { color: isDark ? COLORS.cardLight : colors.text },
-              ]}
-            >
-              {daysLeft}
-            </Text>
-            <View>
-              <Text style={[styles.cropValueCountdownLabel, { color: colors.textMute }]}>
-                {t('cropValue.daysAtRate')}
-              </Text>
-              <Text style={[styles.cropValueCountdownSub, { color: colors.textMute }]}>
-                {t('cropValue.harvestDue')}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={[
-              styles.cropValueLaborBadge,
-              {
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.cardLight, 0.04)
-                  : withAlpha(COLORS.black, 0.04),
-                borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
-              },
-            ]}
-          >
-            <Target size={11} color={colors.textMute} />
-            <Text style={[styles.cropValueLaborText, { color: colors.textMute }]}>
-              ~{laborDays} {t('cropValue.workDays')}
-            </Text>
-          </View>
-        </View>
-
-        {/* Daily tip strip */}
-        <View
-          style={[
-            styles.cropValueTipRow,
-            {
-              backgroundColor: isDark
-                ? withAlpha(colors.primary, 0.051)
-                : withAlpha(colors.primary, 0.039),
-              borderColor: withAlpha(colors.primary, 0.129),
-            },
-          ]}
-        >
-          <Lightbulb size={12} color={colors.primary} />
-          <Text style={[styles.cropValueTipText, { color: colors.textMute }]} numberOfLines={2}>
-            {stageTip}
-          </Text>
-        </View>
-
-        {/* CTA row */}
-        <View style={styles.cropValueFooter}>
-          <TouchableOpacity
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              routerInner.push('/crop-planning' as any);
-            }}
-            style={[
-              styles.cropValueCtaBtn,
-              {
-                backgroundColor: isDark ? withAlpha(colors.primary, 0.122) : colors.primaryLight,
-                borderColor: withAlpha(colors.primary, 0.251),
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('cropValue.cropPlanA11y')}
-          >
-            <Leaf size={12} color={colors.primary} />
-            <Text style={styles.cropValueCtaText}>{t('cropValue.cropPlan')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              routerInner.push('/market' as any);
-            }}
-            style={[
-              styles.cropValueCtaBtn,
-              {
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.amber[500], 0.1)
-                  : withAlpha(COLORS.amber[500], 0.08),
-                borderColor: withAlpha(COLORS.amber[500], 0.25),
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('cropValue.marketA11y')}
-          >
-            <TrendingUp size={12} color={COLORS.amber[500]} />
-            <Text style={[styles.cropValueCtaText, { color: COLORS.amber[500] }]}>
-              {t('cropValue.market')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Animated.View>
-  );
-};
-
 // ─── Daily Organizer Strip — inspired by Nogyo "Jeremy Zucker" daily task card ─
-const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
+const DailyOrganizerStrip = ({
+  colors,
+  isDark,
+  language,
+}: {
+  colors: ReturnType<typeof useTheme>['colors'];
+  isDark: boolean;
+  language: AppLanguage;
+}) => {
   const market = useActiveMarket();
   const { t } = useT('home');
   const routerInner = useRouter();
@@ -879,7 +249,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
                 key={task.id}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  routerInner.push('/tasks' as any);
+                  routerInner.push('/tasks');
                 }}
                 activeOpacity={0.8}
                 style={[
@@ -938,7 +308,7 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
         <TouchableOpacity
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            routerInner.push('/tasks' as any);
+            routerInner.push('/tasks');
           }}
           style={[
             styles.organizerFooterBtn,
@@ -951,155 +321,6 @@ const DailyOrganizerStrip = ({ colors, isDark, language }: any) => {
         </TouchableOpacity>
       </View>
     </Animated.View>
-  );
-};
-
-// Growth Rates vertical bar chart component
-const _GrowthChart = ({ colors, isDark, language: _language }: any) => {
-  const { t } = useT('home');
-  const [selectedRange, setSelectedRange] = useState('M');
-  // Dimensions.get('window').width can read 0 on first web hydration (before
-  // the window is measured). 0 is never a real device width, so fall back to
-  // a sane default rather than letting it flow into negative chart math.
-  const screenWidth = Dimensions.get('window').width || 360;
-
-  const exportReport = async () => {
-    try {
-      const html = `
-        <html>
-          <body style="font-family: sans-serif; padding: 40px; color: ${COLORS.slate[900]};">
-            <h1 style="color: ${colors.primary};">RillField - Growth Report</h1>
-            <h2>Growth Rate: 0.75 kg/ha</h2>
-            <p>Exported on ${new Date().toLocaleDateString()}</p>
-            <hr />
-            <p>Analytics indicate a steady growth trajectory matching the projected curve. Market conditions and localized weather data align with optimal harvest timing.</p>
-          </body>
-        </html>
-      `;
-      const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri);
-    } catch {
-      Alert.alert(t('growth.exportErrorTitle'), t('growth.exportErrorBody'));
-    }
-  };
-
-  const chartW = Math.max(100, screenWidth - 80);
-  const chartH = 160;
-  const padL = 8;
-  const padR = 8;
-  const padTop = 20;
-  const padBot = 28;
-  const barAreaW = Math.max(0, chartW - padL - padR);
-  const n = GROWTH_DATA.length;
-  // Defense in depth: even with chartW/barAreaW floored above, clamp the
-  // derived per-bar values too so a future edit upstream can't reintroduce a
-  // negative <Rect>/<Svg> width (a real bug this session — see git history).
-  const barW = Math.max(0, Math.floor((barAreaW / n) * 0.55));
-  const gap = Math.max(0, Math.floor(barAreaW / n));
-  const maxVal = Math.max(...GROWTH_DATA.map((d) => d.value));
-
-  return (
-    <Card
-      variant="solid"
-      style={[styles.chartCard, { backgroundColor: colors.card, borderColor: colors.border }]}
-    >
-      <View style={styles.chartHeader}>
-        <View>
-          <Text style={[styles.chartSub, { color: colors.textMute }]}>{t('growth.title')}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 2 }}>
-            <Text style={[styles.chartValue, { color: colors.text }]}>0.75</Text>
-            <Text style={[styles.chartUnit, { color: colors.textMute }]}> kg/ha</Text>
-          </View>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity
-            onPress={exportReport}
-            style={[styles.rangeBtn, { backgroundColor: colors.primaryLight }]}
-          >
-            <Text style={{ color: colors.primary, fontSize: 12, fontFamily: 'Inter_700Bold' }}>
-              {t('growth.export')}
-            </Text>
-          </TouchableOpacity>
-          <View
-            style={[
-              styles.rangeSelector,
-              { backgroundColor: isDark ? COLORS.cardDark : COLORS.green[50] },
-            ]}
-          >
-            {['W', 'M', 'Y'].map((range) => (
-              <TouchableOpacity
-                key={range}
-                onPress={() => setSelectedRange(range)}
-                style={[
-                  styles.rangeBtn,
-                  selectedRange === range && { backgroundColor: colors.primary },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.rangeText,
-                    { color: selectedRange === range ? COLORS.cardLight : colors.textMute },
-                  ]}
-                >
-                  {range}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-      </View>
-
-      <View style={{ marginTop: 16 }}>
-        <Svg width={chartW} height={chartH}>
-          <Defs>
-            <SvgLinearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor={colors.primary} stopOpacity="1" />
-              <Stop offset="100%" stopColor={COLORS.brandShadow} stopOpacity="0.7" />
-            </SvgLinearGradient>
-          </Defs>
-          {GROWTH_DATA.map((d, i) => {
-            const barH = (d.value / maxVal) * (chartH - padTop - padBot);
-            const x = padL + i * gap + (gap - barW) / 2;
-            const y = chartH - padBot - barH;
-            const isHighlighted = d.value === 0.75;
-            return (
-              <React.Fragment key={i}>
-                <Rect
-                  x={x}
-                  y={y}
-                  width={barW}
-                  height={barH}
-                  rx={4}
-                  fill={isHighlighted ? colors.primary : 'url(#barGrad)'}
-                  opacity={isHighlighted ? 1 : 0.6}
-                />
-                {isHighlighted && (
-                  <SvgText
-                    x={x + barW / 2}
-                    y={y - 5}
-                    fontSize={12}
-                    fill={colors.primary}
-                    textAnchor="middle"
-                    fontWeight="bold"
-                  >
-                    {Math.round(d.value * 100)}%
-                  </SvgText>
-                )}
-                <SvgText
-                  x={x + barW / 2}
-                  y={chartH - 6}
-                  fontSize={12}
-                  fill={isDark ? withAlpha(COLORS.cardLight, 0.35) : withAlpha(COLORS.black, 0.35)}
-                  textAnchor="middle"
-                >
-                  {d.label.slice(-2)}
-                </SvgText>
-              </React.Fragment>
-            );
-          })}
-        </Svg>
-      </View>
-    </Card>
   );
 };
 
@@ -1344,7 +565,7 @@ function Step4GrowingSproutAnimation() {
   }, []);
 
   const sproutStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: growScale.value }, { translateY: growY.value }] as any,
+    transform: [{ scale: growScale.value }, { translateY: growY.value }] as const,
   }));
 
   return (
@@ -1361,13 +582,33 @@ function Step4GrowingSproutAnimation() {
 // Crop imagery + layout specs. Title/sub/displayName strings live in the
 // `home:crops.*` catalog (Swahili source, English translation — doc 14);
 // i18n.t resolves the active locale at call time.
+interface CropMarkerSide {
+  top: number;
+  lineW: DimensionValue;
+  lineH: number;
+  dotTop: number;
+}
+
+interface CropMarkers {
+  left: CropMarkerSide & { left: DimensionValue };
+  right: CropMarkerSide & { right: DimensionValue };
+}
+
+interface CropStrings {
+  displayName: string;
+  markers: {
+    left: { title: string; sub: string };
+    right: { title: string; sub: string };
+  };
+}
+
 const getCropMetadata = (cropName: string) => {
   const nameLower = (cropName || '').toLowerCase();
   let image = require('../../assets/images/rice-field-bg.png');
   let cropKey = '';
   let harvestDays = 74;
   let currentDay = 65;
-  let markers = {
+  let markers: CropMarkers = {
     left: { top: 120, left: '8%', lineW: '20%', lineH: 42, dotTop: 174 },
     right: { top: 88, right: '6%', lineW: '18%', lineH: 48, dotTop: 148 },
   };
@@ -1432,7 +673,9 @@ const getCropMetadata = (cropName: string) => {
     currentDay = 65;
   }
 
-  const strings = i18n.t(`crops.${cropKey || 'default'}`, { ns: 'home' }) as any;
+  const strings = i18n.t(`crops.${cropKey || 'default'}`, {
+    ns: 'home',
+  }) as unknown as CropStrings;
   return {
     image,
     displayName: cropKey ? strings.displayName : cropName,
@@ -1450,7 +693,19 @@ const getCropMetadata = (cropName: string) => {
 };
 
 // ─── Weather Widget Card ──────────────────────────────────────────────────────
-function WeatherWidget({ weather, language: _language, colors, isDark: _isDark, router }: any) {
+function WeatherWidget({
+  weather,
+  language: _language,
+  colors,
+  isDark: _isDark,
+  router,
+}: {
+  weather: ReturnType<typeof useWeather>;
+  language: AppLanguage;
+  colors: ReturnType<typeof useTheme>['colors'];
+  isDark: boolean;
+  router: ReturnType<typeof useRouter>;
+}) {
   const { t } = useT('home');
   if (!weather.configured || !weather.current) {
     return (
@@ -1498,7 +753,7 @@ function WeatherWidget({ weather, language: _language, colors, isDark: _isDark, 
 
   const displayTemp = Math.round(weather.current.temp);
   const humidity = weather.current.humidity;
-  const feelsLike = Math.round((weather.current as any).feelsLike ?? displayTemp);
+  const feelsLike = Math.round(weather.current.feelsLike ?? displayTemp);
   const conditionLabel = weather.current.conditionLabel;
   const condition = weather.current.condition;
   const thumbPct = Math.max(8, Math.min(88, ((displayTemp - 14) / 22) * 100));
@@ -1528,7 +783,7 @@ function WeatherWidget({ weather, language: _language, colors, isDark: _isDark, 
         activeOpacity={0.93}
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          router.push('/forecast' as any);
+          router.push('/forecast');
         }}
         style={[styles.wxCard, { backgroundColor: colors.card, borderColor: colors.border }]}
         accessibilityRole="button"
@@ -1589,7 +844,7 @@ function WeatherWidget({ weather, language: _language, colors, isDark: _isDark, 
           <View
             style={[
               styles.wxBarThumb,
-              { left: `${thumbPct}%` as any, borderColor: colors.primary },
+              { left: `${thumbPct}%` as DimensionValue, borderColor: colors.primary },
             ]}
           />
         </View>
@@ -2100,9 +1355,9 @@ export default function HomeScreen() {
                 style={[
                   styles.markerLabelContainer,
                   {
-                    left: cropMeta.markers.left.left as any,
+                    left: cropMeta.markers.left.left,
                     top: cropMeta.markers.left.top,
-                  } as any,
+                  },
                 ]}
               >
                 <Text style={styles.markerLabelTitle}>{cropMeta.markers.left.title}</Text>
@@ -2114,8 +1369,8 @@ export default function HomeScreen() {
                   {
                     left: '26%',
                     top: cropMeta.markers.left.top + 12,
-                    width: cropMeta.markers.left.lineW as any,
-                  } as any,
+                    width: cropMeta.markers.left.lineW,
+                  },
                 ]}
               />
               <View
@@ -2125,7 +1380,7 @@ export default function HomeScreen() {
                     left: '46%',
                     top: cropMeta.markers.left.top + 12,
                     height: cropMeta.markers.left.lineH,
-                  } as any,
+                  },
                 ]}
               />
               <View
@@ -2135,7 +1390,7 @@ export default function HomeScreen() {
                     left: '45%',
                     top: cropMeta.markers.left.dotTop,
                     borderColor: colors.primary,
-                  } as any,
+                  },
                 ]}
               />
 
@@ -2144,10 +1399,10 @@ export default function HomeScreen() {
                 style={[
                   styles.markerLabelContainer,
                   {
-                    right: cropMeta.markers.right.right as any,
+                    right: cropMeta.markers.right.right,
                     top: cropMeta.markers.right.top,
                     alignItems: 'flex-end',
-                  } as any,
+                  },
                 ]}
               >
                 <Text style={styles.markerLabelTitle}>{cropMeta.markers.right.title}</Text>
@@ -2159,8 +1414,8 @@ export default function HomeScreen() {
                   {
                     right: '28%',
                     top: cropMeta.markers.right.top + 12,
-                    width: cropMeta.markers.right.lineW as any,
-                  } as any,
+                    width: cropMeta.markers.right.lineW,
+                  },
                 ]}
               />
               <View
@@ -2170,7 +1425,7 @@ export default function HomeScreen() {
                     right: '46%',
                     top: cropMeta.markers.right.top + 12,
                     height: cropMeta.markers.right.lineH,
-                  } as any,
+                  },
                 ]}
               />
               <View
@@ -2180,7 +1435,7 @@ export default function HomeScreen() {
                     right: '45.1%',
                     top: cropMeta.markers.right.dotTop,
                     borderColor: colors.primary,
-                  } as any,
+                  },
                 ]}
               />
             </View>
@@ -2202,7 +1457,7 @@ export default function HomeScreen() {
             >
               {/* Left Profile Section */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <TouchableOpacity onPress={() => router.push('/(tabs)/profile' as any)}>
+                <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
                   <View
                     style={{
                       width: 56,
@@ -2303,7 +1558,7 @@ export default function HomeScreen() {
                   activeOpacity={0.85}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/forecast' as any);
+                    router.push('/forecast');
                   }}
                   style={{
                     backgroundColor: withAlpha(COLORS.cardLight, 0.1),
@@ -2351,7 +1606,7 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/notifications' as any);
+                    router.push('/notifications');
                   }}
                   style={[
                     styles.heroActionCircle,
@@ -2491,7 +1746,7 @@ export default function HomeScreen() {
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  router.push('/edit-profile' as any);
+                  router.push('/edit-profile');
                 }}
                 style={[
                   styles.noCropCard,
@@ -2871,9 +2126,9 @@ export default function HomeScreen() {
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     if (action.id === 'contracts' && agroId?.tier === 'Free') {
-                      router.push('/upgrade' as any);
+                      router.push('/upgrade');
                     } else {
-                      router.push(action.route as any);
+                      router.push(action.route);
                     }
                   }}
                   style={[styles.tile, { minHeight: 76 }]}
@@ -2944,7 +2199,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/ai-voice' as any);
+                      router.push('/ai-voice');
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: colors.primary }]}
                     accessibilityRole="button"
@@ -2961,7 +2216,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/scan' as any);
+                      router.push('/scan');
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
@@ -2986,7 +2241,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/market' as any);
+                      router.push('/market');
                     }}
                     style={styles.personaSmallActionBtn}
                     accessibilityRole="button"
@@ -3055,7 +2310,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/fields' as any);
+                      router.push('/fields');
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.teal[600] }]}
                     accessibilityRole="button"
@@ -3072,7 +2327,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/farm-twin' as any);
+                      router.push('/farm-twin');
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
@@ -3095,7 +2350,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/input-supply' as any);
+                      router.push('/input-supply');
                     }}
                     style={styles.personaSmallActionBtn}
                     accessibilityRole="button"
@@ -3147,7 +2402,7 @@ export default function HomeScreen() {
                   activeOpacity={0.85}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                    router.push('/enterprise/fast-intake' as any);
+                    router.push('/enterprise/fast-intake');
                   }}
                   style={[styles.fastIntakeHeroBtn, { backgroundColor: colors.primary }]}
                   accessibilityRole="button"
@@ -3181,7 +2436,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/enterprise' as any);
+                      router.push('/enterprise');
                     }}
                     style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
                     accessibilityRole="button"
@@ -3198,7 +2453,7 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/offline-queue' as any);
+                      router.push('/offline-queue');
                     }}
                     style={styles.personaSecondaryBtn}
                     accessibilityRole="button"
@@ -3303,7 +2558,7 @@ export default function HomeScreen() {
                   style={[styles.walletBtn, { backgroundColor: COLORS.cream[50] }]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/agro-id' as any);
+                    router.push('/agro-id');
                   }}
                   accessibilityRole="button"
                   accessibilityLabel="Deposit funds"
@@ -3324,7 +2579,7 @@ export default function HomeScreen() {
                   ]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/wallet-admin' as any);
+                    router.push('/wallet-admin');
                   }}
                   accessibilityRole="button"
                   accessibilityLabel="Pay cooperative dues"
@@ -3345,7 +2600,7 @@ export default function HomeScreen() {
               <TouchableOpacity
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push('/analytics' as any);
+                  router.push('/analytics');
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="View farm data"
@@ -3363,9 +2618,9 @@ export default function HomeScreen() {
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       if (stat.id === 'weather') {
-                        router.push('/forecast' as any);
+                        router.push('/forecast');
                       } else {
-                        router.push('/analytics' as any);
+                        router.push('/analytics');
                       }
                     }}
                   >
@@ -3519,7 +2774,7 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/(tabs)/ai' as any);
+                    router.push('/(tabs)/ai');
                   }}
                   style={styles.chatWidgetReplyAction}
                   accessibilityRole="button"
@@ -3581,7 +2836,7 @@ export default function HomeScreen() {
                 <Pressable
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/crop-planning' as any);
+                    router.push('/crop-planning');
                   }}
                   accessibilityRole="button"
                   accessibilityLabel={`Weekly Insight: ${weeklyInsight.title}`}
@@ -3658,7 +2913,7 @@ export default function HomeScreen() {
                     key={rec.id}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      router.push(rec.cta.route as any);
+                      router.push(rec.cta.route);
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={rec.title}

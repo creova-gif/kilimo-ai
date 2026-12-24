@@ -24,6 +24,7 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../constants/Theme';
+import { webBlur } from '../lib/webStyles';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -53,7 +54,7 @@ const NeuralOrb = ({ color, size, x, y, delay }: any) => {
       { translateX: x + progress.value * 28 },
       { translateY: y - progress.value * 36 },
       { scale: 0.92 + progress.value * 0.12 },
-    ] as any,
+    ] as const,
     opacity: 0.04 + progress.value * 0.06,
   }));
   return (
@@ -61,7 +62,7 @@ const NeuralOrb = ({ color, size, x, y, delay }: any) => {
       style={[
         styles.orb,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
-        Platform.OS === 'web' && { filter: 'blur(80px)' as any },
+        Platform.OS === 'web' && webBlur(80),
         animatedStyle,
       ]}
     />

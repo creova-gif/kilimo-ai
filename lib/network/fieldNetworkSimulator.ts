@@ -88,6 +88,11 @@ export class FieldNetworkSimulator {
     return { ...this._activeProfile };
   }
 
+  /** Replace the active profile outright (used by deterministic profilers). */
+  public setActiveProfile(profile: NetworkProfile): void {
+    this._activeProfile = profile;
+  }
+
   public setForcedFailure(forced: boolean): void {
     this._forcedFailure = forced;
   }

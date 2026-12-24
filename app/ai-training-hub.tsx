@@ -281,7 +281,7 @@ export default function AITrainingHubScreen() {
     );
 
     return {
-      transform: [{ translateY: y }, { scaleX }, { scaleY }] as any,
+      transform: [{ translateY: y }, { scaleX }, { scaleY }] as const,
     };
   });
 
@@ -302,7 +302,7 @@ export default function AITrainingHubScreen() {
       x = interpolate(progress, [0, 1], [160, 0]);
     }
     return {
-      transform: [{ translateX: x }] as any,
+      transform: [{ translateX: x }],
     };
   });
 

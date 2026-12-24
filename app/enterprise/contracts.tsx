@@ -430,7 +430,7 @@ export default function EnterpriseContractsScreen() {
                     : withAlpha(COLORS.black, 0.05),
                 },
               ]}
-              onPress={() => router.push('/enterprise' as any)}
+              onPress={() => router.push('/enterprise')}
             >
               <ChevronLeft size={20} color={colors.text} />
             </TouchableOpacity>

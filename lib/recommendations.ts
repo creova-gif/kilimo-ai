@@ -4,12 +4,19 @@
  * arrives in Phase 2 (T201). Until then this is the source of truth and gives
  * the dashboard meaningful, role/region/crop-aware suggestions.
  */
+import type { Href } from 'expo-router';
 import type { FarmProfile } from '../store/useKilimoStore';
 import { COLORS } from '../constants/colors';
 
 export type RecSeverity = 'info' | 'opportunity' | 'urgent';
 export type RecCategory =
-  'irrigation' | 'market' | 'pest' | 'soil' | 'finance' | 'weather' | 'planning';
+  | 'irrigation'
+  | 'market'
+  | 'pest'
+  | 'soil'
+  | 'finance'
+  | 'weather'
+  | 'planning';
 
 export interface Recommendation {
   id: string;
@@ -17,7 +24,7 @@ export interface Recommendation {
   severity: RecSeverity;
   title: string;
   body: string;
-  cta: { label: string; route: string };
+  cta: { label: string; route: Href };
 }
 
 interface Inputs {

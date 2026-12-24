@@ -23,7 +23,11 @@ import type { LedgerEntry } from '../../store/useFarmDataStore';
 import { isSyntheticEntry } from './dataSourceGuard';
 
 export type SyncFailureReason =
-  'legal_hold' | 'no_backend' | 'not_authenticated' | 'insert_failed' | 'network_error';
+  | 'legal_hold'
+  | 'no_backend'
+  | 'not_authenticated'
+  | 'insert_failed'
+  | 'network_error';
 
 export interface SyncResult {
   ok: boolean;

@@ -316,7 +316,7 @@ export default function FieldDetailScreen() {
 
   const handleVraSetup = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    router.push(`/vra-setup?zoneId=${zone.id}` as any);
+    router.push(`/vra-setup?zoneId=${zone.id}`);
   };
 
   const nutrients = [
@@ -500,7 +500,7 @@ export default function FieldDetailScreen() {
               {/* Footer link */}
               <TouchableOpacity
                 style={[styles.nutrientMore, { borderTopColor: colors.border }]}
-                onPress={() => router.push('/soil-analysis' as any)}
+                onPress={() => router.push('/soil-analysis')}
               >
                 <Text style={[styles.nutrientMoreText, { color: colors.primary }]}>
                   {t('tapForFullSoilAnalysis')}

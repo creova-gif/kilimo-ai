@@ -32,7 +32,11 @@ export type PlantPart = 'leaf' | 'stem' | 'cob_fruit' | 'root' | 'flower';
 export type UrgencyLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'EMERGENCY';
 
 export type AudioPromptCategory =
-  'navigation' | 'symptom_query' | 'confirmation' | 'remedy' | 'system';
+  | 'navigation'
+  | 'symptom_query'
+  | 'confirmation'
+  | 'remedy'
+  | 'system';
 
 export interface AudioPrompt {
   id: string;
