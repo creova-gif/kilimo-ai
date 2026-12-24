@@ -73,6 +73,7 @@ export default function EnterpriseClerkIntakeScreen() {
   const { colors, isDark } = useTheme();
 
   const members = useEnterpriseStore((s) => s.members);
+  const isDemoMode = useKilimoStore((s) => s.isDemoMode);
   const _deliveries = useEnterpriseStore((s) => s.deliveries);
   const activeOrgId = useEnterpriseStore((s) => s.activeOrgId);
   const activeFactoryId = useEnterpriseStore((s) => s.activeFactoryId);
@@ -544,28 +545,56 @@ export default function EnterpriseClerkIntakeScreen() {
                   <Text
                     style={{ fontSize: 11, fontFamily: 'Inter_500Medium', color: colors.textMute }}
                   >
-                    18-channel 410–940nm moisture & aflatoxin screening
+                    {isDemoMode
+                      ? '18-channel 410–940nm moisture & aflatoxin screening'
+                      : t('noSpectrometerPaired')}
                   </Text>
                 </View>
-                <TouchableOpacity
-                  onPress={handleScanWithSpectrometer}
-                  style={{
-                    backgroundColor: COLORS.brandPrimary,
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                    borderRadius: 10,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                  }}
-                >
-                  <Zap size={13} color={COLORS.bgDark} />
-                  <Text
-                    style={{ fontSize: 11, fontFamily: 'Inter_800ExtraBold', color: COLORS.bgDark }}
+                {isDemoMode ? (
+                  <TouchableOpacity
+                    onPress={handleScanWithSpectrometer}
+                    style={{
+                      backgroundColor: COLORS.brandPrimary,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
                   >
-                    {t('scanNir')}
-                  </Text>
-                </TouchableOpacity>
+                    <Zap size={13} color={COLORS.bgDark} />
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: COLORS.bgDark,
+                      }}
+                    >
+                      {t('demoSpectrometer')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View
+                    style={{
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                      borderRadius: 10,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontFamily: 'Inter_800ExtraBold',
+                        color: colors.textMute,
+                      }}
+                    >
+                      {t('noSpectrometerPaired')}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               {spectrometerOled && (
