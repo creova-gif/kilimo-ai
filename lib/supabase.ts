@@ -135,10 +135,18 @@ export async function getAccessToken(): Promise<string | null> {
  * On a network call, returns the raw `functions.invoke` result so callers can
  * still distinguish FunctionsFetchError / FunctionsRelayError / HttpError.
  */
+/** Shape of errors surfaced by edge-function invokes (supabase FunctionsError + local fallbacks). */
+export interface InvokeError {
+  message: string;
+  name?: string;
+  status?: number;
+  context?: Response;
+}
+
 export async function invokeAuthedFunction<T = unknown>(
   name: string,
   options: { body?: Record<string, unknown>; timeoutMs?: number } = {}
-): Promise<{ data: T | null; error: any }> {
+): Promise<{ data: T | null; error: InvokeError | null }> {
   const sb = getSupabase();
   if (!sb) {
     return { data: null, error: { message: 'supabase_not_configured', status: 503 } };

@@ -61,6 +61,7 @@ export interface InsurancePolicy {
   payoutMaxTZS: number;
   termMonths: number;
   status: InsurancePolicyStatus;
+  desc?: string;
   startedAt?: string;
   expiresAt?: string;
   claimReason?: string;

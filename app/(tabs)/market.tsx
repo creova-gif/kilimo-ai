@@ -65,11 +65,7 @@ import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useKilimoStore, AppLanguage } from '../../store/useKilimoStore';
 import i18n from '../../lib/i18n';
 import { useT } from '../../lib/i18n';
-import {
-  useSokoStore,
-  SokoCategory as _SokoCategory,
-  SokoListing as _SokoListing,
-} from '../../store/useSokoStore';
+import { useSokoStore, SokoCategory, SokoListing as _SokoListing } from '../../store/useSokoStore';
 import { hydrateSoko } from '../../lib/soko/sync';
 import { Gate } from '../../lib/access';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -82,6 +78,9 @@ import { useActiveMarket } from '../../store/useEnterpriseStore';
 import { formatMoney } from '../../lib/markets';
 
 const sokoMarketplaceEngine = new UnifiedMarketplaceEngine();
+
+type MarketTabId = 'soko' | 'store' | 'prices' | 'orders';
+type StoreCatId = 'all' | 'seeds' | 'fertilizers' | 'tools';
 
 const { width: _SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -545,10 +544,8 @@ function MarketContent() {
   );
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<'soko' | 'store' | 'prices' | 'orders'>('soko');
-  const [activeStoreCat, setActiveStoreCat] = useState<'all' | 'seeds' | 'fertilizers' | 'tools'>(
-    'all'
-  );
+  const [activeTab, setActiveTab] = useState<MarketTabId>('soko');
+  const [activeStoreCat, setActiveStoreCat] = useState<StoreCatId>('all');
 
   const [refreshing, setRefreshing] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -881,14 +878,14 @@ function MarketContent() {
               { id: 'store', label: t('store') },
               { id: 'prices', label: t('cropPrices') },
               { id: 'orders', label: t('myOrders') },
-            ].map((tab) => {
+            ].map((tab: { id: MarketTabId; label: string }) => {
               const active = activeTab === tab.id;
               return (
                 <TouchableOpacity
                   key={tab.id}
                   onPress={() => {
                     Haptics.selectionAsync();
-                    setActiveTab(tab.id as any);
+                    setActiveTab(tab.id);
                   }}
                   accessibilityRole="tab"
                   accessibilityLabel={tab.label}
@@ -1142,14 +1139,14 @@ function MarketContent() {
                   { id: 'inputs', label: t('inputs') },
                   { id: 'livestock', label: t('livestock') },
                   { id: 'equipment', label: t('equipment') },
-                ].map((cat) => {
+                ].map((cat: { id: SokoCategory; label: string }) => {
                   const selected = sokoCategory === cat.id;
                   return (
                     <TouchableOpacity
                       key={cat.id}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setSokoCategory(cat.id as any);
+                        setSokoCategory(cat.id);
                       }}
                       style={[
                         styles.storeCatPill,
@@ -1294,14 +1291,14 @@ function MarketContent() {
                   { id: 'seeds', label: t('seeds') },
                   { id: 'fertilizers', label: t('fertilizers') },
                   { id: 'tools', label: t('tools') },
-                ].map((cat) => {
+                ].map((cat: { id: StoreCatId; label: string }) => {
                   const selected = activeStoreCat === cat.id;
                   return (
                     <TouchableOpacity
                       key={cat.id}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setActiveStoreCat(cat.id as any);
+                        setActiveStoreCat(cat.id);
                       }}
                       accessibilityRole="button"
                       accessibilityLabel={cat.label}

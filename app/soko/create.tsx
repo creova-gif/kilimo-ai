@@ -30,6 +30,7 @@ import {
   ShieldCheck,
   Calendar as _Calendar,
 } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, COLORS, withAlpha } from '../../constants/Theme';
 import { useT } from '../../lib/i18n';
@@ -38,6 +39,8 @@ import PageScaffold, { GlassCard } from '../../components/PageScaffold';
 import { pushSokoListing } from '../../lib/soko/sync';
 import { useActiveMarket } from '../../store/useEnterpriseStore';
 import { formatMoney } from '../../lib/markets';
+
+type SokoCategory = 'crops' | 'inputs' | 'livestock' | 'equipment';
 
 const UNITS = [
   { id: 'magunia_100', labelSw: 'Magunia (100kg)', labelEn: 'Bags (100kg)' },
@@ -58,7 +61,7 @@ export default function CreateSokoListingScreen() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // Form State
-  const [category, setCategory] = useState<'crops' | 'inputs' | 'livestock' | 'equipment'>('crops');
+  const [category, setCategory] = useState<SokoCategory>('crops');
   const [title, setTitle] = useState('');
   const [cropType, setCropType] = useState('Mahindi');
   const [description, setDescription] = useState('');
@@ -173,7 +176,7 @@ export default function CreateSokoListingScreen() {
                   { id: 'crops', labelSw: 'Mazao (Crops)', icon: Package },
                   { id: 'inputs', labelSw: 'Pembejeo (Inputs)', icon: Layers },
                   { id: 'livestock', labelSw: 'Mifugo (Livestock)', icon: CheckCircle2 },
-                ].map((c) => {
+                ].map((c: { id: SokoCategory; labelSw: string; icon: LucideIcon }) => {
                   const active = category === c.id;
                   const Icon = c.icon;
                   return (
@@ -181,7 +184,7 @@ export default function CreateSokoListingScreen() {
                       key={c.id}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setCategory(c.id as any);
+                        setCategory(c.id);
                       }}
                       accessibilityRole="button"
                       style={[
@@ -439,7 +442,7 @@ export default function CreateSokoListingScreen() {
             <TouchableOpacity
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setStep((s) => (s - 1) as any);
+                setStep(step === 3 ? 2 : 1);
               }}
               style={[styles.backBtn, { borderColor: colors.border, backgroundColor: colors.card }]}
               accessibilityRole="button"

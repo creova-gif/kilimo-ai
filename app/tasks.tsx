@@ -11,6 +11,7 @@ import {
   TextInput,
   Modal,
   Alert,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -43,6 +44,7 @@ import { useTheme, COLORS, withAlpha } from '../constants/Theme';
 import Animated, { FadeIn as _FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
+import { webBlur } from '../lib/webStyles';
 import { useTasks, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
 import { GlassCard } from '../components/PageScaffold';
 
@@ -259,8 +261,8 @@ export default function TasksScreen() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <View style={[st.glowTR, Platform.OS === 'web' && ({ filter: 'blur(90px)' } as any)]} />
-        <View style={[st.glowBL, Platform.OS === 'web' && ({ filter: 'blur(70px)' } as any)]} />
+        <View style={[st.glowTR, Platform.OS === 'web' && webBlur(90)]} />
+        <View style={[st.glowBL, Platform.OS === 'web' && webBlur(70)]} />
       </View>
 
       <SafeAreaView style={{ flex: 1 }}>
@@ -352,7 +354,7 @@ export default function TasksScreen() {
                 colors={[colors.primary, COLORS.green[700]]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
-                style={[st.barFill, { width: `${progress}%` as any }]}
+                style={[st.barFill, { width: `${progress}%` as DimensionValue }]}
               />
             </View>
           </View>
@@ -543,14 +545,14 @@ export default function TasksScreen() {
               { id: 'employee', label: t('employee') },
               { id: 'vet', label: t('vet') },
               { id: 'mechanic', label: t('mechanic') },
-            ].map((role) => {
+            ].map((role: { id: 'all' | 'vet' | 'mechanic' | 'employee'; label: string }) => {
               const selected = roleFilter === role.id;
               return (
                 <TouchableOpacity
                   key={role.id}
                   onPress={() => {
                     Haptics.selectionAsync();
-                    setRoleFilter(role.id as any);
+                    setRoleFilter(role.id);
                   }}
                   style={[
                     st.roleFilterPill,

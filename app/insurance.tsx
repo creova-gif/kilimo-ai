@@ -623,7 +623,7 @@ export default function InsuranceScreen() {
                   lineHeight: 17,
                 }}
               >
-                {(p as any).desc || t('coverageAgainstClimaticAnomalies')}
+                {p.desc || t('coverageAgainstClimaticAnomalies')}
               </Text>
 
               <View style={[s.specs, { borderTopColor: colors.border }]}>

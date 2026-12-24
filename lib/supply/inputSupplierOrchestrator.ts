@@ -643,11 +643,11 @@ export class InputSupplierOrchestrator {
     inputCode: string
   ): {
     success: boolean;
-    po: PurchaseOrder;
+    po: PurchaseOrder | null;
     error?: string;
   } {
     const po = this.purchaseOrders.get(poId);
-    if (!po) return { success: false, po: null as any, error: 'PO_NOT_FOUND' };
+    if (!po) return { success: false, po: null, error: 'PO_NOT_FOUND' };
 
     if (po.status !== 'CONFIRMED' && po.status !== 'AWAITING_COLLECTION') {
       return { success: false, po, error: 'PO_NOT_CONFIRMED_YET' };

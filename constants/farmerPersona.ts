@@ -14,6 +14,7 @@
  *      fast tare intake, offline outbox sync, digital member register, and launch link to enterprise ERP.
  */
 
+import type { Href } from 'expo-router';
 import { FarmerPersona } from '../store/useKilimoStore';
 import { COLORS } from './Theme';
 export type { FarmerPersona };
@@ -38,7 +39,7 @@ export interface PersonaMeta {
 
 export interface PersonaQuickAction {
   id: string;
-  route: string;
+  route: Href;
   labelSw: string;
   labelEn: string;
   descSw: string;

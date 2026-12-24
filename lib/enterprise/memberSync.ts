@@ -23,7 +23,7 @@ import { useEnterpriseStore, type CoOpMember } from '../../store/useEnterpriseSt
 function enqueueMemberRetry(memberNumber: string): void {
   const kilimo = useKilimoStore.getState();
   const alreadyQueued = kilimo.syncQueue.some(
-    (item) => item.type === 'coop_member' && (item.payload as any)?.memberNumber === memberNumber
+    (item) => item.type === 'coop_member' && item.payload?.memberNumber === memberNumber
   );
   if (alreadyQueued) return;
   kilimo.enqueueAction({

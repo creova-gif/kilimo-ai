@@ -57,7 +57,7 @@ export async function sendSms(payload: SmsPayload): Promise<{ ok: boolean; reaso
       // error.context, so read it before falling back to the generic message.
       let reason = error.message || 'sms_invoke_error';
       try {
-        const body = await (error as any).context?.json?.();
+        const body = await error.context?.json();
         if (body?.reason) reason = body.reason;
       } catch {
         /* body not JSON / already consumed — keep message fallback */

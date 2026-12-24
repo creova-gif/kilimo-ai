@@ -12,7 +12,7 @@ import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useKilimoStore } from '../store/useKilimoStore';
 import { supabase } from '../lib/supabase';
 
@@ -102,7 +102,7 @@ export function useNotifications() {
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as Record<string, string>;
       if (data?.route) {
-        router.push(data.route as any);
+        router.push(data.route as Href);
       }
     });
 

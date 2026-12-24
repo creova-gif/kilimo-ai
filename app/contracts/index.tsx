@@ -464,7 +464,7 @@ export default function ContractsScreen() {
         <CreateContractModal
           visible={showModal}
           onClose={() => setShowModal(false)}
-          onCreate={(id) => router.push(`/contracts/${id}` as any)}
+          onCreate={(id) => router.push(`/contracts/${id}`)}
         />
 
         <View style={[s.root, { backgroundColor: colors.background }]}>
@@ -617,7 +617,7 @@ export default function ContractsScreen() {
             ) : (
               filtered.map((c, idx) => (
                 <Animated.View key={c.id} entering={FadeInDown.delay(idx * 55).springify()}>
-                  <ContractCard c={c} onPress={() => router.push(`/contracts/${c.id}` as any)} />
+                  <ContractCard c={c} onPress={() => router.push(`/contracts/${c.id}`)} />
                 </Animated.View>
               ))
             )}

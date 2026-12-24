@@ -6,7 +6,15 @@
  * yield, revenue, cost breakdown, risk breakdown, and Swahili advisory tips.
  */
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Switch,
+  type DimensionValue,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Droplets as _Droplets,
@@ -195,7 +203,9 @@ function HorizBar({
         {label}
       </Text>
       <View style={[hb.track, { backgroundColor: colors.card }]}>
-        <View style={[hb.fill, { width: `${pct * 100}%` as any, backgroundColor: color }]} />
+        <View
+          style={[hb.fill, { width: `${pct * 100}%` as DimensionValue, backgroundColor: color }]}
+        />
       </View>
       <Text style={[hb.val, { color }]}>{fmtTZS(value, market)}</Text>
     </View>

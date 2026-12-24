@@ -9,6 +9,7 @@ import {
   StatusBar,
   Dimensions,
   Image as _Image,
+  type DimensionValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -263,7 +264,7 @@ export default function FarmHub() {
                 return (
                   <MapPolygon
                     key={zone.id}
-                    coordinates={(zone as any).coordinates}
+                    coordinates={zone.coordinates}
                     fillColor={
                       isSelected ? withAlpha(fillColor, 0.502) : withAlpha(fillColor, 0.188)
                     }
@@ -713,7 +714,11 @@ export default function FarmHub() {
                             }
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
-                            style={{ height: 3, borderRadius: 1.5, width: n.data.value as any }}
+                            style={{
+                              height: 3,
+                              borderRadius: 1.5,
+                              width: n.data.value as DimensionValue,
+                            }}
                           />
                         </View>
                       </View>

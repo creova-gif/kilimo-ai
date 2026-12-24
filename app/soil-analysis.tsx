@@ -339,7 +339,7 @@ export default function SoilAnalysis() {
                 marginBottom: 4,
               },
             ]}
-            onPress={() => router.push('/precision' as any)}
+            onPress={() => router.push('/precision')}
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -391,7 +391,7 @@ export default function SoilAnalysis() {
                 title={t('applyAgricultureAgriLime')}
                 desc={t('agriculturalLimeReducesSoilAcidity')}
                 imageUri="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=300&auto=format&fit=crop"
-                onPress={() => router.push('/precision' as any)}
+                onPress={() => router.push('/precision')}
                 btnText={t('calculateVraLime')}
               />
 
@@ -399,7 +399,7 @@ export default function SoilAnalysis() {
                 title={t('shiftToAcidTolerantCrops')}
                 desc={t('teaCassavaAndSweetPotatoes')}
                 imageUri="https://images.unsplash.com/photo-1590682680695-43b964a3ae17?q=80&w=300&auto=format&fit=crop"
-                onPress={() => router.push('/crop-library' as any)}
+                onPress={() => router.push('/crop-library')}
                 btnText={t('cropLibrary')}
               />
 
@@ -407,7 +407,7 @@ export default function SoilAnalysis() {
                 title={t('avoidAmmoniumFertilizers')}
                 desc={t('ammoniumBasedFertilizersEG')}
                 imageUri="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=300&auto=format&fit=crop"
-                onPress={() => router.push('/consultations' as any)}
+                onPress={() => router.push('/consultations')}
                 btnText={t('askAgronomist')}
               />
             </>
@@ -418,7 +418,7 @@ export default function SoilAnalysis() {
               title={t('lowerSoilAlkalinity')}
               desc={t('aHighPhCanBlock')}
               imageUri="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=300&auto=format&fit=crop"
-              onPress={() => router.push('/consultations' as any)}
+              onPress={() => router.push('/consultations')}
               btnText={t('askAgronomist')}
             />
           )}

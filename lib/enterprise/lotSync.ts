@@ -38,7 +38,7 @@ const SERVER_TO_STORE_STATUS: Record<string, LotStatus> = {
 function enqueueLotRetry(lotNumber: string): void {
   const kilimo = useKilimoStore.getState();
   const alreadyQueued = kilimo.syncQueue.some(
-    (item) => item.type === 'eudr_lot' && (item.payload as any)?.lotNumber === lotNumber
+    (item) => item.type === 'eudr_lot' && item.payload?.lotNumber === lotNumber
   );
   if (alreadyQueued) return;
   kilimo.enqueueAction({ type: 'eudr_lot', payload: { lotNumber } });

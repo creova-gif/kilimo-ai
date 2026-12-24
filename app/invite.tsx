@@ -51,7 +51,7 @@ export default function InviteScreen() {
     setBusy(false);
 
     if (fnError || !data?.ok) {
-      const code_err = (data as any)?.error ?? fnError?.message ?? 'unknown';
+      const code_err: string = data?.error ?? fnError?.message ?? 'unknown';
       const messages: Record<string, [string, string]> = {
         not_authenticated: [t('signInToYourAccount'), t('openRillfieldSignInThen')],
         invalid_code: [t('invalidCode'), t('checkTheCodeRillfieldGave')],

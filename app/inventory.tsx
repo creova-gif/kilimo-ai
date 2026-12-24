@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  type DimensionValue,
 } from 'react-native';
 import {
   Package,
@@ -90,7 +91,10 @@ function FillBar({ progress, color }: { progress: number; color: string }) {
       <View
         style={[
           fb.fill,
-          { backgroundColor: color, width: `${Math.round(progress * 100)}%` as any },
+          {
+            backgroundColor: color,
+            width: `${Math.round(progress * 100)}%` as DimensionValue,
+          },
         ]}
       />
     </View>

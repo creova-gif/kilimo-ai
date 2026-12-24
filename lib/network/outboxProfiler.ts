@@ -162,11 +162,11 @@ export async function benchmarkOutboxSync(
 
   if (options.deterministic) {
     // If deterministic mode requested, override jitter and packet loss to 0
-    (sim as any)._activeProfile = {
+    sim.setActiveProfile({
       ...profile,
       latencyJitterMs: 0,
       packetLossRate: 0,
-    };
+    });
   }
 
   let totalBytes = 0;

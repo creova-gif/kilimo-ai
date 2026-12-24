@@ -192,7 +192,7 @@ export function useTasks() {
       setTasks((prev) => [newTask, ...prev]);
 
       if (isOffline) {
-        addToSyncQueue({ type: 'task_complete', payload: newTask as any });
+        addToSyncQueue({ type: 'task_complete', payload: { ...newTask } });
         return;
       }
 

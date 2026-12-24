@@ -66,6 +66,7 @@ import {
 } from '../../lib/ai';
 import { demoChat } from '../../lib/ai-demo';
 import { askAgriExpert, formatAgriReply } from '../../lib/agri-ai';
+import { webBlur } from '../../lib/webStyles';
 import { useKilimoStore } from '../../store/useKilimoStore';
 import { useT } from '../../lib/i18n';
 import {
@@ -850,7 +851,7 @@ export default function SankofaScreen() {
                 sub: t('scanPlantLeaves'),
                 onPress: () => {
                   setAttachmentMenuVisible(false);
-                  router.push('/scan' as any);
+                  router.push('/scan');
                 },
               },
             ].map((item, i) => (
@@ -1189,7 +1190,7 @@ const styles = StyleSheet.create({
     height: 340,
     borderRadius: 170,
     backgroundColor: withAlpha(COLORS.brandPrimary, 0.1),
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(90px)' } as any) : {}),
+    ...(Platform.OS === 'web' ? webBlur(90) : {}),
   },
   glowBL: {
     position: 'absolute',
@@ -1199,7 +1200,7 @@ const styles = StyleSheet.create({
     height: 260,
     borderRadius: 130,
     backgroundColor: withAlpha(COLORS.brandPrimary, 0.06),
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(70px)' } as any) : {}),
+    ...(Platform.OS === 'web' ? webBlur(70) : {}),
   },
 
   safeArea: { flex: 1 },
