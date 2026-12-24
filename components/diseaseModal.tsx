@@ -80,6 +80,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
   const [_imageUri, setImageUri] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState<DiseaseResult[] | null>(null);
+  const [resultsAreDemo, setResultsAreDemo] = useState(false);
   const [showVideoId, setShowVideoId] = useState<string | null>(null);
   const [showCropSelect, setShowCropSelect] = useState(false);
   const [showRegionSelect, setShowRegionSelect] = useState(false);
@@ -137,6 +138,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
     setTimeout(() => {
       const sortedResults = solveSymptomChecklist(selectedCrop, selectedRegion, selectedSymptoms);
       setResults(sortedResults);
+      setResultsAreDemo(false);
       setAnalyzing(false);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }, 1500);
@@ -197,6 +199,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     try {
       let diagnosis;
+      let isDemoResult = false;
       const activeRegion = selectedRegion;
       const activeCropName = CROPS_LIST.find((c) => c.key === selectedCrop)?.nameEn || 'crop';
 
@@ -206,7 +209,8 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
           regionHint: activeRegion,
         });
       } else {
-        // Fallback to demo database
+        // No AI backend — canned sample result, must be badged as demo.
+        isDemoResult = true;
         diagnosis = await demoDiagnosis();
       }
 
@@ -226,6 +230,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
       };
 
       setResults([res]);
+      setResultsAreDemo(isDemoResult);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       console.error(err);
@@ -272,6 +277,7 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
   const resetDiagnosis = () => {
     setImageUri(null);
     setResults(null);
+    setResultsAreDemo(false);
     setSelectedSymptoms([]);
     setShowVideoId(null);
   };
@@ -343,6 +349,25 @@ export default function DiseaseModal({ visible, onClose, preselectedCrop }: Dise
                   </Text>
                 </View>
               </View>
+
+              {resultsAreDemo && (
+                <View
+                  style={[
+                    styles.demoResultBanner,
+                    {
+                      backgroundColor: withAlpha(COLORS.amber[500], 0.1),
+                      borderColor: withAlpha(COLORS.amber[500], 0.3),
+                    },
+                  ]}
+                >
+                  <AlertTriangle size={14} color={COLORS.amber[500]} />
+                  <Text style={[styles.demoResultText, { color: COLORS.amber[500] }]}>
+                    {language === 'sw'
+                      ? 'MFANO — si uchambuzi halisi wa picha yako. Angalia matokeo hayajaunganishwa na AI; usitumie ushauri huu wa dawa bila kushauriana na mtaalamu wa kilimo.'
+                      : 'DEMO — not a real analysis of your photo. The AI backend is not connected; do not act on this treatment advice without consulting an agronomist.'}
+                  </Text>
+                </View>
+              )}
 
               {results.length === 0 ? (
                 <View style={styles.emptyResults}>
@@ -942,6 +967,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
+  },
+  demoResultBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 12,
+  },
+  demoResultText: {
+    flex: 1,
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    lineHeight: 16,
   },
   locBadgeText: {
     fontSize: 9,

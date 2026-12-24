@@ -86,6 +86,8 @@
   "dryStripped": "Dry / Stripped",
   "estimatedAdvancePayment": "Estimated Advance Payment",
   "scanNir": "Scan NIR",
+  "demoSpectrometer": "Demo Spectrometer",
+  "noSpectrometerPaired": "No device paired",
   "recordDeliveryPrintReceipt": "Record Delivery & Print Receipt",
   "registerNewCoOpMember": "Register New Co-op Member",
   "sampleFloatBalanceAndDiscrepancies": "SAMPLE — float balance and discrepancies shown are demo data. Real payout statements are not yet connected.",
