@@ -172,6 +172,7 @@ export default function PageScaffold({
         {scroll ? (
           <ScrollView
             contentContainerStyle={{ paddingBottom: 120 }}
+            keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             refreshControl={
               onRefresh ? (

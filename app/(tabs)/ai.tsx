@@ -513,10 +513,10 @@ export default function SankofaScreen() {
                 />
                 <Text style={styles.statusLabel}>
                   {isOffline
-                    ? 'SMS Fallback'
+                    ? t('smsFallback')
                     : !aiConfigured()
                       ? t('demoMode')
-                      : 'Neural Link Active'}
+                      : t('aiConnected')}
                 </Text>
               </View>
             </View>
