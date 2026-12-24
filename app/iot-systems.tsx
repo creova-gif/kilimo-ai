@@ -1035,10 +1035,7 @@ const HARDWARE_DATA: Record<string, DeviceHardwareData> = {
 // a real payment flow (server-verified webhook, subscription state written
 // server-side on confirmed payment) actually exists.
 type PilotHardwareId =
-  | 'HERDTAG_LORA'
-  | 'HEXACOPTER_RTK'
-  | 'SDI12_IRRIGATION'
-  | 'AS7265X_SPECTROMETER';
+  'HERDTAG_LORA' | 'HEXACOPTER_RTK' | 'SDI12_IRRIGATION' | 'AS7265X_SPECTROMETER';
 
 const IOT_BILLING_LIVE = true;
 
