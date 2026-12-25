@@ -38,6 +38,10 @@ import IOTSystemsScreen from '../../../../app/iot-systems';
 import { useKilimoStore } from '../../../../store/useKilimoStore';
 import { useFarmDataStore } from '../../../../store/useFarmDataStore';
 
+// These tests render full app screens (thousands of nodes) plus orchestrator
+// flows; under CI load they exceed Jest's 5s default.
+jest.setTimeout(30000);
+
 const TARGET_FEATURE = process.env.KILIMO_VERIFY_FEATURE || 'all';
 const ARTIFACT_DIR =
   process.env.KILIMO_VERIFY_ARTIFACT_DIR ||
