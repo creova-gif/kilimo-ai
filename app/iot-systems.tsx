@@ -14,6 +14,7 @@ import {
   Alert,
   Linking,
   type DimensionValue,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -1394,1009 +1395,1052 @@ export default function IOTSystems() {
           />
         </ImageBackground>
 
-        <SafeAreaView style={styles.safeArea}>
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={[
-                styles.iconButton,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t('goBack')}
-            >
-              <ChevronLeft size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('iotDroneSystems')}</Text>
-            <TouchableOpacity
-              style={[
-                styles.iconButton,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-              accessibilityRole="button"
-              accessibilityLabel={t('settings')}
-            >
-              <Settings size={22} color={colors.text} />
-            </TouchableOpacity>
-          </View>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <SafeAreaView style={styles.safeArea}>
+            {/* Header */}
+            <View style={styles.header}>
+              <TouchableOpacity
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                style={[
+                  styles.iconButton,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('goBack')}
+              >
+                <ChevronLeft size={24} color={colors.text} />
+              </TouchableOpacity>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>
+                {t('iotDroneSystems')}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  styles.iconButton,
+                  { backgroundColor: colors.card, borderColor: colors.border },
+                ]}
+                onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+                accessibilityRole="button"
+                accessibilityLabel={t('settings')}
+              >
+                <Settings size={22} color={colors.text} />
+              </TouchableOpacity>
+            </View>
 
-          {/* Prototype notice — the Drone Control, Smart Irrigation, Field
+            {/* Prototype notice — the Drone Control, Smart Irrigation, Field
             Sensors, and RIFT HerdTag panels below simulate hardware you
             don't yet own (no BLE/MQTT pairing or IoT backend exists in this
             codebase). Toggling them changes only local screen state, not
             any real device. Real hardware integration is a separate
             architectural decision (device shadow service, broker, drone
             flight-control API) — flagged, not invented here. */}
-          <View
-            style={[
-              styles.protoBanner,
-              {
-                backgroundColor: withAlpha(COLORS.amber[500], 0.094),
-                borderColor: withAlpha(COLORS.amber[500], 0.251),
-              },
-            ]}
-          >
-            <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
-              {t('prototypeTheControlsBelowAre')}
-            </Text>
-          </View>
+            <View
+              style={[
+                styles.protoBanner,
+                {
+                  backgroundColor: withAlpha(COLORS.amber[500], 0.094),
+                  borderColor: withAlpha(COLORS.amber[500], 0.251),
+                },
+              ]}
+            >
+              <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
+                {t('prototypeTheControlsBelowAre')}
+              </Text>
+            </View>
 
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Physical Pilot Hardware Calibration & Telemetry Bench */}
-            <Animated.View entering={FadeInUp.delay(25).springify()} style={{ marginBottom: 14 }}>
-              <View
-                style={[
-                  styles.deviceHubBanner,
-                  { backgroundColor: colors.card, borderColor: colors.border, padding: 14 },
-                ]}
-              >
-                <View
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}
-                >
-                  <Radio size={16} color={colors.primary} />
-                  <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
-                    {t('pilotHardwareTelemetryCalibration')}
-                  </Text>
-                </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {[
-                    { id: 'HERDTAG_LORA', label: 'HerdTag LoRa + RFID' },
-                    { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
-                    { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
-                    { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
-                  ].map((btn: { id: PilotHardwareId; label: string }) => (
-                    <TouchableOpacity
-                      key={btn.id}
-                      onPress={() => runPilotHardwareCalibration(btn.id)}
-                      style={{
-                        backgroundColor: withAlpha(colors.primary, 0.094),
-                        borderColor: withAlpha(colors.primary, 0.271),
-                        borderWidth: 1,
-                        paddingHorizontal: 10,
-                        paddingVertical: 6,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_700Bold',
-                          fontSize: 11,
-                          color: colors.primary,
-                        }}
-                      >
-                        {btn.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                {pilotDiagLog ? (
-                  <View
-                    style={{
-                      marginTop: 10,
-                      padding: 10,
-                      borderRadius: 8,
-                      backgroundColor: isDark
-                        ? withAlpha(COLORS.black, 0.35)
-                        : withAlpha(COLORS.black, 0.04),
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-                        fontSize: 11,
-                        color: colors.text,
-                        lineHeight: 16,
-                      }}
-                    >
-                      {pilotDiagLog}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            </Animated.View>
-
-            {/* Device Hub — Connection Status */}
-            <Animated.View entering={FadeInUp.delay(50).springify()}>
-              <View
-                style={[
-                  styles.deviceHubBanner,
-                  { backgroundColor: colors.card, borderColor: colors.border },
-                ]}
-              >
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {/* Physical Pilot Hardware Calibration & Telemetry Bench */}
+              <Animated.View entering={FadeInUp.delay(25).springify()} style={{ marginBottom: 14 }}>
                 <View
                   style={[
-                    styles.deviceHubHeader,
-                    { backgroundColor: withAlpha(colors.primary, 0.059) },
+                    styles.deviceHubBanner,
+                    { backgroundColor: colors.card, borderColor: colors.border, padding: 14 },
                   ]}
                 >
-                  <View style={styles.deviceHubTitleRow}>
-                    <Animated.View
-                      style={[
-                        styles.searchingDot,
-                        animatedPulse,
-                        { backgroundColor: colors.primary },
-                      ]}
-                    />
-                    <Text style={[styles.deviceHubTitle, { color: colors.text }]}>
-                      {t('deviceHub')}
-                    </Text>
-                    <View
-                      style={{
-                        paddingHorizontal: 7,
-                        paddingVertical: 2,
-                        borderRadius: 8,
-                        backgroundColor: withAlpha(colors.primary, 0.149),
-                        marginLeft: 6,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 9,
-                          fontFamily: 'Inter_800ExtraBold',
-                          color: colors.primary,
-                        }}
-                      >
-                        {devices.length} ONLINE
-                      </Text>
-                    </View>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      // Device provisioning is not live — no device registry or
-                      // broker exists yet, so registering here would only create
-                      // a fake local entry. Explain instead of pretending.
-                      Alert.alert(t('deviceRegistrationPending'), t('realDeviceProvisioningIsNot'));
-                    }}
-                    style={styles.registerFab}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('registerNewDevice')}
-                  >
-                    <Plus size={12} color={COLORS.cardLight} />
-                    <Text style={styles.registerFabText}>{t('register')}</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {devices.length === 0 && (
-                  <View style={{ padding: 24, alignItems: 'center', gap: 8 }}>
-                    <Radio size={28} color={colors.textMute} />
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        fontFamily: 'Inter_600SemiBold',
-                        color: colors.text,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {t('noDevicesYet')}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontFamily: 'Inter_500Medium',
-                        color: colors.textMute,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {t('tapRegisterAboveToAdd')}
-                    </Text>
-                  </View>
-                )}
-
-                {devices.map((device, i) => {
-                  const color = getDeviceColor(device.type);
-                  const batColor =
-                    device.battery > 60
-                      ? colors.primary
-                      : device.battery > 30
-                        ? COLORS.amber[500]
-                        : COLORS.red[500];
-                  const typeLabelMap: Record<string, string> = {
-                    DRONE: 'DRONE',
-                    SENSOR: 'SENSOR',
-                    WEATHER: 'WEATHER',
-                    IRRIGATION: 'IRRIG',
-                    GATE: 'GATE',
-                    WATER: 'MAJI',
-                  };
-                  const typeLabel = typeLabelMap[device.type] ?? device.type;
-                  return (
-                    <TouchableOpacity
-                      key={device.id}
-                      onPress={() => handleDevicePress(device)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('openDetailsFor', {
-                        nameSw: device.nameSw,
-                        name: device.name,
-                      })}
-                      style={{
-                        borderTopWidth: StyleSheet.hairlineWidth,
-                        borderTopColor: colors.border,
-                      }}
-                    >
-                      <Animated.View
-                        entering={FadeInDown.delay(80 + i * 50).springify()}
-                        style={[styles.deviceRow, { borderTopWidth: 0 }]}
-                      >
-                        <View
-                          style={[
-                            styles.deviceIconBox,
-                            { backgroundColor: withAlpha(color, 0.094) },
-                          ]}
-                        >
-                          {getDeviceIcon(device.iconName, color)}
-                        </View>
-                        <View style={[styles.deviceInfo, { gap: 5 }]}>
-                          {/* Name + type pill */}
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text
-                              style={[styles.deviceName, { color: colors.text, flex: 1 }]}
-                              numberOfLines={1}
-                            >
-                              {language === 'sw' ? device.nameSw : device.name}
-                            </Text>
-                            <View
-                              style={{
-                                paddingHorizontal: 5,
-                                paddingVertical: 2,
-                                borderRadius: 5,
-                                backgroundColor: withAlpha(color, 0.094),
-                              }}
-                            >
-                              <Text
-                                style={{
-                                  fontSize: 8,
-                                  fontFamily: 'Inter_700Bold',
-                                  color,
-                                  letterSpacing: 0.6,
-                                }}
-                              >
-                                {typeLabel}
-                              </Text>
-                            </View>
-                          </View>
-                          {/* Telemetry strip */}
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            {getDeviceBatBar(device.battery)}
-                            <Text
-                              style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: batColor }}
-                            >
-                              {device.battery}%
-                            </Text>
-                            <View
-                              style={{
-                                width: 1,
-                                height: 9,
-                                backgroundColor: colors.border,
-                                marginHorizontal: 1,
-                              }}
-                            />
-                            {getSignalBars(device.latency, color)}
-                            <Text style={{ flex: 1 }} />
-                            <Text
-                              style={{
-                                fontSize: 9,
-                                fontFamily: 'Inter_500Medium',
-                                color: colors.textMute,
-                              }}
-                            >
-                              {language === 'sw' ? device.lastSeenSw : device.lastSeen}
-                            </Text>
-                          </View>
-                        </View>
-                        <Animated.View
-                          style={[
-                            { width: 8, height: 8, borderRadius: 4, marginLeft: 10 },
-                            animatedPulse,
-                            {
-                              backgroundColor:
-                                device.status === 'active' ? colors.primary : COLORS.slate[400],
-                            },
-                          ]}
-                        />
-                      </Animated.View>
-                    </TouchableOpacity>
-                  );
-                })}
-
-                <View style={[styles.deviceHubFooter, { borderTopColor: colors.border }]}>
-                  <Animated.View
-                    style={[
-                      { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
-                      animatedPulse,
-                    ]}
-                  />
-                  <Text style={[styles.deviceHubFooterText, { color: colors.textMute }]}>
-                    {devices.length > 0 ? t('encryptedLorawan4gLteAll') : t('noDevicesRegistered')}
-                  </Text>
-                </View>
-              </View>
-            </Animated.View>
-
-            {/* Drone Control Panel — simulation only, no drone is linked */}
-            <Animated.View entering={FadeInDown.delay(100).springify()}>
-              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {t('droneControlDemo')}
-              </Text>
-
-              <View
-                style={[
-                  styles.glassCard,
-                  { backgroundColor: colors.card, borderColor: colors.border },
-                ]}
-              >
-                <View style={styles.cardHeader}>
-                  <View style={styles.cardTitleRow}>
-                    <View
-                      style={[styles.iconBadge, { backgroundColor: withAlpha(COLORS.info, 0.1) }]}
-                    >
-                      <Target size={20} color={COLORS.info} />
-                    </View>
-                    <View>
-                      <Text style={[styles.cardTitle, { color: colors.text }]}>
-                        AD-40 AgriDrone{' '}
-                        <Text
-                          style={{
-                            fontSize: 10,
-                            color: COLORS.amber[500],
-                            fontFamily: 'Inter_700Bold',
-                          }}
-                        >
-                          (mfano)
-                        </Text>
-                      </Text>
-                      <Text style={[styles.cardSubtitle, { color: COLORS.info }]}>
-                        {droneActive ? t('inFlight') : t('standby')}
-                      </Text>
-                    </View>
-                  </View>
-                  <Switch
-                    value={droneActive}
-                    onValueChange={handleDroneToggle}
-                    trackColor={{ false: colors.border, true: COLORS.info }}
-                    thumbColor={COLORS.cardLight}
-                    accessibilityLabel={t('toggleAgriculturalDrone')}
-                  />
-                </View>
-
-                <View style={styles.statsRow}>
-                  <View style={styles.statBox}>
-                    <BatteryCharging size={18} color={COLORS.success} />
-                    <Text
-                      style={[
-                        styles.statValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      84%
-                    </Text>
-                    <Text style={[styles.statLabel, { color: colors.textMute }]}>BATTERY</Text>
-                  </View>
-                  <View style={styles.statBox}>
-                    <Wifi size={18} color={COLORS.info} />
-                    <Text
-                      style={[
-                        styles.statValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      92 ms
-                    </Text>
-                    <Text style={[styles.statLabel, { color: colors.textMute }]}>LATENCY</Text>
-                  </View>
-                  <View style={styles.statBox}>
-                    <Droplets size={18} color={COLORS.sky[500]} />
-                    <Text
-                      style={[
-                        styles.statValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      12 L
-                    </Text>
-                    <Text style={[styles.statLabel, { color: colors.textMute }]}>PAYLOAD</Text>
-                  </View>
-                </View>
-
-                <View style={styles.droneActions}>
-                  <TouchableOpacity
-                    style={[
-                      styles.actionBtn,
-                      { backgroundColor: droneActive ? COLORS.red[500] : colors.primary },
-                    ]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      setDroneActive(!droneActive);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      droneActive ? t('landAgriculturalDroneNow') : t('launchAgriculturalDroneNow')
-                    }
-                  >
-                    {droneActive ? (
-                      <PlaneLanding size={18} color={COLORS.cardLight} />
-                    ) : (
-                      <PlaneTakeoff size={18} color={isDark ? COLORS.black : COLORS.cardLight} />
-                    )}
-                    <Text
-                      style={[
-                        styles.actionBtnText,
-                        {
-                          color: droneActive
-                            ? COLORS.cardLight
-                            : isDark
-                              ? COLORS.black
-                              : COLORS.cardLight,
-                        },
-                      ]}
-                    >
-                      {droneActive ? t('landNow') : t('launchDrone')}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.actionBtnSecondary, { borderColor: colors.border }]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setShowWaypointModal(true);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('planDroneWaypoints')}
-                  >
-                    <Map size={18} color={colors.text} />
-                    <Text style={[styles.actionBtnTextSecondary, { color: colors.text }]}>
-                      {t('waypoints')}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Animated.View>
-
-            {/* Premium Subscription Module */}
-            <Animated.View entering={FadeInDown.delay(180).springify()}>
-              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {t('premiumCare')}
-              </Text>
-
-              <View
-                style={[
-                  styles.glassCard,
-                  { backgroundColor: colors.card, borderColor: colors.border },
-                ]}
-              >
-                <View style={{ gap: 4, marginBottom: 12 }}>
-                  <Text style={[styles.subTitleText, { color: colors.text }]}>
-                    {t('kilimoaiPremiumIotSubscription')}
-                  </Text>
-                  <Text style={[styles.subBodyText, { color: colors.textMute }]}>
-                    {t('get247RemoteMonitoring')}
-                  </Text>
-                </View>
-
-                <View style={styles.subTierRow}>
-                  <TouchableOpacity
-                    onPress={() => handleSubscribe('monthly')}
-                    style={[
-                      styles.subTierBox,
-                      {
-                        borderColor: selectedSubTier === 'monthly' ? colors.primary : colors.border,
-                        backgroundColor:
-                          selectedSubTier === 'monthly'
-                            ? withAlpha(colors.primary, 0.059)
-                            : 'transparent',
-                      },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('monthlyTier15000Shillings')}
-                    accessibilityState={{ selected: selectedSubTier === 'monthly' }}
-                  >
-                    <Text style={[styles.subTierName, { color: colors.text }]}>{t('monthly')}</Text>
-                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>
-                      {formatMoney(15000, market)}
-                    </Text>
-                    <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwezi</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => handleSubscribe('yearly')}
-                    style={[
-                      styles.subTierBox,
-                      {
-                        borderColor: selectedSubTier === 'yearly' ? colors.primary : colors.border,
-                        backgroundColor:
-                          selectedSubTier === 'yearly'
-                            ? withAlpha(colors.primary, 0.059)
-                            : 'transparent',
-                      },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('annualTier150000Shillings')}
-                    accessibilityState={{ selected: selectedSubTier === 'yearly' }}
-                  >
-                    <Text style={[styles.subTierName, { color: colors.text }]}>{t('annual')}</Text>
-                    <Text style={[styles.subTierPrice, { color: colors.primary }]}>
-                      {formatMoney(150000, market)}
-                    </Text>
-                    <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>/ mwaka</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Animated.View>
-
-            {/* Smart Irrigation — simulation only, no valve is linked */}
-            <Animated.View entering={FadeInDown.delay(220).springify()}>
-              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {t('smartIrrigationDemo')}
-              </Text>
-
-              <View
-                style={[
-                  styles.glassCard,
-                  { backgroundColor: colors.card, borderColor: colors.border },
-                ]}
-              >
-                <View style={styles.cardHeader}>
-                  <View style={styles.cardTitleRow}>
-                    <Animated.View
-                      style={[
-                        styles.iconBadge,
-                        { backgroundColor: withAlpha(COLORS.sky[500], 0.1) },
-                        irrigationActive && animatedPulse,
-                      ]}
-                    >
-                      <CloudRain size={20} color={COLORS.sky[500]} />
-                    </Animated.View>
-                    <View>
-                      <Text style={[styles.cardTitle, { color: colors.text }]}>
-                        {t('mainValveZones14')}{' '}
-                        <Text
-                          style={{
-                            fontSize: 10,
-                            color: COLORS.amber[500],
-                            fontFamily: 'Inter_700Bold',
-                          }}
-                        >
-                          (mfano)
-                        </Text>
-                      </Text>
-                      <Text
-                        style={[
-                          styles.cardSubtitle,
-                          { color: irrigationActive ? COLORS.sky[500] : colors.textMute },
-                        ]}
-                      >
-                        {irrigationActive ? t('active24lS') : t('inactive')}
-                      </Text>
-                    </View>
-                  </View>
-                  <Switch
-                    value={irrigationActive}
-                    onValueChange={handleIrrigationToggle}
-                    trackColor={{ false: colors.border, true: COLORS.sky[500] }}
-                    thumbColor={COLORS.cardLight}
-                    accessibilityLabel={t('toggleSmartIrrigation')}
-                  />
-                </View>
-
-                <View style={styles.irrigationStats}>
-                  <View style={styles.iStat}>
-                    <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                      {t('soilMoisture')}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.iStatValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      42%{' '}
-                      <Text
-                        style={{
-                          color: COLORS.red[500],
-                          fontSize: 12,
-                          fontFamily: 'Inter_600SemiBold',
-                        }}
-                      >
-                        LOW
-                      </Text>
-                    </Text>
-                    <View style={styles.progressBarBg}>
-                      <View
-                        style={[
-                          styles.progressBarFill,
-                          { width: '42%', backgroundColor: COLORS.red[500] },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                  <View style={styles.iStat}>
-                    <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
-                      {t('targetMoisture')}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.iStatValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      65%
-                    </Text>
-                    <View style={styles.progressBarBg}>
-                      <View
-                        style={[
-                          styles.progressBarFill,
-                          { width: '65%', backgroundColor: COLORS.success },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                </View>
-              </View>
-            </Animated.View>
-
-            {/* Environmental Sensors — hardcoded sample readings, no live feed */}
-            <Animated.View entering={FadeInDown.delay(300).springify()}>
-              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {t('fieldSensorsSample')}
-              </Text>
-
-              <View style={styles.sensorsGrid}>
-                {(
-                  [
-                    {
-                      icon: <Wind size={22} color={COLORS.violet[500]} />,
-                      label: t('windSpeed'),
-                      value: '14 km/h',
-                      trend: '↑ +2',
-                      trendColor: COLORS.amber[500],
-                      color: COLORS.violet[500],
-                    },
-                    {
-                      icon: <Zap size={22} color={COLORS.amber[500]} />,
-                      label: t('soilTemp'),
-                      value: '24°C',
-                      trend: t('stable'),
-                      trendColor: colors.primary,
-                      color: COLORS.amber[500],
-                    },
-                    {
-                      icon: <Droplets size={22} color={COLORS.info} />,
-                      label: 'pH Level',
-                      value: '6.4',
-                      trend: '↑ Optimal',
-                      trendColor: colors.primary,
-                      color: COLORS.info,
-                    },
-                    {
-                      icon: <Target size={22} color={COLORS.success} />,
-                      label: 'N · P · K',
-                      value: t('optimal'),
-                      trend: t('balanced'),
-                      trendColor: colors.primary,
-                      color: COLORS.success,
-                    },
-                  ] as {
-                    icon: React.ReactNode;
-                    label: string;
-                    value: string;
-                    trend: string;
-                    trendColor: string;
-                    color: string;
-                  }[]
-                ).map((s, i) => (
                   <View
-                    key={i}
-                    style={[
-                      styles.sensorCard,
-                      { backgroundColor: colors.card, borderColor: colors.border },
-                    ]}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}
                   >
-                    <View
-                      style={[styles.sensorIcon, { backgroundColor: withAlpha(s.color, 0.082) }]}
-                    >
-                      {s.icon}
-                    </View>
-                    <Text
-                      style={[
-                        styles.sensorValue,
-                        { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
-                      ]}
-                    >
-                      {s.value}
+                    <Radio size={16} color={colors.primary} />
+                    <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.text }}>
+                      {t('pilotHardwareTelemetryCalibration')}
                     </Text>
-                    <Text style={[styles.sensorLabel, { color: colors.textMute }]}>{s.label}</Text>
-                    <Text
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {[
+                      { id: 'HERDTAG_LORA', label: 'HerdTag LoRa + RFID' },
+                      { id: 'HEXACOPTER_RTK', label: 'Hexacopter RTK + NDVI' },
+                      { id: 'SDI12_IRRIGATION', label: 'Solar 4G SDI-12' },
+                      { id: 'AS7265X_SPECTROMETER', label: 'AS7265x Spectrometer' },
+                    ].map((btn: { id: PilotHardwareId; label: string }) => (
+                      <TouchableOpacity
+                        key={btn.id}
+                        onPress={() => runPilotHardwareCalibration(btn.id)}
+                        style={{
+                          backgroundColor: withAlpha(colors.primary, 0.094),
+                          borderColor: withAlpha(colors.primary, 0.271),
+                          borderWidth: 1,
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 8,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontFamily: 'Inter_700Bold',
+                            fontSize: 11,
+                            color: colors.primary,
+                          }}
+                        >
+                          {btn.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {pilotDiagLog ? (
+                    <View
                       style={{
-                        fontSize: 9,
-                        fontFamily: 'Inter_600SemiBold',
-                        color: s.trendColor,
-                        marginTop: 5,
+                        marginTop: 10,
+                        padding: 10,
+                        borderRadius: 8,
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.black, 0.35)
+                          : withAlpha(COLORS.black, 0.04),
+                        borderWidth: 1,
+                        borderColor: colors.border,
                       }}
                     >
-                      {s.trend}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-
-              {/* LoRaWAN 15-Minute Telemetry Rollup & Agronomic Anomaly Monitor */}
-              <View style={{ marginTop: 14 }}>
-                <IotTelemetryRollupCard
-                  deviceId="DRAGINO-LSE01-01"
-                  deviceName={t('blockASoilMoistureTemp')}
-                />
-              </View>
-            </Animated.View>
-            {/* RIFT HerdTag Section */}
-            <Animated.View entering={FadeInDown.delay(350).springify()}>
-              <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
-                {t('riftHerdtagLivestockTracking')}
-              </Text>
-              <View
-                style={[
-                  styles.glassCard,
-                  {
-                    backgroundColor: colors.card,
-                    borderColor: withAlpha(COLORS.brandPrimary, 0.188),
-                    borderWidth: 1.5,
-                  },
-                ]}
-              >
-                {/* Header */}
-                <View style={styles.cardHeader}>
-                  <View style={styles.cardTitleRow}>
-                    <View
-                      style={[
-                        styles.iconBadge,
-                        { backgroundColor: withAlpha(colors.primary, 0.102) },
-                      ]}
-                    >
-                      <Target size={20} color={colors.primary} />
-                    </View>
-                    <View>
-                      <Text style={[styles.cardTitle, { color: colors.text }]}>RIFT HerdTag™</Text>
-                      <Text style={[styles.cardSubtitle, { color: colors.primary }]}>
-                        {t('smartEarTag4gBle')}
+                      <Text
+                        style={{
+                          fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+                          fontSize: 11,
+                          color: colors.text,
+                          lineHeight: 16,
+                        }}
+                      >
+                        {pilotDiagLog}
                       </Text>
                     </View>
-                  </View>
-                  <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  ) : null}
+                </View>
+              </Animated.View>
+
+              {/* Device Hub — Connection Status */}
+              <Animated.View entering={FadeInUp.delay(50).springify()}>
+                <View
+                  style={[
+                    styles.deviceHubBanner,
+                    { backgroundColor: colors.card, borderColor: colors.border },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.deviceHubHeader,
+                      { backgroundColor: withAlpha(colors.primary, 0.059) },
+                    ]}
+                  >
+                    <View style={styles.deviceHubTitleRow}>
                       <Animated.View
                         style={[
-                          styles.statusPulseDot,
+                          styles.searchingDot,
                           animatedPulse,
                           { backgroundColor: colors.primary },
                         ]}
                       />
-                      <Text
-                        style={{ fontSize: 10, fontFamily: 'Inter_700Bold', color: colors.primary }}
+                      <Text style={[styles.deviceHubTitle, { color: colors.text }]}>
+                        {t('deviceHub')}
+                      </Text>
+                      <View
+                        style={{
+                          paddingHorizontal: 7,
+                          paddingVertical: 2,
+                          borderRadius: 8,
+                          backgroundColor: withAlpha(colors.primary, 0.149),
+                          marginLeft: 6,
+                        }}
                       >
-                        {t('1Registered')}
+                        <Text
+                          style={{
+                            fontSize: 9,
+                            fontFamily: 'Inter_800ExtraBold',
+                            color: colors.primary,
+                          }}
+                        >
+                          {devices.length} ONLINE
+                        </Text>
+                      </View>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        // Device provisioning is not live — no device registry or
+                        // broker exists yet, so registering here would only create
+                        // a fake local entry. Explain instead of pretending.
+                        Alert.alert(
+                          t('deviceRegistrationPending'),
+                          t('realDeviceProvisioningIsNot')
+                        );
+                      }}
+                      style={styles.registerFab}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('registerNewDevice')}
+                    >
+                      <Plus size={12} color={COLORS.cardLight} />
+                      <Text style={styles.registerFabText}>{t('register')}</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {devices.length === 0 && (
+                    <View style={{ padding: 24, alignItems: 'center', gap: 8 }}>
+                      <Radio size={28} color={colors.textMute} />
+                      <Text
+                        style={{
+                          fontSize: 13,
+                          fontFamily: 'Inter_600SemiBold',
+                          color: colors.text,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {t('noDevicesYet')}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontFamily: 'Inter_500Medium',
+                          color: colors.textMute,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {t('tapRegisterAboveToAdd')}
                       </Text>
                     </View>
-                  </View>
-                </View>
+                  )}
 
-                {/* Tag metrics */}
-                <View style={[styles.statsRow, { marginTop: 0, marginBottom: 16 }]}>
-                  {[
-                    { label: t('animals'), value: '3' },
-                    { label: t('tagsActive'), value: '1' },
-                    { label: t('alerts'), value: '0' },
-                  ].map((s) => (
-                    <View key={s.label} style={styles.statBox}>
-                      <Text style={[styles.statValue, { color: colors.text }]}>{s.value}</Text>
-                      <Text style={[styles.statLabel, { color: colors.textMute }]}>{s.label}</Text>
-                    </View>
-                  ))}
-                </View>
-
-                {/* Registered tag */}
-                <View style={{ gap: 8 }}>
-                  {[
-                    {
-                      tag: 'TZ-0421',
-                      species: t('cattle'),
-                      name: 'Sita',
-                      lat: -3.3869,
-                      lng: 36.683,
-                      heartRate: 68,
-                      temp: 38.2,
-                      battery: 87,
-                      active: true,
-                    },
-                    {
-                      tag: 'TZ-0422',
-                      species: t('cattle'),
-                      name: 'Bahati',
-                      lat: -3.3871,
-                      lng: 36.6832,
-                      heartRate: 72,
-                      temp: 38.5,
-                      battery: 72,
-                      active: false,
-                    },
-                    {
-                      tag: 'GT-118',
-                      species: t('goat'),
-                      name: '—',
-                      lat: -3.3875,
-                      lng: 36.6828,
-                      heartRate: 82,
-                      temp: 39.1,
-                      battery: 95,
-                      active: false,
-                    },
-                  ].map((a) => (
-                    <View
-                      key={a.tag}
-                      style={[
-                        {
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          padding: 12,
-                          borderRadius: 14,
-                          borderWidth: 1,
-                          backgroundColor: a.active
-                            ? withAlpha(colors.primary, 0.051)
-                            : withAlpha(COLORS.black, 0.02),
-                          borderColor: a.active
-                            ? withAlpha(COLORS.brandPrimary, 0.251)
-                            : colors.border,
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.deviceIconBox,
-                          {
-                            backgroundColor: a.active
-                              ? withAlpha(COLORS.brandPrimary, 0.094)
-                              : colors.background,
-                          },
-                        ]}
+                  {devices.map((device, i) => {
+                    const color = getDeviceColor(device.type);
+                    const batColor =
+                      device.battery > 60
+                        ? colors.primary
+                        : device.battery > 30
+                          ? COLORS.amber[500]
+                          : COLORS.red[500];
+                    const typeLabelMap: Record<string, string> = {
+                      DRONE: 'DRONE',
+                      SENSOR: 'SENSOR',
+                      WEATHER: 'WEATHER',
+                      IRRIGATION: 'IRRIG',
+                      GATE: 'GATE',
+                      WATER: 'MAJI',
+                    };
+                    const typeLabel = typeLabelMap[device.type] ?? device.type;
+                    return (
+                      <TouchableOpacity
+                        key={device.id}
+                        onPress={() => handleDevicePress(device)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('openDetailsFor', {
+                          nameSw: device.nameSw,
+                          name: device.name,
+                        })}
+                        style={{
+                          borderTopWidth: StyleSheet.hairlineWidth,
+                          borderTopColor: colors.border,
+                        }}
                       >
-                        <BatteryCharging
-                          size={16}
-                          color={a.active ? colors.primary : colors.textMute}
-                        />
-                      </View>
-                      <View style={{ flex: 1, marginLeft: 10 }}>
-                        <Text style={[styles.deviceName, { color: colors.text }]}>
-                          {a.tag} · {a.name} ({a.species})
-                        </Text>
-                        {a.active ? (
+                        <Animated.View
+                          entering={FadeInDown.delay(80 + i * 50).springify()}
+                          style={[styles.deviceRow, { borderTopWidth: 0 }]}
+                        >
                           <View
-                            style={{ flexDirection: 'row', gap: 5, marginTop: 4, flexWrap: 'wrap' }}
+                            style={[
+                              styles.deviceIconBox,
+                              { backgroundColor: withAlpha(color, 0.094) },
+                            ]}
                           >
-                            <View
-                              style={{
-                                paddingHorizontal: 6,
-                                paddingVertical: 2,
-                                borderRadius: 6,
-                                backgroundColor: withAlpha(COLORS.red[500], 0.1),
-                              }}
-                            >
+                            {getDeviceIcon(device.iconName, color)}
+                          </View>
+                          <View style={[styles.deviceInfo, { gap: 5 }]}>
+                            {/* Name + type pill */}
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                               <Text
-                                style={{
-                                  fontSize: 9,
-                                  fontFamily: 'Inter_700Bold',
-                                  color: COLORS.red[500],
-                                }}
+                                style={[styles.deviceName, { color: colors.text, flex: 1 }]}
+                                numberOfLines={1}
                               >
-                                {a.heartRate} bpm
+                                {language === 'sw' ? device.nameSw : device.name}
                               </Text>
-                            </View>
-                            <View
-                              style={{
-                                paddingHorizontal: 6,
-                                paddingVertical: 2,
-                                borderRadius: 6,
-                                backgroundColor: withAlpha(COLORS.amber[500], 0.1),
-                              }}
-                            >
-                              <Text
+                              <View
                                 style={{
-                                  fontSize: 9,
-                                  fontFamily: 'Inter_700Bold',
-                                  color: COLORS.amber[500],
+                                  paddingHorizontal: 5,
+                                  paddingVertical: 2,
+                                  borderRadius: 5,
+                                  backgroundColor: withAlpha(color, 0.094),
                                 }}
                               >
-                                {a.temp}°C
+                                <Text
+                                  style={{
+                                    fontSize: 8,
+                                    fontFamily: 'Inter_700Bold',
+                                    color,
+                                    letterSpacing: 0.6,
+                                  }}
+                                >
+                                  {typeLabel}
+                                </Text>
+                              </View>
+                            </View>
+                            {/* Telemetry strip */}
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                              {getDeviceBatBar(device.battery)}
+                              <Text
+                                style={{
+                                  fontSize: 10,
+                                  fontFamily: 'Inter_700Bold',
+                                  color: batColor,
+                                }}
+                              >
+                                {device.battery}%
                               </Text>
-                            </View>
-                            <View
-                              style={{
-                                paddingHorizontal: 6,
-                                paddingVertical: 2,
-                                borderRadius: 6,
-                                backgroundColor: withAlpha(colors.primary, 0.102),
-                              }}
-                            >
+                              <View
+                                style={{
+                                  width: 1,
+                                  height: 9,
+                                  backgroundColor: colors.border,
+                                  marginHorizontal: 1,
+                                }}
+                              />
+                              {getSignalBars(device.latency, color)}
+                              <Text style={{ flex: 1 }} />
                               <Text
                                 style={{
                                   fontSize: 9,
-                                  fontFamily: 'Inter_700Bold',
-                                  color: colors.primary,
+                                  fontFamily: 'Inter_500Medium',
+                                  color: colors.textMute,
                                 }}
                               >
-                                {a.battery}%
+                                {language === 'sw' ? device.lastSeenSw : device.lastSeen}
                               </Text>
                             </View>
                           </View>
-                        ) : (
-                          <Text style={[styles.deviceType, { color: colors.textMute }]}>
-                            {t('notRegisteredYet')}
-                          </Text>
-                        )}
+                          <Animated.View
+                            style={[
+                              { width: 8, height: 8, borderRadius: 4, marginLeft: 10 },
+                              animatedPulse,
+                              {
+                                backgroundColor:
+                                  device.status === 'active' ? colors.primary : COLORS.slate[400],
+                              },
+                            ]}
+                          />
+                        </Animated.View>
+                      </TouchableOpacity>
+                    );
+                  })}
+
+                  <View style={[styles.deviceHubFooter, { borderTopColor: colors.border }]}>
+                    <Animated.View
+                      style={[
+                        { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+                        animatedPulse,
+                      ]}
+                    />
+                    <Text style={[styles.deviceHubFooterText, { color: colors.textMute }]}>
+                      {devices.length > 0
+                        ? t('encryptedLorawan4gLteAll')
+                        : t('noDevicesRegistered')}
+                    </Text>
+                  </View>
+                </View>
+              </Animated.View>
+
+              {/* Drone Control Panel — simulation only, no drone is linked */}
+              <Animated.View entering={FadeInDown.delay(100).springify()}>
+                <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                  {t('droneControlDemo')}
+                </Text>
+
+                <View
+                  style={[
+                    styles.glassCard,
+                    { backgroundColor: colors.card, borderColor: colors.border },
+                  ]}
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={styles.cardTitleRow}>
+                      <View
+                        style={[styles.iconBadge, { backgroundColor: withAlpha(COLORS.info, 0.1) }]}
+                      >
+                        <Target size={20} color={COLORS.info} />
                       </View>
-                      <View style={[styles.deviceStatusRow]}>
-                        <View
-                          style={[
-                            styles.statusPulseDot,
-                            { backgroundColor: a.active ? colors.primary : COLORS.slate[400] },
-                          ]}
-                        />
-                        <Text
-                          style={[
-                            styles.deviceStatusText,
-                            { color: a.active ? colors.primary : COLORS.slate[400] },
-                          ]}
-                        >
-                          {a.active ? t('live') : t('activate')}
+                      <View>
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>
+                          AD-40 AgriDrone{' '}
+                          <Text
+                            style={{
+                              fontSize: 10,
+                              color: COLORS.amber[500],
+                              fontFamily: 'Inter_700Bold',
+                            }}
+                          >
+                            (mfano)
+                          </Text>
+                        </Text>
+                        <Text style={[styles.cardSubtitle, { color: COLORS.info }]}>
+                          {droneActive ? t('inFlight') : t('standby')}
                         </Text>
                       </View>
+                    </View>
+                    <Switch
+                      value={droneActive}
+                      onValueChange={handleDroneToggle}
+                      trackColor={{ false: colors.border, true: COLORS.info }}
+                      thumbColor={COLORS.cardLight}
+                      accessibilityLabel={t('toggleAgriculturalDrone')}
+                    />
+                  </View>
+
+                  <View style={styles.statsRow}>
+                    <View style={styles.statBox}>
+                      <BatteryCharging size={18} color={COLORS.success} />
+                      <Text
+                        style={[
+                          styles.statValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        84%
+                      </Text>
+                      <Text style={[styles.statLabel, { color: colors.textMute }]}>BATTERY</Text>
+                    </View>
+                    <View style={styles.statBox}>
+                      <Wifi size={18} color={COLORS.info} />
+                      <Text
+                        style={[
+                          styles.statValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        92 ms
+                      </Text>
+                      <Text style={[styles.statLabel, { color: colors.textMute }]}>LATENCY</Text>
+                    </View>
+                    <View style={styles.statBox}>
+                      <Droplets size={18} color={COLORS.sky[500]} />
+                      <Text
+                        style={[
+                          styles.statValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        12 L
+                      </Text>
+                      <Text style={[styles.statLabel, { color: colors.textMute }]}>PAYLOAD</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.droneActions}>
+                    <TouchableOpacity
+                      style={[
+                        styles.actionBtn,
+                        { backgroundColor: droneActive ? COLORS.red[500] : colors.primary },
+                      ]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        setDroneActive(!droneActive);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        droneActive
+                          ? t('landAgriculturalDroneNow')
+                          : t('launchAgriculturalDroneNow')
+                      }
+                    >
+                      {droneActive ? (
+                        <PlaneLanding size={18} color={COLORS.cardLight} />
+                      ) : (
+                        <PlaneTakeoff size={18} color={isDark ? COLORS.black : COLORS.cardLight} />
+                      )}
+                      <Text
+                        style={[
+                          styles.actionBtnText,
+                          {
+                            color: droneActive
+                              ? COLORS.cardLight
+                              : isDark
+                                ? COLORS.black
+                                : COLORS.cardLight,
+                          },
+                        ]}
+                      >
+                        {droneActive ? t('landNow') : t('launchDrone')}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.actionBtnSecondary, { borderColor: colors.border }]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setShowWaypointModal(true);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('planDroneWaypoints')}
+                    >
+                      <Map size={18} color={colors.text} />
+                      <Text style={[styles.actionBtnTextSecondary, { color: colors.text }]}>
+                        {t('waypoints')}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Animated.View>
+
+              {/* Premium Subscription Module */}
+              <Animated.View entering={FadeInDown.delay(180).springify()}>
+                <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                  {t('premiumCare')}
+                </Text>
+
+                <View
+                  style={[
+                    styles.glassCard,
+                    { backgroundColor: colors.card, borderColor: colors.border },
+                  ]}
+                >
+                  <View style={{ gap: 4, marginBottom: 12 }}>
+                    <Text style={[styles.subTitleText, { color: colors.text }]}>
+                      {t('kilimoaiPremiumIotSubscription')}
+                    </Text>
+                    <Text style={[styles.subBodyText, { color: colors.textMute }]}>
+                      {t('get247RemoteMonitoring')}
+                    </Text>
+                  </View>
+
+                  <View style={styles.subTierRow}>
+                    <TouchableOpacity
+                      onPress={() => handleSubscribe('monthly')}
+                      style={[
+                        styles.subTierBox,
+                        {
+                          borderColor:
+                            selectedSubTier === 'monthly' ? colors.primary : colors.border,
+                          backgroundColor:
+                            selectedSubTier === 'monthly'
+                              ? withAlpha(colors.primary, 0.059)
+                              : 'transparent',
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('monthlyTier15000Shillings')}
+                      accessibilityState={{ selected: selectedSubTier === 'monthly' }}
+                    >
+                      <Text style={[styles.subTierName, { color: colors.text }]}>
+                        {t('monthly')}
+                      </Text>
+                      <Text style={[styles.subTierPrice, { color: colors.primary }]}>
+                        {formatMoney(15000, market)}
+                      </Text>
+                      <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>
+                        / mwezi
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => handleSubscribe('yearly')}
+                      style={[
+                        styles.subTierBox,
+                        {
+                          borderColor:
+                            selectedSubTier === 'yearly' ? colors.primary : colors.border,
+                          backgroundColor:
+                            selectedSubTier === 'yearly'
+                              ? withAlpha(colors.primary, 0.059)
+                              : 'transparent',
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('annualTier150000Shillings')}
+                      accessibilityState={{ selected: selectedSubTier === 'yearly' }}
+                    >
+                      <Text style={[styles.subTierName, { color: colors.text }]}>
+                        {t('annual')}
+                      </Text>
+                      <Text style={[styles.subTierPrice, { color: colors.primary }]}>
+                        {formatMoney(150000, market)}
+                      </Text>
+                      <Text style={[styles.subTierPeriod, { color: colors.textMute }]}>
+                        / mwaka
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Animated.View>
+
+              {/* Smart Irrigation — simulation only, no valve is linked */}
+              <Animated.View entering={FadeInDown.delay(220).springify()}>
+                <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                  {t('smartIrrigationDemo')}
+                </Text>
+
+                <View
+                  style={[
+                    styles.glassCard,
+                    { backgroundColor: colors.card, borderColor: colors.border },
+                  ]}
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={styles.cardTitleRow}>
+                      <Animated.View
+                        style={[
+                          styles.iconBadge,
+                          { backgroundColor: withAlpha(COLORS.sky[500], 0.1) },
+                          irrigationActive && animatedPulse,
+                        ]}
+                      >
+                        <CloudRain size={20} color={COLORS.sky[500]} />
+                      </Animated.View>
+                      <View>
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>
+                          {t('mainValveZones14')}{' '}
+                          <Text
+                            style={{
+                              fontSize: 10,
+                              color: COLORS.amber[500],
+                              fontFamily: 'Inter_700Bold',
+                            }}
+                          >
+                            (mfano)
+                          </Text>
+                        </Text>
+                        <Text
+                          style={[
+                            styles.cardSubtitle,
+                            { color: irrigationActive ? COLORS.sky[500] : colors.textMute },
+                          ]}
+                        >
+                          {irrigationActive ? t('active24lS') : t('inactive')}
+                        </Text>
+                      </View>
+                    </View>
+                    <Switch
+                      value={irrigationActive}
+                      onValueChange={handleIrrigationToggle}
+                      trackColor={{ false: colors.border, true: COLORS.sky[500] }}
+                      thumbColor={COLORS.cardLight}
+                      accessibilityLabel={t('toggleSmartIrrigation')}
+                    />
+                  </View>
+
+                  <View style={styles.irrigationStats}>
+                    <View style={styles.iStat}>
+                      <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
+                        {t('soilMoisture')}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.iStatValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        42%{' '}
+                        <Text
+                          style={{
+                            color: COLORS.red[500],
+                            fontSize: 12,
+                            fontFamily: 'Inter_600SemiBold',
+                          }}
+                        >
+                          LOW
+                        </Text>
+                      </Text>
+                      <View style={styles.progressBarBg}>
+                        <View
+                          style={[
+                            styles.progressBarFill,
+                            { width: '42%', backgroundColor: COLORS.red[500] },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                    <View style={styles.iStat}>
+                      <Text style={[styles.iStatLabel, { color: colors.textMute }]}>
+                        {t('targetMoisture')}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.iStatValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        65%
+                      </Text>
+                      <View style={styles.progressBarBg}>
+                        <View
+                          style={[
+                            styles.progressBarFill,
+                            { width: '65%', backgroundColor: COLORS.success },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </Animated.View>
+
+              {/* Environmental Sensors — hardcoded sample readings, no live feed */}
+              <Animated.View entering={FadeInDown.delay(300).springify()}>
+                <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                  {t('fieldSensorsSample')}
+                </Text>
+
+                <View style={styles.sensorsGrid}>
+                  {(
+                    [
+                      {
+                        icon: <Wind size={22} color={COLORS.violet[500]} />,
+                        label: t('windSpeed'),
+                        value: '14 km/h',
+                        trend: '↑ +2',
+                        trendColor: COLORS.amber[500],
+                        color: COLORS.violet[500],
+                      },
+                      {
+                        icon: <Zap size={22} color={COLORS.amber[500]} />,
+                        label: t('soilTemp'),
+                        value: '24°C',
+                        trend: t('stable'),
+                        trendColor: colors.primary,
+                        color: COLORS.amber[500],
+                      },
+                      {
+                        icon: <Droplets size={22} color={COLORS.info} />,
+                        label: 'pH Level',
+                        value: '6.4',
+                        trend: '↑ Optimal',
+                        trendColor: colors.primary,
+                        color: COLORS.info,
+                      },
+                      {
+                        icon: <Target size={22} color={COLORS.success} />,
+                        label: 'N · P · K',
+                        value: t('optimal'),
+                        trend: t('balanced'),
+                        trendColor: colors.primary,
+                        color: COLORS.success,
+                      },
+                    ] as {
+                      icon: React.ReactNode;
+                      label: string;
+                      value: string;
+                      trend: string;
+                      trendColor: string;
+                      color: string;
+                    }[]
+                  ).map((s, i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.sensorCard,
+                        { backgroundColor: colors.card, borderColor: colors.border },
+                      ]}
+                    >
+                      <View
+                        style={[styles.sensorIcon, { backgroundColor: withAlpha(s.color, 0.082) }]}
+                      >
+                        {s.icon}
+                      </View>
+                      <Text
+                        style={[
+                          styles.sensorValue,
+                          { color: colors.text, fontFamily: 'InstrumentSerif_400Regular' },
+                        ]}
+                      >
+                        {s.value}
+                      </Text>
+                      <Text style={[styles.sensorLabel, { color: colors.textMute }]}>
+                        {s.label}
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 9,
+                          fontFamily: 'Inter_600SemiBold',
+                          color: s.trendColor,
+                          marginTop: 5,
+                        }}
+                      >
+                        {s.trend}
+                      </Text>
                     </View>
                   ))}
                 </View>
 
-                {/* CTA */}
-                <TouchableOpacity
-                  onPress={() =>
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-                  }
-                  style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 14 }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('viewHerdMap')}
+                {/* LoRaWAN 15-Minute Telemetry Rollup & Agronomic Anomaly Monitor */}
+                <View style={{ marginTop: 14 }}>
+                  <IotTelemetryRollupCard
+                    deviceId="DRAGINO-LSE01-01"
+                    deviceName={t('blockASoilMoistureTemp')}
+                  />
+                </View>
+              </Animated.View>
+              {/* RIFT HerdTag Section */}
+              <Animated.View entering={FadeInDown.delay(350).springify()}>
+                <Text style={[styles.sectionTitle, { color: colors.textMute }]}>
+                  {t('riftHerdtagLivestockTracking')}
+                </Text>
+                <View
+                  style={[
+                    styles.glassCard,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: withAlpha(COLORS.brandPrimary, 0.188),
+                      borderWidth: 1.5,
+                    },
+                  ]}
                 >
-                  <Map size={16} color={COLORS.cardLight} />
-                  <Text style={[styles.actionBtnText, { color: COLORS.cardLight }]}>
-                    {t('viewHerdMap')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
+                  {/* Header */}
+                  <View style={styles.cardHeader}>
+                    <View style={styles.cardTitleRow}>
+                      <View
+                        style={[
+                          styles.iconBadge,
+                          { backgroundColor: withAlpha(colors.primary, 0.102) },
+                        ]}
+                      >
+                        <Target size={20} color={colors.primary} />
+                      </View>
+                      <View>
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>
+                          RIFT HerdTag™
+                        </Text>
+                        <Text style={[styles.cardSubtitle, { color: colors.primary }]}>
+                          {t('smartEarTag4gBle')}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Animated.View
+                          style={[
+                            styles.statusPulseDot,
+                            animatedPulse,
+                            { backgroundColor: colors.primary },
+                          ]}
+                        />
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            fontFamily: 'Inter_700Bold',
+                            color: colors.primary,
+                          }}
+                        >
+                          {t('1Registered')}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
 
-            <View style={{ height: 40 }} />
-          </ScrollView>
-        </SafeAreaView>
+                  {/* Tag metrics */}
+                  <View style={[styles.statsRow, { marginTop: 0, marginBottom: 16 }]}>
+                    {[
+                      { label: t('animals'), value: '3' },
+                      { label: t('tagsActive'), value: '1' },
+                      { label: t('alerts'), value: '0' },
+                    ].map((s) => (
+                      <View key={s.label} style={styles.statBox}>
+                        <Text style={[styles.statValue, { color: colors.text }]}>{s.value}</Text>
+                        <Text style={[styles.statLabel, { color: colors.textMute }]}>
+                          {s.label}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+
+                  {/* Registered tag */}
+                  <View style={{ gap: 8 }}>
+                    {[
+                      {
+                        tag: 'TZ-0421',
+                        species: t('cattle'),
+                        name: 'Sita',
+                        lat: -3.3869,
+                        lng: 36.683,
+                        heartRate: 68,
+                        temp: 38.2,
+                        battery: 87,
+                        active: true,
+                      },
+                      {
+                        tag: 'TZ-0422',
+                        species: t('cattle'),
+                        name: 'Bahati',
+                        lat: -3.3871,
+                        lng: 36.6832,
+                        heartRate: 72,
+                        temp: 38.5,
+                        battery: 72,
+                        active: false,
+                      },
+                      {
+                        tag: 'GT-118',
+                        species: t('goat'),
+                        name: '—',
+                        lat: -3.3875,
+                        lng: 36.6828,
+                        heartRate: 82,
+                        temp: 39.1,
+                        battery: 95,
+                        active: false,
+                      },
+                    ].map((a) => (
+                      <View
+                        key={a.tag}
+                        style={[
+                          {
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            padding: 12,
+                            borderRadius: 14,
+                            borderWidth: 1,
+                            backgroundColor: a.active
+                              ? withAlpha(colors.primary, 0.051)
+                              : withAlpha(COLORS.black, 0.02),
+                            borderColor: a.active
+                              ? withAlpha(COLORS.brandPrimary, 0.251)
+                              : colors.border,
+                          },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.deviceIconBox,
+                            {
+                              backgroundColor: a.active
+                                ? withAlpha(COLORS.brandPrimary, 0.094)
+                                : colors.background,
+                            },
+                          ]}
+                        >
+                          <BatteryCharging
+                            size={16}
+                            color={a.active ? colors.primary : colors.textMute}
+                          />
+                        </View>
+                        <View style={{ flex: 1, marginLeft: 10 }}>
+                          <Text style={[styles.deviceName, { color: colors.text }]}>
+                            {a.tag} · {a.name} ({a.species})
+                          </Text>
+                          {a.active ? (
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                gap: 5,
+                                marginTop: 4,
+                                flexWrap: 'wrap',
+                              }}
+                            >
+                              <View
+                                style={{
+                                  paddingHorizontal: 6,
+                                  paddingVertical: 2,
+                                  borderRadius: 6,
+                                  backgroundColor: withAlpha(COLORS.red[500], 0.1),
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 9,
+                                    fontFamily: 'Inter_700Bold',
+                                    color: COLORS.red[500],
+                                  }}
+                                >
+                                  {a.heartRate} bpm
+                                </Text>
+                              </View>
+                              <View
+                                style={{
+                                  paddingHorizontal: 6,
+                                  paddingVertical: 2,
+                                  borderRadius: 6,
+                                  backgroundColor: withAlpha(COLORS.amber[500], 0.1),
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 9,
+                                    fontFamily: 'Inter_700Bold',
+                                    color: COLORS.amber[500],
+                                  }}
+                                >
+                                  {a.temp}°C
+                                </Text>
+                              </View>
+                              <View
+                                style={{
+                                  paddingHorizontal: 6,
+                                  paddingVertical: 2,
+                                  borderRadius: 6,
+                                  backgroundColor: withAlpha(colors.primary, 0.102),
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 9,
+                                    fontFamily: 'Inter_700Bold',
+                                    color: colors.primary,
+                                  }}
+                                >
+                                  {a.battery}%
+                                </Text>
+                              </View>
+                            </View>
+                          ) : (
+                            <Text style={[styles.deviceType, { color: colors.textMute }]}>
+                              {t('notRegisteredYet')}
+                            </Text>
+                          )}
+                        </View>
+                        <View style={[styles.deviceStatusRow]}>
+                          <View
+                            style={[
+                              styles.statusPulseDot,
+                              { backgroundColor: a.active ? colors.primary : COLORS.slate[400] },
+                            ]}
+                          />
+                          <Text
+                            style={[
+                              styles.deviceStatusText,
+                              { color: a.active ? colors.primary : COLORS.slate[400] },
+                            ]}
+                          >
+                            {a.active ? t('live') : t('activate')}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+
+                  {/* CTA */}
+                  <TouchableOpacity
+                    onPress={() =>
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+                    }
+                    style={[styles.actionBtn, { backgroundColor: colors.primary, marginTop: 14 }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('viewHerdMap')}
+                  >
+                    <Map size={16} color={COLORS.cardLight} />
+                    <Text style={[styles.actionBtnText, { color: COLORS.cardLight }]}>
+                      {t('viewHerdMap')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+
+              <View style={{ height: 40 }} />
+            </ScrollView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
 
         {/* Waypoints Planning Modal */}
         <Modal

@@ -16,6 +16,7 @@ import {
   Modal,
   Alert,
   type DimensionValue,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -1296,2158 +1297,2187 @@ export default function HomeScreen() {
   }, [farmProfile, language, primaryCrops]);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="light-content" />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <StatusBar barStyle="light-content" />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={COLORS.cardLight}
-          />
-        }
-      >
-        {/* Immersive Hero Header */}
-        <View style={styles.heroWrapper}>
-          <Image source={cropMeta.image} style={styles.heroImage} />
-          <LinearGradient
-            colors={[
-              withAlpha(COLORS.bgDark, 0.949),
-              withAlpha(COLORS.cardDark, 0.753),
-              withAlpha(COLORS.green[800], 0.251),
-              colors.background,
-            ]}
-            locations={[0, 0.28, 0.6, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-          <Svg
-            width={200}
-            height={200}
-            style={{ position: 'absolute', top: -20, right: -20, opacity: 0.09 }}
-          >
-            <Circle cx={180} cy={20} r={60} stroke={colors.primary} strokeWidth={1} fill="none" />
-            <Circle
-              cx={180}
-              cy={20}
-              r={92}
-              stroke={colors.primary}
-              strokeWidth={0.75}
-              fill="none"
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={COLORS.cardLight}
             />
-            <Circle
-              cx={180}
-              cy={20}
-              r={124}
-              stroke={colors.primary}
-              strokeWidth={0.5}
-              fill="none"
+          }
+        >
+          {/* Immersive Hero Header */}
+          <View style={styles.heroWrapper}>
+            <Image source={cropMeta.image} style={styles.heroImage} />
+            <LinearGradient
+              colors={[
+                withAlpha(COLORS.bgDark, 0.949),
+                withAlpha(COLORS.cardDark, 0.753),
+                withAlpha(COLORS.green[800], 0.251),
+                colors.background,
+              ]}
+              locations={[0, 0.28, 0.6, 1]}
+              style={StyleSheet.absoluteFill}
             />
-          </Svg>
-
-          {/* Crop Overlay Visual Telemetry Markers */}
-          {primaryCrops.length > 0 && (
-            <View style={StyleSheet.absoluteFill}>
-              {/* Left Marker */}
-              <View
-                style={[
-                  styles.markerLabelContainer,
-                  {
-                    left: cropMeta.markers.left.left,
-                    top: cropMeta.markers.left.top,
-                  },
-                ]}
-              >
-                <Text style={styles.markerLabelTitle}>{cropMeta.markers.left.title}</Text>
-                <Text style={styles.markerLabelSub}>{cropMeta.markers.left.sub}</Text>
-              </View>
-              <View
-                style={[
-                  styles.markerLineH,
-                  {
-                    left: '26%',
-                    top: cropMeta.markers.left.top + 12,
-                    width: cropMeta.markers.left.lineW,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.markerLineV,
-                  {
-                    left: '46%',
-                    top: cropMeta.markers.left.top + 12,
-                    height: cropMeta.markers.left.lineH,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.markerDot,
-                  {
-                    left: '45%',
-                    top: cropMeta.markers.left.dotTop,
-                    borderColor: colors.primary,
-                  },
-                ]}
-              />
-
-              {/* Right Marker */}
-              <View
-                style={[
-                  styles.markerLabelContainer,
-                  {
-                    right: cropMeta.markers.right.right,
-                    top: cropMeta.markers.right.top,
-                    alignItems: 'flex-end',
-                  },
-                ]}
-              >
-                <Text style={styles.markerLabelTitle}>{cropMeta.markers.right.title}</Text>
-                <Text style={styles.markerLabelSub}>{cropMeta.markers.right.sub}</Text>
-              </View>
-              <View
-                style={[
-                  styles.markerLineH,
-                  {
-                    right: '28%',
-                    top: cropMeta.markers.right.top + 12,
-                    width: cropMeta.markers.right.lineW,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.markerLineV,
-                  {
-                    right: '46%',
-                    top: cropMeta.markers.right.top + 12,
-                    height: cropMeta.markers.right.lineH,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.markerDot,
-                  {
-                    right: '45.1%',
-                    top: cropMeta.markers.right.dotTop,
-                    borderColor: colors.primary,
-                  },
-                ]}
-              />
-            </View>
-          )}
-
-          <SafeAreaView
-            style={[
-              styles.heroHeader,
-              { paddingHorizontal: 20, paddingTop: Platform.OS === 'android' ? 40 : 0 },
-            ]}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                width: '100%',
-              }}
+            <Svg
+              width={200}
+              height={200}
+              style={{ position: 'absolute', top: -20, right: -20, opacity: 0.09 }}
             >
-              {/* Left Profile Section */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
-                  <View
-                    style={{
-                      width: 56,
-                      height: 56,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Svg width={56} height={56} style={{ position: 'absolute' }}>
-                      <Circle
-                        cx={28}
-                        cy={28}
-                        r={26}
-                        stroke={colors.primary}
-                        strokeWidth={1.5}
-                        fill="none"
-                        strokeDasharray="9 5"
-                        strokeLinecap="round"
-                      />
-                    </Svg>
-                    {agroId?.avatarUrl ? (
-                      <Image
-                        source={{ uri: agroId.avatarUrl }}
-                        style={{ width: 44, height: 44, borderRadius: 22 }}
-                      />
-                    ) : (
+              <Circle cx={180} cy={20} r={60} stroke={colors.primary} strokeWidth={1} fill="none" />
+              <Circle
+                cx={180}
+                cy={20}
+                r={92}
+                stroke={colors.primary}
+                strokeWidth={0.75}
+                fill="none"
+              />
+              <Circle
+                cx={180}
+                cy={20}
+                r={124}
+                stroke={colors.primary}
+                strokeWidth={0.5}
+                fill="none"
+              />
+            </Svg>
+
+            {/* Crop Overlay Visual Telemetry Markers */}
+            {primaryCrops.length > 0 && (
+              <View style={StyleSheet.absoluteFill}>
+                {/* Left Marker */}
+                <View
+                  style={[
+                    styles.markerLabelContainer,
+                    {
+                      left: cropMeta.markers.left.left,
+                      top: cropMeta.markers.left.top,
+                    },
+                  ]}
+                >
+                  <Text style={styles.markerLabelTitle}>{cropMeta.markers.left.title}</Text>
+                  <Text style={styles.markerLabelSub}>{cropMeta.markers.left.sub}</Text>
+                </View>
+                <View
+                  style={[
+                    styles.markerLineH,
+                    {
+                      left: '26%',
+                      top: cropMeta.markers.left.top + 12,
+                      width: cropMeta.markers.left.lineW,
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.markerLineV,
+                    {
+                      left: '46%',
+                      top: cropMeta.markers.left.top + 12,
+                      height: cropMeta.markers.left.lineH,
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.markerDot,
+                    {
+                      left: '45%',
+                      top: cropMeta.markers.left.dotTop,
+                      borderColor: colors.primary,
+                    },
+                  ]}
+                />
+
+                {/* Right Marker */}
+                <View
+                  style={[
+                    styles.markerLabelContainer,
+                    {
+                      right: cropMeta.markers.right.right,
+                      top: cropMeta.markers.right.top,
+                      alignItems: 'flex-end',
+                    },
+                  ]}
+                >
+                  <Text style={styles.markerLabelTitle}>{cropMeta.markers.right.title}</Text>
+                  <Text style={styles.markerLabelSub}>{cropMeta.markers.right.sub}</Text>
+                </View>
+                <View
+                  style={[
+                    styles.markerLineH,
+                    {
+                      right: '28%',
+                      top: cropMeta.markers.right.top + 12,
+                      width: cropMeta.markers.right.lineW,
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.markerLineV,
+                    {
+                      right: '46%',
+                      top: cropMeta.markers.right.top + 12,
+                      height: cropMeta.markers.right.lineH,
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.markerDot,
+                    {
+                      right: '45.1%',
+                      top: cropMeta.markers.right.dotTop,
+                      borderColor: colors.primary,
+                    },
+                  ]}
+                />
+              </View>
+            )}
+
+            <SafeAreaView
+              style={[
+                styles.heroHeader,
+                { paddingHorizontal: 20, paddingTop: Platform.OS === 'android' ? 40 : 0 },
+              ]}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  width: '100%',
+                }}
+              >
+                {/* Left Profile Section */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
+                    <View
+                      style={{
+                        width: 56,
+                        height: 56,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Svg width={56} height={56} style={{ position: 'absolute' }}>
+                        <Circle
+                          cx={28}
+                          cy={28}
+                          r={26}
+                          stroke={colors.primary}
+                          strokeWidth={1.5}
+                          fill="none"
+                          strokeDasharray="9 5"
+                          strokeLinecap="round"
+                        />
+                      </Svg>
+                      {agroId?.avatarUrl ? (
+                        <Image
+                          source={{ uri: agroId.avatarUrl }}
+                          style={{ width: 44, height: 44, borderRadius: 22 }}
+                        />
+                      ) : (
+                        <View
+                          style={{
+                            backgroundColor: colors.primary,
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 18,
+                              color: COLORS.cardLight,
+                              fontFamily: 'Inter_800ExtraBold',
+                            }}
+                          >
+                            {agroId?.name?.[0]?.toUpperCase() || 'K'}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                  <View>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        color: withAlpha(COLORS.cardLight, 0.55),
+                        fontFamily: 'Inter_500Medium',
+                      }}
+                    >
+                      {t('hello')}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 21,
+                        color: COLORS.cardLight,
+                        fontFamily: 'InstrumentSerif_400Regular',
+                        letterSpacing: 0.1,
+                      }}
+                    >
+                      {agroId?.name ? agroId.name.split(' ')[0] : t('farmer')}
+                    </Text>
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}
+                    >
                       <View
                         style={{
+                          width: 5,
+                          height: 5,
+                          borderRadius: 2.5,
                           backgroundColor: colors.primary,
-                          width: 44,
-                          height: 44,
-                          borderRadius: 22,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 9,
+                          color: withAlpha(COLORS.cardLight, 0.7),
+                          fontFamily: 'Inter_700Bold',
+                          letterSpacing: 0.9,
+                        }}
+                      >
+                        {activePersonaMeta.heroBadge}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Right Action Section */}
+                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      router.push('/forecast');
+                    }}
+                    style={{
+                      backgroundColor: withAlpha(COLORS.cardLight, 0.1),
+                      borderColor: withAlpha(COLORS.cardLight, 0.18),
+                      borderWidth: 1,
+                      paddingHorizontal: 13,
+                      paddingVertical: 7,
+                      borderRadius: 14,
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                      {weather.current?.condition === 'cloud' ? (
+                        <Cloud size={13} color={COLORS.slate[400]} />
+                      ) : weather.current?.condition === 'rain' ||
+                        weather.current?.condition === 'storm' ? (
+                        <CloudRain size={13} color={COLORS.sky[300]} />
+                      ) : (
+                        <Sun size={13} color={COLORS.amber[300]} />
+                      )}
+                      <Text
+                        style={{
+                          color: COLORS.cardLight,
+                          fontSize: 20,
+                          fontFamily: 'InstrumentSerif_400Regular',
+                          lineHeight: 24,
+                        }}
+                      >
+                        {Math.round(weather.current?.temp ?? farmVitals.temperature)}°
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        color: withAlpha(COLORS.cardLight, 0.4),
+                        fontSize: 8,
+                        fontFamily: 'Inter_700Bold',
+                        letterSpacing: 0.7,
+                      }}
+                    >
+                      {t('forecast')}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      router.push('/notifications');
+                    }}
+                    style={[
+                      styles.heroActionCircle,
+                      {
+                        backgroundColor: withAlpha(COLORS.black, 0.4),
+                        borderColor: withAlpha(COLORS.cardLight, 0.15),
+                        borderWidth: 1,
+                        width: 42,
+                        height: 42,
+                        borderRadius: 21,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      },
+                    ]}
+                    accessibilityLabel="Notifications"
+                    accessibilityRole="button"
+                  >
+                    <Bell size={18} color={COLORS.cardLight} />
+                    {unreadCount > 0 && !isOffline && (
+                      <View style={[styles.heroNotificationDot, { top: 10, right: 12 }]} />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Farmer Persona Switcher & Hero Bar */}
+              <View style={styles.personaHeroContainer}>
+                <View style={styles.personaSwitcherTrack} accessibilityRole="tablist">
+                  {(['smallholder', 'commercial', 'cooperative_clerk'] as FarmerPersona[]).map(
+                    (pKey) => {
+                      const pMeta = FARMER_PERSONAS[pKey];
+                      const isSelected = farmerPersona === pKey;
+                      return (
+                        <TouchableOpacity
+                          key={pKey}
+                          testID={`persona-switcher-${pKey}`}
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                            setFarmerPersona(pKey);
+                          }}
+                          activeOpacity={0.8}
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: isSelected }}
+                          accessibilityLabel={language === 'sw' ? pMeta.titleSw : pMeta.titleEn}
+                          style={[styles.personaTabBtn, isSelected && styles.personaTabBtnActive]}
+                        >
+                          {pKey === 'smallholder' ? (
+                            <Leaf
+                              size={14}
+                              color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
+                              strokeWidth={2.4}
+                            />
+                          ) : pKey === 'commercial' ? (
+                            <Layers
+                              size={14}
+                              color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
+                              strokeWidth={2.4}
+                            />
+                          ) : (
+                            <Scale
+                              size={14}
+                              color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
+                              strokeWidth={2.4}
+                            />
+                          )}
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.personaTabText,
+                              isSelected
+                                ? styles.personaTabTextActive
+                                : styles.personaTabTextInactive,
+                            ]}
+                          >
+                            {language === 'sw' ? pMeta.shortLabelSw : pMeta.shortLabelEn}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    }
+                  )}
+                </View>
+
+                {/* Contextual Persona Tagline Bar */}
+                <View style={styles.personaTaglineBar}>
+                  <View style={styles.personaTaglineLeft}>
+                    <View
+                      style={[
+                        styles.personaIndicatorDot,
+                        { backgroundColor: activePersonaMeta.primaryColor },
+                      ]}
+                    />
+                    <Text style={styles.personaTaglineText} numberOfLines={1}>
+                      {activePersonaMeta.tagline}
+                    </Text>
+                  </View>
+                  <View style={styles.personaAcresChip}>
+                    <Text style={styles.personaAcresText}>
+                      {activePersonaMeta.acresRange}{' '}
+                      {farmerPersona !== 'cooperative_clerk' ? t('acres') : ''}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Contextual Sub-header / Status */}
+              {isOffline && (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: withAlpha(COLORS.red[500], 0.8),
+                    paddingHorizontal: 12,
+                    paddingVertical: 4,
+                    borderRadius: 12,
+                    alignSelf: 'flex-start',
+                    marginTop: 12,
+                  }}
+                >
+                  <WifiOff size={12} color={COLORS.cardLight} />
+                  <Text
+                    style={{
+                      color: COLORS.cardLight,
+                      fontSize: 11,
+                      fontFamily: 'Inter_800ExtraBold',
+                      marginLeft: 4,
+                    }}
+                  >
+                    OFFLINE ({syncQueue.length} Q)
+                  </Text>
+                </View>
+              )}
+            </SafeAreaView>
+
+            {/* Crop Telemetry Info Overlay */}
+            <View style={styles.heroCropPanel}>
+              {primaryCrops.length === 0 ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    router.push('/edit-profile');
+                  }}
+                  style={[
+                    styles.noCropCard,
+                    {
+                      borderColor: withAlpha(colors.primary, 0.188),
+                      backgroundColor: isDark
+                        ? withAlpha(colors.primary, 0.251)
+                        : withAlpha(colors.primary, 0.051),
+                    },
+                  ]}
+                >
+                  <View style={[styles.noCropWarningBadge, { backgroundColor: COLORS.amber[500] }]}>
+                    <Sparkles size={12} color={COLORS.black} />
+                    <Text style={styles.noCropWarningBadgeText}>{t('setupRequired')}</Text>
+                  </View>
+                  <Text style={[styles.noCropTitle, { color: colors.text }]}>
+                    {t('noCropsRegisteredYet')}
+                  </Text>
+                  <Text style={[styles.noCropDesc, { color: colors.textMute }]}>
+                    {t('clickHereToConfigureYour')}
+                  </Text>
+                  <View style={[styles.noCropActionBtn, { backgroundColor: colors.primary }]}>
+                    <Text style={[styles.noCropActionBtnText, { color: COLORS.cream[50] }]}>
+                      {t('completeProfile')}
+                    </Text>
+                    <ArrowRight size={14} color={COLORS.cream[50]} />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 10,
+                    }}
+                  >
+                    <Text style={styles.cropLabel}>{t('yourAgriculturalCrops')}</Text>
+                    <View
+                      style={[
+                        styles.liveBadge,
+                        {
+                          backgroundColor: withAlpha(COLORS.red[500], 0.15),
+                          borderWidth: 1,
+                          borderColor: withAlpha(COLORS.red[500], 0.3),
+                        },
+                      ]}
+                    >
+                      <Text style={styles.liveText}>{t('appData')}</Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      backgroundColor: withAlpha(COLORS.cardLight, 0.07),
+                      borderWidth: 1,
+                      borderColor: withAlpha(COLORS.cardLight, 0.11),
+                      borderRadius: 18,
+                      padding: 14,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 12,
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
                           alignItems: 'center',
-                          justifyContent: 'center',
+                          gap: 8,
+                          marginBottom: 10,
+                        }}
+                      >
+                        <Text style={styles.cropName}>{cropMeta.displayName}</Text>
+                        {primaryCrops.length > 1 && (
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                            <TouchableOpacity
+                              accessibilityRole="button"
+                              accessibilityLabel="Previous crop"
+                              onPress={() =>
+                                setActiveCropIndex(
+                                  (prev) => (prev - 1 + primaryCrops.length) % primaryCrops.length
+                                )
+                              }
+                              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                              <ChevronLeft size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
+                            </TouchableOpacity>
+                            <Text
+                              style={{
+                                color: withAlpha(COLORS.cardLight, 0.5),
+                                fontSize: 10,
+                                fontFamily: 'Inter_700Bold',
+                              }}
+                            >
+                              {activeCropIndex + 1}/{primaryCrops.length}
+                            </Text>
+                            <TouchableOpacity
+                              accessibilityRole="button"
+                              accessibilityLabel="Next crop"
+                              onPress={() =>
+                                setActiveCropIndex((prev) => (prev + 1) % primaryCrops.length)
+                              }
+                              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                              <ChevronRight size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
+                            </TouchableOpacity>
+                          </View>
+                        )}
+                      </View>
+                      <View style={{ flexDirection: 'row', gap: 3, marginBottom: 5 }}>
+                        {Array.from({ length: 12 }).map((_, i) => {
+                          const filled =
+                            i < Math.round((cropMeta.currentDay / cropMeta.harvestDays) * 12);
+                          return (
+                            <View
+                              key={i}
+                              style={{
+                                flex: 1,
+                                height: 4,
+                                borderRadius: 2,
+                                backgroundColor: filled
+                                  ? colors.primary
+                                  : withAlpha(COLORS.cardLight, 0.15),
+                              }}
+                            />
+                          );
+                        })}
+                      </View>
+                      <Text
+                        style={{
+                          color: withAlpha(COLORS.cardLight, 0.45),
+                          fontSize: 9,
+                          fontFamily: 'Inter_600SemiBold',
+                          letterSpacing: 0.3,
+                        }}
+                      >
+                        {t('harvest')} · {cropMeta.harvestDays - cropMeta.currentDay}{' '}
+                        {t('daysLeft')}
+                      </Text>
+                    </View>
+
+                    <View style={{ gap: 6 }}>
+                      <View
+                        style={{
+                          backgroundColor: withAlpha(colors.primary, 0.18),
+                          borderWidth: 1,
+                          borderColor: withAlpha(colors.primary, 0.302),
+                          borderRadius: 12,
+                          paddingHorizontal: 11,
+                          paddingVertical: 6,
+                          alignItems: 'center',
                         }}
                       >
                         <Text
                           style={{
+                            color: colors.primary,
                             fontSize: 18,
-                            color: COLORS.cardLight,
-                            fontFamily: 'Inter_800ExtraBold',
+                            fontFamily: 'InstrumentSerif_400Regular',
+                            lineHeight: 21,
                           }}
                         >
-                          {agroId?.name?.[0]?.toUpperCase() || 'K'}
+                          {Math.round((cropMeta.currentDay / cropMeta.harvestDays) * 100)}%
+                        </Text>
+                        <Text
+                          style={{
+                            color: withAlpha(COLORS.cardLight, 0.4),
+                            fontSize: 7,
+                            fontFamily: 'Inter_700Bold',
+                            letterSpacing: 0.5,
+                          }}
+                        >
+                          {t('growthSectionTitle')}
                         </Text>
                       </View>
-                    )}
+                      <View
+                        style={{
+                          backgroundColor: withAlpha(COLORS.cardLight, 0.08),
+                          borderWidth: 1,
+                          borderColor: withAlpha(COLORS.cardLight, 0.13),
+                          borderRadius: 12,
+                          paddingHorizontal: 11,
+                          paddingVertical: 6,
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: COLORS.cardLight,
+                            fontSize: 17,
+                            fontFamily: 'InstrumentSerif_400Regular',
+                            lineHeight: 20,
+                          }}
+                        >
+                          {cropMeta.currentDay}
+                        </Text>
+                        <Text
+                          style={{
+                            color: withAlpha(COLORS.cardLight, 0.4),
+                            fontSize: 7,
+                            fontFamily: 'Inter_700Bold',
+                            letterSpacing: 0.5,
+                          }}
+                        >
+                          {t('day')}
+                        </Text>
+                      </View>
+                    </View>
                   </View>
-                </TouchableOpacity>
-                <View>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: withAlpha(COLORS.cardLight, 0.55),
-                      fontFamily: 'Inter_500Medium',
-                    }}
-                  >
-                    {t('hello')}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 21,
-                      color: COLORS.cardLight,
-                      fontFamily: 'InstrumentSerif_400Regular',
-                      letterSpacing: 0.1,
-                    }}
-                  >
-                    {agroId?.name ? agroId.name.split(' ')[0] : t('farmer')}
-                  </Text>
+                </>
+              )}
+            </View>
+          </View>
+
+          {/* Content body below the Hero */}
+          <View style={styles.mainContent}>
+            {/* RAG SEARCH BAR */}
+            <Animated.View entering={FadeInDown.delay(100).springify()} style={{ gap: 10 }}>
+              <View
+                style={[
+                  styles.searchBarContainer,
+                  {
+                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.035) : colors.card,
+                    borderColor: ragFocused ? colors.primary : colors.border,
+                  },
+                ]}
+              >
+                <View style={styles.searchBarLeft}>
                   <View
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}
+                    style={[
+                      styles.searchAiBadge,
+                      { backgroundColor: withAlpha(colors.primary, 0.102) },
+                    ]}
+                  >
+                    <Sparkles size={10} color={colors.primary} />
+                    <Text style={[styles.searchAiBadgeText, { color: colors.primary }]}>AI</Text>
+                  </View>
+                  <View style={[styles.searchDivider, { backgroundColor: colors.border }]} />
+                  <Search size={16} color={ragFocused ? colors.primary : colors.textMute} />
+                </View>
+                <TextInput
+                  style={[styles.searchBarInput, { color: colors.text }]}
+                  placeholder={t('searchCropGuidesSoilOr')}
+                  placeholderTextColor={colors.textMute}
+                  value={searchQuery}
+                  onChangeText={(text) => {
+                    setSearchQuery(text);
+                    if (!text.trim()) setRagResult(null);
+                  }}
+                  onSubmitEditing={handleRagSearch}
+                  onFocus={() => setRagFocused(true)}
+                  onBlur={() => setRagFocused(false)}
+                  accessibilityLabel="RAG Search"
+                  accessibilityHint="Query agricultural guides and get cited source cards"
+                />
+                {searchQuery ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSearchQuery('');
+                      setRagResult(null);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear Search"
                   >
                     <View
-                      style={{
-                        width: 5,
-                        height: 5,
-                        borderRadius: 2.5,
-                        backgroundColor: colors.primary,
-                      }}
-                    />
-                    <Text
-                      style={{
-                        fontSize: 9,
-                        color: withAlpha(COLORS.cardLight, 0.7),
-                        fontFamily: 'Inter_700Bold',
-                        letterSpacing: 0.9,
-                      }}
+                      style={[
+                        styles.searchClearBtn,
+                        { backgroundColor: withAlpha(colors.textMute, 0.133) },
+                      ]}
                     >
-                      {activePersonaMeta.heroBadge}
-                    </Text>
+                      <X size={12} color={colors.textMute} />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <View style={[styles.searchReturnHint, { borderColor: colors.border }]}>
+                    <Text style={[styles.searchReturnHintText, { color: colors.textMute }]}>↵</Text>
                   </View>
-                </View>
-              </View>
-
-              {/* Right Action Section */}
-              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/forecast');
-                  }}
-                  style={{
-                    backgroundColor: withAlpha(COLORS.cardLight, 0.1),
-                    borderColor: withAlpha(COLORS.cardLight, 0.18),
-                    borderWidth: 1,
-                    paddingHorizontal: 13,
-                    paddingVertical: 7,
-                    borderRadius: 14,
-                    alignItems: 'center',
-                    gap: 1,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    {weather.current?.condition === 'cloud' ? (
-                      <Cloud size={13} color={COLORS.slate[400]} />
-                    ) : weather.current?.condition === 'rain' ||
-                      weather.current?.condition === 'storm' ? (
-                      <CloudRain size={13} color={COLORS.sky[300]} />
-                    ) : (
-                      <Sun size={13} color={COLORS.amber[300]} />
-                    )}
-                    <Text
-                      style={{
-                        color: COLORS.cardLight,
-                        fontSize: 20,
-                        fontFamily: 'InstrumentSerif_400Regular',
-                        lineHeight: 24,
-                      }}
-                    >
-                      {Math.round(weather.current?.temp ?? farmVitals.temperature)}°
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      color: withAlpha(COLORS.cardLight, 0.4),
-                      fontSize: 8,
-                      fontFamily: 'Inter_700Bold',
-                      letterSpacing: 0.7,
-                    }}
-                  >
-                    {t('forecast')}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/notifications');
-                  }}
-                  style={[
-                    styles.heroActionCircle,
-                    {
-                      backgroundColor: withAlpha(COLORS.black, 0.4),
-                      borderColor: withAlpha(COLORS.cardLight, 0.15),
-                      borderWidth: 1,
-                      width: 42,
-                      height: 42,
-                      borderRadius: 21,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    },
-                  ]}
-                  accessibilityLabel="Notifications"
-                  accessibilityRole="button"
-                >
-                  <Bell size={18} color={COLORS.cardLight} />
-                  {unreadCount > 0 && !isOffline && (
-                    <View style={[styles.heroNotificationDot, { top: 10, right: 12 }]} />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Farmer Persona Switcher & Hero Bar */}
-            <View style={styles.personaHeroContainer}>
-              <View style={styles.personaSwitcherTrack} accessibilityRole="tablist">
-                {(['smallholder', 'commercial', 'cooperative_clerk'] as FarmerPersona[]).map(
-                  (pKey) => {
-                    const pMeta = FARMER_PERSONAS[pKey];
-                    const isSelected = farmerPersona === pKey;
-                    return (
-                      <TouchableOpacity
-                        key={pKey}
-                        testID={`persona-switcher-${pKey}`}
-                        onPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                          setFarmerPersona(pKey);
-                        }}
-                        activeOpacity={0.8}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: isSelected }}
-                        accessibilityLabel={language === 'sw' ? pMeta.titleSw : pMeta.titleEn}
-                        style={[styles.personaTabBtn, isSelected && styles.personaTabBtnActive]}
-                      >
-                        {pKey === 'smallholder' ? (
-                          <Leaf
-                            size={14}
-                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
-                            strokeWidth={2.4}
-                          />
-                        ) : pKey === 'commercial' ? (
-                          <Layers
-                            size={14}
-                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
-                            strokeWidth={2.4}
-                          />
-                        ) : (
-                          <Scale
-                            size={14}
-                            color={isSelected ? COLORS.ink[900] : COLORS.cream[50]}
-                            strokeWidth={2.4}
-                          />
-                        )}
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            styles.personaTabText,
-                            isSelected
-                              ? styles.personaTabTextActive
-                              : styles.personaTabTextInactive,
-                          ]}
-                        >
-                          {language === 'sw' ? pMeta.shortLabelSw : pMeta.shortLabelEn}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  }
                 )}
               </View>
 
-              {/* Contextual Persona Tagline Bar */}
-              <View style={styles.personaTaglineBar}>
-                <View style={styles.personaTaglineLeft}>
+              {ragLoading && (
+                <View style={styles.searchLoading}>
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text style={[styles.searchLoadingText, { color: colors.textMute }]}>
+                    {t('retrievingContext')}
+                  </Text>
+                </View>
+              )}
+
+              {ragResult && (
+                <Animated.View
+                  entering={FadeInDown}
+                  style={[
+                    styles.searchResultCard,
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.02)
+                        : withAlpha(COLORS.black, 0.01),
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.searchResultHeader}>
+                    <Sparkles size={14} color={colors.primary} />
+                    <Text style={[styles.searchResultTitle, { color: colors.primary }]}>
+                      {t('aiSynthesisRag')}
+                    </Text>
+                  </View>
+                  <Text style={[styles.searchResultBody, { color: colors.text }]}>
+                    {ragResult.summary}
+                  </Text>
+
+                  {/* Cited Source Card */}
                   <View
                     style={[
-                      styles.personaIndicatorDot,
-                      { backgroundColor: activePersonaMeta.primaryColor },
+                      styles.citedCard,
+                      {
+                        backgroundColor: isDark ? COLORS.cardDark : COLORS.green[50],
+                        borderColor: withAlpha(colors.primary, 0.188),
+                      },
                     ]}
-                  />
-                  <Text style={styles.personaTaglineText} numberOfLines={1}>
-                    {activePersonaMeta.tagline}
-                  </Text>
-                </View>
-                <View style={styles.personaAcresChip}>
-                  <Text style={styles.personaAcresText}>
-                    {activePersonaMeta.acresRange}{' '}
-                    {farmerPersona !== 'cooperative_clerk' ? t('acres') : ''}
-                  </Text>
-                </View>
-              </View>
-            </View>
+                  >
+                    <Globe size={12} color={colors.primary} />
+                    <Text style={[styles.citedText, { color: colors.primary }]}>
+                      {t('citedSource', { source: ragResult.source })}
+                    </Text>
+                  </View>
+                </Animated.View>
+              )}
+            </Animated.View>
 
-            {/* Contextual Sub-header / Status */}
-            {isOffline && (
+            {/* Weather Widget */}
+            <WeatherWidget
+              weather={weather}
+              language={language}
+              colors={colors}
+              isDark={isDark}
+              router={router}
+            />
+
+            {/* Quick Actions — compact icon-tile grid adapted to Farmer Persona */}
+            <View style={{ marginVertical: 12 }}>
               <View
                 style={{
                   flexDirection: 'row',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  backgroundColor: withAlpha(COLORS.red[500], 0.8),
-                  paddingHorizontal: 12,
-                  paddingVertical: 4,
-                  borderRadius: 12,
-                  alignSelf: 'flex-start',
-                  marginTop: 12,
+                  marginBottom: 8,
                 }}
               >
-                <WifiOff size={12} color={COLORS.cardLight} />
-                <Text
-                  style={{
-                    color: COLORS.cardLight,
-                    fontSize: 11,
-                    fontFamily: 'Inter_800ExtraBold',
-                    marginLeft: 4,
-                  }}
-                >
-                  OFFLINE ({syncQueue.length} Q)
+                <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
+                  {t('quickActions')}
                 </Text>
-              </View>
-            )}
-          </SafeAreaView>
-
-          {/* Crop Telemetry Info Overlay */}
-          <View style={styles.heroCropPanel}>
-            {primaryCrops.length === 0 ? (
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  router.push('/edit-profile');
-                }}
-                style={[
-                  styles.noCropCard,
-                  {
-                    borderColor: withAlpha(colors.primary, 0.188),
-                    backgroundColor: isDark
-                      ? withAlpha(colors.primary, 0.251)
-                      : withAlpha(colors.primary, 0.051),
-                  },
-                ]}
-              >
-                <View style={[styles.noCropWarningBadge, { backgroundColor: COLORS.amber[500] }]}>
-                  <Sparkles size={12} color={COLORS.black} />
-                  <Text style={styles.noCropWarningBadgeText}>{t('setupRequired')}</Text>
-                </View>
-                <Text style={[styles.noCropTitle, { color: colors.text }]}>
-                  {t('noCropsRegisteredYet')}
-                </Text>
-                <Text style={[styles.noCropDesc, { color: colors.textMute }]}>
-                  {t('clickHereToConfigureYour')}
-                </Text>
-                <View style={[styles.noCropActionBtn, { backgroundColor: colors.primary }]}>
-                  <Text style={[styles.noCropActionBtnText, { color: COLORS.cream[50] }]}>
-                    {t('completeProfile')}
-                  </Text>
-                  <ArrowRight size={14} color={COLORS.cream[50]} />
-                </View>
-              </TouchableOpacity>
-            ) : (
-              <>
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 10,
-                  }}
-                >
-                  <Text style={styles.cropLabel}>{t('yourAgriculturalCrops')}</Text>
-                  <View
-                    style={[
-                      styles.liveBadge,
-                      {
-                        backgroundColor: withAlpha(COLORS.red[500], 0.15),
-                        borderWidth: 1,
-                        borderColor: withAlpha(COLORS.red[500], 0.3),
-                      },
-                    ]}
-                  >
-                    <Text style={styles.liveText}>{t('appData')}</Text>
-                  </View>
-                </View>
-
-                <View
-                  style={{
-                    backgroundColor: withAlpha(COLORS.cardLight, 0.07),
-                    borderWidth: 1,
-                    borderColor: withAlpha(COLORS.cardLight, 0.11),
-                    borderRadius: 18,
-                    padding: 14,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 12,
-                  }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 8,
-                        marginBottom: 10,
-                      }}
-                    >
-                      <Text style={styles.cropName}>{cropMeta.displayName}</Text>
-                      {primaryCrops.length > 1 && (
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                          <TouchableOpacity
-                            accessibilityRole="button"
-                            accessibilityLabel="Previous crop"
-                            onPress={() =>
-                              setActiveCropIndex(
-                                (prev) => (prev - 1 + primaryCrops.length) % primaryCrops.length
-                              )
-                            }
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                          >
-                            <ChevronLeft size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
-                          </TouchableOpacity>
-                          <Text
-                            style={{
-                              color: withAlpha(COLORS.cardLight, 0.5),
-                              fontSize: 10,
-                              fontFamily: 'Inter_700Bold',
-                            }}
-                          >
-                            {activeCropIndex + 1}/{primaryCrops.length}
-                          </Text>
-                          <TouchableOpacity
-                            accessibilityRole="button"
-                            accessibilityLabel="Next crop"
-                            onPress={() =>
-                              setActiveCropIndex((prev) => (prev + 1) % primaryCrops.length)
-                            }
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                          >
-                            <ChevronRight size={16} color={withAlpha(COLORS.cardLight, 0.7)} />
-                          </TouchableOpacity>
-                        </View>
-                      )}
-                    </View>
-                    <View style={{ flexDirection: 'row', gap: 3, marginBottom: 5 }}>
-                      {Array.from({ length: 12 }).map((_, i) => {
-                        const filled =
-                          i < Math.round((cropMeta.currentDay / cropMeta.harvestDays) * 12);
-                        return (
-                          <View
-                            key={i}
-                            style={{
-                              flex: 1,
-                              height: 4,
-                              borderRadius: 2,
-                              backgroundColor: filled
-                                ? colors.primary
-                                : withAlpha(COLORS.cardLight, 0.15),
-                            }}
-                          />
-                        );
-                      })}
-                    </View>
-                    <Text
-                      style={{
-                        color: withAlpha(COLORS.cardLight, 0.45),
-                        fontSize: 9,
-                        fontFamily: 'Inter_600SemiBold',
-                        letterSpacing: 0.3,
-                      }}
-                    >
-                      {t('harvest')} · {cropMeta.harvestDays - cropMeta.currentDay} {t('daysLeft')}
-                    </Text>
-                  </View>
-
-                  <View style={{ gap: 6 }}>
-                    <View
-                      style={{
-                        backgroundColor: withAlpha(colors.primary, 0.18),
-                        borderWidth: 1,
-                        borderColor: withAlpha(colors.primary, 0.302),
-                        borderRadius: 12,
-                        paddingHorizontal: 11,
-                        paddingVertical: 6,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: colors.primary,
-                          fontSize: 18,
-                          fontFamily: 'InstrumentSerif_400Regular',
-                          lineHeight: 21,
-                        }}
-                      >
-                        {Math.round((cropMeta.currentDay / cropMeta.harvestDays) * 100)}%
-                      </Text>
-                      <Text
-                        style={{
-                          color: withAlpha(COLORS.cardLight, 0.4),
-                          fontSize: 7,
-                          fontFamily: 'Inter_700Bold',
-                          letterSpacing: 0.5,
-                        }}
-                      >
-                        {t('growthSectionTitle')}
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        backgroundColor: withAlpha(COLORS.cardLight, 0.08),
-                        borderWidth: 1,
-                        borderColor: withAlpha(COLORS.cardLight, 0.13),
-                        borderRadius: 12,
-                        paddingHorizontal: 11,
-                        paddingVertical: 6,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: COLORS.cardLight,
-                          fontSize: 17,
-                          fontFamily: 'InstrumentSerif_400Regular',
-                          lineHeight: 20,
-                        }}
-                      >
-                        {cropMeta.currentDay}
-                      </Text>
-                      <Text
-                        style={{
-                          color: withAlpha(COLORS.cardLight, 0.4),
-                          fontSize: 7,
-                          fontFamily: 'Inter_700Bold',
-                          letterSpacing: 0.5,
-                        }}
-                      >
-                        {t('day')}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </>
-            )}
-          </View>
-        </View>
-
-        {/* Content body below the Hero */}
-        <View style={styles.mainContent}>
-          {/* RAG SEARCH BAR */}
-          <Animated.View entering={FadeInDown.delay(100).springify()} style={{ gap: 10 }}>
-            <View
-              style={[
-                styles.searchBarContainer,
-                {
-                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.035) : colors.card,
-                  borderColor: ragFocused ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              <View style={styles.searchBarLeft}>
-                <View
-                  style={[
-                    styles.searchAiBadge,
-                    { backgroundColor: withAlpha(colors.primary, 0.102) },
-                  ]}
-                >
-                  <Sparkles size={10} color={colors.primary} />
-                  <Text style={[styles.searchAiBadgeText, { color: colors.primary }]}>AI</Text>
-                </View>
-                <View style={[styles.searchDivider, { backgroundColor: colors.border }]} />
-                <Search size={16} color={ragFocused ? colors.primary : colors.textMute} />
-              </View>
-              <TextInput
-                style={[styles.searchBarInput, { color: colors.text }]}
-                placeholder={t('searchCropGuidesSoilOr')}
-                placeholderTextColor={colors.textMute}
-                value={searchQuery}
-                onChangeText={(text) => {
-                  setSearchQuery(text);
-                  if (!text.trim()) setRagResult(null);
-                }}
-                onSubmitEditing={handleRagSearch}
-                onFocus={() => setRagFocused(true)}
-                onBlur={() => setRagFocused(false)}
-                accessibilityLabel="RAG Search"
-                accessibilityHint="Query agricultural guides and get cited source cards"
-              />
-              {searchQuery ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchQuery('');
-                    setRagResult(null);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear Search"
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 4 }}
                 >
                   <View
-                    style={[
-                      styles.searchClearBtn,
-                      { backgroundColor: withAlpha(colors.textMute, 0.133) },
-                    ]}
-                  >
-                    <X size={12} color={colors.textMute} />
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <View style={[styles.searchReturnHint, { borderColor: colors.border }]}>
-                  <Text style={[styles.searchReturnHintText, { color: colors.textMute }]}>↵</Text>
-                </View>
-              )}
-            </View>
-
-            {ragLoading && (
-              <View style={styles.searchLoading}>
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={[styles.searchLoadingText, { color: colors.textMute }]}>
-                  {t('retrievingContext')}
-                </Text>
-              </View>
-            )}
-
-            {ragResult && (
-              <Animated.View
-                entering={FadeInDown}
-                style={[
-                  styles.searchResultCard,
-                  {
-                    backgroundColor: isDark
-                      ? withAlpha(COLORS.cardLight, 0.02)
-                      : withAlpha(COLORS.black, 0.01),
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <View style={styles.searchResultHeader}>
-                  <Sparkles size={14} color={colors.primary} />
-                  <Text style={[styles.searchResultTitle, { color: colors.primary }]}>
-                    {t('aiSynthesisRag')}
-                  </Text>
-                </View>
-                <Text style={[styles.searchResultBody, { color: colors.text }]}>
-                  {ragResult.summary}
-                </Text>
-
-                {/* Cited Source Card */}
-                <View
-                  style={[
-                    styles.citedCard,
-                    {
-                      backgroundColor: isDark ? COLORS.cardDark : COLORS.green[50],
-                      borderColor: withAlpha(colors.primary, 0.188),
-                    },
-                  ]}
-                >
-                  <Globe size={12} color={colors.primary} />
-                  <Text style={[styles.citedText, { color: colors.primary }]}>
-                    {t('citedSource', { source: ragResult.source })}
-                  </Text>
-                </View>
-              </Animated.View>
-            )}
-          </Animated.View>
-
-          {/* Weather Widget */}
-          <WeatherWidget
-            weather={weather}
-            language={language}
-            colors={colors}
-            isDark={isDark}
-            router={router}
-          />
-
-          {/* Quick Actions — compact icon-tile grid adapted to Farmer Persona */}
-          <View style={{ marginVertical: 12 }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
-              }}
-            >
-              <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
-                {t('quickActions')}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 4 }}>
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: activePersonaMeta.primaryColor,
-                  }}
-                />
-                <Text
-                  style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.textMute }}
-                >
-                  {activePersonaMeta.shortLabel}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.tileGrid}>
-              {quickActions.map((action) => (
-                <TouchableOpacity
-                  key={action.id}
-                  testID={`quick-action-${action.id}`}
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    if (action.id === 'contracts' && agroId?.tier === 'Free') {
-                      router.push('/upgrade');
-                    } else {
-                      router.push(action.route);
-                    }
-                  }}
-                  style={[styles.tile, { minHeight: 76 }]}
-                  accessibilityLabel={`${action.label}. ${action.desc}`}
-                  accessibilityRole="button"
-                >
-                  <View
-                    style={[
-                      styles.tileIcon,
-                      {
-                        backgroundColor: withAlpha(action.color, 0.122),
-                        minWidth: 48,
-                        minHeight: 48,
-                      },
-                    ]}
-                  >
-                    {renderActionIcon(action.iconName, action.color)}
-                  </View>
-                  <Text style={[styles.tileLabel, { color: colors.text }]} numberOfLines={1}>
-                    {action.label}
-                  </Text>
-                  {action.badge && (
-                    <View style={[styles.tileBadge, { backgroundColor: action.color }]}>
-                      <Text style={styles.tileBadgeText}>{action.badge}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {/* Persona-Tailored Agricultural Modules */}
-          {farmerPersona === 'smallholder' && (
-            <Animated.View
-              entering={FadeInDown.delay(120).springify()}
-              testID="module-smallholder-spotlight"
-              style={{ marginVertical: 8 }}
-            >
-              <View
-                style={[
-                  styles.personaModuleCard,
-                  {
-                    backgroundColor: COLORS.ink[800],
-                    borderColor: withAlpha(colors.primary, 0.333),
-                  },
-                ]}
-              >
-                <View style={styles.personaModuleHeader}>
-                  <View
-                    style={[
-                      styles.personaModuleIconCircle,
-                      { backgroundColor: withAlpha(colors.primary, 0.133) },
-                    ]}
-                  >
-                    <Sparkles size={18} color={colors.primary} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.personaModuleTitle}>{t('voiceVisualCropDoctor')}</Text>
-                    <Text style={styles.personaModuleSub}>
-                      {t('swahiliVoiceAgronomistInstantCamera')}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.personaModuleBtnRow}>
-                  <TouchableOpacity
-                    testID="smallholder-voice-doctor-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/ai-voice');
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: activePersonaMeta.primaryColor,
                     }}
-                    style={[styles.personaPrimaryBtn, { backgroundColor: colors.primary }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('voiceAgDoctor')}
-                  >
-                    <Mic size={18} color={COLORS.ink[900]} />
-                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.ink[900] }]}>
-                      {t('voiceDoctor')}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    testID="smallholder-pest-scan-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/scan');
+                  />
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontFamily: 'Inter_600SemiBold',
+                      color: colors.textMute,
                     }}
-                    style={styles.personaSecondaryBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('photoPestScan')}
                   >
-                    <Camera size={18} color={colors.primary} />
-                    <Text style={styles.personaSecondaryBtnText}>{t('photoScan')}</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.personaFooterStrip}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                    <Fingerprint size={16} color={COLORS.info} />
-                    <Text style={styles.personaFooterText} numberOfLines={1}>
-                      {agroId?.verificationStatus === 'verified'
-                        ? t('persona.badgeVerified')
-                        : t('persona.badgeReady')}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    testID="smallholder-soko-sell-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/market');
-                    }}
-                    style={styles.personaSmallActionBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('sellOnSoko')}
-                  >
-                    <TrendingUp size={14} color={colors.primary} />
-                    <Text style={styles.personaSmallActionText}>{t('sellSoko')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Animated.View>
-          )}
-
-          {farmerPersona === 'commercial' && (
-            <Animated.View
-              entering={FadeInDown.delay(120).springify()}
-              testID="module-commercial-operations"
-              style={{ marginVertical: 8 }}
-            >
-              <View
-                style={[
-                  styles.personaModuleCard,
-                  {
-                    backgroundColor: COLORS.ink[900],
-                    borderColor: withAlpha(COLORS.teal[600], 0.4),
-                  },
-                ]}
-              >
-                <View style={styles.personaModuleHeader}>
-                  <View
-                    style={[
-                      styles.personaModuleIconCircle,
-                      { backgroundColor: withAlpha(COLORS.teal[600], 0.149) },
-                    ]}
-                  >
-                    <Layers size={18} color={COLORS.teal[400]} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.personaModuleTitle}>
-                      {t('commercialEstateParcelFleet')}
-                    </Text>
-                    <Text style={styles.personaModuleSub}>
-                      {t('satelliteParcelMappingTelemetryIrrigation')}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.personaMetricsRow}>
-                  <View style={styles.personaMetricBox}>
-                    <Text style={styles.personaMetricValue}>148 Eka</Text>
-                    <Text style={styles.personaMetricLabel}>{t('totalAcreage')}</Text>
-                  </View>
-                  <View style={styles.personaMetricBox}>
-                    <Text style={styles.personaMetricValue}>3 Vitalu</Text>
-                    <Text style={styles.personaMetricLabel}>{t('activeZones')}</Text>
-                  </View>
-                  <View style={styles.personaMetricBox}>
-                    <Text style={styles.personaMetricValue}>4 IoT</Text>
-                    <Text style={styles.personaMetricLabel}>{t('connectedProbes')}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.personaModuleBtnRow}>
-                  <TouchableOpacity
-                    testID="commercial-field-map-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/fields');
-                    }}
-                    style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.teal[600] }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('fieldSatelliteMap')}
-                  >
-                    <Layers size={18} color={COLORS.cream[50]} />
-                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
-                      {t('fieldMap')}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    testID="commercial-farm-twin-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/farm-twin');
-                    }}
-                    style={styles.personaSecondaryBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('digitalFarmTwin')}
-                  >
-                    <BrainCircuit size={18} color={COLORS.teal[400]} />
-                    <Text style={styles.personaSecondaryBtnText}>{t('farmTwin3d')}</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.personaFooterStrip}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                    <BarChart3 size={16} color={COLORS.teal[400]} />
-                    <Text style={styles.personaFooterText} numberOfLines={1}>
-                      {t('2ForwardContractsActive')}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    testID="commercial-bulk-inputs-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/input-supply');
-                    }}
-                    style={styles.personaSmallActionBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('bulkInputs')}
-                  >
-                    <Package size={14} color={COLORS.teal[400]} />
-                    <Text style={styles.personaSmallActionText}>{t('bulkInputs')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Animated.View>
-          )}
-
-          {farmerPersona === 'cooperative_clerk' && (
-            <Animated.View
-              entering={FadeInDown.delay(120).springify()}
-              testID="module-cooperative-clerk"
-              style={{ marginVertical: 8 }}
-            >
-              <View
-                style={[
-                  styles.personaModuleCard,
-                  {
-                    backgroundColor: COLORS.slate[900],
-                    borderColor: withAlpha(COLORS.sky[600], 0.533),
-                  },
-                ]}
-              >
-                <View style={styles.personaModuleHeader}>
-                  <View
-                    style={[
-                      styles.personaModuleIconCircle,
-                      { backgroundColor: withAlpha(COLORS.sky[600], 0.149) },
-                    ]}
-                  >
-                    <Scale size={18} color={COLORS.sky[400]} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.personaModuleTitle}>{t('coOpWetMill8')}</Text>
-                    <Text style={styles.personaModuleSub}>
-                      {t('ruggedPhysicalIntakeScaleInstant')}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* 8-Second Fast Intake Hero CTA */}
-                <TouchableOpacity
-                  testID="clerk-fast-intake-btn"
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                    router.push('/enterprise/fast-intake');
-                  }}
-                  style={[styles.fastIntakeHeroBtn, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('launch8SecFastIntake')}
-                >
-                  <Zap size={22} color={COLORS.ink[900]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.fastIntakeHeroBtnTitle}>
-                      {t('launch8SecondFastIntake')}
-                    </Text>
-                    <Text style={styles.fastIntakeHeroBtnSub}>{t('cherryScaleTareMathSms')}</Text>
-                  </View>
-                  <ArrowRight size={20} color={COLORS.ink[900]} />
-                </TouchableOpacity>
-
-                {/* Tare Deduction Presets Row */}
-                <View testID="clerk-tare-presets-preview" style={styles.tarePresetsRow}>
-                  {TARE_PRESET_ITEMS.map((tare) => (
-                    <View key={tare.id} style={styles.tarePresetChip}>
-                      <Text style={styles.tarePresetChipName}>
-                        {language === 'sw' ? tare.nameSw : tare.nameEn}
-                      </Text>
-                      <Text style={styles.tarePresetChipWeight}>-{tare.weightKg} kg</Text>
-                    </View>
-                  ))}
-                </View>
-
-                <View style={styles.personaModuleBtnRow}>
-                  <TouchableOpacity
-                    testID="clerk-open-enterprise-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/enterprise');
-                    }}
-                    style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('openFarmmantle')}
-                  >
-                    <Building size={18} color={COLORS.cream[50]} />
-                    <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
-                      'FarmMantle'
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    testID="clerk-offline-sync-btn"
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      router.push('/offline-queue');
-                    }}
-                    style={styles.personaSecondaryBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('outboxSync')}
-                  >
-                    <WifiOff size={18} color={COLORS.amber[500]} />
-                    <Text style={styles.personaSecondaryBtnText}>{t('outboxSync')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </Animated.View>
-          )}
-
-          {/* Farming Guides / Miongozo ya Kilimo */}
-          <Animated.View entering={FadeInDown.delay(100).springify()} style={{ marginVertical: 8 }}>
-            <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
-              {t('farmingGuides')}
-            </Text>
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                setActiveGuideStep(0);
-                setActiveGuideModal(true);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={t('maizePlantingGuide')}
-              style={[
-                styles.guideCard,
-                { borderColor: colors.border, backgroundColor: colors.card },
-              ]}
-            >
-              <Image
-                source={require('../../assets/images/maize_planting_guide.png')}
-                style={styles.guideCardImage}
-              />
-              <LinearGradient
-                colors={[withAlpha(COLORS.black, 0.1), withAlpha(COLORS.black, 0.85)]}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.guideCardContent}>
-                <View style={[styles.guideBadge, { backgroundColor: colors.primary }]}>
-                  <Sparkles size={10} color={COLORS.cream[50]} />
-                  <Text style={styles.guideBadgeText}>TARI RECOMMENDED</Text>
-                </View>
-                <Text style={styles.guideCardTitle}>{t('howToPlantMaize')}</Text>
-                <Text style={styles.guideCardDesc}>{t('fullStepByStepGuide')}</Text>
-                <View style={styles.showStepsBtn}>
-                  <Text style={styles.showStepsBtnText}>{t('showSteps')}</Text>
-                  <ArrowRight size={12} color={COLORS.black} />
-                </View>
-              </View>
-            </TouchableOpacity>
-          </Animated.View>
-
-          {/* Wallet Card - Replaced with Olive Premium card */}
-          <Animated.View entering={FadeInDown.delay(200).springify()}>
-            <Card
-              variant="solid"
-              style={[
-                styles.walletCard,
-                {
-                  backgroundColor: COLORS.green[700],
-                  borderColor: COLORS.green[700],
-                  ...shadows.premium,
-                },
-              ]}
-            >
-              <View style={styles.walletHeader}>
-                <View
-                  style={[
-                    styles.agroIdBadge,
-                    { backgroundColor: withAlpha(COLORS.cardLight, 0.08) },
-                  ]}
-                >
-                  <Fingerprint size={12} color={COLORS.cream[50]} />
-                  <Text style={[styles.agroIdText, { color: COLORS.cream[50] }]}>
-                    AGRO ID SECURED
-                  </Text>
-                </View>
-                <View style={[styles.mobileMoneyTag, { backgroundColor: colors.primary }]}>
-                  <Text style={styles.mobileMoneyText}>
-                    {agroId?.mpesaLinked ? 'M-PESA LINKED' : 'LINK M-PESA'}
+                    {activePersonaMeta.shortLabel}
                   </Text>
                 </View>
               </View>
 
-              <Text style={[styles.balanceLabel, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
-                {t('yourSavingsTzs')}
-              </Text>
-              <View style={styles.balanceRow}>
-                <Text style={[styles.balanceAmount, { color: COLORS.cream[50] }]}>
-                  {wallet.balanceTZS.toLocaleString()}
-                </Text>
-                <Text style={[styles.balanceDecimals, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
-                  .00
-                </Text>
-              </View>
-
-              <View style={styles.walletActions}>
-                <TouchableOpacity
-                  style={[styles.walletBtn, { backgroundColor: COLORS.cream[50] }]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/agro-id');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Deposit funds"
-                >
-                  <ArrowDownLeft size={16} color={COLORS.bgDark} />
-                  <Text style={[styles.walletBtnText, { color: COLORS.bgDark }]}>
-                    {t('deposit')}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.walletBtn,
-                    {
-                      backgroundColor: withAlpha(COLORS.cardLight, 0.1),
-                      borderWidth: 1,
-                      borderColor: withAlpha(COLORS.cardLight, 0.15),
-                    },
-                  ]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/wallet-admin');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Pay cooperative dues"
-                >
-                  <ArrowUpRight size={16} color={COLORS.cream[50]} />
-                  <Text style={[styles.walletBtnText, { color: COLORS.cream[50] }]}>
-                    {t('payCoOp')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </Card>
-          </Animated.View>
-
-          {/* Bento Vitals Grid */}
-          <View style={styles.bentoSection}>
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('farmData')}</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push('/analytics');
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="View farm data"
-              >
-                <Text style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}>
-                  {t('data')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.statsGrid}>
-              {FARM_STATS.map((stat) => (
-                <View key={stat.id} style={styles.statCardContainer}>
+              <View style={styles.tileGrid}>
+                {quickActions.map((action) => (
                   <TouchableOpacity
+                    key={action.id}
+                    testID={`quick-action-${action.id}`}
                     activeOpacity={0.85}
                     onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      if (stat.id === 'weather') {
-                        router.push('/forecast');
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      if (action.id === 'contracts' && agroId?.tier === 'Free') {
+                        router.push('/upgrade');
                       } else {
-                        router.push('/analytics');
+                        router.push(action.route);
                       }
                     }}
+                    style={[styles.tile, { minHeight: 76 }]}
+                    accessibilityLabel={`${action.label}. ${action.desc}`}
+                    accessibilityRole="button"
                   >
-                    <Card
-                      variant="solid"
+                    <View
                       style={[
-                        styles.statCard,
+                        styles.tileIcon,
                         {
-                          backgroundColor: colors.card,
-                          borderColor: colors.border,
-                          borderRadius: radius.lg,
-                          ...shadows.sm,
+                          backgroundColor: withAlpha(action.color, 0.122),
+                          minWidth: 48,
+                          minHeight: 48,
                         },
                       ]}
                     >
-                      <View style={styles.statHeaderRow}>
-                        <View
-                          style={[
-                            styles.statIconBg,
-                            { backgroundColor: withAlpha(stat.color, 0.071) },
-                          ]}
-                        >
-                          {stat.icon}
-                        </View>
-                        <View
-                          onTouchStart={() =>
-                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-                          }
-                        >
-                          <MoreHorizontal size={16} color={colors.textMute} />
-                        </View>
+                      {renderActionIcon(action.iconName, action.color)}
+                    </View>
+                    <Text style={[styles.tileLabel, { color: colors.text }]} numberOfLines={1}>
+                      {action.label}
+                    </Text>
+                    {action.badge && (
+                      <View style={[styles.tileBadge, { backgroundColor: action.color }]}>
+                        <Text style={styles.tileBadgeText}>{action.badge}</Text>
                       </View>
-                      <View style={styles.statMainBody}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.statValueText, { color: colors.text }]}>
-                            {stat.value}
-                          </Text>
-                          <Text style={[styles.statLabelText, { color: colors.textMute }]}>
-                            {stat.label}
-                          </Text>
-                        </View>
-                        {/* Embed Sparklines / mini graphs here */}
-                        {stat.chart}
-                      </View>
-                      <View style={styles.statTrendRow}>
-                        <ArrowUpRight size={12} color={colors.primary} />
-                        <Text style={[styles.statTrendLabel, { color: colors.primary }]}>
-                          {stat.trend}
-                        </Text>
-                      </View>
-                    </Card>
+                    )}
                   </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* ASK RillField LLM WIDGET */}
-          <Animated.View
-            entering={FadeInDown.delay(150).springify()}
-            style={[
-              styles.chatWidgetCard,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-          >
-            <View style={styles.chatWidgetHeader}>
-              <BrainCircuit size={20} color={colors.primary} />
-              <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
-                {t('askRillfield')}
-              </Text>
-              <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
-            </View>
-
-            <Text style={[styles.chatWidgetDesc, { color: colors.textMute }]}>
-              {t('askAboutNitrogenLevelsDisease')}
-            </Text>
-
-            <View style={styles.suggestionsWrapper}>
-              {[t('whyIsNitrogenLowIn'), t('maizeMarketPriceInMbeya')].map((query, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => {
-                    setChatInput(query);
-                    handleChatWidgetSubmit(query);
-                  }}
-                  style={[
-                    styles.suggestionPill,
-                    { backgroundColor: isDark ? COLORS.ink[600] : COLORS.green[50] },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Ask suggestion: ${query}`}
-                >
-                  <Text style={[styles.suggestionTextText, { color: colors.text }]}>{query}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <View
-              style={[
-                styles.chatWidgetInputContainer,
-                { borderColor: colors.border, backgroundColor: colors.background },
-              ]}
-            >
-              <TextInput
-                style={[styles.chatWidgetInput, { color: colors.text }]}
-                placeholder={t('askRillfield2')}
-                placeholderTextColor={colors.textMute}
-                value={chatInput}
-                onChangeText={setChatInput}
-                onSubmitEditing={() => handleChatWidgetSubmit()}
-                accessibilityLabel="Ask RillField Input"
-              />
-              <TouchableOpacity
-                onPress={() => handleChatWidgetSubmit()}
-                disabled={chatLoading || !chatInput.trim()}
-                style={[
-                  styles.chatWidgetSendBtn,
-                  { backgroundColor: chatInput.trim() ? colors.primary : 'transparent' },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Send message"
-              >
-                {chatLoading ? (
-                  <ActivityIndicator size="small" color={COLORS.cardLight} />
-                ) : (
-                  <ArrowRight
-                    size={18}
-                    color={chatInput.trim() ? COLORS.cardLight : colors.textMute}
-                  />
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {chatReply && (
-              <Animated.View
-                entering={FadeInDown}
-                style={[
-                  styles.chatWidgetReply,
-                  {
-                    backgroundColor: isDark ? COLORS.cardDark : COLORS.bgLight,
-                    borderColor: withAlpha(colors.primary, 0.125),
-                  },
-                ]}
-              >
-                <Text style={[styles.chatWidgetReplyHeader, { color: colors.primary }]}>
-                  RillField:
-                </Text>
-                <Text style={[styles.chatWidgetReplyText, { color: colors.text }]}>
-                  {chatReply}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/(tabs)/ai');
-                  }}
-                  style={styles.chatWidgetReplyAction}
-                  accessibilityRole="button"
-                  accessibilityLabel="Open in full screen chat"
-                >
-                  <Text style={[styles.chatWidgetReplyActionText, { color: colors.primary }]}>
-                    {t('openFullChat')}
-                  </Text>
-                </TouchableOpacity>
-              </Animated.View>
-            )}
-          </Animated.View>
-
-          {/* Daily Organizer — today's tasks at a glance */}
-          <DailyOrganizerStrip colors={colors} isDark={isDark} language={language} />
-
-          {/* AI Recommendations */}
-          <View style={styles.recSection}>
-            <View style={styles.sectionHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Lightbulb size={18} color={colors.primary} />
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('agronudge')}</Text>
+                ))}
               </View>
-              <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 11 }}>
-                {recommendations.length + (weeklyInsight ? 1 : 0)} NEW
-              </Text>
             </View>
 
-            <View style={{ gap: 10 }}>
-              {/* Dynamic Weekly Insights Powered by LLM */}
-              {insightLoading && (
-                <Card
-                  variant="solid"
+            {/* Persona-Tailored Agricultural Modules */}
+            {farmerPersona === 'smallholder' && (
+              <Animated.View
+                entering={FadeInDown.delay(120).springify()}
+                testID="module-smallholder-spotlight"
+                style={{ marginVertical: 8 }}
+              >
+                <View
                   style={[
-                    styles.recCard,
+                    styles.personaModuleCard,
                     {
-                      backgroundColor: colors.card,
-                      borderColor: colors.border,
-                      alignItems: 'center',
-                      padding: 20,
+                      backgroundColor: COLORS.ink[800],
+                      borderColor: withAlpha(colors.primary, 0.333),
                     },
                   ]}
                 >
-                  <ActivityIndicator size="small" color={colors.primary} />
-                  <Text
-                    style={{
-                      color: colors.textMute,
-                      marginTop: 8,
-                      fontSize: 12,
-                      fontFamily: 'Inter_500Medium',
-                    }}
-                  >
-                    {t('generatingWeeklyInsights')}
-                  </Text>
-                </Card>
-              )}
-
-              {weeklyInsight && !insightLoading && (
-                <Pressable
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    router.push('/crop-planning');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Weekly Insight: ${weeklyInsight.title}`}
-                  accessibilityHint={weeklyInsight.body}
-                >
-                  <View style={styles.weeklyHeroCard}>
-                    <LinearGradient
-                      colors={[COLORS.green[800], COLORS.brandShadow, COLORS.brandShadow]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                    <View style={styles.weeklyHeroBubble1} />
-                    <View style={styles.weeklyHeroBubble2} />
-                    <View style={styles.weeklyHeroBadgeRow}>
-                      <View style={styles.weeklyHeroAiBadge}>
-                        <Sparkles size={10} color={colors.primary} />
-                        <Text style={styles.weeklyHeroAiBadgeText}>
-                          {insightAiGenerated ? 'AI ENGINE V4.5' : t('guide')}
-                        </Text>
-                      </View>
-                      {insightAiGenerated && (
-                        <View style={styles.weeklyHeroLivePill}>
-                          <Text style={styles.weeklyHeroLiveText}>LIVE</Text>
-                        </View>
-                      )}
-                    </View>
-                    <Text style={styles.weeklyHeroTitle}>{weeklyInsight.title}</Text>
-                    <Text style={styles.weeklyHeroBody}>{weeklyInsight.body}</Text>
-                    <View style={styles.weeklyHeroFooter}>
-                      <Text style={styles.weeklyHeroSource} numberOfLines={1}>
-                        {t('source', { source: weeklyInsight.source })}
-                      </Text>
-                      <View style={styles.weeklyHeroCtaBtn}>
-                        <Text style={styles.weeklyHeroCtaText}>{t('explore')}</Text>
-                        <ArrowUpRight size={12} color={colors.primary} />
-                      </View>
-                    </View>
-                  </View>
-                </Pressable>
-              )}
-
-              {/* Regular Static/Rule-based recommendations */}
-              {recommendations.map((rec) => {
-                const col = severityColor(rec.severity);
-                const CatIcon = (() => {
-                  switch (rec.category) {
-                    case 'irrigation':
-                      return Droplets;
-                    case 'market':
-                      return TrendingUp;
-                    case 'pest':
-                      return ShieldAlert;
-                    case 'soil':
-                      return Leaf;
-                    case 'finance':
-                      return BarChart3;
-                    case 'weather':
-                      return Cloud;
-                    case 'planning':
-                      return Target;
-                    default:
-                      return Lightbulb;
-                  }
-                })();
-                const sevLabel =
-                  rec.severity === 'urgent'
-                    ? t('urgent')
-                    : rec.severity === 'opportunity'
-                      ? t('opp')
-                      : t('info');
-                return (
-                  <Pressable
-                    key={rec.id}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      router.push(rec.cta.route);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={rec.title}
-                    accessibilityHint={rec.cta.label}
-                  >
+                  <View style={styles.personaModuleHeader}>
                     <View
                       style={[
-                        styles.recCardNew,
-                        { backgroundColor: colors.card, borderColor: colors.border },
+                        styles.personaModuleIconCircle,
+                        { backgroundColor: withAlpha(colors.primary, 0.133) },
                       ]}
                     >
+                      <Sparkles size={18} color={colors.primary} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.personaModuleTitle}>{t('voiceVisualCropDoctor')}</Text>
+                      <Text style={styles.personaModuleSub}>
+                        {t('swahiliVoiceAgronomistInstantCamera')}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.personaModuleBtnRow}>
+                    <TouchableOpacity
+                      testID="smallholder-voice-doctor-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/ai-voice');
+                      }}
+                      style={[styles.personaPrimaryBtn, { backgroundColor: colors.primary }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('voiceAgDoctor')}
+                    >
+                      <Mic size={18} color={COLORS.ink[900]} />
+                      <Text style={[styles.personaPrimaryBtnText, { color: COLORS.ink[900] }]}>
+                        {t('voiceDoctor')}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      testID="smallholder-pest-scan-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/scan');
+                      }}
+                      style={styles.personaSecondaryBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('photoPestScan')}
+                    >
+                      <Camera size={18} color={colors.primary} />
+                      <Text style={styles.personaSecondaryBtnText}>{t('photoScan')}</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.personaFooterStrip}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                      <Fingerprint size={16} color={COLORS.info} />
+                      <Text style={styles.personaFooterText} numberOfLines={1}>
+                        {agroId?.verificationStatus === 'verified'
+                          ? t('persona.badgeVerified')
+                          : t('persona.badgeReady')}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      testID="smallholder-soko-sell-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/market');
+                      }}
+                      style={styles.personaSmallActionBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('sellOnSoko')}
+                    >
+                      <TrendingUp size={14} color={colors.primary} />
+                      <Text style={styles.personaSmallActionText}>{t('sellSoko')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Animated.View>
+            )}
+
+            {farmerPersona === 'commercial' && (
+              <Animated.View
+                entering={FadeInDown.delay(120).springify()}
+                testID="module-commercial-operations"
+                style={{ marginVertical: 8 }}
+              >
+                <View
+                  style={[
+                    styles.personaModuleCard,
+                    {
+                      backgroundColor: COLORS.ink[900],
+                      borderColor: withAlpha(COLORS.teal[600], 0.4),
+                    },
+                  ]}
+                >
+                  <View style={styles.personaModuleHeader}>
+                    <View
+                      style={[
+                        styles.personaModuleIconCircle,
+                        { backgroundColor: withAlpha(COLORS.teal[600], 0.149) },
+                      ]}
+                    >
+                      <Layers size={18} color={COLORS.teal[400]} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.personaModuleTitle}>
+                        {t('commercialEstateParcelFleet')}
+                      </Text>
+                      <Text style={styles.personaModuleSub}>
+                        {t('satelliteParcelMappingTelemetryIrrigation')}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.personaMetricsRow}>
+                    <View style={styles.personaMetricBox}>
+                      <Text style={styles.personaMetricValue}>148 Eka</Text>
+                      <Text style={styles.personaMetricLabel}>{t('totalAcreage')}</Text>
+                    </View>
+                    <View style={styles.personaMetricBox}>
+                      <Text style={styles.personaMetricValue}>3 Vitalu</Text>
+                      <Text style={styles.personaMetricLabel}>{t('activeZones')}</Text>
+                    </View>
+                    <View style={styles.personaMetricBox}>
+                      <Text style={styles.personaMetricValue}>4 IoT</Text>
+                      <Text style={styles.personaMetricLabel}>{t('connectedProbes')}</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.personaModuleBtnRow}>
+                    <TouchableOpacity
+                      testID="commercial-field-map-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/fields');
+                      }}
+                      style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.teal[600] }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('fieldSatelliteMap')}
+                    >
+                      <Layers size={18} color={COLORS.cream[50]} />
+                      <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
+                        {t('fieldMap')}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      testID="commercial-farm-twin-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/farm-twin');
+                      }}
+                      style={styles.personaSecondaryBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('digitalFarmTwin')}
+                    >
+                      <BrainCircuit size={18} color={COLORS.teal[400]} />
+                      <Text style={styles.personaSecondaryBtnText}>{t('farmTwin3d')}</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.personaFooterStrip}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                      <BarChart3 size={16} color={COLORS.teal[400]} />
+                      <Text style={styles.personaFooterText} numberOfLines={1}>
+                        {t('2ForwardContractsActive')}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      testID="commercial-bulk-inputs-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/input-supply');
+                      }}
+                      style={styles.personaSmallActionBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('bulkInputs')}
+                    >
+                      <Package size={14} color={COLORS.teal[400]} />
+                      <Text style={styles.personaSmallActionText}>{t('bulkInputs')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Animated.View>
+            )}
+
+            {farmerPersona === 'cooperative_clerk' && (
+              <Animated.View
+                entering={FadeInDown.delay(120).springify()}
+                testID="module-cooperative-clerk"
+                style={{ marginVertical: 8 }}
+              >
+                <View
+                  style={[
+                    styles.personaModuleCard,
+                    {
+                      backgroundColor: COLORS.slate[900],
+                      borderColor: withAlpha(COLORS.sky[600], 0.533),
+                    },
+                  ]}
+                >
+                  <View style={styles.personaModuleHeader}>
+                    <View
+                      style={[
+                        styles.personaModuleIconCircle,
+                        { backgroundColor: withAlpha(COLORS.sky[600], 0.149) },
+                      ]}
+                    >
+                      <Scale size={18} color={COLORS.sky[400]} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.personaModuleTitle}>{t('coOpWetMill8')}</Text>
+                      <Text style={styles.personaModuleSub}>
+                        {t('ruggedPhysicalIntakeScaleInstant')}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* 8-Second Fast Intake Hero CTA */}
+                  <TouchableOpacity
+                    testID="clerk-fast-intake-btn"
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                      router.push('/enterprise/fast-intake');
+                    }}
+                    style={[styles.fastIntakeHeroBtn, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('launch8SecFastIntake')}
+                  >
+                    <Zap size={22} color={COLORS.ink[900]} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.fastIntakeHeroBtnTitle}>
+                        {t('launch8SecondFastIntake')}
+                      </Text>
+                      <Text style={styles.fastIntakeHeroBtnSub}>{t('cherryScaleTareMathSms')}</Text>
+                    </View>
+                    <ArrowRight size={20} color={COLORS.ink[900]} />
+                  </TouchableOpacity>
+
+                  {/* Tare Deduction Presets Row */}
+                  <View testID="clerk-tare-presets-preview" style={styles.tarePresetsRow}>
+                    {TARE_PRESET_ITEMS.map((tare) => (
+                      <View key={tare.id} style={styles.tarePresetChip}>
+                        <Text style={styles.tarePresetChipName}>
+                          {language === 'sw' ? tare.nameSw : tare.nameEn}
+                        </Text>
+                        <Text style={styles.tarePresetChipWeight}>-{tare.weightKg} kg</Text>
+                      </View>
+                    ))}
+                  </View>
+
+                  <View style={styles.personaModuleBtnRow}>
+                    <TouchableOpacity
+                      testID="clerk-open-enterprise-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/enterprise');
+                      }}
+                      style={[styles.personaPrimaryBtn, { backgroundColor: COLORS.sky[600] }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('openFarmmantle')}
+                    >
+                      <Building size={18} color={COLORS.cream[50]} />
+                      <Text style={[styles.personaPrimaryBtnText, { color: COLORS.cream[50] }]}>
+                        'FarmMantle'
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      testID="clerk-offline-sync-btn"
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/offline-queue');
+                      }}
+                      style={styles.personaSecondaryBtn}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('outboxSync')}
+                    >
+                      <WifiOff size={18} color={COLORS.amber[500]} />
+                      <Text style={styles.personaSecondaryBtnText}>{t('outboxSync')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </Animated.View>
+            )}
+
+            {/* Farming Guides / Miongozo ya Kilimo */}
+            <Animated.View
+              entering={FadeInDown.delay(100).springify()}
+              style={{ marginVertical: 8 }}
+            >
+              <Text style={[styles.bentoSectionTitle, { color: colors.textMute, marginLeft: 4 }]}>
+                {t('farmingGuides')}
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  setActiveGuideStep(0);
+                  setActiveGuideModal(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('maizePlantingGuide')}
+                style={[
+                  styles.guideCard,
+                  { borderColor: colors.border, backgroundColor: colors.card },
+                ]}
+              >
+                <Image
+                  source={require('../../assets/images/maize_planting_guide.png')}
+                  style={styles.guideCardImage}
+                />
+                <LinearGradient
+                  colors={[withAlpha(COLORS.black, 0.1), withAlpha(COLORS.black, 0.85)]}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View style={styles.guideCardContent}>
+                  <View style={[styles.guideBadge, { backgroundColor: colors.primary }]}>
+                    <Sparkles size={10} color={COLORS.cream[50]} />
+                    <Text style={styles.guideBadgeText}>TARI RECOMMENDED</Text>
+                  </View>
+                  <Text style={styles.guideCardTitle}>{t('howToPlantMaize')}</Text>
+                  <Text style={styles.guideCardDesc}>{t('fullStepByStepGuide')}</Text>
+                  <View style={styles.showStepsBtn}>
+                    <Text style={styles.showStepsBtnText}>{t('showSteps')}</Text>
+                    <ArrowRight size={12} color={COLORS.black} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </Animated.View>
+
+            {/* Wallet Card - Replaced with Olive Premium card */}
+            <Animated.View entering={FadeInDown.delay(200).springify()}>
+              <Card
+                variant="solid"
+                style={[
+                  styles.walletCard,
+                  {
+                    backgroundColor: COLORS.green[700],
+                    borderColor: COLORS.green[700],
+                    ...shadows.premium,
+                  },
+                ]}
+              >
+                <View style={styles.walletHeader}>
+                  <View
+                    style={[
+                      styles.agroIdBadge,
+                      { backgroundColor: withAlpha(COLORS.cardLight, 0.08) },
+                    ]}
+                  >
+                    <Fingerprint size={12} color={COLORS.cream[50]} />
+                    <Text style={[styles.agroIdText, { color: COLORS.cream[50] }]}>
+                      AGRO ID SECURED
+                    </Text>
+                  </View>
+                  <View style={[styles.mobileMoneyTag, { backgroundColor: colors.primary }]}>
+                    <Text style={styles.mobileMoneyText}>
+                      {agroId?.mpesaLinked ? 'M-PESA LINKED' : 'LINK M-PESA'}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={[styles.balanceLabel, { color: withAlpha(COLORS.cream[50], 0.6) }]}>
+                  {t('yourSavingsTzs')}
+                </Text>
+                <View style={styles.balanceRow}>
+                  <Text style={[styles.balanceAmount, { color: COLORS.cream[50] }]}>
+                    {wallet.balanceTZS.toLocaleString()}
+                  </Text>
+                  <Text
+                    style={[styles.balanceDecimals, { color: withAlpha(COLORS.cream[50], 0.6) }]}
+                  >
+                    .00
+                  </Text>
+                </View>
+
+                <View style={styles.walletActions}>
+                  <TouchableOpacity
+                    style={[styles.walletBtn, { backgroundColor: COLORS.cream[50] }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      router.push('/agro-id');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Deposit funds"
+                  >
+                    <ArrowDownLeft size={16} color={COLORS.bgDark} />
+                    <Text style={[styles.walletBtnText, { color: COLORS.bgDark }]}>
+                      {t('deposit')}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.walletBtn,
+                      {
+                        backgroundColor: withAlpha(COLORS.cardLight, 0.1),
+                        borderWidth: 1,
+                        borderColor: withAlpha(COLORS.cardLight, 0.15),
+                      },
+                    ]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      router.push('/wallet-admin');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Pay cooperative dues"
+                  >
+                    <ArrowUpRight size={16} color={COLORS.cream[50]} />
+                    <Text style={[styles.walletBtnText, { color: COLORS.cream[50] }]}>
+                      {t('payCoOp')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </Card>
+            </Animated.View>
+
+            {/* Bento Vitals Grid */}
+            <View style={styles.bentoSection}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('farmData')}</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    router.push('/analytics');
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="View farm data"
+                >
+                  <Text
+                    style={{ color: colors.primary, fontFamily: 'Inter_700Bold', fontSize: 12 }}
+                  >
+                    {t('data')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.statsGrid}>
+                {FARM_STATS.map((stat) => (
+                  <View key={stat.id} style={styles.statCardContainer}>
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        if (stat.id === 'weather') {
+                          router.push('/forecast');
+                        } else {
+                          router.push('/analytics');
+                        }
+                      }}
+                    >
+                      <Card
+                        variant="solid"
+                        style={[
+                          styles.statCard,
+                          {
+                            backgroundColor: colors.card,
+                            borderColor: colors.border,
+                            borderRadius: radius.lg,
+                            ...shadows.sm,
+                          },
+                        ]}
+                      >
+                        <View style={styles.statHeaderRow}>
+                          <View
+                            style={[
+                              styles.statIconBg,
+                              { backgroundColor: withAlpha(stat.color, 0.071) },
+                            ]}
+                          >
+                            {stat.icon}
+                          </View>
+                          <View
+                            onTouchStart={() =>
+                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+                            }
+                          >
+                            <MoreHorizontal size={16} color={colors.textMute} />
+                          </View>
+                        </View>
+                        <View style={styles.statMainBody}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[styles.statValueText, { color: colors.text }]}>
+                              {stat.value}
+                            </Text>
+                            <Text style={[styles.statLabelText, { color: colors.textMute }]}>
+                              {stat.label}
+                            </Text>
+                          </View>
+                          {/* Embed Sparklines / mini graphs here */}
+                          {stat.chart}
+                        </View>
+                        <View style={styles.statTrendRow}>
+                          <ArrowUpRight size={12} color={colors.primary} />
+                          <Text style={[styles.statTrendLabel, { color: colors.primary }]}>
+                            {stat.trend}
+                          </Text>
+                        </View>
+                      </Card>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            {/* ASK RillField LLM WIDGET */}
+            <Animated.View
+              entering={FadeInDown.delay(150).springify()}
+              style={[
+                styles.chatWidgetCard,
+                { backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
+              <View style={styles.chatWidgetHeader}>
+                <BrainCircuit size={20} color={colors.primary} />
+                <Text style={[styles.chatWidgetTitle, { color: colors.text }]}>
+                  {t('askRillfield')}
+                </Text>
+                <Sparkles size={16} color={colors.primary} style={styles.chatWidgetSparkle} />
+              </View>
+
+              <Text style={[styles.chatWidgetDesc, { color: colors.textMute }]}>
+                {t('askAboutNitrogenLevelsDisease')}
+              </Text>
+
+              <View style={styles.suggestionsWrapper}>
+                {[t('whyIsNitrogenLowIn'), t('maizeMarketPriceInMbeya')].map((query, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => {
+                      setChatInput(query);
+                      handleChatWidgetSubmit(query);
+                    }}
+                    style={[
+                      styles.suggestionPill,
+                      { backgroundColor: isDark ? COLORS.ink[600] : COLORS.green[50] },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ask suggestion: ${query}`}
+                  >
+                    <Text style={[styles.suggestionTextText, { color: colors.text }]}>{query}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <View
+                style={[
+                  styles.chatWidgetInputContainer,
+                  { borderColor: colors.border, backgroundColor: colors.background },
+                ]}
+              >
+                <TextInput
+                  style={[styles.chatWidgetInput, { color: colors.text }]}
+                  placeholder={t('askRillfield2')}
+                  placeholderTextColor={colors.textMute}
+                  value={chatInput}
+                  onChangeText={setChatInput}
+                  onSubmitEditing={() => handleChatWidgetSubmit()}
+                  accessibilityLabel="Ask RillField Input"
+                />
+                <TouchableOpacity
+                  onPress={() => handleChatWidgetSubmit()}
+                  disabled={chatLoading || !chatInput.trim()}
+                  style={[
+                    styles.chatWidgetSendBtn,
+                    { backgroundColor: chatInput.trim() ? colors.primary : 'transparent' },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send message"
+                >
+                  {chatLoading ? (
+                    <ActivityIndicator size="small" color={COLORS.cardLight} />
+                  ) : (
+                    <ArrowRight
+                      size={18}
+                      color={chatInput.trim() ? COLORS.cardLight : colors.textMute}
+                    />
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              {chatReply && (
+                <Animated.View
+                  entering={FadeInDown}
+                  style={[
+                    styles.chatWidgetReply,
+                    {
+                      backgroundColor: isDark ? COLORS.cardDark : COLORS.bgLight,
+                      borderColor: withAlpha(colors.primary, 0.125),
+                    },
+                  ]}
+                >
+                  <Text style={[styles.chatWidgetReplyHeader, { color: colors.primary }]}>
+                    RillField:
+                  </Text>
+                  <Text style={[styles.chatWidgetReplyText, { color: colors.text }]}>
+                    {chatReply}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      router.push('/(tabs)/ai');
+                    }}
+                    style={styles.chatWidgetReplyAction}
+                    accessibilityRole="button"
+                    accessibilityLabel="Open in full screen chat"
+                  >
+                    <Text style={[styles.chatWidgetReplyActionText, { color: colors.primary }]}>
+                      {t('openFullChat')}
+                    </Text>
+                  </TouchableOpacity>
+                </Animated.View>
+              )}
+            </Animated.View>
+
+            {/* Daily Organizer — today's tasks at a glance */}
+            <DailyOrganizerStrip colors={colors} isDark={isDark} language={language} />
+
+            {/* AI Recommendations */}
+            <View style={styles.recSection}>
+              <View style={styles.sectionHeader}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Lightbulb size={18} color={colors.primary} />
+                  <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                    {t('agronudge')}
+                  </Text>
+                </View>
+                <Text style={{ color: colors.textMute, fontFamily: 'Inter_700Bold', fontSize: 11 }}>
+                  {recommendations.length + (weeklyInsight ? 1 : 0)} NEW
+                </Text>
+              </View>
+
+              <View style={{ gap: 10 }}>
+                {/* Dynamic Weekly Insights Powered by LLM */}
+                {insightLoading && (
+                  <Card
+                    variant="solid"
+                    style={[
+                      styles.recCard,
+                      {
+                        backgroundColor: colors.card,
+                        borderColor: colors.border,
+                        alignItems: 'center',
+                        padding: 20,
+                      },
+                    ]}
+                  >
+                    <ActivityIndicator size="small" color={colors.primary} />
+                    <Text
+                      style={{
+                        color: colors.textMute,
+                        marginTop: 8,
+                        fontSize: 12,
+                        fontFamily: 'Inter_500Medium',
+                      }}
+                    >
+                      {t('generatingWeeklyInsights')}
+                    </Text>
+                  </Card>
+                )}
+
+                {weeklyInsight && !insightLoading && (
+                  <Pressable
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      router.push('/crop-planning');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Weekly Insight: ${weeklyInsight.title}`}
+                    accessibilityHint={weeklyInsight.body}
+                  >
+                    <View style={styles.weeklyHeroCard}>
                       <LinearGradient
-                        colors={[withAlpha(col, 0.133), withAlpha(col, 0.031), 'transparent']}
+                        colors={[COLORS.green[800], COLORS.brandShadow, COLORS.brandShadow]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
-                        style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
+                        style={StyleSheet.absoluteFill}
                       />
-                      <View style={styles.recCardTopRow}>
-                        <View
-                          style={[styles.recIconSquare, { backgroundColor: withAlpha(col, 0.145) }]}
-                        >
-                          <CatIcon size={16} color={col} />
+                      <View style={styles.weeklyHeroBubble1} />
+                      <View style={styles.weeklyHeroBubble2} />
+                      <View style={styles.weeklyHeroBadgeRow}>
+                        <View style={styles.weeklyHeroAiBadge}>
+                          <Sparkles size={10} color={colors.primary} />
+                          <Text style={styles.weeklyHeroAiBadgeText}>
+                            {insightAiGenerated ? 'AI ENGINE V4.5' : t('guide')}
+                          </Text>
                         </View>
-                        <Text style={[styles.recCatNew, { color: col }]}>
-                          {rec.category.toUpperCase()}
-                        </Text>
-                        <View style={{ flex: 1 }} />
-                        <View
-                          style={[
-                            styles.recSeverityPill,
-                            {
-                              backgroundColor: withAlpha(col, 0.094),
-                              borderColor: withAlpha(col, 0.208),
-                            },
-                          ]}
-                        >
-                          <Text style={[styles.recSeverityText, { color: col }]}>{sevLabel}</Text>
-                        </View>
+                        {insightAiGenerated && (
+                          <View style={styles.weeklyHeroLivePill}>
+                            <Text style={styles.weeklyHeroLiveText}>LIVE</Text>
+                          </View>
+                        )}
                       </View>
-                      <Text style={[styles.recTitleNew, { color: colors.text }]}>{rec.title}</Text>
-                      <Text style={[styles.recBodyNew, { color: colors.textMute }]}>
-                        {rec.body}
-                      </Text>
-                      <View style={styles.recCtaRow}>
-                        <View style={{ flex: 1 }} />
-                        <View
-                          style={[
-                            styles.recCtaChip,
-                            {
-                              backgroundColor: withAlpha(col, 0.094),
-                              borderColor: withAlpha(col, 0.208),
-                            },
-                          ]}
-                        >
-                          <Text style={[styles.recCtaLabel, { color: col }]}>{rec.cta.label}</Text>
-                          <ChevronRight size={11} color={col} />
+                      <Text style={styles.weeklyHeroTitle}>{weeklyInsight.title}</Text>
+                      <Text style={styles.weeklyHeroBody}>{weeklyInsight.body}</Text>
+                      <View style={styles.weeklyHeroFooter}>
+                        <Text style={styles.weeklyHeroSource} numberOfLines={1}>
+                          {t('source', { source: weeklyInsight.source })}
+                        </Text>
+                        <View style={styles.weeklyHeroCtaBtn}>
+                          <Text style={styles.weeklyHeroCtaText}>{t('explore')}</Text>
+                          <ArrowUpRight size={12} color={colors.primary} />
                         </View>
                       </View>
                     </View>
                   </Pressable>
-                );
-              })}
+                )}
+
+                {/* Regular Static/Rule-based recommendations */}
+                {recommendations.map((rec) => {
+                  const col = severityColor(rec.severity);
+                  const CatIcon = (() => {
+                    switch (rec.category) {
+                      case 'irrigation':
+                        return Droplets;
+                      case 'market':
+                        return TrendingUp;
+                      case 'pest':
+                        return ShieldAlert;
+                      case 'soil':
+                        return Leaf;
+                      case 'finance':
+                        return BarChart3;
+                      case 'weather':
+                        return Cloud;
+                      case 'planning':
+                        return Target;
+                      default:
+                        return Lightbulb;
+                    }
+                  })();
+                  const sevLabel =
+                    rec.severity === 'urgent'
+                      ? t('urgent')
+                      : rec.severity === 'opportunity'
+                        ? t('opp')
+                        : t('info');
+                  return (
+                    <Pressable
+                      key={rec.id}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        router.push(rec.cta.route);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={rec.title}
+                      accessibilityHint={rec.cta.label}
+                    >
+                      <View
+                        style={[
+                          styles.recCardNew,
+                          { backgroundColor: colors.card, borderColor: colors.border },
+                        ]}
+                      >
+                        <LinearGradient
+                          colors={[withAlpha(col, 0.133), withAlpha(col, 0.031), 'transparent']}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
+                        />
+                        <View style={styles.recCardTopRow}>
+                          <View
+                            style={[
+                              styles.recIconSquare,
+                              { backgroundColor: withAlpha(col, 0.145) },
+                            ]}
+                          >
+                            <CatIcon size={16} color={col} />
+                          </View>
+                          <Text style={[styles.recCatNew, { color: col }]}>
+                            {rec.category.toUpperCase()}
+                          </Text>
+                          <View style={{ flex: 1 }} />
+                          <View
+                            style={[
+                              styles.recSeverityPill,
+                              {
+                                backgroundColor: withAlpha(col, 0.094),
+                                borderColor: withAlpha(col, 0.208),
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.recSeverityText, { color: col }]}>{sevLabel}</Text>
+                          </View>
+                        </View>
+                        <Text style={[styles.recTitleNew, { color: colors.text }]}>
+                          {rec.title}
+                        </Text>
+                        <Text style={[styles.recBodyNew, { color: colors.textMute }]}>
+                          {rec.body}
+                        </Text>
+                        <View style={styles.recCtaRow}>
+                          <View style={{ flex: 1 }} />
+                          <View
+                            style={[
+                              styles.recCtaChip,
+                              {
+                                backgroundColor: withAlpha(col, 0.094),
+                                borderColor: withAlpha(col, 0.208),
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.recCtaLabel, { color: col }]}>
+                              {rec.cta.label}
+                            </Text>
+                            <ChevronRight size={11} color={col} />
+                          </View>
+                        </View>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
           </View>
-        </View>
-        <View style={{ height: 110 }} />
-      </ScrollView>
+          <View style={{ height: 110 }} />
+        </ScrollView>
 
-      {/* ── Farming Guide Modal ────────────────────────────── */}
-      <Modal
-        visible={activeGuideModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setActiveGuideModal(false)}
-      >
-        <View style={styles.guideModalContainer}>
-          <View
-            style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(COLORS.black, 0.6) }]}
-          />
+        {/* ── Farming Guide Modal ────────────────────────────── */}
+        <Modal
+          visible={activeGuideModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setActiveGuideModal(false)}
+        >
+          <View style={styles.guideModalContainer}>
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(COLORS.black, 0.6) }]}
+            />
+            <View
+              style={[
+                styles.guideModalContent,
+                {
+                  backgroundColor: isDark ? COLORS.ink[900] : COLORS.cream[50],
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              {/* Header */}
+              <View style={styles.guideModalHeader}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Leaf size={20} color={colors.primary} />
+                  <View>
+                    <Text style={[styles.guideModalTitle, { color: colors.text }]}>
+                      {t('maizePlantingGuide')}
+                    </Text>
+                    <Text style={[styles.guideModalSub, { color: colors.textMute }]}>
+                      {t('tariAgronomyGuideline')}
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  onPress={() => setActiveGuideModal(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close Guide"
+                  style={[styles.guideModalCloseBtn, { borderColor: colors.border }]}
+                >
+                  <X size={20} color={colors.text} />
+                </TouchableOpacity>
+              </View>
+
+              {/* Steps Progress Indicator */}
+              <View style={styles.guideStepIndicatorRow}>
+                {[0, 1, 2, 3].map((step) => {
+                  const isCompleted = activeGuideStep > step;
+                  const isActive = activeGuideStep === step;
+                  return (
+                    <View
+                      key={step}
+                      style={[
+                        styles.guideStepDot,
+                        {
+                          backgroundColor: isCompleted
+                            ? colors.primary
+                            : isActive
+                              ? colors.primary
+                              : isDark
+                                ? COLORS.ink[500]
+                                : COLORS.slate[200],
+                          flex: 1,
+                          height: 4,
+                          borderRadius: 2,
+                          marginHorizontal: 2,
+                        },
+                      ]}
+                    />
+                  );
+                })}
+              </View>
+
+              {/* Active Step Panel */}
+              <View style={styles.guideStepContent}>
+                {activeGuideStep === 0 && (
+                  <Animated.View
+                    entering={SlideInRight}
+                    exiting={SlideOutLeft}
+                    style={styles.guideStepSlide}
+                  >
+                    {/* Visual animation - compost pile pulsing */}
+                    <Step1SoilPrepAnimation />
+                    <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
+                      HATUA YA 1: MAANDALIZI YA UDONGO
+                    </Text>
+                    <Text style={[styles.guideStepTitle, { color: colors.text }]}>
+                      {t('soilPreparationTillage')}
+                    </Text>
+                    <Text style={[styles.guideStepBody, { color: colors.text }]}>
+                      {t('tillageAndPrepareYourField')}
+                    </Text>
+                  </Animated.View>
+                )}
+
+                {activeGuideStep === 1 && (
+                  <Animated.View
+                    entering={SlideInRight}
+                    exiting={SlideOutLeft}
+                    style={styles.guideStepSlide}
+                  >
+                    {/* Visual animation - seed dropping */}
+                    <Step2SpacingAnimation />
+                    <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
+                      HATUA YA 2: NAFASI NA KINA YA UPANDAJI
+                    </Text>
+                    <Text style={[styles.guideStepTitle, { color: colors.text }]}>
+                      {t('plantingSpacingSeedRate')}
+                    </Text>
+                    <Text style={[styles.guideStepBody, { color: colors.text }]}>
+                      {t('digPlantingHolesAtA')}
+                    </Text>
+                  </Animated.View>
+                )}
+
+                {activeGuideStep === 2 && (
+                  <Animated.View
+                    entering={SlideInRight}
+                    exiting={SlideOutLeft}
+                    style={styles.guideStepSlide}
+                  >
+                    {/* Visual animation - fertilizer placement */}
+                    <Step3BasalFertilizerAnimation />
+                    <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
+                      HATUA YA 3: MBOLEA YA AWALI (BASAL)
+                    </Text>
+                    <Text style={[styles.guideStepTitle, { color: colors.text }]}>
+                      {t('basalFertilizerPlacement')}
+                    </Text>
+                    <Text style={[styles.guideStepBody, { color: colors.text }]}>
+                      {t('applyAPhosphorusRichFertilizer')}
+                    </Text>
+                  </Animated.View>
+                )}
+
+                {activeGuideStep === 3 && (
+                  <Animated.View
+                    entering={SlideInRight}
+                    exiting={SlideOutLeft}
+                    style={styles.guideStepSlide}
+                  >
+                    {/* Visual animation - growing maize shoot */}
+                    <Step4GrowingSproutAnimation />
+                    <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
+                      HATUA YA 4: PALIZI NA MBOLEA YA JUU
+                    </Text>
+                    <Text style={[styles.guideStepTitle, { color: colors.text }]}>
+                      {t('weedingTopDressing')}
+                    </Text>
+                    <Text style={[styles.guideStepBody, { color: colors.text }]}>
+                      {t('weedTheField23')}
+                    </Text>
+                  </Animated.View>
+                )}
+              </View>
+
+              {/* Footer Buttons */}
+              <View style={styles.guideModalFooter}>
+                {activeGuideStep > 0 ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setActiveGuideStep((prev) => prev - 1);
+                    }}
+                    style={[styles.guideFooterBtnSec, { borderColor: colors.border }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Back"
+                  >
+                    <Text style={[styles.guideFooterBtnTextSec, { color: colors.text }]}>
+                      {t('back')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View style={{ flex: 1 }} />
+                )}
+
+                {activeGuideStep < 3 ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      setActiveGuideStep((prev) => prev + 1);
+                    }}
+                    style={[styles.guideFooterBtnPrim, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Next"
+                  >
+                    <Text
+                      style={[
+                        styles.guideFooterBtnTextPrim,
+                        { color: isDark ? COLORS.black : COLORS.cream[50] },
+                      ]}
+                    >
+                      {t('next')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      // Add planting tasks to task list!
+                      createTask({
+                        title: 'Maize Planting: Land Preparation (TARI Guide)',
+                        titleSw: 'Upandaji Mahindi: Maandalizi ya Udongo',
+                        category: 'planting',
+                        priority: 'high',
+                        status: 'pending',
+                        xpReward: 25,
+                        dueDate: new Date(Date.now() + 24 * 3600_000).toISOString(),
+                      });
+                      createTask({
+                        title: 'Maize Planting: Basal DAP/NPK Application',
+                        titleSw: 'Upandaji Mahindi: Kuweka Mbolea ya DAP/NPK',
+                        category: 'planting',
+                        priority: 'high',
+                        status: 'pending',
+                        xpReward: 30,
+                        dueDate: new Date(Date.now() + 2 * 24 * 3600_000).toISOString(),
+                      });
+                      createTask({
+                        title: 'Maize Care: Weed Field and Apply Urea/CAN (Week 4)',
+                        titleSw: 'Matunzo ya Mahindi: Palizi na Urea/CAN',
+                        category: 'scouting',
+                        priority: 'critical',
+                        status: 'pending',
+                        xpReward: 40,
+                        dueDate: new Date(Date.now() + 28 * 24 * 3600_000).toISOString(),
+                      });
+
+                      addNotification({
+                        title: t('maizeScheduleConfigured'),
+                        body: t('3TasksFromTariPlanting'),
+                        type: 'success',
+                      });
+
+                      setActiveGuideModal(false);
+                      Alert.alert(t('tasksScheduled'), t('aScheduleOfMaizePlanting'), [
+                        { text: 'Sawa' },
+                      ]);
+                    }}
+                    style={[styles.guideFooterBtnPrim, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Add to Tasks"
+                  >
+                    <Text
+                      style={[
+                        styles.guideFooterBtnTextPrim,
+                        { color: isDark ? COLORS.black : COLORS.cream[50] },
+                      ]}
+                    >
+                      {t('scheduleTasks')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Verification Gate Overlay */}
+        {agroId?.verificationStatus !== 'verified' && !dismissedActivation && (
           <View
             style={[
-              styles.guideModalContent,
+              StyleSheet.absoluteFill,
               {
-                backgroundColor: isDark ? COLORS.ink[900] : COLORS.cream[50],
-                borderColor: colors.border,
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding: 24,
+                zIndex: 1000,
+                backgroundColor: isDark
+                  ? withAlpha(COLORS.black, 0.85)
+                  : withAlpha(COLORS.cardLight, 0.85),
               },
             ]}
           >
-            {/* Header */}
-            <View style={styles.guideModalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Leaf size={20} color={colors.primary} />
-                <View>
-                  <Text style={[styles.guideModalTitle, { color: colors.text }]}>
-                    {t('maizePlantingGuide')}
-                  </Text>
-                  <Text style={[styles.guideModalSub, { color: colors.textMute }]}>
-                    {t('tariAgronomyGuideline')}
-                  </Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                onPress={() => setActiveGuideModal(false)}
-                accessibilityRole="button"
-                accessibilityLabel="Close Guide"
-                style={[styles.guideModalCloseBtn, { borderColor: colors.border }]}
-              >
-                <X size={20} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            {/* Steps Progress Indicator */}
-            <View style={styles.guideStepIndicatorRow}>
-              {[0, 1, 2, 3].map((step) => {
-                const isCompleted = activeGuideStep > step;
-                const isActive = activeGuideStep === step;
-                return (
-                  <View
-                    key={step}
-                    style={[
-                      styles.guideStepDot,
-                      {
-                        backgroundColor: isCompleted
-                          ? colors.primary
-                          : isActive
-                            ? colors.primary
-                            : isDark
-                              ? COLORS.ink[500]
-                              : COLORS.slate[200],
-                        flex: 1,
-                        height: 4,
-                        borderRadius: 2,
-                        marginHorizontal: 2,
-                      },
-                    ]}
-                  />
-                );
-              })}
-            </View>
-
-            {/* Active Step Panel */}
-            <View style={styles.guideStepContent}>
-              {activeGuideStep === 0 && (
+            {/* Card containing the scanner and details */}
+            <Card
+              variant="solid"
+              style={{
+                width: '100%',
+                maxWidth: 360,
+                padding: 24,
+                borderColor: colors.border,
+                backgroundColor: colors.card,
+                alignItems: 'center',
+                overflow: 'hidden',
+                position: 'relative',
+              }}
+            >
+              {/* Holographic Laser Scanner Line (only active when activatingHome is true) */}
+              {activatingHome && (
                 <Animated.View
-                  entering={SlideInRight}
-                  exiting={SlideOutLeft}
-                  style={styles.guideStepSlide}
-                >
-                  {/* Visual animation - compost pile pulsing */}
-                  <Step1SoilPrepAnimation />
-                  <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
-                    HATUA YA 1: MAANDALIZI YA UDONGO
-                  </Text>
-                  <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {t('soilPreparationTillage')}
-                  </Text>
-                  <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {t('tillageAndPrepareYourField')}
-                  </Text>
-                </Animated.View>
+                  style={[
+                    {
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      height: 3,
+                      backgroundColor: COLORS.success,
+                      shadowColor: COLORS.success,
+                      shadowOffset: { width: 0, height: 0 },
+                      shadowOpacity: 1,
+                      shadowRadius: 8,
+                      elevation: 5,
+                      zIndex: 10,
+                    },
+                    animatedLaserStyle,
+                  ]}
+                />
               )}
 
-              {activeGuideStep === 1 && (
-                <Animated.View
-                  entering={SlideInRight}
-                  exiting={SlideOutLeft}
-                  style={styles.guideStepSlide}
-                >
-                  {/* Visual animation - seed dropping */}
-                  <Step2SpacingAnimation />
-                  <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
-                    HATUA YA 2: NAFASI NA KINA YA UPANDAJI
-                  </Text>
-                  <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {t('plantingSpacingSeedRate')}
-                  </Text>
-                  <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {t('digPlantingHolesAtA')}
-                  </Text>
-                </Animated.View>
-              )}
-
-              {activeGuideStep === 2 && (
-                <Animated.View
-                  entering={SlideInRight}
-                  exiting={SlideOutLeft}
-                  style={styles.guideStepSlide}
-                >
-                  {/* Visual animation - fertilizer placement */}
-                  <Step3BasalFertilizerAnimation />
-                  <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
-                    HATUA YA 3: MBOLEA YA AWALI (BASAL)
-                  </Text>
-                  <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {t('basalFertilizerPlacement')}
-                  </Text>
-                  <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {t('applyAPhosphorusRichFertilizer')}
-                  </Text>
-                </Animated.View>
-              )}
-
-              {activeGuideStep === 3 && (
-                <Animated.View
-                  entering={SlideInRight}
-                  exiting={SlideOutLeft}
-                  style={styles.guideStepSlide}
-                >
-                  {/* Visual animation - growing maize shoot */}
-                  <Step4GrowingSproutAnimation />
-                  <Text style={[styles.guideStepNumText, { color: colors.primary }]}>
-                    HATUA YA 4: PALIZI NA MBOLEA YA JUU
-                  </Text>
-                  <Text style={[styles.guideStepTitle, { color: colors.text }]}>
-                    {t('weedingTopDressing')}
-                  </Text>
-                  <Text style={[styles.guideStepBody, { color: colors.text }]}>
-                    {t('weedTheField23')}
-                  </Text>
-                </Animated.View>
-              )}
-            </View>
-
-            {/* Footer Buttons */}
-            <View style={styles.guideModalFooter}>
-              {activeGuideStep > 0 ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setActiveGuideStep((prev) => prev - 1);
-                  }}
-                  style={[styles.guideFooterBtnSec, { borderColor: colors.border }]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back"
-                >
-                  <Text style={[styles.guideFooterBtnTextSec, { color: colors.text }]}>
-                    {t('back')}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <View style={{ flex: 1 }} />
-              )}
-
-              {activeGuideStep < 3 ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    setActiveGuideStep((prev) => prev + 1);
-                  }}
-                  style={[styles.guideFooterBtnPrim, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Next"
-                >
-                  <Text
-                    style={[
-                      styles.guideFooterBtnTextPrim,
-                      { color: isDark ? COLORS.black : COLORS.cream[50] },
-                    ]}
-                  >
-                    {t('next')}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                    // Add planting tasks to task list!
-                    createTask({
-                      title: 'Maize Planting: Land Preparation (TARI Guide)',
-                      titleSw: 'Upandaji Mahindi: Maandalizi ya Udongo',
-                      category: 'planting',
-                      priority: 'high',
-                      status: 'pending',
-                      xpReward: 25,
-                      dueDate: new Date(Date.now() + 24 * 3600_000).toISOString(),
-                    });
-                    createTask({
-                      title: 'Maize Planting: Basal DAP/NPK Application',
-                      titleSw: 'Upandaji Mahindi: Kuweka Mbolea ya DAP/NPK',
-                      category: 'planting',
-                      priority: 'high',
-                      status: 'pending',
-                      xpReward: 30,
-                      dueDate: new Date(Date.now() + 2 * 24 * 3600_000).toISOString(),
-                    });
-                    createTask({
-                      title: 'Maize Care: Weed Field and Apply Urea/CAN (Week 4)',
-                      titleSw: 'Matunzo ya Mahindi: Palizi na Urea/CAN',
-                      category: 'scouting',
-                      priority: 'critical',
-                      status: 'pending',
-                      xpReward: 40,
-                      dueDate: new Date(Date.now() + 28 * 24 * 3600_000).toISOString(),
-                    });
-
-                    addNotification({
-                      title: t('maizeScheduleConfigured'),
-                      body: t('3TasksFromTariPlanting'),
-                      type: 'success',
-                    });
-
-                    setActiveGuideModal(false);
-                    Alert.alert(t('tasksScheduled'), t('aScheduleOfMaizePlanting'), [
-                      { text: 'Sawa' },
-                    ]);
-                  }}
-                  style={[styles.guideFooterBtnPrim, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Add to Tasks"
-                >
-                  <Text
-                    style={[
-                      styles.guideFooterBtnTextPrim,
-                      { color: isDark ? COLORS.black : COLORS.cream[50] },
-                    ]}
-                  >
-                    {t('scheduleTasks')}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Verification Gate Overlay */}
-      {agroId?.verificationStatus !== 'verified' && !dismissedActivation && (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              justifyContent: 'center',
-              alignItems: 'center',
-              padding: 24,
-              zIndex: 1000,
-              backgroundColor: isDark
-                ? withAlpha(COLORS.black, 0.85)
-                : withAlpha(COLORS.cardLight, 0.85),
-            },
-          ]}
-        >
-          {/* Card containing the scanner and details */}
-          <Card
-            variant="solid"
-            style={{
-              width: '100%',
-              maxWidth: 360,
-              padding: 24,
-              borderColor: colors.border,
-              backgroundColor: colors.card,
-              alignItems: 'center',
-              overflow: 'hidden',
-              position: 'relative',
-            }}
-          >
-            {/* Holographic Laser Scanner Line (only active when activatingHome is true) */}
-            {activatingHome && (
-              <Animated.View
-                style={[
-                  {
-                    position: 'absolute',
-                    left: 0,
-                    right: 0,
-                    height: 3,
-                    backgroundColor: COLORS.success,
-                    shadowColor: COLORS.success,
-                    shadowOffset: { width: 0, height: 0 },
-                    shadowOpacity: 1,
-                    shadowRadius: 8,
-                    elevation: 5,
-                    zIndex: 10,
-                  },
-                  animatedLaserStyle,
-                ]}
-              />
-            )}
-
-            <View style={{ marginBottom: 20, alignItems: 'center', width: '100%' }}>
-              <View
-                style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: 36,
-                  backgroundColor: withAlpha(colors.primary, 0.082),
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginBottom: 16,
-                }}
-              >
-                <Fingerprint size={36} color={colors.primary} />
-              </View>
-              <Text
-                style={{
-                  fontFamily: 'Inter_800ExtraBold',
-                  fontSize: 20,
-                  color: colors.text,
-                  textAlign: 'center',
-                  marginBottom: 8,
-                }}
-              >
-                {t('identityVerification')}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: 'Inter_500Medium',
-                  fontSize: 13,
-                  color: colors.textMute,
-                  textAlign: 'center',
-                  lineHeight: 18,
-                }}
-              >
-                {t('yourAccountIsPendingActivation')}
-              </Text>
-            </View>
-
-            {/* Spinner or progress */}
-            {activatingHome ? (
-              <View style={{ alignItems: 'center', marginVertical: 20, width: '100%' }}>
-                {activationFinished ? (
-                  <Animated.View
-                    entering={FadeInDown}
-                    style={{ alignItems: 'center', width: '100%' }}
-                  >
-                    <View
-                      style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 24,
-                        backgroundColor: withAlpha(COLORS.success, 0.125),
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: 10,
-                      }}
-                    >
-                      <Check size={28} color={COLORS.success} />
-                    </View>
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_700Bold',
-                        fontSize: 14,
-                        color: COLORS.success,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {t('activatedSuccessfully')}
-                    </Text>
-                  </Animated.View>
-                ) : (
-                  <View style={{ alignItems: 'center', width: '100%' }}>
-                    <ActivityIndicator size="large" color={colors.primary} />
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_600SemiBold',
-                        fontSize: 13,
-                        color: colors.textMute,
-                        marginTop: 12,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {t('verifyingCredentials')}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            ) : (
-              <View style={{ width: '100%', gap: 12 }}>
-                {/* Show details of their entered document */}
+              <View style={{ marginBottom: 20, alignItems: 'center', width: '100%' }}>
                 <View
                   style={{
-                    backgroundColor: isDark
-                      ? withAlpha(COLORS.cardLight, 0.03)
-                      : withAlpha(COLORS.black, 0.02),
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    borderRadius: 12,
-                    padding: 12,
+                    width: 72,
+                    height: 72,
+                    borderRadius: 36,
+                    backgroundColor: withAlpha(colors.primary, 0.082),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 16,
+                  }}
+                >
+                  <Fingerprint size={36} color={colors.primary} />
+                </View>
+                <Text
+                  style={{
+                    fontFamily: 'Inter_800ExtraBold',
+                    fontSize: 20,
+                    color: colors.text,
+                    textAlign: 'center',
                     marginBottom: 8,
                   }}
                 >
-                  <Text
-                    style={{
-                      fontFamily: 'Inter_700Bold',
-                      fontSize: 11,
-                      color: colors.textMute,
-                      textTransform: 'uppercase',
-                      marginBottom: 4,
-                    }}
-                  >
-                    {t('registeredDocument')}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 14, color: colors.text }}
-                  >
-                    {agroId?.nationalId
-                      ? `NIDA: ${agroId.nationalId}`
-                      : agroId?.tinNumber
-                        ? `TIN: ${agroId.tinNumber}`
-                        : agroId?.businessLicense
-                          ? `LICENSE: ${agroId.businessLicense}`
-                          : 'NO ID REGISTERED'}
-                  </Text>
-                </View>
-
-                <Button
-                  label={t('beginRillbadgeActivation')}
-                  onPress={handleActivateHome}
-                  style={{ width: '100%' }}
-                />
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setDismissedActivation(true);
+                  {t('identityVerification')}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: 'Inter_500Medium',
+                    fontSize: 13,
+                    color: colors.textMute,
+                    textAlign: 'center',
+                    lineHeight: 18,
                   }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('later')}
-                  style={{ marginTop: 14, paddingVertical: 8 }}
                 >
-                  <Text
+                  {t('yourAccountIsPendingActivation')}
+                </Text>
+              </View>
+
+              {/* Spinner or progress */}
+              {activatingHome ? (
+                <View style={{ alignItems: 'center', marginVertical: 20, width: '100%' }}>
+                  {activationFinished ? (
+                    <Animated.View
+                      entering={FadeInDown}
+                      style={{ alignItems: 'center', width: '100%' }}
+                    >
+                      <View
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 24,
+                          backgroundColor: withAlpha(COLORS.success, 0.125),
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          marginBottom: 10,
+                        }}
+                      >
+                        <Check size={28} color={COLORS.success} />
+                      </View>
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_700Bold',
+                          fontSize: 14,
+                          color: COLORS.success,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {t('activatedSuccessfully')}
+                      </Text>
+                    </Animated.View>
+                  ) : (
+                    <View style={{ alignItems: 'center', width: '100%' }}>
+                      <ActivityIndicator size="large" color={colors.primary} />
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_600SemiBold',
+                          fontSize: 13,
+                          color: colors.textMute,
+                          marginTop: 12,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {t('verifyingCredentials')}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              ) : (
+                <View style={{ width: '100%', gap: 12 }}>
+                  {/* Show details of their entered document */}
+                  <View
                     style={{
-                      fontFamily: 'Inter_600SemiBold',
-                      fontSize: 14,
-                      color: colors.textMute,
-                      textAlign: 'center',
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.03)
+                        : withAlpha(COLORS.black, 0.02),
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      borderRadius: 12,
+                      padding: 12,
+                      marginBottom: 8,
                     }}
                   >
-                    {t('later')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </Card>
-        </View>
-      )}
-    </View>
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_700Bold',
+                        fontSize: 11,
+                        color: colors.textMute,
+                        textTransform: 'uppercase',
+                        marginBottom: 4,
+                      }}
+                    >
+                      {t('registeredDocument')}
+                    </Text>
+                    <Text
+                      style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 14, color: colors.text }}
+                    >
+                      {agroId?.nationalId
+                        ? `NIDA: ${agroId.nationalId}`
+                        : agroId?.tinNumber
+                          ? `TIN: ${agroId.tinNumber}`
+                          : agroId?.businessLicense
+                            ? `LICENSE: ${agroId.businessLicense}`
+                            : 'NO ID REGISTERED'}
+                    </Text>
+                  </View>
+
+                  <Button
+                    label={t('beginRillbadgeActivation')}
+                    onPress={handleActivateHome}
+                    style={{ width: '100%' }}
+                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setDismissedActivation(true);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('later')}
+                    style={{ marginTop: 14, paddingVertical: 8 }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: 'Inter_600SemiBold',
+                        fontSize: 14,
+                        color: colors.textMute,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {t('later')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </Card>
+          </View>
+        )}
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 

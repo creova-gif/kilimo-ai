@@ -12,6 +12,8 @@ import {
   Modal,
   Alert,
   type DimensionValue,
+  KeyboardAvoidingView,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -45,7 +47,7 @@ import Animated, { FadeIn as _FadeIn, FadeOut, FadeInDown } from 'react-native-r
 import { useKilimoStore } from '../store/useKilimoStore';
 import { useT } from '../lib/i18n';
 import { webBlur } from '../lib/webStyles';
-import { useTasks, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
+import { useTasks, Task, TaskCategory, TaskPriority, AssignedRole } from '../hooks/useTasks';
 import { GlassCard } from '../components/PageScaffold';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -256,6 +258,161 @@ export default function TasksScreen() {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 
+  const renderTaskItem = ({ item: task, index: idx }: { item: Task; index: number }) => {
+    const priColor = PRI_COLOR[task.priority as TaskPriority] ?? COLORS.slate[400];
+    const catColor = CAT_COLOR[task.category] ?? COLORS.slate[400];
+    const statusColor = STATUS_COLOR[task.status] ?? COLORS.slate[400];
+    const isDone = task.status === 'done';
+    const _isProgress = task.status === 'in_progress';
+
+    const roleColor =
+      task.assignedRole === 'vet'
+        ? COLORS.red[500]
+        : task.assignedRole === 'mechanic'
+          ? COLORS.amber[500]
+          : COLORS.info;
+    const roleLabel =
+      task.assignedRole === 'vet'
+        ? 'DAKTARI (VET)'
+        : task.assignedRole === 'mechanic'
+          ? 'MFUNDI (MECHANIC)'
+          : 'KIBARUA (STAFF)';
+
+    return (
+      <Animated.View key={task.id} entering={FadeInDown.delay(idx * 50).springify()}>
+        <View
+          style={[
+            st.taskCard,
+            {
+              backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+              borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
+              borderLeftColor: isDone ? colors.primary : priColor,
+              opacity: isDone ? 0.72 : 1,
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={[`${isDone ? colors.primary : priColor}1a`, 'transparent']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
+          {/* Header: category + priority */}
+          <View style={st.cardHeader}>
+            <View style={[st.catIconBox, { backgroundColor: `${catColor}18` }]}>
+              {CAT_ICON[task.category]}
+            </View>
+            <Text style={[st.catLabel, { color: catColor }]}>
+              {CAT_LABEL[task.category].toUpperCase()}
+            </Text>
+
+            {task.assignedRole && (
+              <View style={[st.roleBadge, { borderColor: roleColor }]}>
+                <Text style={[st.roleText, { color: roleColor }]}>{roleLabel}</Text>
+              </View>
+            )}
+
+            {task.coopId && (
+              <View style={st.coopBadge}>
+                <Users size={9} color={COLORS.info} />
+                <Text style={st.coopText}>AMCOS</Text>
+              </View>
+            )}
+            <View style={{ flex: 1 }} />
+            <View
+              style={[
+                st.priPill,
+                { backgroundColor: `${priColor}18`, borderColor: `${priColor}45` },
+              ]}
+            >
+              <View style={[st.priDot, { backgroundColor: priColor }]} />
+              <Text style={[st.priText, { color: priColor }]}>{task.priority.toUpperCase()}</Text>
+            </View>
+          </View>
+
+          {/* Body: checkbox + title */}
+          <View style={st.cardBody}>
+            <TouchableOpacity
+              onPress={() => handleToggleTask(task.id)}
+              style={[
+                st.checkBtn,
+                {
+                  backgroundColor: isDone ? colors.primary : 'transparent',
+                  borderColor: isDone
+                    ? colors.primary
+                    : isDark
+                      ? withAlpha(COLORS.cardLight, 0.18)
+                      : colors.border,
+                },
+              ]}
+              hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+              accessibilityRole="checkbox"
+              accessibilityLabel={t('completeTaskTitle', {
+                title: language === 'sw' ? (task.titleSw ?? task.title) : task.title,
+              })}
+              accessibilityState={{ checked: isDone }}
+            >
+              {isDone && <Check size={12} color={COLORS.white} strokeWidth={3} />}
+            </TouchableOpacity>
+            <Text
+              style={[
+                st.taskTitle,
+                {
+                  color: isDone ? colors.textMute : isDark ? COLORS.cardLight : colors.text,
+                  textDecorationLine: isDone ? 'line-through' : 'none',
+                },
+              ]}
+              numberOfLines={2}
+            >
+              {task.titleSw ?? task.title}
+            </Text>
+          </View>
+
+          {/* Footer chips */}
+          <View style={st.cardFooter}>
+            {task.farmBlock && (
+              <View style={st.chip}>
+                <MapPin size={9} color={colors.primary} />
+                <Text style={st.chipText}>{task.farmBlock}</Text>
+              </View>
+            )}
+            {task.dueDate && (
+              <View style={st.chip}>
+                <Clock size={9} color={colors.primary} />
+                <Text style={st.chipText}>{formatDue(task.dueDate)}</Text>
+              </View>
+            )}
+            <View
+              style={[
+                st.chip,
+                {
+                  backgroundColor: withAlpha(COLORS.amber[500], 0.1),
+                  borderColor: withAlpha(COLORS.amber[500], 0.3),
+                },
+              ]}
+            >
+              <Sparkles size={9} color={COLORS.amber[500]} />
+              <Text style={[st.chipText, { color: COLORS.amber[500] }]}>+{task.xpReward} XP</Text>
+            </View>
+            <View
+              style={[
+                st.chip,
+                {
+                  backgroundColor: `${statusColor}14`,
+                  borderColor: `${statusColor}38`,
+                },
+              ]}
+            >
+              <Text style={[st.chipText, { color: statusColor }]}>{STATUS_LABEL[task.status]}</Text>
+            </View>
+          </View>
+        </View>
+      </Animated.View>
+    );
+  };
+
   return (
     <View style={[st.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -265,494 +422,522 @@ export default function TasksScreen() {
         <View style={[st.glowBL, Platform.OS === 'web' && webBlur(70)]} />
       </View>
 
-      <SafeAreaView style={{ flex: 1 }}>
-        {/* Header */}
-        <View style={st.header}>
-          <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            style={st.iconBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-          >
-            <ChevronLeft
-              size={22}
-              color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
-            />
-          </TouchableOpacity>
-
-          <View style={{ alignItems: 'center' }}>
-            <View style={st.commandBadge}>
-              <Target size={12} color={colors.primary} />
-              <Text style={st.commandText}>OPERESHENI</Text>
-            </View>
-            <Text style={[st.headerTitle, { color: colors.text }]}>Kazi za Shamba</Text>
-          </View>
-
-          <TouchableOpacity
-            onPress={() => {
-              if (isOffline) Alert.alert('Nje ya Mtandao', 'Kazi itahifadhiwa na kutumwa baadaye.');
-              setShowCreate(true);
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            }}
-            style={[st.iconBtn, isOffline && { borderColor: withAlpha(COLORS.red[500], 0.314) }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('addNewTask')}
-          >
-            {isOffline ? (
-              <WifiOff size={18} color={COLORS.red[500]} />
-            ) : (
-              <Plus size={22} color={colors.primary} />
-            )}
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={st.scrollContent}>
-          {/* Progress dashboard */}
-          <View
-            style={[
-              st.dashCard,
-              {
-                backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
-                borderColor: withAlpha(colors.primary, 0.149),
-              },
-            ]}
-          >
-            <LinearGradient
-              colors={[withAlpha(colors.primary, 0.102), 'transparent']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-            <View style={st.dashRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={st.dashLabel}>UFANISI WA LEO</Text>
-                <Text style={[st.dashTitle, { color: colors.text }]}>Maendeleo ya Kazi</Text>
-                <Text style={[st.dashSub, { color: colors.textMute }]}>
-                  {completedTasks.length} / {tasks.length} zimekamilika
-                </Text>
-              </View>
-              <View style={st.dashCircle}>
-                <Text style={st.dashPct}>{progress}%</Text>
-              </View>
-            </View>
-            <View style={st.xpRow}>
-              <Zap size={13} color={COLORS.amber[500]} />
-              <Text style={st.xpText}>{totalXP} XP iliyopatikana</Text>
-            </View>
-            <View
-              style={[
-                st.barTrack,
-                {
-                  backgroundColor: isDark
-                    ? withAlpha(COLORS.cardLight, 0.08)
-                    : withAlpha(COLORS.black, 0.06),
-                },
-              ]}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          {/* Header */}
+          <View style={st.header}>
+            <TouchableOpacity
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={st.iconBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t('goBack')}
             >
-              <LinearGradient
-                colors={[colors.primary, COLORS.green[700]]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={[st.barFill, { width: `${progress}%` as DimensionValue }]}
+              <ChevronLeft
+                size={22}
+                color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
               />
-            </View>
-          </View>
+            </TouchableOpacity>
 
-          {/* IoT Alerts Simulator Trigger */}
-          <GlassCard style={st.iotAlertsCard}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={16} color={COLORS.amber[500]} />
-              <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
-                {t('simulateIotSensorAlarms')}
-              </Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, marginTop: 10 }}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  createTask({
-                    title: 'Check Cow TZ-1234 (Fever detected)',
-                    titleSw: "Mchunguze Ng'ombe TZ-1234 (Homa Kali)",
-                    category: 'scouting',
-                    priority: 'critical',
-                    status: 'pending',
-                    xpReward: 40,
-                    farmBlock: 'Pasture 1',
-                    dueDate: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
-                    assignedRole: 'vet',
-                  });
-                }}
-                style={[st.iotTriggerBtn, { borderColor: COLORS.red[500] }]}
-                accessibilityRole="button"
-                accessibilityLabel={t('simulateCowFeverAlert')}
-              >
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.red[500] }}>
-                  {t('cowFever')}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  createTask({
-                    title: 'Repair Water Pump Zone 2 (Offline)',
-                    titleSw: 'Tengeneza Bomba la Maji Zone 2 (Nje ya Mtandao)',
-                    category: 'irrigation',
-                    priority: 'high',
-                    status: 'pending',
-                    xpReward: 30,
-                    farmBlock: 'Zone 2 Pump',
-                    dueDate: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(),
-                    assignedRole: 'mechanic',
-                  });
-                }}
-                style={[st.iotTriggerBtn, { borderColor: COLORS.amber[500] }]}
-                accessibilityRole="button"
-                accessibilityLabel={t('simulatePumpFailureAlert')}
-              >
-                <Text
-                  style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.amber[500] }}
-                >
-                  {t('pumpFailure')}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  createTask({
-                    title: 'Apply Lime to Block A (Soil pH dropped to 5.2)',
-                    titleSw: 'Weka Chokaa Block A (pH ya Udongo imeshuka kufikia 5.2)',
-                    category: 'planting',
-                    priority: 'high',
-                    status: 'pending',
-                    xpReward: 25,
-                    farmBlock: 'Block A',
-                    dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-                    assignedRole: 'employee',
-                  });
-                }}
-                style={[st.iotTriggerBtn, { borderColor: COLORS.info }]}
-                accessibilityRole="button"
-                accessibilityLabel={t('simulatePhDropAlert')}
-              >
-                <Text style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.info }}>
-                  {t('phDrop')}
-                </Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </GlassCard>
-
-          {/* Offline Banner */}
-          {isOffline && (
-            <Animated.View entering={FadeInDown} exiting={FadeOut} style={[st.offlineCard]}>
-              <AlertCircle size={18} color={COLORS.red[500]} />
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={st.offlineTitle}>Nje ya Mtandao</Text>
-                <Text style={st.offlineDesc}>Kazi zitahifadhiwa na kutumwa baadaye.</Text>
+            <View style={{ alignItems: 'center' }}>
+              <View style={st.commandBadge}>
+                <Target size={12} color={colors.primary} />
+                <Text style={st.commandText}>OPERESHENI</Text>
               </View>
-            </Animated.View>
-          )}
-
-          {/* Section Header */}
-          <View style={st.sectionRow}>
-            <Text style={[st.sectionTitle, { color: colors.text }]}>Orodha ya Kazi</Text>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <TouchableOpacity
-                onPress={() => {
-                  setViewMode((v) => (v === 'list' ? 'calendar' : 'list'));
-                  setSelectedDay(null);
-                  Haptics.selectionAsync();
-                }}
-                style={[
-                  st.filterBtn,
-                  {
-                    backgroundColor:
-                      viewMode === 'calendar'
-                        ? withAlpha(colors.primary, 0.122)
-                        : isDark
-                          ? withAlpha(COLORS.cardLight, 0.05)
-                          : withAlpha(COLORS.black, 0.04),
-                    borderColor: viewMode === 'calendar' ? colors.primary : colors.border,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={t('toggleCalendarAndListView')}
-                accessibilityState={{ checked: viewMode === 'calendar' }}
-              >
-                {viewMode === 'calendar' ? (
-                  <LayoutGrid size={17} color={colors.primary} />
-                ) : (
-                  <CalendarIcon size={17} color={colors.textMute} />
-                )}
-              </TouchableOpacity>
-              {(['all', 'pending', 'done'] as const).map((f) => {
-                const isSelected = filter === f;
-                const label =
-                  f === 'all'
-                    ? t('allTasks')
-                    : f === 'pending'
-                      ? t('pendingTasks')
-                      : t('completedTasks');
-                return (
-                  <TouchableOpacity
-                    key={f}
-                    onPress={() => {
-                      setFilter(f);
-                      Haptics.selectionAsync();
-                    }}
-                    style={[
-                      st.filterBtn,
-                      {
-                        backgroundColor:
-                          filter === f
-                            ? colors.primary
-                            : isDark
-                              ? withAlpha(COLORS.cardLight, 0.05)
-                              : withAlpha(COLORS.black, 0.04),
-                        borderColor: filter === f ? colors.primary : colors.border,
-                        paddingHorizontal: 10,
-                      },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={label}
-                    accessibilityState={{ selected: isSelected }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_700Bold',
-                        fontSize: 12,
-                        color: filter === f ? COLORS.black : colors.textMute,
-                      }}
-                    >
-                      {f === 'all' ? 'ZOTE' : f === 'pending' ? 'ZINAZO' : 'ZIMEKAM'}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+              <Text style={[st.headerTitle, { color: colors.text }]}>Kazi za Shamba</Text>
             </View>
+
+            <TouchableOpacity
+              onPress={() => {
+                if (isOffline)
+                  Alert.alert('Nje ya Mtandao', 'Kazi itahifadhiwa na kutumwa baadaye.');
+                setShowCreate(true);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+              style={[st.iconBtn, isOffline && { borderColor: withAlpha(COLORS.red[500], 0.314) }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('addNewTask')}
+            >
+              {isOffline ? (
+                <WifiOff size={18} color={COLORS.red[500]} />
+              ) : (
+                <Plus size={22} color={colors.primary} />
+              )}
+            </TouchableOpacity>
           </View>
 
-          {/* Role Filter Tabs */}
-          <View style={st.roleFilterRow}>
-            {[
-              { id: 'all', label: t('allRoles') },
-              { id: 'employee', label: t('employee') },
-              { id: 'vet', label: t('vet') },
-              { id: 'mechanic', label: t('mechanic') },
-            ].map((role: { id: 'all' | 'vet' | 'mechanic' | 'employee'; label: string }) => {
-              const selected = roleFilter === role.id;
-              return (
-                <TouchableOpacity
-                  key={role.id}
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setRoleFilter(role.id);
-                  }}
+          <FlatList
+            data={displayTasks}
+            keyExtractor={(task) => task.id}
+            renderItem={renderTaskItem}
+            ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+            ListHeaderComponent={
+              <>
+                {/* Progress dashboard */}
+                <View
                   style={[
-                    st.roleFilterPill,
+                    st.dashCard,
                     {
-                      borderColor: selected ? colors.primary : colors.border,
-                      backgroundColor: selected ? withAlpha(colors.primary, 0.082) : 'transparent',
+                      backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                      borderColor: withAlpha(colors.primary, 0.149),
                     },
                   ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={role.label}
-                  accessibilityState={{ selected }}
                 >
-                  <Text
+                  <LinearGradient
+                    colors={[withAlpha(colors.primary, 0.102), 'transparent']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={StyleSheet.absoluteFill}
+                    pointerEvents="none"
+                  />
+                  <View style={st.dashRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={st.dashLabel}>UFANISI WA LEO</Text>
+                      <Text style={[st.dashTitle, { color: colors.text }]}>Maendeleo ya Kazi</Text>
+                      <Text style={[st.dashSub, { color: colors.textMute }]}>
+                        {completedTasks.length} / {tasks.length} zimekamilika
+                      </Text>
+                    </View>
+                    <View style={st.dashCircle}>
+                      <Text style={st.dashPct}>{progress}%</Text>
+                    </View>
+                  </View>
+                  <View style={st.xpRow}>
+                    <Zap size={13} color={COLORS.amber[500]} />
+                    <Text style={st.xpText}>{totalXP} XP iliyopatikana</Text>
+                  </View>
+                  <View
                     style={[
-                      st.roleFilterText,
-                      { color: selected ? colors.primary : colors.textMute },
+                      st.barTrack,
+                      {
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.08)
+                          : withAlpha(COLORS.black, 0.06),
+                      },
                     ]}
                   >
-                    {role.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {/* Calendar View */}
-          {viewMode === 'calendar' && (
-            <Animated.View entering={FadeInDown} exiting={FadeOut} style={{ marginBottom: 20 }}>
-              <View
-                style={[
-                  st.calCard,
-                  {
-                    backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
-                    borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
-                  },
-                ]}
-              >
-                <LinearGradient
-                  colors={[withAlpha(colors.primary, 0.071), 'transparent']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 48,
-                    borderTopLeftRadius: 22,
-                    borderTopRightRadius: 22,
-                  }}
-                  pointerEvents="none"
-                />
-
-                <View style={st.calNav}>
-                  <TouchableOpacity
-                    onPress={prevMonth}
-                    style={st.calNavBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('previousMonth')}
-                  >
-                    <ChevronLeft
-                      size={18}
-                      color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
+                    <LinearGradient
+                      colors={[colors.primary, COLORS.green[700]]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={[st.barFill, { width: `${progress}%` as DimensionValue }]}
                     />
-                  </TouchableOpacity>
-                  <Text style={[st.calMonthLabel, { color: colors.text }]}>
-                    {MONTH_NAMES[calMonth]} {calYear}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={nextMonth}
-                    style={st.calNavBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('nextMonth')}
-                  >
-                    <ChevronRight
-                      size={18}
-                      color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
-                    />
-                  </TouchableOpacity>
+                  </View>
                 </View>
 
-                <View style={st.calDayHdrRow}>
-                  {DAY_HEADERS.map((d, i) => (
-                    <Text key={i} style={[st.calDayHdr, { color: colors.textMute }]}>
-                      {d}
+                {/* IoT Alerts Simulator Trigger */}
+                <GlassCard style={st.iotAlertsCard}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Sparkles size={16} color={COLORS.amber[500]} />
+                    <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.text }}>
+                      {t('simulateIotSensorAlarms')}
                     </Text>
-                  ))}
-                </View>
-
-                <View style={st.calGrid}>
-                  {calCells.map((day, i) => {
-                    if (!day) return <View key={`e${i}`} style={st.calCell} />;
-                    const isToday =
-                      day === today.getDate() &&
-                      calMonth === today.getMonth() &&
-                      calYear === today.getFullYear();
-                    const isSel = day === selectedDay;
-                    const dayTasks = tasksByDay[day] ?? [];
-                    return (
-                      <TouchableOpacity
-                        key={day}
-                        onPress={() => {
-                          setSelectedDay(isSel ? null : day);
-                          Haptics.selectionAsync();
+                  </View>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8, marginTop: 10 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                        createTask({
+                          title: 'Check Cow TZ-1234 (Fever detected)',
+                          titleSw: "Mchunguze Ng'ombe TZ-1234 (Homa Kali)",
+                          category: 'scouting',
+                          priority: 'critical',
+                          status: 'pending',
+                          xpReward: 40,
+                          farmBlock: 'Pasture 1',
+                          dueDate: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+                          assignedRole: 'vet',
+                        });
+                      }}
+                      style={[st.iotTriggerBtn, { borderColor: COLORS.red[500] }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('simulateCowFeverAlert')}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontFamily: 'Inter_700Bold',
+                          color: COLORS.red[500],
                         }}
-                        style={st.calCell}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${day} ${MONTH_NAMES[calMonth]} ${calYear}`}
-                        accessibilityState={{ selected: isSel }}
                       >
-                        <View
+                        {t('cowFever')}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                        createTask({
+                          title: 'Repair Water Pump Zone 2 (Offline)',
+                          titleSw: 'Tengeneza Bomba la Maji Zone 2 (Nje ya Mtandao)',
+                          category: 'irrigation',
+                          priority: 'high',
+                          status: 'pending',
+                          xpReward: 30,
+                          farmBlock: 'Zone 2 Pump',
+                          dueDate: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(),
+                          assignedRole: 'mechanic',
+                        });
+                      }}
+                      style={[st.iotTriggerBtn, { borderColor: COLORS.amber[500] }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('simulatePumpFailureAlert')}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontFamily: 'Inter_700Bold',
+                          color: COLORS.amber[500],
+                        }}
+                      >
+                        {t('pumpFailure')}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                        createTask({
+                          title: 'Apply Lime to Block A (Soil pH dropped to 5.2)',
+                          titleSw: 'Weka Chokaa Block A (pH ya Udongo imeshuka kufikia 5.2)',
+                          category: 'planting',
+                          priority: 'high',
+                          status: 'pending',
+                          xpReward: 25,
+                          farmBlock: 'Block A',
+                          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+                          assignedRole: 'employee',
+                        });
+                      }}
+                      style={[st.iotTriggerBtn, { borderColor: COLORS.info }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('simulatePhDropAlert')}
+                    >
+                      <Text
+                        style={{ fontSize: 12, fontFamily: 'Inter_700Bold', color: COLORS.info }}
+                      >
+                        {t('phDrop')}
+                      </Text>
+                    </TouchableOpacity>
+                  </ScrollView>
+                </GlassCard>
+
+                {/* Offline Banner */}
+                {isOffline && (
+                  <Animated.View entering={FadeInDown} exiting={FadeOut} style={[st.offlineCard]}>
+                    <AlertCircle size={18} color={COLORS.red[500]} />
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={st.offlineTitle}>Nje ya Mtandao</Text>
+                      <Text style={st.offlineDesc}>Kazi zitahifadhiwa na kutumwa baadaye.</Text>
+                    </View>
+                  </Animated.View>
+                )}
+
+                {/* Section Header */}
+                <View style={st.sectionRow}>
+                  <Text style={[st.sectionTitle, { color: colors.text }]}>Orodha ya Kazi</Text>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setViewMode((v) => (v === 'list' ? 'calendar' : 'list'));
+                        setSelectedDay(null);
+                        Haptics.selectionAsync();
+                      }}
+                      style={[
+                        st.filterBtn,
+                        {
+                          backgroundColor:
+                            viewMode === 'calendar'
+                              ? withAlpha(colors.primary, 0.122)
+                              : isDark
+                                ? withAlpha(COLORS.cardLight, 0.05)
+                                : withAlpha(COLORS.black, 0.04),
+                          borderColor: viewMode === 'calendar' ? colors.primary : colors.border,
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('toggleCalendarAndListView')}
+                      accessibilityState={{ checked: viewMode === 'calendar' }}
+                    >
+                      {viewMode === 'calendar' ? (
+                        <LayoutGrid size={17} color={colors.primary} />
+                      ) : (
+                        <CalendarIcon size={17} color={colors.textMute} />
+                      )}
+                    </TouchableOpacity>
+                    {(['all', 'pending', 'done'] as const).map((f) => {
+                      const isSelected = filter === f;
+                      const label =
+                        f === 'all'
+                          ? t('allTasks')
+                          : f === 'pending'
+                            ? t('pendingTasks')
+                            : t('completedTasks');
+                      return (
+                        <TouchableOpacity
+                          key={f}
+                          onPress={() => {
+                            setFilter(f);
+                            Haptics.selectionAsync();
+                          }}
                           style={[
-                            st.calDayNum,
-                            isToday && { backgroundColor: withAlpha(colors.primary, 0.2) },
-                            isSel && { backgroundColor: colors.primary },
+                            st.filterBtn,
+                            {
+                              backgroundColor:
+                                filter === f
+                                  ? colors.primary
+                                  : isDark
+                                    ? withAlpha(COLORS.cardLight, 0.05)
+                                    : withAlpha(COLORS.black, 0.04),
+                              borderColor: filter === f ? colors.primary : colors.border,
+                              paddingHorizontal: 10,
+                            },
                           ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={label}
+                          accessibilityState={{ selected: isSelected }}
                         >
                           <Text
                             style={{
-                              fontSize: 13,
-                              fontFamily: isToday ? 'Inter_700Bold' : 'Inter_500Medium',
-                              color: isSel
-                                ? COLORS.black
-                                : isToday
-                                  ? colors.primary
-                                  : isDark
-                                    ? withAlpha(COLORS.cardLight, 0.8)
-                                    : colors.text,
+                              fontFamily: 'Inter_700Bold',
+                              fontSize: 12,
+                              color: filter === f ? COLORS.black : colors.textMute,
                             }}
                           >
-                            {day}
+                            {f === 'all' ? 'ZOTE' : f === 'pending' ? 'ZINAZO' : 'ZIMEKAM'}
                           </Text>
-                        </View>
-                        {dayTasks.length > 0 && (
-                          <View style={st.calDots}>
-                            {dayTasks.slice(0, 3).map((t, ti) => (
-                              <View
-                                key={ti}
-                                style={[
-                                  st.calDot,
-                                  {
-                                    backgroundColor:
-                                      PRI_COLOR[t.priority as TaskPriority] ?? colors.primary,
-                                  },
-                                ]}
-                              />
-                            ))}
-                          </View>
-                        )}
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                {/* Role Filter Tabs */}
+                <View style={st.roleFilterRow}>
+                  {[
+                    { id: 'all', label: t('allRoles') },
+                    { id: 'employee', label: t('employee') },
+                    { id: 'vet', label: t('vet') },
+                    { id: 'mechanic', label: t('mechanic') },
+                  ].map((role: { id: 'all' | 'vet' | 'mechanic' | 'employee'; label: string }) => {
+                    const selected = roleFilter === role.id;
+                    return (
+                      <TouchableOpacity
+                        key={role.id}
+                        onPress={() => {
+                          Haptics.selectionAsync();
+                          setRoleFilter(role.id);
+                        }}
+                        style={[
+                          st.roleFilterPill,
+                          {
+                            borderColor: selected ? colors.primary : colors.border,
+                            backgroundColor: selected
+                              ? withAlpha(colors.primary, 0.082)
+                              : 'transparent',
+                          },
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={role.label}
+                        accessibilityState={{ selected }}
+                      >
+                        <Text
+                          style={[
+                            st.roleFilterText,
+                            { color: selected ? colors.primary : colors.textMute },
+                          ]}
+                        >
+                          {role.label}
+                        </Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
 
-                {selectedDay !== null && (
-                  <View
-                    style={[
-                      st.calSelBanner,
-                      {
-                        backgroundColor: withAlpha(colors.primary, 0.102),
-                        borderColor: withAlpha(colors.primary, 0.2),
-                      },
-                    ]}
+                {/* Calendar View */}
+                {viewMode === 'calendar' && (
+                  <Animated.View
+                    entering={FadeInDown}
+                    exiting={FadeOut}
+                    style={{ marginBottom: 20 }}
                   >
-                    <CalendarIcon size={13} color={colors.primary} />
-                    <Text style={[st.calSelText, { color: colors.primary }]}>
-                      {selectedDay} {MONTH_NAMES[calMonth]} — kazi {displayTasks.length}
-                    </Text>
-                    <View style={{ flex: 1 }} />
-                    <TouchableOpacity
-                      onPress={() => {
-                        setShowCreate(true);
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      }}
-                      style={st.calAddBtn}
-                      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('addTaskForThisDay')}
+                    <View
+                      style={[
+                        st.calCard,
+                        {
+                          backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                          borderColor: isDark ? withAlpha(COLORS.cardLight, 0.08) : colors.border,
+                        },
+                      ]}
                     >
-                      <Plus size={11} color={colors.primary} />
-                      <Text style={st.calAddText}>Ongeza</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => setSelectedDay(null)}
-                      style={{ marginLeft: 8 }}
-                      hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('closeSelectedDayBanner')}
-                    >
-                      <X size={14} color={colors.primary} />
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            </Animated.View>
-          )}
+                      <LinearGradient
+                        colors={[withAlpha(colors.primary, 0.071), 'transparent']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: 48,
+                          borderTopLeftRadius: 22,
+                          borderTopRightRadius: 22,
+                        }}
+                        pointerEvents="none"
+                      />
 
-          {/* Task cards list */}
-          <View style={{ gap: 14 }}>
-            {displayTasks.length === 0 && (
+                      <View style={st.calNav}>
+                        <TouchableOpacity
+                          onPress={prevMonth}
+                          style={st.calNavBtn}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('previousMonth')}
+                        >
+                          <ChevronLeft
+                            size={18}
+                            color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
+                          />
+                        </TouchableOpacity>
+                        <Text style={[st.calMonthLabel, { color: colors.text }]}>
+                          {MONTH_NAMES[calMonth]} {calYear}
+                        </Text>
+                        <TouchableOpacity
+                          onPress={nextMonth}
+                          style={st.calNavBtn}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('nextMonth')}
+                        >
+                          <ChevronRight
+                            size={18}
+                            color={isDark ? withAlpha(COLORS.cardLight, 0.6) : colors.text}
+                          />
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={st.calDayHdrRow}>
+                        {DAY_HEADERS.map((d, i) => (
+                          <Text key={i} style={[st.calDayHdr, { color: colors.textMute }]}>
+                            {d}
+                          </Text>
+                        ))}
+                      </View>
+
+                      <View style={st.calGrid}>
+                        {calCells.map((day, i) => {
+                          if (!day) return <View key={`e${i}`} style={st.calCell} />;
+                          const isToday =
+                            day === today.getDate() &&
+                            calMonth === today.getMonth() &&
+                            calYear === today.getFullYear();
+                          const isSel = day === selectedDay;
+                          const dayTasks = tasksByDay[day] ?? [];
+                          return (
+                            <TouchableOpacity
+                              key={day}
+                              onPress={() => {
+                                setSelectedDay(isSel ? null : day);
+                                Haptics.selectionAsync();
+                              }}
+                              style={st.calCell}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${day} ${MONTH_NAMES[calMonth]} ${calYear}`}
+                              accessibilityState={{ selected: isSel }}
+                            >
+                              <View
+                                style={[
+                                  st.calDayNum,
+                                  isToday && { backgroundColor: withAlpha(colors.primary, 0.2) },
+                                  isSel && { backgroundColor: colors.primary },
+                                ]}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 13,
+                                    fontFamily: isToday ? 'Inter_700Bold' : 'Inter_500Medium',
+                                    color: isSel
+                                      ? COLORS.black
+                                      : isToday
+                                        ? colors.primary
+                                        : isDark
+                                          ? withAlpha(COLORS.cardLight, 0.8)
+                                          : colors.text,
+                                  }}
+                                >
+                                  {day}
+                                </Text>
+                              </View>
+                              {dayTasks.length > 0 && (
+                                <View style={st.calDots}>
+                                  {dayTasks.slice(0, 3).map((t, ti) => (
+                                    <View
+                                      key={ti}
+                                      style={[
+                                        st.calDot,
+                                        {
+                                          backgroundColor:
+                                            PRI_COLOR[t.priority as TaskPriority] ?? colors.primary,
+                                        },
+                                      ]}
+                                    />
+                                  ))}
+                                </View>
+                              )}
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+
+                      {selectedDay !== null && (
+                        <View
+                          style={[
+                            st.calSelBanner,
+                            {
+                              backgroundColor: withAlpha(colors.primary, 0.102),
+                              borderColor: withAlpha(colors.primary, 0.2),
+                            },
+                          ]}
+                        >
+                          <CalendarIcon size={13} color={colors.primary} />
+                          <Text style={[st.calSelText, { color: colors.primary }]}>
+                            {selectedDay} {MONTH_NAMES[calMonth]} — kazi {displayTasks.length}
+                          </Text>
+                          <View style={{ flex: 1 }} />
+                          <TouchableOpacity
+                            onPress={() => {
+                              setShowCreate(true);
+                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                            }}
+                            style={st.calAddBtn}
+                            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('addTaskForThisDay')}
+                          >
+                            <Plus size={11} color={colors.primary} />
+                            <Text style={st.calAddText}>Ongeza</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => setSelectedDay(null)}
+                            style={{ marginLeft: 8 }}
+                            hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('closeSelectedDayBanner')}
+                          >
+                            <X size={14} color={colors.primary} />
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    </View>
+                  </Animated.View>
+                )}
+              </>
+            }
+            ListEmptyComponent={
               <View
                 style={[
                   st.emptyCard,
@@ -767,173 +952,14 @@ export default function TasksScreen() {
                   Hakuna kazi zinazolingana
                 </Text>
               </View>
-            )}
-            {displayTasks.map((task, idx) => {
-              const priColor = PRI_COLOR[task.priority as TaskPriority] ?? COLORS.slate[400];
-              const catColor = CAT_COLOR[task.category] ?? COLORS.slate[400];
-              const statusColor = STATUS_COLOR[task.status] ?? COLORS.slate[400];
-              const isDone = task.status === 'done';
-              const _isProgress = task.status === 'in_progress';
-
-              const roleColor =
-                task.assignedRole === 'vet'
-                  ? COLORS.red[500]
-                  : task.assignedRole === 'mechanic'
-                    ? COLORS.amber[500]
-                    : COLORS.info;
-              const roleLabel =
-                task.assignedRole === 'vet'
-                  ? 'DAKTARI (VET)'
-                  : task.assignedRole === 'mechanic'
-                    ? 'MFUNDI (MECHANIC)'
-                    : 'KIBARUA (STAFF)';
-
-              return (
-                <Animated.View key={task.id} entering={FadeInDown.delay(idx * 50).springify()}>
-                  <View
-                    style={[
-                      st.taskCard,
-                      {
-                        backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
-                        borderColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.border,
-                        borderLeftColor: isDone ? colors.primary : priColor,
-                        opacity: isDone ? 0.72 : 1,
-                      },
-                    ]}
-                  >
-                    <LinearGradient
-                      colors={[`${isDone ? colors.primary : priColor}1a`, 'transparent']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                      style={StyleSheet.absoluteFill}
-                      pointerEvents="none"
-                    />
-
-                    {/* Header: category + priority */}
-                    <View style={st.cardHeader}>
-                      <View style={[st.catIconBox, { backgroundColor: `${catColor}18` }]}>
-                        {CAT_ICON[task.category]}
-                      </View>
-                      <Text style={[st.catLabel, { color: catColor }]}>
-                        {CAT_LABEL[task.category].toUpperCase()}
-                      </Text>
-
-                      {task.assignedRole && (
-                        <View style={[st.roleBadge, { borderColor: roleColor }]}>
-                          <Text style={[st.roleText, { color: roleColor }]}>{roleLabel}</Text>
-                        </View>
-                      )}
-
-                      {task.coopId && (
-                        <View style={st.coopBadge}>
-                          <Users size={9} color={COLORS.info} />
-                          <Text style={st.coopText}>AMCOS</Text>
-                        </View>
-                      )}
-                      <View style={{ flex: 1 }} />
-                      <View
-                        style={[
-                          st.priPill,
-                          { backgroundColor: `${priColor}18`, borderColor: `${priColor}45` },
-                        ]}
-                      >
-                        <View style={[st.priDot, { backgroundColor: priColor }]} />
-                        <Text style={[st.priText, { color: priColor }]}>
-                          {task.priority.toUpperCase()}
-                        </Text>
-                      </View>
-                    </View>
-
-                    {/* Body: checkbox + title */}
-                    <View style={st.cardBody}>
-                      <TouchableOpacity
-                        onPress={() => handleToggleTask(task.id)}
-                        style={[
-                          st.checkBtn,
-                          {
-                            backgroundColor: isDone ? colors.primary : 'transparent',
-                            borderColor: isDone
-                              ? colors.primary
-                              : isDark
-                                ? withAlpha(COLORS.cardLight, 0.18)
-                                : colors.border,
-                          },
-                        ]}
-                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                        accessibilityRole="checkbox"
-                        accessibilityLabel={t('completeTaskTitle', {
-                          title: language === 'sw' ? (task.titleSw ?? task.title) : task.title,
-                        })}
-                        accessibilityState={{ checked: isDone }}
-                      >
-                        {isDone && <Check size={12} color={COLORS.white} strokeWidth={3} />}
-                      </TouchableOpacity>
-                      <Text
-                        style={[
-                          st.taskTitle,
-                          {
-                            color: isDone
-                              ? colors.textMute
-                              : isDark
-                                ? COLORS.cardLight
-                                : colors.text,
-                            textDecorationLine: isDone ? 'line-through' : 'none',
-                          },
-                        ]}
-                        numberOfLines={2}
-                      >
-                        {task.titleSw ?? task.title}
-                      </Text>
-                    </View>
-
-                    {/* Footer chips */}
-                    <View style={st.cardFooter}>
-                      {task.farmBlock && (
-                        <View style={st.chip}>
-                          <MapPin size={9} color={colors.primary} />
-                          <Text style={st.chipText}>{task.farmBlock}</Text>
-                        </View>
-                      )}
-                      {task.dueDate && (
-                        <View style={st.chip}>
-                          <Clock size={9} color={colors.primary} />
-                          <Text style={st.chipText}>{formatDue(task.dueDate)}</Text>
-                        </View>
-                      )}
-                      <View
-                        style={[
-                          st.chip,
-                          {
-                            backgroundColor: withAlpha(COLORS.amber[500], 0.1),
-                            borderColor: withAlpha(COLORS.amber[500], 0.3),
-                          },
-                        ]}
-                      >
-                        <Sparkles size={9} color={COLORS.amber[500]} />
-                        <Text style={[st.chipText, { color: COLORS.amber[500] }]}>
-                          +{task.xpReward} XP
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          st.chip,
-                          { backgroundColor: `${statusColor}14`, borderColor: `${statusColor}38` },
-                        ]}
-                      >
-                        <Text style={[st.chipText, { color: statusColor }]}>
-                          {STATUS_LABEL[task.status]}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </Animated.View>
-              );
-            })}
-          </View>
-
-          <View style={{ height: 120 }} />
-        </ScrollView>
-      </SafeAreaView>
+            }
+            ListFooterComponent={<View style={{ height: 120 }} />}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={st.scrollContent}
+          />
+        </SafeAreaView>
+      </KeyboardAvoidingView>
 
       {/* Create Task Modal */}
       <Modal

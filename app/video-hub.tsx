@@ -11,6 +11,7 @@ import {
   Platform,
   Modal,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -209,103 +210,156 @@ export default function VideoHubScreen() {
         />
       </View>
 
-      <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.cardLight, 0.06)
-                  : withAlpha(COLORS.black, 0.03),
-              },
-            ]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={20} color={colors.text} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>
-              {t('agricultureVideoHub')}
-            </Text>
-            <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {t('simpleAudioVisualTutorials')}
-            </Text>
-          </View>
-          <View style={{ width: 44 }} />
-        </View>
-
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <BlurView
-            intensity={isDark ? 20 : 60}
-            tint={isDark ? 'dark' : 'light'}
-            style={[styles.searchBlur, { borderColor: colors.border }]}
-          >
-            <Search size={18} color={colors.textMute} />
-            <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
-              value={searchQuery}
-              onChangeText={(text) => {
-                setSearchQuery(text);
-              }}
-              placeholder={t('searchFarmingTopics')}
-              placeholderTextColor={colors.textMute}
-              accessibilityLabel="Search videos input"
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setSearchQuery('')}
-                accessibilityRole="button"
-                accessibilityLabel="Clear search query"
-              >
-                <XCircle size={18} color={colors.textMute} />
-              </TouchableOpacity>
-            )}
-          </BlurView>
-        </View>
-
-        {/* Category Pills & Language Toggle Row */}
-        <View style={styles.filtersSection}>
-          {/* Language filters */}
-          <View style={styles.langToggleRow}>
-            <Globe size={14} color={colors.primary} />
-            <Text style={[styles.langLabel, { color: colors.textMute }]}>{t('videoLanguage')}</Text>
-            <View
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity
               style={[
-                styles.langSwitchBg,
+                styles.backButton,
                 {
                   backgroundColor: isDark
                     ? withAlpha(COLORS.cardLight, 0.06)
-                    : withAlpha(COLORS.black, 0.04),
+                    : withAlpha(COLORS.black, 0.03),
                 },
               ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (router.canGoBack()) router.back();
+                else router.replace('/');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
-              {(['all', 'sw', 'en'] as const).map((lang) => {
-                const isActive = selectedLanguage === lang;
-                const label = lang === 'all' ? t('all') : lang.toUpperCase();
+              <ArrowLeft size={20} color={colors.text} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>
+                {t('agricultureVideoHub')}
+              </Text>
+              <Text style={[styles.headerSub, { color: colors.textMute }]}>
+                {t('simpleAudioVisualTutorials')}
+              </Text>
+            </View>
+            <View style={{ width: 44 }} />
+          </View>
+
+          {/* Search Bar */}
+          <View style={styles.searchContainer}>
+            <BlurView
+              intensity={isDark ? 20 : 60}
+              tint={isDark ? 'dark' : 'light'}
+              style={[styles.searchBlur, { borderColor: colors.border }]}
+            >
+              <Search size={18} color={colors.textMute} />
+              <TextInput
+                style={[styles.searchInput, { color: colors.text }]}
+                value={searchQuery}
+                onChangeText={(text) => {
+                  setSearchQuery(text);
+                }}
+                placeholder={t('searchFarmingTopics')}
+                placeholderTextColor={colors.textMute}
+                accessibilityLabel="Search videos input"
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => setSearchQuery('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search query"
+                >
+                  <XCircle size={18} color={colors.textMute} />
+                </TouchableOpacity>
+              )}
+            </BlurView>
+          </View>
+
+          {/* Category Pills & Language Toggle Row */}
+          <View style={styles.filtersSection}>
+            {/* Language filters */}
+            <View style={styles.langToggleRow}>
+              <Globe size={14} color={colors.primary} />
+              <Text style={[styles.langLabel, { color: colors.textMute }]}>
+                {t('videoLanguage')}
+              </Text>
+              <View
+                style={[
+                  styles.langSwitchBg,
+                  {
+                    backgroundColor: isDark
+                      ? withAlpha(COLORS.cardLight, 0.06)
+                      : withAlpha(COLORS.black, 0.04),
+                  },
+                ]}
+              >
+                {(['all', 'sw', 'en'] as const).map((lang) => {
+                  const isActive = selectedLanguage === lang;
+                  const label = lang === 'all' ? t('all') : lang.toUpperCase();
+                  return (
+                    <TouchableOpacity
+                      key={lang}
+                      style={[styles.langOption, isActive && { backgroundColor: colors.primary }]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setSelectedLanguage(lang);
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: isActive }}
+                    >
+                      <Text
+                        style={[
+                          styles.langOptionText,
+                          { color: isActive ? COLORS.cardLight : colors.text },
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Category Scroller */}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoriesScroll}
+            >
+              {categories.map((cat) => {
+                const isActive = selectedCategory === cat.id;
+                const label = language === 'sw' ? cat.labelSw : cat.labelEn;
                 return (
                   <TouchableOpacity
-                    key={lang}
-                    style={[styles.langOption, isActive && { backgroundColor: colors.primary }]}
+                    key={cat.id}
+                    style={[
+                      styles.categoryPill,
+                      {
+                        borderColor: isActive ? colors.primary : colors.border,
+                        backgroundColor: isActive
+                          ? isDark
+                            ? withAlpha(colors.primary, 0.2)
+                            : withAlpha(colors.primary, 0.051)
+                          : isDark
+                            ? withAlpha(COLORS.cardLight, 0.03)
+                            : withAlpha(COLORS.black, 0.02),
+                      },
+                    ]}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setSelectedLanguage(lang);
+                      setSelectedCategory(cat.id);
                     }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: isActive }}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
                   >
                     <Text
                       style={[
-                        styles.langOptionText,
-                        { color: isActive ? COLORS.cardLight : colors.text },
+                        styles.categoryPillText,
+                        { color: isActive ? colors.text : colors.textMute },
                       ]}
                     >
                       {label}
@@ -313,150 +367,104 @@ export default function VideoHubScreen() {
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
           </View>
 
-          {/* Category Scroller */}
+          {/* Video Cards list */}
           <ScrollView
             showsVerticalScrollIndicator={false}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoriesScroll}
+            contentContainerStyle={styles.scrollContent}
           >
-            {categories.map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              const label = language === 'sw' ? cat.labelSw : cat.labelEn;
-              return (
-                <TouchableOpacity
-                  key={cat.id}
-                  style={[
-                    styles.categoryPill,
-                    {
-                      borderColor: isActive ? colors.primary : colors.border,
-                      backgroundColor: isActive
-                        ? isDark
-                          ? withAlpha(colors.primary, 0.2)
-                          : withAlpha(colors.primary, 0.051)
-                        : isDark
-                          ? withAlpha(COLORS.cardLight, 0.03)
-                          : withAlpha(COLORS.black, 0.02),
-                    },
-                  ]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setSelectedCategory(cat.id);
-                  }}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                >
-                  <Text
-                    style={[
-                      styles.categoryPillText,
-                      { color: isActive ? colors.text : colors.textMute },
-                    ]}
-                  >
-                    {label}
+            <View style={styles.videosGrid}>
+              {filteredVideos.length === 0 ? (
+                <View style={styles.emptyContainer}>
+                  <Tv size={48} color={colors.textMute} />
+                  <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                    {t('noVideosFound')}
                   </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
+                  <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                    {t('trySearchingForAnotherKeyword')}
+                  </Text>
+                </View>
+              ) : (
+                filteredVideos.map((video) => {
+                  const title = language === 'sw' ? video.titleSw : video.titleEn;
+                  const desc = language === 'sw' ? video.descSw : video.descEn;
 
-        {/* Video Cards list */}
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View style={styles.videosGrid}>
-            {filteredVideos.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Tv size={48} color={colors.textMute} />
-                <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                  {t('noVideosFound')}
-                </Text>
-                <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                  {t('trySearchingForAnotherKeyword')}
-                </Text>
-              </View>
-            ) : (
-              filteredVideos.map((video) => {
-                const title = language === 'sw' ? video.titleSw : video.titleEn;
-                const desc = language === 'sw' ? video.descSw : video.descEn;
-
-                return (
-                  <BlurView
-                    key={video.id}
-                    intensity={isDark ? 20 : 60}
-                    tint={isDark ? 'dark' : 'light'}
-                    style={[styles.videoCard, { borderColor: colors.border }]}
-                  >
-                    <LinearGradient
-                      colors={
-                        isDark
-                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                      }
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    {/* Thumbnail placeholder with play button overlay */}
-                    <TouchableOpacity
-                      activeOpacity={0.9}
-                      style={styles.thumbnailContainer}
-                      onPress={() => handlePlayVideo(video)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Play video: ${title}`}
+                  return (
+                    <BlurView
+                      key={video.id}
+                      intensity={isDark ? 20 : 60}
+                      tint={isDark ? 'dark' : 'light'}
+                      style={[styles.videoCard, { borderColor: colors.border }]}
                     >
                       <LinearGradient
-                        colors={[withAlpha(colors.primary, 0.4), withAlpha(COLORS.black, 0.6)]}
+                        colors={
+                          isDark
+                            ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                            : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                        }
                         style={StyleSheet.absoluteFill}
                       />
 
-                      {/* Play overlay button */}
-                      <View style={styles.playOverlay}>
-                        <View
-                          style={[styles.playButtonIconBg, { backgroundColor: colors.primary }]}
-                        >
-                          <Play size={24} color={COLORS.cardLight} fill={COLORS.cardLight} />
-                        </View>
-                      </View>
-
-                      {/* Video specs badge */}
-                      <View style={styles.durationBadge}>
-                        <Clock size={10} color={COLORS.cardLight} />
-                        <Text style={styles.durationText}>{video.duration}</Text>
-                      </View>
-
-                      <View style={styles.langBadge}>
-                        <Globe size={10} color={COLORS.cardLight} />
-                        <Text style={styles.langBadgeText}>{video.language.toUpperCase()}</Text>
-                      </View>
-                    </TouchableOpacity>
-
-                    {/* Meta info */}
-                    <View style={styles.metaContainer}>
-                      <Text style={[styles.videoUploader, { color: colors.primary }]}>
-                        {video.uploader}
-                      </Text>
-                      <Text style={[styles.videoTitle, { color: colors.text }]} numberOfLines={2}>
-                        {title}
-                      </Text>
-                      <Text
-                        style={[styles.videoDesc, { color: colors.textMute }]}
-                        numberOfLines={2}
+                      {/* Thumbnail placeholder with play button overlay */}
+                      <TouchableOpacity
+                        activeOpacity={0.9}
+                        style={styles.thumbnailContainer}
+                        onPress={() => handlePlayVideo(video)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Play video: ${title}`}
                       >
-                        {desc}
-                      </Text>
-                    </View>
-                  </BlurView>
-                );
-              })
-            )}
-          </View>
-          <View style={{ height: 60 }} />
-        </ScrollView>
-      </SafeAreaView>
+                        <LinearGradient
+                          colors={[withAlpha(colors.primary, 0.4), withAlpha(COLORS.black, 0.6)]}
+                          style={StyleSheet.absoluteFill}
+                        />
+
+                        {/* Play overlay button */}
+                        <View style={styles.playOverlay}>
+                          <View
+                            style={[styles.playButtonIconBg, { backgroundColor: colors.primary }]}
+                          >
+                            <Play size={24} color={COLORS.cardLight} fill={COLORS.cardLight} />
+                          </View>
+                        </View>
+
+                        {/* Video specs badge */}
+                        <View style={styles.durationBadge}>
+                          <Clock size={10} color={COLORS.cardLight} />
+                          <Text style={styles.durationText}>{video.duration}</Text>
+                        </View>
+
+                        <View style={styles.langBadge}>
+                          <Globe size={10} color={COLORS.cardLight} />
+                          <Text style={styles.langBadgeText}>{video.language.toUpperCase()}</Text>
+                        </View>
+                      </TouchableOpacity>
+
+                      {/* Meta info */}
+                      <View style={styles.metaContainer}>
+                        <Text style={[styles.videoUploader, { color: colors.primary }]}>
+                          {video.uploader}
+                        </Text>
+                        <Text style={[styles.videoTitle, { color: colors.text }]} numberOfLines={2}>
+                          {title}
+                        </Text>
+                        <Text
+                          style={[styles.videoDesc, { color: colors.textMute }]}
+                          numberOfLines={2}
+                        >
+                          {desc}
+                        </Text>
+                      </View>
+                    </BlurView>
+                  );
+                })
+              )}
+            </View>
+            <View style={{ height: 60 }} />
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
 
       {/* 🎬 MODAL YOUTUBE VIDEO PLAYER */}
       <Modal

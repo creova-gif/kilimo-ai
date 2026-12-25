@@ -15,6 +15,7 @@ import {
   TextInput as _TextInput,
   Alert,
   type DimensionValue,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -880,307 +881,322 @@ export default function InputSupplyScreen() {
           <View style={[s.glowTR, Platform.OS === 'web' && webBlur(90)]} />
         </View>
 
-        <SafeAreaView style={{ flex: 1 }}>
-          {/* Header */}
-          <View style={s.header}>
-            <TouchableOpacity
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={s.iconBtn}
-            >
-              <ChevronLeft
-                size={22}
-                color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
-              />
-            </TouchableOpacity>
-            <View style={{ alignItems: 'center' }}>
-              <View style={s.commandBadge}>
-                <Zap size={10} color={COLORS.brandPrimary} />
-                <Text style={s.commandText}>PEMBEJEO</Text>
-              </View>
-              <Text style={[s.headerTitle, { color: colors.text }]}>Hifadhi ya Pembejeo</Text>
-            </View>
-            <View style={{ width: 42 }} />
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ padding: 16, gap: 20, paddingBottom: 100 }}
-          >
-            {/* Summary banner */}
-            <View>
-              <View
-                style={[
-                  s.summaryCard,
-                  {
-                    backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
-                    borderColor: withAlpha(COLORS.brandPrimary, 0.15),
-                  },
-                ]}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <SafeAreaView style={{ flex: 1 }}>
+            {/* Header */}
+            <View style={s.header}>
+              <TouchableOpacity
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                style={s.iconBtn}
               >
-                <LinearGradient
-                  colors={[withAlpha(COLORS.brandPrimary, 0.1), 'transparent']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                  pointerEvents="none"
+                <ChevronLeft
+                  size={22}
+                  color={isDark ? withAlpha(COLORS.cardLight, 0.8) : colors.text}
                 />
-                <View style={s.summaryCol}>
-                  <Text style={s.summaryVal}>{suppliers.length}</Text>
-                  <Text style={[s.summaryLbl, { color: colors.textMute }]}>Wauzaji</Text>
+              </TouchableOpacity>
+              <View style={{ alignItems: 'center' }}>
+                <View style={s.commandBadge}>
+                  <Zap size={10} color={COLORS.brandPrimary} />
+                  <Text style={s.commandText}>PEMBEJEO</Text>
                 </View>
-                <View style={s.summaryDiv} />
-                <View style={s.summaryCol}>
-                  <Text style={[s.summaryVal, { color: COLORS.amber[500] }]}>
-                    {pendingOrders.length}
-                  </Text>
-                  <Text style={[s.summaryLbl, { color: colors.textMute }]}>Maagizo</Text>
-                </View>
-                <View style={s.summaryDiv} />
-                <View style={s.summaryCol}>
-                  <Text style={[s.summaryVal, { color: COLORS.brandPrimary }]}>
-                    {deliveredOrders.length}
-                  </Text>
-                  <Text style={[s.summaryLbl, { color: colors.textMute }]}>Zilizofika</Text>
-                </View>
+                <Text style={[s.headerTitle, { color: colors.text }]}>Hifadhi ya Pembejeo</Text>
               </View>
+              <View style={{ width: 42 }} />
             </View>
 
-            {/* Active orders */}
-            {pendingOrders.length > 0 && (
-              <View style={{ gap: 10 }}>
-                <Text style={[s.sectionTitle, { color: colors.text }]}>Maagizo Yangu</Text>
-                {pendingOrders.map((o, i) => (
-                  <OrderCard
-                    key={o.id}
-                    order={o}
-                    index={i}
-                    onAdvance={advanceOrder}
-                    onCascadeTimeout={handleCascadeOrderTimeout}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ padding: 16, gap: 20, paddingBottom: 100 }}
+            >
+              {/* Summary banner */}
+              <View>
+                <View
+                  style={[
+                    s.summaryCard,
+                    {
+                      backgroundColor: isDark ? withAlpha(COLORS.ink[900], 0.97) : colors.card,
+                      borderColor: withAlpha(COLORS.brandPrimary, 0.15),
+                    },
+                  ]}
+                >
+                  <LinearGradient
+                    colors={[withAlpha(COLORS.brandPrimary, 0.1), 'transparent']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={StyleSheet.absoluteFill}
+                    pointerEvents="none"
                   />
-                ))}
-              </View>
-            )}
-
-            {/* Category filter */}
-            <View style={{ gap: 10 }}>
-              <Text style={[s.sectionTitle, { color: colors.text }]}>Wauzaji Waliothibitishwa</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 2 }}>
-                  {CAT_FILTERS.map((f) => {
-                    const active = catFilter === f.key;
-                    return (
-                      <TouchableOpacity
-                        key={f.key}
-                        onPress={() => {
-                          setCatFilter(f.key);
-                          Haptics.selectionAsync();
-                        }}
-                        style={[
-                          s.filterPill,
-                          {
-                            backgroundColor: active
-                              ? withAlpha(COLORS.brandPrimary, 0.12)
-                              : isDark
-                                ? withAlpha(COLORS.cardLight, 0.04)
-                                : colors.card,
-                            borderColor: active
-                              ? COLORS.brandPrimary
-                              : isDark
-                                ? withAlpha(COLORS.cardLight, 0.08)
-                                : colors.border,
-                          },
-                        ]}
-                      >
-                        {f.icon}
-                        <Text
-                          style={[
-                            s.filterText,
-                            { color: active ? COLORS.brandPrimary : colors.textMute },
-                          ]}
-                        >
-                          {f.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                  <View style={s.summaryCol}>
+                    <Text style={s.summaryVal}>{suppliers.length}</Text>
+                    <Text style={[s.summaryLbl, { color: colors.textMute }]}>Wauzaji</Text>
+                  </View>
+                  <View style={s.summaryDiv} />
+                  <View style={s.summaryCol}>
+                    <Text style={[s.summaryVal, { color: COLORS.amber[500] }]}>
+                      {pendingOrders.length}
+                    </Text>
+                    <Text style={[s.summaryLbl, { color: colors.textMute }]}>Maagizo</Text>
+                  </View>
+                  <View style={s.summaryDiv} />
+                  <View style={s.summaryCol}>
+                    <Text style={[s.summaryVal, { color: COLORS.brandPrimary }]}>
+                      {deliveredOrders.length}
+                    </Text>
+                    <Text style={[s.summaryLbl, { color: colors.textMute }]}>Zilizofika</Text>
+                  </View>
                 </View>
-              </ScrollView>
-
-              {/* Supplier cards */}
-              <View style={{ gap: 12 }}>
-                {filteredSuppliers.map((sup, i) => (
-                  <SupplierCard key={sup.id} supplier={sup} index={i} onOrder={handleOrderSample} />
-                ))}
               </View>
-            </View>
 
-            {/* Delivered history */}
-            {deliveredOrders.length > 0 && (
+              {/* Active orders */}
+              {pendingOrders.length > 0 && (
+                <View style={{ gap: 10 }}>
+                  <Text style={[s.sectionTitle, { color: colors.text }]}>Maagizo Yangu</Text>
+                  {pendingOrders.map((o, i) => (
+                    <OrderCard
+                      key={o.id}
+                      order={o}
+                      index={i}
+                      onAdvance={advanceOrder}
+                      onCascadeTimeout={handleCascadeOrderTimeout}
+                    />
+                  ))}
+                </View>
+              )}
+
+              {/* Category filter */}
               <View style={{ gap: 10 }}>
                 <Text style={[s.sectionTitle, { color: colors.text }]}>
-                  Historia ya Uwasilishaji
+                  Wauzaji Waliothibitishwa
                 </Text>
-                {deliveredOrders.map((o, i) => (
-                  <OrderCard key={o.id} order={o} index={i} onAdvance={advanceOrder} />
-                ))}
-              </View>
-            )}
-          </ScrollView>
-
-          {/* Structured PO & WhatsApp Dispatch Modal */}
-          <Modal
-            visible={orderModalSupplier !== null}
-            animationType="slide"
-            transparent
-            onRequestClose={() => setOrderModalSupplier(null)}
-          >
-            <View style={modalStyles.backdrop}>
-              <View
-                style={[
-                  modalStyles.sheet,
-                  {
-                    backgroundColor: isDark ? COLORS.ink[800] : colors.card,
-                    borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
-                  },
-                ]}
-              >
-                {/* Modal Header */}
-                <View style={modalStyles.headerRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[modalStyles.sheetTitle, { color: colors.text }]}>
-                      Agiza Pembejeo
-                    </Text>
-                    <Text style={[modalStyles.sheetSub, { color: colors.textMute }]}>
-                      {orderModalSupplier?.name} · {orderModalSupplier?.region}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => setOrderModalSupplier(null)}
-                    style={modalStyles.closeBtn}
-                  >
-                    <X size={18} color={colors.textMute} />
-                  </TouchableOpacity>
-                </View>
-
-                {/* Product Picker */}
-                <Text style={[modalStyles.inputLabel, { color: colors.textMute }]}>
-                  Chagua Bidhaa Iliyothibitishwa
-                </Text>
-                <View style={{ gap: 8, marginVertical: 8 }}>
-                  {availableCatalogue.map((item, idx) => {
-                    const isSelected = selectedItemIndex === idx;
-                    return (
-                      <TouchableOpacity
-                        key={item.id}
-                        onPress={() => setSelectedItemIndex(idx)}
-                        style={[
-                          modalStyles.itemChoice,
-                          {
-                            backgroundColor: isSelected
-                              ? withAlpha(COLORS.brandPrimary, 0.15)
-                              : isDark
-                                ? withAlpha(COLORS.cardLight, 0.03)
-                                : COLORS.slate[50],
-                            borderColor: isSelected
-                              ? COLORS.brandPrimary
-                              : withAlpha(COLORS.cardLight, 0.08),
-                          },
-                        ]}
-                      >
-                        <View style={{ flex: 1 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 2 }}>
+                    {CAT_FILTERS.map((f) => {
+                      const active = catFilter === f.key;
+                      return (
+                        <TouchableOpacity
+                          key={f.key}
+                          onPress={() => {
+                            setCatFilter(f.key);
+                            Haptics.selectionAsync();
+                          }}
+                          style={[
+                            s.filterPill,
+                            {
+                              backgroundColor: active
+                                ? withAlpha(COLORS.brandPrimary, 0.12)
+                                : isDark
+                                  ? withAlpha(COLORS.cardLight, 0.04)
+                                  : colors.card,
+                              borderColor: active
+                                ? COLORS.brandPrimary
+                                : isDark
+                                  ? withAlpha(COLORS.cardLight, 0.08)
+                                  : colors.border,
+                            },
+                          ]}
+                        >
+                          {f.icon}
                           <Text
                             style={[
-                              modalStyles.itemBrand,
-                              { color: isSelected ? COLORS.brandPrimary : colors.text },
+                              s.filterText,
+                              { color: active ? COLORS.brandPrimary : colors.textMute },
                             ]}
                           >
-                            {item.name}
+                            {f.label}
                           </Text>
-                          <Text style={modalStyles.itemCategory}>
-                            {item.category} · {item.unit}
-                          </Text>
-                        </View>
-                        <Text style={[modalStyles.itemPrice, { color: colors.text }]}>
-                          {fmt(item.price, market)}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                {/* Quantity Selector */}
-                <View style={modalStyles.qtyRow}>
-                  <Text style={[modalStyles.inputLabel, { color: colors.textMute, flex: 1 }]}>
-                    Idadi (Kiasi)
-                  </Text>
-                  <View style={modalStyles.stepper}>
-                    <TouchableOpacity
-                      onPress={() => setOrderQty((q) => Math.max(1, q - 1))}
-                      style={modalStyles.stepperBtn}
-                    >
-                      <Minus size={14} color={COLORS.cardLight} />
-                    </TouchableOpacity>
-                    <Text style={modalStyles.stepperVal}>{orderQty}</Text>
-                    <TouchableOpacity
-                      onPress={() => setOrderQty((q) => q + 1)}
-                      style={modalStyles.stepperBtn}
-                    >
-                      <Plus size={14} color={COLORS.cardLight} />
-                    </TouchableOpacity>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
-                </View>
+                </ScrollView>
 
-                {/* Order recording notice — WhatsApp Business dispatch is not
-                    yet connected, so the PO is stored locally with its OTP. */}
-                <View style={modalStyles.waInfoBox}>
-                  <View style={modalStyles.waRow}>
-                    <MessageSquare size={14} color={COLORS.whatsapp} />
-                    <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
-                  </View>
-                  <Text style={modalStyles.waDesc}>
-                    Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa kwenye
-                    mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani. Utapokea
-                    taarifa unapokuwa mtandaoni.
-                  </Text>
-                </View>
-
-                {/* Total & Submit */}
-                <View style={modalStyles.totalRow}>
-                  <View>
-                    <Text
-                      style={{
-                        fontSize: 11,
-                        color: colors.textMute,
-                        fontFamily: 'Inter_500Medium',
-                      }}
-                    >
-                      Jumla ya Malipo
-                    </Text>
-                    <Text style={modalStyles.totalVal}>
-                      {fmt((availableCatalogue[selectedItemIndex]?.price || 0) * orderQty, market)}
-                    </Text>
-                  </View>
-
-                  <TouchableOpacity
-                    onPress={handleConfirmOrder}
-                    style={modalStyles.submitBtn}
-                    activeOpacity={0.85}
-                  >
-                    <LinearGradient
-                      colors={[COLORS.brandPrimary, COLORS.green[700]]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                      style={modalStyles.submitGrad}
-                    >
-                      <ShoppingCart size={15} color={COLORS.cardLight} />
-                      <Text style={modalStyles.submitText}>Thibitisha Agizo</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
+                {/* Supplier cards */}
+                <View style={{ gap: 12 }}>
+                  {filteredSuppliers.map((sup, i) => (
+                    <SupplierCard
+                      key={sup.id}
+                      supplier={sup}
+                      index={i}
+                      onOrder={handleOrderSample}
+                    />
+                  ))}
                 </View>
               </View>
-            </View>
-          </Modal>
-        </SafeAreaView>
+
+              {/* Delivered history */}
+              {deliveredOrders.length > 0 && (
+                <View style={{ gap: 10 }}>
+                  <Text style={[s.sectionTitle, { color: colors.text }]}>
+                    Historia ya Uwasilishaji
+                  </Text>
+                  {deliveredOrders.map((o, i) => (
+                    <OrderCard key={o.id} order={o} index={i} onAdvance={advanceOrder} />
+                  ))}
+                </View>
+              )}
+            </ScrollView>
+
+            {/* Structured PO & WhatsApp Dispatch Modal */}
+            <Modal
+              visible={orderModalSupplier !== null}
+              animationType="slide"
+              transparent
+              onRequestClose={() => setOrderModalSupplier(null)}
+            >
+              <View style={modalStyles.backdrop}>
+                <View
+                  style={[
+                    modalStyles.sheet,
+                    {
+                      backgroundColor: isDark ? COLORS.ink[800] : colors.card,
+                      borderColor: isDark ? withAlpha(COLORS.cardLight, 0.1) : colors.border,
+                    },
+                  ]}
+                >
+                  {/* Modal Header */}
+                  <View style={modalStyles.headerRow}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[modalStyles.sheetTitle, { color: colors.text }]}>
+                        Agiza Pembejeo
+                      </Text>
+                      <Text style={[modalStyles.sheetSub, { color: colors.textMute }]}>
+                        {orderModalSupplier?.name} · {orderModalSupplier?.region}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => setOrderModalSupplier(null)}
+                      style={modalStyles.closeBtn}
+                    >
+                      <X size={18} color={colors.textMute} />
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Product Picker */}
+                  <Text style={[modalStyles.inputLabel, { color: colors.textMute }]}>
+                    Chagua Bidhaa Iliyothibitishwa
+                  </Text>
+                  <View style={{ gap: 8, marginVertical: 8 }}>
+                    {availableCatalogue.map((item, idx) => {
+                      const isSelected = selectedItemIndex === idx;
+                      return (
+                        <TouchableOpacity
+                          key={item.id}
+                          onPress={() => setSelectedItemIndex(idx)}
+                          style={[
+                            modalStyles.itemChoice,
+                            {
+                              backgroundColor: isSelected
+                                ? withAlpha(COLORS.brandPrimary, 0.15)
+                                : isDark
+                                  ? withAlpha(COLORS.cardLight, 0.03)
+                                  : COLORS.slate[50],
+                              borderColor: isSelected
+                                ? COLORS.brandPrimary
+                                : withAlpha(COLORS.cardLight, 0.08),
+                            },
+                          ]}
+                        >
+                          <View style={{ flex: 1 }}>
+                            <Text
+                              style={[
+                                modalStyles.itemBrand,
+                                { color: isSelected ? COLORS.brandPrimary : colors.text },
+                              ]}
+                            >
+                              {item.name}
+                            </Text>
+                            <Text style={modalStyles.itemCategory}>
+                              {item.category} · {item.unit}
+                            </Text>
+                          </View>
+                          <Text style={[modalStyles.itemPrice, { color: colors.text }]}>
+                            {fmt(item.price, market)}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {/* Quantity Selector */}
+                  <View style={modalStyles.qtyRow}>
+                    <Text style={[modalStyles.inputLabel, { color: colors.textMute, flex: 1 }]}>
+                      Idadi (Kiasi)
+                    </Text>
+                    <View style={modalStyles.stepper}>
+                      <TouchableOpacity
+                        onPress={() => setOrderQty((q) => Math.max(1, q - 1))}
+                        style={modalStyles.stepperBtn}
+                      >
+                        <Minus size={14} color={COLORS.cardLight} />
+                      </TouchableOpacity>
+                      <Text style={modalStyles.stepperVal}>{orderQty}</Text>
+                      <TouchableOpacity
+                        onPress={() => setOrderQty((q) => q + 1)}
+                        style={modalStyles.stepperBtn}
+                      >
+                        <Plus size={14} color={COLORS.cardLight} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  {/* Order recording notice — WhatsApp Business dispatch is not
+                    yet connected, so the PO is stored locally with its OTP. */}
+                  <View style={modalStyles.waInfoBox}>
+                    <View style={modalStyles.waRow}>
+                      <MessageSquare size={14} color={COLORS.whatsapp} />
+                      <Text style={modalStyles.waTitle}>Agizo Litahifadhiwa Hapa Dakika</Text>
+                    </View>
+                    <Text style={modalStyles.waDesc}>
+                      Muunganisho wa WhatsApp Business bado haujashawishi — agizo litaingizwa kwenye
+                      mfumo na utapata namba ya siri (OTP) ya kukabidhiwa mzigo dukani. Utapokea
+                      taarifa unapokuwa mtandaoni.
+                    </Text>
+                  </View>
+
+                  {/* Total & Submit */}
+                  <View style={modalStyles.totalRow}>
+                    <View>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          color: colors.textMute,
+                          fontFamily: 'Inter_500Medium',
+                        }}
+                      >
+                        Jumla ya Malipo
+                      </Text>
+                      <Text style={modalStyles.totalVal}>
+                        {fmt(
+                          (availableCatalogue[selectedItemIndex]?.price || 0) * orderQty,
+                          market
+                        )}
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      onPress={handleConfirmOrder}
+                      style={modalStyles.submitBtn}
+                      activeOpacity={0.85}
+                    >
+                      <LinearGradient
+                        colors={[COLORS.brandPrimary, COLORS.green[700]]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={modalStyles.submitGrad}
+                      >
+                        <ShoppingCart size={15} color={COLORS.cardLight} />
+                        <Text style={modalStyles.submitText}>Thibitisha Agizo</Text>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </Modal>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
       </View>
     </Gate>
   );

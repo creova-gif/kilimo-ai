@@ -18,6 +18,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   Alert,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import RemoteImage from '../../components/RemoteImage';
@@ -732,6 +733,543 @@ function MarketContent() {
     return STORE_PRODUCTS.filter((p) => comparedIds.includes(p.id));
   }, [comparedIds]);
 
+  type MarketRow =
+    | { kind: 'mine'; key: string; listing: (typeof mySokoListings)[number] }
+    | { kind: 'soko'; key: string; listing: (typeof filteredSokoListings)[number] }
+    | { kind: 'store'; key: string; products: typeof filteredProducts }
+    | { kind: 'price'; key: string; item: (typeof filteredPrices)[number] }
+    | { kind: 'order'; key: string; ord: (typeof orders)[number] };
+
+  const marketRows = useMemo<MarketRow[]>(() => {
+    if (marketMode === 'sell') {
+      return mySokoListings.map((listing) => ({
+        kind: 'mine' as const,
+        key: `mine-${listing.id}`,
+        listing,
+      }));
+    }
+    if (activeTab === 'soko') {
+      return filteredSokoListings.map((listing) => ({
+        kind: 'soko' as const,
+        key: `soko-${listing.id}`,
+        listing,
+      }));
+    }
+    if (activeTab === 'store') {
+      const rows: MarketRow[] = [];
+      for (let i = 0; i < filteredProducts.length; i += 2) {
+        rows.push({
+          kind: 'store' as const,
+          key: `store-${i}`,
+          products: filteredProducts.slice(i, i + 2),
+        });
+      }
+      return rows;
+    }
+    if (activeTab === 'prices') {
+      return filteredPrices.map((item) => ({
+        kind: 'price' as const,
+        key: `price-${item.id}`,
+        item,
+      }));
+    }
+    return orders.map((ord) => ({ kind: 'order' as const, key: `order-${ord.id}`, ord }));
+  }, [
+    marketMode,
+    activeTab,
+    mySokoListings,
+    filteredSokoListings,
+    filteredProducts,
+    filteredPrices,
+    orders,
+  ]);
+
+  const marketRowGap =
+    marketMode === 'sell'
+      ? 12
+      : activeTab === 'soko'
+        ? 14
+        : activeTab === 'store'
+          ? 12
+          : activeTab === 'prices'
+            ? 16
+            : 12;
+  const marketHeaderGap =
+    marketMode === 'sell'
+      ? 16
+      : activeTab === 'soko' || activeTab === 'store'
+        ? 16
+        : activeTab === 'prices'
+          ? 20
+          : 0;
+
+  const renderMineCard = (listing: (typeof mySokoListings)[number]) => (
+    <GlassCard key={listing.id} style={styles.sellerListingItem}>
+      <View style={styles.sellerItemTop}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.sellerItemTitle, { color: colors.text }]}>
+            {language === 'sw' ? listing.titleSw : listing.titleEn}
+          </Text>
+          <Text style={[styles.sellerItemSub, { color: colors.textMute }]}>
+            {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn} •
+            {formatMoney(listing.pricePerUnit, market)} / kizio
+          </Text>
+        </View>
+        <View style={styles.sellerStatusActivePill}>
+          <Text style={styles.sellerStatusActiveText}>
+            {listing.status === 'active' ? t('active') : listing.status.toUpperCase()}
+          </Text>
+        </View>
+      </View>
+    </GlassCard>
+  );
+
+  const renderSokoCard = (listing: (typeof filteredSokoListings)[number]) => (
+    <GlassCard key={listing.id} style={styles.sokoListingCard}>
+      <View style={styles.sokoCardRow}>
+        {/* Image Thumbnail */}
+        <View style={styles.sokoThumbWrap}>
+          <RemoteImage
+            uri={listing.images[0] || 'assets/images/crop_maize.png'}
+            style={styles.sokoThumb}
+            resizeMode="cover"
+          />
+          {listing.isAgroIdVerified && listing.source !== 'sample' && (
+            <View style={styles.verifiedBadgeMini}>
+              <ShieldCheck size={12} color={COLORS.cardLight} />
+            </View>
+          )}
+        </View>
+
+        {/* Info Column */}
+        <View style={styles.sokoInfoCol}>
+          <View style={styles.sokoTitleRow}>
+            <Text style={[styles.sokoTitleText, { color: colors.text }]} numberOfLines={1}>
+              {language === 'sw' ? listing.titleSw : listing.titleEn}
+            </Text>
+            {listing.source === 'sample' && (
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontFamily: 'Inter_700Bold',
+                  color: COLORS.amber[500],
+                  marginLeft: 6,
+                }}
+              >
+                {t('sample')}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.sokoMetaRow}>
+            <MapPin size={12} color={colors.textMute} />
+            <Text style={[styles.sokoMetaText, { color: colors.textMute }]} numberOfLines={1}>
+              {listing.location}
+            </Text>
+          </View>
+
+          <View style={styles.sokoStockRow}>
+            <Package size={12} color={COLORS.brandPrimary} />
+            <Text style={styles.sokoStockText}>
+              {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn}{' '}
+              {t('inStock')}
+            </Text>
+          </View>
+
+          {/* Price & CTA Row */}
+          <View style={styles.sokoBottomRow}>
+            <View>
+              <Text style={[styles.pricePerUnitLabel, { color: colors.textMute }]}>
+                {t('unitPrice')}
+              </Text>
+              <Text style={styles.sokoPriceTsh}>{formatMoney(listing.pricePerUnit, market)}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.sokoViewOfferBtn}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                router.push(`/soko/${listing.id}`);
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.sokoViewOfferText}>{t('offer')}</Text>
+              <ChevronRight size={14} color={COLORS.bgDark} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </GlassCard>
+  );
+
+  const renderStoreCard = (prod: (typeof filteredProducts)[number]) => {
+    const isCompared = comparedIds.includes(prod.id);
+    return (
+      <GlassCard key={prod.id} style={styles.prodCard}>
+        <View style={styles.prodImageContainer}>
+          <RemoteImage
+            uri={prod.image}
+            style={styles.prodImage}
+            resizeMode="cover"
+            accessibilityLabel={prod.name}
+          />
+          <TouchableOpacity
+            onPress={() => toggleComparison(prod.id)}
+            style={[
+              styles.compareIconBtn,
+              {
+                backgroundColor: isCompared ? colors.primary : withAlpha(COLORS.black, 0.5),
+              },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={t('compare', {
+              nameSw: prod.nameSw,
+              name: prod.name,
+            })}
+            accessibilityState={{ selected: isCompared }}
+          >
+            <Scale size={12} color={isCompared ? COLORS.black : COLORS.cardLight} />
+          </TouchableOpacity>
+        </View>
+        <View style={{ padding: 12, gap: 4 }}>
+          <Text style={[styles.prodName, { color: colors.text }]} numberOfLines={1}>
+            {language === 'sw' ? prod.nameSw : prod.name}
+          </Text>
+          <Text style={[styles.prodSeller, { color: colors.textMute }]}>{prod.seller}</Text>
+          <Text style={[styles.prodSpec, { color: colors.textMute }]}>
+            {language === 'sw' ? prod.specSw : prod.spec}
+          </Text>
+
+          {/* Ratings and reviews click */}
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setReviewProduct(prod);
+            }}
+            style={styles.ratingRow}
+            accessibilityRole="button"
+            accessibilityLabel={t('readReviewsFor', {
+              nameSw: prod.nameSw,
+              name: prod.name,
+            })}
+          >
+            <Star size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
+            <Text style={styles.ratingText}>
+              {prod.rating} ({prod.reviewsCount} reviews)
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.prodCardFooter}>
+            <Text style={[styles.prodPrice, { color: colors.text }]}>
+              {formatMoney(prod.price, market)}
+            </Text>
+            <TouchableOpacity
+              onPress={() => addToCart(prod)}
+              style={styles.addToCartBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t('addToCart', {
+                nameSw: prod.nameSw,
+                name: prod.name,
+              })}
+            >
+              <ShoppingCart size={12} color={COLORS.cardLight} />
+              <Text style={styles.addToCartText}>{t('add')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </GlassCard>
+    );
+  };
+
+  const renderPriceCard = (item: (typeof filteredPrices)[number]) => {
+    const isExpanded = expandedId === item.id;
+    const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>
+      item.positive ? v : 100 - v
+    );
+    const itemName = language === 'sw' ? item.nameSw : item.nameEn;
+    const itemUnit = language === 'sw' ? item.unitSw : item.unitEn;
+    const itemVol = language === 'sw' ? item.volatilitySw : item.volatilityEn;
+    const itemOutlook = language === 'sw' ? item.outlookSw : item.outlookEn;
+    const itemDemand = language === 'sw' ? item.demandSw : item.demandEn;
+
+    return (
+      <TouchableOpacity
+        key={item.id}
+        onPress={() => {
+          setExpandedId(isExpanded ? null : item.id);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }}
+        activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityLabel={t('pressToExpandPriceDetails', { itemName })}
+        accessibilityState={{ expanded: isExpanded }}
+      >
+        <BlurView
+          intensity={isDark ? 20 : 60}
+          tint={isDark ? 'dark' : 'light'}
+          style={[
+            styles.premiumCard,
+            { borderColor: colors.border },
+            isExpanded && {
+              borderColor: withAlpha(colors.primary, 0.251),
+              borderWidth: 2,
+            },
+          ]}
+        >
+          <View style={styles.cardHeader}>
+            <View
+              style={[
+                styles.emojiContainer,
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.05)
+                    : withAlpha(COLORS.black, 0.05),
+                },
+              ]}
+            >
+              <Text style={styles.cardEmoji}>{item.emoji}</Text>
+            </View>
+            <View style={styles.cardMeta}>
+              <Text style={[styles.itemName, { color: colors.text }]}>{itemName}</Text>
+              <Text style={[styles.itemMarket, { color: colors.textMute }]}>
+                {item.market} · {item.region}
+              </Text>
+            </View>
+            <View
+              style={[
+                styles.volatilityBadge,
+                {
+                  backgroundColor:
+                    item.volatilitySw === 'High' || item.volatilityEn === 'High'
+                      ? withAlpha(colors.error, 0.082)
+                      : withAlpha(colors.success, 0.082),
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.volatilityText,
+                  {
+                    color:
+                      item.volatilitySw === 'High' || item.volatilityEn === 'High'
+                        ? colors.error
+                        : colors.success,
+                  },
+                ]}
+              >
+                {itemVol}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.cardBody}>
+            <View style={styles.priceContainer}>
+              <Text style={[styles.priceLabel, { color: colors.textMute }]}>
+                {t('averagePrice')}
+              </Text>
+              <Text style={[styles.priceBig, { color: colors.text }]}>
+                {formatMoney(item.priceNum, market, { form: 'code' })}
+              </Text>
+            </View>
+            <View style={styles.trendArea}>
+              <NeuralSparkline data={sparkData} positive={item.positive} />
+              <View
+                style={[
+                  styles.trendPill,
+                  {
+                    backgroundColor: item.positive
+                      ? withAlpha(colors.success, 0.125)
+                      : withAlpha(colors.error, 0.125),
+                  },
+                ]}
+              >
+                {item.positive ? (
+                  <TrendingUp size={12} color={colors.success} />
+                ) : (
+                  <TrendingDown size={12} color={colors.error} />
+                )}
+                <Text
+                  style={[
+                    styles.trendPercent,
+                    { color: item.positive ? colors.success : colors.error },
+                  ]}
+                >
+                  {item.trend}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {isExpanded && (
+            <Animated.View entering={FadeInDown} style={styles.expandedContent}>
+              <View style={[styles.intelDivider, { backgroundColor: colors.border }]} />
+              <View style={styles.analysisRow}>
+                <View style={styles.analysisItem}>
+                  <Text style={[styles.analysisLabel, { color: colors.textMute }]}>AI Outlook</Text>
+                  <View style={styles.outlookBadge}>
+                    <Sparkles size={12} color={colors.primary} />
+                    <Text style={[styles.outlookText, { color: colors.primary }]}>
+                      {itemOutlook}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.analysisItem}>
+                  <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
+                    {t('demand')}
+                  </Text>
+                  <Text style={[styles.analysisValue, { color: colors.text }]}>{itemDemand}</Text>
+                </View>
+                <View style={styles.analysisItem}>
+                  <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
+                    {t('unit')}
+                  </Text>
+                  <Text style={[styles.analysisValue, { color: colors.text }]}>{itemUnit}</Text>
+                </View>
+              </View>
+              <View style={styles.actionGrid}>
+                <TouchableOpacity
+                  style={[
+                    styles.contractBtn,
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.1)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
+                  ]}
+                  onPress={() => {
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                    Alert.alert(t('sampleDataOnly'), t('thisCardIsAPrice'));
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('sampleCardCannotMakeOffer', { itemName })}
+                >
+                  <Wallet size={16} color={COLORS.white} />
+                  <Text style={[styles.contractBtnText, { color: COLORS.white }]}>
+                    {t('sampleOnly')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.contractBtn,
+                    {
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.1)
+                        : withAlpha(COLORS.black, 0.05),
+                    },
+                  ]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    router.push('/contracts');
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('openSmartContract')}
+                >
+                  <FileSignature size={16} color={colors.text} />
+                  <Text style={[styles.contractBtnText, { color: colors.text }]}>
+                    Smart Contract
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+          )}
+        </BlurView>
+      </TouchableOpacity>
+    );
+  };
+
+  const renderOrderCard = (ord: (typeof orders)[number]) => (
+    <GlassCard key={ord.id} style={{ padding: 16 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: 'Inter_800ExtraBold',
+            fontSize: 13,
+            color: colors.text,
+          }}
+        >
+          Order: #{ord.id}
+        </Text>
+        <View
+          style={{
+            backgroundColor:
+              ord.status === 'Delivered'
+                ? withAlpha(COLORS.brandPrimary, 0.125)
+                : withAlpha(COLORS.amber[500], 0.125),
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 8,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamily: 'Inter_700Bold',
+              color: ord.status === 'Delivered' ? COLORS.brandPrimary : COLORS.amber[500],
+            }}
+          >
+            {ord.status}
+          </Text>
+        </View>
+      </View>
+      <Text
+        style={{
+          color: colors.textMute,
+          fontSize: 12,
+          fontFamily: 'Inter_600SemiBold',
+          marginTop: 4,
+        }}
+      >
+        Date: {ord.date}
+      </Text>
+      <Text
+        style={{
+          color: colors.text,
+          fontSize: 12,
+          fontFamily: 'Inter_600SemiBold',
+          marginTop: 8,
+        }}
+        numberOfLines={1}
+      >
+        {ord.items}
+      </Text>
+      <Text
+        style={{
+          color: colors.text,
+          fontSize: 13,
+          fontFamily: 'Inter_800ExtraBold',
+          marginTop: 8,
+          textAlign: 'right',
+        }}
+      >
+        Total: {formatMoney(ord.total, market)}
+      </Text>
+    </GlassCard>
+  );
+
+  const renderMarketRow = ({ item: row }: { item: MarketRow }) => {
+    switch (row.kind) {
+      case 'mine':
+        return renderMineCard(row.listing);
+      case 'soko':
+        return renderSokoCard(row.listing);
+      case 'store':
+        return (
+          <View style={[styles.storeGrid, { paddingVertical: 0 }]}>
+            {row.products.map(renderStoreCard)}
+          </View>
+        );
+      case 'price':
+        return renderPriceCard(row.item);
+      case 'order':
+        return renderOrderCard(row.ord);
+    }
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -941,8 +1479,465 @@ function MarketContent() {
           </View>
         )}
 
-        <ScrollView
+        <FlatList
+          data={marketRows}
+          keyExtractor={(row) => row.key}
+          renderItem={renderMarketRow}
+          ItemSeparatorComponent={() => <View style={{ height: marketRowGap }} />}
+          ListHeaderComponent={
+            <>
+              {/* Search container */}
+              <View
+                style={[styles.searchContainer, searchFocused && styles.searchContainerFocused]}
+              >
+                <View
+                  style={[
+                    styles.searchBar,
+                    {
+                      backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : colors.card,
+                      borderColor: searchFocused ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.searchIconWrap,
+                      {
+                        backgroundColor: searchFocused
+                          ? colors.primary
+                          : withAlpha(colors.textMute, 0.094),
+                      },
+                    ]}
+                  >
+                    <Search size={17} color={searchFocused ? colors.primary : colors.textMute} />
+                  </View>
+                  <TextInput
+                    placeholder={
+                      activeTab === 'store'
+                        ? t('searchSeedsFertilizersTools')
+                        : activeTab === 'soko'
+                          ? t('searchProduceCropsRegions')
+                          : t('searchCropsMarketsRegions')
+                    }
+                    placeholderTextColor={colors.textMute}
+                    style={[styles.searchInput, { color: colors.text }]}
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
+                    onFocus={() => {
+                      setSearchFocused(true);
+                      Haptics.selectionAsync();
+                    }}
+                    onBlur={() => setSearchFocused(false)}
+                  />
+                </View>
+              </View>
+
+              {/* Sell Mode Content */}
+              {marketMode === 'sell' && (
+                <View style={{ gap: 16 }}>
+                  {/* Sell Hero Card */}
+                  <GlassCard style={styles.sellHeroCard}>
+                    <View style={styles.sellHeroTop}>
+                      <View style={styles.sellIconPill}>
+                        <Tag size={20} color={COLORS.brandPrimary} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
+                          {t('listYourHarvestOrInputs')}
+                        </Text>
+                        <Text style={[styles.sellHeroSub, { color: colors.textMute }]}>
+                          {t('reachThousandsOfCommercialBuyers')}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <TouchableOpacity
+                      style={styles.createListingBtn}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        router.push('/soko/create');
+                      }}
+                      activeOpacity={0.85}
+                    >
+                      <Plus size={18} color={COLORS.bgDark} strokeWidth={2.5} />
+                      <Text style={styles.createListingBtnText}>{t('createNewListing3Steps')}</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.createListingBtn,
+                        {
+                          marginTop: 10,
+                          backgroundColor: withAlpha(COLORS.teal[500], 0.16),
+                          borderWidth: 1,
+                          borderColor: COLORS.teal[500],
+                        },
+                      ]}
+                      onPress={handleJoinCooperativeExportPool}
+                      activeOpacity={0.85}
+                    >
+                      <ShieldCheck size={17} color={COLORS.teal[500]} />
+                      <Text style={[styles.createListingBtnText, { color: COLORS.teal[500] }]}>
+                        {t('joinCooperativeExportPoolEudr')}
+                      </Text>
+                    </TouchableOpacity>
+                    {lastExportPoolRef && (
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontFamily: 'Inter_600SemiBold',
+                          color: COLORS.teal[500],
+                          marginTop: 8,
+                          textAlign: 'center',
+                        }}
+                      >
+                        ✓ EUDR Pool Active: {lastExportPoolRef}
+                      </Text>
+                    )}
+                  </GlassCard>
+
+                  {/* Received Offers Section */}
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      router.push('/soko/offers');
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <GlassCard style={styles.offersOverviewCard}>
+                      <View style={styles.offersOverviewRow}>
+                        <View style={styles.offersIconCircle}>
+                          <MessageSquare size={18} color={COLORS.brandPrimary} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
+                            {t('tradeOffersNegotiations')}
+                          </Text>
+                          <Text style={[styles.offersOverviewSub, { color: colors.textMute }]}>
+                            {t('activeOffersReviewCounterOr', { length: sokoOffers.length })}
+                          </Text>
+                        </View>
+                        <ChevronRight size={18} color={colors.textMute} />
+                      </View>
+                    </GlassCard>
+                  </TouchableOpacity>
+
+                  {/* My Active Listings */}
+                  <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 8 }]}>
+                    {t('yourActiveListings')}
+                  </Text>
+
+                  <View style={{ gap: 12 }}>
+                    {mySokoListings.length === 0 ? (
+                      <View style={styles.emptyWrap}>
+                        <Leaf size={32} color={colors.textMute} />
+                        <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                          {t('youHaveNoActiveListings')}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+              )}
+
+              {/* Soko Marketplace Tab Content */}
+              {marketMode === 'buy' && activeTab === 'soko' && (
+                <View style={{ gap: 16 }}>
+                  {/* Soko Categories Horizontal Snap Carousel */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {[
+                      { id: 'all', label: t('all') },
+                      { id: 'crops', label: t('cropsGrains') },
+                      { id: 'inputs', label: t('inputs') },
+                      { id: 'livestock', label: t('livestock') },
+                      { id: 'equipment', label: t('equipment') },
+                    ].map((cat: { id: SokoCategory; label: string }) => {
+                      const selected = sokoCategory === cat.id;
+                      return (
+                        <TouchableOpacity
+                          key={cat.id}
+                          onPress={() => {
+                            Haptics.selectionAsync();
+                            setSokoCategory(cat.id);
+                          }}
+                          style={[
+                            styles.storeCatPill,
+                            {
+                              borderColor: selected ? colors.primary : colors.border,
+                              backgroundColor: selected
+                                ? withAlpha(colors.primary, 0.094)
+                                : 'transparent',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.storeCatTxt,
+                              {
+                                color: selected ? colors.primary : colors.textMute,
+                                fontWeight: selected ? '700' : '500',
+                              },
+                            ]}
+                          >
+                            {cat.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {/* Soko Listings Cards */}
+                  {filteredSokoListings.length === 0 ? (
+                    <View style={styles.emptyWrap}>
+                      <Leaf size={40} color={colors.textMute} />
+                      <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                        {t('noListingsFound')}
+                      </Text>
+                      <Text style={[styles.emptySub, { color: colors.textMute }]}>
+                        {t('tryChangingCategoryOrSearch')}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={{ gap: 14 }}></View>
+                  )}
+                </View>
+              )}
+
+              {/* Store Tab Content */}
+              {marketMode === 'buy' && activeTab === 'store' && (
+                <View style={{ gap: 16 }}>
+                  {/* Store categories selector */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 8 }}
+                  >
+                    {[
+                      { id: 'all', label: t('all') },
+                      { id: 'seeds', label: t('seeds') },
+                      { id: 'fertilizers', label: t('fertilizers') },
+                      { id: 'tools', label: t('tools') },
+                    ].map((cat: { id: StoreCatId; label: string }) => {
+                      const selected = activeStoreCat === cat.id;
+                      return (
+                        <TouchableOpacity
+                          key={cat.id}
+                          onPress={() => {
+                            Haptics.selectionAsync();
+                            setActiveStoreCat(cat.id);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={cat.label}
+                          accessibilityState={{ selected: selected }}
+                          style={[
+                            styles.storeCatPill,
+                            {
+                              borderColor: selected ? colors.primary : colors.border,
+                              backgroundColor: selected
+                                ? withAlpha(colors.primary, 0.082)
+                                : 'transparent',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.storeCatTxt,
+                              { color: selected ? colors.primary : colors.textMute },
+                            ]}
+                          >
+                            {cat.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              )}
+
+              {/* Crop Prices Tab Content */}
+              {marketMode === 'buy' && activeTab === 'prices' && (
+                <View style={{ gap: 20 }}>
+                  {/* Live Listings — real farmer-posted sell listings, backed by
+                    market_listings via useMarketIntelligence. Distinct from
+                    the price-benchmark cards below (MARKET_DATA), which are
+                    reference market-index content, not individual offers. */}
+                  <View>
+                    <View style={styles.liveListingsHeaderRow}>
+                      <Text style={[styles.sectionHeading, { color: colors.text }]}>
+                        {t('liveSellListings')}
+                      </Text>
+                      {listingsLoading && listings.length > 0 && (
+                        <Activity size={14} color={colors.textMute} />
+                      )}
+                    </View>
+
+                    {listingsLoading && listings.length === 0 ? (
+                      <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
+                        <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
+                          {t('loadingListings')}
+                        </Text>
+                      </View>
+                    ) : listings.length === 0 ? (
+                      <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
+                        <Package size={22} color={colors.textMute} />
+                        <Text
+                          style={{
+                            color: colors.textMute,
+                            fontFamily: 'Inter_600SemiBold',
+                            fontSize: 12,
+                            textAlign: 'center',
+                          }}
+                        >
+                          {t('noListingsYetBeThe')}
+                        </Text>
+                      </View>
+                    ) : (
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
+                      >
+                        {listings.map((l) => {
+                          const isMine = !!authUserId && l.sellerId === authUserId;
+                          return (
+                            <View
+                              key={l.id}
+                              style={[
+                                styles.listingCard,
+                                {
+                                  borderColor: isMine ? colors.primary : colors.border,
+                                  backgroundColor: colors.card,
+                                },
+                              ]}
+                            >
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'flex-start',
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontFamily: 'Inter_800ExtraBold',
+                                    fontSize: 13,
+                                    color: colors.text,
+                                  }}
+                                  numberOfLines={1}
+                                >
+                                  {language === 'sw' ? l.cropNameSw : l.cropName}
+                                </Text>
+                                <View
+                                  style={{
+                                    paddingHorizontal: 6,
+                                    paddingVertical: 2,
+                                    borderRadius: 6,
+                                    backgroundColor: withAlpha(colors.primary, 0.082),
+                                  }}
+                                >
+                                  <Text
+                                    style={{
+                                      fontSize: 9,
+                                      fontFamily: 'Inter_700Bold',
+                                      color: colors.primary,
+                                    }}
+                                  >
+                                    {l.qualityGrade}
+                                  </Text>
+                                </View>
+                              </View>
+                              <Text
+                                style={{
+                                  fontFamily: 'Inter_700Bold',
+                                  fontSize: 15,
+                                  color: colors.primary,
+                                  marginTop: 4,
+                                }}
+                              >
+                                {l.currency} {fmt(l.pricePerKg)}/kg
+                              </Text>
+                              <Text
+                                style={{
+                                  fontFamily: 'Inter_500Medium',
+                                  fontSize: 11,
+                                  color: colors.textMute,
+                                  marginTop: 2,
+                                }}
+                              >
+                                {fmt(l.quantityKg)}kg
+                              </Text>
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  marginTop: 8,
+                                }}
+                              >
+                                <MapPin size={11} color={colors.textMute} />
+                                <Text
+                                  style={{
+                                    fontSize: 10,
+                                    fontFamily: 'Inter_500Medium',
+                                    color: colors.textMute,
+                                  }}
+                                  numberOfLines={1}
+                                >
+                                  {l.location || t('unknown')}
+                                </Text>
+                                <Clock
+                                  size={11}
+                                  color={colors.textMute}
+                                  style={{ marginLeft: 4 }}
+                                />
+                                <Text style={{ fontSize: 10, color: colors.textMute }}>
+                                  {timeAgo(l.createdAt, language)}
+                                </Text>
+                              </View>
+                              {isMine && (
+                                <Text
+                                  style={{
+                                    marginTop: 6,
+                                    fontSize: 9,
+                                    fontFamily: 'Inter_700Bold',
+                                    color: colors.primary,
+                                  }}
+                                >
+                                  {t('yourListing')}
+                                </Text>
+                              )}
+                            </View>
+                          );
+                        })}
+                      </ScrollView>
+                    )}
+                  </View>
+
+                  {/* Benchmark Index Anti-Fabrication Notice */}
+                  <View style={styles.benchmarkNoticeCard}>
+                    <View style={styles.benchmarkNoticeRow}>
+                      <ShieldCheck size={16} color={COLORS.brandPrimary} />
+                      <Text style={styles.benchmarkNoticeTitle}>{t('marketBenchmarkSample')}</Text>
+                    </View>
+                    <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
+                      {t('thesePricesReflectRegionalWholesale')}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {/* My Orders Tab Content — rendered as FlatList rows */}
+
+              <View style={{ height: marketHeaderGap }} />
+            </>
+          }
+          ListFooterComponent={<View style={{ height: 120 }} />}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -951,929 +1946,7 @@ function MarketContent() {
             />
           }
           contentContainerStyle={styles.scrollContent}
-        >
-          {/* Search container */}
-          <View style={[styles.searchContainer, searchFocused && styles.searchContainerFocused]}>
-            <View
-              style={[
-                styles.searchBar,
-                {
-                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.04) : colors.card,
-                  borderColor: searchFocused ? colors.primary : colors.border,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.searchIconWrap,
-                  {
-                    backgroundColor: searchFocused
-                      ? colors.primary
-                      : withAlpha(colors.textMute, 0.094),
-                  },
-                ]}
-              >
-                <Search size={17} color={searchFocused ? colors.primary : colors.textMute} />
-              </View>
-              <TextInput
-                placeholder={
-                  activeTab === 'store'
-                    ? t('searchSeedsFertilizersTools')
-                    : activeTab === 'soko'
-                      ? t('searchProduceCropsRegions')
-                      : t('searchCropsMarketsRegions')
-                }
-                placeholderTextColor={colors.textMute}
-                style={[styles.searchInput, { color: colors.text }]}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                onFocus={() => {
-                  setSearchFocused(true);
-                  Haptics.selectionAsync();
-                }}
-                onBlur={() => setSearchFocused(false)}
-              />
-            </View>
-          </View>
-
-          {/* Sell Mode Content */}
-          {marketMode === 'sell' && (
-            <View style={{ gap: 16 }}>
-              {/* Sell Hero Card */}
-              <GlassCard style={styles.sellHeroCard}>
-                <View style={styles.sellHeroTop}>
-                  <View style={styles.sellIconPill}>
-                    <Tag size={20} color={COLORS.brandPrimary} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.sellHeroTitle, { color: colors.text }]}>
-                      {t('listYourHarvestOrInputs')}
-                    </Text>
-                    <Text style={[styles.sellHeroSub, { color: colors.textMute }]}>
-                      {t('reachThousandsOfCommercialBuyers')}
-                    </Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  style={styles.createListingBtn}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    router.push('/soko/create');
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Plus size={18} color={COLORS.bgDark} strokeWidth={2.5} />
-                  <Text style={styles.createListingBtnText}>{t('createNewListing3Steps')}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.createListingBtn,
-                    {
-                      marginTop: 10,
-                      backgroundColor: withAlpha(COLORS.teal[500], 0.16),
-                      borderWidth: 1,
-                      borderColor: COLORS.teal[500],
-                    },
-                  ]}
-                  onPress={handleJoinCooperativeExportPool}
-                  activeOpacity={0.85}
-                >
-                  <ShieldCheck size={17} color={COLORS.teal[500]} />
-                  <Text style={[styles.createListingBtnText, { color: COLORS.teal[500] }]}>
-                    {t('joinCooperativeExportPoolEudr')}
-                  </Text>
-                </TouchableOpacity>
-                {lastExportPoolRef && (
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontFamily: 'Inter_600SemiBold',
-                      color: COLORS.teal[500],
-                      marginTop: 8,
-                      textAlign: 'center',
-                    }}
-                  >
-                    ✓ EUDR Pool Active: {lastExportPoolRef}
-                  </Text>
-                )}
-              </GlassCard>
-
-              {/* Received Offers Section */}
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  router.push('/soko/offers');
-                }}
-                activeOpacity={0.8}
-              >
-                <GlassCard style={styles.offersOverviewCard}>
-                  <View style={styles.offersOverviewRow}>
-                    <View style={styles.offersIconCircle}>
-                      <MessageSquare size={18} color={COLORS.brandPrimary} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.offersOverviewTitle, { color: colors.text }]}>
-                        {t('tradeOffersNegotiations')}
-                      </Text>
-                      <Text style={[styles.offersOverviewSub, { color: colors.textMute }]}>
-                        {t('activeOffersReviewCounterOr', { length: sokoOffers.length })}
-                      </Text>
-                    </View>
-                    <ChevronRight size={18} color={colors.textMute} />
-                  </View>
-                </GlassCard>
-              </TouchableOpacity>
-
-              {/* My Active Listings */}
-              <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 8 }]}>
-                {t('yourActiveListings')}
-              </Text>
-
-              <View style={{ gap: 12 }}>
-                {mySokoListings.length === 0 ? (
-                  <View style={styles.emptyWrap}>
-                    <Leaf size={32} color={colors.textMute} />
-                    <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                      {t('youHaveNoActiveListings')}
-                    </Text>
-                  </View>
-                ) : null}
-                {mySokoListings.map((listing) => (
-                  <GlassCard key={listing.id} style={styles.sellerListingItem}>
-                    <View style={styles.sellerItemTop}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.sellerItemTitle, { color: colors.text }]}>
-                          {language === 'sw' ? listing.titleSw : listing.titleEn}
-                        </Text>
-                        <Text style={[styles.sellerItemSub, { color: colors.textMute }]}>
-                          {listing.quantity} {language === 'sw' ? listing.unitSw : listing.unitEn} •
-                          {formatMoney(listing.pricePerUnit, market)} / kizio
-                        </Text>
-                      </View>
-                      <View style={styles.sellerStatusActivePill}>
-                        <Text style={styles.sellerStatusActiveText}>
-                          {listing.status === 'active' ? t('active') : listing.status.toUpperCase()}
-                        </Text>
-                      </View>
-                    </View>
-                  </GlassCard>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Soko Marketplace Tab Content */}
-          {marketMode === 'buy' && activeTab === 'soko' && (
-            <View style={{ gap: 16 }}>
-              {/* Soko Categories Horizontal Snap Carousel */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8 }}
-              >
-                {[
-                  { id: 'all', label: t('all') },
-                  { id: 'crops', label: t('cropsGrains') },
-                  { id: 'inputs', label: t('inputs') },
-                  { id: 'livestock', label: t('livestock') },
-                  { id: 'equipment', label: t('equipment') },
-                ].map((cat: { id: SokoCategory; label: string }) => {
-                  const selected = sokoCategory === cat.id;
-                  return (
-                    <TouchableOpacity
-                      key={cat.id}
-                      onPress={() => {
-                        Haptics.selectionAsync();
-                        setSokoCategory(cat.id);
-                      }}
-                      style={[
-                        styles.storeCatPill,
-                        {
-                          borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected
-                            ? withAlpha(colors.primary, 0.094)
-                            : 'transparent',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.storeCatTxt,
-                          {
-                            color: selected ? colors.primary : colors.textMute,
-                            fontWeight: selected ? '700' : '500',
-                          },
-                        ]}
-                      >
-                        {cat.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              {/* Soko Listings Cards */}
-              {filteredSokoListings.length === 0 ? (
-                <View style={styles.emptyWrap}>
-                  <Leaf size={40} color={colors.textMute} />
-                  <Text style={[styles.emptyTitle, { color: colors.text }]}>
-                    {t('noListingsFound')}
-                  </Text>
-                  <Text style={[styles.emptySub, { color: colors.textMute }]}>
-                    {t('tryChangingCategoryOrSearch')}
-                  </Text>
-                </View>
-              ) : (
-                <View style={{ gap: 14 }}>
-                  {filteredSokoListings.map((listing) => (
-                    <GlassCard key={listing.id} style={styles.sokoListingCard}>
-                      <View style={styles.sokoCardRow}>
-                        {/* Image Thumbnail */}
-                        <View style={styles.sokoThumbWrap}>
-                          <RemoteImage
-                            uri={listing.images[0] || 'assets/images/crop_maize.png'}
-                            style={styles.sokoThumb}
-                            resizeMode="cover"
-                          />
-                          {listing.isAgroIdVerified && listing.source !== 'sample' && (
-                            <View style={styles.verifiedBadgeMini}>
-                              <ShieldCheck size={12} color={COLORS.cardLight} />
-                            </View>
-                          )}
-                        </View>
-
-                        {/* Info Column */}
-                        <View style={styles.sokoInfoCol}>
-                          <View style={styles.sokoTitleRow}>
-                            <Text
-                              style={[styles.sokoTitleText, { color: colors.text }]}
-                              numberOfLines={1}
-                            >
-                              {language === 'sw' ? listing.titleSw : listing.titleEn}
-                            </Text>
-                            {listing.source === 'sample' && (
-                              <Text
-                                style={{
-                                  fontSize: 9,
-                                  fontFamily: 'Inter_700Bold',
-                                  color: COLORS.amber[500],
-                                  marginLeft: 6,
-                                }}
-                              >
-                                {t('sample')}
-                              </Text>
-                            )}
-                          </View>
-
-                          <View style={styles.sokoMetaRow}>
-                            <MapPin size={12} color={colors.textMute} />
-                            <Text
-                              style={[styles.sokoMetaText, { color: colors.textMute }]}
-                              numberOfLines={1}
-                            >
-                              {listing.location}
-                            </Text>
-                          </View>
-
-                          <View style={styles.sokoStockRow}>
-                            <Package size={12} color={COLORS.brandPrimary} />
-                            <Text style={styles.sokoStockText}>
-                              {listing.quantity}{' '}
-                              {language === 'sw' ? listing.unitSw : listing.unitEn} {t('inStock')}
-                            </Text>
-                          </View>
-
-                          {/* Price & CTA Row */}
-                          <View style={styles.sokoBottomRow}>
-                            <View>
-                              <Text style={[styles.pricePerUnitLabel, { color: colors.textMute }]}>
-                                {t('unitPrice')}
-                              </Text>
-                              <Text style={styles.sokoPriceTsh}>
-                                {formatMoney(listing.pricePerUnit, market)}
-                              </Text>
-                            </View>
-
-                            <TouchableOpacity
-                              style={styles.sokoViewOfferBtn}
-                              onPress={() => {
-                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                                router.push(`/soko/${listing.id}`);
-                              }}
-                              activeOpacity={0.8}
-                            >
-                              <Text style={styles.sokoViewOfferText}>{t('offer')}</Text>
-                              <ChevronRight size={14} color={COLORS.bgDark} />
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      </View>
-                    </GlassCard>
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* Store Tab Content */}
-          {marketMode === 'buy' && activeTab === 'store' && (
-            <View style={{ gap: 16 }}>
-              {/* Store categories selector */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8 }}
-              >
-                {[
-                  { id: 'all', label: t('all') },
-                  { id: 'seeds', label: t('seeds') },
-                  { id: 'fertilizers', label: t('fertilizers') },
-                  { id: 'tools', label: t('tools') },
-                ].map((cat: { id: StoreCatId; label: string }) => {
-                  const selected = activeStoreCat === cat.id;
-                  return (
-                    <TouchableOpacity
-                      key={cat.id}
-                      onPress={() => {
-                        Haptics.selectionAsync();
-                        setActiveStoreCat(cat.id);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={cat.label}
-                      accessibilityState={{ selected: selected }}
-                      style={[
-                        styles.storeCatPill,
-                        {
-                          borderColor: selected ? colors.primary : colors.border,
-                          backgroundColor: selected
-                            ? withAlpha(colors.primary, 0.082)
-                            : 'transparent',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.storeCatTxt,
-                          { color: selected ? colors.primary : colors.textMute },
-                        ]}
-                      >
-                        {cat.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              {/* Product Catalog Grid */}
-              <View style={styles.storeGrid}>
-                {filteredProducts.map((prod) => {
-                  const isCompared = comparedIds.includes(prod.id);
-                  return (
-                    <GlassCard key={prod.id} style={styles.prodCard}>
-                      <View style={styles.prodImageContainer}>
-                        <RemoteImage
-                          uri={prod.image}
-                          style={styles.prodImage}
-                          resizeMode="cover"
-                          accessibilityLabel={prod.name}
-                        />
-                        <TouchableOpacity
-                          onPress={() => toggleComparison(prod.id)}
-                          style={[
-                            styles.compareIconBtn,
-                            {
-                              backgroundColor: isCompared
-                                ? colors.primary
-                                : withAlpha(COLORS.black, 0.5),
-                            },
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('compare', {
-                            nameSw: prod.nameSw,
-                            name: prod.name,
-                          })}
-                          accessibilityState={{ selected: isCompared }}
-                        >
-                          <Scale size={12} color={isCompared ? COLORS.black : COLORS.cardLight} />
-                        </TouchableOpacity>
-                      </View>
-                      <View style={{ padding: 12, gap: 4 }}>
-                        <Text style={[styles.prodName, { color: colors.text }]} numberOfLines={1}>
-                          {language === 'sw' ? prod.nameSw : prod.name}
-                        </Text>
-                        <Text style={[styles.prodSeller, { color: colors.textMute }]}>
-                          {prod.seller}
-                        </Text>
-                        <Text style={[styles.prodSpec, { color: colors.textMute }]}>
-                          {language === 'sw' ? prod.specSw : prod.spec}
-                        </Text>
-
-                        {/* Ratings and reviews click */}
-                        <TouchableOpacity
-                          onPress={() => {
-                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            setReviewProduct(prod);
-                          }}
-                          style={styles.ratingRow}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('readReviewsFor', {
-                            nameSw: prod.nameSw,
-                            name: prod.name,
-                          })}
-                        >
-                          <Star size={10} color={COLORS.amber[500]} fill={COLORS.amber[500]} />
-                          <Text style={styles.ratingText}>
-                            {prod.rating} ({prod.reviewsCount} reviews)
-                          </Text>
-                        </TouchableOpacity>
-
-                        <View style={styles.prodCardFooter}>
-                          <Text style={[styles.prodPrice, { color: colors.text }]}>
-                            {formatMoney(prod.price, market)}
-                          </Text>
-                          <TouchableOpacity
-                            onPress={() => addToCart(prod)}
-                            style={styles.addToCartBtn}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('addToCart', {
-                              nameSw: prod.nameSw,
-                              name: prod.name,
-                            })}
-                          >
-                            <ShoppingCart size={12} color={COLORS.cardLight} />
-                            <Text style={styles.addToCartText}>{t('add')}</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </GlassCard>
-                  );
-                })}
-              </View>
-            </View>
-          )}
-
-          {/* Crop Prices Tab Content */}
-          {marketMode === 'buy' && activeTab === 'prices' && (
-            <View style={{ gap: 20 }}>
-              {/* Live Listings — real farmer-posted sell listings, backed by
-                    market_listings via useMarketIntelligence. Distinct from
-                    the price-benchmark cards below (MARKET_DATA), which are
-                    reference market-index content, not individual offers. */}
-              <View>
-                <View style={styles.liveListingsHeaderRow}>
-                  <Text style={[styles.sectionHeading, { color: colors.text }]}>
-                    {t('liveSellListings')}
-                  </Text>
-                  {listingsLoading && listings.length > 0 && (
-                    <Activity size={14} color={colors.textMute} />
-                  )}
-                </View>
-
-                {listingsLoading && listings.length === 0 ? (
-                  <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
-                    <Text style={{ color: colors.textMute, fontFamily: 'Inter_500Medium' }}>
-                      {t('loadingListings')}
-                    </Text>
-                  </View>
-                ) : listings.length === 0 ? (
-                  <View style={[styles.listingsEmpty, { borderColor: colors.border }]}>
-                    <Package size={22} color={colors.textMute} />
-                    <Text
-                      style={{
-                        color: colors.textMute,
-                        fontFamily: 'Inter_600SemiBold',
-                        fontSize: 12,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {t('noListingsYetBeThe')}
-                    </Text>
-                  </View>
-                ) : (
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 10, paddingVertical: 4 }}
-                  >
-                    {listings.map((l) => {
-                      const isMine = !!authUserId && l.sellerId === authUserId;
-                      return (
-                        <View
-                          key={l.id}
-                          style={[
-                            styles.listingCard,
-                            {
-                              borderColor: isMine ? colors.primary : colors.border,
-                              backgroundColor: colors.card,
-                            },
-                          ]}
-                        >
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              justifyContent: 'space-between',
-                              alignItems: 'flex-start',
-                            }}
-                          >
-                            <Text
-                              style={{
-                                fontFamily: 'Inter_800ExtraBold',
-                                fontSize: 13,
-                                color: colors.text,
-                              }}
-                              numberOfLines={1}
-                            >
-                              {language === 'sw' ? l.cropNameSw : l.cropName}
-                            </Text>
-                            <View
-                              style={{
-                                paddingHorizontal: 6,
-                                paddingVertical: 2,
-                                borderRadius: 6,
-                                backgroundColor: withAlpha(colors.primary, 0.082),
-                              }}
-                            >
-                              <Text
-                                style={{
-                                  fontSize: 9,
-                                  fontFamily: 'Inter_700Bold',
-                                  color: colors.primary,
-                                }}
-                              >
-                                {l.qualityGrade}
-                              </Text>
-                            </View>
-                          </View>
-                          <Text
-                            style={{
-                              fontFamily: 'Inter_700Bold',
-                              fontSize: 15,
-                              color: colors.primary,
-                              marginTop: 4,
-                            }}
-                          >
-                            {l.currency} {fmt(l.pricePerKg)}/kg
-                          </Text>
-                          <Text
-                            style={{
-                              fontFamily: 'Inter_500Medium',
-                              fontSize: 11,
-                              color: colors.textMute,
-                              marginTop: 2,
-                            }}
-                          >
-                            {fmt(l.quantityKg)}kg
-                          </Text>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                              gap: 4,
-                              marginTop: 8,
-                            }}
-                          >
-                            <MapPin size={11} color={colors.textMute} />
-                            <Text
-                              style={{
-                                fontSize: 10,
-                                fontFamily: 'Inter_500Medium',
-                                color: colors.textMute,
-                              }}
-                              numberOfLines={1}
-                            >
-                              {l.location || t('unknown')}
-                            </Text>
-                            <Clock size={11} color={colors.textMute} style={{ marginLeft: 4 }} />
-                            <Text style={{ fontSize: 10, color: colors.textMute }}>
-                              {timeAgo(l.createdAt, language)}
-                            </Text>
-                          </View>
-                          {isMine && (
-                            <Text
-                              style={{
-                                marginTop: 6,
-                                fontSize: 9,
-                                fontFamily: 'Inter_700Bold',
-                                color: colors.primary,
-                              }}
-                            >
-                              {t('yourListing')}
-                            </Text>
-                          )}
-                        </View>
-                      );
-                    })}
-                  </ScrollView>
-                )}
-              </View>
-
-              {/* Benchmark Index Anti-Fabrication Notice */}
-              <View style={styles.benchmarkNoticeCard}>
-                <View style={styles.benchmarkNoticeRow}>
-                  <ShieldCheck size={16} color={COLORS.brandPrimary} />
-                  <Text style={styles.benchmarkNoticeTitle}>{t('marketBenchmarkSample')}</Text>
-                </View>
-                <Text style={[styles.benchmarkNoticeText, { color: colors.textMute }]}>
-                  {t('thesePricesReflectRegionalWholesale')}
-                </Text>
-              </View>
-
-              <View style={styles.marketGrid}>
-                {filteredPrices.map((item) => {
-                  const isExpanded = expandedId === item.id;
-                  const sparkData = [40, 45, 42, 48, 52, 50, 58, 62, 60, 65].map((v) =>
-                    item.positive ? v : 100 - v
-                  );
-                  const itemName = language === 'sw' ? item.nameSw : item.nameEn;
-                  const itemUnit = language === 'sw' ? item.unitSw : item.unitEn;
-                  const itemVol = language === 'sw' ? item.volatilitySw : item.volatilityEn;
-                  const itemOutlook = language === 'sw' ? item.outlookSw : item.outlookEn;
-                  const itemDemand = language === 'sw' ? item.demandSw : item.demandEn;
-
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      onPress={() => {
-                        setExpandedId(isExpanded ? null : item.id);
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      }}
-                      activeOpacity={0.9}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('pressToExpandPriceDetails', { itemName })}
-                      accessibilityState={{ expanded: isExpanded }}
-                    >
-                      <BlurView
-                        intensity={isDark ? 20 : 60}
-                        tint={isDark ? 'dark' : 'light'}
-                        style={[
-                          styles.premiumCard,
-                          { borderColor: colors.border },
-                          isExpanded && {
-                            borderColor: withAlpha(colors.primary, 0.251),
-                            borderWidth: 2,
-                          },
-                        ]}
-                      >
-                        <View style={styles.cardHeader}>
-                          <View
-                            style={[
-                              styles.emojiContainer,
-                              {
-                                backgroundColor: isDark
-                                  ? withAlpha(COLORS.cardLight, 0.05)
-                                  : withAlpha(COLORS.black, 0.05),
-                              },
-                            ]}
-                          >
-                            <Text style={styles.cardEmoji}>{item.emoji}</Text>
-                          </View>
-                          <View style={styles.cardMeta}>
-                            <Text style={[styles.itemName, { color: colors.text }]}>
-                              {itemName}
-                            </Text>
-                            <Text style={[styles.itemMarket, { color: colors.textMute }]}>
-                              {item.market} · {item.region}
-                            </Text>
-                          </View>
-                          <View
-                            style={[
-                              styles.volatilityBadge,
-                              {
-                                backgroundColor:
-                                  item.volatilitySw === 'High' || item.volatilityEn === 'High'
-                                    ? withAlpha(colors.error, 0.082)
-                                    : withAlpha(colors.success, 0.082),
-                              },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.volatilityText,
-                                {
-                                  color:
-                                    item.volatilitySw === 'High' || item.volatilityEn === 'High'
-                                      ? colors.error
-                                      : colors.success,
-                                },
-                              ]}
-                            >
-                              {itemVol}
-                            </Text>
-                          </View>
-                        </View>
-                        <View style={styles.cardBody}>
-                          <View style={styles.priceContainer}>
-                            <Text style={[styles.priceLabel, { color: colors.textMute }]}>
-                              {t('averagePrice')}
-                            </Text>
-                            <Text style={[styles.priceBig, { color: colors.text }]}>
-                              {formatMoney(item.priceNum, market, { form: 'code' })}
-                            </Text>
-                          </View>
-                          <View style={styles.trendArea}>
-                            <NeuralSparkline data={sparkData} positive={item.positive} />
-                            <View
-                              style={[
-                                styles.trendPill,
-                                {
-                                  backgroundColor: item.positive
-                                    ? withAlpha(colors.success, 0.125)
-                                    : withAlpha(colors.error, 0.125),
-                                },
-                              ]}
-                            >
-                              {item.positive ? (
-                                <TrendingUp size={12} color={colors.success} />
-                              ) : (
-                                <TrendingDown size={12} color={colors.error} />
-                              )}
-                              <Text
-                                style={[
-                                  styles.trendPercent,
-                                  { color: item.positive ? colors.success : colors.error },
-                                ]}
-                              >
-                                {item.trend}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-
-                        {isExpanded && (
-                          <Animated.View entering={FadeInDown} style={styles.expandedContent}>
-                            <View
-                              style={[styles.intelDivider, { backgroundColor: colors.border }]}
-                            />
-                            <View style={styles.analysisRow}>
-                              <View style={styles.analysisItem}>
-                                <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
-                                  AI Outlook
-                                </Text>
-                                <View style={styles.outlookBadge}>
-                                  <Sparkles size={12} color={colors.primary} />
-                                  <Text style={[styles.outlookText, { color: colors.primary }]}>
-                                    {itemOutlook}
-                                  </Text>
-                                </View>
-                              </View>
-                              <View style={styles.analysisItem}>
-                                <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
-                                  {t('demand')}
-                                </Text>
-                                <Text style={[styles.analysisValue, { color: colors.text }]}>
-                                  {itemDemand}
-                                </Text>
-                              </View>
-                              <View style={styles.analysisItem}>
-                                <Text style={[styles.analysisLabel, { color: colors.textMute }]}>
-                                  {t('unit')}
-                                </Text>
-                                <Text style={[styles.analysisValue, { color: colors.text }]}>
-                                  {itemUnit}
-                                </Text>
-                              </View>
-                            </View>
-                            <View style={styles.actionGrid}>
-                              <TouchableOpacity
-                                style={[
-                                  styles.contractBtn,
-                                  {
-                                    backgroundColor: isDark
-                                      ? withAlpha(COLORS.cardLight, 0.1)
-                                      : withAlpha(COLORS.black, 0.05),
-                                  },
-                                ]}
-                                onPress={() => {
-                                  Haptics.notificationAsync(
-                                    Haptics.NotificationFeedbackType.Warning
-                                  );
-                                  Alert.alert(t('sampleDataOnly'), t('thisCardIsAPrice'));
-                                }}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('sampleCardCannotMakeOffer', { itemName })}
-                              >
-                                <Wallet size={16} color={COLORS.white} />
-                                <Text style={[styles.contractBtnText, { color: COLORS.white }]}>
-                                  {t('sampleOnly')}
-                                </Text>
-                              </TouchableOpacity>
-                              <TouchableOpacity
-                                style={[
-                                  styles.contractBtn,
-                                  {
-                                    backgroundColor: isDark
-                                      ? withAlpha(COLORS.cardLight, 0.1)
-                                      : withAlpha(COLORS.black, 0.05),
-                                  },
-                                ]}
-                                onPress={() => {
-                                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                  router.push('/contracts');
-                                }}
-                                accessibilityRole="button"
-                                accessibilityLabel={t('openSmartContract')}
-                              >
-                                <FileSignature size={16} color={colors.text} />
-                                <Text style={[styles.contractBtnText, { color: colors.text }]}>
-                                  Smart Contract
-                                </Text>
-                              </TouchableOpacity>
-                            </View>
-                          </Animated.View>
-                        )}
-                      </BlurView>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          )}
-
-          {/* My Orders Tab Content */}
-          {marketMode === 'buy' && activeTab === 'orders' && (
-            <View style={{ gap: 12 }}>
-              {orders.map((ord) => (
-                <GlassCard key={ord.id} style={{ padding: 16 }}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: 'Inter_800ExtraBold',
-                        fontSize: 13,
-                        color: colors.text,
-                      }}
-                    >
-                      Order: #{ord.id}
-                    </Text>
-                    <View
-                      style={{
-                        backgroundColor:
-                          ord.status === 'Delivered'
-                            ? withAlpha(COLORS.brandPrimary, 0.125)
-                            : withAlpha(COLORS.amber[500], 0.125),
-                        paddingHorizontal: 8,
-                        paddingVertical: 4,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontFamily: 'Inter_700Bold',
-                          color:
-                            ord.status === 'Delivered' ? COLORS.brandPrimary : COLORS.amber[500],
-                        }}
-                      >
-                        {ord.status}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text
-                    style={{
-                      color: colors.textMute,
-                      fontSize: 12,
-                      fontFamily: 'Inter_600SemiBold',
-                      marginTop: 4,
-                    }}
-                  >
-                    Date: {ord.date}
-                  </Text>
-                  <Text
-                    style={{
-                      color: colors.text,
-                      fontSize: 12,
-                      fontFamily: 'Inter_600SemiBold',
-                      marginTop: 8,
-                    }}
-                    numberOfLines={1}
-                  >
-                    {ord.items}
-                  </Text>
-                  <Text
-                    style={{
-                      color: colors.text,
-                      fontSize: 13,
-                      fontFamily: 'Inter_800ExtraBold',
-                      marginTop: 8,
-                      textAlign: 'right',
-                    }}
-                  >
-                    Total: {formatMoney(ord.total, market)}
-                  </Text>
-                </GlassCard>
-              ))}
-            </View>
-          )}
-
-          <View style={{ height: 120 }} />
-        </ScrollView>
+        />
 
         {/* Cart Floating Button (Only on Store Tab) */}
         {activeTab === 'store' && cart.length > 0 && (

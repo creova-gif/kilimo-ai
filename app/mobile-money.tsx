@@ -12,6 +12,8 @@ import {
   TextInput,
   Alert,
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -231,313 +233,327 @@ export default function MobileMoneyScreen() {
         style={StyleSheet.absoluteFill}
         locations={[0, 0.3, 1]}
       />
-      <SafeAreaView style={{ flex: 1 }}>
-        {/* Header */}
-        <View style={s.header}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-          >
-            <ChevronLeft size={20} color={colors.text} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.title, { color: colors.text }]}>{t('mobileMoney')}</Text>
-          </View>
-          <View style={s.providerRow}>
-            {(['mpesa', 'airtel'] as Provider[]).map((p) => (
-              <TouchableOpacity
-                key={p}
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setProvider(p);
-                }}
-                style={[
-                  s.provBtn,
-                  {
-                    backgroundColor:
-                      provider === p
-                        ? p === 'mpesa'
-                          ? COLORS.mpesa
-                          : COLORS.red[500]
-                        : colors.card,
-                    borderColor: provider === p ? 'transparent' : colors.border,
-                  },
-                ]}
-              >
-                <Text
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          {/* Header */}
+          <View style={s.header}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+            >
+              <ChevronLeft size={20} color={colors.text} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.title, { color: colors.text }]}>{t('mobileMoney')}</Text>
+            </View>
+            <View style={s.providerRow}>
+              {(['mpesa', 'airtel'] as Provider[]).map((p) => (
+                <TouchableOpacity
+                  key={p}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setProvider(p);
+                  }}
                   style={[
-                    s.provTxt,
-                    { color: provider === p ? COLORS.cardLight : colors.textMute },
+                    s.provBtn,
+                    {
+                      backgroundColor:
+                        provider === p
+                          ? p === 'mpesa'
+                            ? COLORS.mpesa
+                            : COLORS.red[500]
+                          : colors.card,
+                      borderColor: provider === p ? 'transparent' : colors.border,
+                    },
                   ]}
                 >
-                  {p === 'mpesa' ? 'M-Pesa' : 'Airtel'}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 40 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Balance Card */}
-          <Animated.View entering={FadeInUp.springify()} style={{ paddingHorizontal: 16 }}>
-            <LinearGradient
-              colors={
-                provider === 'mpesa'
-                  ? [COLORS.mpesa, COLORS.mpesaDark]
-                  : [COLORS.red[500], COLORS.red[700]]
-              }
-              style={[
-                s.balCard,
-                { shadowColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
-              ]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <View style={s.balCardTop}>
-                <View>
-                  <Text style={s.balLabel}>{t('providerBalance')}</Text>
-                  <Text style={s.balProvider}>
-                    {provider === 'mpesa' ? 'M-PESA' : 'AIRTEL MONEY'}
-                  </Text>
-                </View>
-                {/* Balance is only meaningful once a real provider account is linked.
-                    wallet.mpesaPhone is never set today, so hide the eye toggle and
-                    do not render a fabricated TSh 0 balance. */}
-              </View>
-              <Text style={s.balAmount}>{t('notLinked')}</Text>
-              <View style={s.balFooter}>
-                {/* No real M-Pesa/Airtel account linkage exists in this app
-                    (wallet.mpesaPhone is never set anywhere) — this used to
-                    unconditionally claim "Active Account" regardless. */}
-                <View style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}>
-                  <AlertCircle size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
-                  <Text style={s.balBadgeTxt}>{t('notLinked2')}</Text>
-                </View>
-                <TouchableOpacity
-                  disabled={!MOBILE_MONEY_LIVE}
-                  onPress={() => Haptics.selectionAsync()}
-                  style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}
-                >
-                  <RefreshCw size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
-                  <Text style={s.balBadgeTxt}>{t('unavailable')}</Text>
-                </TouchableOpacity>
-              </View>
-            </LinearGradient>
-          </Animated.View>
-
-          {/* Quick Actions */}
-          <View style={s.section}>
-            <Text style={[s.sectionTitle, { color: colors.textMute }]}>{t('quickActions')}</Text>
-            <View style={s.actionsGrid}>
-              {QUICK_ACTIONS.map((a, i) => (
-                <Animated.View
-                  key={a.id}
-                  entering={FadeInDown.delay(i * 60).springify()}
-                  style={{ flex: 1 }}
-                >
-                  <TouchableOpacity
-                    onPress={() => handleAction(a.id)}
+                  <Text
                     style={[
-                      s.actionCard,
-                      {
-                        backgroundColor: activeAction === a.id ? a.color : colors.card,
-                        borderColor: activeAction === a.id ? a.color : colors.border,
-                      },
+                      s.provTxt,
+                      { color: provider === p ? COLORS.cardLight : colors.textMute },
                     ]}
                   >
-                    <View
-                      style={[
-                        s.actionIcon,
-                        {
-                          backgroundColor:
-                            activeAction === a.id
-                              ? withAlpha(COLORS.cardLight, 0.2)
-                              : withAlpha(a.color, 0.094),
-                        },
-                      ]}
-                    >
-                      <a.icon
-                        size={20}
-                        color={activeAction === a.id ? COLORS.cardLight : a.color}
-                      />
-                    </View>
-                    <Text
-                      style={[
-                        s.actionLabel,
-                        { color: activeAction === a.id ? COLORS.cardLight : colors.text },
-                      ]}
-                    >
-                      {language === 'sw' ? a.label : a.labelEn}
-                    </Text>
-                  </TouchableOpacity>
-                </Animated.View>
+                    {p === 'mpesa' ? 'M-Pesa' : 'Airtel'}
+                  </Text>
+                </TouchableOpacity>
               ))}
             </View>
           </View>
 
-          {/* Send / Receive form */}
-          {activeAction && activeAction !== 'airtime' && (
-            <Animated.View
-              entering={FadeInDown.springify()}
-              style={{ paddingHorizontal: 16, marginBottom: 8 }}
-            >
-              <View
-                style={[s.formCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: 40 }}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Balance Card */}
+            <Animated.View entering={FadeInUp.springify()} style={{ paddingHorizontal: 16 }}>
+              <LinearGradient
+                colors={
+                  provider === 'mpesa'
+                    ? [COLORS.mpesa, COLORS.mpesaDark]
+                    : [COLORS.red[500], COLORS.red[700]]
+                }
+                style={[
+                  s.balCard,
+                  { shadowColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
               >
-                <Text style={[s.formTitle, { color: colors.text }]}>
-                  {activeAction === 'send'
-                    ? t('sendMoney')
-                    : activeAction === 'receive'
-                      ? t('requestMoney')
-                      : t('payBill')}
-                </Text>
-                <TextInput
-                  style={[
-                    s.input,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                  placeholder={t('phoneNumberEG0712')}
-                  placeholderTextColor={colors.textMute}
-                  keyboardType="phone-pad"
-                  value={phone}
-                  onChangeText={setPhone}
-                />
-                <TextInput
-                  style={[
-                    s.input,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                  placeholder={t('amountTzs')}
-                  placeholderTextColor={colors.textMute}
-                  keyboardType="numeric"
-                  value={amount}
-                  onChangeText={setAmount}
-                />
-                <TouchableOpacity
-                  onPress={handleSubmit}
-                  style={[
-                    s.submitBtn,
-                    { backgroundColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
-                  ]}
-                >
-                  <Text style={s.submitTxt}>{t('confirm')}</Text>
-                </TouchableOpacity>
-              </View>
+                <View style={s.balCardTop}>
+                  <View>
+                    <Text style={s.balLabel}>{t('providerBalance')}</Text>
+                    <Text style={s.balProvider}>
+                      {provider === 'mpesa' ? 'M-PESA' : 'AIRTEL MONEY'}
+                    </Text>
+                  </View>
+                  {/* Balance is only meaningful once a real provider account is linked.
+                    wallet.mpesaPhone is never set today, so hide the eye toggle and
+                    do not render a fabricated TSh 0 balance. */}
+                </View>
+                <Text style={s.balAmount}>{t('notLinked')}</Text>
+                <View style={s.balFooter}>
+                  {/* No real M-Pesa/Airtel account linkage exists in this app
+                    (wallet.mpesaPhone is never set anywhere) — this used to
+                    unconditionally claim "Active Account" regardless. */}
+                  <View
+                    style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}
+                  >
+                    <AlertCircle size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
+                    <Text style={s.balBadgeTxt}>{t('notLinked2')}</Text>
+                  </View>
+                  <TouchableOpacity
+                    disabled={!MOBILE_MONEY_LIVE}
+                    onPress={() => Haptics.selectionAsync()}
+                    style={[s.balBadge, { backgroundColor: withAlpha(COLORS.cardLight, 0.15) }]}
+                  >
+                    <RefreshCw size={11} color={withAlpha(COLORS.cardLight, 0.9)} />
+                    <Text style={s.balBadgeTxt}>{t('unavailable')}</Text>
+                  </TouchableOpacity>
+                </View>
+              </LinearGradient>
             </Animated.View>
-          )}
 
-          {/* Transactions */}
-          <View style={s.section}>
-            <View style={s.sectionRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={[s.sectionTitle, { color: colors.textMute }]}>
-                  {t('recentTransactions')}
-                </Text>
-                {/* No transaction backend exists yet (WalletState only tracks
+            {/* Quick Actions */}
+            <View style={s.section}>
+              <Text style={[s.sectionTitle, { color: colors.textMute }]}>{t('quickActions')}</Text>
+              <View style={s.actionsGrid}>
+                {QUICK_ACTIONS.map((a, i) => (
+                  <Animated.View
+                    key={a.id}
+                    entering={FadeInDown.delay(i * 60).springify()}
+                    style={{ flex: 1 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => handleAction(a.id)}
+                      style={[
+                        s.actionCard,
+                        {
+                          backgroundColor: activeAction === a.id ? a.color : colors.card,
+                          borderColor: activeAction === a.id ? a.color : colors.border,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          s.actionIcon,
+                          {
+                            backgroundColor:
+                              activeAction === a.id
+                                ? withAlpha(COLORS.cardLight, 0.2)
+                                : withAlpha(a.color, 0.094),
+                          },
+                        ]}
+                      >
+                        <a.icon
+                          size={20}
+                          color={activeAction === a.id ? COLORS.cardLight : a.color}
+                        />
+                      </View>
+                      <Text
+                        style={[
+                          s.actionLabel,
+                          { color: activeAction === a.id ? COLORS.cardLight : colors.text },
+                        ]}
+                      >
+                        {language === 'sw' ? a.label : a.labelEn}
+                      </Text>
+                    </TouchableOpacity>
+                  </Animated.View>
+                ))}
+              </View>
+            </View>
+
+            {/* Send / Receive form */}
+            {activeAction && activeAction !== 'airtime' && (
+              <Animated.View
+                entering={FadeInDown.springify()}
+                style={{ paddingHorizontal: 16, marginBottom: 8 }}
+              >
+                <View
+                  style={[s.formCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                >
+                  <Text style={[s.formTitle, { color: colors.text }]}>
+                    {activeAction === 'send'
+                      ? t('sendMoney')
+                      : activeAction === 'receive'
+                        ? t('requestMoney')
+                        : t('payBill')}
+                  </Text>
+                  <TextInput
+                    style={[
+                      s.input,
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                        color: colors.text,
+                      },
+                    ]}
+                    placeholder={t('phoneNumberEG0712')}
+                    placeholderTextColor={colors.textMute}
+                    keyboardType="phone-pad"
+                    value={phone}
+                    onChangeText={setPhone}
+                  />
+                  <TextInput
+                    style={[
+                      s.input,
+                      {
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                        color: colors.text,
+                      },
+                    ]}
+                    placeholder={t('amountTzs')}
+                    placeholderTextColor={colors.textMute}
+                    keyboardType="numeric"
+                    value={amount}
+                    onChangeText={setAmount}
+                  />
+                  <TouchableOpacity
+                    onPress={handleSubmit}
+                    style={[
+                      s.submitBtn,
+                      { backgroundColor: provider === 'mpesa' ? COLORS.mpesa : COLORS.red[500] },
+                    ]}
+                  >
+                    <Text style={s.submitTxt}>{t('confirm')}</Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            )}
+
+            {/* Transactions */}
+            <View style={s.section}>
+              <View style={s.sectionRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={[s.sectionTitle, { color: colors.textMute }]}>
+                    {t('recentTransactions')}
+                  </Text>
+                  {/* No transaction backend exists yet (WalletState only tracks
                     balanceTZS/mpesaPhone/lastTransaction, no ledger) — SAMPLE_TXNS
                     below is illustrative only and must never be mistaken for the
                     user's real M-Pesa/Airtel history. */}
-                <View
-                  style={{
-                    paddingHorizontal: 6,
-                    paddingVertical: 2,
-                    borderRadius: 6,
-                    backgroundColor: withAlpha(COLORS.amber[500], 0.133),
-                  }}
-                >
-                  <Text
-                    style={{ fontSize: 9, fontFamily: 'Inter_700Bold', color: COLORS.warningText }}
-                  >
-                    {t('sample')}
-                  </Text>
-                </View>
-              </View>
-              <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions')}>
-                <Text style={[s.seeAll, { color: colors.primary }]}>{t('seeAll')}</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={{ paddingHorizontal: 16, gap: 8 }}>
-              {SAMPLE_TXNS.map((txn, i) => (
-                <Animated.View key={txn.id} entering={FadeInDown.delay(i * 40).springify()}>
                   <View
-                    style={[s.txnRow, { backgroundColor: colors.card, borderColor: colors.border }]}
+                    style={{
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                      borderRadius: 6,
+                      backgroundColor: withAlpha(COLORS.amber[500], 0.133),
+                    }}
                   >
-                    <View
-                      style={[
-                        s.txnDot,
-                        {
-                          backgroundColor:
-                            txn.direction === 'in'
-                              ? withAlpha(COLORS.brandPrimary, 0.133)
-                              : withAlpha(COLORS.red[500], 0.133),
-                        },
-                      ]}
-                    >
-                      {txn.direction === 'in' ? (
-                        <ArrowDownLeft size={16} color={COLORS.brandPrimary} />
-                      ) : (
-                        <ArrowUpRight size={16} color={COLORS.red[500]} />
-                      )}
-                    </View>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[s.txnLabel, { color: colors.text }]} numberOfLines={1}>
-                        {txn.label}
-                      </Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <ProviderTag p={txn.provider} />
-                        <Clock size={10} color={colors.textMute} />
-                        <Text style={[s.txnMeta, { color: colors.textMute }]}>
-                          {fmtAge(txn.ts)} {t('ago')}
-                        </Text>
-                        {txn.status === 'pending' && (
-                          <AlertCircle size={10} color={COLORS.amber[500]} />
-                        )}
-                      </View>
-                    </View>
                     <Text
-                      style={[
-                        s.txnAmount,
-                        { color: txn.direction === 'in' ? COLORS.brandPrimary : COLORS.red[500] },
-                      ]}
+                      style={{
+                        fontSize: 9,
+                        fontFamily: 'Inter_700Bold',
+                        color: COLORS.warningText,
+                      }}
                     >
-                      {txn.direction === 'in' ? '+' : '-'}
-                      {fmtTZS(txn.amount, market)}
+                      {t('sample')}
                     </Text>
                   </View>
-                </Animated.View>
-              ))}
+                </View>
+                <TouchableOpacity onPress={() => router.push('/wallet-admin/transactions')}>
+                  <Text style={[s.seeAll, { color: colors.primary }]}>{t('seeAll')}</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={{ paddingHorizontal: 16, gap: 8 }}>
+                {SAMPLE_TXNS.map((txn, i) => (
+                  <Animated.View key={txn.id} entering={FadeInDown.delay(i * 40).springify()}>
+                    <View
+                      style={[
+                        s.txnRow,
+                        { backgroundColor: colors.card, borderColor: colors.border },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          s.txnDot,
+                          {
+                            backgroundColor:
+                              txn.direction === 'in'
+                                ? withAlpha(COLORS.brandPrimary, 0.133)
+                                : withAlpha(COLORS.red[500], 0.133),
+                          },
+                        ]}
+                      >
+                        {txn.direction === 'in' ? (
+                          <ArrowDownLeft size={16} color={COLORS.brandPrimary} />
+                        ) : (
+                          <ArrowUpRight size={16} color={COLORS.red[500]} />
+                        )}
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[s.txnLabel, { color: colors.text }]} numberOfLines={1}>
+                          {txn.label}
+                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <ProviderTag p={txn.provider} />
+                          <Clock size={10} color={colors.textMute} />
+                          <Text style={[s.txnMeta, { color: colors.textMute }]}>
+                            {fmtAge(txn.ts)} {t('ago')}
+                          </Text>
+                          {txn.status === 'pending' && (
+                            <AlertCircle size={10} color={COLORS.amber[500]} />
+                          )}
+                        </View>
+                      </View>
+                      <Text
+                        style={[
+                          s.txnAmount,
+                          { color: txn.direction === 'in' ? COLORS.brandPrimary : COLORS.red[500] },
+                        ]}
+                      >
+                        {txn.direction === 'in' ? '+' : '-'}
+                        {fmtTZS(txn.amount, market)}
+                      </Text>
+                    </View>
+                  </Animated.View>
+                ))}
+              </View>
             </View>
-          </View>
 
-          {/* Link to full wallet */}
-          <Animated.View
-            entering={FadeInDown.delay(300).springify()}
-            style={{ paddingHorizontal: 16 }}
-          >
-            <TouchableOpacity
-              onPress={() => router.push('/wallet-admin')}
-              style={[s.walletLink, { backgroundColor: colors.card, borderColor: colors.border }]}
+            {/* Link to full wallet */}
+            <Animated.View
+              entering={FadeInDown.delay(300).springify()}
+              style={{ paddingHorizontal: 16 }}
             >
-              <Wallet size={18} color={colors.primary} />
-              <Text style={[s.walletLinkTxt, { color: colors.text }]}>{t('openFullWallet')}</Text>
-              <ChevronRight size={16} color={colors.textMute} />
-            </TouchableOpacity>
-          </Animated.View>
-        </ScrollView>
-      </SafeAreaView>
+              <TouchableOpacity
+                onPress={() => router.push('/wallet-admin')}
+                style={[s.walletLink, { backgroundColor: colors.card, borderColor: colors.border }]}
+              >
+                <Wallet size={18} color={colors.primary} />
+                <Text style={[s.walletLinkTxt, { color: colors.text }]}>{t('openFullWallet')}</Text>
+                <ChevronRight size={16} color={colors.textMute} />
+              </TouchableOpacity>
+            </Animated.View>
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

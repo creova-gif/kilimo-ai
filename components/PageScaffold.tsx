@@ -16,6 +16,7 @@ import {
   StatusBar,
   Platform,
   RefreshControl,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Sparkles } from 'lucide-react-native';
@@ -168,28 +169,33 @@ export default function PageScaffold({
         />
       </View>
 
-      <SafeAreaView style={{ flex: 1 }}>
-        {scroll ? (
-          <ScrollView
-            contentContainerStyle={{ paddingBottom: 120 }}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              onRefresh ? (
-                <RefreshControl
-                  refreshing={!!refreshing}
-                  onRefresh={onRefresh}
-                  tintColor={colors.primary}
-                />
-              ) : undefined
-            }
-          >
-            {body}
-          </ScrollView>
-        ) : (
-          <View style={{ flex: 1 }}>{body}</View>
-        )}
-      </SafeAreaView>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          {scroll ? (
+            <ScrollView
+              contentContainerStyle={{ paddingBottom: 120 }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                onRefresh ? (
+                  <RefreshControl
+                    refreshing={!!refreshing}
+                    onRefresh={onRefresh}
+                    tintColor={colors.primary}
+                  />
+                ) : undefined
+              }
+            >
+              {body}
+            </ScrollView>
+          ) : (
+            <View style={{ flex: 1 }}>{body}</View>
+          )}
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

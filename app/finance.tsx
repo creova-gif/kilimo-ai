@@ -15,6 +15,9 @@ import {
   Dimensions,
   Modal,
   Share,
+  KeyboardAvoidingView,
+  Platform,
+  FlatList,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -467,6 +470,39 @@ Total Due: ${formatMoney(amountTZS, market)}`;
     }).catch(() => {});
   };
 
+  const renderEntry = ({ item: e, index: i }: { item: LedgerEntry; index: number }) => {
+    const meta = CAT_META[categoryOf(e)];
+    const isIncome = e.amountTZS > 0;
+    return (
+      <Animated.View key={e.id} entering={FadeInDown.delay(i * 40).springify()}>
+        <View style={[s.entryRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={[s.entryIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
+            {meta.icon(meta.color)}
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[s.entryLabel, { color: colors.text }]} numberOfLines={1}>
+              {e.description}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={[s.catBadge, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
+                <Text style={[s.catBadgeTxt, { color: meta.color }]}>
+                  {language === 'sw' ? meta.label : meta.labelEn}
+                </Text>
+              </View>
+              <Text style={[s.entryDate, { color: colors.textMute }]}>
+                {fmtDate(e.date, market)}
+              </Text>
+            </View>
+          </View>
+          <Text style={[s.entryAmt, { color: isIncome ? colors.primary : COLORS.red[500] }]}>
+            {isIncome ? '+' : '-'}
+            {fmtTZS(Math.abs(e.amountTZS), market)}
+          </Text>
+        </View>
+      </Animated.View>
+    );
+  };
+
   return (
     <View style={[s.root, { backgroundColor: colors.background }]}>
       <LinearGradient
@@ -478,539 +514,568 @@ Total Due: ${formatMoney(amountTZS, market)}`;
         style={StyleSheet.absoluteFill}
         locations={[0, 0.3, 1]}
       />
-      <SafeAreaView style={{ flex: 1 }}>
-        {/* Header */}
-        <View style={s.header}>
-          <TouchableOpacity
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('goBack')}
-          >
-            <ChevronLeft size={20} color={colors.text} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.title, { color: colors.text }]}>{t('financeTracker')}</Text>
-            <Text style={[s.sub, { color: colors.textMute }]}>
-              {entries.length} {t('records')}
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => router.push('/agro-id')}
-            style={[
-              s.exportBtn,
-              {
-                backgroundColor: withAlpha(colors.primary, 0.094),
-                borderColor: withAlpha(colors.primary, 0.267),
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('downloadPdfReport')}
-          >
-            <FileText size={14} color={colors.primary} />
-            <Text style={[s.exportTxt, { color: colors.primary }]}>PDF</Text>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView
-          contentContainerStyle={{ paddingBottom: 100 }}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Cash Flow Warning Banner — a real threshold on the real ledger
-              totals, not a forecast. Previously worded as "Projected...next
-              month" implying a prediction model that doesn't exist. */}
-          {entries.length > 0 && profit < 50000 && (
-            <Animated.View entering={FadeInUp} style={s.cashFlowWarning}>
-              <ShieldAlert size={18} color={COLORS.red[500]} />
-              <View style={{ flex: 1 }}>
-                <Text style={s.warningTitle}>{t('cashFlowAlert')}</Text>
-                <Text style={s.warningDesc}>{t('yourCurrentProfitMarginIs')}</Text>
-              </View>
-            </Animated.View>
-          )}
-
-          {/* P&L Summary */}
-          <Animated.View
-            entering={FadeInUp.springify()}
-            style={{ paddingHorizontal: 16, marginTop: 8 }}
-          >
-            <LinearGradient
-              colors={
-                isDark ? [COLORS.cardDark, COLORS.ink[900]] : [COLORS.teal[50], COLORS.green[50]]
-              }
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          {/* Header */}
+          <View style={s.header}>
+            <TouchableOpacity
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+              accessibilityRole="button"
+              accessibilityLabel={t('goBack')}
+            >
+              <ChevronLeft size={20} color={colors.text} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.title, { color: colors.text }]}>{t('financeTracker')}</Text>
+              <Text style={[s.sub, { color: colors.textMute }]}>
+                {entries.length} {t('records')}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push('/agro-id')}
               style={[
-                s.plCard,
+                s.exportBtn,
                 {
-                  borderColor: isDark
-                    ? withAlpha(COLORS.brandPrimary, 0.133)
-                    : withAlpha(COLORS.brandPrimary, 0.2),
+                  backgroundColor: withAlpha(colors.primary, 0.094),
+                  borderColor: withAlpha(colors.primary, 0.267),
                 },
               ]}
+              accessibilityRole="button"
+              accessibilityLabel={t('downloadPdfReport')}
             >
-              <View style={s.plRow}>
-                <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('income')}</Text>
-                  <Text style={[s.plValue, { color: colors.primary }]}>
-                    {fmtTZS(totalIncome, market)}
-                  </Text>
-                </View>
-                <View style={[s.plDivider, { backgroundColor: colors.border }]} />
-                <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('expenses')}</Text>
-                  <Text style={[s.plValue, { color: COLORS.red[500] }]}>
-                    {fmtTZS(totalExpense, market)}
-                  </Text>
-                </View>
-                <View style={[s.plDivider, { backgroundColor: colors.border }]} />
-                <View style={s.plItem}>
-                  <Text style={[s.plLabel, { color: colors.textMute }]}>{t('profit')}</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    {profit >= 0 ? (
-                      <TrendingUp size={14} color={colors.primary} />
-                    ) : (
-                      <TrendingDown size={14} color={COLORS.red[500]} />
-                    )}
-                    <Text
-                      style={[s.plValue, { color: profit >= 0 ? colors.primary : COLORS.red[500] }]}
-                    >
-                      {fmtTZS(Math.abs(profit), market)}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </LinearGradient>
-          </Animated.View>
+              <FileText size={14} color={colors.primary} />
+              <Text style={[s.exportTxt, { color: colors.primary }]}>PDF</Text>
+            </TouchableOpacity>
+          </View>
 
-          {/* Monthly Budgeting Section */}
-          <Animated.View entering={FadeInDown} style={{ paddingHorizontal: 16, marginTop: 12 }}>
-            <GlassCard style={s.budgetCard}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={[s.chartTitle, { color: colors.text }]}>
-                  {t('monthlyOperationsBudget')}
-                </Text>
-                <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.primary }}>
-                  {fmtTZS(currentMonthExpense, market)} / {fmtTZS(budgetLimit, market)}
-                </Text>
-              </View>
-              <View style={[s.budgetBarBg, { backgroundColor: colors.border }]}>
-                <View
-                  style={[
-                    s.budgetBarFill,
-                    {
-                      width: `${budgetProgressPct * 100}%`,
-                      backgroundColor: budgetProgressPct > 0.85 ? COLORS.red[500] : colors.primary,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}>
-                {t('budgetConsumed', { pct: Math.round(budgetProgressPct * 100) })}
-              </Text>
-            </GlassCard>
-          </Animated.View>
+          <FlatList
+            data={filtered}
+            keyExtractor={(e) => e.id}
+            renderItem={renderEntry}
+            ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+            ListHeaderComponent={
+              <>
+                {/* Cash Flow Warning Banner — a real threshold on the real ledger
+              totals, not a forecast. Previously worded as "Projected...next
+              month" implying a prediction model that doesn't exist. */}
+                {entries.length > 0 && profit < 50000 && (
+                  <Animated.View entering={FadeInUp} style={s.cashFlowWarning}>
+                    <ShieldAlert size={18} color={COLORS.red[500]} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.warningTitle}>{t('cashFlowAlert')}</Text>
+                      <Text style={s.warningDesc}>{t('yourCurrentProfitMarginIs')}</Text>
+                    </View>
+                  </Animated.View>
+                )}
 
-          {/* Monthly chart */}
-          <Animated.View
-            entering={FadeInDown.delay(80).springify()}
-            style={{ paddingHorizontal: 16, marginTop: 12 }}
-          >
-            <View
-              style={[s.chartCard, { backgroundColor: colors.card, borderColor: colors.border }]}
-            >
-              <View style={s.chartHeader}>
-                <Text style={[s.chartTitle, { color: colors.text }]}>{t('6MonthOverview')}</Text>
-                <View style={s.legendRow}>
-                  <View style={[s.legendDot, { backgroundColor: colors.primary }]} />
-                  <Text style={[s.legendTxt, { color: colors.textMute }]}>{t('income2')}</Text>
-                  <View style={[s.legendDot, { backgroundColor: COLORS.red[500] }]} />
-                  <Text style={[s.legendTxt, { color: colors.textMute }]}>{t('expenses2')}</Text>
-                </View>
-              </View>
-              <MonthlyChart months={months} colors={colors} />
-            </View>
-          </Animated.View>
-
-          {/* Mobile Money Integrations — no real Daraja/Tigo Pesa API wiring
-              exists in this codebase yet, so this is honestly disclosed as
-              not-yet-connected instead of showing fake "AUTO-SYNC" badges
-              with a moving "Last sync: Just now" timestamp. */}
-          <Animated.View
-            entering={FadeInDown.delay(100)}
-            style={{ paddingHorizontal: 16, marginTop: 12 }}
-          >
-            <GlassCard style={{ padding: 16, gap: 10 }}>
-              <Text style={[s.chartTitle, { color: colors.text }]}>
-                {t('mobileMoneyIntegrations')}
-              </Text>
-              <View style={s.syncRow}>
-                <Smartphone size={16} color={colors.textMute} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[s.syncTitle, { color: colors.text }]}>Vodacom M-Pesa</Text>
-                  <Text
-                    style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}
+                {/* P&L Summary */}
+                <Animated.View
+                  entering={FadeInUp.springify()}
+                  style={{ paddingHorizontal: 16, marginTop: 8 }}
+                >
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [COLORS.cardDark, COLORS.ink[900]]
+                        : [COLORS.teal[50], COLORS.green[50]]
+                    }
+                    style={[
+                      s.plCard,
+                      {
+                        borderColor: isDark
+                          ? withAlpha(COLORS.brandPrimary, 0.133)
+                          : withAlpha(COLORS.brandPrimary, 0.2),
+                      },
+                    ]}
                   >
-                    {t('notConnectedYet')}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={s.syncRow}>
-                <Smartphone size={16} color={colors.textMute} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[s.syncTitle, { color: colors.text }]}>Tigo Pesa</Text>
-                  <Text
-                    style={{ fontSize: 12, fontFamily: 'Inter_500Medium', color: colors.textMute }}
-                  >
-                    {t('notConnectedYet')}
-                  </Text>
-                </View>
-              </View>
-            </GlassCard>
-          </Animated.View>
-
-          {/* Category breakdown */}
-          <Animated.View
-            entering={FadeInDown.delay(120).springify()}
-            style={{ paddingHorizontal: 16, marginTop: 12 }}
-          >
-            <View style={[s.catCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Text style={[s.chartTitle, { color: colors.text }]}>{t('breakdownByCategory')}</Text>
-              <View style={{ gap: 10, marginTop: 10 }}>
-                {catTotals.map(([cat, val]) => {
-                  const meta = CAT_META[cat];
-                  const pct = Math.min(1, Math.abs(val) / Math.max(totalIncome, totalExpense, 1));
-                  return (
-                    <View key={cat} style={s.catRow}>
-                      <View style={[s.catIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
-                        {meta.icon(meta.color)}
+                    <View style={s.plRow}>
+                      <View style={s.plItem}>
+                        <Text style={[s.plLabel, { color: colors.textMute }]}>{t('income')}</Text>
+                        <Text style={[s.plValue, { color: colors.primary }]}>
+                          {fmtTZS(totalIncome, market)}
+                        </Text>
                       </View>
-                      <View style={{ flex: 1, gap: 4 }}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                          <Text style={[s.catLabel, { color: colors.text }]}>
-                            {language === 'sw' ? meta.label : meta.labelEn}
-                          </Text>
+                      <View style={[s.plDivider, { backgroundColor: colors.border }]} />
+                      <View style={s.plItem}>
+                        <Text style={[s.plLabel, { color: colors.textMute }]}>{t('expenses')}</Text>
+                        <Text style={[s.plValue, { color: COLORS.red[500] }]}>
+                          {fmtTZS(totalExpense, market)}
+                        </Text>
+                      </View>
+                      <View style={[s.plDivider, { backgroundColor: colors.border }]} />
+                      <View style={s.plItem}>
+                        <Text style={[s.plLabel, { color: colors.textMute }]}>{t('profit')}</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          {profit >= 0 ? (
+                            <TrendingUp size={14} color={colors.primary} />
+                          ) : (
+                            <TrendingDown size={14} color={COLORS.red[500]} />
+                          )}
                           <Text
                             style={[
-                              s.catVal,
-                              { color: val >= 0 ? colors.primary : COLORS.red[500] },
+                              s.plValue,
+                              { color: profit >= 0 ? colors.primary : COLORS.red[500] },
                             ]}
                           >
-                            {val >= 0 ? '+' : ''}
-                            {fmtTZS(Math.abs(val), market)}
+                            {fmtTZS(Math.abs(profit), market)}
                           </Text>
-                        </View>
-                        <View style={[s.catTrack, { backgroundColor: colors.background }]}>
-                          <View
-                            style={[
-                              s.catFill,
-                              {
-                                width: `${pct * 100}%`,
-                                backgroundColor: val >= 0 ? colors.primary : COLORS.red[500],
-                              },
-                            ]}
-                          />
                         </View>
                       </View>
                     </View>
-                  );
-                })}
-              </View>
-            </View>
-          </Animated.View>
+                  </LinearGradient>
+                </Animated.View>
 
-          {/* Invoice generation & new entry actions */}
-          <View style={s.filterRow}>
-            {(['all', 'income', 'expense'] as const).map((f) => (
-              <TouchableOpacity
-                key={f}
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setFilter(f);
-                }}
-                style={[
-                  s.filterTab,
-                  {
-                    backgroundColor:
-                      filter === f
-                        ? f === 'income'
-                          ? colors.primary
-                          : f === 'expense'
-                            ? COLORS.red[500]
-                            : colors.primary
-                        : colors.card,
-                    borderColor: filter === f ? 'transparent' : colors.border,
-                  },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  f === 'all'
-                    ? t('showAllFinancialRecords')
-                    : f === 'income'
-                      ? t('showIncomeOnly')
-                      : t('showExpensesOnly')
-                }
-                accessibilityState={{ selected: filter === f }}
-              >
-                <Text
-                  style={[
-                    s.filterTxt,
-                    { color: filter === f ? COLORS.cardLight : colors.textMute },
-                  ]}
+                {/* Monthly Budgeting Section */}
+                <Animated.View
+                  entering={FadeInDown}
+                  style={{ paddingHorizontal: 16, marginTop: 12 }}
                 >
-                  {f === 'all' ? t('all') : f === 'income' ? t('income2') : t('expenses2')}
-                </Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.selectionAsync();
-                setShowInvoiceModal(true);
-              }}
-              style={[s.invoiceBtn, { borderColor: colors.primary }]}
-              accessibilityRole="button"
-              accessibilityLabel={t('generateContractInvoice')}
-            >
-              <FileText size={16} color={colors.primary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.selectionAsync();
-                setShowAdd((v) => !v);
-              }}
-              style={[s.addBtn, { backgroundColor: colors.primary }]}
-              accessibilityRole="button"
-              accessibilityLabel={t('openFormToAddA')}
-            >
-              <Plus size={16} color={COLORS.cardLight} />
-            </TouchableOpacity>
-          </View>
+                  <GlassCard style={s.budgetCard}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text style={[s.chartTitle, { color: colors.text }]}>
+                        {t('monthlyOperationsBudget')}
+                      </Text>
+                      <Text
+                        style={{ fontFamily: 'Inter_700Bold', fontSize: 12, color: colors.primary }}
+                      >
+                        {fmtTZS(currentMonthExpense, market)} / {fmtTZS(budgetLimit, market)}
+                      </Text>
+                    </View>
+                    <View style={[s.budgetBarBg, { backgroundColor: colors.border }]}>
+                      <View
+                        style={[
+                          s.budgetBarFill,
+                          {
+                            width: `${budgetProgressPct * 100}%`,
+                            backgroundColor:
+                              budgetProgressPct > 0.85 ? COLORS.red[500] : colors.primary,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontFamily: 'Inter_500Medium',
+                        color: colors.textMute,
+                      }}
+                    >
+                      {t('budgetConsumed', { pct: Math.round(budgetProgressPct * 100) })}
+                    </Text>
+                  </GlassCard>
+                </Animated.View>
 
-          {/* Add entry form */}
-          {showAdd && (
-            <Animated.View
-              entering={FadeInDown.springify()}
-              style={{ paddingHorizontal: 16, marginBottom: 8 }}
-            >
-              <View
-                style={[s.addForm, { backgroundColor: colors.card, borderColor: colors.border }]}
-              >
-                <Text style={[s.formTitle, { color: colors.text }]}>{t('addEntry')}</Text>
-                <View style={s.typeRow}>
-                  {(['income', 'expense'] as const).map((opt) => (
+                {/* Monthly chart */}
+                <Animated.View
+                  entering={FadeInDown.delay(80).springify()}
+                  style={{ paddingHorizontal: 16, marginTop: 12 }}
+                >
+                  <View
+                    style={[
+                      s.chartCard,
+                      { backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                  >
+                    <View style={s.chartHeader}>
+                      <Text style={[s.chartTitle, { color: colors.text }]}>
+                        {t('6MonthOverview')}
+                      </Text>
+                      <View style={s.legendRow}>
+                        <View style={[s.legendDot, { backgroundColor: colors.primary }]} />
+                        <Text style={[s.legendTxt, { color: colors.textMute }]}>
+                          {t('income2')}
+                        </Text>
+                        <View style={[s.legendDot, { backgroundColor: COLORS.red[500] }]} />
+                        <Text style={[s.legendTxt, { color: colors.textMute }]}>
+                          {t('expenses2')}
+                        </Text>
+                      </View>
+                    </View>
+                    <MonthlyChart months={months} colors={colors} />
+                  </View>
+                </Animated.View>
+
+                {/* Mobile Money Integrations — no real Daraja/Tigo Pesa API wiring
+              exists in this codebase yet, so this is honestly disclosed as
+              not-yet-connected instead of showing fake "AUTO-SYNC" badges
+              with a moving "Last sync: Just now" timestamp. */}
+                <Animated.View
+                  entering={FadeInDown.delay(100)}
+                  style={{ paddingHorizontal: 16, marginTop: 12 }}
+                >
+                  <GlassCard style={{ padding: 16, gap: 10 }}>
+                    <Text style={[s.chartTitle, { color: colors.text }]}>
+                      {t('mobileMoneyIntegrations')}
+                    </Text>
+                    <View style={s.syncRow}>
+                      <Smartphone size={16} color={colors.textMute} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={[s.syncTitle, { color: colors.text }]}>Vodacom M-Pesa</Text>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontFamily: 'Inter_500Medium',
+                            color: colors.textMute,
+                          }}
+                        >
+                          {t('notConnectedYet')}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={s.syncRow}>
+                      <Smartphone size={16} color={colors.textMute} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={[s.syncTitle, { color: colors.text }]}>Tigo Pesa</Text>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontFamily: 'Inter_500Medium',
+                            color: colors.textMute,
+                          }}
+                        >
+                          {t('notConnectedYet')}
+                        </Text>
+                      </View>
+                    </View>
+                  </GlassCard>
+                </Animated.View>
+
+                {/* Category breakdown */}
+                <Animated.View
+                  entering={FadeInDown.delay(120).springify()}
+                  style={{ paddingHorizontal: 16, marginTop: 12 }}
+                >
+                  <View
+                    style={[
+                      s.catCard,
+                      { backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                  >
+                    <Text style={[s.chartTitle, { color: colors.text }]}>
+                      {t('breakdownByCategory')}
+                    </Text>
+                    <View style={{ gap: 10, marginTop: 10 }}>
+                      {catTotals.map(([cat, val]) => {
+                        const meta = CAT_META[cat];
+                        const pct = Math.min(
+                          1,
+                          Math.abs(val) / Math.max(totalIncome, totalExpense, 1)
+                        );
+                        return (
+                          <View key={cat} style={s.catRow}>
+                            <View
+                              style={[s.catIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}
+                            >
+                              {meta.icon(meta.color)}
+                            </View>
+                            <View style={{ flex: 1, gap: 4 }}>
+                              <View
+                                style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+                              >
+                                <Text style={[s.catLabel, { color: colors.text }]}>
+                                  {language === 'sw' ? meta.label : meta.labelEn}
+                                </Text>
+                                <Text
+                                  style={[
+                                    s.catVal,
+                                    { color: val >= 0 ? colors.primary : COLORS.red[500] },
+                                  ]}
+                                >
+                                  {val >= 0 ? '+' : ''}
+                                  {fmtTZS(Math.abs(val), market)}
+                                </Text>
+                              </View>
+                              <View style={[s.catTrack, { backgroundColor: colors.background }]}>
+                                <View
+                                  style={[
+                                    s.catFill,
+                                    {
+                                      width: `${pct * 100}%`,
+                                      backgroundColor: val >= 0 ? colors.primary : COLORS.red[500],
+                                    },
+                                  ]}
+                                />
+                              </View>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  </View>
+                </Animated.View>
+
+                {/* Invoice generation & new entry actions */}
+                <View style={s.filterRow}>
+                  {(['all', 'income', 'expense'] as const).map((f) => (
                     <TouchableOpacity
-                      key={opt}
-                      onPress={() => setNewType(opt)}
+                      key={f}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setFilter(f);
+                      }}
                       style={[
-                        s.typeBtn,
+                        s.filterTab,
                         {
                           backgroundColor:
-                            newType === opt
-                              ? opt === 'income'
+                            filter === f
+                              ? f === 'income'
                                 ? colors.primary
-                                : COLORS.red[500]
-                              : colors.background,
-                          borderColor: colors.border,
+                                : f === 'expense'
+                                  ? COLORS.red[500]
+                                  : colors.primary
+                              : colors.card,
+                          borderColor: filter === f ? 'transparent' : colors.border,
                         },
                       ]}
                       accessibilityRole="button"
                       accessibilityLabel={
-                        opt === 'income' ? t('selectAsIncome') : t('selectAsExpense')
+                        f === 'all'
+                          ? t('showAllFinancialRecords')
+                          : f === 'income'
+                            ? t('showIncomeOnly')
+                            : t('showExpensesOnly')
                       }
-                      accessibilityState={{ selected: newType === opt }}
+                      accessibilityState={{ selected: filter === f }}
                     >
-                      {opt === 'income' ? (
-                        <ArrowDownLeft
-                          size={14}
-                          color={newType === opt ? COLORS.cardLight : colors.textMute}
-                        />
-                      ) : (
-                        <ArrowUpRight
-                          size={14}
-                          color={newType === opt ? COLORS.cardLight : colors.textMute}
-                        />
-                      )}
                       <Text
                         style={[
-                          s.typeTxt,
-                          { color: newType === opt ? COLORS.cardLight : colors.textMute },
+                          s.filterTxt,
+                          { color: filter === f ? COLORS.cardLight : colors.textMute },
                         ]}
                       >
-                        {opt === 'income' ? t('income2') : t('expense')}
+                        {f === 'all' ? t('all') : f === 'income' ? t('income2') : t('expenses2')}
                       </Text>
                     </TouchableOpacity>
                   ))}
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setShowInvoiceModal(true);
+                    }}
+                    style={[s.invoiceBtn, { borderColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('generateContractInvoice')}
+                  >
+                    <FileText size={16} color={colors.primary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setShowAdd((v) => !v);
+                    }}
+                    style={[s.addBtn, { backgroundColor: colors.primary }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('openFormToAddA')}
+                  >
+                    <Plus size={16} color={COLORS.cardLight} />
+                  </TouchableOpacity>
                 </View>
-                <TextInput
-                  style={[
-                    s.input,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                  placeholder={t('descriptionEGSoldMaize')}
-                  placeholderTextColor={colors.textMute}
-                  value={newLabel}
-                  onChangeText={setNewLabel}
-                  accessibilityLabel={t('recordDescription')}
-                  accessibilityHint={t('enterTransactionNameOrDescription')}
-                />
-                <TextInput
-                  style={[
-                    s.input,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.border,
-                      color: colors.text,
-                    },
-                  ]}
-                  placeholder={t('amountTzs')}
-                  placeholderTextColor={colors.textMute}
-                  keyboardType="numeric"
-                  value={newAmount}
-                  onChangeText={setNewAmount}
-                  accessibilityLabel={t('transactionAmount')}
-                  accessibilityHint={t('enterAmountInTanzanianShillings')}
-                />
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 6 }}
-                >
-                  {(Object.keys(CAT_META) as Category[]).map((c) => {
-                    const meta = CAT_META[c];
-                    return (
-                      <TouchableOpacity
-                        key={c}
-                        onPress={() => setNewCat(c)}
+
+                {/* Add entry form */}
+                {showAdd && (
+                  <Animated.View
+                    entering={FadeInDown.springify()}
+                    style={{ paddingHorizontal: 16, marginBottom: 8 }}
+                  >
+                    <View
+                      style={[
+                        s.addForm,
+                        { backgroundColor: colors.card, borderColor: colors.border },
+                      ]}
+                    >
+                      <Text style={[s.formTitle, { color: colors.text }]}>{t('addEntry')}</Text>
+                      <View style={s.typeRow}>
+                        {(['income', 'expense'] as const).map((opt) => (
+                          <TouchableOpacity
+                            key={opt}
+                            onPress={() => setNewType(opt)}
+                            style={[
+                              s.typeBtn,
+                              {
+                                backgroundColor:
+                                  newType === opt
+                                    ? opt === 'income'
+                                      ? colors.primary
+                                      : COLORS.red[500]
+                                    : colors.background,
+                                borderColor: colors.border,
+                              },
+                            ]}
+                            accessibilityRole="button"
+                            accessibilityLabel={
+                              opt === 'income' ? t('selectAsIncome') : t('selectAsExpense')
+                            }
+                            accessibilityState={{ selected: newType === opt }}
+                          >
+                            {opt === 'income' ? (
+                              <ArrowDownLeft
+                                size={14}
+                                color={newType === opt ? COLORS.cardLight : colors.textMute}
+                              />
+                            ) : (
+                              <ArrowUpRight
+                                size={14}
+                                color={newType === opt ? COLORS.cardLight : colors.textMute}
+                              />
+                            )}
+                            <Text
+                              style={[
+                                s.typeTxt,
+                                { color: newType === opt ? COLORS.cardLight : colors.textMute },
+                              ]}
+                            >
+                              {opt === 'income' ? t('income2') : t('expense')}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                      <TextInput
                         style={[
-                          s.catChip,
+                          s.input,
                           {
-                            backgroundColor: newCat === c ? meta.color : colors.background,
-                            borderColor: newCat === c ? meta.color : colors.border,
+                            backgroundColor: colors.background,
+                            borderColor: colors.border,
+                            color: colors.text,
                           },
                         ]}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('selectCategory', {
-                          label: meta.label,
-                          labelEn: meta.labelEn,
-                        })}
-                        accessibilityState={{ selected: newCat === c }}
+                        placeholder={t('descriptionEGSoldMaize')}
+                        placeholderTextColor={colors.textMute}
+                        value={newLabel}
+                        onChangeText={setNewLabel}
+                        accessibilityLabel={t('recordDescription')}
+                        accessibilityHint={t('enterTransactionNameOrDescription')}
+                      />
+                      <TextInput
+                        style={[
+                          s.input,
+                          {
+                            backgroundColor: colors.background,
+                            borderColor: colors.border,
+                            color: colors.text,
+                          },
+                        ]}
+                        placeholder={t('amountTzs')}
+                        placeholderTextColor={colors.textMute}
+                        keyboardType="numeric"
+                        value={newAmount}
+                        onChangeText={setNewAmount}
+                        accessibilityLabel={t('transactionAmount')}
+                        accessibilityHint={t('enterAmountInTanzanianShillings')}
+                      />
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ gap: 6 }}
                       >
-                        {meta.icon(newCat === c ? COLORS.cardLight : meta.color)}
-                        <Text
-                          style={[
-                            s.catChipTxt,
-                            { color: newCat === c ? COLORS.cardLight : colors.textMute },
-                          ]}
-                        >
-                          {language === 'sw' ? meta.label : meta.labelEn}
-                        </Text>
+                        {(Object.keys(CAT_META) as Category[]).map((c) => {
+                          const meta = CAT_META[c];
+                          return (
+                            <TouchableOpacity
+                              key={c}
+                              onPress={() => setNewCat(c)}
+                              style={[
+                                s.catChip,
+                                {
+                                  backgroundColor: newCat === c ? meta.color : colors.background,
+                                  borderColor: newCat === c ? meta.color : colors.border,
+                                },
+                              ]}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('selectCategory', {
+                                label: meta.label,
+                                labelEn: meta.labelEn,
+                              })}
+                              accessibilityState={{ selected: newCat === c }}
+                            >
+                              {meta.icon(newCat === c ? COLORS.cardLight : meta.color)}
+                              <Text
+                                style={[
+                                  s.catChipTxt,
+                                  { color: newCat === c ? COLORS.cardLight : colors.textMute },
+                                ]}
+                              >
+                                {language === 'sw' ? meta.label : meta.labelEn}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </ScrollView>
+                      <TouchableOpacity
+                        onPress={handleAdd}
+                        style={[s.saveBtn, { backgroundColor: colors.primary }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('saveThisRecord')}
+                      >
+                        <Text style={s.saveTxt}>{t('save')}</Text>
                       </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-                <TouchableOpacity
-                  onPress={handleAdd}
-                  style={[s.saveBtn, { backgroundColor: colors.primary }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('saveThisRecord')}
+                    </View>
+                  </Animated.View>
+                )}
+              </>
+            }
+            ListEmptyComponent={
+              entries.length === 0 ? (
+                <EmptyState
+                  icon={<FileText size={40} color={colors.primary} />}
+                  title={t('noRecordsYet')}
+                  body={
+                    // CRE-179: don't promise a credit score while the legal hold is on.
+                    CREDIT_ALLOW_REAL
+                      ? t('addYourIncomeAndExpenses')
+                      : t('addYourIncomeAndExpenses2')
+                  }
+                  cta={t('addFirstRecord')}
+                  onCta={() => setShowAdd(true)}
+                />
+              ) : null
+            }
+            ListFooterComponent={
+              <>
+                {/* RillBadge export link */}
+                <Animated.View
+                  entering={FadeInDown.delay(200).springify()}
+                  style={{ paddingHorizontal: 16, marginTop: 16 }}
                 >
-                  <Text style={s.saveTxt}>{t('save')}</Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          )}
-
-          {/* Entries list */}
-          <View style={{ paddingHorizontal: 16, gap: 8 }}>
-            {entries.length === 0 && (
-              <EmptyState
-                icon={<FileText size={40} color={colors.primary} />}
-                title={t('noRecordsYet')}
-                body={
-                  // CRE-179: don't promise a credit score while the legal hold is on.
-                  CREDIT_ALLOW_REAL ? t('addYourIncomeAndExpenses') : t('addYourIncomeAndExpenses2')
-                }
-                cta={t('addFirstRecord')}
-                onCta={() => setShowAdd(true)}
-              />
-            )}
-            {filtered.map((e, i) => {
-              const meta = CAT_META[categoryOf(e)];
-              const isIncome = e.amountTZS > 0;
-              return (
-                <Animated.View key={e.id} entering={FadeInDown.delay(i * 40).springify()}>
-                  <View
+                  <TouchableOpacity
+                    onPress={() => router.push('/agro-id')}
                     style={[
-                      s.entryRow,
+                      s.exportLink,
                       { backgroundColor: colors.card, borderColor: colors.border },
                     ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('exportPLReportOpen')}
                   >
-                    <View style={[s.entryIcon, { backgroundColor: withAlpha(meta.color, 0.094) }]}>
-                      {meta.icon(meta.color)}
-                    </View>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[s.entryLabel, { color: colors.text }]} numberOfLines={1}>
-                        {e.description}
+                    <FileText size={18} color={colors.primary} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[s.exportLinkTitle, { color: colors.text }]}>
+                        {t('exportPLReport')}
                       </Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                        <View
-                          style={[s.catBadge, { backgroundColor: withAlpha(meta.color, 0.094) }]}
-                        >
-                          <Text style={[s.catBadgeTxt, { color: meta.color }]}>
-                            {language === 'sw' ? meta.label : meta.labelEn}
-                          </Text>
-                        </View>
-                        <Text style={[s.entryDate, { color: colors.textMute }]}>
-                          {fmtDate(e.date, market)}
-                        </Text>
-                      </View>
+                      <Text style={[s.exportLinkSub, { color: colors.textMute }]}>
+                        {t('brandedPdfViaYourRillbadge')}
+                      </Text>
                     </View>
-                    <Text
-                      style={[s.entryAmt, { color: isIncome ? colors.primary : COLORS.red[500] }]}
-                    >
-                      {isIncome ? '+' : '-'}
-                      {fmtTZS(Math.abs(e.amountTZS), market)}
-                    </Text>
-                  </View>
+                    <ChevronRight size={16} color={colors.textMute} />
+                  </TouchableOpacity>
                 </Animated.View>
-              );
-            })}
-          </View>
-
-          {/* RillBadge export link */}
-          <Animated.View
-            entering={FadeInDown.delay(200).springify()}
-            style={{ paddingHorizontal: 16, marginTop: 16 }}
-          >
-            <TouchableOpacity
-              onPress={() => router.push('/agro-id')}
-              style={[s.exportLink, { backgroundColor: colors.card, borderColor: colors.border }]}
-              accessibilityRole="button"
-              accessibilityLabel={t('exportPLReportOpen')}
-            >
-              <FileText size={18} color={colors.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={[s.exportLinkTitle, { color: colors.text }]}>
-                  {t('exportPLReport')}
-                </Text>
-                <Text style={[s.exportLinkSub, { color: colors.textMute }]}>
-                  {t('brandedPdfViaYourRillbadge')}
-                </Text>
-              </View>
-              <ChevronRight size={16} color={colors.textMute} />
-            </TouchableOpacity>
-          </Animated.View>
-        </ScrollView>
-      </SafeAreaView>
+              </>
+            }
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: 100 }}
+          />
+        </SafeAreaView>
+      </KeyboardAvoidingView>
 
       {/* Invoice Generation Modal */}
       <Modal

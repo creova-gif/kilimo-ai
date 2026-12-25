@@ -11,6 +11,8 @@ import {
   TextInput,
   useWindowDimensions,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -730,420 +732,425 @@ export function IrrigationPilotScreen({
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={[styles.container, { paddingHorizontal: horizontalGutter }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.topRow}>
-          <View style={styles.brandBlock}>
-            <Text style={styles.brand}>KILIMO</Text>
-            <Text style={styles.pilotLabel}>{copy.pilotLabel}</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={copy.languageToggle}
-            onPress={() => setLanguage((current) => (current === 'en' ? 'sw' : 'en'))}
-            style={styles.languageButton}
-          >
-            <Text style={styles.languageButtonText}>{copy.language}</Text>
-          </Pressable>
-        </View>
-
-        <TrustRail />
-
-        {!verification.eligible ? (
-          replayOpen ? (
-            <ReplayPanel copy={copy} />
-          ) : (
-            <FixtureFailure
-              verification={verification}
-              onReplay={() => setReplayOpen(true)}
-              copy={copy}
-              failureRef={blockingFailureRef}
-            />
-          )
-        ) : bootstrapError ? (
-          <View
-            ref={blockingFailureRef}
-            accessible
-            accessibilityRole="alert"
-            style={styles.failureCard}
-          >
-            <Text style={styles.failureEyebrow}>{copy.ledgerBlocked}</Text>
-            <Text style={styles.failureTitle}>
-              LOCAL RECORD NOT RESTORED / REKODI HAIJAREJESHWA
-            </Text>
-            <Text style={styles.body}>{copy.ledgerFailure}</Text>
-          </View>
-        ) : (
-          <>
-            <View
-              ref={headingRef}
-              accessible
-              accessibilityRole="header"
-              style={styles.headingBlock}
-            >
-              <Text style={styles.stageLabel}>
-                {stage === 'observe'
-                  ? copy.observeStage
-                  : stage === 'decide'
-                    ? copy.decideStage
-                    : copy.receiptStage}
-              </Text>
-              <Text style={styles.title}>{copy.title}</Text>
-              <Text style={styles.subtitle}>{copy.subtitle}</Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView
+          contentContainerStyle={[styles.container, { paddingHorizontal: horizontalGutter }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.topRow}>
+            <View style={styles.brandBlock}>
+              <Text style={styles.brand}>KILIMO</Text>
+              <Text style={styles.pilotLabel}>{copy.pilotLabel}</Text>
             </View>
-
-            {saveError ? (
-              <View
-                ref={mainErrorRef}
-                accessible
-                accessibilityRole="alert"
-                style={styles.saveError}
-              >
-                <Text style={styles.saveErrorTitle}>NOT SAVED / HAIJAHIFADHIWA</Text>
-                <Text style={styles.saveErrorText}>{validationError ?? copy.saveFailure}</Text>
-              </View>
-            ) : null}
-
-            {stage === 'observe' && durableStage === 'observe' ? (
-              <View style={styles.card}>
-                <Text style={styles.sectionNumber}>{copy.manualObservation}</Text>
-                <Text style={styles.question}>{copy.soilPrompt}</Text>
-                <View
-                  accessibilityRole="radiogroup"
-                  accessibilityLabel={copy.soilPrompt}
-                  accessibilityHint={copy.soilRequired}
-                  style={styles.choiceGroup}
-                >
-                  <Choice
-                    controlRef={soilChoiceRef}
-                    label={copy.dry}
-                    selected={soilCondition === 'dry'}
-                    onPress={() => setSoilCondition('dry')}
-                  />
-                  <Choice
-                    label={copy.moist}
-                    selected={soilCondition === 'moist'}
-                    onPress={() => setSoilCondition('moist')}
-                  />
-                  <Choice
-                    label={copy.wet}
-                    selected={soilCondition === 'wet'}
-                    onPress={() => setSoilCondition('wet')}
-                  />
-                </View>
-
-                <Text style={styles.fieldLabel}>{copy.rainfall}</Text>
-                <TextInput
-                  ref={rainfallRef}
-                  accessibilityLabel={copy.rainfall}
-                  accessibilityHint={copy.rainfallInvalid}
-                  value={rainfall}
-                  onChangeText={setRainfall}
-                  keyboardType="decimal-pad"
-                  placeholder="0"
-                  placeholderTextColor={COLORS.slate[500]}
-                  style={styles.input}
-                />
-
-                <Text style={styles.question}>{copy.leafPrompt}</Text>
-                <View
-                  accessibilityRole="radiogroup"
-                  accessibilityLabel={copy.leafPrompt}
-                  accessibilityHint={copy.leafRequired}
-                  style={styles.choiceGroup}
-                >
-                  <Choice
-                    controlRef={leafChoiceRef}
-                    label={copy.normal}
-                    selected={leafCondition === 'normal'}
-                    onPress={() => setLeafCondition('normal')}
-                  />
-                  <Choice
-                    label={copy.mild}
-                    selected={leafCondition === 'mild_curl'}
-                    onPress={() => setLeafCondition('mild_curl')}
-                  />
-                  <Choice
-                    label={copy.severe}
-                    selected={leafCondition === 'severe_stress'}
-                    onPress={() => setLeafCondition('severe_stress')}
-                  />
-                </View>
-
-                <Text style={styles.fieldLabel}>{copy.notes}</Text>
-                <TextInput
-                  accessibilityLabel={copy.notes}
-                  value={notes}
-                  onChangeText={setNotes}
-                  multiline
-                  style={[styles.input, styles.notesInput]}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: saving }}
-                  disabled={saving}
-                  onPress={saveObservation}
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    pressed && styles.pressed,
-                    saving && styles.disabled,
-                  ]}
-                >
-                  <Text style={styles.primaryButtonText}>{saving ? copy.saving : copy.save}</Text>
-                </Pressable>
-              </View>
-            ) : null}
-
-            {stage === 'observe' && durableStage !== 'observe' ? (
-              <View style={styles.card}>
-                <Text style={styles.sectionNumber}>{copy.durableObservation}</Text>
-                <Text style={styles.question}>{copy.savedReadOnly}</Text>
-                <Text style={styles.body}>
-                  {copy.soil}: {durableObservation?.soilCondition ?? copy.unavailable} ·{' '}
-                  {copy.rainfall}: {durableObservation?.rainfallMm ?? copy.missing} mm ·{' '}
-                  {copy.leaves}: {durableObservation?.leafCondition ?? copy.unavailable}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setStage('decide')}
-                  style={styles.primaryButton}
-                >
-                  <Text style={styles.primaryButtonText}>{copy.continueDecision}</Text>
-                </Pressable>
-              </View>
-            ) : null}
-
-            {stage === 'decide' && recommendation ? (
-              <View style={styles.card}>
-                <Text style={styles.sectionNumber}>{copy.ownerDecision}</Text>
-                <Text style={styles.question}>{copy.recommendation}</Text>
-                <View style={styles.resultPanel}>
-                  <Text style={styles.resultDisposition}>
-                    {localizedDisposition(recommendation, copy)}
-                  </Text>
-                  <Text style={styles.body}>{localizedResult(recommendation, copy)}</Text>
-                  <Text style={styles.nonOperational}>{copy.nonOperational}</Text>
-                </View>
-                {durableStage === 'receipt' ? (
-                  <>
-                    <View style={styles.readOnlyDecision}>
-                      <Text style={styles.receiptStatus}>{copy.decisionRecorded}</Text>
-                      <Text style={styles.body}>
-                        {copy.branch}: {localizedBranch(durableDecision?.branch, copy)}
-                      </Text>
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => setStage('receipt')}
-                      style={styles.primaryButton}
-                    >
-                      <Text style={styles.primaryButtonText}>{copy.returnReceipt}</Text>
-                    </Pressable>
-                  </>
-                ) : (
-                  <>
-                    <Pressable
-                      ref={acceptButtonRef}
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: saving }}
-                      disabled={saving}
-                      onPress={() => openDecisionModal('accept')}
-                      style={styles.primaryButton}
-                    >
-                      <Text style={styles.primaryButtonText}>{copy.accept}</Text>
-                    </Pressable>
-                    <Pressable
-                      ref={overrideButtonRef}
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: saving }}
-                      disabled={saving}
-                      onPress={() => openDecisionModal('override')}
-                      style={styles.secondaryButton}
-                    >
-                      <Text style={styles.secondaryButtonText}>{copy.override}</Text>
-                    </Pressable>
-                    <Pressable
-                      ref={rejectButtonRef}
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: saving }}
-                      disabled={saving}
-                      onPress={() => openDecisionModal('reject')}
-                      style={styles.secondaryButton}
-                    >
-                      <Text style={styles.secondaryButtonText}>{copy.reject}</Text>
-                    </Pressable>
-                  </>
-                )}
-              </View>
-            ) : null}
-
-            {stage === 'receipt' && receiptIncomplete ? (
-              <View accessibilityRole="alert" style={styles.failureCard}>
-                <Text style={styles.failureEyebrow}>{copy.proofBlocked}</Text>
-                <Text style={styles.failureTitle}>RECEIPT INCOMPLETE / RISITI HAIJAKAMILIKA</Text>
-                <Text style={styles.body}>{copy.receiptFailure}</Text>
-                <Text style={styles.failureDetail}>
-                  {copy.localEvents}: {durableEvents.length}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: saving }}
-                  disabled={saving}
-                  onPress={retryReceipt}
-                  style={styles.secondaryButton}
-                >
-                  <Text style={styles.secondaryButtonText}>
-                    {saving ? copy.rechecking : copy.retryReceipt}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
-
-            {stage === 'receipt' && !receiptIncomplete && receipt ? (
-              <View style={styles.card}>
-                <Text style={styles.sectionNumber}>{copy.receiptSection}</Text>
-                <Text style={styles.question}>{copy.receipt}</Text>
-                <View style={styles.receiptPanel}>
-                  <Text style={styles.receiptStatus}>{copy.savedVerified}</Text>
-                  <Text style={styles.assignmentLabel}>
-                    {receipt.assignmentCreated ? copy.assignmentCreated : copy.noAssignment}
-                  </Text>
-                  <Text style={styles.receiptMeta}>
-                    {copy.branch}: {localizedBranch(receipt.branch, copy)}
-                  </Text>
-                  <Text style={styles.receiptMeta}>
-                    {copy.events}: {receipt.eventCount}
-                  </Text>
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setTrailOpen((current) => !current)}
-                  style={styles.secondaryButton}
-                >
-                  <Text style={styles.secondaryButtonText}>{copy.trail}</Text>
-                </Pressable>
-                {trailOpen ? <Text style={styles.trailText}>{copy.trailSummary}</Text> : null}
-              </View>
-            ) : null}
-          </>
-        )}
-      </ScrollView>
-
-      <Modal
-        transparent
-        animationType={reduceMotion ? 'none' : 'fade'}
-        visible={pendingBranch !== null}
-        onRequestClose={() => {
-          if (!saving) closeDecisionModal();
-        }}
-      >
-        <View style={styles.modalBackdrop}>
-          <ScrollView
-            style={styles.modalScroll}
-            contentContainerStyle={styles.modalScrollContent}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View
-              accessibilityViewIsModal
-              style={[styles.modalSheet, { paddingHorizontal: horizontalGutter }]}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={copy.languageToggle}
+              onPress={() => setLanguage((current) => (current === 'en' ? 'sw' : 'en'))}
+              style={styles.languageButton}
             >
-              <View ref={modalHeadingRef} accessible accessibilityRole="header">
-                <Text style={styles.modalTitle}>
-                  {pendingBranch === 'accept'
-                    ? copy.acceptTitle
-                    : pendingBranch === 'override'
-                      ? copy.overrideTitle
-                      : copy.rejectTitle}
+              <Text style={styles.languageButtonText}>{copy.language}</Text>
+            </Pressable>
+          </View>
+
+          <TrustRail />
+
+          {!verification.eligible ? (
+            replayOpen ? (
+              <ReplayPanel copy={copy} />
+            ) : (
+              <FixtureFailure
+                verification={verification}
+                onReplay={() => setReplayOpen(true)}
+                copy={copy}
+                failureRef={blockingFailureRef}
+              />
+            )
+          ) : bootstrapError ? (
+            <View
+              ref={blockingFailureRef}
+              accessible
+              accessibilityRole="alert"
+              style={styles.failureCard}
+            >
+              <Text style={styles.failureEyebrow}>{copy.ledgerBlocked}</Text>
+              <Text style={styles.failureTitle}>
+                LOCAL RECORD NOT RESTORED / REKODI HAIJAREJESHWA
+              </Text>
+              <Text style={styles.body}>{copy.ledgerFailure}</Text>
+            </View>
+          ) : (
+            <>
+              <View
+                ref={headingRef}
+                accessible
+                accessibilityRole="header"
+                style={styles.headingBlock}
+              >
+                <Text style={styles.stageLabel}>
+                  {stage === 'observe'
+                    ? copy.observeStage
+                    : stage === 'decide'
+                      ? copy.decideStage
+                      : copy.receiptStage}
                 </Text>
+                <Text style={styles.title}>{copy.title}</Text>
+                <Text style={styles.subtitle}>{copy.subtitle}</Text>
               </View>
-              <Text style={styles.body}>{copy.modalBody}</Text>
-              {pendingBranch === 'override' ? (
-                <View accessibilityRole="radiogroup" style={styles.choiceGroup}>
-                  <Choice
-                    label={copy.holdRecheck}
-                    selected={overrideCode === 'demo_hold_and_recheck'}
-                    onPress={() => setOverrideCode('demo_hold_and_recheck')}
-                  />
-                  <Choice
-                    label={copy.requestReview}
-                    selected={overrideCode === 'demo_request_human_review'}
-                    onPress={() => setOverrideCode('demo_request_human_review')}
-                  />
-                  <Choice
-                    label={copy.collectRainfall}
-                    selected={overrideCode === 'demo_collect_rainfall'}
-                    onPress={() => setOverrideCode('demo_collect_rainfall')}
-                  />
+
+              {saveError ? (
+                <View
+                  ref={mainErrorRef}
+                  accessible
+                  accessibilityRole="alert"
+                  style={styles.saveError}
+                >
+                  <Text style={styles.saveErrorTitle}>NOT SAVED / HAIJAHIFADHIWA</Text>
+                  <Text style={styles.saveErrorText}>{validationError ?? copy.saveFailure}</Text>
                 </View>
               ) : null}
-              {pendingBranch === 'override' || pendingBranch === 'reject' ? (
-                <TextInput
-                  accessibilityLabel={copy.reasonLabel}
-                  accessibilityHint={copy.reasonPlaceholder}
-                  value={decisionReason}
-                  onChangeText={setDecisionReason}
-                  placeholder={copy.reasonPlaceholder}
-                  placeholderTextColor={COLORS.slate[500]}
-                  multiline
-                  style={[styles.input, styles.notesInput]}
-                />
+
+              {stage === 'observe' && durableStage === 'observe' ? (
+                <View style={styles.card}>
+                  <Text style={styles.sectionNumber}>{copy.manualObservation}</Text>
+                  <Text style={styles.question}>{copy.soilPrompt}</Text>
+                  <View
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel={copy.soilPrompt}
+                    accessibilityHint={copy.soilRequired}
+                    style={styles.choiceGroup}
+                  >
+                    <Choice
+                      controlRef={soilChoiceRef}
+                      label={copy.dry}
+                      selected={soilCondition === 'dry'}
+                      onPress={() => setSoilCondition('dry')}
+                    />
+                    <Choice
+                      label={copy.moist}
+                      selected={soilCondition === 'moist'}
+                      onPress={() => setSoilCondition('moist')}
+                    />
+                    <Choice
+                      label={copy.wet}
+                      selected={soilCondition === 'wet'}
+                      onPress={() => setSoilCondition('wet')}
+                    />
+                  </View>
+
+                  <Text style={styles.fieldLabel}>{copy.rainfall}</Text>
+                  <TextInput
+                    ref={rainfallRef}
+                    accessibilityLabel={copy.rainfall}
+                    accessibilityHint={copy.rainfallInvalid}
+                    value={rainfall}
+                    onChangeText={setRainfall}
+                    keyboardType="decimal-pad"
+                    placeholder="0"
+                    placeholderTextColor={COLORS.slate[500]}
+                    style={styles.input}
+                  />
+
+                  <Text style={styles.question}>{copy.leafPrompt}</Text>
+                  <View
+                    accessibilityRole="radiogroup"
+                    accessibilityLabel={copy.leafPrompt}
+                    accessibilityHint={copy.leafRequired}
+                    style={styles.choiceGroup}
+                  >
+                    <Choice
+                      controlRef={leafChoiceRef}
+                      label={copy.normal}
+                      selected={leafCondition === 'normal'}
+                      onPress={() => setLeafCondition('normal')}
+                    />
+                    <Choice
+                      label={copy.mild}
+                      selected={leafCondition === 'mild_curl'}
+                      onPress={() => setLeafCondition('mild_curl')}
+                    />
+                    <Choice
+                      label={copy.severe}
+                      selected={leafCondition === 'severe_stress'}
+                      onPress={() => setLeafCondition('severe_stress')}
+                    />
+                  </View>
+
+                  <Text style={styles.fieldLabel}>{copy.notes}</Text>
+                  <TextInput
+                    accessibilityLabel={copy.notes}
+                    value={notes}
+                    onChangeText={setNotes}
+                    multiline
+                    style={[styles.input, styles.notesInput]}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: saving }}
+                    disabled={saving}
+                    onPress={saveObservation}
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      pressed && styles.pressed,
+                      saving && styles.disabled,
+                    ]}
+                  >
+                    <Text style={styles.primaryButtonText}>{saving ? copy.saving : copy.save}</Text>
+                  </Pressable>
+                </View>
               ) : null}
-              {saveError ? (
-                <View ref={modalErrorRef} accessible accessibilityRole="alert">
-                  <Text style={styles.saveErrorTitle}>
-                    NOT SAVED / HAIJAHIFADHIWA — {copy.draftRetained}
+
+              {stage === 'observe' && durableStage !== 'observe' ? (
+                <View style={styles.card}>
+                  <Text style={styles.sectionNumber}>{copy.durableObservation}</Text>
+                  <Text style={styles.question}>{copy.savedReadOnly}</Text>
+                  <Text style={styles.body}>
+                    {copy.soil}: {durableObservation?.soilCondition ?? copy.unavailable} ·{' '}
+                    {copy.rainfall}: {durableObservation?.rainfallMm ?? copy.missing} mm ·{' '}
+                    {copy.leaves}: {durableObservation?.leafCondition ?? copy.unavailable}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setStage('decide')}
+                    style={styles.primaryButton}
+                  >
+                    <Text style={styles.primaryButtonText}>{copy.continueDecision}</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+
+              {stage === 'decide' && recommendation ? (
+                <View style={styles.card}>
+                  <Text style={styles.sectionNumber}>{copy.ownerDecision}</Text>
+                  <Text style={styles.question}>{copy.recommendation}</Text>
+                  <View style={styles.resultPanel}>
+                    <Text style={styles.resultDisposition}>
+                      {localizedDisposition(recommendation, copy)}
+                    </Text>
+                    <Text style={styles.body}>{localizedResult(recommendation, copy)}</Text>
+                    <Text style={styles.nonOperational}>{copy.nonOperational}</Text>
+                  </View>
+                  {durableStage === 'receipt' ? (
+                    <>
+                      <View style={styles.readOnlyDecision}>
+                        <Text style={styles.receiptStatus}>{copy.decisionRecorded}</Text>
+                        <Text style={styles.body}>
+                          {copy.branch}: {localizedBranch(durableDecision?.branch, copy)}
+                        </Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => setStage('receipt')}
+                        style={styles.primaryButton}
+                      >
+                        <Text style={styles.primaryButtonText}>{copy.returnReceipt}</Text>
+                      </Pressable>
+                    </>
+                  ) : (
+                    <>
+                      <Pressable
+                        ref={acceptButtonRef}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: saving }}
+                        disabled={saving}
+                        onPress={() => openDecisionModal('accept')}
+                        style={styles.primaryButton}
+                      >
+                        <Text style={styles.primaryButtonText}>{copy.accept}</Text>
+                      </Pressable>
+                      <Pressable
+                        ref={overrideButtonRef}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: saving }}
+                        disabled={saving}
+                        onPress={() => openDecisionModal('override')}
+                        style={styles.secondaryButton}
+                      >
+                        <Text style={styles.secondaryButtonText}>{copy.override}</Text>
+                      </Pressable>
+                      <Pressable
+                        ref={rejectButtonRef}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: saving }}
+                        disabled={saving}
+                        onPress={() => openDecisionModal('reject')}
+                        style={styles.secondaryButton}
+                      >
+                        <Text style={styles.secondaryButtonText}>{copy.reject}</Text>
+                      </Pressable>
+                    </>
+                  )}
+                </View>
+              ) : null}
+
+              {stage === 'receipt' && receiptIncomplete ? (
+                <View accessibilityRole="alert" style={styles.failureCard}>
+                  <Text style={styles.failureEyebrow}>{copy.proofBlocked}</Text>
+                  <Text style={styles.failureTitle}>RECEIPT INCOMPLETE / RISITI HAIJAKAMILIKA</Text>
+                  <Text style={styles.body}>{copy.receiptFailure}</Text>
+                  <Text style={styles.failureDetail}>
+                    {copy.localEvents}: {durableEvents.length}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: saving }}
+                    disabled={saving}
+                    onPress={retryReceipt}
+                    style={styles.secondaryButton}
+                  >
+                    <Text style={styles.secondaryButtonText}>
+                      {saving ? copy.rechecking : copy.retryReceipt}
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+
+              {stage === 'receipt' && !receiptIncomplete && receipt ? (
+                <View style={styles.card}>
+                  <Text style={styles.sectionNumber}>{copy.receiptSection}</Text>
+                  <Text style={styles.question}>{copy.receipt}</Text>
+                  <View style={styles.receiptPanel}>
+                    <Text style={styles.receiptStatus}>{copy.savedVerified}</Text>
+                    <Text style={styles.assignmentLabel}>
+                      {receipt.assignmentCreated ? copy.assignmentCreated : copy.noAssignment}
+                    </Text>
+                    <Text style={styles.receiptMeta}>
+                      {copy.branch}: {localizedBranch(receipt.branch, copy)}
+                    </Text>
+                    <Text style={styles.receiptMeta}>
+                      {copy.events}: {receipt.eventCount}
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setTrailOpen((current) => !current)}
+                    style={styles.secondaryButton}
+                  >
+                    <Text style={styles.secondaryButtonText}>{copy.trail}</Text>
+                  </Pressable>
+                  {trailOpen ? <Text style={styles.trailText}>{copy.trailSummary}</Text> : null}
+                </View>
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+
+        <Modal
+          transparent
+          animationType={reduceMotion ? 'none' : 'fade'}
+          visible={pendingBranch !== null}
+          onRequestClose={() => {
+            if (!saving) closeDecisionModal();
+          }}
+        >
+          <View style={styles.modalBackdrop}>
+            <ScrollView
+              style={styles.modalScroll}
+              contentContainerStyle={styles.modalScrollContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View
+                accessibilityViewIsModal
+                style={[styles.modalSheet, { paddingHorizontal: horizontalGutter }]}
+              >
+                <View ref={modalHeadingRef} accessible accessibilityRole="header">
+                  <Text style={styles.modalTitle}>
+                    {pendingBranch === 'accept'
+                      ? copy.acceptTitle
+                      : pendingBranch === 'override'
+                        ? copy.overrideTitle
+                        : copy.rejectTitle}
                   </Text>
                 </View>
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{
-                  disabled:
+                <Text style={styles.body}>{copy.modalBody}</Text>
+                {pendingBranch === 'override' ? (
+                  <View accessibilityRole="radiogroup" style={styles.choiceGroup}>
+                    <Choice
+                      label={copy.holdRecheck}
+                      selected={overrideCode === 'demo_hold_and_recheck'}
+                      onPress={() => setOverrideCode('demo_hold_and_recheck')}
+                    />
+                    <Choice
+                      label={copy.requestReview}
+                      selected={overrideCode === 'demo_request_human_review'}
+                      onPress={() => setOverrideCode('demo_request_human_review')}
+                    />
+                    <Choice
+                      label={copy.collectRainfall}
+                      selected={overrideCode === 'demo_collect_rainfall'}
+                      onPress={() => setOverrideCode('demo_collect_rainfall')}
+                    />
+                  </View>
+                ) : null}
+                {pendingBranch === 'override' || pendingBranch === 'reject' ? (
+                  <TextInput
+                    accessibilityLabel={copy.reasonLabel}
+                    accessibilityHint={copy.reasonPlaceholder}
+                    value={decisionReason}
+                    onChangeText={setDecisionReason}
+                    placeholder={copy.reasonPlaceholder}
+                    placeholderTextColor={COLORS.slate[500]}
+                    multiline
+                    style={[styles.input, styles.notesInput]}
+                  />
+                ) : null}
+                {saveError ? (
+                  <View ref={modalErrorRef} accessible accessibilityRole="alert">
+                    <Text style={styles.saveErrorTitle}>
+                      NOT SAVED / HAIJAHIFADHIWA — {copy.draftRetained}
+                    </Text>
+                  </View>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{
+                    disabled:
+                      saving ||
+                      ((pendingBranch === 'override' || pendingBranch === 'reject') &&
+                        decisionReason.trim().length === 0),
+                  }}
+                  disabled={
                     saving ||
                     ((pendingBranch === 'override' || pendingBranch === 'reject') &&
-                      decisionReason.trim().length === 0),
-                }}
-                disabled={
-                  saving ||
-                  ((pendingBranch === 'override' || pendingBranch === 'reject') &&
-                    decisionReason.trim().length === 0)
-                }
-                onPress={confirmDecision}
-                style={[
-                  styles.primaryButton,
-                  (saving ||
-                    ((pendingBranch === 'override' || pendingBranch === 'reject') &&
-                      decisionReason.trim().length === 0)) &&
-                    styles.disabled,
-                ]}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {saving
-                    ? copy.saving
-                    : pendingBranch === 'accept'
-                      ? copy.confirm
-                      : pendingBranch === 'override'
-                        ? copy.confirmOverride
-                        : copy.confirmReject}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: saving }}
-                disabled={saving}
-                onPress={closeDecisionModal}
-                style={styles.secondaryButton}
-              >
-                <Text style={styles.secondaryButtonText}>{copy.cancel}</Text>
-              </Pressable>
-            </View>
-          </ScrollView>
-        </View>
-      </Modal>
-    </SafeAreaView>
+                      decisionReason.trim().length === 0)
+                  }
+                  onPress={confirmDecision}
+                  style={[
+                    styles.primaryButton,
+                    (saving ||
+                      ((pendingBranch === 'override' || pendingBranch === 'reject') &&
+                        decisionReason.trim().length === 0)) &&
+                      styles.disabled,
+                  ]}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {saving
+                      ? copy.saving
+                      : pendingBranch === 'accept'
+                        ? copy.confirm
+                        : pendingBranch === 'override'
+                          ? copy.confirmOverride
+                          : copy.confirmReject}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: saving }}
+                  disabled={saving}
+                  onPress={closeDecisionModal}
+                  style={styles.secondaryButton}
+                >
+                  <Text style={styles.secondaryButtonText}>{copy.cancel}</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

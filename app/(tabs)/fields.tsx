@@ -10,6 +10,7 @@ import {
   Dimensions,
   Image as _Image,
   type DimensionValue,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -171,602 +172,609 @@ export default function FarmHub() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <SafeAreaView style={styles.safe}>
-        {/* ── Top Header ───────────────────────────────────────── */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Menu"
-            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-          >
-            <Menu size={22} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>{farmName}</Text>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-            onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-          >
-            <Bell size={22} color={colors.text} />
-          </TouchableOpacity>
-        </View>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={styles.safe}>
+          {/* ── Top Header ───────────────────────────────────────── */}
+          <View style={styles.header}>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Menu"
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            >
+              <Menu size={22} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{farmName}</Text>
+            <TouchableOpacity
+              style={styles.iconBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+            >
+              <Bell size={22} color={colors.text} />
+            </TouchableOpacity>
+          </View>
 
-        <View style={styles.mainContent}>
-          {/* ── Search Input overlay ────────────────────────────── */}
-          <View
-            style={[
-              styles.searchBar,
-              {
-                backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
-                borderColor: fieldSearchFocused ? colors.primary : colors.border,
-              },
-            ]}
-          >
+          <View style={styles.mainContent}>
+            {/* ── Search Input overlay ────────────────────────────── */}
             <View
               style={[
-                styles.searchIconWrap,
+                styles.searchBar,
                 {
-                  backgroundColor: fieldSearchFocused
-                    ? colors.primary
-                    : withAlpha(colors.textMute, 0.094),
+                  backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.06) : colors.card,
+                  borderColor: fieldSearchFocused ? colors.primary : colors.border,
                 },
               ]}
             >
-              <Search size={16} color={fieldSearchFocused ? colors.primary : colors.textMute} />
-            </View>
-            <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
-              placeholder={t('searchFieldsZoneOrSensor')}
-              placeholderTextColor={colors.textMute}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onFocus={() => setFieldSearchFocused(true)}
-              onBlur={() => setFieldSearchFocused(false)}
-              accessibilityLabel="Search Fields"
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setSearchQuery('')}
-                accessibilityRole="button"
-                accessibilityLabel="Clear"
-              >
-                <View
-                  style={[
-                    styles.searchClearBtn,
-                    { backgroundColor: withAlpha(colors.textMute, 0.125) },
-                  ]}
-                >
-                  <X size={12} color={colors.textMute} />
-                </View>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {/* ── SVG Map Visualizer ───────────────────────────────── */}
-          <View
-            style={[
-              styles.mapContainer,
-              {
-                borderRadius: 0,
-                marginHorizontal: -16,
-                marginTop: -8,
-                backgroundColor: colors.background,
-              },
-            ]}
-          >
-            <MapView style={StyleSheet.absoluteFillObject} mapType="satellite" region={viewBox}>
-              {filteredZones.map((zone) => {
-                const isSelected = activeZoneId === zone.id;
-                const fillColor = getZoneColor(zone);
-
-                return (
-                  <MapPolygon
-                    key={zone.id}
-                    coordinates={zone.coordinates}
-                    fillColor={
-                      isSelected ? withAlpha(fillColor, 0.502) : withAlpha(fillColor, 0.188)
-                    }
-                    strokeColor={isSelected ? COLORS.cardLight : withAlpha(COLORS.cardLight, 0.4)}
-                    strokeWidth={isSelected ? 3 : 1}
-                    tappable={true}
-                    onPress={() => handleZoneSelect(zone.id)}
-                  />
-                );
-              })}
-
-              {/* Markers for specific zones */}
-              {filteredZones.some((z) => z.id === 8) && (
-                <Marker coordinate={{ latitude: -6.829, longitude: 37.6688 }}>
-                  <View style={[styles.hudBadge, { position: 'relative', left: 0, top: 0 }]}>
-                    <Droplets size={10} color={COLORS.info} />
-                    <Text style={styles.hudBadgeText}>{t('82Humidity')}</Text>
-                  </View>
-                </Marker>
-              )}
-
-              {filteredZones.some((z) => z.id === 12) && (
-                <Marker coordinate={{ latitude: -6.8268, longitude: 37.6705 }}>
-                  <View style={[styles.hudLabel, { position: 'relative', left: 0, top: 0 }]}>
-                    <Text style={styles.hudLabelText}>{t('lowNitrogen')}</Text>
-                  </View>
-                </Marker>
-              )}
-            </MapView>
-
-            {/* Filter selectors floating over map */}
-            <View
-              style={[
-                styles.filterContainer,
-                { position: 'absolute', top: 10, left: 16, right: 16, zIndex: 10 },
-              ]}
-            >
-              {(['productivity', 'ndvi', 'ph'] as MapFilter[]).map((filter) => {
-                const active = activeFilter === filter;
-                let label = '';
-                if (filter === 'productivity') label = t('productivity');
-                if (filter === 'ndvi') label = 'NDVI Index';
-                if (filter === 'ph') label = 'Soil pH';
-
-                return (
-                  <TouchableOpacity
-                    key={filter}
-                    onPress={() => {
-                      Haptics.selectionAsync();
-                      setActiveFilter(filter);
-                    }}
-                    style={[
-                      styles.filterPill,
-                      {
-                        borderColor: colors.border,
-                        backgroundColor: withAlpha(COLORS.cardLight, 0.9),
-                      },
-                      active && { backgroundColor: colors.primary, borderColor: colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.filterText,
-                        active && styles.filterTextActive,
-                        { color: active ? COLORS.cream[50] : colors.primary },
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* ── Active Selection Bottom Details Card ────────────── */}
-          <View style={styles.bottomSheetContainer}>
-            <TouchableOpacity
-              activeOpacity={0.92}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                router.push(`/field/${activeZone.id}`);
-              }}
-            >
-              {/* Card shell */}
               <View
                 style={[
-                  styles.bottomSheet,
+                  styles.searchIconWrap,
                   {
-                    backgroundColor: isDark ? COLORS.ink[800] : COLORS.cardLight,
-                    borderColor:
-                      activeZone.alertType === 'warning'
-                        ? withAlpha(COLORS.amber[500], 0.35)
-                        : isDark
-                          ? withAlpha(colors.primary, 0.2)
-                          : withAlpha(colors.primary, 0.251),
-                    padding: 0,
-                    flexDirection: 'row',
-                    overflow: 'hidden',
+                    backgroundColor: fieldSearchFocused
+                      ? colors.primary
+                      : withAlpha(colors.textMute, 0.094),
                   },
                 ]}
               >
-                {/* ── Left accent strip ── */}
-                <LinearGradient
-                  colors={
-                    activeZone.alertType === 'warning'
-                      ? [COLORS.amber[500], COLORS.warning]
-                      : [colors.primary, COLORS.green[700]]
-                  }
-                  style={{ width: 4, alignSelf: 'stretch' }}
-                />
-
-                {/* ── Main content ── */}
-                <View style={{ flex: 1, padding: 15 }}>
-                  {/* Header row */}
+                <Search size={16} color={fieldSearchFocused ? colors.primary : colors.textMute} />
+              </View>
+              <TextInput
+                style={[styles.searchInput, { color: colors.text }]}
+                placeholder={t('searchFieldsZoneOrSensor')}
+                placeholderTextColor={colors.textMute}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onFocus={() => setFieldSearchFocused(true)}
+                onBlur={() => setFieldSearchFocused(false)}
+                accessibilityLabel="Search Fields"
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => setSearchQuery('')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear"
+                >
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                    }}
+                    style={[
+                      styles.searchClearBtn,
+                      { backgroundColor: withAlpha(colors.textMute, 0.125) },
+                    ]}
                   >
-                    <View style={{ flex: 1, paddingRight: 8 }}>
-                      {/* Micro label + live dot */}
+                    <X size={12} color={colors.textMute} />
+                  </View>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* ── SVG Map Visualizer ───────────────────────────────── */}
+            <View
+              style={[
+                styles.mapContainer,
+                {
+                  borderRadius: 0,
+                  marginHorizontal: -16,
+                  marginTop: -8,
+                  backgroundColor: colors.background,
+                },
+              ]}
+            >
+              <MapView style={StyleSheet.absoluteFillObject} mapType="satellite" region={viewBox}>
+                {filteredZones.map((zone) => {
+                  const isSelected = activeZoneId === zone.id;
+                  const fillColor = getZoneColor(zone);
+
+                  return (
+                    <MapPolygon
+                      key={zone.id}
+                      coordinates={zone.coordinates}
+                      fillColor={
+                        isSelected ? withAlpha(fillColor, 0.502) : withAlpha(fillColor, 0.188)
+                      }
+                      strokeColor={isSelected ? COLORS.cardLight : withAlpha(COLORS.cardLight, 0.4)}
+                      strokeWidth={isSelected ? 3 : 1}
+                      tappable={true}
+                      onPress={() => handleZoneSelect(zone.id)}
+                    />
+                  );
+                })}
+
+                {/* Markers for specific zones */}
+                {filteredZones.some((z) => z.id === 8) && (
+                  <Marker coordinate={{ latitude: -6.829, longitude: 37.6688 }}>
+                    <View style={[styles.hudBadge, { position: 'relative', left: 0, top: 0 }]}>
+                      <Droplets size={10} color={COLORS.info} />
+                      <Text style={styles.hudBadgeText}>{t('82Humidity')}</Text>
+                    </View>
+                  </Marker>
+                )}
+
+                {filteredZones.some((z) => z.id === 12) && (
+                  <Marker coordinate={{ latitude: -6.8268, longitude: 37.6705 }}>
+                    <View style={[styles.hudLabel, { position: 'relative', left: 0, top: 0 }]}>
+                      <Text style={styles.hudLabelText}>{t('lowNitrogen')}</Text>
+                    </View>
+                  </Marker>
+                )}
+              </MapView>
+
+              {/* Filter selectors floating over map */}
+              <View
+                style={[
+                  styles.filterContainer,
+                  { position: 'absolute', top: 10, left: 16, right: 16, zIndex: 10 },
+                ]}
+              >
+                {(['productivity', 'ndvi', 'ph'] as MapFilter[]).map((filter) => {
+                  const active = activeFilter === filter;
+                  let label = '';
+                  if (filter === 'productivity') label = t('productivity');
+                  if (filter === 'ndvi') label = 'NDVI Index';
+                  if (filter === 'ph') label = 'Soil pH';
+
+                  return (
+                    <TouchableOpacity
+                      key={filter}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        setActiveFilter(filter);
+                      }}
+                      style={[
+                        styles.filterPill,
+                        {
+                          borderColor: colors.border,
+                          backgroundColor: withAlpha(COLORS.cardLight, 0.9),
+                        },
+                        active && { backgroundColor: colors.primary, borderColor: colors.primary },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.filterText,
+                          active && styles.filterTextActive,
+                          { color: active ? COLORS.cream[50] : colors.primary },
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* ── Active Selection Bottom Details Card ────────────── */}
+            <View style={styles.bottomSheetContainer}>
+              <TouchableOpacity
+                activeOpacity={0.92}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  router.push(`/field/${activeZone.id}`);
+                }}
+              >
+                {/* Card shell */}
+                <View
+                  style={[
+                    styles.bottomSheet,
+                    {
+                      backgroundColor: isDark ? COLORS.ink[800] : COLORS.cardLight,
+                      borderColor:
+                        activeZone.alertType === 'warning'
+                          ? withAlpha(COLORS.amber[500], 0.35)
+                          : isDark
+                            ? withAlpha(colors.primary, 0.2)
+                            : withAlpha(colors.primary, 0.251),
+                      padding: 0,
+                      flexDirection: 'row',
+                      overflow: 'hidden',
+                    },
+                  ]}
+                >
+                  {/* ── Left accent strip ── */}
+                  <LinearGradient
+                    colors={
+                      activeZone.alertType === 'warning'
+                        ? [COLORS.amber[500], COLORS.warning]
+                        : [colors.primary, COLORS.green[700]]
+                    }
+                    style={{ width: 4, alignSelf: 'stretch' }}
+                  />
+
+                  {/* ── Main content ── */}
+                  <View style={{ flex: 1, padding: 15 }}>
+                    {/* Header row */}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}
+                    >
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        {/* Micro label + live dot */}
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                            marginBottom: 3,
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: 5,
+                              height: 5,
+                              borderRadius: 3,
+                              backgroundColor:
+                                activeZone.alertType === 'warning'
+                                  ? COLORS.amber[500]
+                                  : colors.primary,
+                            }}
+                          />
+                          <Text
+                            style={{
+                              fontSize: 8.5,
+                              fontFamily: 'Inter_700Bold',
+                              color:
+                                activeZone.alertType === 'warning'
+                                  ? COLORS.amber[500]
+                                  : colors.primary,
+                              letterSpacing: 1.6,
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            {t('activeSelection')}
+                          </Text>
+                        </View>
+                        {/* Zone title — editorial serif */}
+                        <Text
+                          style={{
+                            fontFamily: 'InstrumentSerif_400Regular',
+                            fontSize: 20,
+                            lineHeight: 23,
+                            color: colors.text,
+                          }}
+                        >
+                          {language === 'sw' ? activeZone.nameSw : activeZone.nameEn}
+                        </Text>
+                        {/* Status message */}
+                        <Text
+                          style={{
+                            fontFamily: 'Inter_500Medium',
+                            fontSize: 11,
+                            color: colors.textMute,
+                            marginTop: 3,
+                          }}
+                        >
+                          {language === 'sw' ? activeZone.messageSw : activeZone.messageEn}
+                        </Text>
+                      </View>
+
+                      {/* Recenter pill button */}
+                      <TouchableOpacity
+                        onPress={() => {
+                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                          setZoomLevel(1.5);
+                        }}
+                        style={[styles.recenterBtn, { backgroundColor: colors.primaryLight }]}
+                        accessibilityRole="button"
+                        accessibilityLabel="Recenter map"
+                      >
+                        <Target size={15} color={colors.primary} />
+                      </TouchableOpacity>
+                    </View>
+
+                    {/* Thin rule */}
+                    <View
+                      style={{ height: 1, backgroundColor: colors.border, marginVertical: 12 }}
+                    />
+
+                    {/* ── Metrics grid ── */}
+                    <View style={{ flexDirection: 'row', gap: 7 }}>
+                      {(
+                        [
+                          {
+                            key: 'size',
+                            label: t('size'),
+                            value: activeZone.area,
+                            pct: 0.45,
+                            barColor: colors.primary,
+                          },
+                          {
+                            key: 'ndvi',
+                            label: 'NDVI',
+                            value: String(activeZone.ndvi),
+                            pct: activeZone.ndvi,
+                            barColor: colors.primary,
+                          },
+                          {
+                            key: 'ph',
+                            label: 'PH',
+                            value: String(activeZone.ph),
+                            pct: activeZone.ph / 14,
+                            barColor:
+                              activeZone.ph < 6.0
+                                ? COLORS.orange[600]
+                                : activeZone.ph <= 7.0
+                                  ? colors.primary
+                                  : COLORS.cyan[600],
+                          },
+                          {
+                            key: 'moisture',
+                            label: t('moist'),
+                            value: activeZone.moisture,
+                            pct: parseInt(activeZone.moisture) / 100,
+                            barColor: COLORS.info,
+                          },
+                        ] as {
+                          key: string;
+                          label: string;
+                          value: string;
+                          pct: number;
+                          barColor: string;
+                        }[]
+                      ).map((m) => (
+                        <View
+                          key={m.key}
+                          style={{
+                            flex: 1,
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.04)
+                              : withAlpha(COLORS.black, 0.025),
+                            borderRadius: 11,
+                            padding: 9,
+                            borderWidth: 1,
+                            borderColor: colors.border,
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 7,
+                              fontFamily: 'Inter_700Bold',
+                              color: colors.textMute,
+                              letterSpacing: 0.8,
+                              marginBottom: 5,
+                            }}
+                          >
+                            {m.label}
+                          </Text>
+                          <Text
+                            style={{
+                              fontFamily: 'InstrumentSerif_400Regular',
+                              fontSize: 15,
+                              color: colors.text,
+                            }}
+                          >
+                            {m.value}
+                          </Text>
+                          {/* Percentage fill bar */}
+                          <View
+                            style={{
+                              height: 2,
+                              backgroundColor: colors.border,
+                              borderRadius: 1,
+                              marginTop: 8,
+                            }}
+                          >
+                            <View
+                              style={{
+                                height: 2,
+                                borderRadius: 1,
+                                backgroundColor: m.barColor,
+                                width: `${Math.min(Math.round(m.pct * 100), 100)}%`,
+                              }}
+                            />
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+
+                    {/* ── Nutrient section ── */}
+                    <View
+                      style={{
+                        marginTop: 10,
+                        backgroundColor: isDark
+                          ? withAlpha(COLORS.cardLight, 0.03)
+                          : withAlpha(COLORS.black, 0.02),
+                        borderRadius: 13,
+                        padding: 11,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                      }}
+                    >
+                      {/* Section header */}
                       <View
                         style={{
                           flexDirection: 'row',
                           alignItems: 'center',
                           gap: 5,
-                          marginBottom: 3,
+                          marginBottom: 10,
                         }}
                       >
-                        <View
-                          style={{
-                            width: 5,
-                            height: 5,
-                            borderRadius: 3,
-                            backgroundColor:
-                              activeZone.alertType === 'warning'
-                                ? COLORS.amber[500]
-                                : colors.primary,
-                          }}
-                        />
+                        <Sparkles size={11} color={colors.primary} />
                         <Text
                           style={{
-                            fontSize: 8.5,
                             fontFamily: 'Inter_700Bold',
-                            color:
-                              activeZone.alertType === 'warning'
-                                ? COLORS.amber[500]
-                                : colors.primary,
-                            letterSpacing: 1.6,
-                            textTransform: 'uppercase',
+                            fontSize: 10,
+                            color: colors.text,
+                            letterSpacing: 0.3,
                           }}
                         >
-                          {t('activeSelection')}
+                          {t('soilNutrientAnalysis')}
                         </Text>
                       </View>
-                      {/* Zone title — editorial serif */}
-                      <Text
-                        style={{
-                          fontFamily: 'InstrumentSerif_400Regular',
-                          fontSize: 20,
-                          lineHeight: 23,
-                          color: colors.text,
-                        }}
-                      >
-                        {language === 'sw' ? activeZone.nameSw : activeZone.nameEn}
-                      </Text>
-                      {/* Status message */}
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_500Medium',
-                          fontSize: 11,
-                          color: colors.textMute,
-                          marginTop: 3,
-                        }}
-                      >
-                        {language === 'sw' ? activeZone.messageSw : activeZone.messageEn}
-                      </Text>
-                    </View>
 
-                    {/* Recenter pill button */}
-                    <TouchableOpacity
-                      onPress={() => {
-                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        setZoomLevel(1.5);
-                      }}
-                      style={[styles.recenterBtn, { backgroundColor: colors.primaryLight }]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Recenter map"
-                    >
-                      <Target size={15} color={colors.primary} />
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* Thin rule */}
-                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 12 }} />
-
-                  {/* ── Metrics grid ── */}
-                  <View style={{ flexDirection: 'row', gap: 7 }}>
-                    {(
-                      [
-                        {
-                          key: 'size',
-                          label: t('size'),
-                          value: activeZone.area,
-                          pct: 0.45,
-                          barColor: colors.primary,
-                        },
-                        {
-                          key: 'ndvi',
-                          label: 'NDVI',
-                          value: String(activeZone.ndvi),
-                          pct: activeZone.ndvi,
-                          barColor: colors.primary,
-                        },
-                        {
-                          key: 'ph',
-                          label: 'PH',
-                          value: String(activeZone.ph),
-                          pct: activeZone.ph / 14,
-                          barColor:
-                            activeZone.ph < 6.0
-                              ? COLORS.orange[600]
-                              : activeZone.ph <= 7.0
-                                ? colors.primary
-                                : COLORS.cyan[600],
-                        },
-                        {
-                          key: 'moisture',
-                          label: t('moist'),
-                          value: activeZone.moisture,
-                          pct: parseInt(activeZone.moisture) / 100,
-                          barColor: COLORS.info,
-                        },
-                      ] as {
-                        key: string;
-                        label: string;
-                        value: string;
-                        pct: number;
-                        barColor: string;
-                      }[]
-                    ).map((m) => (
-                      <View
-                        key={m.key}
-                        style={{
-                          flex: 1,
-                          backgroundColor: isDark
-                            ? withAlpha(COLORS.cardLight, 0.04)
-                            : withAlpha(COLORS.black, 0.025),
-                          borderRadius: 11,
-                          padding: 9,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 7,
-                            fontFamily: 'Inter_700Bold',
-                            color: colors.textMute,
-                            letterSpacing: 0.8,
-                            marginBottom: 5,
-                          }}
-                        >
-                          {m.label}
-                        </Text>
-                        <Text
-                          style={{
-                            fontFamily: 'InstrumentSerif_400Regular',
-                            fontSize: 15,
-                            color: colors.text,
-                          }}
-                        >
-                          {m.value}
-                        </Text>
-                        {/* Percentage fill bar */}
-                        <View
-                          style={{
-                            height: 2,
-                            backgroundColor: colors.border,
-                            borderRadius: 1,
-                            marginTop: 8,
-                          }}
-                        >
+                      {/* N / P / K rows */}
+                      {(
+                        [
+                          {
+                            key: 'n',
+                            symbol: 'N',
+                            name: t('nitrogen'),
+                            data: activeZone.nitrogen,
+                          },
+                          {
+                            key: 'p',
+                            symbol: 'P',
+                            name: t('phosphorus'),
+                            data: activeZone.phosphorus,
+                          },
+                          {
+                            key: 'k',
+                            symbol: 'K',
+                            name: t('potassium'),
+                            data: activeZone.potassium,
+                          },
+                        ] as {
+                          key: string;
+                          symbol: string;
+                          name: string;
+                          data: {
+                            statusEn: string;
+                            statusSw: string;
+                            value: string;
+                            color: string;
+                          };
+                        }[]
+                      ).map((n, i) => (
+                        <View key={n.key} style={{ marginBottom: i < 2 ? 8 : 0 }}>
+                          {/* Label row */}
                           <View
                             style={{
-                              height: 2,
-                              borderRadius: 1,
-                              backgroundColor: m.barColor,
-                              width: `${Math.min(Math.round(m.pct * 100), 100)}%`,
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              marginBottom: 4,
                             }}
-                          />
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-
-                  {/* ── Nutrient section ── */}
-                  <View
-                    style={{
-                      marginTop: 10,
-                      backgroundColor: isDark
-                        ? withAlpha(COLORS.cardLight, 0.03)
-                        : withAlpha(COLORS.black, 0.02),
-                      borderRadius: 13,
-                      padding: 11,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                    }}
-                  >
-                    {/* Section header */}
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 5,
-                        marginBottom: 10,
-                      }}
-                    >
-                      <Sparkles size={11} color={colors.primary} />
-                      <Text
-                        style={{
-                          fontFamily: 'Inter_700Bold',
-                          fontSize: 10,
-                          color: colors.text,
-                          letterSpacing: 0.3,
-                        }}
-                      >
-                        {t('soilNutrientAnalysis')}
-                      </Text>
-                    </View>
-
-                    {/* N / P / K rows */}
-                    {(
-                      [
-                        {
-                          key: 'n',
-                          symbol: 'N',
-                          name: t('nitrogen'),
-                          data: activeZone.nitrogen,
-                        },
-                        {
-                          key: 'p',
-                          symbol: 'P',
-                          name: t('phosphorus'),
-                          data: activeZone.phosphorus,
-                        },
-                        {
-                          key: 'k',
-                          symbol: 'K',
-                          name: t('potassium'),
-                          data: activeZone.potassium,
-                        },
-                      ] as {
-                        key: string;
-                        symbol: string;
-                        name: string;
-                        data: {
-                          statusEn: string;
-                          statusSw: string;
-                          value: string;
-                          color: string;
-                        };
-                      }[]
-                    ).map((n, i) => (
-                      <View key={n.key} style={{ marginBottom: i < 2 ? 8 : 0 }}>
-                        {/* Label row */}
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: 4,
-                          }}
-                        >
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            {/* Symbol badge */}
+                          >
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                              {/* Symbol badge */}
+                              <View
+                                style={{
+                                  width: 18,
+                                  height: 18,
+                                  borderRadius: 5,
+                                  backgroundColor: withAlpha(n.data.color, 0.133),
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontFamily: 'Inter_800ExtraBold',
+                                    fontSize: 8.5,
+                                    color: n.data.color,
+                                  }}
+                                >
+                                  {n.symbol}
+                                </Text>
+                              </View>
+                              <Text
+                                style={{
+                                  fontFamily: 'Inter_600SemiBold',
+                                  fontSize: 10,
+                                  color: colors.textMute,
+                                }}
+                              >
+                                {n.name}
+                              </Text>
+                            </View>
+                            {/* Status pill */}
                             <View
                               style={{
-                                width: 18,
-                                height: 18,
-                                borderRadius: 5,
-                                backgroundColor: withAlpha(n.data.color, 0.133),
-                                justifyContent: 'center',
-                                alignItems: 'center',
+                                backgroundColor: withAlpha(n.data.color, 0.094),
+                                paddingHorizontal: 7,
+                                paddingVertical: 2,
+                                borderRadius: 20,
                               }}
                             >
                               <Text
                                 style={{
-                                  fontFamily: 'Inter_800ExtraBold',
-                                  fontSize: 8.5,
+                                  fontFamily: 'Inter_700Bold',
+                                  fontSize: 9,
                                   color: n.data.color,
                                 }}
                               >
-                                {n.symbol}
+                                {language === 'sw' ? n.data.statusSw : n.data.statusEn}
                               </Text>
                             </View>
-                            <Text
-                              style={{
-                                fontFamily: 'Inter_600SemiBold',
-                                fontSize: 10,
-                                color: colors.textMute,
-                              }}
-                            >
-                              {n.name}
-                            </Text>
                           </View>
-                          {/* Status pill */}
+                          {/* Progress bar */}
                           <View
-                            style={{
-                              backgroundColor: withAlpha(n.data.color, 0.094),
-                              paddingHorizontal: 7,
-                              paddingVertical: 2,
-                              borderRadius: 20,
-                            }}
+                            style={{ height: 3, backgroundColor: colors.border, borderRadius: 1.5 }}
                           >
-                            <Text
+                            <LinearGradient
+                              colors={
+                                // Zone nutrient data (constants/FarmData.ts) marks "Optimal"
+                                // readings with COLORS.brandPrimary, a green distinct from the theme's
+                                // colors.primary — matching against colors.primary here made
+                                // every optimal N/P/K bar fall through to the red gradient.
+                                n.data.color === COLORS.brandPrimary ||
+                                n.data.color === colors.primary
+                                  ? [colors.primary, COLORS.green[700]]
+                                  : n.data.color === COLORS.warning
+                                    ? [COLORS.amber[400], COLORS.warning]
+                                    : [COLORS.red[400], COLORS.error]
+                              }
+                              start={{ x: 0, y: 0 }}
+                              end={{ x: 1, y: 0 }}
                               style={{
-                                fontFamily: 'Inter_700Bold',
-                                fontSize: 9,
-                                color: n.data.color,
+                                height: 3,
+                                borderRadius: 1.5,
+                                width: n.data.value as DimensionValue,
                               }}
-                            >
-                              {language === 'sw' ? n.data.statusSw : n.data.statusEn}
-                            </Text>
+                            />
                           </View>
                         </View>
-                        {/* Progress bar */}
-                        <View
-                          style={{ height: 3, backgroundColor: colors.border, borderRadius: 1.5 }}
-                        >
-                          <LinearGradient
-                            colors={
-                              // Zone nutrient data (constants/FarmData.ts) marks "Optimal"
-                              // readings with COLORS.brandPrimary, a green distinct from the theme's
-                              // colors.primary — matching against colors.primary here made
-                              // every optimal N/P/K bar fall through to the red gradient.
-                              n.data.color === COLORS.brandPrimary ||
-                              n.data.color === colors.primary
-                                ? [colors.primary, COLORS.green[700]]
-                                : n.data.color === COLORS.warning
-                                  ? [COLORS.amber[400], COLORS.warning]
-                                  : [COLORS.red[400], COLORS.error]
-                            }
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            style={{
-                              height: 3,
-                              borderRadius: 1.5,
-                              width: n.data.value as DimensionValue,
-                            }}
-                          />
-                        </View>
-                      </View>
-                    ))}
-                  </View>
+                      ))}
+                    </View>
 
-                  {/* Tap hint */}
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginTop: 9,
-                      gap: 3,
-                      opacity: 0.38,
-                    }}
-                  >
-                    <ChevronRight size={9} color={colors.textMute} />
-                    <Text
+                    {/* Tap hint */}
+                    <View
                       style={{
-                        fontFamily: 'Inter_600SemiBold',
-                        fontSize: 9,
-                        color: colors.textMute,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginTop: 9,
+                        gap: 3,
+                        opacity: 0.38,
                       }}
                     >
-                      {t('tapForFullDetails')}
-                    </Text>
+                      <ChevronRight size={9} color={colors.textMute} />
+                      <Text
+                        style={{
+                          fontFamily: 'Inter_600SemiBold',
+                          fontSize: 9,
+                          color: colors.textMute,
+                        }}
+                      >
+                        {t('tapForFullDetails')}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
 
-        {/* Floating circular Add (+) button */}
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            router.push('/crop-planning');
-          }}
-          activeOpacity={0.85}
-          style={styles.floatingAddBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Add Field"
-        >
-          <Plus size={24} color={COLORS.cream[50]} />
-        </TouchableOpacity>
-      </SafeAreaView>
+          {/* Floating circular Add (+) button */}
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              router.push('/crop-planning');
+            }}
+            activeOpacity={0.85}
+            style={styles.floatingAddBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Add Field"
+          >
+            <Plus size={24} color={COLORS.cream[50]} />
+          </TouchableOpacity>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
