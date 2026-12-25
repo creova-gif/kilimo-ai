@@ -32,9 +32,8 @@ export default function PrivacyScreen() {
       <Section title="1. Data Controller" color={textColor} sub={subTextColor}>
         Rillstone Labs Ltd. is the data controller responsible for your personal information.
         Contact us at:{'\n\n'}
-        Email: privacy@teravylabs.example.com{'\n'}
+        Email: privacy@rillstonelabs.com{'\n'}
         Address: Dar es Salaam, Tanzania{'\n'}
-        Phone: +255 22 000 0000
       </Section>
 
       <Section title="2. Information We Collect" color={textColor} sub={subTextColor}>
@@ -128,8 +127,7 @@ export default function PrivacyScreen() {
         <Bold>Objection:</Bold> Object to processing based on legitimate interests.{'\n'}—{' '}
         <Bold>Withdraw consent:</Bold> Withdraw consent for SMS or voice features at any time
         without affecting prior processing.{'\n\n'}
-        To exercise any right, email privacy@rillstonelabs.example.com. We will respond within 30
-        days.
+        To exercise any right, email privacy@rillstonelabs.com. We will respond within 30 days.
       </Section>
 
       <Section title="9. Data Security" color={textColor} sub={subTextColor}>
@@ -146,7 +144,7 @@ export default function PrivacyScreen() {
       <Section title="10. Children's Privacy" color={textColor} sub={subTextColor}>
         The App is not directed at children under the age of 16. We do not knowingly collect
         personal data from minors. If you believe a minor has registered, please contact us at
-        privacy@rillstonelabs.example.com and we will delete the account.
+        privacy@rillstonelabs.com and we will delete the account.
       </Section>
 
       <Section title="11. International Data Transfers" color={textColor} sub={subTextColor}>
@@ -185,7 +183,7 @@ export default function PrivacyScreen() {
 
       <Section title="16. Contact & Complaints" color={textColor} sub={subTextColor}>
         For privacy questions or to exercise your rights:{'\n\n'}
-        Email: privacy@teravylabs.example.com{'\n'}
+        Email: privacy@rillstonelabs.com{'\n'}
         Rillstone Labs Ltd., Dar es Salaam, Tanzania{'\n\n'}
         If you are unsatisfied with our response, you may lodge a complaint with the Tanzania
         Communications Regulatory Authority (TCRA) or relevant data protection authority in your

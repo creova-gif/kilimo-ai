@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   Platform,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -156,542 +157,554 @@ export default function EnterpriseOperationsScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back">
-          <ArrowLeft size={22} color={colors.text} />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.text }]}>Operations</Text>
-          <Text style={[styles.subtitle, { color: colors.textMute }]}>
-            {org?.name ?? activeOrgId} · live org data
-          </Text>
-        </View>
-        {busy && <ActivityIndicator size="small" color={colors.primary} />}
-      </View>
-
-      <View style={styles.tabBar}>
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <TouchableOpacity
-            key={id}
-            style={[
-              styles.tab,
-              tab === id && { backgroundColor: colors.primaryLight, borderColor: colors.primary },
-            ]}
-            onPress={() => setTab(id)}
-          >
-            <Icon size={15} color={tab === id ? colors.primary : colors.textMute} />
-            <Text
-              style={[styles.tabText, { color: tab === id ? colors.primary : colors.textMute }]}
-            >
-              {label}
-            </Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back">
+            <ArrowLeft size={22} color={colors.text} />
           </TouchableOpacity>
-        ))}
-      </View>
-
-      {syncError && (
-        <View style={[styles.errorBar, { borderColor: withAlpha(COLORS.error, 0.251) }]}>
-          <Text style={{ color: COLORS.error, fontSize: 12 }}>
-            {syncError === 'unavailable'
-              ? 'No backend data — sign in with an org membership to load operations.'
-              : `Sync error: ${syncError}`}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text }]}>Operations</Text>
+            <Text style={[styles.subtitle, { color: colors.textMute }]}>
+              {org?.name ?? activeOrgId} · live org data
+            </Text>
+          </View>
+          {busy && <ActivityIndicator size="small" color={colors.primary} />}
         </View>
-      )}
 
-      {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
-      ) : (
-        <ScrollView contentContainerStyle={styles.content}>
-          {tab === 'inventory' && (
-            <View style={styles.section}>
-              {lowStock.length > 0 && (
-                <View
-                  style={[styles.warnCard, { borderColor: withAlpha(COLORS.amber[500], 0.251) }]}
-                >
-                  <AlertTriangle size={15} color={COLORS.amber[500]} />
-                  <Text style={[styles.warnText, { color: colors.text }]}>
-                    {lowStock.length} item{lowStock.length > 1 ? 's' : ''} at/below reorder level
-                  </Text>
-                </View>
-              )}
-
-              <Text style={[styles.groupLabel, { color: colors.textMute }]}>ADD ITEM</Text>
-              <TextInput
-                style={inp}
-                placeholder="Item name"
-                value={itemName}
-                onChangeText={setItemName}
-              />
-              <View style={styles.row}>
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="SKU"
-                  value={itemSku}
-                  onChangeText={setItemSku}
-                />
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Unit"
-                  value={itemUnit}
-                  onChangeText={setItemUnit}
-                />
-              </View>
-              <View style={styles.chipRow}>
-                {(['input', 'produce', 'supply', 'equipment_part', 'other'] as const).map((c) => (
-                  <TouchableOpacity
-                    key={c}
-                    style={[styles.chip, itemCategory === c && { backgroundColor: colors.primary }]}
-                    onPress={() => setItemCategory(c)}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        { color: itemCategory === c ? COLORS.cardLight : colors.text },
-                      ]}
-                    >
-                      {c}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
-                onPress={() =>
-                  run(async () => {
-                    const r = await addInventoryItem(activeOrgId, {
-                      name: itemName.trim(),
-                      sku: itemSku || null,
-                      unit: itemUnit,
-                      category: itemCategory,
-                    });
-                    if (r.ok) {
-                      setItemName('');
-                      setItemSku('');
-                    }
-                    return r;
-                  })
-                }
+        <View style={styles.tabBar}>
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <TouchableOpacity
+              key={id}
+              style={[
+                styles.tab,
+                tab === id && { backgroundColor: colors.primaryLight, borderColor: colors.primary },
+              ]}
+              onPress={() => setTab(id)}
+            >
+              <Icon size={15} color={tab === id ? colors.primary : colors.textMute} />
+              <Text
+                style={[styles.tabText, { color: tab === id ? colors.primary : colors.textMute }]}
               >
-                <Plus size={15} color={COLORS.cardLight} />
-                <Text style={styles.btnText}>Add item</Text>
-              </TouchableOpacity>
-
-              <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
-                STOCK ({bundle?.items.length ?? 0})
+                {label}
               </Text>
-              {(bundle?.items ?? []).map((item) => {
-                const low =
-                  item.reorder_level != null && item.quantity_on_hand <= item.reorder_level;
-                return (
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {syncError && (
+          <View style={[styles.errorBar, { borderColor: withAlpha(COLORS.error, 0.251) }]}>
+            <Text style={{ color: COLORS.error, fontSize: 12 }}>
+              {syncError === 'unavailable'
+                ? 'No backend data — sign in with an org membership to load operations.'
+                : `Sync error: ${syncError}`}
+            </Text>
+          </View>
+        )}
+
+        {loading ? (
+          <View style={styles.center}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        ) : (
+          <ScrollView contentContainerStyle={styles.content}>
+            {tab === 'inventory' && (
+              <View style={styles.section}>
+                {lowStock.length > 0 && (
                   <View
-                    key={item.id}
-                    style={[styles.card, low && { borderColor: COLORS.amber[500] }]}
+                    style={[styles.warnCard, { borderColor: withAlpha(COLORS.amber[500], 0.251) }]}
                   >
+                    <AlertTriangle size={15} color={COLORS.amber[500]} />
+                    <Text style={[styles.warnText, { color: colors.text }]}>
+                      {lowStock.length} item{lowStock.length > 1 ? 's' : ''} at/below reorder level
+                    </Text>
+                  </View>
+                )}
+
+                <Text style={[styles.groupLabel, { color: colors.textMute }]}>ADD ITEM</Text>
+                <TextInput
+                  style={inp}
+                  placeholder="Item name"
+                  value={itemName}
+                  onChangeText={setItemName}
+                />
+                <View style={styles.row}>
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="SKU"
+                    value={itemSku}
+                    onChangeText={setItemSku}
+                  />
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Unit"
+                    value={itemUnit}
+                    onChangeText={setItemUnit}
+                  />
+                </View>
+                <View style={styles.chipRow}>
+                  {(['input', 'produce', 'supply', 'equipment_part', 'other'] as const).map((c) => (
+                    <TouchableOpacity
+                      key={c}
+                      style={[
+                        styles.chip,
+                        itemCategory === c && { backgroundColor: colors.primary },
+                      ]}
+                      onPress={() => setItemCategory(c)}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: itemCategory === c ? COLORS.cardLight : colors.text },
+                        ]}
+                      >
+                        {c}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity
+                  style={[styles.btn, { backgroundColor: colors.primary }]}
+                  onPress={() =>
+                    run(async () => {
+                      const r = await addInventoryItem(activeOrgId, {
+                        name: itemName.trim(),
+                        sku: itemSku || null,
+                        unit: itemUnit,
+                        category: itemCategory,
+                      });
+                      if (r.ok) {
+                        setItemName('');
+                        setItemSku('');
+                      }
+                      return r;
+                    })
+                  }
+                >
+                  <Plus size={15} color={COLORS.cardLight} />
+                  <Text style={styles.btnText}>Add item</Text>
+                </TouchableOpacity>
+
+                <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
+                  STOCK ({bundle?.items.length ?? 0})
+                </Text>
+                {(bundle?.items ?? []).map((item) => {
+                  const low =
+                    item.reorder_level != null && item.quantity_on_hand <= item.reorder_level;
+                  return (
+                    <View
+                      key={item.id}
+                      style={[styles.card, low && { borderColor: COLORS.amber[500] }]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>{item.name}</Text>
+                        <Text style={[styles.cardMeta, { color: colors.textMute }]}>
+                          {item.sku ?? 'no SKU'} · {item.category} · {item.quantity_on_hand}{' '}
+                          {item.unit}
+                          {item.unit_cost != null
+                            ? ` · ${formatMoney(item.unit_cost, market, { form: 'code' })}`
+                            : ''}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => setMoveItem(moveItem === item.id ? null : item.id)}
+                      >
+                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Move</Text>
+                      </TouchableOpacity>
+                      {moveItem === item.id && (
+                        <View style={styles.inlineForm}>
+                          <View style={styles.chipRow}>
+                            {(['receipt', 'issue'] as const).map((t) => (
+                              <TouchableOpacity
+                                key={t}
+                                style={[
+                                  styles.chip,
+                                  moveType === t && { backgroundColor: colors.primary },
+                                ]}
+                                onPress={() => setMoveType(t)}
+                              >
+                                <Text
+                                  style={[
+                                    styles.chipText,
+                                    { color: moveType === t ? COLORS.cardLight : colors.text },
+                                  ]}
+                                >
+                                  {t}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
+                          <View style={styles.row}>
+                            <TextInput
+                              style={[inp, { flex: 1 }]}
+                              placeholder="Qty (+/-)"
+                              value={moveQty}
+                              onChangeText={setMoveQty}
+                              keyboardType="numeric"
+                            />
+                            <TouchableOpacity
+                              style={[styles.btnSmall, { backgroundColor: colors.primary }]}
+                              onPress={() =>
+                                run(async () => {
+                                  const r = await recordMovement(activeOrgId, {
+                                    item_id: item.id,
+                                    movement_type: moveType,
+                                    quantity:
+                                      moveType === 'receipt'
+                                        ? Math.abs(Number(moveQty) || 0)
+                                        : -Math.abs(Number(moveQty) || 0),
+                                  });
+                                  if (r.ok) {
+                                    setMoveQty('');
+                                    setMoveItem(null);
+                                  }
+                                  return r;
+                                })
+                              }
+                            >
+                              <Text style={styles.btnText}>Post</Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+                {(bundle?.items.length ?? 0) === 0 && (
+                  <Text style={[styles.emptyText, { color: colors.textMute }]}>
+                    No inventory items yet.
+                  </Text>
+                )}
+              </View>
+            )}
+
+            {tab === 'procurement' && (
+              <View style={styles.section}>
+                <Text style={[styles.groupLabel, { color: colors.textMute }]}>
+                  NEW PURCHASE ORDER
+                </Text>
+                <TextInput
+                  style={inp}
+                  placeholder="PO number (e.g. PO-2026-001)"
+                  value={poNumber}
+                  onChangeText={setPoNumber}
+                />
+                <TextInput
+                  style={inp}
+                  placeholder="Supplier name"
+                  value={poSupplier}
+                  onChangeText={setPoSupplier}
+                />
+                <TextInput
+                  style={inp}
+                  placeholder="Line description (e.g. CAN 17:17 fertilizer)"
+                  value={poDesc}
+                  onChangeText={setPoDesc}
+                />
+                <View style={styles.row}>
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Qty"
+                    value={poQty}
+                    onChangeText={setPoQty}
+                    keyboardType="numeric"
+                  />
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Unit cost KES"
+                    value={poCost}
+                    onChangeText={setPoCost}
+                    keyboardType="numeric"
+                  />
+                </View>
+                <TouchableOpacity
+                  style={[styles.btn, { backgroundColor: colors.primary }]}
+                  onPress={() =>
+                    run(async () => {
+                      const r = await createPurchaseOrder(activeOrgId, {
+                        po_number: poNumber.trim(),
+                        supplier_name: poSupplier.trim(),
+                        total_cost: poCost ? Number(poCost) * (Number(poQty) || 1) : null,
+                        lines: poDesc.trim()
+                          ? [
+                              {
+                                description: poDesc.trim(),
+                                quantity: Number(poQty) || 1,
+                                unit_cost: poCost ? Number(poCost) : null,
+                              },
+                            ]
+                          : [],
+                      });
+                      if (r.ok) {
+                        setPoNumber('');
+                        setPoSupplier('');
+                        setPoDesc('');
+                        setPoQty('');
+                        setPoCost('');
+                      }
+                      return r;
+                    })
+                  }
+                >
+                  <Plus size={15} color={COLORS.cardLight} />
+                  <Text style={styles.btnText}>Create PO</Text>
+                </TouchableOpacity>
+
+                <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
+                  ORDERS ({bundle?.purchaseOrders.length ?? 0})
+                </Text>
+                {(bundle?.purchaseOrders ?? []).map((po: PurchaseOrder) => (
+                  <View key={po.id} style={styles.card}>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.cardTitle, { color: colors.text }]}>{item.name}</Text>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>
+                        {po.po_number} — {po.supplier_name}
+                      </Text>
                       <Text style={[styles.cardMeta, { color: colors.textMute }]}>
-                        {item.sku ?? 'no SKU'} · {item.category} · {item.quantity_on_hand}{' '}
-                        {item.unit}
-                        {item.unit_cost != null
-                          ? ` · ${formatMoney(item.unit_cost, market, { form: 'code' })}`
-                          : ''}
+                        {po.status} · {po.currency} {po.total_cost?.toLocaleString() ?? '—'}
+                        {po.expected_at ? ` · due ${po.expected_at}` : ''}
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      onPress={() => setMoveItem(moveItem === item.id ? null : item.id)}
-                    >
-                      <Text style={[styles.linkBtn, { color: colors.primary }]}>Move</Text>
-                    </TouchableOpacity>
-                    {moveItem === item.id && (
-                      <View style={styles.inlineForm}>
-                        <View style={styles.chipRow}>
-                          {(['receipt', 'issue'] as const).map((t) => (
-                            <TouchableOpacity
-                              key={t}
-                              style={[
-                                styles.chip,
-                                moveType === t && { backgroundColor: colors.primary },
-                              ]}
-                              onPress={() => setMoveType(t)}
-                            >
-                              <Text
-                                style={[
-                                  styles.chipText,
-                                  { color: moveType === t ? COLORS.cardLight : colors.text },
-                                ]}
-                              >
-                                {t}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
-                        <View style={styles.row}>
-                          <TextInput
-                            style={[inp, { flex: 1 }]}
-                            placeholder="Qty (+/-)"
-                            value={moveQty}
-                            onChangeText={setMoveQty}
-                            keyboardType="numeric"
-                          />
-                          <TouchableOpacity
-                            style={[styles.btnSmall, { backgroundColor: colors.primary }]}
-                            onPress={() =>
-                              run(async () => {
-                                const r = await recordMovement(activeOrgId, {
-                                  item_id: item.id,
-                                  movement_type: moveType,
-                                  quantity:
-                                    moveType === 'receipt'
-                                      ? Math.abs(Number(moveQty) || 0)
-                                      : -Math.abs(Number(moveQty) || 0),
-                                });
-                                if (r.ok) {
-                                  setMoveQty('');
-                                  setMoveItem(null);
-                                }
-                                return r;
+                    <View style={styles.statusRow}>
+                      {statusIcon(po.status)}
+                      {po.status === 'draft' && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'sent'))
+                          }
+                        >
+                          <Text style={[styles.linkBtn, { color: colors.primary }]}>Send</Text>
+                        </TouchableOpacity>
+                      )}
+                      {po.status === 'sent' && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'approved'))
+                          }
+                        >
+                          <Text style={[styles.linkBtn, { color: colors.primary }]}>Approve</Text>
+                        </TouchableOpacity>
+                      )}
+                      {(po.status === 'approved' || po.status === 'partially_received') && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'received'))
+                          }
+                        >
+                          <Text style={[styles.linkBtn, { color: colors.primary }]}>Receive</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+                ))}
+                {(bundle?.purchaseOrders.length ?? 0) === 0 && (
+                  <Text style={[styles.emptyText, { color: colors.textMute }]}>
+                    No purchase orders yet.
+                  </Text>
+                )}
+              </View>
+            )}
+
+            {tab === 'production' && (
+              <View style={styles.section}>
+                <Text style={[styles.groupLabel, { color: colors.textMute }]}>
+                  NEW PRODUCTION BATCH
+                </Text>
+                <TextInput
+                  style={inp}
+                  placeholder="Batch code (e.g. DRY-2026-014)"
+                  value={batchCode}
+                  onChangeText={setBatchCode}
+                />
+                <TextInput
+                  style={inp}
+                  placeholder="Product (e.g. Maize dry milling)"
+                  value={batchProduct}
+                  onChangeText={setBatchProduct}
+                />
+                <View style={styles.row}>
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Input qty"
+                    value={batchInputQty}
+                    onChangeText={setBatchInputQty}
+                    keyboardType="numeric"
+                  />
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Output qty"
+                    value={batchOutputQty}
+                    onChangeText={setBatchOutputQty}
+                    keyboardType="numeric"
+                  />
+                </View>
+                <TouchableOpacity
+                  style={[styles.btn, { backgroundColor: colors.primary }]}
+                  onPress={() =>
+                    run(async () => {
+                      const r = await createProductionBatch(activeOrgId, {
+                        batch_code: batchCode.trim(),
+                        product_name: batchProduct.trim(),
+                        input_quantity: batchInputQty ? Number(batchInputQty) : null,
+                        output_quantity: batchOutputQty ? Number(batchOutputQty) : null,
+                      });
+                      if (r.ok) {
+                        setBatchCode('');
+                        setBatchProduct('');
+                        setBatchInputQty('');
+                        setBatchOutputQty('');
+                      }
+                      return r;
+                    })
+                  }
+                >
+                  <Plus size={15} color={COLORS.cardLight} />
+                  <Text style={styles.btnText}>Create batch</Text>
+                </TouchableOpacity>
+
+                <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
+                  BATCHES ({bundle?.batches.length ?? 0})
+                </Text>
+                {(bundle?.batches ?? []).map((b: ProductionBatch) => (
+                  <View key={b.id} style={styles.card}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>
+                        {b.batch_code} — {b.product_name}
+                      </Text>
+                      <Text style={[styles.cardMeta, { color: colors.textMute }]}>
+                        {b.status} · in {b.input_quantity ?? '—'} → out {b.output_quantity ?? '—'}{' '}
+                        {b.unit}
+                        {b.operator_name ? ` · ${b.operator_name}` : ''}
+                      </Text>
+                    </View>
+                    <View style={styles.statusRow}>
+                      {statusIcon(b.status)}
+                      {b.status === 'planned' && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            run(() =>
+                              updateProductionBatchStatus(activeOrgId, b.id, 'in_progress', {
+                                started_at: new Date().toISOString(),
                               })
-                            }
-                          >
-                            <Text style={styles.btnText}>Post</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
+                            )
+                          }
+                        >
+                          <Text style={[styles.linkBtn, { color: colors.primary }]}>Start</Text>
+                        </TouchableOpacity>
+                      )}
+                      {b.status === 'in_progress' && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            run(() =>
+                              updateProductionBatchStatus(activeOrgId, b.id, 'completed', {
+                                completed_at: new Date().toISOString(),
+                              })
+                            )
+                          }
+                        >
+                          <Text style={[styles.linkBtn, { color: colors.primary }]}>Complete</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   </View>
-                );
-              })}
-              {(bundle?.items.length ?? 0) === 0 && (
-                <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                  No inventory items yet.
-                </Text>
-              )}
-            </View>
-          )}
-
-          {tab === 'procurement' && (
-            <View style={styles.section}>
-              <Text style={[styles.groupLabel, { color: colors.textMute }]}>
-                NEW PURCHASE ORDER
-              </Text>
-              <TextInput
-                style={inp}
-                placeholder="PO number (e.g. PO-2026-001)"
-                value={poNumber}
-                onChangeText={setPoNumber}
-              />
-              <TextInput
-                style={inp}
-                placeholder="Supplier name"
-                value={poSupplier}
-                onChangeText={setPoSupplier}
-              />
-              <TextInput
-                style={inp}
-                placeholder="Line description (e.g. CAN 17:17 fertilizer)"
-                value={poDesc}
-                onChangeText={setPoDesc}
-              />
-              <View style={styles.row}>
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Qty"
-                  value={poQty}
-                  onChangeText={setPoQty}
-                  keyboardType="numeric"
-                />
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Unit cost KES"
-                  value={poCost}
-                  onChangeText={setPoCost}
-                  keyboardType="numeric"
-                />
+                ))}
+                {(bundle?.batches.length ?? 0) === 0 && (
+                  <Text style={[styles.emptyText, { color: colors.textMute }]}>
+                    No production batches yet.
+                  </Text>
+                )}
               </View>
-              <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
-                onPress={() =>
-                  run(async () => {
-                    const r = await createPurchaseOrder(activeOrgId, {
-                      po_number: poNumber.trim(),
-                      supplier_name: poSupplier.trim(),
-                      total_cost: poCost ? Number(poCost) * (Number(poQty) || 1) : null,
-                      lines: poDesc.trim()
-                        ? [
-                            {
-                              description: poDesc.trim(),
-                              quantity: Number(poQty) || 1,
-                              unit_cost: poCost ? Number(poCost) : null,
-                            },
-                          ]
-                        : [],
-                    });
-                    if (r.ok) {
-                      setPoNumber('');
-                      setPoSupplier('');
-                      setPoDesc('');
-                      setPoQty('');
-                      setPoCost('');
-                    }
-                    return r;
-                  })
-                }
-              >
-                <Plus size={15} color={COLORS.cardLight} />
-                <Text style={styles.btnText}>Create PO</Text>
-              </TouchableOpacity>
+            )}
 
-              <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
-                ORDERS ({bundle?.purchaseOrders.length ?? 0})
-              </Text>
-              {(bundle?.purchaseOrders ?? []).map((po: PurchaseOrder) => (
-                <View key={po.id} style={styles.card}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      {po.po_number} — {po.supplier_name}
-                    </Text>
-                    <Text style={[styles.cardMeta, { color: colors.textMute }]}>
-                      {po.status} · {po.currency} {po.total_cost?.toLocaleString() ?? '—'}
-                      {po.expected_at ? ` · due ${po.expected_at}` : ''}
-                    </Text>
-                  </View>
-                  <View style={styles.statusRow}>
-                    {statusIcon(po.status)}
-                    {po.status === 'draft' && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'sent'))
-                        }
-                      >
-                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Send</Text>
-                      </TouchableOpacity>
-                    )}
-                    {po.status === 'sent' && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'approved'))
-                        }
-                      >
-                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Approve</Text>
-                      </TouchableOpacity>
-                    )}
-                    {(po.status === 'approved' || po.status === 'partially_received') && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          run(() => updatePurchaseOrderStatus(activeOrgId, po.id, 'received'))
-                        }
-                      >
-                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Receive</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
+            {tab === 'labor' && (
+              <View style={styles.section}>
+                <Text style={[styles.groupLabel, { color: colors.textMute }]}>LOG SHIFT</Text>
+                <TextInput
+                  style={inp}
+                  placeholder="Worker name"
+                  value={laborWorker}
+                  onChangeText={setLaborWorker}
+                />
+                <TextInput
+                  style={inp}
+                  placeholder="Task (e.g. Cherry picking)"
+                  value={laborTask}
+                  onChangeText={setLaborTask}
+                />
+                <View style={styles.row}>
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Hours"
+                    value={laborHours}
+                    onChangeText={setLaborHours}
+                    keyboardType="numeric"
+                  />
+                  <TextInput
+                    style={[inp, { flex: 1 }]}
+                    placeholder="Cost KES"
+                    value={laborCost}
+                    onChangeText={setLaborCost}
+                    keyboardType="numeric"
+                  />
                 </View>
-              ))}
-              {(bundle?.purchaseOrders.length ?? 0) === 0 && (
-                <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                  No purchase orders yet.
-                </Text>
-              )}
-            </View>
-          )}
+                <TouchableOpacity
+                  style={[styles.btn, { backgroundColor: colors.primary }]}
+                  onPress={() =>
+                    run(async () => {
+                      const r = await addLaborShift(activeOrgId, {
+                        worker_name: laborWorker.trim(),
+                        task: laborTask.trim(),
+                        shift_date: new Date().toISOString().slice(0, 10),
+                        hours: laborHours ? Number(laborHours) : null,
+                        cost: laborCost ? Number(laborCost) : null,
+                      });
+                      if (r.ok) {
+                        setLaborWorker('');
+                        setLaborTask('');
+                        setLaborHours('');
+                        setLaborCost('');
+                      }
+                      return r;
+                    })
+                  }
+                >
+                  <Plus size={15} color={COLORS.cardLight} />
+                  <Text style={styles.btnText}>Log shift</Text>
+                </TouchableOpacity>
 
-          {tab === 'production' && (
-            <View style={styles.section}>
-              <Text style={[styles.groupLabel, { color: colors.textMute }]}>
-                NEW PRODUCTION BATCH
-              </Text>
-              <TextInput
-                style={inp}
-                placeholder="Batch code (e.g. DRY-2026-014)"
-                value={batchCode}
-                onChangeText={setBatchCode}
-              />
-              <TextInput
-                style={inp}
-                placeholder="Product (e.g. Maize dry milling)"
-                value={batchProduct}
-                onChangeText={setBatchProduct}
-              />
-              <View style={styles.row}>
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Input qty"
-                  value={batchInputQty}
-                  onChangeText={setBatchInputQty}
-                  keyboardType="numeric"
-                />
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Output qty"
-                  value={batchOutputQty}
-                  onChangeText={setBatchOutputQty}
-                  keyboardType="numeric"
-                />
+                <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
+                  SHIFTS ({bundle?.labor.length ?? 0})
+                </Text>
+                {(bundle?.labor ?? []).slice(0, 50).map((l) => (
+                  <View key={l.id} style={styles.card}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.cardTitle, { color: colors.text }]}>
+                        {l.worker_name}
+                      </Text>
+                      <Text style={[styles.cardMeta, { color: colors.textMute }]}>
+                        {l.task} · {l.shift_date}
+                        {l.hours != null ? ` · ${l.hours}h` : ''}
+                        {l.cost != null
+                          ? ` · ${formatMoney(l.cost, market, { form: 'code' })}`
+                          : ''}
+                        {l.crew ? ` · ${l.crew}` : ''}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+                {(bundle?.labor.length ?? 0) === 0 && (
+                  <Text style={[styles.emptyText, { color: colors.textMute }]}>
+                    No labor shifts logged.
+                  </Text>
+                )}
               </View>
-              <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
-                onPress={() =>
-                  run(async () => {
-                    const r = await createProductionBatch(activeOrgId, {
-                      batch_code: batchCode.trim(),
-                      product_name: batchProduct.trim(),
-                      input_quantity: batchInputQty ? Number(batchInputQty) : null,
-                      output_quantity: batchOutputQty ? Number(batchOutputQty) : null,
-                    });
-                    if (r.ok) {
-                      setBatchCode('');
-                      setBatchProduct('');
-                      setBatchInputQty('');
-                      setBatchOutputQty('');
-                    }
-                    return r;
-                  })
-                }
-              >
-                <Plus size={15} color={COLORS.cardLight} />
-                <Text style={styles.btnText}>Create batch</Text>
-              </TouchableOpacity>
-
-              <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
-                BATCHES ({bundle?.batches.length ?? 0})
-              </Text>
-              {(bundle?.batches ?? []).map((b: ProductionBatch) => (
-                <View key={b.id} style={styles.card}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>
-                      {b.batch_code} — {b.product_name}
-                    </Text>
-                    <Text style={[styles.cardMeta, { color: colors.textMute }]}>
-                      {b.status} · in {b.input_quantity ?? '—'} → out {b.output_quantity ?? '—'}{' '}
-                      {b.unit}
-                      {b.operator_name ? ` · ${b.operator_name}` : ''}
-                    </Text>
-                  </View>
-                  <View style={styles.statusRow}>
-                    {statusIcon(b.status)}
-                    {b.status === 'planned' && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          run(() =>
-                            updateProductionBatchStatus(activeOrgId, b.id, 'in_progress', {
-                              started_at: new Date().toISOString(),
-                            })
-                          )
-                        }
-                      >
-                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Start</Text>
-                      </TouchableOpacity>
-                    )}
-                    {b.status === 'in_progress' && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          run(() =>
-                            updateProductionBatchStatus(activeOrgId, b.id, 'completed', {
-                              completed_at: new Date().toISOString(),
-                            })
-                          )
-                        }
-                      >
-                        <Text style={[styles.linkBtn, { color: colors.primary }]}>Complete</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                </View>
-              ))}
-              {(bundle?.batches.length ?? 0) === 0 && (
-                <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                  No production batches yet.
-                </Text>
-              )}
-            </View>
-          )}
-
-          {tab === 'labor' && (
-            <View style={styles.section}>
-              <Text style={[styles.groupLabel, { color: colors.textMute }]}>LOG SHIFT</Text>
-              <TextInput
-                style={inp}
-                placeholder="Worker name"
-                value={laborWorker}
-                onChangeText={setLaborWorker}
-              />
-              <TextInput
-                style={inp}
-                placeholder="Task (e.g. Cherry picking)"
-                value={laborTask}
-                onChangeText={setLaborTask}
-              />
-              <View style={styles.row}>
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Hours"
-                  value={laborHours}
-                  onChangeText={setLaborHours}
-                  keyboardType="numeric"
-                />
-                <TextInput
-                  style={[inp, { flex: 1 }]}
-                  placeholder="Cost KES"
-                  value={laborCost}
-                  onChangeText={setLaborCost}
-                  keyboardType="numeric"
-                />
-              </View>
-              <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
-                onPress={() =>
-                  run(async () => {
-                    const r = await addLaborShift(activeOrgId, {
-                      worker_name: laborWorker.trim(),
-                      task: laborTask.trim(),
-                      shift_date: new Date().toISOString().slice(0, 10),
-                      hours: laborHours ? Number(laborHours) : null,
-                      cost: laborCost ? Number(laborCost) : null,
-                    });
-                    if (r.ok) {
-                      setLaborWorker('');
-                      setLaborTask('');
-                      setLaborHours('');
-                      setLaborCost('');
-                    }
-                    return r;
-                  })
-                }
-              >
-                <Plus size={15} color={COLORS.cardLight} />
-                <Text style={styles.btnText}>Log shift</Text>
-              </TouchableOpacity>
-
-              <Text style={[styles.groupLabel, { color: colors.textMute, marginTop: 16 }]}>
-                SHIFTS ({bundle?.labor.length ?? 0})
-              </Text>
-              {(bundle?.labor ?? []).slice(0, 50).map((l) => (
-                <View key={l.id} style={styles.card}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.cardTitle, { color: colors.text }]}>{l.worker_name}</Text>
-                    <Text style={[styles.cardMeta, { color: colors.textMute }]}>
-                      {l.task} · {l.shift_date}
-                      {l.hours != null ? ` · ${l.hours}h` : ''}
-                      {l.cost != null ? ` · ${formatMoney(l.cost, market, { form: 'code' })}` : ''}
-                      {l.crew ? ` · ${l.crew}` : ''}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-              {(bundle?.labor.length ?? 0) === 0 && (
-                <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                  No labor shifts logged.
-                </Text>
-              )}
-            </View>
-          )}
-        </ScrollView>
-      )}
-    </SafeAreaView>
+            )}
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

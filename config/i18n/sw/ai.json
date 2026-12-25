@@ -38,5 +38,7 @@
   "showPreview": "Onyesha data",
   "summarize": "Muhtasari",
   "trends": "Mwenendo",
-  "compare": "Linganisha"
+  "compare": "Linganisha",
+  "aiConnected": "AI imeunganishwa",
+  "smsFallback": "SMS Mbadala"
 }

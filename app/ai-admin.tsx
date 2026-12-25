@@ -11,6 +11,7 @@ import {
   Platform as _Platform,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -287,52 +288,58 @@ export default function AIAdminScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={_Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-        {/* Cinematic Background */}
-        <View style={StyleSheet.absoluteFill}>
-          <LinearGradient
-            colors={[
-              isDark ? colors.slate[950] : COLORS.slate[100],
-              isDark ? withAlpha(colors.slate[900], 0.933) : withAlpha(colors.slate[100], 0.933),
-              'transparent',
-            ]}
-            style={styles.bgGradient}
-          />
-        </View>
-
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.cardLight, 0.06)
-                  : withAlpha(COLORS.black, 0.03),
-              },
-            ]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={20} color={colors.text} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('aiAdminConsole')}</Text>
-            <Text style={[styles.headerSub, { color: colors.textMute }]}>
-              {t('agronudgeChatbotCustomizer')}
-            </Text>
+          {/* Cinematic Background */}
+          <View style={StyleSheet.absoluteFill}>
+            <LinearGradient
+              colors={[
+                isDark ? colors.slate[950] : COLORS.slate[100],
+                isDark ? withAlpha(colors.slate[900], 0.933) : withAlpha(colors.slate[100], 0.933),
+                'transparent',
+              ]}
+              style={styles.bgGradient}
+            />
           </View>
-          <View style={{ width: 44 }} />
-        </View>
 
-        {/* Prototype notice — nothing on this screen (system prompt, RAG
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity
+              style={[
+                styles.backButton,
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.03),
+                },
+              ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (router.canGoBack()) router.back();
+                else router.replace('/');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <ArrowLeft size={20} color={colors.text} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitle, { color: colors.text }]}>
+                {t('aiAdminConsole')}
+              </Text>
+              <Text style={[styles.headerSub, { color: colors.textMute }]}>
+                {t('agronudgeChatbotCustomizer')}
+              </Text>
+            </View>
+            <View style={{ width: 44 }} />
+          </View>
+
+          {/* Prototype notice — nothing on this screen (system prompt, RAG
             documents, retraining pipeline, feedback triage) is wired to a
             real backend. All of it is local-device state; see the comment
             on handleSavePrompt below for why. This screen was previously
@@ -341,275 +348,207 @@ export default function AIAdminScreen() {
             added this notice. Kept in the codebase, honestly labeled,
             rather than deleted, since real internal tooling likely belongs
             here eventually behind proper staff authentication. */}
-        <View
-          style={[
-            styles.protoBanner,
-            {
-              backgroundColor: withAlpha(COLORS.amber[500], 0.094),
-              borderColor: withAlpha(COLORS.amber[500], 0.251),
-            },
-          ]}
-        >
-          <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
-            {t('prototypeNothingHereChangesThe')}
-          </Text>
-        </View>
+          <View
+            style={[
+              styles.protoBanner,
+              {
+                backgroundColor: withAlpha(COLORS.amber[500], 0.094),
+                borderColor: withAlpha(COLORS.amber[500], 0.251),
+              },
+            ]}
+          >
+            <Text style={[styles.protoBannerText, { color: COLORS.warningText }]}>
+              {t('prototypeNothingHereChangesThe')}
+            </Text>
+          </View>
 
-        {/* Tabs navigation */}
-        <View style={styles.tabsContainer}>
+          {/* Tabs navigation */}
+          <View style={styles.tabsContainer}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tabsScroll}
+            >
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                const label = language === 'sw' ? tab.labelSw : tab.labelEn;
+                return (
+                  <TouchableOpacity
+                    key={tab.id}
+                    style={[
+                      styles.tabItem,
+                      {
+                        borderColor: isActive ? colors.primary : colors.border,
+                        backgroundColor: isActive
+                          ? isDark
+                            ? withAlpha(colors.primary, 0.2)
+                            : withAlpha(colors.primary, 0.051)
+                          : isDark
+                            ? withAlpha(COLORS.cardLight, 0.03)
+                            : withAlpha(COLORS.black, 0.02),
+                      },
+                    ]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setActiveTab(tab.id);
+                    }}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    accessibilityLabel={label}
+                  >
+                    {tab.icon(isActive ? colors.primary : colors.textMute)}
+                    <Text
+                      style={[styles.tabText, { color: isActive ? colors.text : colors.textMute }]}
+                    >
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {/* Tab content area */}
           <ScrollView
             showsVerticalScrollIndicator={false}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScroll}
+            contentContainerStyle={styles.scrollContent}
           >
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              const label = language === 'sw' ? tab.labelSw : tab.labelEn;
-              return (
-                <TouchableOpacity
-                  key={tab.id}
-                  style={[
-                    styles.tabItem,
-                    {
-                      borderColor: isActive ? colors.primary : colors.border,
-                      backgroundColor: isActive
-                        ? isDark
-                          ? withAlpha(colors.primary, 0.2)
-                          : withAlpha(colors.primary, 0.051)
-                        : isDark
-                          ? withAlpha(COLORS.cardLight, 0.03)
-                          : withAlpha(COLORS.black, 0.02),
-                    },
-                  ]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setActiveTab(tab.id);
-                  }}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={label}
-                >
-                  {tab.icon(isActive ? colors.primary : colors.textMute)}
-                  <Text
-                    style={[styles.tabText, { color: isActive ? colors.text : colors.textMute }]}
-                  >
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        {/* Tab content area */}
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {activeTab === 'overview' && (
-            /* 📊 OVERVIEW TAB */
-            <Animated.View entering={FadeIn}>
-              {/* Accuracy Display */}
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.consoleCard, { borderColor: colors.border }]}
-              >
-                <LinearGradient
-                  colors={
-                    isDark
-                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                  }
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.cardHeader}>
-                  <TrendingUp size={20} color={colors.primary} />
-                  <Text style={[styles.cardTitle, { color: colors.text }]}>
-                    {t('aiModelAccuracy')}
-                  </Text>
-                </View>
-
-                <View style={styles.accuracyMeterRow}>
-                  <View style={styles.meterContainer}>
-                    <Text style={[styles.meterNumber, { color: colors.text }]}>{aiAccuracy}%</Text>
-                    <Text style={[styles.meterSub, { color: colors.textMute }]}>
-                      {t('realWorldContext')}
-                    </Text>
-                  </View>
-                  <View style={styles.accuracyDetails}>
-                    <View style={styles.metricItem}>
-                      <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                        {t('knowledgeSources')}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: colors.text }]}>
-                        {seededDocuments.length} docs
-                      </Text>
-                    </View>
-                    <View style={styles.metricItem}>
-                      <Text style={[styles.metricLabel, { color: colors.textMute }]}>
-                        {t('lastRetrained')}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: colors.text }]}>Today</Text>
-                    </View>
-                  </View>
-                </View>
-              </BlurView>
-
-              {/* Status Stats Grid */}
-              <View style={styles.statsGrid}>
+            {activeTab === 'overview' && (
+              /* 📊 OVERVIEW TAB */
+              <Animated.View entering={FadeIn}>
+                {/* Accuracy Display */}
                 <BlurView
                   intensity={isDark ? 20 : 60}
                   tint={isDark ? 'dark' : 'light'}
-                  style={[styles.gridCard, { borderColor: colors.border }]}
+                  style={[styles.consoleCard, { borderColor: colors.border }]}
                 >
-                  <Text style={[styles.gridLabel, { color: colors.textMute }]}>
-                    {t('customerSatisfaction')}
-                  </Text>
-                  <Text style={[styles.gridValue, { color: colors.text }]}>92.4%</Text>
-                  <Text style={styles.gridSubText}>+1.2% this month</Text>
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                        : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                    }
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.cardHeader}>
+                    <TrendingUp size={20} color={colors.primary} />
+                    <Text style={[styles.cardTitle, { color: colors.text }]}>
+                      {t('aiModelAccuracy')}
+                    </Text>
+                  </View>
+
+                  <View style={styles.accuracyMeterRow}>
+                    <View style={styles.meterContainer}>
+                      <Text style={[styles.meterNumber, { color: colors.text }]}>
+                        {aiAccuracy}%
+                      </Text>
+                      <Text style={[styles.meterSub, { color: colors.textMute }]}>
+                        {t('realWorldContext')}
+                      </Text>
+                    </View>
+                    <View style={styles.accuracyDetails}>
+                      <View style={styles.metricItem}>
+                        <Text style={[styles.metricLabel, { color: colors.textMute }]}>
+                          {t('knowledgeSources')}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: colors.text }]}>
+                          {seededDocuments.length} docs
+                        </Text>
+                      </View>
+                      <View style={styles.metricItem}>
+                        <Text style={[styles.metricLabel, { color: colors.textMute }]}>
+                          {t('lastRetrained')}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: colors.text }]}>Today</Text>
+                      </View>
+                    </View>
+                  </View>
                 </BlurView>
 
+                {/* Status Stats Grid */}
+                <View style={styles.statsGrid}>
+                  <BlurView
+                    intensity={isDark ? 20 : 60}
+                    tint={isDark ? 'dark' : 'light'}
+                    style={[styles.gridCard, { borderColor: colors.border }]}
+                  >
+                    <Text style={[styles.gridLabel, { color: colors.textMute }]}>
+                      {t('customerSatisfaction')}
+                    </Text>
+                    <Text style={[styles.gridValue, { color: colors.text }]}>92.4%</Text>
+                    <Text style={styles.gridSubText}>+1.2% this month</Text>
+                  </BlurView>
+
+                  <BlurView
+                    intensity={isDark ? 20 : 60}
+                    tint={isDark ? 'dark' : 'light'}
+                    style={[styles.gridCard, { borderColor: colors.border }]}
+                  >
+                    <Text style={[styles.gridLabel, { color: colors.textMute }]}>
+                      {t('aiInquiriesToday')}
+                    </Text>
+                    <Text style={[styles.gridValue, { color: colors.text }]}>412</Text>
+                    <Text style={styles.gridSubText}>Avg response: 1.4s</Text>
+                  </BlurView>
+                </View>
+
+                {/* Quick Prompt Editor Card link */}
                 <BlurView
                   intensity={isDark ? 20 : 60}
                   tint={isDark ? 'dark' : 'light'}
-                  style={[styles.gridCard, { borderColor: colors.border }]}
+                  style={[styles.linkCard, { borderColor: colors.border }]}
                 >
-                  <Text style={[styles.gridLabel, { color: colors.textMute }]}>
-                    {t('aiInquiriesToday')}
-                  </Text>
-                  <Text style={[styles.gridValue, { color: colors.text }]}>412</Text>
-                  <Text style={styles.gridSubText}>Avg response: 1.4s</Text>
+                  <TouchableOpacity
+                    style={styles.linkCardContent}
+                    onPress={() => setActiveTab('prompt')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Manage system prompts"
+                  >
+                    <Bot size={24} color={colors.primary} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.linkCardTitle, { color: colors.text }]}>
+                        {t('editSystemPrompts')}
+                      </Text>
+                      <Text style={[styles.linkCardSub, { color: colors.textMute }]}>
+                        {customSystemPrompt
+                          ? t('customInstructionsActive')
+                          : t('usingStandardSystemModelDefaults')}
+                      </Text>
+                    </View>
+                    <ChevronRight size={20} color={colors.textMute} />
+                  </TouchableOpacity>
                 </BlurView>
-              </View>
+              </Animated.View>
+            )}
 
-              {/* Quick Prompt Editor Card link */}
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.linkCard, { borderColor: colors.border }]}
-              >
-                <TouchableOpacity
-                  style={styles.linkCardContent}
-                  onPress={() => setActiveTab('prompt')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Manage system prompts"
+            {activeTab === 'prompt' && (
+              /* 📝 SYSTEM PROMPT TAB */
+              <Animated.View entering={FadeIn}>
+                <BlurView
+                  intensity={isDark ? 20 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.consoleCard, { borderColor: colors.border }]}
                 >
-                  <Bot size={24} color={colors.primary} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.linkCardTitle, { color: colors.text }]}>
-                      {t('editSystemPrompts')}
-                    </Text>
-                    <Text style={[styles.linkCardSub, { color: colors.textMute }]}>
-                      {customSystemPrompt
-                        ? t('customInstructionsActive')
-                        : t('usingStandardSystemModelDefaults')}
-                    </Text>
-                  </View>
-                  <ChevronRight size={20} color={colors.textMute} />
-                </TouchableOpacity>
-              </BlurView>
-            </Animated.View>
-          )}
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                        : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                    }
+                    style={StyleSheet.absoluteFill}
+                  />
 
-          {activeTab === 'prompt' && (
-            /* 📝 SYSTEM PROMPT TAB */
-            <Animated.View entering={FadeIn}>
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.consoleCard, { borderColor: colors.border }]}
-              >
-                <LinearGradient
-                  colors={
-                    isDark
-                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                  }
-                  style={StyleSheet.absoluteFill}
-                />
+                  <Text style={[styles.inputLabel, { color: colors.text }]}>
+                    {t('agronudgeSystemPromptOverride')}
+                  </Text>
+                  <Text style={[styles.inputHint, { color: colors.textMute }]}>
+                    {t('modifyingTheseRulesAltersThe')}
+                  </Text>
 
-                <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {t('agronudgeSystemPromptOverride')}
-                </Text>
-                <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {t('modifyingTheseRulesAltersThe')}
-                </Text>
-
-                <TextInput
-                  style={[
-                    styles.promptTextInput,
-                    {
-                      color: colors.text,
-                      borderColor: colors.border,
-                      backgroundColor: isDark
-                        ? withAlpha(COLORS.black, 0.2)
-                        : withAlpha(COLORS.cardLight, 0.8),
-                    },
-                  ]}
-                  value={promptText}
-                  onChangeText={setPromptText}
-                  multiline
-                  placeholder="System prompt..."
-                  placeholderTextColor={colors.textMute}
-                  textAlignVertical="top"
-                  accessibilityLabel="System Prompt Editor"
-                />
-
-                <View style={styles.promptActionsRow}>
-                  <TouchableOpacity
-                    style={[styles.outlineBtn, { borderColor: colors.border }]}
-                    onPress={handleResetPrompt}
-                    accessibilityRole="button"
-                    accessibilityLabel="Reset instructions to default"
-                  >
-                    <RotateCcw size={16} color={colors.text} />
-                    <Text style={[styles.outlineBtnText, { color: colors.text }]}>
-                      {t('resetDefault')}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-                    onPress={handleSavePrompt}
-                    accessibilityRole="button"
-                    accessibilityLabel="Save Prompt Changes"
-                  >
-                    <CheckCircle2 size={16} color={COLORS.cardLight} />
-                    <Text style={styles.primaryBtnText}>{t('savePrompt')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </BlurView>
-            </Animated.View>
-          )}
-
-          {activeTab === 'rag' && (
-            /* 📂 KNOWLEDGE BASE TAB */
-            <Animated.View entering={FadeIn}>
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.consoleCard, { borderColor: colors.border }]}
-              >
-                <LinearGradient
-                  colors={
-                    isDark
-                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                  }
-                  style={StyleSheet.absoluteFill}
-                />
-
-                <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {t('contextKnowledgeSeedingRag')}
-                </Text>
-
-                {/* Upload Section */}
-                <View style={styles.uploadRow}>
                   <TextInput
                     style={[
-                      styles.docInput,
+                      styles.promptTextInput,
                       {
                         color: colors.text,
                         borderColor: colors.border,
@@ -618,301 +557,375 @@ export default function AIAdminScreen() {
                           : withAlpha(COLORS.cardLight, 0.8),
                       },
                     ]}
-                    value={newDocName}
-                    onChangeText={setNewDocName}
-                    placeholder="Magonjwa ya Alizeti.pdf"
+                    value={promptText}
+                    onChangeText={setPromptText}
+                    multiline
+                    placeholder="System prompt..."
                     placeholderTextColor={colors.textMute}
-                    accessibilityLabel="New Document Name"
+                    textAlignVertical="top"
+                    accessibilityLabel="System Prompt Editor"
                   />
-                  <TouchableOpacity
-                    style={[styles.uploadButton, { backgroundColor: colors.primary }]}
-                    onPress={handleAddDocument}
-                    accessibilityRole="button"
-                    accessibilityLabel="Add Knowledge Document"
-                  >
-                    <Upload size={18} color={COLORS.cardLight} />
-                  </TouchableOpacity>
-                </View>
 
-                {/* Quick seed templates */}
-                <Text style={[styles.subLabel, { color: colors.textMute, marginTop: 12 }]}>
-                  {t('quickSeedTemplates')}
-                </Text>
-                <View style={styles.templateList}>
-                  {RAG_TEMPLATES.map((tpl) => (
+                  <View style={styles.promptActionsRow}>
                     <TouchableOpacity
-                      key={tpl}
+                      style={[styles.outlineBtn, { borderColor: colors.border }]}
+                      onPress={handleResetPrompt}
+                      accessibilityRole="button"
+                      accessibilityLabel="Reset instructions to default"
+                    >
+                      <RotateCcw size={16} color={colors.text} />
+                      <Text style={[styles.outlineBtnText, { color: colors.text }]}>
+                        {t('resetDefault')}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                      onPress={handleSavePrompt}
+                      accessibilityRole="button"
+                      accessibilityLabel="Save Prompt Changes"
+                    >
+                      <CheckCircle2 size={16} color={COLORS.cardLight} />
+                      <Text style={styles.primaryBtnText}>{t('savePrompt')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </BlurView>
+              </Animated.View>
+            )}
+
+            {activeTab === 'rag' && (
+              /* 📂 KNOWLEDGE BASE TAB */
+              <Animated.View entering={FadeIn}>
+                <BlurView
+                  intensity={isDark ? 20 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.consoleCard, { borderColor: colors.border }]}
+                >
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                        : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                    }
+                    style={StyleSheet.absoluteFill}
+                  />
+
+                  <Text style={[styles.inputLabel, { color: colors.text }]}>
+                    {t('contextKnowledgeSeedingRag')}
+                  </Text>
+
+                  {/* Upload Section */}
+                  <View style={styles.uploadRow}>
+                    <TextInput
                       style={[
-                        styles.templateChip,
+                        styles.docInput,
                         {
-                          backgroundColor: isDark
-                            ? withAlpha(COLORS.cardLight, 0.06)
-                            : withAlpha(COLORS.black, 0.04),
+                          color: colors.text,
                           borderColor: colors.border,
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.black, 0.2)
+                            : withAlpha(COLORS.cardLight, 0.8),
                         },
                       ]}
-                      onPress={() => handleSeedTemplate(tpl)}
+                      value={newDocName}
+                      onChangeText={setNewDocName}
+                      placeholder="Magonjwa ya Alizeti.pdf"
+                      placeholderTextColor={colors.textMute}
+                      accessibilityLabel="New Document Name"
+                    />
+                    <TouchableOpacity
+                      style={[styles.uploadButton, { backgroundColor: colors.primary }]}
+                      onPress={handleAddDocument}
                       accessibilityRole="button"
-                      accessibilityLabel={`Seed ${tpl}`}
+                      accessibilityLabel="Add Knowledge Document"
                     >
-                      <Sparkles size={12} color={colors.primary} />
-                      <Text style={[styles.templateChipText, { color: colors.text }]}>{tpl}</Text>
+                      <Upload size={18} color={COLORS.cardLight} />
                     </TouchableOpacity>
-                  ))}
-                </View>
+                  </View>
 
-                {/* Seeded files list */}
-                <View
-                  style={[styles.divider, { backgroundColor: colors.border, marginVertical: 20 }]}
-                />
-
-                <Text style={[styles.subLabel, { color: colors.text }]}>
-                  {t('currentlySeededContextDocuments')}
-                </Text>
-
-                <View style={styles.docList}>
-                  {seededDocuments.length === 0 ? (
-                    <Text style={[styles.emptyText, { color: colors.textMute }]}>
-                      {t('noContextFilesSeededYet')}
-                    </Text>
-                  ) : (
-                    seededDocuments.map((doc) => (
-                      <View
-                        key={doc}
+                  {/* Quick seed templates */}
+                  <Text style={[styles.subLabel, { color: colors.textMute, marginTop: 12 }]}>
+                    {t('quickSeedTemplates')}
+                  </Text>
+                  <View style={styles.templateList}>
+                    {RAG_TEMPLATES.map((tpl) => (
+                      <TouchableOpacity
+                        key={tpl}
                         style={[
-                          styles.docItem,
+                          styles.templateChip,
                           {
-                            borderColor: colors.border,
                             backgroundColor: isDark
-                              ? withAlpha(COLORS.cardLight, 0.02)
-                              : withAlpha(COLORS.black, 0.01),
+                              ? withAlpha(COLORS.cardLight, 0.06)
+                              : withAlpha(COLORS.black, 0.04),
+                            borderColor: colors.border,
                           },
                         ]}
+                        onPress={() => handleSeedTemplate(tpl)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Seed ${tpl}`}
                       >
-                        <FileText size={16} color={colors.primary} />
-                        <Text
-                          style={[styles.docItemText, { color: colors.text }]}
-                          numberOfLines={1}
-                        >
-                          {doc}
-                        </Text>
-                        <TouchableOpacity
-                          style={styles.deleteButton}
-                          onPress={() => handleRemoveDocument(doc)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Delete ${doc}`}
-                        >
-                          <Trash2 size={16} color={COLORS.red[500]} />
-                        </TouchableOpacity>
-                      </View>
-                    ))
-                  )}
-                </View>
-              </BlurView>
-            </Animated.View>
-          )}
-
-          {activeTab === 'pipeline' && (
-            /* ⚙️ RETRAINING PIPELINE TAB */
-            <Animated.View entering={FadeIn}>
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.consoleCard, { borderColor: colors.border }]}
-              >
-                <LinearGradient
-                  colors={
-                    isDark
-                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                  }
-                  style={StyleSheet.absoluteFill}
-                />
-
-                <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {t('modelRetrainingPipeline')}
-                </Text>
-                <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {t('runningThePipelineWillAlign')}
-                </Text>
-
-                {isRetraining ? (
-                  <View style={styles.loaderContainer}>
-                    <ActivityIndicator size="large" color={colors.primary} />
-                    <Text style={[styles.loaderStepText, { color: colors.text }]}>
-                      {pipelineStep}
-                    </Text>
-                    <View
-                      style={[
-                        styles.progressBarBg,
-                        {
-                          backgroundColor: isDark
-                            ? withAlpha(COLORS.cardLight, 0.1)
-                            : withAlpha(COLORS.black, 0.05),
-                          marginTop: 12,
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.progressBarFill,
-                          { width: `${pipelineProgress * 100}%`, backgroundColor: colors.primary },
-                        ]}
-                      />
-                    </View>
-                  </View>
-                ) : (
-                  <TouchableOpacity
-                    style={[
-                      styles.primaryBtn,
-                      { backgroundColor: colors.primary, marginVertical: 20 },
-                    ]}
-                    onPress={runRetrainingPipeline}
-                    accessibilityRole="button"
-                    accessibilityLabel="Trigger retraining pipeline"
-                  >
-                    <Play size={16} color={COLORS.cardLight} />
-                    <Text style={styles.primaryBtnText}>{t('triggerPipelineExecution')}</Text>
-                  </TouchableOpacity>
-                )}
-
-                <View
-                  style={[styles.divider, { backgroundColor: colors.border, marginVertical: 10 }]}
-                />
-
-                <Text style={[styles.subLabel, { color: colors.text, marginBottom: 12 }]}>
-                  {t('pipelineExecutionLogs')}
-                </Text>
-
-                <View
-                  style={[
-                    styles.logConsole,
-                    { backgroundColor: COLORS.slate[950], borderColor: colors.border },
-                  ]}
-                >
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                    style={{ maxHeight: 200 }}
-                  >
-                    {logs.map((log, index) => (
-                      <Text key={index} style={styles.logLine}>
-                        {log}
-                      </Text>
+                        <Sparkles size={12} color={colors.primary} />
+                        <Text style={[styles.templateChipText, { color: colors.text }]}>{tpl}</Text>
+                      </TouchableOpacity>
                     ))}
-                  </ScrollView>
-                </View>
-              </BlurView>
-            </Animated.View>
-          )}
+                  </View>
 
-          {activeTab === 'feedback' && (
-            /* 💬 FEEDBACK REVIEWER TAB */
-            <Animated.View entering={FadeIn}>
-              <BlurView
-                intensity={isDark ? 20 : 60}
-                tint={isDark ? 'dark' : 'light'}
-                style={[styles.consoleCard, { borderColor: colors.border }]}
-              >
-                <LinearGradient
-                  colors={
-                    isDark
-                      ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                      : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                  }
-                  style={StyleSheet.absoluteFill}
-                />
+                  {/* Seeded files list */}
+                  <View
+                    style={[styles.divider, { backgroundColor: colors.border, marginVertical: 20 }]}
+                  />
 
-                <Text style={[styles.inputLabel, { color: colors.text }]}>
-                  {t('farmerFeedbackReviewer')}
-                </Text>
-                <Text style={[styles.inputHint, { color: colors.textMute }]}>
-                  {t('analyzeFarmerFeedbackOnAgronudge')}
-                </Text>
+                  <Text style={[styles.subLabel, { color: colors.text }]}>
+                    {t('currentlySeededContextDocuments')}
+                  </Text>
 
-                <View style={styles.feedbackList}>
-                  {feedbacks.map((f) => (
-                    <View
-                      key={f.id}
-                      style={[
-                        styles.feedbackCard,
-                        {
-                          borderColor: f.resolved
-                            ? withAlpha(COLORS.teal[500], 0.2)
-                            : colors.border,
-                          backgroundColor: isDark
-                            ? withAlpha(COLORS.cardLight, 0.02)
-                            : withAlpha(COLORS.black, 0.01),
-                          opacity: f.resolved ? 0.6 : 1,
-                        },
-                      ]}
-                    >
-                      <View style={styles.feedbackCardHeader}>
-                        <View style={styles.farmerMeta}>
-                          <Text style={[styles.feedbackFarmer, { color: colors.text }]}>
-                            {f.farmer}
-                          </Text>
-                          <Text style={[styles.feedbackSub, { color: colors.textMute }]}>
-                            {f.crop} • {f.location}
-                          </Text>
-                        </View>
+                  <View style={styles.docList}>
+                    {seededDocuments.length === 0 ? (
+                      <Text style={[styles.emptyText, { color: colors.textMute }]}>
+                        {t('noContextFilesSeededYet')}
+                      </Text>
+                    ) : (
+                      seededDocuments.map((doc) => (
                         <View
+                          key={doc}
                           style={[
-                            styles.badge,
+                            styles.docItem,
                             {
-                              backgroundColor:
-                                f.type === 'positive'
-                                  ? withAlpha(COLORS.teal[500], 0.1)
-                                  : withAlpha(COLORS.red[500], 0.1),
+                              borderColor: colors.border,
+                              backgroundColor: isDark
+                                ? withAlpha(COLORS.cardLight, 0.02)
+                                : withAlpha(COLORS.black, 0.01),
                             },
                           ]}
                         >
+                          <FileText size={16} color={colors.primary} />
                           <Text
-                            style={{
-                              fontSize: 10,
-                              fontFamily: 'Inter_800ExtraBold',
-                              color: f.type === 'positive' ? COLORS.teal[500] : COLORS.red[500],
-                            }}
+                            style={[styles.docItemText, { color: colors.text }]}
+                            numberOfLines={1}
                           >
-                            {f.type === 'positive' ? t('helpful') : t('unhelpful')}
+                            {doc}
                           </Text>
-                        </View>
-                      </View>
-
-                      <Text style={[styles.feedbackComment, { color: colors.text }]}>
-                        {language === 'sw' ? f.commentSw : f.commentEn}
-                      </Text>
-
-                      <View style={styles.feedbackCardFooter}>
-                        <Text style={[styles.feedbackTime, { color: colors.textMute }]}>
-                          {f.timestamp}
-                        </Text>
-                        {!f.resolved ? (
                           <TouchableOpacity
-                            style={[styles.resolveBtn, { backgroundColor: colors.primary }]}
-                            onPress={() => handleResolveFeedback(f.id)}
+                            style={styles.deleteButton}
+                            onPress={() => handleRemoveDocument(doc)}
                             accessibilityRole="button"
-                            accessibilityLabel="Mark feedback as resolved"
+                            accessibilityLabel={`Delete ${doc}`}
                           >
-                            <Text style={styles.resolveBtnText}>{t('resolve')}</Text>
+                            <Trash2 size={16} color={COLORS.red[500]} />
                           </TouchableOpacity>
-                        ) : (
-                          <View style={styles.resolvedLabel}>
-                            <CheckCircle2 size={14} color={COLORS.teal[500]} />
-                            <Text style={styles.resolvedLabelText}>{t('resolved')}</Text>
-                          </View>
-                        )}
+                        </View>
+                      ))
+                    )}
+                  </View>
+                </BlurView>
+              </Animated.View>
+            )}
+
+            {activeTab === 'pipeline' && (
+              /* ⚙️ RETRAINING PIPELINE TAB */
+              <Animated.View entering={FadeIn}>
+                <BlurView
+                  intensity={isDark ? 20 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.consoleCard, { borderColor: colors.border }]}
+                >
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                        : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                    }
+                    style={StyleSheet.absoluteFill}
+                  />
+
+                  <Text style={[styles.inputLabel, { color: colors.text }]}>
+                    {t('modelRetrainingPipeline')}
+                  </Text>
+                  <Text style={[styles.inputHint, { color: colors.textMute }]}>
+                    {t('runningThePipelineWillAlign')}
+                  </Text>
+
+                  {isRetraining ? (
+                    <View style={styles.loaderContainer}>
+                      <ActivityIndicator size="large" color={colors.primary} />
+                      <Text style={[styles.loaderStepText, { color: colors.text }]}>
+                        {pipelineStep}
+                      </Text>
+                      <View
+                        style={[
+                          styles.progressBarBg,
+                          {
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.1)
+                              : withAlpha(COLORS.black, 0.05),
+                            marginTop: 12,
+                          },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.progressBarFill,
+                            {
+                              width: `${pipelineProgress * 100}%`,
+                              backgroundColor: colors.primary,
+                            },
+                          ]}
+                        />
                       </View>
                     </View>
-                  ))}
-                </View>
-              </BlurView>
-            </Animated.View>
-          )}
+                  ) : (
+                    <TouchableOpacity
+                      style={[
+                        styles.primaryBtn,
+                        { backgroundColor: colors.primary, marginVertical: 20 },
+                      ]}
+                      onPress={runRetrainingPipeline}
+                      accessibilityRole="button"
+                      accessibilityLabel="Trigger retraining pipeline"
+                    >
+                      <Play size={16} color={COLORS.cardLight} />
+                      <Text style={styles.primaryBtnText}>{t('triggerPipelineExecution')}</Text>
+                    </TouchableOpacity>
+                  )}
 
-          <View style={{ height: 60 }} />
-        </ScrollView>
-      </SafeAreaView>
+                  <View
+                    style={[styles.divider, { backgroundColor: colors.border, marginVertical: 10 }]}
+                  />
+
+                  <Text style={[styles.subLabel, { color: colors.text, marginBottom: 12 }]}>
+                    {t('pipelineExecutionLogs')}
+                  </Text>
+
+                  <View
+                    style={[
+                      styles.logConsole,
+                      { backgroundColor: COLORS.slate[950], borderColor: colors.border },
+                    ]}
+                  >
+                    <ScrollView
+                      showsVerticalScrollIndicator={false}
+                      nestedScrollEnabled
+                      style={{ maxHeight: 200 }}
+                    >
+                      {logs.map((log, index) => (
+                        <Text key={index} style={styles.logLine}>
+                          {log}
+                        </Text>
+                      ))}
+                    </ScrollView>
+                  </View>
+                </BlurView>
+              </Animated.View>
+            )}
+
+            {activeTab === 'feedback' && (
+              /* 💬 FEEDBACK REVIEWER TAB */
+              <Animated.View entering={FadeIn}>
+                <BlurView
+                  intensity={isDark ? 20 : 60}
+                  tint={isDark ? 'dark' : 'light'}
+                  style={[styles.consoleCard, { borderColor: colors.border }]}
+                >
+                  <LinearGradient
+                    colors={
+                      isDark
+                        ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                        : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                    }
+                    style={StyleSheet.absoluteFill}
+                  />
+
+                  <Text style={[styles.inputLabel, { color: colors.text }]}>
+                    {t('farmerFeedbackReviewer')}
+                  </Text>
+                  <Text style={[styles.inputHint, { color: colors.textMute }]}>
+                    {t('analyzeFarmerFeedbackOnAgronudge')}
+                  </Text>
+
+                  <View style={styles.feedbackList}>
+                    {feedbacks.map((f) => (
+                      <View
+                        key={f.id}
+                        style={[
+                          styles.feedbackCard,
+                          {
+                            borderColor: f.resolved
+                              ? withAlpha(COLORS.teal[500], 0.2)
+                              : colors.border,
+                            backgroundColor: isDark
+                              ? withAlpha(COLORS.cardLight, 0.02)
+                              : withAlpha(COLORS.black, 0.01),
+                            opacity: f.resolved ? 0.6 : 1,
+                          },
+                        ]}
+                      >
+                        <View style={styles.feedbackCardHeader}>
+                          <View style={styles.farmerMeta}>
+                            <Text style={[styles.feedbackFarmer, { color: colors.text }]}>
+                              {f.farmer}
+                            </Text>
+                            <Text style={[styles.feedbackSub, { color: colors.textMute }]}>
+                              {f.crop} • {f.location}
+                            </Text>
+                          </View>
+                          <View
+                            style={[
+                              styles.badge,
+                              {
+                                backgroundColor:
+                                  f.type === 'positive'
+                                    ? withAlpha(COLORS.teal[500], 0.1)
+                                    : withAlpha(COLORS.red[500], 0.1),
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 10,
+                                fontFamily: 'Inter_800ExtraBold',
+                                color: f.type === 'positive' ? COLORS.teal[500] : COLORS.red[500],
+                              }}
+                            >
+                              {f.type === 'positive' ? t('helpful') : t('unhelpful')}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <Text style={[styles.feedbackComment, { color: colors.text }]}>
+                          {language === 'sw' ? f.commentSw : f.commentEn}
+                        </Text>
+
+                        <View style={styles.feedbackCardFooter}>
+                          <Text style={[styles.feedbackTime, { color: colors.textMute }]}>
+                            {f.timestamp}
+                          </Text>
+                          {!f.resolved ? (
+                            <TouchableOpacity
+                              style={[styles.resolveBtn, { backgroundColor: colors.primary }]}
+                              onPress={() => handleResolveFeedback(f.id)}
+                              accessibilityRole="button"
+                              accessibilityLabel="Mark feedback as resolved"
+                            >
+                              <Text style={styles.resolveBtnText}>{t('resolve')}</Text>
+                            </TouchableOpacity>
+                          ) : (
+                            <View style={styles.resolvedLabel}>
+                              <CheckCircle2 size={14} color={COLORS.teal[500]} />
+                              <Text style={styles.resolvedLabelText}>{t('resolved')}</Text>
+                            </View>
+                          )}
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </BlurView>
+              </Animated.View>
+            )}
+
+            <View style={{ height: 60 }} />
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

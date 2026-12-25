@@ -14,6 +14,7 @@ import {
   Modal,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -293,251 +294,256 @@ export default function UpgradeScreen() {
         end={{ x: 0.5, y: 0.6 }}
       />
 
-      <SafeAreaView style={{ flex: 1 }}>
-        {/* Header */}
-        <View style={s.header}>
-          <TouchableOpacity
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-            style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            accessibilityLabel={t('goBack')}
-          >
-            <ChevronLeft size={22} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={[s.headerTitle, { color: colors.text }]}>{t('choosePlan')}</Text>
-          <View style={{ width: 42 }} />
-        </View>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          {/* Header */}
+          <View style={s.header}>
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (router.canGoBack()) router.back();
+                else router.replace('/');
+              }}
+              style={[s.backBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+              accessibilityLabel={t('goBack')}
+            >
+              <ChevronLeft size={22} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[s.headerTitle, { color: colors.text }]}>{t('choosePlan')}</Text>
+            <View style={{ width: 42 }} />
+          </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
-          <Text style={[s.subtitle, { color: colors.textMute }]}>
-            {t('unlockMoreOfRillfieldWith')}
-          </Text>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scroll}>
+            <Text style={[s.subtitle, { color: colors.textMute }]}>
+              {t('unlockMoreOfRillfieldWith')}
+            </Text>
 
-          {TIERS.map((tier) => {
-            const isSelected = selected === tier.id;
-            const isCurrent = currentTier === tier.id;
-            const featureList = isSw ? tier.featuresSw : tier.features;
+            {TIERS.map((tier) => {
+              const isSelected = selected === tier.id;
+              const isCurrent = currentTier === tier.id;
+              const featureList = isSw ? tier.featuresSw : tier.features;
 
-            return (
-              <TouchableOpacity
-                key={tier.id}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setSelected(tier.id);
-                }}
-                activeOpacity={0.85}
-                accessibilityLabel={`${tier.label} plan`}
+              return (
+                <TouchableOpacity
+                  key={tier.id}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelected(tier.id);
+                  }}
+                  activeOpacity={0.85}
+                  accessibilityLabel={`${tier.label} plan`}
+                  style={[
+                    s.tierCard,
+                    {
+                      borderColor: isSelected ? tier.color : colors.border,
+                      backgroundColor: isSelected ? withAlpha(tier.color, 0.063) : colors.card,
+                    },
+                  ]}
+                >
+                  <BlurView
+                    intensity={isDark ? 10 : 40}
+                    tint={isDark ? 'dark' : 'light'}
+                    style={StyleSheet.absoluteFill}
+                  />
+
+                  <View style={s.tierHeader}>
+                    <View style={[s.tierIcon, { backgroundColor: withAlpha(tier.color, 0.094) }]}>
+                      {tier.icon}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <View style={s.tierTitleRow}>
+                        <Text style={[s.tierLabel, { color: colors.text }]}>
+                          {isSw ? tier.labelSw : tier.label}
+                        </Text>
+                        {isCurrent && (
+                          <View
+                            style={[
+                              s.currentBadge,
+                              { backgroundColor: withAlpha(tier.color, 0.125) },
+                            ]}
+                          >
+                            <Text style={[s.currentBadgeText, { color: tier.color }]}>
+                              {t('current')}
+                            </Text>
+                          </View>
+                        )}
+                        {tier.badge && !isCurrent && (
+                          <View
+                            style={[
+                              s.currentBadge,
+                              { backgroundColor: withAlpha(tier.color, 0.125) },
+                            ]}
+                          >
+                            <Text style={[s.currentBadgeText, { color: tier.color }]}>
+                              {tier.badge}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text style={[s.tierPrice, { color: tier.color }]}>{tier.price}</Text>
+                    </View>
+                    {isSelected && (
+                      <View style={[s.checkCircle, { backgroundColor: tier.color }]}>
+                        <Check size={14} color={COLORS.cardLight} />
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={[s.divider, { backgroundColor: colors.border }]} />
+
+                  {featureList.map((f, i) => (
+                    <View key={i} style={s.featureRow}>
+                      <Check size={14} color={tier.color} />
+                      <Text style={[s.featureText, { color: colors.text }]}>{f}</Text>
+                    </View>
+                  ))}
+                </TouchableOpacity>
+              );
+            })}
+
+            <View style={s.noteWrap}>
+              <Lock size={13} color={colors.textMute} />
+              <Text style={[s.noteText, { color: colors.textMute }]}>
+                {PAYMENT_INTEGRATION_LIVE
+                  ? t('paymentsProcessedSecurelyViaM')
+                  : t('mPesaBillingIsLaunching')}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={[
+                s.ctaBtn,
+                {
+                  backgroundColor:
+                    selected === currentTier || requiresUnavailablePayment
+                      ? colors.border
+                      : (TIERS.find((t) => t.id === selected)?.color ?? colors.primary),
+                },
+              ]}
+              onPress={handleUpgrade}
+              activeOpacity={0.85}
+              accessibilityLabel={t('confirmPlan')}
+            >
+              <Text
                 style={[
-                  s.tierCard,
+                  s.ctaText,
                   {
-                    borderColor: isSelected ? tier.color : colors.border,
-                    backgroundColor: isSelected ? withAlpha(tier.color, 0.063) : colors.card,
+                    color:
+                      selected === currentTier || requiresUnavailablePayment
+                        ? colors.textMute
+                        : COLORS.cardLight,
                   },
                 ]}
               >
-                <BlurView
-                  intensity={isDark ? 10 : 40}
-                  tint={isDark ? 'dark' : 'light'}
-                  style={StyleSheet.absoluteFill}
+                {selected === currentTier
+                  ? t('continueWithCurrentPlan')
+                  : requiresUnavailablePayment
+                    ? t('comingSoon')
+                    : isDowngrade
+                      ? t('downgradeTo', { selected })
+                      : isSw
+                        ? t('payTier', {
+                            tier: selected,
+                            amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
+                          })
+                        : `Upgrade to ${selected} (${formatMoney(TIER_AMOUNT_TZS[selected], market, { form: 'code' })})`}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={{ height: 40 }} />
+          </ScrollView>
+
+          <Modal
+            visible={showStkModal}
+            transparent
+            animationType="slide"
+            onRequestClose={() => setShowStkModal(false)}
+          >
+            <View style={s.modalOverlay}>
+              <View
+                style={[s.modalSheet, { backgroundColor: colors.card, borderColor: colors.border }]}
+              >
+                <View style={s.modalHeader}>
+                  <Smartphone size={22} color={COLORS.brandPrimary} />
+                  <Text style={[s.modalTitle, { color: colors.text }]}>
+                    {t('mPesaPawapayStkCheckout')}
+                  </Text>
+                </View>
+                <Text style={[s.modalSub, { color: colors.textMute }]}>
+                  {isDemoMode
+                    ? isSw
+                      ? t('enterPhoneForStk', {
+                          amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
+                          tier: selected,
+                        })
+                      : `Enter your mobile number to receive an STK Push prompt for ${formatMoney(
+                          TIER_AMOUNT_TZS[selected],
+                          market,
+                          { form: 'code' }
+                        )} (${selected} plan).`
+                    : t('thePlanActivatesOnceMobile', { selected })}
+                </Text>
+
+                <TextInput
+                  value={phoneInput}
+                  onChangeText={setPhoneInput}
+                  placeholder="0754 123 456"
+                  placeholderTextColor={colors.textMute}
+                  keyboardType="phone-pad"
+                  style={[
+                    s.phoneInput,
+                    {
+                      color: colors.text,
+                      borderColor: colors.border,
+                      backgroundColor: colors.background,
+                    },
+                  ]}
                 />
 
-                <View style={s.tierHeader}>
-                  <View style={[s.tierIcon, { backgroundColor: withAlpha(tier.color, 0.094) }]}>
-                    {tier.icon}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={s.tierTitleRow}>
-                      <Text style={[s.tierLabel, { color: colors.text }]}>
-                        {isSw ? tier.labelSw : tier.label}
+                {stkReceipt ? (
+                  <View style={s.receiptBox}>
+                    <ShieldCheck size={20} color={COLORS.teal[500]} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.receiptTitle}>{t('paymentConfirmed')}</Text>
+                      <Text style={[s.receiptRef, { color: colors.textMute }]}>
+                        Ref: {stkReceipt}
                       </Text>
-                      {isCurrent && (
-                        <View
-                          style={[
-                            s.currentBadge,
-                            { backgroundColor: withAlpha(tier.color, 0.125) },
-                          ]}
-                        >
-                          <Text style={[s.currentBadgeText, { color: tier.color }]}>
-                            {t('current')}
-                          </Text>
-                        </View>
-                      )}
-                      {tier.badge && !isCurrent && (
-                        <View
-                          style={[
-                            s.currentBadge,
-                            { backgroundColor: withAlpha(tier.color, 0.125) },
-                          ]}
-                        >
-                          <Text style={[s.currentBadgeText, { color: tier.color }]}>
-                            {tier.badge}
-                          </Text>
-                        </View>
-                      )}
                     </View>
-                    <Text style={[s.tierPrice, { color: tier.color }]}>{tier.price}</Text>
                   </View>
-                  {isSelected && (
-                    <View style={[s.checkCircle, { backgroundColor: tier.color }]}>
-                      <Check size={14} color={COLORS.cardLight} />
-                    </View>
+                ) : null}
+
+                <View style={s.modalActions}>
+                  <TouchableOpacity
+                    style={[s.modalCancelBtn, { borderColor: colors.border }]}
+                    onPress={() => setShowStkModal(false)}
+                  >
+                    <Text style={[s.modalCancelText, { color: colors.textMute }]}>
+                      {stkReceipt ? t('done') : t('cancel')}
+                    </Text>
+                  </TouchableOpacity>
+                  {!stkReceipt && (
+                    <TouchableOpacity
+                      style={[
+                        s.modalConfirmBtn,
+                        {
+                          backgroundColor:
+                            TIERS.find((t) => t.id === selected)?.color ?? COLORS.brandPrimary,
+                        },
+                      ]}
+                      onPress={handleConfirmStkPayment}
+                    >
+                      <Text style={s.modalConfirmText}>{t('sendStkPush')}</Text>
+                    </TouchableOpacity>
                   )}
                 </View>
-
-                <View style={[s.divider, { backgroundColor: colors.border }]} />
-
-                {featureList.map((f, i) => (
-                  <View key={i} style={s.featureRow}>
-                    <Check size={14} color={tier.color} />
-                    <Text style={[s.featureText, { color: colors.text }]}>{f}</Text>
-                  </View>
-                ))}
-              </TouchableOpacity>
-            );
-          })}
-
-          <View style={s.noteWrap}>
-            <Lock size={13} color={colors.textMute} />
-            <Text style={[s.noteText, { color: colors.textMute }]}>
-              {PAYMENT_INTEGRATION_LIVE
-                ? t('paymentsProcessedSecurelyViaM')
-                : t('mPesaBillingIsLaunching')}
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={[
-              s.ctaBtn,
-              {
-                backgroundColor:
-                  selected === currentTier || requiresUnavailablePayment
-                    ? colors.border
-                    : (TIERS.find((t) => t.id === selected)?.color ?? colors.primary),
-              },
-            ]}
-            onPress={handleUpgrade}
-            activeOpacity={0.85}
-            accessibilityLabel={t('confirmPlan')}
-          >
-            <Text
-              style={[
-                s.ctaText,
-                {
-                  color:
-                    selected === currentTier || requiresUnavailablePayment
-                      ? colors.textMute
-                      : COLORS.cardLight,
-                },
-              ]}
-            >
-              {selected === currentTier
-                ? t('continueWithCurrentPlan')
-                : requiresUnavailablePayment
-                  ? t('comingSoon')
-                  : isDowngrade
-                    ? t('downgradeTo', { selected })
-                    : isSw
-                      ? t('payTier', {
-                          tier: selected,
-                          amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
-                        })
-                      : `Upgrade to ${selected} (${formatMoney(TIER_AMOUNT_TZS[selected], market, { form: 'code' })})`}
-            </Text>
-          </TouchableOpacity>
-
-          <View style={{ height: 40 }} />
-        </ScrollView>
-
-        <Modal
-          visible={showStkModal}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setShowStkModal(false)}
-        >
-          <View style={s.modalOverlay}>
-            <View
-              style={[s.modalSheet, { backgroundColor: colors.card, borderColor: colors.border }]}
-            >
-              <View style={s.modalHeader}>
-                <Smartphone size={22} color={COLORS.brandPrimary} />
-                <Text style={[s.modalTitle, { color: colors.text }]}>
-                  {t('mPesaPawapayStkCheckout')}
-                </Text>
-              </View>
-              <Text style={[s.modalSub, { color: colors.textMute }]}>
-                {isDemoMode
-                  ? isSw
-                    ? t('enterPhoneForStk', {
-                        amount: TIER_AMOUNT_TZS[selected].toLocaleString(),
-                        tier: selected,
-                      })
-                    : `Enter your mobile number to receive an STK Push prompt for ${formatMoney(
-                        TIER_AMOUNT_TZS[selected],
-                        market,
-                        { form: 'code' }
-                      )} (${selected} plan).`
-                  : t('thePlanActivatesOnceMobile', { selected })}
-              </Text>
-
-              <TextInput
-                value={phoneInput}
-                onChangeText={setPhoneInput}
-                placeholder="0754 123 456"
-                placeholderTextColor={colors.textMute}
-                keyboardType="phone-pad"
-                style={[
-                  s.phoneInput,
-                  {
-                    color: colors.text,
-                    borderColor: colors.border,
-                    backgroundColor: colors.background,
-                  },
-                ]}
-              />
-
-              {stkReceipt ? (
-                <View style={s.receiptBox}>
-                  <ShieldCheck size={20} color={COLORS.teal[500]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.receiptTitle}>{t('paymentConfirmed')}</Text>
-                    <Text style={[s.receiptRef, { color: colors.textMute }]}>
-                      Ref: {stkReceipt}
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-
-              <View style={s.modalActions}>
-                <TouchableOpacity
-                  style={[s.modalCancelBtn, { borderColor: colors.border }]}
-                  onPress={() => setShowStkModal(false)}
-                >
-                  <Text style={[s.modalCancelText, { color: colors.textMute }]}>
-                    {stkReceipt ? t('done') : t('cancel')}
-                  </Text>
-                </TouchableOpacity>
-                {!stkReceipt && (
-                  <TouchableOpacity
-                    style={[
-                      s.modalConfirmBtn,
-                      {
-                        backgroundColor:
-                          TIERS.find((t) => t.id === selected)?.color ?? COLORS.brandPrimary,
-                      },
-                    ]}
-                    onPress={handleConfirmStkPayment}
-                  >
-                    <Text style={s.modalConfirmText}>{t('sendStkPush')}</Text>
-                  </TouchableOpacity>
-                )}
               </View>
             </View>
-          </View>
-        </Modal>
-      </SafeAreaView>
+          </Modal>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

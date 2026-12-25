@@ -10,6 +10,7 @@ import {
   StatusBar,
   Platform as _Platform,
   Alert as _Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -497,182 +498,493 @@ export default function AITrainingHubScreen() {
         />
       </View>
 
-      <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: isDark
-                  ? withAlpha(COLORS.cardLight, 0.06)
-                  : withAlpha(COLORS.black, 0.03),
-              },
-            ]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              if (router.canGoBack()) router.back();
-              else router.replace('/');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={20} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
-            {t('agronudgeLearningHub')}
-          </Text>
-          <View style={{ width: 44 }} />
-        </View>
-
-        {/* Category Switcher Tab */}
-        <View style={styles.categorySwitcher}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setCurrentTab('sankofa');
-            }}
-            style={[
-              styles.categoryPill,
-              currentTab === 'sankofa'
-                ? { backgroundColor: colors.primary }
-                : {
-                    borderColor: colors.border,
-                    borderWidth: 1,
-                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.cardLight,
-                  },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="AgroNudge Guide"
-          >
-            <Text
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={_Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity
               style={[
-                styles.categoryPillText,
-                { color: currentTab === 'sankofa' ? COLORS.cream[50] : colors.text },
+                styles.backButton,
+                {
+                  backgroundColor: isDark
+                    ? withAlpha(COLORS.cardLight, 0.06)
+                    : withAlpha(COLORS.black, 0.03),
+                },
               ]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (router.canGoBack()) router.back();
+                else router.replace('/');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
             >
-              {t('agronudgeGuide')}
+              <ArrowLeft size={20} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
+              {t('agronudgeLearningHub')}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setCurrentTab('motion');
-            }}
-            style={[
-              styles.categoryPill,
-              currentTab === 'motion'
-                ? { backgroundColor: colors.primary }
-                : {
-                    borderColor: colors.border,
-                    borderWidth: 1,
-                    backgroundColor: isDark ? withAlpha(COLORS.cardLight, 0.03) : COLORS.cardLight,
-                  },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Creative Art & Motion"
-          >
-            <Text
+            <View style={{ width: 44 }} />
+          </View>
+
+          {/* Category Switcher Tab */}
+          <View style={styles.categorySwitcher}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setCurrentTab('sankofa');
+              }}
               style={[
-                styles.categoryPillText,
-                { color: currentTab === 'motion' ? COLORS.cream[50] : colors.text },
+                styles.categoryPill,
+                currentTab === 'sankofa'
+                  ? { backgroundColor: colors.primary }
+                  : {
+                      borderColor: colors.border,
+                      borderWidth: 1,
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.03)
+                        : COLORS.cardLight,
+                    },
               ]}
+              accessibilityRole="button"
+              accessibilityLabel="AgroNudge Guide"
             >
-              {t('creativeArtMotion')}
-            </Text>
-          </TouchableOpacity>
-        </View>
+              <Text
+                style={[
+                  styles.categoryPillText,
+                  { color: currentTab === 'sankofa' ? COLORS.cream[50] : colors.text },
+                ]}
+              >
+                {t('agronudgeGuide')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setCurrentTab('motion');
+              }}
+              style={[
+                styles.categoryPill,
+                currentTab === 'motion'
+                  ? { backgroundColor: colors.primary }
+                  : {
+                      borderColor: colors.border,
+                      borderWidth: 1,
+                      backgroundColor: isDark
+                        ? withAlpha(COLORS.cardLight, 0.03)
+                        : COLORS.cardLight,
+                    },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Creative Art & Motion"
+            >
+              <Text
+                style={[
+                  styles.categoryPillText,
+                  { color: currentTab === 'motion' ? COLORS.cream[50] : colors.text },
+                ]}
+              >
+                {t('creativeArtMotion')}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {/* TAB 1: SANKOFA AI GUIDE FLOW */}
-          {currentTab === 'sankofa' &&
-            (showCertificate ? (
-              /* 🏆 CERTIFICATE OF COMPLETION SCREEN */
-              <Animated.View entering={FadeIn.delay(200)} style={styles.certCard}>
-                <BlurView
-                  intensity={isDark ? 40 : 80}
-                  tint={isDark ? 'dark' : 'light'}
-                  style={[styles.certBlur, { borderColor: colors.border }]}
-                >
-                  <LinearGradient
-                    colors={
-                      isDark
-                        ? [withAlpha(colors.primary, 0.2), withAlpha(COLORS.slate[800], 0.5)]
-                        : [withAlpha(colors.primary, 0.102), withAlpha(COLORS.cardLight, 0.9)]
-                    }
-                    style={StyleSheet.absoluteFill}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                  />
-
-                  <View style={styles.certIconBg}>
-                    <Award size={64} color={COLORS.amber[500]} />
-                    <Sparkles size={24} color={COLORS.amber[500]} style={styles.sparkleIcon} />
-                  </View>
-
-                  <Text style={[styles.certHeading, { color: colors.text }]}>
-                    {t('congratulations')}
-                  </Text>
-
-                  <Text style={[styles.certSub, { color: colors.textMute }]}>
-                    {t('youHaveCompletedAll5')}
-                  </Text>
-
-                  <View style={styles.badgeShow}>
-                    <Sparkles size={14} color={COLORS.info} />
-                    <Text style={styles.badgeShowText}>AgroNudge Certified</Text>
-                  </View>
-
-                  <View style={[styles.certDivider, { backgroundColor: colors.border }]} />
-
-                  <Text style={[styles.certFoot, { color: colors.textMute }]}>
-                    {t('yourDigitalRillbadgeCardHas')}
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                      setShowCertificate(false);
-                      setActiveIdx(0);
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Review Modules"
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {/* TAB 1: SANKOFA AI GUIDE FLOW */}
+            {currentTab === 'sankofa' &&
+              (showCertificate ? (
+                /* 🏆 CERTIFICATE OF COMPLETION SCREEN */
+                <Animated.View entering={FadeIn.delay(200)} style={styles.certCard}>
+                  <BlurView
+                    intensity={isDark ? 40 : 80}
+                    tint={isDark ? 'dark' : 'light'}
+                    style={[styles.certBlur, { borderColor: colors.border }]}
                   >
-                    <Text style={styles.primaryBtnText}>{t('reviewTraining')}</Text>
-                  </TouchableOpacity>
+                    <LinearGradient
+                      colors={
+                        isDark
+                          ? [withAlpha(colors.primary, 0.2), withAlpha(COLORS.slate[800], 0.5)]
+                          : [withAlpha(colors.primary, 0.102), withAlpha(COLORS.cardLight, 0.9)]
+                      }
+                      style={StyleSheet.absoluteFill}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                    />
 
-                  <TouchableOpacity
-                    style={styles.textBtn}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      router.push('/(tabs)/profile');
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go to Profile"
-                  >
-                    <Text style={[styles.textBtnText, { color: colors.primary }]}>
-                      {t('viewYourRillbadgeCard')}
+                    <View style={styles.certIconBg}>
+                      <Award size={64} color={COLORS.amber[500]} />
+                      <Sparkles size={24} color={COLORS.amber[500]} style={styles.sparkleIcon} />
+                    </View>
+
+                    <Text style={[styles.certHeading, { color: colors.text }]}>
+                      {t('congratulations')}
                     </Text>
-                  </TouchableOpacity>
-                </BlurView>
-              </Animated.View>
-            ) : (
-              /* 📝 ACTIVE MODULE SCREEN */
+
+                    <Text style={[styles.certSub, { color: colors.textMute }]}>
+                      {t('youHaveCompletedAll5')}
+                    </Text>
+
+                    <View style={styles.badgeShow}>
+                      <Sparkles size={14} color={COLORS.info} />
+                      <Text style={styles.badgeShowText}>AgroNudge Certified</Text>
+                    </View>
+
+                    <View style={[styles.certDivider, { backgroundColor: colors.border }]} />
+
+                    <Text style={[styles.certFoot, { color: colors.textMute }]}>
+                      {t('yourDigitalRillbadgeCardHas')}
+                    </Text>
+
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        setShowCertificate(false);
+                        setActiveIdx(0);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Review Modules"
+                    >
+                      <Text style={styles.primaryBtnText}>{t('reviewTraining')}</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.textBtn}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        router.push('/(tabs)/profile');
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Go to Profile"
+                    >
+                      <Text style={[styles.textBtnText, { color: colors.primary }]}>
+                        {t('viewYourRillbadgeCard')}
+                      </Text>
+                    </TouchableOpacity>
+                  </BlurView>
+                </Animated.View>
+              ) : (
+                /* 📝 ACTIVE MODULE SCREEN */
+                <View>
+                  {/* Progress Tracker */}
+                  <View style={styles.progressContainer}>
+                    <View style={styles.progressHeader}>
+                      <Text style={[styles.progressLabel, { color: colors.textMute }]}>
+                        {t('moduleOf5', { n: activeIdx + 1 })}
+                      </Text>
+                      <Text style={[styles.progressVal, { color: colors.primary }]}>
+                        {Math.round(getProgressPercent())}%
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.progressBarBg,
+                        {
+                          backgroundColor: isDark
+                            ? withAlpha(COLORS.cardLight, 0.08)
+                            : withAlpha(COLORS.black, 0.05),
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          { width: `${getProgressPercent()}%`, backgroundColor: colors.primary },
+                        ]}
+                      />
+                    </View>
+                  </View>
+
+                  {/* Modules Carousel Tabs */}
+                  <ScrollView
+                    showsVerticalScrollIndicator={false}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.tabsScroll}
+                  >
+                    {modules.map((m, index) => {
+                      const isCompleted = completedModules.includes(m.id);
+                      const isActive = index === activeIdx;
+                      const isLocked =
+                        index > completedModules.filter((id) => !id.startsWith('motion_')).length;
+
+                      return (
+                        <TouchableOpacity
+                          key={m.id}
+                          disabled={isLocked}
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setActiveIdx(index);
+                            setSelectedAns(null);
+                            setQuizStatus('idle');
+                          }}
+                          style={[
+                            styles.tabItem,
+                            {
+                              borderColor: isActive ? colors.primary : colors.border,
+                              backgroundColor: isActive
+                                ? isDark
+                                  ? withAlpha(colors.primary, 0.2)
+                                  : withAlpha(colors.primary, 0.051)
+                                : isDark
+                                  ? withAlpha(COLORS.cardLight, 0.03)
+                                  : withAlpha(COLORS.black, 0.02),
+                              opacity: isLocked ? 0.4 : 1,
+                            },
+                          ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Tab ${index + 1}`}
+                          accessibilityState={{ selected: isActive, disabled: isLocked }}
+                        >
+                          {isLocked ? (
+                            <Lock size={14} color={colors.textMute} />
+                          ) : isCompleted ? (
+                            <CheckCircle size={14} color={COLORS.teal[500]} />
+                          ) : (
+                            <View
+                              style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]}
+                            />
+                          )}
+                          <Text
+                            style={[
+                              styles.tabText,
+                              { color: isActive ? colors.text : colors.textMute },
+                            ]}
+                          >
+                            {t('lessonN', { n: index + 1 })}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {/* Lesson Card */}
+                  {activeModule && (
+                    <Animated.View entering={SlideInRight} style={styles.cardContainer}>
+                      <BlurView
+                        intensity={isDark ? 30 : 70}
+                        tint={isDark ? 'dark' : 'light'}
+                        style={[styles.moduleCard, { borderColor: colors.border }]}
+                      >
+                        <LinearGradient
+                          colors={
+                            isDark
+                              ? [
+                                  withAlpha(COLORS.cardLight, 0.01),
+                                  withAlpha(COLORS.slate[800], 0.3),
+                                ]
+                              : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                          }
+                          style={StyleSheet.absoluteFill}
+                        />
+
+                        {/* Lesson Section */}
+                        <View style={styles.lessonHeader}>
+                          <View
+                            style={[
+                              styles.moduleIconBg,
+                              {
+                                backgroundColor: isDark
+                                  ? withAlpha(COLORS.cardLight, 0.06)
+                                  : withAlpha(COLORS.black, 0.03),
+                              },
+                            ]}
+                          >
+                            {activeModule.icon}
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={[styles.moduleTitle, { color: colors.text }]}>
+                              {language === 'sw' ? activeModule.titleSw : activeModule.titleEn}
+                            </Text>
+                            <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
+                              {language === 'sw'
+                                ? activeModule.subtitleSw
+                                : activeModule.subtitleEn}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                        <View style={styles.lessonBody}>
+                          <View style={styles.sectionHeaderRow}>
+                            <BookOpen size={16} color={colors.primary} />
+                            <Text style={[styles.sectionTitle, { color: colors.primary }]}>
+                              {t('lessonContent')}
+                            </Text>
+                          </View>
+                          <Text style={[styles.lessonText, { color: colors.text }]}>
+                            {language === 'sw' ? activeModule.lessonSw : activeModule.lessonEn}
+                          </Text>
+                        </View>
+
+                        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                        {/* Quiz Section */}
+                        <Animated.View style={[styles.quizSection, shakeStyle]}>
+                          <View style={styles.sectionHeaderRow}>
+                            <HelpCircle size={16} color={COLORS.info} />
+                            <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
+                              {t('popQuiz')}
+                            </Text>
+                          </View>
+
+                          <Text style={[styles.questionText, { color: colors.text }]}>
+                            {language === 'sw' ? activeModule.questionSw : activeModule.questionEn}
+                          </Text>
+
+                          <View style={styles.optionsList}>
+                            {(language === 'sw'
+                              ? activeModule.optionsSw
+                              : activeModule.optionsEn
+                            ).map((option, idx) => {
+                              const isSelected = selectedAns === idx;
+                              let optBg = isDark
+                                ? withAlpha(COLORS.cardLight, 0.03)
+                                : withAlpha(COLORS.black, 0.02);
+                              let optBorder = colors.border;
+
+                              if (isSelected) {
+                                optBg = isDark
+                                  ? withAlpha(COLORS.info, 0.1)
+                                  : withAlpha(COLORS.info, 0.05);
+                                optBorder = COLORS.info;
+                              }
+                              if (
+                                quizStatus === 'success' &&
+                                idx === activeModule.correctAnswerIdx
+                              ) {
+                                optBg = isDark
+                                  ? withAlpha(COLORS.teal[500], 0.1)
+                                  : withAlpha(COLORS.teal[500], 0.05);
+                                optBorder = COLORS.teal[500];
+                              } else if (quizStatus === 'fail' && isSelected) {
+                                optBg = isDark
+                                  ? withAlpha(COLORS.red[500], 0.1)
+                                  : withAlpha(COLORS.red[500], 0.05);
+                                optBorder = COLORS.red[500];
+                              }
+
+                              return (
+                                <TouchableOpacity
+                                  key={idx}
+                                  style={[
+                                    styles.optionItem,
+                                    { backgroundColor: optBg, borderColor: optBorder },
+                                  ]}
+                                  onPress={() => handleSelectOption(idx)}
+                                  activeOpacity={0.8}
+                                  accessibilityRole="radio"
+                                  accessibilityState={{ checked: isSelected }}
+                                  accessibilityLabel={option}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.optionText,
+                                      {
+                                        color: isSelected
+                                          ? quizStatus === 'fail'
+                                            ? COLORS.red[500]
+                                            : COLORS.info
+                                          : quizStatus === 'success' &&
+                                              idx === activeModule.correctAnswerIdx
+                                            ? COLORS.teal[500]
+                                            : colors.text,
+                                      },
+                                    ]}
+                                  >
+                                    {option}
+                                  </Text>
+                                  {quizStatus === 'success' &&
+                                    idx === activeModule.correctAnswerIdx && (
+                                      <CheckCircle size={18} color={COLORS.teal[500]} />
+                                    )}
+                                  {quizStatus === 'fail' && isSelected && (
+                                    <XCircle size={18} color={COLORS.red[500]} />
+                                  )}
+                                </TouchableOpacity>
+                              );
+                            })}
+                          </View>
+
+                          {/* Action Button */}
+                          {quizStatus === 'success' ? (
+                            <View style={styles.resultContainer}>
+                              <View style={styles.successBanner}>
+                                <Sparkles size={16} color={COLORS.teal[500]} />
+                                <Text style={styles.successText}>{t('correctWellDone')}</Text>
+                              </View>
+                              {activeIdx < modules.length - 1 ? (
+                                <TouchableOpacity
+                                  style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+                                  onPress={handleNextModule}
+                                  accessibilityRole="button"
+                                  accessibilityLabel="Next Module"
+                                >
+                                  <Text style={styles.primaryBtnText}>{t('nextLesson')}</Text>
+                                  <ArrowRight size={18} color={COLORS.cardLight} />
+                                </TouchableOpacity>
+                              ) : (
+                                <TouchableOpacity
+                                  style={[
+                                    styles.primaryBtn,
+                                    { backgroundColor: COLORS.amber[500] },
+                                  ]}
+                                  onPress={() => setShowCertificate(true)}
+                                  accessibilityRole="button"
+                                  accessibilityLabel="Finish Training"
+                                >
+                                  <Award size={18} color={COLORS.cardLight} />
+                                  <Text style={styles.primaryBtnText}>
+                                    {t('finishGetCertified')}
+                                  </Text>
+                                </TouchableOpacity>
+                              )}
+                            </View>
+                          ) : (
+                            <TouchableOpacity
+                              disabled={selectedAns === null}
+                              style={[
+                                styles.primaryBtn,
+                                {
+                                  backgroundColor:
+                                    selectedAns === null ? colors.border : colors.primary,
+                                  opacity: selectedAns === null ? 0.6 : 1,
+                                },
+                              ]}
+                              onPress={handleVerifyAnswer}
+                              accessibilityRole="button"
+                              accessibilityLabel="Submit Answer"
+                            >
+                              <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
+                            </TouchableOpacity>
+                          )}
+                        </Animated.View>
+                      </BlurView>
+                    </Animated.View>
+                  )}
+                </View>
+              ))}
+
+            {/* TAB 2: CREATIVE ART & MOTION SECTION */}
+            {currentTab === 'motion' && (
               <View>
-                {/* Progress Tracker */}
+                {/* Progress Tracker for Motion */}
                 <View style={styles.progressContainer}>
                   <View style={styles.progressHeader}>
                     <Text style={[styles.progressLabel, { color: colors.textMute }]}>
-                      {t('moduleOf5', { n: activeIdx + 1 })}
+                      {t('motionLessonOf2', { n: activeMotionIdx + 1 })}
                     </Text>
                     <Text style={[styles.progressVal, { color: colors.primary }]}>
-                      {Math.round(getProgressPercent())}%
+                      {Math.round(getMotionProgressPercent())}%
                     </Text>
                   </View>
                   <View
@@ -688,77 +1000,74 @@ export default function AITrainingHubScreen() {
                     <View
                       style={[
                         styles.progressBarFill,
-                        { width: `${getProgressPercent()}%`, backgroundColor: colors.primary },
+                        {
+                          width: `${getMotionProgressPercent()}%`,
+                          backgroundColor: colors.primary,
+                        },
                       ]}
                     />
                   </View>
                 </View>
 
-                {/* Modules Carousel Tabs */}
-                <ScrollView
-                  showsVerticalScrollIndicator={false}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.tabsScroll}
-                >
-                  {modules.map((m, index) => {
-                    const isCompleted = completedModules.includes(m.id);
-                    const isActive = index === activeIdx;
-                    const isLocked =
-                      index > completedModules.filter((id) => !id.startsWith('motion_')).length;
+                {/* Sub-selector pills for Squash vs Anticipation */}
+                <View style={styles.motionPillTabContainer}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setActiveMotionIdx(0);
+                    }}
+                    style={[
+                      styles.motionPill,
+                      activeMotionIdx === 0
+                        ? {
+                            backgroundColor: withAlpha(colors.primary, 0.125),
+                            borderColor: colors.primary,
+                          }
+                        : { borderColor: colors.border },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Squash & Stretch"
+                  >
+                    {completedModules.includes('motion_squash') ? (
+                      <CheckCircle size={12} color={COLORS.teal[500]} />
+                    ) : (
+                      <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
+                    )}
+                    <Text style={[styles.motionPillText, { color: colors.text }]}>
+                      {t('squashStretch')}
+                    </Text>
+                  </TouchableOpacity>
 
-                    return (
-                      <TouchableOpacity
-                        key={m.id}
-                        disabled={isLocked}
-                        onPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          setActiveIdx(index);
-                          setSelectedAns(null);
-                          setQuizStatus('idle');
-                        }}
-                        style={[
-                          styles.tabItem,
-                          {
-                            borderColor: isActive ? colors.primary : colors.border,
-                            backgroundColor: isActive
-                              ? isDark
-                                ? withAlpha(colors.primary, 0.2)
-                                : withAlpha(colors.primary, 0.051)
-                              : isDark
-                                ? withAlpha(COLORS.cardLight, 0.03)
-                                : withAlpha(COLORS.black, 0.02),
-                            opacity: isLocked ? 0.4 : 1,
-                          },
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Tab ${index + 1}`}
-                        accessibilityState={{ selected: isActive, disabled: isLocked }}
-                      >
-                        {isLocked ? (
-                          <Lock size={14} color={colors.textMute} />
-                        ) : isCompleted ? (
-                          <CheckCircle size={14} color={COLORS.teal[500]} />
-                        ) : (
-                          <View
-                            style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]}
-                          />
-                        )}
-                        <Text
-                          style={[
-                            styles.tabText,
-                            { color: isActive ? colors.text : colors.textMute },
-                          ]}
-                        >
-                          {t('lessonN', { n: index + 1 })}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setActiveMotionIdx(1);
+                    }}
+                    style={[
+                      styles.motionPill,
+                      activeMotionIdx === 1
+                        ? {
+                            backgroundColor: withAlpha(colors.primary, 0.125),
+                            borderColor: colors.primary,
+                          }
+                        : { borderColor: colors.border },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Anticipation & Spacing"
+                  >
+                    {completedModules.includes('motion_anticipation') ? (
+                      <CheckCircle size={12} color={COLORS.teal[500]} />
+                    ) : (
+                      <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
+                    )}
+                    <Text style={[styles.motionPillText, { color: colors.text }]}>
+                      {t('anticipationSpacing')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
-                {/* Lesson Card */}
-                {activeModule && (
+                {/* LESSON 1: SQUASH AND STRETCH */}
+                {activeMotionIdx === 0 && (
                   <Animated.View entering={SlideInRight} style={styles.cardContainer}>
                     <BlurView
                       intensity={isDark ? 30 : 70}
@@ -774,65 +1083,244 @@ export default function AITrainingHubScreen() {
                         style={StyleSheet.absoluteFill}
                       />
 
-                      {/* Lesson Section */}
+                      {/* Lesson Header */}
                       <View style={styles.lessonHeader}>
                         <View
                           style={[
                             styles.moduleIconBg,
-                            {
-                              backgroundColor: isDark
-                                ? withAlpha(COLORS.cardLight, 0.06)
-                                : withAlpha(COLORS.black, 0.03),
-                            },
+                            { backgroundColor: withAlpha(COLORS.info, 0.1) },
                           ]}
                         >
-                          {activeModule.icon}
+                          <Sparkles size={24} color={COLORS.info} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={[styles.moduleTitle, { color: colors.text }]}>
-                            {language === 'sw' ? activeModule.titleSw : activeModule.titleEn}
+                            {t('squashStretch')}
                           </Text>
                           <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
-                            {language === 'sw' ? activeModule.subtitleSw : activeModule.subtitleEn}
+                            {t('learnFlexibilityMassAndShape')}
                           </Text>
                         </View>
                       </View>
 
                       <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
+                      {/* Objective & Theory */}
                       <View style={styles.lessonBody}>
                         <View style={styles.sectionHeaderRow}>
                           <BookOpen size={16} color={colors.primary} />
                           <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                            {t('lessonContent')}
+                            {t('artisticObjective')}
                           </Text>
                         </View>
                         <Text style={[styles.lessonText, { color: colors.text }]}>
-                          {language === 'sw' ? activeModule.lessonSw : activeModule.lessonEn}
+                          {t('squashStretchIsTheMost')}
                         </Text>
                       </View>
 
                       <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
-                      {/* Quiz Section */}
-                      <Animated.View style={[styles.quizSection, shakeStyle]}>
+                      {/* Animation Canvas Demo */}
+                      <View style={styles.canvasContainer}>
+                        <Text style={styles.canvasLabel}>
+                          {t('60fpsHardwareAcceleratedPreview')}
+                        </Text>
+                        <View
+                          style={[
+                            styles.motionCanvas,
+                            {
+                              backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
+                              borderColor: colors.border,
+                            },
+                          ]}
+                          accessibilityLabel="Bouncing ball showcasing squash and stretch principles"
+                        >
+                          {/* Floor Line */}
+                          <View style={[styles.canvasFloor, { backgroundColor: colors.border }]} />
+                          {/* Reanimated Ball */}
+                          <Animated.View
+                            style={[
+                              styles.animatedBall,
+                              { backgroundColor: colors.primary },
+                              animatedBallStyle,
+                            ]}
+                          />
+                        </View>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Sliders Presets Control */}
+                      <View style={styles.lessonBody}>
+                        <Text
+                          style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
+                        >
+                          {t('motionParameterControl')}
+                        </Text>
+
+                        {/* Speed Presets */}
+                        <Text style={[styles.fieldLabel, { color: colors.text }]}>
+                          {t('bounceSpeed')}
+                        </Text>
+                        <View style={styles.presetRow}>
+                          {[
+                            { label: t('slow'), val: 1800 },
+                            { label: t('normal'), val: 1200 },
+                            { label: t('fast'), val: 600 },
+                          ].map((item) => (
+                            <TouchableOpacity
+                              key={item.val}
+                              onPress={() => {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                setBounceDuration(item.val);
+                              }}
+                              style={[
+                                styles.presetBtn,
+                                bounceDuration === item.val
+                                  ? { backgroundColor: colors.primary }
+                                  : { borderColor: colors.border, borderWidth: 1 },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.presetBtnText,
+                                  {
+                                    color:
+                                      bounceDuration === item.val ? COLORS.cream[50] : colors.text,
+                                  },
+                                ]}
+                              >
+                                {item.label}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+
+                        {/* Height Presets */}
+                        <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
+                          {t('bounceHeight')}
+                        </Text>
+                        <View style={styles.presetRow}>
+                          {[
+                            { label: t('low'), val: 40 },
+                            { label: t('medium'), val: 80 },
+                            { label: t('high'), val: 130 },
+                          ].map((item) => (
+                            <TouchableOpacity
+                              key={item.val}
+                              onPress={() => {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                setBounceHeight(item.val);
+                              }}
+                              style={[
+                                styles.presetBtn,
+                                bounceHeight === item.val
+                                  ? { backgroundColor: colors.primary }
+                                  : { borderColor: colors.border, borderWidth: 1 },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.presetBtnText,
+                                  {
+                                    color:
+                                      bounceHeight === item.val ? COLORS.cream[50] : colors.text,
+                                  },
+                                ]}
+                              >
+                                {item.label}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Creative prompt challenge */}
+                      <View style={styles.lessonBody}>
+                        <View style={styles.sectionHeaderRow}>
+                          <Brain size={16} color={COLORS.info} />
+                          <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
+                            {t('physicsPromptChallenge')}
+                          </Text>
+                        </View>
+
+                        <Text style={[styles.promptDesc, { color: colors.textMute }]}>
+                          {t('enterAPhysicsTextInstruction')}
+                        </Text>
+
+                        <View style={styles.promptInputContainer}>
+                          <TextInput
+                            value={squashPrompt}
+                            onChangeText={setSquashPrompt}
+                            style={[
+                              styles.promptInput,
+                              { color: colors.text, borderColor: colors.border },
+                            ]}
+                            placeholder={t('enterPhysicsPrompt')}
+                            placeholderTextColor={colors.textMute}
+                            accessibilityLabel="Squash Prompt Input"
+                          />
+                          <TouchableOpacity
+                            style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
+                            onPress={handleParseSquashPrompt}
+                          >
+                            <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
+                          </TouchableOpacity>
+                        </View>
+
+                        {squashFeedback ? (
+                          <View
+                            style={[
+                              styles.promptFeedbackBox,
+                              {
+                                backgroundColor: isDark
+                                  ? withAlpha(COLORS.info, 0.1)
+                                  : withAlpha(COLORS.info, 0.05),
+                                borderColor: COLORS.info,
+                              },
+                            ]}
+                          >
+                            <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
+                            <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
+                              {squashFeedback}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Checkpoint Quiz */}
+                      <View style={styles.quizSection}>
                         <View style={styles.sectionHeaderRow}>
                           <HelpCircle size={16} color={COLORS.info} />
                           <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                            {t('popQuiz')}
+                            {t('lessonCheckpoint')}
                           </Text>
                         </View>
 
                         <Text style={[styles.questionText, { color: colors.text }]}>
-                          {language === 'sw' ? activeModule.questionSw : activeModule.questionEn}
+                          {t('whatIsThePrimaryEffect')}
                         </Text>
 
                         <View style={styles.optionsList}>
-                          {(language === 'sw'
-                            ? activeModule.optionsSw
-                            : activeModule.optionsEn
-                          ).map((option, idx) => {
-                            const isSelected = selectedAns === idx;
+                          {[
+                            {
+                              sw: 'A) Inatoa hisia za uzito, wepesi na mvuto bila kupoteza ujazo wake wa asili.',
+                              en: 'A) It provides a sense of weight, flexibility, and drag without losing its original volume.',
+                            },
+                            {
+                              sw: 'B) Inafanya kitu kionekane kama chuma kigumu kisichoweza kubadilika.',
+                              en: 'B) It makes the object look like rigid solid steel that cannot deform.',
+                            },
+                            {
+                              sw: 'C) Inapunguza kiwango cha picha kwa sekunde.',
+                              en: 'C) It decreases the frame rate of the render.',
+                            },
+                          ].map((opt, idx) => {
+                            const isSelected = squashQuizAns === idx;
                             let optBg = isDark
                               ? withAlpha(COLORS.cardLight, 0.03)
                               : withAlpha(COLORS.black, 0.02);
@@ -844,12 +1332,12 @@ export default function AITrainingHubScreen() {
                                 : withAlpha(COLORS.info, 0.05);
                               optBorder = COLORS.info;
                             }
-                            if (quizStatus === 'success' && idx === activeModule.correctAnswerIdx) {
+                            if (squashQuizStatus === 'success' && idx === 0) {
                               optBg = isDark
                                 ? withAlpha(COLORS.teal[500], 0.1)
                                 : withAlpha(COLORS.teal[500], 0.05);
                               optBorder = COLORS.teal[500];
-                            } else if (quizStatus === 'fail' && isSelected) {
+                            } else if (squashQuizStatus === 'fail' && isSelected) {
                               optBg = isDark
                                 ? withAlpha(COLORS.red[500], 0.1)
                                 : withAlpha(COLORS.red[500], 0.05);
@@ -863,833 +1351,381 @@ export default function AITrainingHubScreen() {
                                   styles.optionItem,
                                   { backgroundColor: optBg, borderColor: optBorder },
                                 ]}
-                                onPress={() => handleSelectOption(idx)}
-                                activeOpacity={0.8}
-                                accessibilityRole="radio"
-                                accessibilityState={{ checked: isSelected }}
-                                accessibilityLabel={option}
+                                onPress={() => {
+                                  if (squashQuizStatus === 'success') return;
+                                  setSquashQuizAns(idx);
+                                  setSquashQuizStatus('idle');
+                                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                }}
                               >
-                                <Text
-                                  style={[
-                                    styles.optionText,
-                                    {
-                                      color: isSelected
-                                        ? quizStatus === 'fail'
-                                          ? COLORS.red[500]
-                                          : COLORS.info
-                                        : quizStatus === 'success' &&
-                                            idx === activeModule.correctAnswerIdx
-                                          ? COLORS.teal[500]
-                                          : colors.text,
-                                    },
-                                  ]}
-                                >
-                                  {option}
+                                <Text style={[styles.optionText, { color: colors.text }]}>
+                                  {language === 'sw' ? opt.sw : opt.en}
                                 </Text>
-                                {quizStatus === 'success' &&
-                                  idx === activeModule.correctAnswerIdx && (
-                                    <CheckCircle size={18} color={COLORS.teal[500]} />
-                                  )}
-                                {quizStatus === 'fail' && isSelected && (
-                                  <XCircle size={18} color={COLORS.red[500]} />
-                                )}
                               </TouchableOpacity>
                             );
                           })}
                         </View>
 
-                        {/* Action Button */}
-                        {quizStatus === 'success' ? (
-                          <View style={styles.resultContainer}>
-                            <View style={styles.successBanner}>
-                              <Sparkles size={16} color={COLORS.teal[500]} />
-                              <Text style={styles.successText}>{t('correctWellDone')}</Text>
-                            </View>
-                            {activeIdx < modules.length - 1 ? (
-                              <TouchableOpacity
-                                style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-                                onPress={handleNextModule}
-                                accessibilityRole="button"
-                                accessibilityLabel="Next Module"
-                              >
-                                <Text style={styles.primaryBtnText}>{t('nextLesson')}</Text>
-                                <ArrowRight size={18} color={COLORS.cardLight} />
-                              </TouchableOpacity>
-                            ) : (
-                              <TouchableOpacity
-                                style={[styles.primaryBtn, { backgroundColor: COLORS.amber[500] }]}
-                                onPress={() => setShowCertificate(true)}
-                                accessibilityRole="button"
-                                accessibilityLabel="Finish Training"
-                              >
-                                <Award size={18} color={COLORS.cardLight} />
-                                <Text style={styles.primaryBtnText}>{t('finishGetCertified')}</Text>
-                              </TouchableOpacity>
-                            )}
+                        {squashQuizStatus === 'success' ? (
+                          <View style={styles.successBanner}>
+                            <CheckCircle size={16} color={COLORS.teal[500]} />
+                            <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
                           </View>
                         ) : (
                           <TouchableOpacity
-                            disabled={selectedAns === null}
+                            disabled={squashQuizAns === null}
                             style={[
                               styles.primaryBtn,
                               {
                                 backgroundColor:
-                                  selectedAns === null ? colors.border : colors.primary,
-                                opacity: selectedAns === null ? 0.6 : 1,
+                                  squashQuizAns === null ? colors.border : colors.primary,
+                                opacity: squashQuizAns === null ? 0.6 : 1,
                               },
                             ]}
-                            onPress={handleVerifyAnswer}
-                            accessibilityRole="button"
-                            accessibilityLabel="Submit Answer"
+                            onPress={handleVerifySquashQuiz}
                           >
                             <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
                           </TouchableOpacity>
                         )}
-                      </Animated.View>
+                      </View>
+                    </BlurView>
+                  </Animated.View>
+                )}
+
+                {/* LESSON 2: ANTICIPATION AND SPACING */}
+                {activeMotionIdx === 1 && (
+                  <Animated.View entering={SlideInRight} style={styles.cardContainer}>
+                    <BlurView
+                      intensity={isDark ? 30 : 70}
+                      tint={isDark ? 'dark' : 'light'}
+                      style={[styles.moduleCard, { borderColor: colors.border }]}
+                    >
+                      <LinearGradient
+                        colors={
+                          isDark
+                            ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
+                            : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
+                        }
+                        style={StyleSheet.absoluteFill}
+                      />
+
+                      {/* Lesson Header */}
+                      <View style={styles.lessonHeader}>
+                        <View
+                          style={[
+                            styles.moduleIconBg,
+                            { backgroundColor: withAlpha(COLORS.amber[500], 0.1) },
+                          ]}
+                        >
+                          <Play size={24} color={COLORS.amber[500]} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.moduleTitle, { color: colors.text }]}>
+                            {t('anticipationSpacing')}
+                          </Text>
+                          <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
+                            {t('learnPullbackAccelerationAndRelease')}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Objective & Theory */}
+                      <View style={styles.lessonBody}>
+                        <View style={styles.sectionHeaderRow}>
+                          <BookOpen size={16} color={colors.primary} />
+                          <Text style={[styles.sectionTitle, { color: colors.primary }]}>
+                            {t('artisticObjective')}
+                          </Text>
+                        </View>
+                        <Text style={[styles.lessonText, { color: colors.text }]}>
+                          {t('anticipationPreparesTheAudienceFor')}
+                        </Text>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Animation Canvas Demo */}
+                      <View style={styles.canvasContainer}>
+                        <Text style={styles.canvasLabel}>
+                          {t('60fpsHardwareAcceleratedPreview')}
+                        </Text>
+                        <View
+                          style={[
+                            styles.motionCanvas,
+                            {
+                              backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
+                              borderColor: colors.border,
+                            },
+                          ]}
+                          accessibilityLabel="Bow and arrow animation showcasing anticipation and spacing principles"
+                        >
+                          {/* Bow shape SVG representation using styled lines */}
+                          <View style={[styles.bowCurve, { borderColor: colors.text }]} />
+                          <View style={[styles.bowString, { backgroundColor: colors.textMute }]} />
+                          {/* Animated Arrow */}
+                          <Animated.View style={[styles.animatedArrow, animatedArrowStyle]}>
+                            <View
+                              style={[styles.arrowShaft, { backgroundColor: COLORS.red[500] }]}
+                            />
+                            <View
+                              style={[styles.arrowHead, { borderLeftColor: COLORS.red[500] }]}
+                            />
+                          </Animated.View>
+                        </View>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Sliders Presets Control */}
+                      <View style={styles.lessonBody}>
+                        <Text
+                          style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
+                        >
+                          {t('motionParameterControl')}
+                        </Text>
+
+                        {/* Pullback Presets */}
+                        <Text style={[styles.fieldLabel, { color: colors.text }]}>
+                          {t('pullbackTension')}
+                        </Text>
+                        <View style={styles.presetRow}>
+                          {[
+                            { label: t('light'), val: 15 },
+                            { label: t('medium'), val: 35 },
+                            { label: t('extreme'), val: 55 },
+                          ].map((item) => (
+                            <TouchableOpacity
+                              key={item.val}
+                              onPress={() => {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                setArrowTension(item.val);
+                              }}
+                              style={[
+                                styles.presetBtn,
+                                arrowTension === item.val
+                                  ? { backgroundColor: colors.primary }
+                                  : { borderColor: colors.border, borderWidth: 1 },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.presetBtnText,
+                                  {
+                                    color:
+                                      arrowTension === item.val ? COLORS.cream[50] : colors.text,
+                                  },
+                                ]}
+                              >
+                                {item.label}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+
+                        {/* Release Duration Presets */}
+                        <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
+                          {t('releaseCycle')}
+                        </Text>
+                        <View style={styles.presetRow}>
+                          {[
+                            { label: t('snap'), val: 800 },
+                            { label: t('normal'), val: 1400 },
+                            { label: t('slow'), val: 2200 },
+                          ].map((item) => (
+                            <TouchableOpacity
+                              key={item.val}
+                              onPress={() => {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                setArrowDuration(item.val);
+                              }}
+                              style={[
+                                styles.presetBtn,
+                                arrowDuration === item.val
+                                  ? { backgroundColor: colors.primary }
+                                  : { borderColor: colors.border, borderWidth: 1 },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.presetBtnText,
+                                  {
+                                    color:
+                                      arrowDuration === item.val ? COLORS.cream[50] : colors.text,
+                                  },
+                                ]}
+                              >
+                                {item.label}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </View>
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Creative prompt challenge */}
+                      <View style={styles.lessonBody}>
+                        <View style={styles.sectionHeaderRow}>
+                          <Brain size={16} color={COLORS.info} />
+                          <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
+                            {t('physicsPromptChallenge')}
+                          </Text>
+                        </View>
+
+                        <Text style={[styles.promptDesc, { color: colors.textMute }]}>
+                          {t('enterAPhysicsTextInstruction2')}
+                        </Text>
+
+                        <View style={styles.promptInputContainer}>
+                          <TextInput
+                            value={anticipationPrompt}
+                            onChangeText={setAnticipationPrompt}
+                            style={[
+                              styles.promptInput,
+                              { color: colors.text, borderColor: colors.border },
+                            ]}
+                            placeholder={t('enterPhysicsPrompt')}
+                            placeholderTextColor={colors.textMute}
+                            accessibilityLabel="Anticipation Prompt Input"
+                          />
+                          <TouchableOpacity
+                            style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
+                            onPress={handleParseAnticipationPrompt}
+                          >
+                            <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
+                          </TouchableOpacity>
+                        </View>
+
+                        {anticipationFeedback ? (
+                          <View
+                            style={[
+                              styles.promptFeedbackBox,
+                              {
+                                backgroundColor: isDark
+                                  ? withAlpha(COLORS.info, 0.1)
+                                  : withAlpha(COLORS.info, 0.05),
+                                borderColor: COLORS.info,
+                              },
+                            ]}
+                          >
+                            <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
+                            <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
+                              {anticipationFeedback}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+
+                      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                      {/* Checkpoint Quiz */}
+                      <View style={styles.quizSection}>
+                        <View style={styles.sectionHeaderRow}>
+                          <HelpCircle size={16} color={COLORS.info} />
+                          <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
+                            {t('lessonCheckpoint')}
+                          </Text>
+                        </View>
+
+                        <Text style={[styles.questionText, { color: colors.text }]}>
+                          {t('whatIsTheMainBenefit')}
+                        </Text>
+
+                        <View style={styles.optionsList}>
+                          {[
+                            {
+                              sw: 'A) Inatayarisha macho ya mtazamaji na kuonyesha nishati inayokusanywa kabla ya harakati ya haraka kuanza.',
+                              en: "A) It prepares the viewer's eyes and highlights potential energy built up before a high-speed motion starts.",
+                            },
+                            {
+                              sw: 'B) Inazuia mshale usijikunje au kupasuka katikati.',
+                              en: 'B) It prevents the arrow from bending or splitting in half.',
+                            },
+                            {
+                              sw: 'C) Inapunguza ukubwa wa simu yako.',
+                              en: 'C) It decreases the storage size of your app.',
+                            },
+                          ].map((opt, idx) => {
+                            const isSelected = anticipationQuizAns === idx;
+                            let optBg = isDark
+                              ? withAlpha(COLORS.cardLight, 0.03)
+                              : withAlpha(COLORS.black, 0.02);
+                            let optBorder = colors.border;
+
+                            if (isSelected) {
+                              optBg = isDark
+                                ? withAlpha(COLORS.info, 0.1)
+                                : withAlpha(COLORS.info, 0.05);
+                              optBorder = COLORS.info;
+                            }
+                            if (anticipationQuizStatus === 'success' && idx === 0) {
+                              optBg = isDark
+                                ? withAlpha(COLORS.teal[500], 0.1)
+                                : withAlpha(COLORS.teal[500], 0.05);
+                              optBorder = COLORS.teal[500];
+                            } else if (anticipationQuizStatus === 'fail' && isSelected) {
+                              optBg = isDark
+                                ? withAlpha(COLORS.red[500], 0.1)
+                                : withAlpha(COLORS.red[500], 0.05);
+                              optBorder = COLORS.red[500];
+                            }
+
+                            return (
+                              <TouchableOpacity
+                                key={idx}
+                                style={[
+                                  styles.optionItem,
+                                  { backgroundColor: optBg, borderColor: optBorder },
+                                ]}
+                                onPress={() => {
+                                  if (anticipationQuizStatus === 'success') return;
+                                  setAnticipationQuizAns(idx);
+                                  setAnticipationQuizStatus('idle');
+                                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                }}
+                              >
+                                <Text style={[styles.optionText, { color: colors.text }]}>
+                                  {language === 'sw' ? opt.sw : opt.en}
+                                </Text>
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+
+                        {anticipationQuizStatus === 'success' ? (
+                          <View style={styles.successBanner}>
+                            <CheckCircle size={16} color={COLORS.teal[500]} />
+                            <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
+                          </View>
+                        ) : (
+                          <TouchableOpacity
+                            disabled={anticipationQuizAns === null}
+                            style={[
+                              styles.primaryBtn,
+                              {
+                                backgroundColor:
+                                  anticipationQuizAns === null ? colors.border : colors.primary,
+                                opacity: anticipationQuizAns === null ? 0.6 : 1,
+                              },
+                            ]}
+                            onPress={handleVerifyAnticipationQuiz}
+                          >
+                            <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
                     </BlurView>
                   </Animated.View>
                 )}
               </View>
-            ))}
+            )}
 
-          {/* TAB 2: CREATIVE ART & MOTION SECTION */}
-          {currentTab === 'motion' && (
-            <View>
-              {/* Progress Tracker for Motion */}
-              <View style={styles.progressContainer}>
-                <View style={styles.progressHeader}>
-                  <Text style={[styles.progressLabel, { color: colors.textMute }]}>
-                    {t('motionLessonOf2', { n: activeMotionIdx + 1 })}
-                  </Text>
-                  <Text style={[styles.progressVal, { color: colors.primary }]}>
-                    {Math.round(getMotionProgressPercent())}%
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    styles.progressBarBg,
-                    {
-                      backgroundColor: isDark
-                        ? withAlpha(COLORS.cardLight, 0.08)
-                        : withAlpha(COLORS.black, 0.05),
-                    },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.progressBarFill,
-                      { width: `${getMotionProgressPercent()}%`, backgroundColor: colors.primary },
-                    ]}
-                  />
-                </View>
-              </View>
-
-              {/* Sub-selector pills for Squash vs Anticipation */}
-              <View style={styles.motionPillTabContainer}>
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setActiveMotionIdx(0);
-                  }}
-                  style={[
-                    styles.motionPill,
-                    activeMotionIdx === 0
-                      ? {
-                          backgroundColor: withAlpha(colors.primary, 0.125),
-                          borderColor: colors.primary,
-                        }
-                      : { borderColor: colors.border },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Squash & Stretch"
-                >
-                  {completedModules.includes('motion_squash') ? (
-                    <CheckCircle size={12} color={COLORS.teal[500]} />
-                  ) : (
-                    <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
-                  )}
-                  <Text style={[styles.motionPillText, { color: colors.text }]}>
-                    {t('squashStretch')}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    setActiveMotionIdx(1);
-                  }}
-                  style={[
-                    styles.motionPill,
-                    activeMotionIdx === 1
-                      ? {
-                          backgroundColor: withAlpha(colors.primary, 0.125),
-                          borderColor: colors.primary,
-                        }
-                      : { borderColor: colors.border },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Anticipation & Spacing"
-                >
-                  {completedModules.includes('motion_anticipation') ? (
-                    <CheckCircle size={12} color={COLORS.teal[500]} />
-                  ) : (
-                    <View style={[styles.uncompletedDot, { backgroundColor: colors.textMute }]} />
-                  )}
-                  <Text style={[styles.motionPillText, { color: colors.text }]}>
-                    {t('anticipationSpacing')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* LESSON 1: SQUASH AND STRETCH */}
-              {activeMotionIdx === 0 && (
-                <Animated.View entering={SlideInRight} style={styles.cardContainer}>
-                  <BlurView
-                    intensity={isDark ? 30 : 70}
-                    tint={isDark ? 'dark' : 'light'}
-                    style={[styles.moduleCard, { borderColor: colors.border }]}
-                  >
-                    <LinearGradient
-                      colors={
-                        isDark
-                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                      }
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    {/* Lesson Header */}
-                    <View style={styles.lessonHeader}>
-                      <View
-                        style={[
-                          styles.moduleIconBg,
-                          { backgroundColor: withAlpha(COLORS.info, 0.1) },
-                        ]}
-                      >
-                        <Sparkles size={24} color={COLORS.info} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.moduleTitle, { color: colors.text }]}>
-                          {t('squashStretch')}
-                        </Text>
-                        <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
-                          {t('learnFlexibilityMassAndShape')}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Objective & Theory */}
-                    <View style={styles.lessonBody}>
-                      <View style={styles.sectionHeaderRow}>
-                        <BookOpen size={16} color={colors.primary} />
-                        <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                          {t('artisticObjective')}
-                        </Text>
-                      </View>
-                      <Text style={[styles.lessonText, { color: colors.text }]}>
-                        {t('squashStretchIsTheMost')}
-                      </Text>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Animation Canvas Demo */}
-                    <View style={styles.canvasContainer}>
-                      <Text style={styles.canvasLabel}>{t('60fpsHardwareAcceleratedPreview')}</Text>
-                      <View
-                        style={[
-                          styles.motionCanvas,
-                          {
-                            backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
-                            borderColor: colors.border,
-                          },
-                        ]}
-                        accessibilityLabel="Bouncing ball showcasing squash and stretch principles"
-                      >
-                        {/* Floor Line */}
-                        <View style={[styles.canvasFloor, { backgroundColor: colors.border }]} />
-                        {/* Reanimated Ball */}
-                        <Animated.View
-                          style={[
-                            styles.animatedBall,
-                            { backgroundColor: colors.primary },
-                            animatedBallStyle,
-                          ]}
-                        />
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Sliders Presets Control */}
-                    <View style={styles.lessonBody}>
-                      <Text
-                        style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
-                      >
-                        {t('motionParameterControl')}
-                      </Text>
-
-                      {/* Speed Presets */}
-                      <Text style={[styles.fieldLabel, { color: colors.text }]}>
-                        {t('bounceSpeed')}
-                      </Text>
-                      <View style={styles.presetRow}>
-                        {[
-                          { label: t('slow'), val: 1800 },
-                          { label: t('normal'), val: 1200 },
-                          { label: t('fast'), val: 600 },
-                        ].map((item) => (
-                          <TouchableOpacity
-                            key={item.val}
-                            onPress={() => {
-                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              setBounceDuration(item.val);
-                            }}
-                            style={[
-                              styles.presetBtn,
-                              bounceDuration === item.val
-                                ? { backgroundColor: colors.primary }
-                                : { borderColor: colors.border, borderWidth: 1 },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.presetBtnText,
-                                {
-                                  color:
-                                    bounceDuration === item.val ? COLORS.cream[50] : colors.text,
-                                },
-                              ]}
-                            >
-                              {item.label}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-
-                      {/* Height Presets */}
-                      <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
-                        {t('bounceHeight')}
-                      </Text>
-                      <View style={styles.presetRow}>
-                        {[
-                          { label: t('low'), val: 40 },
-                          { label: t('medium'), val: 80 },
-                          { label: t('high'), val: 130 },
-                        ].map((item) => (
-                          <TouchableOpacity
-                            key={item.val}
-                            onPress={() => {
-                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              setBounceHeight(item.val);
-                            }}
-                            style={[
-                              styles.presetBtn,
-                              bounceHeight === item.val
-                                ? { backgroundColor: colors.primary }
-                                : { borderColor: colors.border, borderWidth: 1 },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.presetBtnText,
-                                {
-                                  color: bounceHeight === item.val ? COLORS.cream[50] : colors.text,
-                                },
-                              ]}
-                            >
-                              {item.label}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Creative prompt challenge */}
-                    <View style={styles.lessonBody}>
-                      <View style={styles.sectionHeaderRow}>
-                        <Brain size={16} color={COLORS.info} />
-                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {t('physicsPromptChallenge')}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.promptDesc, { color: colors.textMute }]}>
-                        {t('enterAPhysicsTextInstruction')}
-                      </Text>
-
-                      <View style={styles.promptInputContainer}>
-                        <TextInput
-                          value={squashPrompt}
-                          onChangeText={setSquashPrompt}
-                          style={[
-                            styles.promptInput,
-                            { color: colors.text, borderColor: colors.border },
-                          ]}
-                          placeholder={t('enterPhysicsPrompt')}
-                          placeholderTextColor={colors.textMute}
-                          accessibilityLabel="Squash Prompt Input"
-                        />
-                        <TouchableOpacity
-                          style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
-                          onPress={handleParseSquashPrompt}
-                        >
-                          <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      {squashFeedback ? (
-                        <View
-                          style={[
-                            styles.promptFeedbackBox,
-                            {
-                              backgroundColor: isDark
-                                ? withAlpha(COLORS.info, 0.1)
-                                : withAlpha(COLORS.info, 0.05),
-                              borderColor: COLORS.info,
-                            },
-                          ]}
-                        >
-                          <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
-                          <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
-                            {squashFeedback}
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Checkpoint Quiz */}
-                    <View style={styles.quizSection}>
-                      <View style={styles.sectionHeaderRow}>
-                        <HelpCircle size={16} color={COLORS.info} />
-                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {t('lessonCheckpoint')}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.questionText, { color: colors.text }]}>
-                        {t('whatIsThePrimaryEffect')}
-                      </Text>
-
-                      <View style={styles.optionsList}>
-                        {[
-                          {
-                            sw: 'A) Inatoa hisia za uzito, wepesi na mvuto bila kupoteza ujazo wake wa asili.',
-                            en: 'A) It provides a sense of weight, flexibility, and drag without losing its original volume.',
-                          },
-                          {
-                            sw: 'B) Inafanya kitu kionekane kama chuma kigumu kisichoweza kubadilika.',
-                            en: 'B) It makes the object look like rigid solid steel that cannot deform.',
-                          },
-                          {
-                            sw: 'C) Inapunguza kiwango cha picha kwa sekunde.',
-                            en: 'C) It decreases the frame rate of the render.',
-                          },
-                        ].map((opt, idx) => {
-                          const isSelected = squashQuizAns === idx;
-                          let optBg = isDark
-                            ? withAlpha(COLORS.cardLight, 0.03)
-                            : withAlpha(COLORS.black, 0.02);
-                          let optBorder = colors.border;
-
-                          if (isSelected) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.info, 0.1)
-                              : withAlpha(COLORS.info, 0.05);
-                            optBorder = COLORS.info;
-                          }
-                          if (squashQuizStatus === 'success' && idx === 0) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.teal[500], 0.1)
-                              : withAlpha(COLORS.teal[500], 0.05);
-                            optBorder = COLORS.teal[500];
-                          } else if (squashQuizStatus === 'fail' && isSelected) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.red[500], 0.1)
-                              : withAlpha(COLORS.red[500], 0.05);
-                            optBorder = COLORS.red[500];
-                          }
-
-                          return (
-                            <TouchableOpacity
-                              key={idx}
-                              style={[
-                                styles.optionItem,
-                                { backgroundColor: optBg, borderColor: optBorder },
-                              ]}
-                              onPress={() => {
-                                if (squashQuizStatus === 'success') return;
-                                setSquashQuizAns(idx);
-                                setSquashQuizStatus('idle');
-                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              }}
-                            >
-                              <Text style={[styles.optionText, { color: colors.text }]}>
-                                {language === 'sw' ? opt.sw : opt.en}
-                              </Text>
-                            </TouchableOpacity>
-                          );
-                        })}
-                      </View>
-
-                      {squashQuizStatus === 'success' ? (
-                        <View style={styles.successBanner}>
-                          <CheckCircle size={16} color={COLORS.teal[500]} />
-                          <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
-                        </View>
-                      ) : (
-                        <TouchableOpacity
-                          disabled={squashQuizAns === null}
-                          style={[
-                            styles.primaryBtn,
-                            {
-                              backgroundColor:
-                                squashQuizAns === null ? colors.border : colors.primary,
-                              opacity: squashQuizAns === null ? 0.6 : 1,
-                            },
-                          ]}
-                          onPress={handleVerifySquashQuiz}
-                        >
-                          <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </BlurView>
-                </Animated.View>
-              )}
-
-              {/* LESSON 2: ANTICIPATION AND SPACING */}
-              {activeMotionIdx === 1 && (
-                <Animated.View entering={SlideInRight} style={styles.cardContainer}>
-                  <BlurView
-                    intensity={isDark ? 30 : 70}
-                    tint={isDark ? 'dark' : 'light'}
-                    style={[styles.moduleCard, { borderColor: colors.border }]}
-                  >
-                    <LinearGradient
-                      colors={
-                        isDark
-                          ? [withAlpha(COLORS.cardLight, 0.01), withAlpha(COLORS.slate[800], 0.3)]
-                          : [withAlpha(COLORS.cardLight, 0.6), withAlpha(COLORS.slate[50], 0.9)]
-                      }
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    {/* Lesson Header */}
-                    <View style={styles.lessonHeader}>
-                      <View
-                        style={[
-                          styles.moduleIconBg,
-                          { backgroundColor: withAlpha(COLORS.amber[500], 0.1) },
-                        ]}
-                      >
-                        <Play size={24} color={COLORS.amber[500]} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.moduleTitle, { color: colors.text }]}>
-                          {t('anticipationSpacing')}
-                        </Text>
-                        <Text style={[styles.moduleSubtitle, { color: colors.textMute }]}>
-                          {t('learnPullbackAccelerationAndRelease')}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Objective & Theory */}
-                    <View style={styles.lessonBody}>
-                      <View style={styles.sectionHeaderRow}>
-                        <BookOpen size={16} color={colors.primary} />
-                        <Text style={[styles.sectionTitle, { color: colors.primary }]}>
-                          {t('artisticObjective')}
-                        </Text>
-                      </View>
-                      <Text style={[styles.lessonText, { color: colors.text }]}>
-                        {t('anticipationPreparesTheAudienceFor')}
-                      </Text>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Animation Canvas Demo */}
-                    <View style={styles.canvasContainer}>
-                      <Text style={styles.canvasLabel}>{t('60fpsHardwareAcceleratedPreview')}</Text>
-                      <View
-                        style={[
-                          styles.motionCanvas,
-                          {
-                            backgroundColor: isDark ? COLORS.bgDark : COLORS.slate[50],
-                            borderColor: colors.border,
-                          },
-                        ]}
-                        accessibilityLabel="Bow and arrow animation showcasing anticipation and spacing principles"
-                      >
-                        {/* Bow shape SVG representation using styled lines */}
-                        <View style={[styles.bowCurve, { borderColor: colors.text }]} />
-                        <View style={[styles.bowString, { backgroundColor: colors.textMute }]} />
-                        {/* Animated Arrow */}
-                        <Animated.View style={[styles.animatedArrow, animatedArrowStyle]}>
-                          <View style={[styles.arrowShaft, { backgroundColor: COLORS.red[500] }]} />
-                          <View style={[styles.arrowHead, { borderLeftColor: COLORS.red[500] }]} />
-                        </Animated.View>
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Sliders Presets Control */}
-                    <View style={styles.lessonBody}>
-                      <Text
-                        style={[styles.sectionTitle, { color: colors.primary, marginBottom: 12 }]}
-                      >
-                        {t('motionParameterControl')}
-                      </Text>
-
-                      {/* Pullback Presets */}
-                      <Text style={[styles.fieldLabel, { color: colors.text }]}>
-                        {t('pullbackTension')}
-                      </Text>
-                      <View style={styles.presetRow}>
-                        {[
-                          { label: t('light'), val: 15 },
-                          { label: t('medium'), val: 35 },
-                          { label: t('extreme'), val: 55 },
-                        ].map((item) => (
-                          <TouchableOpacity
-                            key={item.val}
-                            onPress={() => {
-                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              setArrowTension(item.val);
-                            }}
-                            style={[
-                              styles.presetBtn,
-                              arrowTension === item.val
-                                ? { backgroundColor: colors.primary }
-                                : { borderColor: colors.border, borderWidth: 1 },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.presetBtnText,
-                                {
-                                  color: arrowTension === item.val ? COLORS.cream[50] : colors.text,
-                                },
-                              ]}
-                            >
-                              {item.label}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-
-                      {/* Release Duration Presets */}
-                      <Text style={[styles.fieldLabel, { color: colors.text, marginTop: 16 }]}>
-                        {t('releaseCycle')}
-                      </Text>
-                      <View style={styles.presetRow}>
-                        {[
-                          { label: t('snap'), val: 800 },
-                          { label: t('normal'), val: 1400 },
-                          { label: t('slow'), val: 2200 },
-                        ].map((item) => (
-                          <TouchableOpacity
-                            key={item.val}
-                            onPress={() => {
-                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              setArrowDuration(item.val);
-                            }}
-                            style={[
-                              styles.presetBtn,
-                              arrowDuration === item.val
-                                ? { backgroundColor: colors.primary }
-                                : { borderColor: colors.border, borderWidth: 1 },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.presetBtnText,
-                                {
-                                  color:
-                                    arrowDuration === item.val ? COLORS.cream[50] : colors.text,
-                                },
-                              ]}
-                            >
-                              {item.label}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Creative prompt challenge */}
-                    <View style={styles.lessonBody}>
-                      <View style={styles.sectionHeaderRow}>
-                        <Brain size={16} color={COLORS.info} />
-                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {t('physicsPromptChallenge')}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.promptDesc, { color: colors.textMute }]}>
-                        {t('enterAPhysicsTextInstruction2')}
-                      </Text>
-
-                      <View style={styles.promptInputContainer}>
-                        <TextInput
-                          value={anticipationPrompt}
-                          onChangeText={setAnticipationPrompt}
-                          style={[
-                            styles.promptInput,
-                            { color: colors.text, borderColor: colors.border },
-                          ]}
-                          placeholder={t('enterPhysicsPrompt')}
-                          placeholderTextColor={colors.textMute}
-                          accessibilityLabel="Anticipation Prompt Input"
-                        />
-                        <TouchableOpacity
-                          style={[styles.promptSubmitBtn, { backgroundColor: colors.primary }]}
-                          onPress={handleParseAnticipationPrompt}
-                        >
-                          <Text style={styles.promptSubmitBtnText}>{t('parse')}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      {anticipationFeedback ? (
-                        <View
-                          style={[
-                            styles.promptFeedbackBox,
-                            {
-                              backgroundColor: isDark
-                                ? withAlpha(COLORS.info, 0.1)
-                                : withAlpha(COLORS.info, 0.05),
-                              borderColor: COLORS.info,
-                            },
-                          ]}
-                        >
-                          <Sparkles size={14} color={COLORS.info} style={{ marginTop: 2 }} />
-                          <Text style={[styles.promptFeedbackText, { color: colors.text }]}>
-                            {anticipationFeedback}
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-
-                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                    {/* Checkpoint Quiz */}
-                    <View style={styles.quizSection}>
-                      <View style={styles.sectionHeaderRow}>
-                        <HelpCircle size={16} color={COLORS.info} />
-                        <Text style={[styles.sectionTitle, { color: COLORS.info }]}>
-                          {t('lessonCheckpoint')}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.questionText, { color: colors.text }]}>
-                        {t('whatIsTheMainBenefit')}
-                      </Text>
-
-                      <View style={styles.optionsList}>
-                        {[
-                          {
-                            sw: 'A) Inatayarisha macho ya mtazamaji na kuonyesha nishati inayokusanywa kabla ya harakati ya haraka kuanza.',
-                            en: "A) It prepares the viewer's eyes and highlights potential energy built up before a high-speed motion starts.",
-                          },
-                          {
-                            sw: 'B) Inazuia mshale usijikunje au kupasuka katikati.',
-                            en: 'B) It prevents the arrow from bending or splitting in half.',
-                          },
-                          {
-                            sw: 'C) Inapunguza ukubwa wa simu yako.',
-                            en: 'C) It decreases the storage size of your app.',
-                          },
-                        ].map((opt, idx) => {
-                          const isSelected = anticipationQuizAns === idx;
-                          let optBg = isDark
-                            ? withAlpha(COLORS.cardLight, 0.03)
-                            : withAlpha(COLORS.black, 0.02);
-                          let optBorder = colors.border;
-
-                          if (isSelected) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.info, 0.1)
-                              : withAlpha(COLORS.info, 0.05);
-                            optBorder = COLORS.info;
-                          }
-                          if (anticipationQuizStatus === 'success' && idx === 0) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.teal[500], 0.1)
-                              : withAlpha(COLORS.teal[500], 0.05);
-                            optBorder = COLORS.teal[500];
-                          } else if (anticipationQuizStatus === 'fail' && isSelected) {
-                            optBg = isDark
-                              ? withAlpha(COLORS.red[500], 0.1)
-                              : withAlpha(COLORS.red[500], 0.05);
-                            optBorder = COLORS.red[500];
-                          }
-
-                          return (
-                            <TouchableOpacity
-                              key={idx}
-                              style={[
-                                styles.optionItem,
-                                { backgroundColor: optBg, borderColor: optBorder },
-                              ]}
-                              onPress={() => {
-                                if (anticipationQuizStatus === 'success') return;
-                                setAnticipationQuizAns(idx);
-                                setAnticipationQuizStatus('idle');
-                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                              }}
-                            >
-                              <Text style={[styles.optionText, { color: colors.text }]}>
-                                {language === 'sw' ? opt.sw : opt.en}
-                              </Text>
-                            </TouchableOpacity>
-                          );
-                        })}
-                      </View>
-
-                      {anticipationQuizStatus === 'success' ? (
-                        <View style={styles.successBanner}>
-                          <CheckCircle size={16} color={COLORS.teal[500]} />
-                          <Text style={styles.successText}>{t('correctLessonCompleted')}</Text>
-                        </View>
-                      ) : (
-                        <TouchableOpacity
-                          disabled={anticipationQuizAns === null}
-                          style={[
-                            styles.primaryBtn,
-                            {
-                              backgroundColor:
-                                anticipationQuizAns === null ? colors.border : colors.primary,
-                              opacity: anticipationQuizAns === null ? 0.6 : 1,
-                            },
-                          ]}
-                          onPress={handleVerifyAnticipationQuiz}
-                        >
-                          <Text style={styles.primaryBtnText}>{t('verifyAnswer')}</Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </BlurView>
-                </Animated.View>
-              )}
-            </View>
-          )}
-
-          <View style={{ height: 110 }} />
-        </ScrollView>
-      </SafeAreaView>
+            <View style={{ height: 110 }} />
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
